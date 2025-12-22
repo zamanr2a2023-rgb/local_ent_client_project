@@ -26,25 +26,23 @@ class AppRouter {
       return _buildUnknownRoute();
     }
 
+    if (routeName == AppRoutes.root) {
+      final target = _initialRouteForRole(role);
+      debugPrint('AppRouter: resolved root to $target for role=$role');
+      return _buildRouteForTarget(target);
+    }
+
     final effectiveRole = settings.arguments is AppRole
         ? settings.arguments as AppRole
         : role;
     if (!_isRouteAllowed(routeName, effectiveRole)) {
       debugPrint('AppRouter: role=$effectiveRole blocked from $routeName');
-      return _buildRoute(
-        name: AppRoutes.login,
-        title: 'Login',
-        body: const LoginScreen(),
-      );
+      return _buildRouteForTarget(AppRoutes.login);
     }
 
     switch (routeName) {
       case AppRoutes.login:
-        return _buildRoute(
-          name: AppRoutes.login,
-          title: 'Login',
-          body: const LoginScreen(),
-        );
+        return _buildRouteForTarget(AppRoutes.login);
       case AppRoutes.clientHome:
         return _buildRoute(
           name: AppRoutes.clientHome,
@@ -122,6 +120,53 @@ class AppRouter {
       settings: RouteSettings(name: name),
       builder: (_) => _AppScaffold(title: title, body: body),
     );
+  }
+
+  Route<dynamic> _buildRouteForTarget(String target) {
+    switch (target) {
+      case AppRoutes.login:
+        return _buildRoute(
+          name: AppRoutes.login,
+          title: 'Login',
+          body: const LoginScreen(),
+        );
+      case AppRoutes.clientHome:
+        return _buildRoute(
+          name: AppRoutes.clientHome,
+          title: 'Client Home',
+          body: const ClientHomeScreen(),
+        );
+      case AppRoutes.driverHome:
+        return _buildRoute(
+          name: AppRoutes.driverHome,
+          title: 'Driver Home',
+          body: const SizedBox.shrink(),
+        );
+      case AppRoutes.trip:
+        return _buildRoute(
+          name: AppRoutes.trip,
+          title: 'Trip',
+          body: const SizedBox.shrink(),
+        );
+      case AppRoutes.chat:
+        return _buildRoute(
+          name: AppRoutes.chat,
+          title: 'Chat',
+          body: const SizedBox.shrink(),
+        );
+    }
+
+    return _buildUnknownRoute();
+  }
+
+  String _initialRouteForRole(AppRole role) {
+    return switch (role) {
+      AppRole.client => AppRoutes.clientHome,
+      AppRole.driver => AppRoutes.driverHome,
+      AppRole.admin => AppRoutes.clientHome,
+      AppRole.superAdmin => AppRoutes.clientHome,
+      AppRole.guest => AppRoutes.login,
+    };
   }
 
   Route<dynamic> _buildUnknownRoute() {

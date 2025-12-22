@@ -17,7 +17,7 @@ class LocalTransportApp extends StatelessWidget {
     return MaterialApp(
       title: 'Local Transport',
       theme: AppTheme.light(),
-      initialRoute: AppRoutes.login,
+      initialRoute: AppRoutes.root,
       onGenerateRoute: router.onGenerateRoute,
       onUnknownRoute: router.onUnknownRoute,
     );
