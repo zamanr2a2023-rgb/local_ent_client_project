@@ -116,6 +116,30 @@ class TripsRepositoryFakeImpl implements TripsRepository {
     );
   }
 
+  @override
+  Future<List<LatLngEntity>> fetchRoutePolyline({
+    required LatLngEntity pickup,
+    required LatLngEntity destination,
+  }) async {
+    log(
+      'Fetching route polyline for pickup=${pickup.latitude},${pickup.longitude} '
+      'destination=${destination.latitude},${destination.longitude}.',
+      name: 'TripsRepository',
+    );
+    final points = await _routingDataSource.fetchRoutePolyline(
+      pickup,
+      destination,
+    );
+    return points
+        .map(
+          (point) => LatLngEntity(
+            latitude: point.latitude,
+            longitude: point.longitude,
+          ),
+        )
+        .toList();
+  }
+
   void _emitTrip(Trip trip) {
     final controller = _tripControllers.putIfAbsent(
       trip.id,

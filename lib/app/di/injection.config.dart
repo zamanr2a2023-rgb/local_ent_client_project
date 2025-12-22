@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../features/auth/data/repositories/fake_auth_repository.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/use_cases/get_current_user.dart';
 import '../../features/auth/domain/use_cases/sign_in.dart';
 import '../../features/auth/domain/use_cases/sign_out.dart';
 import '../../features/drivers/data/datasources/drivers_fake_datasource.dart';
@@ -30,6 +31,11 @@ import '../../features/map/domain/use_cases/load_available_drivers.dart';
 import '../../features/trips/data/datasources/google_routing_datasource.dart';
 import '../../features/trips/data/repositories/trips_repository_fake_impl.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
+import '../../features/trips/domain/usecases/estimate_fare.dart';
+import '../../features/trips/domain/usecases/fetch_route_polyline.dart';
+import '../../features/trips/domain/usecases/request_trip.dart';
+import '../../features/trips/domain/usecases/update_trip_status.dart';
+import '../../features/trips/domain/usecases/watch_trip.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
 
@@ -73,6 +79,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<SignInUseCase>(
       () => SignInUseCase(get<AuthRepository>()),
     );
+    registerFactory<GetCurrentUserUseCase>(
+      () => GetCurrentUserUseCase(get<AuthRepository>()),
+    );
     registerFactory<SignOutUseCase>(
       () => SignOutUseCase(get<AuthRepository>()),
     );
@@ -84,6 +93,21 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<WatchDriverLiveLocationUseCase>(
       () => WatchDriverLiveLocationUseCase(get<DriversRepository>()),
+    );
+    registerFactory<EstimateFareUseCase>(
+      () => EstimateFareUseCase(get<TripsRepository>()),
+    );
+    registerFactory<RequestTripUseCase>(
+      () => RequestTripUseCase(get<TripsRepository>()),
+    );
+    registerFactory<WatchTripUseCase>(
+      () => WatchTripUseCase(get<TripsRepository>()),
+    );
+    registerFactory<UpdateTripStatusUseCase>(
+      () => UpdateTripStatusUseCase(get<TripsRepository>()),
+    );
+    registerFactory<FetchRoutePolylineUseCase>(
+      () => FetchRoutePolylineUseCase(get<TripsRepository>()),
     );
     registerFactory<GetMapAvailabilityUseCase>(
       () => GetMapAvailabilityUseCase(get<MapAvailabilityRepository>()),

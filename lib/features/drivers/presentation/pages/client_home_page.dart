@@ -9,18 +9,42 @@ import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
+import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
 import '../../../location/presentation/cubit/location_permission_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../../map/presentation/widgets/map_view.dart';
+import '../../../trips/presentation/pages/trip_request_page.dart';
 import '../bloc/drivers_bloc.dart';
 import '../bloc/drivers_event.dart';
 import '../bloc/drivers_state.dart';
 
-class ClientHomePage extends StatelessWidget {
+class ClientHomePage extends StatefulWidget {
   const ClientHomePage({super.key});
+
+  @override
+  State<ClientHomePage> createState() => _ClientHomePageState();
+}
+
+class _ClientHomePageState extends State<ClientHomePage> {
+  late final String _clientId;
+  late final String _clientName;
+
+  @override
+  void initState() {
+    super.initState();
+    final account = serviceLocator<GetCurrentUserUseCase>().execute();
+    _clientId = account?.id ??
+        'client-session-${DateTime.now().millisecondsSinceEpoch}';
+    _clientName = account?.name ?? 'Client';
+    if (account == null) {
+      debugPrint(
+        'ClientHomePage: no authenticated user, using session id $_clientId.',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +64,22 @@ class ClientHomePage extends StatelessWidget {
             ..initialize(),
         ),
       ],
-      child: const _ClientHomeView(),
+      child: _ClientHomeView(
+        clientId: _clientId,
+        clientName: _clientName,
+      ),
     );
   }
 }
 
 class _ClientHomeView extends StatelessWidget {
-  const _ClientHomeView();
+  const _ClientHomeView({
+    required this.clientId,
+    required this.clientName,
+  });
+
+  final String clientId;
+  final String clientName;
 
   static const CameraPosition _initialCameraPosition = CameraPosition(
     target: LatLng(37.7749, -122.4194),
@@ -126,7 +159,10 @@ class _ClientHomeView extends StatelessWidget {
         ),
         Align(
           alignment: Alignment.bottomCenter,
-          child: const _DriversBottomSheet(),
+          child: _DriversBottomSheet(
+            clientId: clientId,
+            clientName: clientName,
+          ),
         ),
       ],
     );
@@ -210,7 +246,13 @@ class _ClientHomeView extends StatelessWidget {
 }
 
 class _DriversBottomSheet extends StatelessWidget {
-  const _DriversBottomSheet();
+  const _DriversBottomSheet({
+    required this.clientId,
+    required this.clientName,
+  });
+
+  final String clientId;
+  final String clientName;
 
   @override
   Widget build(BuildContext context) {
@@ -303,6 +345,45 @@ class _DriversBottomSheet extends StatelessWidget {
                                 .add(DriverSelected(driver.id)),
                           );
                         },
+                      );
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: BlocBuilder<DriversBloc, DriversState>(
+                    builder: (context, state) {
+                      final selectedDriverId = state.selectedDriverId;
+                      final selectedDriver = selectedDriverId == null
+                          ? null
+                          : state.drivers.firstWhere(
+                              (driver) => driver.id == selectedDriverId,
+                            );
+                      final selectedLocation = selectedDriverId == null
+                          ? null
+                          : state.liveLocations[selectedDriverId];
+
+                      return AppButton(
+                        label: 'Request trip',
+                        isFullWidth: true,
+                        onPressed: selectedDriver == null
+                            ? null
+                            : () {
+                                debugPrint(
+                                  'ClientHomePage: requesting trip for '
+                                  'driverId=${selectedDriver.id}.',
+                                );
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => TripRequestPage(
+                                      clientId: clientId,
+                                      clientName: clientName,
+                                      driver: selectedDriver,
+                                      driverLocation: selectedLocation,
+                                    ),
+                                  ),
+                                );
+                              },
                       );
                     },
                   ),

@@ -55,6 +55,11 @@ class FakeAuthRepository implements AuthRepository {
     log('Fake sign-out completed.', name: 'FakeAuthRepository');
   }
 
+  @override
+  UserAccount? getCurrentUser() {
+    return _currentUser;
+  }
+
   UserRole? _roleFromEmail(String email) {
     if (email.startsWith('client@')) {
       return UserRole.client;
