@@ -4,6 +4,9 @@ import '../../features/auth/data/repositories/fake_auth_repository.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/use_cases/sign_in.dart';
 import '../../features/auth/domain/use_cases/sign_out.dart';
+import '../../features/drivers/data/datasources/drivers_fake_datasource.dart';
+import '../../features/drivers/data/repositories/drivers_repository_fake_impl.dart';
+import '../../features/drivers/domain/repositories/drivers_repository.dart';
 import '../../features/map/data/data_sources/driver_location_data_source.dart';
 import '../../features/map/data/data_sources/local_driver_location_data_source.dart';
 import '../../features/map/data/data_sources/map_platform_data_source.dart';
@@ -18,6 +21,10 @@ import '../../features/map/domain/use_cases/load_available_drivers.dart';
 extension GetItInjectableX on GetIt {
   GetIt init() {
     registerLazySingleton<AuthRepository>(() => FakeAuthRepository());
+    registerLazySingleton<DriversFakeDataSource>(() => DriversFakeDataSource());
+    registerLazySingleton<DriversRepository>(
+      () => DriversRepositoryFakeImpl(get<DriversFakeDataSource>()),
+    );
     registerLazySingleton<DriverLocationDataSource>(
       () => LocalDriverLocationDataSource(),
     );
