@@ -51,4 +51,5 @@ TECH:
 - Firebase (Auth, Firestore, RTDB, FCM)
 - Analytics + Crashlytics
 
-
+OBS: Before running any `flutter` commands for the first time, run:
+`export PATH="$PATH:$HOME/flutter/bin"`
