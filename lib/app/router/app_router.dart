@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+
+import 'routes.dart';
+
+enum AppRole {
+  guest,
+  client,
+  driver,
+  admin,
+  superAdmin,
+}
+
+class AppRouter {
+  AppRouter({required this.role});
+
+  final AppRole role;
+
+  Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    debugPrint('AppRouter: generating route ${settings.name}');
+
+    final routeName = settings.name;
+    if (routeName == null) {
+      debugPrint('AppRouter: missing route name, falling back to unknown');
+      return _buildUnknownRoute();
+    }
+
+    if (!_isRouteAllowed(routeName)) {
+      debugPrint('AppRouter: role=$role blocked from $routeName');
+      return _buildRoute(
+        name: AppRoutes.login,
+        title: 'Login',
+        body: const SizedBox.shrink(),
+      );
+    }
+
+    switch (routeName) {
+      case AppRoutes.login:
+        return _buildRoute(
+          name: AppRoutes.login,
+          title: 'Login',
+          body: const SizedBox.shrink(),
+        );
+      case AppRoutes.clientHome:
+        return _buildRoute(
+          name: AppRoutes.clientHome,
+          title: 'Client Home',
+          body: const SizedBox.shrink(),
+        );
+      case AppRoutes.driverHome:
+        return _buildRoute(
+          name: AppRoutes.driverHome,
+          title: 'Driver Home',
+          body: const SizedBox.shrink(),
+        );
+      case AppRoutes.trip:
+        return _buildRoute(
+          name: AppRoutes.trip,
+          title: 'Trip',
+          body: const SizedBox.shrink(),
+        );
+      case AppRoutes.chat:
+        return _buildRoute(
+          name: AppRoutes.chat,
+          title: 'Chat',
+          body: const SizedBox.shrink(),
+        );
+    }
+
+    return _buildUnknownRoute();
+  }
+
+  Route<dynamic> onUnknownRoute(RouteSettings settings) {
+    debugPrint('AppRouter: unknown route ${settings.name}');
+    return _buildUnknownRoute();
+  }
+
+  bool _isRouteAllowed(String routeName) {
+    if (routeName == AppRoutes.login) {
+      return true;
+    }
+
+    final allowedRoles = switch (routeName) {
+      AppRoutes.clientHome => const {
+          AppRole.client,
+          AppRole.admin,
+          AppRole.superAdmin,
+        },
+      AppRoutes.driverHome => const {
+          AppRole.driver,
+          AppRole.admin,
+          AppRole.superAdmin,
+        },
+      AppRoutes.trip => const {
+          AppRole.client,
+          AppRole.driver,
+          AppRole.admin,
+          AppRole.superAdmin,
+        },
+      AppRoutes.chat => const {
+          AppRole.client,
+          AppRole.driver,
+          AppRole.admin,
+          AppRole.superAdmin,
+        },
+      _ => const <AppRole>{},
+    };
+
+    return allowedRoles.contains(role);
+  }
+
+  Route<dynamic> _buildRoute({
+    required String name,
+    required String title,
+    required Widget body,
+  }) {
+    return MaterialPageRoute(
+      settings: RouteSettings(name: name),
+      builder: (_) => _AppScaffold(title: title, body: body),
+    );
+  }
+
+  Route<dynamic> _buildUnknownRoute() {
+    return MaterialPageRoute(
+      builder: (_) => const _AppScaffold(
+        title: 'Not Found',
+        body: Center(child: Text('The requested page was not found.')),
+      ),
+    );
+  }
+}
+
+class _AppScaffold extends StatelessWidget {
+  const _AppScaffold({
+    required this.title,
+    required this.body,
+  });
+
+  final String title;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: body,
+    );
+  }
+}
