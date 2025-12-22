@@ -7,4 +7,6 @@ abstract class AuthRepository {
   });
 
   Future<void> signOut();
+
+  UserAccount? getCurrentUser();
 }
