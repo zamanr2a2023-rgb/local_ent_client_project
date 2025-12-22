@@ -25,6 +25,15 @@ class DriversFakeDataSource {
   Timer? _updateTimer;
 
   Stream<List<Driver>> watchAvailableDrivers() {
+    scheduleMicrotask(() {
+      if (!_availableDriversController.isClosed) {
+        _emitAvailableDrivers();
+        log(
+          'Emitted current available drivers snapshot to new subscriber.',
+          name: 'DriversFakeDataSource',
+        );
+      }
+    });
     return _availableDriversController.stream;
   }
 
