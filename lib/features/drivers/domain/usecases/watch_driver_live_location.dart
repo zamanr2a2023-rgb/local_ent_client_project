@@ -9,10 +9,8 @@ class WatchDriverLiveLocationUseCase {
   final DriversRepository _repository;
 
   Stream<DriverLiveLocation> execute(String driverId) {
-    log(
-      'Watching live location for driverId=$driverId.',
-      name: 'WatchDriverLiveLocationUseCase',
-    );
+    log('Watching live location for driverId=$driverId.',
+        name: 'WatchDriverLiveLocationUseCase');
     return _repository.watchDriverLiveLocation(driverId).handleError(
       (error, stackTrace) {
         log(
