@@ -1,0 +1,126 @@
+import 'dart:async';
+import 'dart:developer';
+
+import '../../../../core/error/failure.dart';
+import '../../domain/config/trip_pricing_config.dart';
+import '../../domain/entities/fare_estimate.dart';
+import '../../domain/entities/lat_lng.dart';
+import '../../domain/entities/trip.dart';
+import '../../domain/repositories/trips_repository.dart';
+import '../datasources/google_routing_datasource.dart';
+
+class TripsRepositoryFakeImpl implements TripsRepository {
+  TripsRepositoryFakeImpl(this._routingDataSource);
+
+  final GoogleRoutingDataSource _routingDataSource;
+  final Map<String, Trip> _trips = {};
+  final Map<String, StreamController<Trip>> _tripControllers = {};
+
+  @override
+  Future<FareEstimate> estimateFare({
+    required LatLngEntity pickup,
+    required LatLngEntity destination,
+    required String driverId,
+  }) async {
+    log(
+      'Estimating fare for driverId=$driverId.',
+      name: 'TripsRepository',
+    );
+    final (distanceKm, durationMinutes) =
+        await _routingDataSource.fetchDistanceAndDuration(
+      pickup,
+      destination,
+    );
+    final price = TripPricingConfig.baseFare +
+        distanceKm * TripPricingConfig.ratePerKm;
+    log(
+      'Fare estimated: distance=${distanceKm.toStringAsFixed(2)}km, '
+      'duration=${durationMinutes.toStringAsFixed(1)}min, '
+      'price=$price.',
+      name: 'TripsRepository',
+    );
+    return FareEstimate(
+      distanceKm: distanceKm,
+      durationMinutes: durationMinutes.round(),
+      price: price,
+    );
+  }
+
+  @override
+  Future<Trip> requestTrip({
+    required String clientId,
+    required String driverId,
+    required LatLngEntity pickup,
+    required LatLngEntity destination,
+    required FareEstimate fareEstimate,
+  }) async {
+    final tripId = 'trip-${DateTime.now().millisecondsSinceEpoch}';
+    final trip = Trip(
+      id: tripId,
+      clientId: clientId,
+      driverId: driverId,
+      pickup: pickup,
+      destination: destination,
+      status: TripStatus.requested,
+      estimatedPrice: fareEstimate.price,
+      distanceKm: fareEstimate.distanceKm,
+      durationMinutes: fareEstimate.durationMinutes,
+      createdAt: DateTime.now(),
+    );
+    _trips[tripId] = trip;
+    _emitTrip(trip);
+    log(
+      'Trip requested: $tripId for driverId=$driverId.',
+      name: 'TripsRepository',
+    );
+    return trip;
+  }
+
+  @override
+  Stream<Trip> watchTrip(String tripId) {
+    final controller = _tripControllers.putIfAbsent(
+      tripId,
+      () => StreamController<Trip>.broadcast(),
+    );
+    final trip = _trips[tripId];
+    if (trip != null) {
+      controller.add(trip);
+    }
+    log('Watching trip updates for $tripId.', name: 'TripsRepository');
+    return controller.stream;
+  }
+
+  @override
+  Future<void> updateTripStatus(String tripId, TripStatus status) async {
+    final existing = _trips[tripId];
+    if (existing == null) {
+      throw Failure('Trip not found.', code: tripId);
+    }
+    final updated = Trip(
+      id: existing.id,
+      clientId: existing.clientId,
+      driverId: existing.driverId,
+      pickup: existing.pickup,
+      destination: existing.destination,
+      status: status,
+      estimatedPrice: existing.estimatedPrice,
+      distanceKm: existing.distanceKm,
+      durationMinutes: existing.durationMinutes,
+      createdAt: existing.createdAt,
+    );
+    _trips[tripId] = updated;
+    _emitTrip(updated);
+    log(
+      'Trip $tripId updated to status=$status.',
+      name: 'TripsRepository',
+    );
+  }
+
+  void _emitTrip(Trip trip) {
+    final controller = _tripControllers.putIfAbsent(
+      trip.id,
+      () => StreamController<Trip>.broadcast(),
+    );
+    controller.add(trip);
+  }
+}

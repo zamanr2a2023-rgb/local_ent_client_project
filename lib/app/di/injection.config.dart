@@ -27,6 +27,11 @@ import '../../features/map/domain/repositories/map_availability_repository.dart'
 import '../../features/map/domain/repositories/map_repository.dart';
 import '../../features/map/domain/use_cases/get_map_availability.dart';
 import '../../features/map/domain/use_cases/load_available_drivers.dart';
+import '../../features/trips/data/datasources/google_routing_datasource.dart';
+import '../../features/trips/data/repositories/trips_repository_fake_impl.dart';
+import '../../features/trips/domain/repositories/trips_repository.dart';
+import '../config/env.dart';
+import '../../core/network/http_client.dart';
 
 extension GetItInjectableX on GetIt {
   GetIt init() {
@@ -46,6 +51,13 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<DriverLocationDataSource>(
       () => LocalDriverLocationDataSource(),
     );
+    registerLazySingleton<HttpClient>(() => HttpClient());
+    registerLazySingleton<GoogleRoutingDataSource>(
+      () => GoogleRoutingDataSource(
+        httpClient: get<HttpClient>(),
+        apiKey: Env.googleMapsApiKey,
+      ),
+    );
     registerLazySingleton<MapPlatformDataSource>(
       () => MethodChannelMapPlatformDataSource(),
     );
@@ -54,6 +66,9 @@ extension GetItInjectableX on GetIt {
     );
     registerLazySingleton<MapRepository>(
       () => MapRepositoryImpl(get<DriverLocationDataSource>()),
+    );
+    registerLazySingleton<TripsRepository>(
+      () => TripsRepositoryFakeImpl(get<GoogleRoutingDataSource>()),
     );
     registerFactory<SignInUseCase>(
       () => SignInUseCase(get<AuthRepository>()),
