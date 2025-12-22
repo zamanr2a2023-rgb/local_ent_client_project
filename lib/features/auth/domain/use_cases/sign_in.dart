@@ -9,20 +9,21 @@ class SignInUseCase {
   final AuthRepository _repository;
 
   Future<UserAccount> execute(SignInRequest request) async {
-    log('Sign-in started for userId=${request.id}, role=${request.role.name}.',
-        name: 'SignInUseCase');
+    log(
+      'Sign-in started for email=${request.email}.',
+      name: 'SignInUseCase',
+    );
     try {
       final account = await _repository.signIn(
-        id: request.id,
-        name: request.name,
-        role: request.role,
+        email: request.email,
+        password: request.password,
       );
       log('Sign-in succeeded for userId=${account.id}.',
           name: 'SignInUseCase');
       return account;
     } catch (error, stackTrace) {
       log(
-        'Sign-in failed for userId=${request.id}.',
+        'Sign-in failed for email=${request.email}.',
         name: 'SignInUseCase',
         error: error,
         stackTrace: stackTrace,
@@ -34,12 +35,10 @@ class SignInUseCase {
 
 class SignInRequest {
   const SignInRequest({
-    required this.id,
-    required this.name,
-    required this.role,
+    required this.email,
+    required this.password,
   });
 
-  final String id;
-  final String name;
-  final UserRole role;
+  final String email;
+  final String password;
 }
