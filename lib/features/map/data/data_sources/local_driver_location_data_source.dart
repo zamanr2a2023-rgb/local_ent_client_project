@@ -30,6 +30,13 @@ class LocalDriverLocationDataSource implements DriverLocationDataSource {
         longitude: -122.4076,
         isOnline: true,
       ),
+      DriverLocation(
+        id: 'driver-004',
+        name: 'Jordan Kim',
+        latitude: 37.7652,
+        longitude: -122.4031,
+        isOnline: true,
+      ),
     ];
   }
 }
