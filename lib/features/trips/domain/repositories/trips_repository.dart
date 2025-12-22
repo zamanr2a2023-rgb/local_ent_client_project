@@ -20,4 +20,9 @@ abstract class TripsRepository {
   Stream<Trip> watchTrip(String tripId);
 
   Future<void> updateTripStatus(String tripId, TripStatus status);
+
+  Future<List<LatLngEntity>> fetchRoutePolyline({
+    required LatLngEntity pickup,
+    required LatLngEntity destination,
+  });
 }
