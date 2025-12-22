@@ -7,6 +7,16 @@ import '../../features/auth/domain/use_cases/sign_out.dart';
 import '../../features/drivers/data/datasources/drivers_fake_datasource.dart';
 import '../../features/drivers/data/repositories/drivers_repository_fake_impl.dart';
 import '../../features/drivers/domain/repositories/drivers_repository.dart';
+import '../../features/drivers/domain/usecases/watch_available_drivers.dart';
+import '../../features/drivers/domain/usecases/watch_driver_live_location.dart';
+import '../../features/drivers/presentation/bloc/drivers_bloc.dart';
+import '../../features/location/data/datasources/location_permission_data_source.dart';
+import '../../features/location/data/repositories/location_permission_repository_impl.dart';
+import '../../features/location/domain/repositories/location_permission_repository.dart';
+import '../../features/location/domain/usecases/get_location_permission_status.dart';
+import '../../features/location/domain/usecases/open_location_permission_settings.dart';
+import '../../features/location/domain/usecases/request_location_permission.dart';
+import '../../features/location/presentation/cubit/location_permission_cubit.dart';
 import '../../features/map/data/data_sources/driver_location_data_source.dart';
 import '../../features/map/data/data_sources/local_driver_location_data_source.dart';
 import '../../features/map/data/data_sources/map_platform_data_source.dart';
@@ -24,6 +34,14 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<DriversFakeDataSource>(() => DriversFakeDataSource());
     registerLazySingleton<DriversRepository>(
       () => DriversRepositoryFakeImpl(get<DriversFakeDataSource>()),
+    );
+    registerLazySingleton<LocationPermissionDataSource>(
+      () => LocationPermissionDataSource(),
+    );
+    registerLazySingleton<LocationPermissionRepository>(
+      () => LocationPermissionRepositoryImpl(
+        get<LocationPermissionDataSource>(),
+      ),
     );
     registerLazySingleton<DriverLocationDataSource>(
       () => LocalDriverLocationDataSource(),
@@ -46,8 +64,42 @@ extension GetItInjectableX on GetIt {
     registerFactory<LoadAvailableDriversUseCase>(
       () => LoadAvailableDriversUseCase(get<MapRepository>()),
     );
+    registerFactory<WatchAvailableDriversUseCase>(
+      () => WatchAvailableDriversUseCase(get<DriversRepository>()),
+    );
+    registerFactory<WatchDriverLiveLocationUseCase>(
+      () => WatchDriverLiveLocationUseCase(get<DriversRepository>()),
+    );
     registerFactory<GetMapAvailabilityUseCase>(
       () => GetMapAvailabilityUseCase(get<MapAvailabilityRepository>()),
+    );
+    registerFactory<GetLocationPermissionStatusUseCase>(
+      () => GetLocationPermissionStatusUseCase(
+        get<LocationPermissionRepository>(),
+      ),
+    );
+    registerFactory<RequestLocationPermissionUseCase>(
+      () => RequestLocationPermissionUseCase(
+        get<LocationPermissionRepository>(),
+      ),
+    );
+    registerFactory<OpenLocationPermissionSettingsUseCase>(
+      () => OpenLocationPermissionSettingsUseCase(
+        get<LocationPermissionRepository>(),
+      ),
+    );
+    registerFactory<LocationPermissionCubit>(
+      () => LocationPermissionCubit(
+        getStatusUseCase: get<GetLocationPermissionStatusUseCase>(),
+        requestPermissionUseCase: get<RequestLocationPermissionUseCase>(),
+        openSettingsUseCase: get<OpenLocationPermissionSettingsUseCase>(),
+      ),
+    );
+    registerFactory<DriversBloc>(
+      () => DriversBloc(
+        watchAvailableDriversUseCase: get<WatchAvailableDriversUseCase>(),
+        watchDriverLiveLocationUseCase: get<WatchDriverLiveLocationUseCase>(),
+      ),
     );
     return this;
   }
