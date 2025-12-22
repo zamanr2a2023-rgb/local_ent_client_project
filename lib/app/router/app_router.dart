@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/auth/presentation/screens/login_screen.dart';
 import 'routes.dart';
 
 enum AppRole {
@@ -24,12 +25,15 @@ class AppRouter {
       return _buildUnknownRoute();
     }
 
-    if (!_isRouteAllowed(routeName)) {
-      debugPrint('AppRouter: role=$role blocked from $routeName');
+    final effectiveRole = settings.arguments is AppRole
+        ? settings.arguments as AppRole
+        : role;
+    if (!_isRouteAllowed(routeName, effectiveRole)) {
+      debugPrint('AppRouter: role=$effectiveRole blocked from $routeName');
       return _buildRoute(
         name: AppRoutes.login,
         title: 'Login',
-        body: const SizedBox.shrink(),
+        body: const LoginScreen(),
       );
     }
 
@@ -38,7 +42,7 @@ class AppRouter {
         return _buildRoute(
           name: AppRoutes.login,
           title: 'Login',
-          body: const SizedBox.shrink(),
+          body: const LoginScreen(),
         );
       case AppRoutes.clientHome:
         return _buildRoute(
@@ -74,7 +78,7 @@ class AppRouter {
     return _buildUnknownRoute();
   }
 
-  bool _isRouteAllowed(String routeName) {
+  bool _isRouteAllowed(String routeName, AppRole effectiveRole) {
     if (routeName == AppRoutes.login) {
       return true;
     }
@@ -105,7 +109,7 @@ class AppRouter {
       _ => const <AppRole>{},
     };
 
-    return allowedRoles.contains(role);
+    return allowedRoles.contains(effectiveRole);
   }
 
   Route<dynamic> _buildRoute({
