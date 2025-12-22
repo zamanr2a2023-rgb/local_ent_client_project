@@ -1,6 +1,7 @@
 class AppRoutes {
   const AppRoutes._();
 
+  static const root = '/';
   static const login = '/login';
   static const clientHome = '/client/home';
   static const driverHome = '/driver/home';
