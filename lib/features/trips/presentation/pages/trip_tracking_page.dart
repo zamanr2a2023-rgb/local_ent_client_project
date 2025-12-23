@@ -236,9 +236,13 @@ class _TripTrackingViewState extends State<_TripTrackingView>
                       ),
                       const Spacer(),
                       _TripTrackingActions(
+                        tripId: state.activeTrip?.id ?? _activeTrip?.id,
                         state: state,
-                        onOpenChat: () {
-                          Navigator.of(context).pushNamed(AppRoutes.chat);
+                        onOpenChat: (tripId) {
+                          Navigator.of(context).pushNamed(
+                            AppRoutes.chat,
+                            arguments: tripId,
+                          );
                         },
                         onOpenExternalNavigation: state.activeTrip == null
                             ? null
@@ -413,13 +417,15 @@ class _TripStatusCard extends StatelessWidget {
 
 class _TripTrackingActions extends StatelessWidget {
   const _TripTrackingActions({
+    required this.tripId,
     required this.state,
     required this.onOpenChat,
     required this.onOpenExternalNavigation,
   });
 
+  final String? tripId;
   final TripState state;
-  final VoidCallback onOpenChat;
+  final ValueChanged<String> onOpenChat;
   final VoidCallback? onOpenExternalNavigation;
 
   @override
@@ -438,7 +444,7 @@ class _TripTrackingActions extends StatelessWidget {
             label: 'Chat',
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
-            onPressed: onOpenChat,
+            onPressed: tripId == null ? null : () => onOpenChat(tripId!),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
