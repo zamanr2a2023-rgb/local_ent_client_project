@@ -15,6 +15,7 @@ class TripsRepositoryFakeImpl implements TripsRepository {
   final GoogleRoutingDataSource _routingDataSource;
   final Map<String, Trip> _trips = {};
   final Map<String, StreamController<Trip>> _tripControllers = {};
+  final Map<String, StreamController<Trip?>> _driverTripControllers = {};
 
   @override
   Future<FareEstimate> estimateFare({
@@ -22,17 +23,11 @@ class TripsRepositoryFakeImpl implements TripsRepository {
     required LatLngEntity destination,
     required String driverId,
   }) async {
-    log(
-      'Estimating fare for driverId=$driverId.',
-      name: 'TripsRepository',
-    );
-    final (distanceKm, durationMinutes) =
-        await _routingDataSource.fetchDistanceAndDuration(
-      pickup,
-      destination,
-    );
-    final price = TripPricingConfig.baseFare +
-        distanceKm * TripPricingConfig.ratePerKm;
+    log('Estimating fare for driverId=$driverId.', name: 'TripsRepository');
+    final (distanceKm, durationMinutes) = await _routingDataSource
+        .fetchDistanceAndDuration(pickup, destination);
+    final price =
+        TripPricingConfig.baseFare + distanceKm * TripPricingConfig.ratePerKm;
     log(
       'Fare estimated: distance=${distanceKm.toStringAsFixed(2)}km, '
       'duration=${durationMinutes.toStringAsFixed(1)}min, '
@@ -69,6 +64,7 @@ class TripsRepositoryFakeImpl implements TripsRepository {
     );
     _trips[tripId] = trip;
     _emitTrip(trip);
+    _emitDriverTrip(trip);
     log(
       'Trip requested: $tripId for driverId=$driverId.',
       name: 'TripsRepository',
@@ -87,6 +83,27 @@ class TripsRepositoryFakeImpl implements TripsRepository {
       controller.add(trip);
     }
     log('Watching trip updates for $tripId.', name: 'TripsRepository');
+    return controller.stream;
+  }
+
+  @override
+  Stream<Trip?> watchDriverTrip(String driverId) {
+    final controller = _driverTripControllers.putIfAbsent(
+      driverId,
+      () => StreamController<Trip?>.broadcast(),
+    );
+    final matchingTrips = _trips.values
+        .where((candidate) => candidate.driverId == driverId)
+        .toList(growable: false);
+    final trip = matchingTrips.isEmpty ? null : matchingTrips.first;
+    if (trip != null) {
+      scheduleMicrotask(() {
+        if (!controller.isClosed) {
+          controller.add(trip);
+        }
+      });
+    }
+    log('Watching driver trip updates for $driverId.', name: 'TripsRepository');
     return controller.stream;
   }
 
@@ -110,10 +127,8 @@ class TripsRepositoryFakeImpl implements TripsRepository {
     );
     _trips[tripId] = updated;
     _emitTrip(updated);
-    log(
-      'Trip $tripId updated to status=$status.',
-      name: 'TripsRepository',
-    );
+    _emitDriverTrip(updated);
+    log('Trip $tripId updated to status=$status.', name: 'TripsRepository');
   }
 
   @override
@@ -145,6 +160,19 @@ class TripsRepositoryFakeImpl implements TripsRepository {
       trip.id,
       () => StreamController<Trip>.broadcast(),
     );
+    controller.add(trip);
+  }
+
+  void _emitDriverTrip(Trip trip) {
+    final controller = _driverTripControllers.putIfAbsent(
+      trip.driverId,
+      () => StreamController<Trip?>.broadcast(),
+    );
+    if (trip.status == TripStatus.completed ||
+        trip.status == TripStatus.cancelled) {
+      controller.add(null);
+      return;
+    }
     controller.add(trip);
   }
 }

@@ -10,12 +10,14 @@ class MapView extends StatelessWidget {
     required this.cameraPosition,
     required this.onCameraMove,
     this.myLocationEnabled = false,
+    this.onMapCreated,
   });
 
   final Set<Marker> markers;
   final CameraPosition cameraPosition;
   final ValueChanged<CameraPosition> onCameraMove;
   final bool myLocationEnabled;
+  final ValueChanged<GoogleMapController>? onMapCreated;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,10 @@ class MapView extends StatelessWidget {
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,
       onCameraMove: onCameraMove,
-      onMapCreated: (_) => debugPrint('MapView: Google Map ready.'),
+      onMapCreated: (controller) {
+        debugPrint('MapView: Google Map ready.');
+        onMapCreated?.call(controller);
+      },
     );
   }
 }

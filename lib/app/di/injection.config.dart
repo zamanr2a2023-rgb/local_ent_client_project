@@ -8,15 +8,21 @@ import '../../features/auth/domain/use_cases/sign_out.dart';
 import '../../features/drivers/data/datasources/drivers_fake_datasource.dart';
 import '../../features/drivers/data/repositories/drivers_repository_fake_impl.dart';
 import '../../features/drivers/domain/repositories/drivers_repository.dart';
+import '../../features/drivers/domain/usecases/set_driver_availability.dart';
 import '../../features/drivers/domain/usecases/watch_available_drivers.dart';
 import '../../features/drivers/domain/usecases/watch_driver_live_location.dart';
 import '../../features/drivers/presentation/bloc/drivers_bloc.dart';
+import '../../features/location/data/datasources/device_location_data_source.dart';
+import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
 import '../../features/location/data/datasources/location_permission_data_source.dart';
+import '../../features/location/data/repositories/device_location_repository_impl.dart';
 import '../../features/location/data/repositories/location_permission_repository_impl.dart';
+import '../../features/location/domain/repositories/device_location_repository.dart';
 import '../../features/location/domain/repositories/location_permission_repository.dart';
 import '../../features/location/domain/usecases/get_location_permission_status.dart';
 import '../../features/location/domain/usecases/open_location_permission_settings.dart';
 import '../../features/location/domain/usecases/request_location_permission.dart';
+import '../../features/location/domain/usecases/watch_device_location.dart';
 import '../../features/location/presentation/cubit/location_permission_cubit.dart';
 import '../../features/map/data/data_sources/driver_location_data_source.dart';
 import '../../features/map/data/data_sources/local_driver_location_data_source.dart';
@@ -35,6 +41,7 @@ import '../../features/trips/domain/usecases/estimate_fare.dart';
 import '../../features/trips/domain/usecases/fetch_route_polyline.dart';
 import '../../features/trips/domain/usecases/request_trip.dart';
 import '../../features/trips/domain/usecases/update_trip_status.dart';
+import '../../features/trips/domain/usecases/watch_driver_trip.dart';
 import '../../features/trips/domain/usecases/watch_trip.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
@@ -46,13 +53,18 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<DriversRepository>(
       () => DriversRepositoryFakeImpl(get<DriversFakeDataSource>()),
     );
+    registerLazySingleton<DeviceLocationDataSource>(
+      () => GeolocatorDeviceLocationDataSource(),
+    );
+    registerLazySingleton<DeviceLocationRepository>(
+      () => DeviceLocationRepositoryImpl(get<DeviceLocationDataSource>()),
+    );
     registerLazySingleton<LocationPermissionDataSource>(
       () => LocationPermissionDataSource(),
     );
     registerLazySingleton<LocationPermissionRepository>(
-      () => LocationPermissionRepositoryImpl(
-        get<LocationPermissionDataSource>(),
-      ),
+      () =>
+          LocationPermissionRepositoryImpl(get<LocationPermissionDataSource>()),
     );
     registerLazySingleton<DriverLocationDataSource>(
       () => LocalDriverLocationDataSource(),
@@ -76,9 +88,7 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<TripsRepository>(
       () => TripsRepositoryFakeImpl(get<GoogleRoutingDataSource>()),
     );
-    registerFactory<SignInUseCase>(
-      () => SignInUseCase(get<AuthRepository>()),
-    );
+    registerFactory<SignInUseCase>(() => SignInUseCase(get<AuthRepository>()));
     registerFactory<GetCurrentUserUseCase>(
       () => GetCurrentUserUseCase(get<AuthRepository>()),
     );
@@ -94,6 +104,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<WatchDriverLiveLocationUseCase>(
       () => WatchDriverLiveLocationUseCase(get<DriversRepository>()),
     );
+    registerFactory<SetDriverAvailabilityUseCase>(
+      () => SetDriverAvailabilityUseCase(get<DriversRepository>()),
+    );
     registerFactory<EstimateFareUseCase>(
       () => EstimateFareUseCase(get<TripsRepository>()),
     );
@@ -102,6 +115,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<WatchTripUseCase>(
       () => WatchTripUseCase(get<TripsRepository>()),
+    );
+    registerFactory<WatchDriverTripUseCase>(
+      () => WatchDriverTripUseCase(get<TripsRepository>()),
     );
     registerFactory<UpdateTripStatusUseCase>(
       () => UpdateTripStatusUseCase(get<TripsRepository>()),
@@ -112,15 +128,17 @@ extension GetItInjectableX on GetIt {
     registerFactory<GetMapAvailabilityUseCase>(
       () => GetMapAvailabilityUseCase(get<MapAvailabilityRepository>()),
     );
+    registerFactory<WatchDeviceLocationUseCase>(
+      () => WatchDeviceLocationUseCase(get<DeviceLocationRepository>()),
+    );
     registerFactory<GetLocationPermissionStatusUseCase>(
       () => GetLocationPermissionStatusUseCase(
         get<LocationPermissionRepository>(),
       ),
     );
     registerFactory<RequestLocationPermissionUseCase>(
-      () => RequestLocationPermissionUseCase(
-        get<LocationPermissionRepository>(),
-      ),
+      () =>
+          RequestLocationPermissionUseCase(get<LocationPermissionRepository>()),
     );
     registerFactory<OpenLocationPermissionSettingsUseCase>(
       () => OpenLocationPermissionSettingsUseCase(
