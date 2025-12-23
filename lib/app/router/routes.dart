@@ -5,6 +5,7 @@ class AppRoutes {
   static const login = '/login';
   static const clientHome = '/client/home';
   static const driverHome = '/driver/home';
+  static const driverRequests = '/driver/requests';
   static const trip = '/trip';
   static const chat = '/chat';
 }

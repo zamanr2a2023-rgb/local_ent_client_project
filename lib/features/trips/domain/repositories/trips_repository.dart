@@ -21,6 +21,8 @@ abstract class TripsRepository {
 
   Stream<Trip?> watchDriverTrip(String driverId);
 
+  Stream<List<Trip>> watchDriverRequests(String driverId);
+
   Future<void> updateTripStatus(String tripId, TripStatus status);
 
   Future<List<LatLngEntity>> fetchRoutePolyline({

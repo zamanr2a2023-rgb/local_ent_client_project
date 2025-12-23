@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -24,6 +25,7 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/lat_lng.dart';
 import '../../../trips/domain/usecases/update_trip_status.dart';
 import '../../../trips/domain/usecases/watch_driver_trip.dart';
+import '../../../trips/presentation/pages/driver_incoming_request_page.dart';
 import '../../../trips/presentation/bloc/driver_trip_cubit.dart';
 import '../../../trips/presentation/bloc/driver_trip_state.dart';
 import '../bloc/driver_status_cubit.dart';
@@ -375,7 +377,42 @@ class _DriverTripPanel extends StatelessWidget {
 
         final trip = state.trip;
         if (trip == null) {
-          return const SizedBox.shrink();
+          return AppCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No active trip',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Check incoming requests to accept your next ride.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: 'View incoming requests',
+                  isFullWidth: true,
+                  onPressed: () {
+                    log(
+                      'DriverHomePage: navigating to incoming requests.',
+                      name: 'DriverHomePage',
+                    );
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        settings: const RouteSettings(
+                          name: AppRoutes.driverRequests,
+                        ),
+                        builder: (_) => const DriverIncomingRequestPage(),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
         }
 
         final action = _TripAction.fromTrip(trip);

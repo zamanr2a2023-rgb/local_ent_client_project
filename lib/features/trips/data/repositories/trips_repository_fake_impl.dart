@@ -16,6 +16,8 @@ class TripsRepositoryFakeImpl implements TripsRepository {
   final Map<String, Trip> _trips = {};
   final Map<String, StreamController<Trip>> _tripControllers = {};
   final Map<String, StreamController<Trip?>> _driverTripControllers = {};
+  final Map<String, StreamController<List<Trip>>> _driverRequestControllers =
+      {};
 
   @override
   Future<FareEstimate> estimateFare({
@@ -65,6 +67,7 @@ class TripsRepositoryFakeImpl implements TripsRepository {
     _trips[tripId] = trip;
     _emitTrip(trip);
     _emitDriverTrip(trip);
+    _emitDriverRequests(trip.driverId);
     log(
       'Trip requested: $tripId for driverId=$driverId.',
       name: 'TripsRepository',
@@ -108,6 +111,24 @@ class TripsRepositoryFakeImpl implements TripsRepository {
   }
 
   @override
+  Stream<List<Trip>> watchDriverRequests(String driverId) {
+    final controller = _driverRequestControllers.putIfAbsent(
+      driverId,
+      () => StreamController<List<Trip>>.broadcast(),
+    );
+    scheduleMicrotask(() {
+      if (!controller.isClosed) {
+        controller.add(_requestedTripsForDriver(driverId));
+      }
+    });
+    log(
+      'Watching driver request updates for $driverId.',
+      name: 'TripsRepository',
+    );
+    return controller.stream;
+  }
+
+  @override
   Future<void> updateTripStatus(String tripId, TripStatus status) async {
     final existing = _trips[tripId];
     if (existing == null) {
@@ -128,6 +149,7 @@ class TripsRepositoryFakeImpl implements TripsRepository {
     _trips[tripId] = updated;
     _emitTrip(updated);
     _emitDriverTrip(updated);
+    _emitDriverRequests(updated.driverId);
     log('Trip $tripId updated to status=$status.', name: 'TripsRepository');
   }
 
@@ -174,5 +196,22 @@ class TripsRepositoryFakeImpl implements TripsRepository {
       return;
     }
     controller.add(trip);
+  }
+
+  void _emitDriverRequests(String driverId) {
+    final controller = _driverRequestControllers.putIfAbsent(
+      driverId,
+      () => StreamController<List<Trip>>.broadcast(),
+    );
+    controller.add(_requestedTripsForDriver(driverId));
+  }
+
+  List<Trip> _requestedTripsForDriver(String driverId) {
+    return _trips.values
+        .where(
+          (trip) =>
+              trip.driverId == driverId && trip.status == TripStatus.requested,
+        )
+        .toList(growable: false);
   }
 }

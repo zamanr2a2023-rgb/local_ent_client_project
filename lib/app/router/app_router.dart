@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/drivers/presentation/pages/client_home_page.dart';
 import '../../features/drivers/presentation/pages/driver_home_page.dart';
+import '../../features/trips/presentation/pages/driver_incoming_request_page.dart';
 import 'routes.dart';
 
 enum AppRole { guest, client, driver, admin, superAdmin }
@@ -50,6 +51,12 @@ class AppRouter {
           title: 'Driver Home',
           body: const DriverHomePage(),
         );
+      case AppRoutes.driverRequests:
+        return _buildRoute(
+          name: AppRoutes.driverRequests,
+          title: 'Incoming Requests',
+          body: const DriverIncomingRequestPage(),
+        );
       case AppRoutes.trip:
         return _buildRoute(
           name: AppRoutes.trip,
@@ -84,6 +91,11 @@ class AppRouter {
         AppRole.superAdmin,
       },
       AppRoutes.driverHome => const {
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
+      AppRoutes.driverRequests => const {
         AppRole.driver,
         AppRole.admin,
         AppRole.superAdmin,
@@ -136,6 +148,12 @@ class AppRouter {
           name: AppRoutes.driverHome,
           title: 'Driver Home',
           body: const DriverHomePage(),
+        );
+      case AppRoutes.driverRequests:
+        return _buildRoute(
+          name: AppRoutes.driverRequests,
+          title: 'Incoming Requests',
+          body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
         return _buildRoute(

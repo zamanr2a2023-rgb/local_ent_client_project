@@ -42,6 +42,7 @@ import '../../features/trips/domain/usecases/fetch_route_polyline.dart';
 import '../../features/trips/domain/usecases/request_trip.dart';
 import '../../features/trips/domain/usecases/update_trip_status.dart';
 import '../../features/trips/domain/usecases/watch_driver_trip.dart';
+import '../../features/trips/domain/usecases/watch_driver_requests.dart';
 import '../../features/trips/domain/usecases/watch_trip.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
@@ -118,6 +119,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<WatchDriverTripUseCase>(
       () => WatchDriverTripUseCase(get<TripsRepository>()),
+    );
+    registerFactory<WatchDriverRequestsUseCase>(
+      () => WatchDriverRequestsUseCase(get<TripsRepository>()),
     );
     registerFactory<UpdateTripStatusUseCase>(
       () => UpdateTripStatusUseCase(get<TripsRepository>()),
