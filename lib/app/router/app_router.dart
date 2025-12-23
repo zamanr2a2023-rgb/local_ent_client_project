@@ -2,15 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/drivers/presentation/pages/client_home_page.dart';
+import '../../features/drivers/presentation/pages/driver_home_page.dart';
+import '../../features/trips/presentation/pages/driver_incoming_request_page.dart';
 import 'routes.dart';
 
-enum AppRole {
-  guest,
-  client,
-  driver,
-  admin,
-  superAdmin,
-}
+enum AppRole { guest, client, driver, admin, superAdmin }
 
 class AppRouter {
   AppRouter({required this.role});
@@ -53,7 +49,13 @@ class AppRouter {
         return _buildRoute(
           name: AppRoutes.driverHome,
           title: 'Driver Home',
-          body: const SizedBox.shrink(),
+          body: const DriverHomePage(),
+        );
+      case AppRoutes.driverRequests:
+        return _buildRoute(
+          name: AppRoutes.driverRequests,
+          title: 'Incoming Requests',
+          body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
         return _buildRoute(
@@ -84,27 +86,32 @@ class AppRouter {
 
     final allowedRoles = switch (routeName) {
       AppRoutes.clientHome => const {
-          AppRole.client,
-          AppRole.admin,
-          AppRole.superAdmin,
-        },
+        AppRole.client,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
       AppRoutes.driverHome => const {
-          AppRole.driver,
-          AppRole.admin,
-          AppRole.superAdmin,
-        },
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
+      AppRoutes.driverRequests => const {
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
       AppRoutes.trip => const {
-          AppRole.client,
-          AppRole.driver,
-          AppRole.admin,
-          AppRole.superAdmin,
-        },
+        AppRole.client,
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
       AppRoutes.chat => const {
-          AppRole.client,
-          AppRole.driver,
-          AppRole.admin,
-          AppRole.superAdmin,
-        },
+        AppRole.client,
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
       _ => const <AppRole>{},
     };
 
@@ -140,7 +147,13 @@ class AppRouter {
         return _buildRoute(
           name: AppRoutes.driverHome,
           title: 'Driver Home',
-          body: const SizedBox.shrink(),
+          body: const DriverHomePage(),
+        );
+      case AppRoutes.driverRequests:
+        return _buildRoute(
+          name: AppRoutes.driverRequests,
+          title: 'Incoming Requests',
+          body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
         return _buildRoute(
@@ -180,10 +193,7 @@ class AppRouter {
 }
 
 class _AppScaffold extends StatelessWidget {
-  const _AppScaffold({
-    required this.title,
-    required this.body,
-  });
+  const _AppScaffold({required this.title, required this.body});
 
   final String title;
   final Widget body;
