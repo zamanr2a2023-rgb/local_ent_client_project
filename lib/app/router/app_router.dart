@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/drivers/presentation/pages/client_home_page.dart';
 import '../../features/drivers/presentation/pages/driver_home_page.dart';
+import '../../features/chat/presentation/pages/chat_page.dart';
 import '../../features/trips/presentation/pages/driver_incoming_request_page.dart';
 import 'routes.dart';
 
@@ -64,10 +65,15 @@ class AppRouter {
           body: const SizedBox.shrink(),
         );
       case AppRoutes.chat:
+        final tripId = settings.arguments is String
+            ? settings.arguments as String
+            : null;
         return _buildRoute(
           name: AppRoutes.chat,
           title: 'Chat',
-          body: const SizedBox.shrink(),
+          body: tripId == null || tripId.isEmpty
+              ? const _MissingChatTrip()
+              : ChatPage(tripId: tripId),
         );
     }
 
@@ -165,7 +171,7 @@ class AppRouter {
         return _buildRoute(
           name: AppRoutes.chat,
           title: 'Chat',
-          body: const SizedBox.shrink(),
+          body: const _MissingChatTrip(),
         );
     }
 
@@ -203,6 +209,17 @@ class _AppScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: body,
+    );
+  }
+}
+
+class _MissingChatTrip extends StatelessWidget {
+  const _MissingChatTrip();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Chat is unavailable without an active trip.'),
     );
   }
 }

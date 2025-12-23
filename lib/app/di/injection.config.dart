@@ -5,6 +5,10 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/use_cases/get_current_user.dart';
 import '../../features/auth/domain/use_cases/sign_in.dart';
 import '../../features/auth/domain/use_cases/sign_out.dart';
+import '../../features/chat/data/repositories/chat_repository_fake_impl.dart';
+import '../../features/chat/domain/repositories/chat_repository.dart';
+import '../../features/chat/domain/usecases/send_message.dart';
+import '../../features/chat/domain/usecases/watch_messages.dart';
 import '../../features/drivers/data/datasources/drivers_fake_datasource.dart';
 import '../../features/drivers/data/repositories/drivers_repository_fake_impl.dart';
 import '../../features/drivers/domain/repositories/drivers_repository.dart';
@@ -50,6 +54,7 @@ import '../../core/network/http_client.dart';
 extension GetItInjectableX on GetIt {
   GetIt init() {
     registerLazySingleton<AuthRepository>(() => FakeAuthRepository());
+    registerLazySingleton<ChatRepository>(() => ChatRepositoryFakeImpl());
     registerLazySingleton<DriversFakeDataSource>(() => DriversFakeDataSource());
     registerLazySingleton<DriversRepository>(
       () => DriversRepositoryFakeImpl(get<DriversFakeDataSource>()),
@@ -95,6 +100,12 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<SignOutUseCase>(
       () => SignOutUseCase(get<AuthRepository>()),
+    );
+    registerFactory<WatchMessagesUseCase>(
+      () => WatchMessagesUseCase(get<ChatRepository>()),
+    );
+    registerFactory<SendMessageUseCase>(
+      () => SendMessageUseCase(get<ChatRepository>()),
     );
     registerFactory<LoadAvailableDriversUseCase>(
       () => LoadAvailableDriversUseCase(get<MapRepository>()),

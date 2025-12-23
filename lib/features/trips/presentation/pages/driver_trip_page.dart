@@ -468,6 +468,14 @@ class _DriverTripView extends StatelessWidget {
                         const Spacer(),
                         _DriverTripActions(
                           state: tripState,
+                          onOpenChat: tripState.trip == null
+                              ? null
+                              : () {
+                                  Navigator.of(context).pushNamed(
+                                    AppRoutes.chat,
+                                    arguments: tripState.trip!.id,
+                                  );
+                                },
                           onOpenExternalNavigation: tripState.trip == null
                               ? null
                               : () => onOpenExternalNavigation(tripState.trip!),
@@ -584,10 +592,12 @@ class _DriverTripStatusCard extends StatelessWidget {
 class _DriverTripActions extends StatelessWidget {
   const _DriverTripActions({
     required this.state,
+    required this.onOpenChat,
     required this.onOpenExternalNavigation,
   });
 
   final DriverTripState state;
+  final VoidCallback? onOpenChat;
   final VoidCallback? onOpenExternalNavigation;
 
   @override
@@ -641,6 +651,13 @@ class _DriverTripActions extends StatelessWidget {
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
             onPressed: onOpenExternalNavigation,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: 'Chat',
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: onOpenChat,
           ),
         ],
       ),
