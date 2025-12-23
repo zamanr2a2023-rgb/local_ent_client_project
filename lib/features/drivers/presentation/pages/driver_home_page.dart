@@ -26,6 +26,7 @@ import '../../../trips/domain/entities/lat_lng.dart';
 import '../../../trips/domain/usecases/update_trip_status.dart';
 import '../../../trips/domain/usecases/watch_driver_trip.dart';
 import '../../../trips/presentation/pages/driver_incoming_request_page.dart';
+import '../../../trips/presentation/pages/driver_trip_page.dart';
 import '../../../trips/presentation/bloc/driver_trip_cubit.dart';
 import '../../../trips/presentation/bloc/driver_trip_state.dart';
 import '../bloc/driver_status_cubit.dart';
@@ -488,6 +489,24 @@ class _DriverTripPanel extends StatelessWidget {
                     },
                   ),
                 ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: 'Open trip details',
+                variant: AppButtonVariant.secondary,
+                isFullWidth: true,
+                onPressed: () {
+                  log(
+                    'DriverHomePage: opening active trip details.',
+                    name: 'DriverHomePage',
+                  );
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      settings: const RouteSettings(name: AppRoutes.trip),
+                      builder: (_) => const DriverTripPage(),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         );
