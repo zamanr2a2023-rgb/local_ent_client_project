@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/spacing.dart';
 
+enum AppListTileSize { compact, regular }
+
 class AppListTile extends StatelessWidget {
   const AppListTile({
     super.key,
@@ -11,6 +13,7 @@ class AppListTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.isThreeLine = false,
+    this.size = AppListTileSize.regular,
   });
 
   final String title;
@@ -19,16 +22,14 @@ class AppListTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool isThreeLine;
+  final AppListTileSize size;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
+      contentPadding: _paddingForSize(),
       leading: leading,
       trailing: trailing,
       title: Text(title, style: textTheme.titleMedium),
@@ -38,5 +39,20 @@ class AppListTile extends StatelessWidget {
       isThreeLine: isThreeLine,
       onTap: onTap,
     );
+  }
+
+  EdgeInsets _paddingForSize() {
+    switch (size) {
+      case AppListTileSize.compact:
+        return const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        );
+      case AppListTileSize.regular:
+        return const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        );
+    }
   }
 }

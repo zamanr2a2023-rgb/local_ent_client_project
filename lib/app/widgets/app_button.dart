@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/elevation.dart';
 import '../theme/radius.dart';
+import '../theme/spacing.dart';
 
 enum AppButtonVariant { primary, secondary, danger }
+
+enum AppButtonSize { sm, md, lg }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -11,6 +14,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.variant = AppButtonVariant.primary,
+    this.size = AppButtonSize.md,
     this.isLoading = false,
     this.leading,
     this.trailing,
@@ -20,6 +24,7 @@ class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
+  final AppButtonSize size;
   final bool isLoading;
   final Widget? leading;
   final Widget? trailing;
@@ -31,6 +36,7 @@ class AppButton extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final resolvedStyle = _styleForVariant(colorScheme, textTheme);
+    final resolvedPadding = _paddingForSize();
     final resolvedOnPressed = onPressed == null || isLoading
         ? null
         : () {
@@ -44,7 +50,7 @@ class AppButton extends StatelessWidget {
         style: resolvedStyle,
         onPressed: resolvedOnPressed,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          padding: resolvedPadding,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -65,9 +71,10 @@ class AppButton extends StatelessWidget {
                 )
               else if (leading != null)
                 leading!,
-              if (leading != null || isLoading) const SizedBox(width: 8),
+              if (leading != null || isLoading)
+                const SizedBox(width: AppSpacing.sm),
               Text(label),
-              if (trailing != null) const SizedBox(width: 8),
+              if (trailing != null) const SizedBox(width: AppSpacing.sm),
               if (trailing != null) trailing!,
             ],
           ),
@@ -108,6 +115,26 @@ class AppButton extends StatelessWidget {
           elevation: AppElevation.floating,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
+        );
+    }
+  }
+
+  EdgeInsets _paddingForSize() {
+    switch (size) {
+      case AppButtonSize.sm:
+        return const EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.md,
+        );
+      case AppButtonSize.md:
+        return const EdgeInsets.symmetric(
+          vertical: AppSpacing.md,
+          horizontal: AppSpacing.lg,
+        );
+      case AppButtonSize.lg:
+        return const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.xl,
         );
     }
   }
