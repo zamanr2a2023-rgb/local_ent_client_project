@@ -10,6 +10,7 @@ import '../../../../app/theme/radius.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
@@ -313,7 +314,7 @@ class _ChatMessageCard extends StatelessWidget {
   Color _borderColor(ColorScheme scheme, ChatSenderRole role) {
     return switch (role) {
       ChatSenderRole.client => scheme.outlineVariant,
-      ChatSenderRole.driver => scheme.primary.withOpacity(0.25),
+      ChatSenderRole.driver => scheme.primary.withValues(alpha: 0.25),
       ChatSenderRole.admin => scheme.outlineVariant,
     };
   }

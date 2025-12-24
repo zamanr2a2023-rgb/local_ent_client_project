@@ -41,7 +41,6 @@ class MapVisualStyle {
     bool isHighlighted = false,
     double? rotation,
     Offset? anchor,
-    double? zIndex,
     VoidCallback? onTap,
   }) {
     return _marker(
@@ -52,7 +51,6 @@ class MapVisualStyle {
       hue: isHighlighted ? driverHighlightHue : driverHue,
       rotation: rotation,
       anchor: anchor,
-      zIndex: zIndex,
       onTap: onTap,
     );
   }
@@ -77,7 +75,6 @@ class MapVisualStyle {
     String? snippet,
     double? rotation,
     Offset? anchor,
-    double? zIndex,
     VoidCallback? onTap,
   }) {
     return Marker(
@@ -87,7 +84,6 @@ class MapVisualStyle {
       icon: BitmapDescriptor.defaultMarkerWithHue(hue),
       rotation: rotation ?? 0,
       anchor: anchor ?? const Offset(0.5, 1),
-      zIndex: zIndex ?? 0,
       onTap: onTap,
     );
   }

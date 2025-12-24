@@ -203,7 +203,6 @@ class _ClientHomeView extends StatelessWidget {
               label: driver.name,
               snippet: '${driver.vehicleModel} • ${driver.vehiclePlate}',
               isHighlighted: isSelected,
-              zIndex: isSelected ? 1 : 0,
               onTap: () {
                 _selectDriver(context, driver.id);
               },

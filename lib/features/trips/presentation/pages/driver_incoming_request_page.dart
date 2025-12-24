@@ -532,9 +532,9 @@ class _RequestCountdownIndicatorState extends State<_RequestCountdownIndicator> 
       child: LinearProgressIndicator(
         minHeight: AppSpacing.xs,
         value: _progress,
-        backgroundColor: colorScheme.surfaceVariant,
+        backgroundColor: colorScheme.surfaceContainerHighest,
         valueColor: AlwaysStoppedAnimation<Color>(
-          colorScheme.primary.withOpacity(0.4),
+          colorScheme.primary.withValues(alpha: 0.4),
         ),
       ),
     );
