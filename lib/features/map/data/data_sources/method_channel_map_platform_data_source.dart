@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../app/config/build_config.dart';
 import '../../domain/entities/map_availability.dart';
+import '../../domain/entities/map_availability_reason.dart';
 import 'map_platform_data_source.dart';
 
 class MethodChannelMapPlatformDataSource implements MapPlatformDataSource {
@@ -13,14 +14,14 @@ class MethodChannelMapPlatformDataSource implements MapPlatformDataSource {
     if (!BuildConfig.enableGoogleMaps) {
       debugPrint('MapPlatformDataSource: maps disabled for this build.');
       return const MapAvailability.unavailable(
-        reason: 'Google Maps is disabled for this build.',
+        reason: MapAvailabilityReason.mapsDisabled,
       );
     }
 
     if (kIsWeb) {
       debugPrint('MapPlatformDataSource: maps disabled on web.');
       return const MapAvailability.unavailable(
-        reason: 'Google Maps is not available on web.',
+        reason: MapAvailabilityReason.mapsUnavailableWeb,
       );
     }
 
@@ -36,17 +37,22 @@ class MethodChannelMapPlatformDataSource implements MapPlatformDataSource {
       }
 
       return const MapAvailability.unavailable(
-        reason: 'Google Maps API key is missing.',
+        reason: MapAvailabilityReason.missingApiKey,
       );
     } on MissingPluginException catch (error) {
       debugPrint('MapPlatformDataSource: missing plugin - $error');
       return const MapAvailability.unavailable(
-        reason: 'Maps platform integration is unavailable.',
+        reason: MapAvailabilityReason.platformUnavailable,
       );
     } on PlatformException catch (error) {
       debugPrint('MapPlatformDataSource: platform error - $error');
       return const MapAvailability.unavailable(
-        reason: 'Unable to verify Google Maps availability.',
+        reason: MapAvailabilityReason.platformError,
+      );
+    } catch (error) {
+      debugPrint('MapPlatformDataSource: unexpected error - $error');
+      return const MapAvailability.unavailable(
+        reason: MapAvailabilityReason.unknown,
       );
     }
   }

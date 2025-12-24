@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/map_availability_reason.dart';
 import '../../domain/use_cases/get_map_availability.dart';
 import 'map_availability_state.dart';
 
@@ -13,18 +14,30 @@ class MapAvailabilityCubit extends Cubit<MapAvailabilityState> {
 
   Future<void> loadAvailability() async {
     debugPrint('MapAvailabilityCubit: checking Google Maps availability.');
-    final availability = await _useCase();
+    try {
+      final availability = await _useCase();
 
-    if (availability.isAvailable) {
-      debugPrint('MapAvailabilityCubit: Google Maps available.');
-      emit(const MapAvailabilityState.available());
-    } else {
+      if (availability.isAvailable) {
+        debugPrint('MapAvailabilityCubit: Google Maps available.');
+        emit(const MapAvailabilityState.available());
+      } else {
+        debugPrint(
+          'MapAvailabilityCubit: Google Maps unavailable - ${availability.reason}',
+        );
+        emit(
+          MapAvailabilityState.unavailable(
+            reason: availability.reason ?? MapAvailabilityReason.unknown,
+          ),
+        );
+      }
+    } catch (error, stackTrace) {
       debugPrint(
-        'MapAvailabilityCubit: Google Maps unavailable - ${availability.reason}',
+        'MapAvailabilityCubit: failed to check availability - $error',
       );
+      debugPrint('MapAvailabilityCubit: $stackTrace');
       emit(
-        MapAvailabilityState.unavailable(
-          message: availability.reason ?? 'Google Maps is unavailable.',
+        const MapAvailabilityState.unavailable(
+          reason: MapAvailabilityReason.platformError,
         ),
       );
     }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/usecases/get_location_permission_status.dart';
 import '../../domain/usecases/open_location_permission_settings.dart';
 import '../../domain/usecases/request_location_permission.dart';
+import 'location_permission_failure_reason.dart';
 import 'location_permission_state.dart';
 
 class LocationPermissionCubit extends Cubit<LocationPermissionState> {
@@ -42,7 +43,7 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
       );
       emit(
         const LocationPermissionState.failure(
-          message: 'Unable to check location permission.',
+          failureReason: LocationPermissionFailureReason.checkFailed,
         ),
       );
     }
@@ -59,19 +60,11 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
       }
 
       if (status.isPermanentlyDenied) {
-        emit(
-          const LocationPermissionState.permanentlyDenied(
-            message: 'Location access is blocked. Enable it in settings.',
-          ),
-        );
+        emit(const LocationPermissionState.permanentlyDenied());
         return;
       }
 
-      emit(
-        const LocationPermissionState.denied(
-          message: 'Location access is needed to show your position.',
-        ),
-      );
+      emit(const LocationPermissionState.denied());
     } catch (error, stackTrace) {
       log(
         'Failed to request location permission.',
@@ -81,7 +74,7 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
       );
       emit(
         const LocationPermissionState.failure(
-          message: 'Unable to request location permission.',
+          failureReason: LocationPermissionFailureReason.requestFailed,
         ),
       );
     }
@@ -99,7 +92,7 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
       );
       emit(
         const LocationPermissionState.failure(
-          message: 'Unable to open settings right now.',
+          failureReason: LocationPermissionFailureReason.openSettingsFailed,
         ),
       );
     }

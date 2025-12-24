@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/device_location.dart';
 import '../../domain/usecases/watch_device_location.dart';
+import 'device_location_failure_reason.dart';
 import 'device_location_state.dart';
 
 class DeviceLocationCubit extends Cubit<DeviceLocationState> {
@@ -20,14 +21,14 @@ class DeviceLocationCubit extends Cubit<DeviceLocationState> {
     if (_subscription != null) {
       return;
     }
-    emit(state.copyWith(status: DeviceLocationStatus.loading, message: null));
+    emit(state.copyWith(status: DeviceLocationStatus.loading, failureReason: null));
     _subscription = _watchDeviceLocationUseCase.execute().listen(
       (location) {
         emit(
           state.copyWith(
             status: DeviceLocationStatus.active,
             location: location,
-            message: null,
+            failureReason: null,
           ),
         );
       },
@@ -41,7 +42,7 @@ class DeviceLocationCubit extends Cubit<DeviceLocationState> {
         emit(
           state.copyWith(
             status: DeviceLocationStatus.failure,
-            message: _resolveErrorMessage(error),
+            failureReason: _resolveFailureReason(error),
           ),
         );
       },
@@ -54,11 +55,8 @@ class DeviceLocationCubit extends Cubit<DeviceLocationState> {
     emit(const DeviceLocationState.initial());
   }
 
-  String _resolveErrorMessage(Object error) {
-    if (error is StateError) {
-      return error.message;
-    }
-    return 'Unable to access device location.';
+  DeviceLocationFailureReason _resolveFailureReason(Object error) {
+    return DeviceLocationFailureReason.unavailable;
   }
 
   @override

@@ -4,8 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/user_account.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
+import '../bloc/auth_failure_reason.dart';
 import '../bloc/auth_state.dart';
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
@@ -75,25 +77,27 @@ class _LoginViewState extends State<_LoginView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Sign in',
+                    context.l10n.loginTitle,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Enter your work credentials to access Local Transport.',
+                    context.l10n.loginSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   BlocBuilder<AuthBloc, AuthState>(
                     builder: (context, state) {
                       if (state is AuthFailure) {
+                        final message =
+                            _authErrorMessage(context, state.reason);
                         return Padding(
                           padding: const EdgeInsets.only(
                             bottom: AppSpacing.md,
                           ),
                           child: AppBanner(
-                            title: 'Unable to sign in',
-                            message: state.message,
+                            title: context.l10n.authFailureTitle,
+                            message: message,
                             variant: AppBannerVariant.error,
                             action: TextButton(
                               onPressed: () {
@@ -101,7 +105,7 @@ class _LoginViewState extends State<_LoginView> {
                                     .read<AuthBloc>()
                                     .add(const AuthErrorCleared());
                               },
-                              child: const Text('Dismiss'),
+                              child: Text(context.l10n.dismissAction),
                             ),
                           ),
                         );
@@ -112,8 +116,8 @@ class _LoginViewState extends State<_LoginView> {
                   AppTextField(
                     controller: _emailController,
                     focusNode: _emailFocus,
-                    labelText: 'Email',
-                    hintText: 'client@localtransport.com',
+                    labelText: context.l10n.emailLabel,
+                    hintText: context.l10n.emailHint,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     onSubmitted: (_) {
@@ -125,8 +129,8 @@ class _LoginViewState extends State<_LoginView> {
                   AppTextField(
                     controller: _passwordController,
                     focusNode: _passwordFocus,
-                    labelText: 'Password',
-                    hintText: 'Enter your password',
+                    labelText: context.l10n.passwordLabel,
+                    hintText: context.l10n.passwordHint,
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(context),
@@ -137,7 +141,7 @@ class _LoginViewState extends State<_LoginView> {
                     builder: (context, state) {
                       final isLoading = state is AuthLoading;
                       return AppButton(
-                        label: 'Login',
+                        label: context.l10n.loginCta,
                         isFullWidth: true,
                         isLoading: isLoading,
                         onPressed: isLoading ? null : () => _submit(context),
@@ -166,6 +170,20 @@ class _LoginViewState extends State<_LoginView> {
     final state = context.read<AuthBloc>().state;
     if (state is AuthFailure) {
       context.read<AuthBloc>().add(const AuthErrorCleared());
+    }
+  }
+
+  String _authErrorMessage(BuildContext context, AuthFailureReason reason) {
+    final l10n = context.l10n;
+    switch (reason) {
+      case AuthFailureReason.missingCredentials:
+        return l10n.authMissingCredentials;
+      case AuthFailureReason.invalidEmail:
+        return l10n.authInvalidEmail;
+      case AuthFailureReason.unsupportedRole:
+        return l10n.authUnsupportedRole;
+      case AuthFailureReason.unknown:
+        return l10n.authGenericError;
     }
   }
 

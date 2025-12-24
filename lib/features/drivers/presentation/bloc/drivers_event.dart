@@ -1,5 +1,6 @@
 import '../../domain/entities/driver.dart';
 import '../../domain/entities/driver_live_location.dart';
+import 'drivers_failure_reason.dart';
 
 abstract class DriversEvent {
   const DriversEvent();
@@ -16,9 +17,9 @@ class AvailableDriversUpdated extends DriversEvent {
 }
 
 class DriversFailed extends DriversEvent {
-  const DriversFailed(this.message);
+  const DriversFailed(this.reason);
 
-  final String message;
+  final DriversFailureReason reason;
 }
 
 class DriverLocationUpdated extends DriversEvent {

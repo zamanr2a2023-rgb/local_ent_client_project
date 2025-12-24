@@ -1,0 +1,991 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get appTitle => 'Local Transport';
+
+  @override
+  String get routeLoginTitle => 'Iniciar sessão';
+
+  @override
+  String get routeClientHomeTitle => 'Início do cliente';
+
+  @override
+  String get routeDriverHomeTitle => 'Início do motorista';
+
+  @override
+  String get routeDriverRequestsTitle => 'Pedidos pendentes';
+
+  @override
+  String get routeTripTitle => 'Viagem';
+
+  @override
+  String get routeChatTitle => 'Chat';
+
+  @override
+  String get routeNotFoundTitle => 'Não encontrado';
+
+  @override
+  String get routeNotFoundMessage => 'A página solicitada não foi encontrada.';
+
+  @override
+  String get chatMissingTripMessage =>
+      'O chat não está disponível sem uma viagem ativa.';
+
+  @override
+  String get loginTitle => 'Iniciar sessão';
+
+  @override
+  String get loginSubtitle =>
+      'Introduza as suas credenciais de trabalho para aceder ao Local Transport.';
+
+  @override
+  String get authFailureTitle => 'Não foi possível iniciar sessão';
+
+  @override
+  String get dismissAction => 'Fechar';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailHint => 'client@localtransport.com';
+
+  @override
+  String get passwordLabel => 'Palavra-passe';
+
+  @override
+  String get passwordHint => 'Introduza a sua palavra-passe';
+
+  @override
+  String get loginCta => 'Entrar';
+
+  @override
+  String get authMissingCredentials =>
+      'O email e a palavra-passe são obrigatórios.';
+
+  @override
+  String get authInvalidEmail => 'O endereço de email não é válido.';
+
+  @override
+  String get authUnsupportedRole => 'A conta não tem um perfil suportado.';
+
+  @override
+  String get authGenericError =>
+      'Não foi possível iniciar sessão de momento. Tente novamente.';
+
+  @override
+  String get availableDriversTitle => 'Motoristas disponíveis';
+
+  @override
+  String get driverAvailabilityLoadFailed =>
+      'Não foi possível carregar a disponibilidade dos motoristas.';
+
+  @override
+  String get noDriversAvailable => 'Não há motoristas disponíveis de momento.';
+
+  @override
+  String get driverStatusOnline => 'Online';
+
+  @override
+  String get driverStatusOffline => 'Offline';
+
+  @override
+  String get mapUnavailableTitle => 'Mapa indisponível';
+
+  @override
+  String get mapDisabledMessage =>
+      'O Google Maps está desativado nesta versão.';
+
+  @override
+  String get mapUnavailableWebMessage =>
+      'O Google Maps não está disponível na web.';
+
+  @override
+  String get mapMissingApiKeyMessage =>
+      'A chave da API do Google Maps está em falta.';
+
+  @override
+  String get mapPlatformUnavailableMessage =>
+      'A integração do Google Maps não está disponível.';
+
+  @override
+  String get mapPlatformErrorMessage =>
+      'Não foi possível verificar a disponibilidade do Google Maps.';
+
+  @override
+  String get mapUnavailableMessage => 'O Google Maps não está disponível.';
+
+  @override
+  String get mapDisabledTrackingMessage =>
+      'O Google Maps está desativado nesta versão. Acompanhe viagens na app móvel.';
+
+  @override
+  String get mapDisabledNavigationMessage =>
+      'O Google Maps está desativado nesta versão. Use a app móvel para navegação.';
+
+  @override
+  String get defaultClientName => 'Cliente';
+
+  @override
+  String get defaultDriverName => 'Motorista';
+
+  @override
+  String get locationAccessNeededTitle => 'Acesso à localização necessário';
+
+  @override
+  String get locationAccessNeededMessage =>
+      'Ative a localização para mostrar a sua posição no mapa.';
+
+  @override
+  String get locationBlockedTitle => 'Localização bloqueada';
+
+  @override
+  String get locationBlockedMessage =>
+      'Abra as definições para permitir a localização para o Local Transport.';
+
+  @override
+  String get locationUnavailableTitle => 'Localização indisponível';
+
+  @override
+  String get locationPermissionCheckFailed =>
+      'Não foi possível verificar a permissão de localização.';
+
+  @override
+  String get locationPermissionRequestFailed =>
+      'Não foi possível pedir a permissão de localização.';
+
+  @override
+  String get locationPermissionOpenSettingsFailed =>
+      'Não foi possível abrir as definições neste momento.';
+
+  @override
+  String get allowAction => 'Permitir';
+
+  @override
+  String get openSettingsAction => 'Abrir definições';
+
+  @override
+  String get locationBroadcastNeededMessage =>
+      'Ative a localização para partilhar a sua posição com os passageiros.';
+
+  @override
+  String get locationBlockedSettingsMessage =>
+      'Abra as definições para permitir as permissões de localização.';
+
+  @override
+  String get driversUnavailableTitle => 'Motoristas indisponíveis';
+
+  @override
+  String get driversLoadFailedMessage =>
+      'Não foi possível carregar motoristas neste momento.';
+
+  @override
+  String get requestTripCta => 'Pedir viagem';
+
+  @override
+  String welcomeDriver(Object name) {
+    return 'Bem-vindo, $name';
+  }
+
+  @override
+  String get driverOnlineStatus => 'Está online';
+
+  @override
+  String get driverOfflineStatus => 'Está offline';
+
+  @override
+  String get driverAvailabilityWatchFailed =>
+      'Não foi possível carregar a disponibilidade.';
+
+  @override
+  String get driverAvailabilityUpdateFailed =>
+      'Não foi possível atualizar a disponibilidade.';
+
+  @override
+  String get noActiveTripTitle => 'Sem viagem ativa';
+
+  @override
+  String get noActiveTripMessage =>
+      'Verifique os pedidos pendentes para aceitar a próxima viagem.';
+
+  @override
+  String get viewIncomingRequestsCta => 'Ver pedidos pendentes';
+
+  @override
+  String get currentTripTitle => 'Viagem atual';
+
+  @override
+  String tripClientLabel(Object client) {
+    return 'Cliente: $client';
+  }
+
+  @override
+  String tripPickupLabel(Object location) {
+    return 'Recolha: $location';
+  }
+
+  @override
+  String tripDestinationLabel(Object location) {
+    return 'Destino: $location';
+  }
+
+  @override
+  String get tripStatusLabel => 'Estado';
+
+  @override
+  String get tripFareLabel => 'Tarifa';
+
+  @override
+  String get tripDistanceLabel => 'Distância';
+
+  @override
+  String get tripEtaLabel => 'ETA';
+
+  @override
+  String priceValue(Object price) {
+    return '$price';
+  }
+
+  @override
+  String distanceValue(Object distance) {
+    return '$distance km';
+  }
+
+  @override
+  String durationMinutesValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get openTripDetailsCta => 'Abrir detalhes da viagem';
+
+  @override
+  String get tripStatusRequested => 'Pedido';
+
+  @override
+  String get tripStatusAccepted => 'Aceite';
+
+  @override
+  String get tripStatusArrived => 'Chegado';
+
+  @override
+  String get tripStatusInProgress => 'Em curso';
+
+  @override
+  String get tripStatusCompleted => 'Concluído';
+
+  @override
+  String get tripStatusCancelled => 'Cancelado';
+
+  @override
+  String get acceptTripCta => 'Aceitar viagem';
+
+  @override
+  String get markArrivalCta => 'Marcar chegada';
+
+  @override
+  String get startTripCta => 'Iniciar viagem';
+
+  @override
+  String get endTripCta => 'Terminar viagem';
+
+  @override
+  String tripStatusLabelValue(Object status) {
+    return 'Estado: $status';
+  }
+
+  @override
+  String tripFareValue(Object price) {
+    return 'Tarifa: $price';
+  }
+
+  @override
+  String get requestTripTitle => 'Pedir viagem';
+
+  @override
+  String get pickupLabel => 'Recolha';
+
+  @override
+  String get destinationLabel => 'Destino';
+
+  @override
+  String get locationPending => 'A aguardar confirmação';
+
+  @override
+  String get locationConfirmed => 'Local confirmado';
+
+  @override
+  String get tripUpdateFailedTitle => 'Falha ao atualizar a viagem';
+
+  @override
+  String get confirmPickupCta => 'Confirmar recolha';
+
+  @override
+  String get confirmDestinationCta => 'Confirmar destino';
+
+  @override
+  String get confirmRequestCta => 'Confirmar pedido';
+
+  @override
+  String get clearAction => 'Limpar';
+
+  @override
+  String get estimatedFareTitle => 'Estimativa da viagem';
+
+  @override
+  String get selectPickupTitle => 'Selecionar local de recolha';
+
+  @override
+  String get selectPickupDescription =>
+      'Desloque o mapa até ao ponto de recolha e confirme.';
+
+  @override
+  String get selectDestinationTitle => 'Selecionar destino';
+
+  @override
+  String get selectDestinationDescription =>
+      'Ajuste o mapa até ao destino e confirme.';
+
+  @override
+  String get reviewConfirmTitle => 'Rever e confirmar';
+
+  @override
+  String get reviewConfirmDescription =>
+      'Verifique a estimativa e confirme o pedido.';
+
+  @override
+  String get tripEstimateFailedMessage =>
+      'Não foi possível calcular a estimativa da viagem.';
+
+  @override
+  String get tripRequestFailedMessage => 'Não foi possível pedir a viagem.';
+
+  @override
+  String get tripWatchFailedMessage => 'Não foi possível acompanhar a viagem.';
+
+  @override
+  String get tripUpdateFailedMessage => 'Não foi possível atualizar a viagem.';
+
+  @override
+  String get tripTrackingTitle => 'Acompanhamento da viagem';
+
+  @override
+  String get tripDataUnavailableMessage =>
+      'Os dados da viagem ainda não estão disponíveis.';
+
+  @override
+  String get waitingForTripDetailsMessage => 'A aguardar detalhes da viagem...';
+
+  @override
+  String driverLabel(Object name) {
+    return 'Motorista: $name';
+  }
+
+  @override
+  String vehicleLabel(Object model, Object plate) {
+    return 'Veículo: $model • $plate';
+  }
+
+  @override
+  String get chatTitle => 'Chat';
+
+  @override
+  String get openInGoogleMapsCta => 'Abrir no Google Maps';
+
+  @override
+  String get cancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get activeTripTitle => 'Viagem ativa';
+
+  @override
+  String get routeUpdateTitle => 'Atualização de rota';
+
+  @override
+  String get routeUpdateFailedMessage => 'Não foi possível atualizar a rota.';
+
+  @override
+  String get noActiveTripAssignedMessage =>
+      'Ainda não foi atribuída uma viagem ativa.';
+
+  @override
+  String get noActiveTripIncomingMessage =>
+      'Consulte os pedidos pendentes para aceitar uma viagem.';
+
+  @override
+  String get driverTripWatchFailed =>
+      'Não foi possível carregar a viagem ativa.';
+
+  @override
+  String get driverTripUpdateFailed => 'Não foi possível atualizar a viagem.';
+
+  @override
+  String get incomingRequestsTitle => 'Pedidos pendentes';
+
+  @override
+  String incomingRequestsSubtitle(Object name) {
+    return 'Olá $name, reveja e responda aos pedidos atribuídos.';
+  }
+
+  @override
+  String get requestsTitle => 'Pedidos';
+
+  @override
+  String get requestsUnavailableTitle => 'Pedidos indisponíveis';
+
+  @override
+  String get requestsLoadFailedMessage =>
+      'Não foi possível carregar os pedidos de viagem.';
+
+  @override
+  String get noIncomingRequestsMessage =>
+      'Não há pedidos pendentes neste momento.';
+
+  @override
+  String tripIdLabel(Object id) {
+    return 'Viagem $id';
+  }
+
+  @override
+  String tripRouteSummary(Object pickup, Object destination) {
+    return 'Recolha $pickup → $destination';
+  }
+
+  @override
+  String get selectRequestMessage =>
+      'Selecione um pedido para ver os detalhes.';
+
+  @override
+  String get tripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String estimatedFareValue(Object price) {
+    return 'Estimativa: $price';
+  }
+
+  @override
+  String get requestUpdateFailedMessage =>
+      'Não foi possível atualizar o pedido.';
+
+  @override
+  String get rejectTripCta => 'Rejeitar';
+
+  @override
+  String get chatUnavailableTitle => 'Chat indisponível';
+
+  @override
+  String get chatMessageHint => 'Escreva uma mensagem ao motorista';
+
+  @override
+  String get sendMessageAction => 'Enviar';
+
+  @override
+  String get chatEmptyMessage => 'Ainda não há mensagens.';
+
+  @override
+  String get chatWatchFailedMessage => 'Não foi possível carregar o chat.';
+
+  @override
+  String get chatSendFailedMessage => 'Não foi possível enviar a mensagem.';
+}
+
+/// The translations for Portuguese, as used in Portugal (`pt_PT`).
+class AppLocalizationsPtPt extends AppLocalizationsPt {
+  AppLocalizationsPtPt() : super('pt_PT');
+
+  @override
+  String get appTitle => 'Local Transport';
+
+  @override
+  String get routeLoginTitle => 'Iniciar sessão';
+
+  @override
+  String get routeClientHomeTitle => 'Início do cliente';
+
+  @override
+  String get routeDriverHomeTitle => 'Início do motorista';
+
+  @override
+  String get routeDriverRequestsTitle => 'Pedidos pendentes';
+
+  @override
+  String get routeTripTitle => 'Viagem';
+
+  @override
+  String get routeChatTitle => 'Chat';
+
+  @override
+  String get routeNotFoundTitle => 'Não encontrado';
+
+  @override
+  String get routeNotFoundMessage => 'A página solicitada não foi encontrada.';
+
+  @override
+  String get chatMissingTripMessage =>
+      'O chat não está disponível sem uma viagem ativa.';
+
+  @override
+  String get loginTitle => 'Iniciar sessão';
+
+  @override
+  String get loginSubtitle =>
+      'Introduza as suas credenciais de trabalho para aceder ao Local Transport.';
+
+  @override
+  String get authFailureTitle => 'Não foi possível iniciar sessão';
+
+  @override
+  String get dismissAction => 'Fechar';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailHint => 'client@localtransport.com';
+
+  @override
+  String get passwordLabel => 'Palavra-passe';
+
+  @override
+  String get passwordHint => 'Introduza a sua palavra-passe';
+
+  @override
+  String get loginCta => 'Entrar';
+
+  @override
+  String get authMissingCredentials =>
+      'O email e a palavra-passe são obrigatórios.';
+
+  @override
+  String get authInvalidEmail => 'O endereço de email não é válido.';
+
+  @override
+  String get authUnsupportedRole => 'A conta não tem um perfil suportado.';
+
+  @override
+  String get authGenericError =>
+      'Não foi possível iniciar sessão de momento. Tente novamente.';
+
+  @override
+  String get availableDriversTitle => 'Motoristas disponíveis';
+
+  @override
+  String get driverAvailabilityLoadFailed =>
+      'Não foi possível carregar a disponibilidade dos motoristas.';
+
+  @override
+  String get noDriversAvailable => 'Não há motoristas disponíveis de momento.';
+
+  @override
+  String get driverStatusOnline => 'Online';
+
+  @override
+  String get driverStatusOffline => 'Offline';
+
+  @override
+  String get mapUnavailableTitle => 'Mapa indisponível';
+
+  @override
+  String get mapDisabledMessage =>
+      'O Google Maps está desativado nesta versão.';
+
+  @override
+  String get mapUnavailableWebMessage =>
+      'O Google Maps não está disponível na web.';
+
+  @override
+  String get mapMissingApiKeyMessage =>
+      'A chave da API do Google Maps está em falta.';
+
+  @override
+  String get mapPlatformUnavailableMessage =>
+      'A integração do Google Maps não está disponível.';
+
+  @override
+  String get mapPlatformErrorMessage =>
+      'Não foi possível verificar a disponibilidade do Google Maps.';
+
+  @override
+  String get mapUnavailableMessage => 'O Google Maps não está disponível.';
+
+  @override
+  String get mapDisabledTrackingMessage =>
+      'O Google Maps está desativado nesta versão. Acompanhe viagens na app móvel.';
+
+  @override
+  String get mapDisabledNavigationMessage =>
+      'O Google Maps está desativado nesta versão. Use a app móvel para navegação.';
+
+  @override
+  String get defaultClientName => 'Cliente';
+
+  @override
+  String get defaultDriverName => 'Motorista';
+
+  @override
+  String get locationAccessNeededTitle => 'Acesso à localização necessário';
+
+  @override
+  String get locationAccessNeededMessage =>
+      'Ative a localização para mostrar a sua posição no mapa.';
+
+  @override
+  String get locationBlockedTitle => 'Localização bloqueada';
+
+  @override
+  String get locationBlockedMessage =>
+      'Abra as definições para permitir a localização para o Local Transport.';
+
+  @override
+  String get locationUnavailableTitle => 'Localização indisponível';
+
+  @override
+  String get locationPermissionCheckFailed =>
+      'Não foi possível verificar a permissão de localização.';
+
+  @override
+  String get locationPermissionRequestFailed =>
+      'Não foi possível pedir a permissão de localização.';
+
+  @override
+  String get locationPermissionOpenSettingsFailed =>
+      'Não foi possível abrir as definições neste momento.';
+
+  @override
+  String get allowAction => 'Permitir';
+
+  @override
+  String get openSettingsAction => 'Abrir definições';
+
+  @override
+  String get locationBroadcastNeededMessage =>
+      'Ative a localização para partilhar a sua posição com os passageiros.';
+
+  @override
+  String get locationBlockedSettingsMessage =>
+      'Abra as definições para permitir as permissões de localização.';
+
+  @override
+  String get driversUnavailableTitle => 'Motoristas indisponíveis';
+
+  @override
+  String get driversLoadFailedMessage =>
+      'Não foi possível carregar motoristas neste momento.';
+
+  @override
+  String get requestTripCta => 'Pedir viagem';
+
+  @override
+  String welcomeDriver(Object name) {
+    return 'Bem-vindo, $name';
+  }
+
+  @override
+  String get driverOnlineStatus => 'Está online';
+
+  @override
+  String get driverOfflineStatus => 'Está offline';
+
+  @override
+  String get driverAvailabilityWatchFailed =>
+      'Não foi possível carregar a disponibilidade.';
+
+  @override
+  String get driverAvailabilityUpdateFailed =>
+      'Não foi possível atualizar a disponibilidade.';
+
+  @override
+  String get noActiveTripTitle => 'Sem viagem ativa';
+
+  @override
+  String get noActiveTripMessage =>
+      'Verifique os pedidos pendentes para aceitar a próxima viagem.';
+
+  @override
+  String get viewIncomingRequestsCta => 'Ver pedidos pendentes';
+
+  @override
+  String get currentTripTitle => 'Viagem atual';
+
+  @override
+  String tripClientLabel(Object client) {
+    return 'Cliente: $client';
+  }
+
+  @override
+  String tripPickupLabel(Object location) {
+    return 'Recolha: $location';
+  }
+
+  @override
+  String tripDestinationLabel(Object location) {
+    return 'Destino: $location';
+  }
+
+  @override
+  String get tripStatusLabel => 'Estado';
+
+  @override
+  String get tripFareLabel => 'Tarifa';
+
+  @override
+  String get tripDistanceLabel => 'Distância';
+
+  @override
+  String get tripEtaLabel => 'ETA';
+
+  @override
+  String priceValue(Object price) {
+    return '$price';
+  }
+
+  @override
+  String distanceValue(Object distance) {
+    return '$distance km';
+  }
+
+  @override
+  String durationMinutesValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get openTripDetailsCta => 'Abrir detalhes da viagem';
+
+  @override
+  String get tripStatusRequested => 'Pedido';
+
+  @override
+  String get tripStatusAccepted => 'Aceite';
+
+  @override
+  String get tripStatusArrived => 'Chegado';
+
+  @override
+  String get tripStatusInProgress => 'Em curso';
+
+  @override
+  String get tripStatusCompleted => 'Concluído';
+
+  @override
+  String get tripStatusCancelled => 'Cancelado';
+
+  @override
+  String get acceptTripCta => 'Aceitar viagem';
+
+  @override
+  String get markArrivalCta => 'Marcar chegada';
+
+  @override
+  String get startTripCta => 'Iniciar viagem';
+
+  @override
+  String get endTripCta => 'Terminar viagem';
+
+  @override
+  String tripStatusLabelValue(Object status) {
+    return 'Estado: $status';
+  }
+
+  @override
+  String tripFareValue(Object price) {
+    return 'Tarifa: $price';
+  }
+
+  @override
+  String get requestTripTitle => 'Pedir viagem';
+
+  @override
+  String get pickupLabel => 'Recolha';
+
+  @override
+  String get destinationLabel => 'Destino';
+
+  @override
+  String get locationPending => 'A aguardar confirmação';
+
+  @override
+  String get locationConfirmed => 'Local confirmado';
+
+  @override
+  String get tripUpdateFailedTitle => 'Falha ao atualizar a viagem';
+
+  @override
+  String get confirmPickupCta => 'Confirmar recolha';
+
+  @override
+  String get confirmDestinationCta => 'Confirmar destino';
+
+  @override
+  String get confirmRequestCta => 'Confirmar pedido';
+
+  @override
+  String get clearAction => 'Limpar';
+
+  @override
+  String get estimatedFareTitle => 'Estimativa da viagem';
+
+  @override
+  String get selectPickupTitle => 'Selecionar local de recolha';
+
+  @override
+  String get selectPickupDescription =>
+      'Desloque o mapa até ao ponto de recolha e confirme.';
+
+  @override
+  String get selectDestinationTitle => 'Selecionar destino';
+
+  @override
+  String get selectDestinationDescription =>
+      'Ajuste o mapa até ao destino e confirme.';
+
+  @override
+  String get reviewConfirmTitle => 'Rever e confirmar';
+
+  @override
+  String get reviewConfirmDescription =>
+      'Verifique a estimativa e confirme o pedido.';
+
+  @override
+  String get tripEstimateFailedMessage =>
+      'Não foi possível calcular a estimativa da viagem.';
+
+  @override
+  String get tripRequestFailedMessage => 'Não foi possível pedir a viagem.';
+
+  @override
+  String get tripWatchFailedMessage => 'Não foi possível acompanhar a viagem.';
+
+  @override
+  String get tripUpdateFailedMessage => 'Não foi possível atualizar a viagem.';
+
+  @override
+  String get tripTrackingTitle => 'Acompanhamento da viagem';
+
+  @override
+  String get tripDataUnavailableMessage =>
+      'Os dados da viagem ainda não estão disponíveis.';
+
+  @override
+  String get waitingForTripDetailsMessage => 'A aguardar detalhes da viagem...';
+
+  @override
+  String driverLabel(Object name) {
+    return 'Motorista: $name';
+  }
+
+  @override
+  String vehicleLabel(Object model, Object plate) {
+    return 'Veículo: $model • $plate';
+  }
+
+  @override
+  String get chatTitle => 'Chat';
+
+  @override
+  String get openInGoogleMapsCta => 'Abrir no Google Maps';
+
+  @override
+  String get cancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get activeTripTitle => 'Viagem ativa';
+
+  @override
+  String get routeUpdateTitle => 'Atualização de rota';
+
+  @override
+  String get routeUpdateFailedMessage => 'Não foi possível atualizar a rota.';
+
+  @override
+  String get noActiveTripAssignedMessage =>
+      'Ainda não foi atribuída uma viagem ativa.';
+
+  @override
+  String get noActiveTripIncomingMessage =>
+      'Consulte os pedidos pendentes para aceitar uma viagem.';
+
+  @override
+  String get driverTripWatchFailed =>
+      'Não foi possível carregar a viagem ativa.';
+
+  @override
+  String get driverTripUpdateFailed => 'Não foi possível atualizar a viagem.';
+
+  @override
+  String get incomingRequestsTitle => 'Pedidos pendentes';
+
+  @override
+  String incomingRequestsSubtitle(Object name) {
+    return 'Olá $name, reveja e responda aos pedidos atribuídos.';
+  }
+
+  @override
+  String get requestsTitle => 'Pedidos';
+
+  @override
+  String get requestsUnavailableTitle => 'Pedidos indisponíveis';
+
+  @override
+  String get requestsLoadFailedMessage =>
+      'Não foi possível carregar os pedidos de viagem.';
+
+  @override
+  String get noIncomingRequestsMessage =>
+      'Não há pedidos pendentes neste momento.';
+
+  @override
+  String tripIdLabel(Object id) {
+    return 'Viagem $id';
+  }
+
+  @override
+  String tripRouteSummary(Object pickup, Object destination) {
+    return 'Recolha $pickup → $destination';
+  }
+
+  @override
+  String get selectRequestMessage =>
+      'Selecione um pedido para ver os detalhes.';
+
+  @override
+  String get tripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String estimatedFareValue(Object price) {
+    return 'Estimativa: $price';
+  }
+
+  @override
+  String get requestUpdateFailedMessage =>
+      'Não foi possível atualizar o pedido.';
+
+  @override
+  String get rejectTripCta => 'Rejeitar';
+
+  @override
+  String get chatUnavailableTitle => 'Chat indisponível';
+
+  @override
+  String get chatMessageHint => 'Escreva uma mensagem ao motorista';
+
+  @override
+  String get sendMessageAction => 'Enviar';
+
+  @override
+  String get chatEmptyMessage => 'Ainda não há mensagens.';
+
+  @override
+  String get chatWatchFailedMessage => 'Não foi possível carregar o chat.';
+
+  @override
+  String get chatSendFailedMessage => 'Não foi possível enviar a mensagem.';
+}

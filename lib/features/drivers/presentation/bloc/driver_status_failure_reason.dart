@@ -1,0 +1,4 @@
+enum DriverStatusFailureReason {
+  watchFailed,
+  updateFailed,
+}

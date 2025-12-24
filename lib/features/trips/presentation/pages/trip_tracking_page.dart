@@ -8,6 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/config/build_config.dart';
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/map_availability_messages.dart';
+import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/motion.dart';
 import '../../../../app/theme/spacing.dart';
@@ -25,6 +28,7 @@ import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../domain/entities/trip.dart';
 import '../bloc/trip_bloc.dart';
 import '../bloc/trip_event.dart';
+import '../bloc/trip_failure_reason.dart';
 import '../bloc/trip_state.dart';
 
 class TripTrackingPage extends StatelessWidget {
@@ -225,7 +229,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            'Trip tracking',
+                            context.l10n.tripTrackingTitle,
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ],
@@ -266,8 +270,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
       builder: (context, availabilityState) {
         if (!BuildConfig.enableGoogleMaps) {
           return _MapUnavailable(
-            message:
-                'Google Maps is disabled for this build. Track trips on mobile instead.',
+            message: context.l10n.mapDisabledTrackingMessage,
           );
         }
 
@@ -277,8 +280,10 @@ class _TripTrackingViewState extends State<_TripTrackingView>
 
         if (availabilityState.status == MapAvailabilityStatus.unavailable) {
           return _MapUnavailable(
-            message: availabilityState.message ??
-                'Google Maps is unavailable right now.',
+            message: mapAvailabilityMessage(
+              context,
+              availabilityState.reason,
+            ),
           );
         }
 
@@ -288,8 +293,8 @@ class _TripTrackingViewState extends State<_TripTrackingView>
 
         final trip = state.activeTrip ?? _activeTrip;
         if (trip == null) {
-          return const _MapUnavailable(
-            message: 'Trip data is not available yet.',
+          return _MapUnavailable(
+            message: context.l10n.tripDataUnavailableMessage,
           );
         }
 
@@ -297,7 +302,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
           Marker(
             markerId: const MarkerId('pickup'),
             position: LatLng(trip.pickup.latitude, trip.pickup.longitude),
-            infoWindow: const InfoWindow(title: 'Pickup'),
+            infoWindow: InfoWindow(title: context.l10n.pickupLabel),
             icon: BitmapDescriptor.defaultMarkerWithHue(
               BitmapDescriptor.hueGreen,
             ),
@@ -305,7 +310,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
           Marker(
             markerId: const MarkerId('destination'),
             position: LatLng(trip.destination.latitude, trip.destination.longitude),
-            infoWindow: const InfoWindow(title: 'Destination'),
+            infoWindow: InfoWindow(title: context.l10n.destinationLabel),
             icon: BitmapDescriptor.defaultMarkerWithHue(
               BitmapDescriptor.hueRed,
             ),
@@ -371,18 +376,19 @@ class _TripStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trip = state.activeTrip;
-    if (state.status == TripStateStatus.failure && state.errorMessage != null) {
+    if (state.status == TripStateStatus.failure &&
+        state.failureReason != null) {
       return AppBanner(
-        title: 'Trip update failed',
-        message: state.errorMessage!,
+        title: context.l10n.tripUpdateFailedTitle,
+        message: _tripFailureMessage(context, state.failureReason),
         variant: AppBannerVariant.error,
       );
     }
 
     if (trip == null) {
-      return const AppCard(
+      return AppCard(
         margin: EdgeInsets.zero,
-        child: Text('Waiting for trip details...'),
+        child: Text(context.l10n.waitingForTripDetailsMessage),
       );
     }
 
@@ -394,27 +400,45 @@ class _TripStatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Driver: ${driver.name}',
+            context.l10n.driverLabel(driver.name),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('Client: $clientName'),
+          Text(context.l10n.tripClientLabel(clientName)),
           const SizedBox(height: AppSpacing.xs),
-          Text('Vehicle: ${driver.vehicleModel} • ${driver.vehiclePlate}'),
+          Text(
+            context.l10n.vehicleLabel(
+              driver.vehicleModel,
+              driver.vehiclePlate,
+            ),
+          ),
           const SizedBox(height: AppSpacing.xs),
-          Text('Status: ${trip.status.name.toUpperCase()}'),
+          Text(context.l10n.tripStatusLabelValue(
+            _statusLabel(context, trip.status),
+          )),
           const SizedBox(height: AppSpacing.xs),
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Distance: ', style: textTheme.bodyMedium),
                 TextSpan(
-                  text: '${trip.distanceKm.toStringAsFixed(2)} km',
+                  text: context.l10n.tripDistanceLabel,
+                  style: textTheme.bodyMedium,
+                ),
+                TextSpan(
+                  text: context.l10n.distanceValue(
+                    formatDecimal(context, trip.distanceKm, 2),
+                  ),
                   style: textTheme.distanceSecondary,
                 ),
                 TextSpan(text: ' • ', style: textTheme.bodyMedium),
                 TextSpan(
-                  text: '${trip.durationMinutes} min',
+                  text: context.l10n.durationMinutesValue(
+                    formatDecimal(
+                      context,
+                      trip.durationMinutes.toDouble(),
+                      0,
+                    ),
+                  ),
                   style: textTheme.etaPrimary,
                 ),
               ],
@@ -422,7 +446,9 @@ class _TripStatusCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Fare: ${trip.estimatedPrice.toStringAsFixed(2)}',
+            context.l10n.tripFareValue(
+              formatCurrency(context, trip.estimatedPrice),
+            ),
             style: textTheme.priceLarge,
           ),
         ],
@@ -457,21 +483,21 @@ class _TripTrackingActions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppButton(
-            label: 'Chat',
+            label: context.l10n.chatTitle,
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
             onPressed: tripId == null ? null : () => onOpenChat(tripId!),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Open in Google Maps',
+            label: context.l10n.openInGoogleMapsCta,
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
             onPressed: onOpenExternalNavigation,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Cancel trip',
+            label: context.l10n.cancelTripCta,
             variant: AppButtonVariant.danger,
             isFullWidth: true,
             onPressed: isCancellable
@@ -500,11 +526,46 @@ class _MapUnavailable extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: AppBanner(
-          title: 'Map unavailable',
+          title: context.l10n.mapUnavailableTitle,
           message: message,
           variant: AppBannerVariant.warning,
         ),
       ),
     );
+  }
+}
+
+String _tripFailureMessage(
+  BuildContext context,
+  TripFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? TripFailureReason.watchFailed) {
+    case TripFailureReason.estimateFailed:
+      return l10n.tripEstimateFailedMessage;
+    case TripFailureReason.requestFailed:
+      return l10n.tripRequestFailedMessage;
+    case TripFailureReason.watchFailed:
+      return l10n.tripWatchFailedMessage;
+    case TripFailureReason.updateFailed:
+      return l10n.tripUpdateFailedMessage;
+  }
+}
+
+String _statusLabel(BuildContext context, TripStatus status) {
+  final l10n = context.l10n;
+  switch (status) {
+    case TripStatus.requested:
+      return l10n.tripStatusRequested;
+    case TripStatus.accepted:
+      return l10n.tripStatusAccepted;
+    case TripStatus.arrived:
+      return l10n.tripStatusArrived;
+    case TripStatus.started:
+      return l10n.tripStatusInProgress;
+    case TripStatus.completed:
+      return l10n.tripStatusCompleted;
+    case TripStatus.cancelled:
+      return l10n.tripStatusCancelled;
   }
 }

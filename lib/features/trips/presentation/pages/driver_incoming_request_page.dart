@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/map_availability_messages.dart';
+import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/theme/typography.dart';
 import '../../../../app/widgets/app_banner.dart';
@@ -22,6 +25,7 @@ import '../../domain/entities/trip.dart';
 import '../../domain/usecases/update_trip_status.dart';
 import '../../domain/usecases/watch_driver_requests.dart';
 import '../bloc/driver_requests_cubit.dart';
+import '../bloc/driver_requests_failure_reason.dart';
 import '../bloc/driver_requests_state.dart';
 
 class DriverIncomingRequestPage extends StatefulWidget {
@@ -34,7 +38,8 @@ class DriverIncomingRequestPage extends StatefulWidget {
 
 class _DriverIncomingRequestPageState extends State<DriverIncomingRequestPage> {
   late final String _driverId;
-  late final String _driverName;
+  String? _driverName;
+  bool _didSetDefaultName = false;
 
   @override
   void initState() {
@@ -43,12 +48,21 @@ class _DriverIncomingRequestPageState extends State<DriverIncomingRequestPage> {
     _driverId =
         account?.id ??
         'driver-session-${DateTime.now().millisecondsSinceEpoch}';
-    _driverName = account?.name ?? 'Driver';
+    _driverName = account?.name;
     if (account == null) {
       debugPrint(
         'DriverIncomingRequestPage: no authenticated user, '
         'using session id $_driverId.',
       );
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_driverName == null && !_didSetDefaultName) {
+      _driverName = context.l10n.defaultDriverName;
+      _didSetDefaultName = true;
     }
   }
 
@@ -69,7 +83,9 @@ class _DriverIncomingRequestPageState extends State<DriverIncomingRequestPage> {
           )..initialize(_driverId),
         ),
       ],
-      child: _DriverIncomingRequestView(driverName: _driverName),
+      child: _DriverIncomingRequestView(
+        driverName: _driverName ?? context.l10n.defaultDriverName,
+      ),
     );
   }
 }
@@ -83,10 +99,10 @@ class _DriverIncomingRequestView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<DriverRequestsCubit, DriverRequestsState>(
       listener: (context, state) {
-        if (state.message != null &&
+        if (state.failureReason != null &&
             state.status == DriverRequestsStatus.failure) {
           log(
-            'DriverIncomingRequestPage: ${state.message}.',
+            'DriverIncomingRequestPage: ${state.failureReason}.',
             name: 'DriverIncomingRequestPage',
           );
         }
@@ -97,12 +113,12 @@ class _DriverIncomingRequestView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Incoming requests',
+              context.l10n.incomingRequestsTitle,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Hello $driverName, review and respond to assigned requests.',
+              context.l10n.incomingRequestsSubtitle(driverName),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -131,14 +147,14 @@ class _RequestsListCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Requests',
-                style: Theme.of(context).textTheme.titleLarge,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  context.l10n.requestsTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
             ),
-          ),
           const Divider(height: 1),
           Expanded(
             child: BlocBuilder<DriverRequestsCubit, DriverRequestsState>(
@@ -153,22 +169,23 @@ class _RequestsListCard extends StatelessWidget {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: AppBanner(
-                        title: 'Requests unavailable',
-                        message:
-                            state.message ??
-                            'Unable to load trip requests right now.',
-                        variant: AppBannerVariant.error,
+                    child: AppBanner(
+                      title: context.l10n.requestsUnavailableTitle,
+                      message: _requestsFailureMessage(
+                        context,
+                        state.failureReason,
                       ),
+                      variant: AppBannerVariant.error,
                     ),
-                  );
-                }
+                  ),
+                );
+              }
 
-                if (state.requests.isEmpty) {
-                  return const Center(
-                    child: Text('No incoming requests right now.'),
-                  );
-                }
+              if (state.requests.isEmpty) {
+                return Center(
+                  child: Text(context.l10n.noIncomingRequestsMessage),
+                );
+              }
 
                 return ListView.separated(
                   itemCount: state.requests.length,
@@ -177,10 +194,12 @@ class _RequestsListCard extends StatelessWidget {
                     final trip = state.requests[index];
                     final isSelected = trip.id == state.selectedTripId;
                     return AppListTile(
-                      title: 'Trip ${trip.id}',
+                      title: context.l10n.tripIdLabel(trip.id),
                       subtitle:
-                          'Pickup ${_formatLatLng(trip.pickup)} → '
-                          '${_formatLatLng(trip.destination)}',
+                          context.l10n.tripRouteSummary(
+                            _formatLatLng(trip.pickup),
+                            _formatLatLng(trip.destination),
+                          ),
                       trailing: Icon(
                         isSelected
                             ? Icons.check_circle
@@ -224,10 +243,10 @@ class _RequestDetailCard extends StatelessWidget {
 
         final selectedTrip = trip;
         if (selectedTrip == null) {
-          return const AppCard(
+          return AppCard(
             child: Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: Text('Select a request to see details.'),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Text(context.l10n.selectRequestMessage),
             ),
           );
         }
@@ -240,21 +259,23 @@ class _RequestDetailCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Trip preview',
+                context.l10n.tripPreviewTitle,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: AppSpacing.md),
               Expanded(child: _TripMapPreview(trip: selectedTrip)),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Estimated fare: \$${selectedTrip.estimatedPrice.toStringAsFixed(2)}',
+                context.l10n.estimatedFareValue(
+                  formatCurrency(context, selectedTrip.estimatedPrice),
+                ),
                 style: textTheme.priceLarge,
               ),
               if (state.status == DriverRequestsStatus.failure)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(
-                    state.message ?? 'Unable to update the request.',
+                    _requestsFailureMessage(context, state.failureReason),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -265,7 +286,7 @@ class _RequestDetailCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Reject',
+                      label: context.l10n.rejectTripCta,
                       variant: AppButtonVariant.secondary,
                       isLoading: state.isUpdating,
                       onPressed: state.isUpdating
@@ -278,7 +299,7 @@ class _RequestDetailCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: AppButton(
-                      label: 'Accept',
+                      label: context.l10n.acceptTripCta,
                       isLoading: state.isUpdating,
                       onPressed: state.isUpdating
                           ? null
@@ -313,10 +334,11 @@ class _TripMapPreview extends StatelessWidget {
         if (availabilityState.status == MapAvailabilityStatus.unavailable) {
           return Center(
             child: AppBanner(
-              title: 'Map unavailable',
-              message:
-                  availabilityState.message ??
-                  'Google Maps is unavailable right now.',
+              title: context.l10n.mapUnavailableTitle,
+              message: mapAvailabilityMessage(
+                context,
+                availabilityState.reason,
+              ),
               variant: AppBannerVariant.warning,
             ),
           );
@@ -337,7 +359,7 @@ class _TripMapPreview extends StatelessWidget {
             Marker(
               markerId: const MarkerId('pickup'),
               position: pickup,
-              infoWindow: const InfoWindow(title: 'Pickup'),
+              infoWindow: InfoWindow(title: context.l10n.pickupLabel),
               icon: BitmapDescriptor.defaultMarkerWithHue(
                 BitmapDescriptor.hueRed,
               ),
@@ -345,7 +367,7 @@ class _TripMapPreview extends StatelessWidget {
             Marker(
               markerId: const MarkerId('destination'),
               position: destination,
-              infoWindow: const InfoWindow(title: 'Destination'),
+              infoWindow: InfoWindow(title: context.l10n.destinationLabel),
               icon: BitmapDescriptor.defaultMarkerWithHue(
                 BitmapDescriptor.hueAzure,
               ),
@@ -363,5 +385,18 @@ class _TripMapPreview extends StatelessWidget {
       (start.latitude + end.latitude) / 2,
       (start.longitude + end.longitude) / 2,
     );
+  }
+}
+
+String _requestsFailureMessage(
+  BuildContext context,
+  DriverRequestsFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? DriverRequestsFailureReason.watchFailed) {
+    case DriverRequestsFailureReason.watchFailed:
+      return l10n.requestsLoadFailedMessage;
+    case DriverRequestsFailureReason.updateFailed:
+      return l10n.requestUpdateFailedMessage;
   }
 }

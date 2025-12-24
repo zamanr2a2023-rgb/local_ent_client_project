@@ -1,5 +1,6 @@
 import '../../domain/entities/lat_lng.dart';
 import '../../domain/entities/trip.dart';
+import 'trip_failure_reason.dart';
 
 sealed class TripEvent {
   const TripEvent();
@@ -60,7 +61,7 @@ class TripWatchUpdated extends TripEvent {
 }
 
 class TripWatchFailed extends TripEvent {
-  const TripWatchFailed(this.message);
+  const TripWatchFailed(this.reason);
 
-  final String message;
+  final TripFailureReason reason;
 }

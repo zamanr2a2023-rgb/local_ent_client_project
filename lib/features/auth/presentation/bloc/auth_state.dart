@@ -1,4 +1,5 @@
 import '../../domain/entities/user_account.dart';
+import 'auth_failure_reason.dart';
 
 abstract class AuthState {
   const AuthState();
@@ -13,9 +14,9 @@ class AuthLoading extends AuthState {
 }
 
 class AuthFailure extends AuthState {
-  const AuthFailure(this.message);
+  const AuthFailure(this.reason);
 
-  final String message;
+  final AuthFailureReason reason;
 }
 
 class AuthSuccess extends AuthState {

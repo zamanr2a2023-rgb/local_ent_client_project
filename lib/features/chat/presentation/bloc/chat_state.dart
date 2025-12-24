@@ -1,4 +1,5 @@
 import '../../domain/entities/chat_message.dart';
+import 'chat_failure_reason.dart';
 
 enum ChatStatus { initial, loading, success, failure }
 
@@ -7,31 +8,31 @@ class ChatState {
     required this.status,
     required this.messages,
     this.tripId,
-    this.errorMessage,
+    this.failureReason,
   });
 
   const ChatState.initial()
     : status = ChatStatus.initial,
       messages = const [],
       tripId = null,
-      errorMessage = null;
+      failureReason = null;
 
   final ChatStatus status;
   final List<ChatMessage> messages;
   final String? tripId;
-  final String? errorMessage;
+  final ChatFailureReason? failureReason;
 
   ChatState copyWith({
     ChatStatus? status,
     List<ChatMessage>? messages,
     String? tripId,
-    String? errorMessage,
+    ChatFailureReason? failureReason,
   }) {
     return ChatState(
       status: status ?? this.status,
       messages: messages ?? this.messages,
       tripId: tripId ?? this.tripId,
-      errorMessage: errorMessage,
+      failureReason: failureReason,
     );
   }
 }

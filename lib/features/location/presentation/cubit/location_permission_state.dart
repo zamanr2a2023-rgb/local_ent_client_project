@@ -1,3 +1,5 @@
+import 'location_permission_failure_reason.dart';
+
 enum LocationPermissionStatusType {
   initial,
   requesting,
@@ -10,30 +12,32 @@ enum LocationPermissionStatusType {
 class LocationPermissionState {
   const LocationPermissionState({
     required this.status,
-    this.message,
+    this.failureReason,
   });
 
   final LocationPermissionStatusType status;
-  final String? message;
+  final LocationPermissionFailureReason? failureReason;
 
   const LocationPermissionState.initial()
       : status = LocationPermissionStatusType.initial,
-        message = null;
+        failureReason = null;
 
   const LocationPermissionState.requesting()
       : status = LocationPermissionStatusType.requesting,
-        message = null;
+        failureReason = null;
 
   const LocationPermissionState.granted()
       : status = LocationPermissionStatusType.granted,
-        message = null;
+        failureReason = null;
 
-  const LocationPermissionState.denied({this.message})
-      : status = LocationPermissionStatusType.denied;
+  const LocationPermissionState.denied()
+      : status = LocationPermissionStatusType.denied,
+        failureReason = null;
 
-  const LocationPermissionState.permanentlyDenied({this.message})
-      : status = LocationPermissionStatusType.permanentlyDenied;
+  const LocationPermissionState.permanentlyDenied()
+      : status = LocationPermissionStatusType.permanentlyDenied,
+        failureReason = null;
 
-  const LocationPermissionState.failure({this.message})
+  const LocationPermissionState.failure({required this.failureReason})
       : status = LocationPermissionStatusType.failure;
 }

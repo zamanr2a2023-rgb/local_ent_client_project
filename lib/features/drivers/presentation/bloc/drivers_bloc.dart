@@ -8,6 +8,7 @@ import '../../domain/entities/driver_live_location.dart';
 import '../../domain/usecases/watch_available_drivers.dart';
 import '../../domain/usecases/watch_driver_live_location.dart';
 import 'drivers_event.dart';
+import 'drivers_failure_reason.dart';
 import 'drivers_state.dart';
 
 class DriversBloc extends Bloc<DriversEvent, DriversState> {
@@ -37,7 +38,7 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> {
   ) async {
     log('DriversBloc: starting available drivers subscription.',
         name: 'DriversBloc');
-    emit(state.copyWith(status: DriversStatus.loading, errorMessage: null));
+    emit(state.copyWith(status: DriversStatus.loading, failureReason: null));
 
     await _driversSubscription?.cancel();
     _driversSubscription = _watchAvailableDriversUseCase.execute().listen(
@@ -49,7 +50,7 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> {
           error: error,
           stackTrace: stackTrace,
         );
-        add(DriversFailed(_resolveErrorMessage(error)));
+        add(const DriversFailed(DriversFailureReason.loadFailed));
       },
     );
   }
@@ -80,7 +81,7 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> {
         drivers: event.drivers,
         liveLocations: updatedLocations,
         selectedDriverId: selectedDriverId,
-        errorMessage: null,
+        failureReason: null,
       ),
     );
   }
@@ -92,7 +93,7 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> {
     emit(
       state.copyWith(
         status: DriversStatus.failure,
-        errorMessage: event.message,
+        failureReason: event.reason,
       ),
     );
   }
@@ -142,13 +143,6 @@ class DriversBloc extends Bloc<DriversEvent, DriversState> {
       );
       _locationSubscriptions[driverId] = subscription;
     }
-  }
-
-  String _resolveErrorMessage(Object error) {
-    if (error is FormatException) {
-      return error.message;
-    }
-    return 'Unable to load drivers right now. Please try again.';
   }
 
   @override

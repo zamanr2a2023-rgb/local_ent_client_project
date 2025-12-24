@@ -1,6 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../domain/entities/driver_location.dart';
+import 'map_failure_reason.dart';
 
 enum MapStatus {
   initial,
@@ -16,7 +17,7 @@ class MapState {
     required this.markers,
     required this.cameraPosition,
     required this.zoom,
-    this.errorMessage,
+    this.failureReason,
   });
 
   final MapStatus status;
@@ -24,7 +25,7 @@ class MapState {
   final Set<Marker> markers;
   final CameraPosition cameraPosition;
   final double zoom;
-  final String? errorMessage;
+  final MapFailureReason? failureReason;
 
   factory MapState.initial() {
     const initialTarget = LatLng(37.7749, -122.4194);
@@ -43,7 +44,7 @@ class MapState {
     Set<Marker>? markers,
     CameraPosition? cameraPosition,
     double? zoom,
-    String? errorMessage,
+    MapFailureReason? failureReason,
   }) {
     return MapState(
       status: status ?? this.status,
@@ -51,7 +52,7 @@ class MapState {
       markers: markers ?? this.markers,
       cameraPosition: cameraPosition ?? this.cameraPosition,
       zoom: zoom ?? this.zoom,
-      errorMessage: errorMessage,
+      failureReason: failureReason,
     );
   }
 }
