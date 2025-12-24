@@ -276,32 +276,39 @@ class _DriversBottomSheet extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: AppCard(
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        context.l10n.availableDriversTitle,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const Icon(Icons.keyboard_arrow_up),
-                    ],
+            child: CustomScrollView(
+              controller: controller,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          context.l10n.availableDriversTitle,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const Icon(Icons.keyboard_arrow_up),
+                      ],
+                    ),
                   ),
                 ),
-                const Divider(height: 1),
-                Expanded(
-                  child: BlocBuilder<DriversBloc, DriversState>(
-                    builder: (context, state) {
-                      if (state.status == DriversStatus.loading ||
-                          state.status == DriversStatus.initial) {
-                        return const Center(child: AppLoadingIndicator());
-                      }
+                const SliverToBoxAdapter(child: Divider(height: 1)),
+                BlocBuilder<DriversBloc, DriversState>(
+                  builder: (context, state) {
+                    if (state.status == DriversStatus.loading ||
+                        state.status == DriversStatus.initial) {
+                      return const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(child: AppLoadingIndicator()),
+                      );
+                    }
 
-                      if (state.status == DriversStatus.failure) {
-                        return Center(
+                    if (state.status == DriversStatus.failure) {
+                      return SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
                           child: Padding(
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             child: AppBanner(
@@ -313,24 +320,29 @@ class _DriversBottomSheet extends StatelessWidget {
                               variant: AppBannerVariant.error,
                             ),
                           ),
-                        );
-                      }
+                        ),
+                      );
+                    }
 
-                      if (state.drivers.isEmpty) {
-                        return Center(
+                    if (state.drivers.isEmpty) {
+                      return SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
                           child: Text(
                             context.l10n.noDriversAvailable,
                           ),
-                        );
-                      }
+                        ),
+                      );
+                    }
 
-                      return ListView.separated(
-                        controller: controller,
-                        itemCount: state.drivers.length,
-                        separatorBuilder: (_, index) =>
-                            const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final driver = state.drivers[index];
+                    return SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          if (index.isOdd) {
+                            return const Divider(height: 1);
+                          }
+
+                          final driver = state.drivers[index ~/ 2];
                           final isSelected =
                               driver.id == state.selectedDriverId;
                           final colorScheme = Theme.of(context).colorScheme;
@@ -364,99 +376,105 @@ class _DriversBottomSheet extends StatelessWidget {
                             ),
                           );
                         },
-                      );
-                    },
-                  ),
+                        childCount: (state.drivers.length * 2) - 1,
+                      ),
+                    );
+                  },
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: BlocBuilder<DriversBloc, DriversState>(
-                    builder: (context, state) {
-                      final selectedDriverId = state.selectedDriverId;
-                      final selectedDriver = selectedDriverId == null
-                          ? null
-                          : state.drivers.firstWhere(
-                              (driver) => driver.id == selectedDriverId,
-                            );
-                      final selectedLocation = selectedDriverId == null
-                          ? null
-                          : state.liveLocations[selectedDriverId];
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: BlocBuilder<DriversBloc, DriversState>(
+                      builder: (context, state) {
+                        final selectedDriverId = state.selectedDriverId;
+                        final selectedDriver = selectedDriverId == null
+                            ? null
+                            : state.drivers.firstWhere(
+                                (driver) => driver.id == selectedDriverId,
+                              );
+                        final selectedLocation = selectedDriverId == null
+                            ? null
+                            : state.liveLocations[selectedDriverId];
 
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (selectedDriver == null)
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(bottom: AppSpacing.sm),
-                              child: Text(
-                                context.l10n.selectDriverToContinueHelper,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (selectedDriver == null)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Text(
+                                  context.l10n.selectDriverToContinueHelper,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              )
+                            else
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle,
                                       color: Theme.of(context)
                                           .colorScheme
-                                          .onSurfaceVariant,
+                                          .primary,
                                     ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Text(
+                                      context.l10n.driverSelectedLabel,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            )
-                          else
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(bottom: AppSpacing.sm),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.check_circle,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary,
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Text(
-                                    context.l10n.driverSelectedLabel,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
+                            AppButton(
+                              label: selectedDriver == null
+                                  ? context.l10n.requestTripCta
+                                  : context.l10n.continueWithDriverCta(
+                                      selectedDriver.name,
+                                    ),
+                              size: AppButtonSize.lg,
+                              isFullWidth: true,
+                              onPressed: selectedDriver == null
+                                  ? null
+                                  : () {
+                                      debugPrint(
+                                        'ClientHomePage: requesting trip for '
+                                        'driverId=${selectedDriver.id}.',
+                                      );
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => TripRequestPage(
+                                            clientId: clientId,
+                                            clientName: clientName,
+                                            driver: selectedDriver,
+                                            driverLocation: selectedLocation,
+                                          ),
                                         ),
-                                  ),
-                                ],
-                              ),
+                                      );
+                                    },
                             ),
-                          AppButton(
-                            label: selectedDriver == null
-                                ? context.l10n.requestTripCta
-                                : context.l10n
-                                    .continueWithDriverCta(selectedDriver.name),
-                            size: AppButtonSize.lg,
-                            isFullWidth: true,
-                            onPressed: selectedDriver == null
-                                ? null
-                                : () {
-                                    debugPrint(
-                                      'ClientHomePage: requesting trip for '
-                                      'driverId=${selectedDriver.id}.',
-                                    );
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => TripRequestPage(
-                                          clientId: clientId,
-                                          clientName: clientName,
-                                          driver: selectedDriver,
-                                          driverLocation: selectedLocation,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                          ),
-                        ],
-                      );
-                    },
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
