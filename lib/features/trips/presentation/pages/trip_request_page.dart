@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/config/build_config.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/typography.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -428,6 +429,7 @@ class _TripEstimateCard extends StatelessWidget {
     if (estimate == null) {
       return const SizedBox.shrink();
     }
+    final textTheme = Theme.of(context).textTheme;
     return AppCard(
       margin: EdgeInsets.zero,
       child: Column(
@@ -435,17 +437,28 @@ class _TripEstimateCard extends StatelessWidget {
         children: [
           Text(
             'Estimated fare',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: textTheme.titleMedium,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            '${estimate.distanceKm.toStringAsFixed(2)} km • '
-            '${estimate.durationMinutes} min',
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${estimate.distanceKm.toStringAsFixed(2)} km',
+                  style: textTheme.distanceSecondary,
+                ),
+                TextSpan(text: ' • ', style: textTheme.bodyMedium),
+                TextSpan(
+                  text: '${estimate.durationMinutes} min',
+                  style: textTheme.etaPrimary,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Price: ${estimate.price.toStringAsFixed(2)}',
-            style: Theme.of(context).textTheme.titleLarge,
+            style: textTheme.priceLarge,
           ),
         ],
       ),

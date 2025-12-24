@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/typography.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -452,12 +453,18 @@ class _DriverTripPanel extends StatelessWidget {
                   _TripPill(
                     label: 'Fare',
                     value: '\$${trip.estimatedPrice.toStringAsFixed(2)}',
+                    valueStyle: Theme.of(context).textTheme.priceLarge,
                   ),
                   _TripPill(
                     label: 'Distance',
                     value: '${trip.distanceKm.toStringAsFixed(1)} km',
+                    valueStyle: Theme.of(context).textTheme.distanceSecondary,
                   ),
-                  _TripPill(label: 'ETA', value: '${trip.durationMinutes} min'),
+                  _TripPill(
+                    label: 'ETA',
+                    value: '${trip.durationMinutes} min',
+                    valueStyle: Theme.of(context).textTheme.etaPrimary,
+                  ),
                 ],
               ),
               if (state.status == DriverTripStatus.failure)
@@ -538,13 +545,20 @@ class _DriverTripPanel extends StatelessWidget {
 }
 
 class _TripPill extends StatelessWidget {
-  const _TripPill({required this.label, required this.value});
+  const _TripPill({
+    required this.label,
+    required this.value,
+    this.valueStyle,
+  });
 
   final String label;
   final String value;
+  final TextStyle? valueStyle;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final baseStyle = textTheme.bodySmall;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
@@ -554,9 +568,13 @@ class _TripPill extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
-        '$label: $value',
-        style: Theme.of(context).textTheme.bodySmall,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$label: ', style: baseStyle),
+            TextSpan(text: value, style: valueStyle ?? baseStyle),
+          ],
+        ),
       ),
     );
   }
