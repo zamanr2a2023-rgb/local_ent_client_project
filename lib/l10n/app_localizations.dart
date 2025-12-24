@@ -897,6 +897,12 @@ abstract class AppLocalizations {
   /// **'Recolha {pickup} → {destination}'**
   String tripRouteSummary(Object pickup, Object destination);
 
+  /// No description provided for @tripRouteLabelsSummary.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{pickup} → {destination}'**
+  String tripRouteLabelsSummary(Object pickup, Object destination);
+
   /// No description provided for @selectRequestMessage.
   ///
   /// In pt_PT, this message translates to:

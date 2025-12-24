@@ -210,6 +210,13 @@
       "destination": {}
     }
   },
+  "tripRouteLabelsSummary": "{pickup} → {destination}",
+  "@tripRouteLabelsSummary": {
+    "placeholders": {
+      "pickup": {},
+      "destination": {}
+    }
+  },
   "selectRequestMessage": "Selecione um pedido para ver os detalhes.",
   "tripPreviewTitle": "Pré-visualização da viagem",
   "estimatedFareValue": "Estimativa: {price}",

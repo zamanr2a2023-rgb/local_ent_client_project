@@ -472,6 +472,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String tripRouteLabelsSummary(Object pickup, Object destination) {
+    return '$pickup → $destination';
+  }
+
+  @override
   String get selectRequestMessage =>
       'Selecione um pedido para ver os detalhes.';
 
@@ -974,6 +979,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String tripRouteSummary(Object pickup, Object destination) {
     return 'Recolha $pickup → $destination';
+  }
+
+  @override
+  String tripRouteLabelsSummary(Object pickup, Object destination) {
+    return '$pickup → $destination';
   }
 
   @override

@@ -459,6 +459,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tripRouteLabelsSummary(Object pickup, Object destination) {
+    return '$pickup → $destination';
+  }
+
+  @override
   String get selectRequestMessage => 'Select a request to see details.';
 
   @override

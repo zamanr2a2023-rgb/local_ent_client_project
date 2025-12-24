@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -95,6 +96,8 @@ class _DriverIncomingRequestView extends StatelessWidget {
 
   final String driverName;
 
+  static const double _tabletBreakpoint = 900;
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<DriverRequestsCubit, DriverRequestsState>(
@@ -107,34 +110,59 @@ class _DriverIncomingRequestView extends StatelessWidget {
           );
         }
       },
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.incomingRequestsTitle,
-              style: Theme.of(context).textTheme.headlineSmall,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < _tabletBreakpoint;
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.incomingRequestsTitle,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  context.l10n.incomingRequestsSubtitle(driverName),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Expanded(
+                  child: isCompact
+                      ? const _CompactRequestLayout()
+                      : const _SplitRequestLayout(),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.incomingRequestsSubtitle(driverName),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(flex: 2, child: _RequestsListCard()),
-                  const SizedBox(width: AppSpacing.lg),
-                  Expanded(flex: 3, child: _RequestDetailCard()),
-                ],
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
+  }
+}
+
+class _SplitRequestLayout extends StatelessWidget {
+  const _SplitRequestLayout();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(flex: 2, child: _RequestsListCard()),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(flex: 3, child: _RequestDetailCard()),
+      ],
+    );
+  }
+}
+
+class _CompactRequestLayout extends StatelessWidget {
+  const _CompactRequestLayout();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _RequestDetailCard(isCompact: true);
   }
 }
 
@@ -147,14 +175,14 @@ class _RequestsListCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  context.l10n.requestsTitle,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                context.l10n.requestsTitle,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
+          ),
           const Divider(height: 1),
           Expanded(
             child: BlocBuilder<DriverRequestsCubit, DriverRequestsState>(
@@ -169,23 +197,23 @@ class _RequestsListCard extends StatelessWidget {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: AppBanner(
-                      title: context.l10n.requestsUnavailableTitle,
-                      message: _requestsFailureMessage(
-                        context,
-                        state.failureReason,
+                      child: AppBanner(
+                        title: context.l10n.requestsUnavailableTitle,
+                        message: _requestsFailureMessage(
+                          context,
+                          state.failureReason,
+                        ),
+                        variant: AppBannerVariant.error,
                       ),
-                      variant: AppBannerVariant.error,
                     ),
-                  ),
-                );
-              }
+                  );
+                }
 
-              if (state.requests.isEmpty) {
-                return Center(
-                  child: Text(context.l10n.noIncomingRequestsMessage),
-                );
-              }
+                if (state.requests.isEmpty) {
+                  return Center(
+                    child: Text(context.l10n.noIncomingRequestsMessage),
+                  );
+                }
 
                 return ListView.separated(
                   itemCount: state.requests.length,
@@ -195,11 +223,10 @@ class _RequestsListCard extends StatelessWidget {
                     final isSelected = trip.id == state.selectedTripId;
                     return AppListTile(
                       title: context.l10n.tripIdLabel(trip.id),
-                      subtitle:
-                          context.l10n.tripRouteSummary(
-                            _formatLatLng(trip.pickup),
-                            _formatLatLng(trip.destination),
-                          ),
+                      subtitle: context.l10n.tripRouteLabelsSummary(
+                        _pickupLabel(context),
+                        _destinationLabel(context),
+                      ),
                       trailing: Icon(
                         isSelected
                             ? Icons.check_circle
@@ -221,24 +248,22 @@ class _RequestsListCard extends StatelessWidget {
       ),
     );
   }
-
-  String _formatLatLng(LatLngEntity location) {
-    return '${location.latitude.toStringAsFixed(3)}, '
-        '${location.longitude.toStringAsFixed(3)}';
-  }
 }
 
 class _RequestDetailCard extends StatelessWidget {
+  const _RequestDetailCard({this.isCompact = false});
+
+  final bool isCompact;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<DriverRequestsCubit, DriverRequestsState>(
       builder: (context, state) {
-        Trip? trip;
-        for (final request in state.requests) {
-          if (request.id == state.selectedTripId) {
-            trip = request;
-            break;
-          }
+        Trip? trip = _selectedTrip(state.requests, state.selectedTripId);
+        if (trip == null &&
+            isCompact &&
+            state.requests.isNotEmpty) {
+          trip = state.requests.first;
         }
 
         final selectedTrip = trip;
@@ -246,23 +271,47 @@ class _RequestDetailCard extends StatelessWidget {
           return AppCard(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(context.l10n.selectRequestMessage),
+              child: Text(
+                state.requests.isEmpty
+                    ? context.l10n.noIncomingRequestsMessage
+                    : context.l10n.selectRequestMessage,
+              ),
             ),
           );
         }
 
         final textTheme = Theme.of(context).textTheme;
+        final colorScheme = Theme.of(context).colorScheme;
+        final buttonHeight = AppSpacing.xxl * 2;
 
         return AppCard(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.l10n.tripPreviewTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.md),
+              if (isCompact) ...[
+                _RequestCountdownIndicator(
+                  createdAt: selectedTrip.createdAt,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  context.l10n.tripRouteLabelsSummary(
+                    _pickupLabel(context),
+                    _destinationLabel(context),
+                  ),
+                  style: textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ] else ...[
+                Text(
+                  context.l10n.tripPreviewTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
               Expanded(child: _TripMapPreview(trip: selectedTrip)),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -282,39 +331,84 @@ class _RequestDetailCard extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: context.l10n.rejectTripCta,
-                      variant: AppButtonVariant.secondary,
-                      isLoading: state.isUpdating,
-                      onPressed: state.isUpdating
-                          ? null
-                          : () => context
-                                .read<DriverRequestsCubit>()
-                                .rejectTrip(selectedTrip.id),
+              isCompact
+                  ? Column(
+                      children: [
+                        SizedBox(
+                          height: buttonHeight,
+                          child: AppButton(
+                            label: context.l10n.acceptTripCta,
+                            isFullWidth: true,
+                            isLoading: state.isUpdating,
+                            onPressed: state.isUpdating
+                                ? null
+                                : () => context
+                                      .read<DriverRequestsCubit>()
+                                      .acceptTrip(selectedTrip.id),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          height: buttonHeight,
+                          child: AppButton(
+                            label: context.l10n.rejectTripCta,
+                            variant: AppButtonVariant.secondary,
+                            isFullWidth: true,
+                            isLoading: state.isUpdating,
+                            onPressed: state.isUpdating
+                                ? null
+                                : () => context
+                                      .read<DriverRequestsCubit>()
+                                      .rejectTrip(selectedTrip.id),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: AppButton(
+                            label: context.l10n.rejectTripCta,
+                            variant: AppButtonVariant.secondary,
+                            isLoading: state.isUpdating,
+                            onPressed: state.isUpdating
+                                ? null
+                                : () => context
+                                      .read<DriverRequestsCubit>()
+                                      .rejectTrip(selectedTrip.id),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: AppButton(
+                            label: context.l10n.acceptTripCta,
+                            isLoading: state.isUpdating,
+                            onPressed: state.isUpdating
+                                ? null
+                                : () => context
+                                      .read<DriverRequestsCubit>()
+                                      .acceptTrip(selectedTrip.id),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: AppButton(
-                      label: context.l10n.acceptTripCta,
-                      isLoading: state.isUpdating,
-                      onPressed: state.isUpdating
-                          ? null
-                          : () => context
-                                .read<DriverRequestsCubit>()
-                                .acceptTrip(selectedTrip.id),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         );
       },
     );
+  }
+
+  Trip? _selectedTrip(List<Trip> requests, String? selectedTripId) {
+    if (selectedTripId == null) {
+      return null;
+    }
+    for (final request in requests) {
+      if (request.id == selectedTripId) {
+        return request;
+      }
+    }
+    return null;
   }
 }
 
@@ -387,6 +481,82 @@ class _TripMapPreview extends StatelessWidget {
     );
   }
 }
+
+class _RequestCountdownIndicator extends StatefulWidget {
+  const _RequestCountdownIndicator({required this.createdAt});
+
+  final DateTime createdAt;
+
+  @override
+  State<_RequestCountdownIndicator> createState() =>
+      _RequestCountdownIndicatorState();
+}
+
+class _RequestCountdownIndicatorState extends State<_RequestCountdownIndicator> {
+  static const Duration _requestTimeout = Duration(minutes: 2);
+  Timer? _timer;
+  double _progress = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RequestCountdownIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.createdAt != widget.createdAt) {
+      _startTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _updateProgress();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _updateProgress();
+    });
+  }
+
+  void _updateProgress() {
+    final elapsed = DateTime.now().difference(widget.createdAt);
+    final ratio = elapsed.inMilliseconds / _requestTimeout.inMilliseconds;
+    final nextProgress = (1 - ratio).clamp(0.0, 1.0);
+    if (nextProgress != _progress && mounted) {
+      setState(() {
+        _progress = nextProgress;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppSpacing.xs),
+      child: LinearProgressIndicator(
+        minHeight: AppSpacing.xs,
+        value: _progress,
+        backgroundColor: colorScheme.surfaceVariant,
+        valueColor: AlwaysStoppedAnimation<Color>(
+          colorScheme.primary.withOpacity(0.4),
+        ),
+      ),
+    );
+  }
+}
+
+String _pickupLabel(BuildContext context) => context.l10n.pickupLabel;
+
+String _destinationLabel(BuildContext context) =>
+    context.l10n.destinationLabel;
 
 String _requestsFailureMessage(
   BuildContext context,
