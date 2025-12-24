@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/elevation.dart';
 import '../theme/radius.dart';
 import '../theme/spacing.dart';
 
@@ -29,6 +30,9 @@ class AppCard extends StatelessWidget {
     return Card(
       margin: margin ?? const EdgeInsets.all(AppSpacing.sm),
       color: theme.colorScheme.surface,
+      elevation: AppElevation.card,
+      shadowColor: AppElevation.shadow,
+      surfaceTintColor: AppElevation.surfaceTint,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
       child: onTap == null
           ? content

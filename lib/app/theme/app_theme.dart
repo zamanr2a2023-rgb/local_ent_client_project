@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'colors.dart';
+import 'elevation.dart';
 import 'radius.dart';
 import 'typography.dart';
 
@@ -63,8 +64,10 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: colorScheme.surface,
-        elevation: 0,
+        elevation: AppElevation.card,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+        shadowColor: AppElevation.shadow,
+        surfaceTintColor: AppElevation.surfaceTint,
       ),
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant,
@@ -101,6 +104,9 @@ class AppTheme {
           foregroundColor: colorScheme.onPrimary,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
           textStyle: textTheme.labelLarge,
+          elevation: AppElevation.floating,
+          shadowColor: AppElevation.shadow,
+          surfaceTintColor: AppElevation.surfaceTint,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -128,7 +134,9 @@ class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colorScheme.surface,
-        surfaceTintColor: colorScheme.surfaceTint,
+        surfaceTintColor: AppElevation.surfaceTint,
+        elevation: AppElevation.sheet,
+        shadowColor: AppElevation.shadow,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheet),
       ),
     );
