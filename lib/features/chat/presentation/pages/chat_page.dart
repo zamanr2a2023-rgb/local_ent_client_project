@@ -2,13 +2,14 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/radius.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
-import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
@@ -77,6 +78,10 @@ class _ChatPageState extends State<ChatPage> {
     if (trimmed.isEmpty) {
       return;
     }
+    log(
+      'ChatPage: sending message length=${trimmed.length}.',
+      name: 'ChatPage',
+    );
     _chatBloc.add(MessageSent(tripId: widget.tripId, text: trimmed));
     _messageController.clear();
     _messageFocusNode.requestFocus();
@@ -152,6 +157,7 @@ class _ChatMessagesList extends StatelessWidget {
 
   final ChatStatus status;
   final List<ChatMessage> messages;
+  static const Duration _groupThreshold = Duration(minutes: 5);
 
   @override
   Widget build(BuildContext context) {
@@ -165,57 +171,164 @@ class _ChatMessagesList extends StatelessWidget {
 
     return ListView.separated(
       itemCount: messages.length,
-      separatorBuilder: (context, index) =>
-          const SizedBox(height: AppSpacing.sm),
+      separatorBuilder: (context, index) {
+        final current = messages[index];
+        final next = messages[index + 1];
+        final isGroupBreak = _isGroupBreak(current, next);
+        return SizedBox(height: isGroupBreak ? AppSpacing.lg : AppSpacing.xs);
+      },
       itemBuilder: (context, index) {
         final message = messages[index];
-        return _ChatMessageCard(message: message);
+        final previous = index > 0 ? messages[index - 1] : null;
+        final isGroupStart =
+            previous == null || _isGroupBreak(previous, message);
+        return _ChatMessageCard(
+          message: message,
+          showTimestamp: isGroupStart,
+          showSenderLabel: isGroupStart,
+        );
       },
     );
+  }
+
+  bool _isGroupBreak(ChatMessage previous, ChatMessage current) {
+    if (previous.senderId != current.senderId ||
+        previous.senderRole != current.senderRole) {
+      return true;
+    }
+    return current.sentAt.difference(previous.sentAt).abs() > _groupThreshold;
   }
 }
 
 class _ChatMessageCard extends StatelessWidget {
-  const _ChatMessageCard({required this.message});
+  const _ChatMessageCard({
+    required this.message,
+    required this.showTimestamp,
+    required this.showSenderLabel,
+  });
 
   final ChatMessage message;
+  final bool showTimestamp;
+  final bool showSenderLabel;
 
   @override
   Widget build(BuildContext context) {
-    final alignment = switch (message.senderRole) {
-      ChatSenderRole.client => Alignment.centerLeft,
-      ChatSenderRole.driver => Alignment.centerRight,
-      ChatSenderRole.admin => Alignment.center,
-    };
+    final alignment = _alignmentFor(message.senderRole);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isAdmin = message.senderRole == ChatSenderRole.admin;
+    final bubbleColor = _bubbleColor(colorScheme, message.senderRole);
+    final borderColor = _borderColor(colorScheme, message.senderRole);
+    final metadataStyle = theme.textTheme.labelSmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+    final messageStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontStyle: isAdmin ? FontStyle.italic : FontStyle.normal,
+      color: isAdmin ? colorScheme.onSurfaceVariant : colorScheme.onSurface,
+    );
 
     return Align(
       alignment: alignment,
-      child: AppCard(
-        margin: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              message.senderRole.name.toUpperCase(),
-              style: Theme.of(context).textTheme.labelMedium,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return ConstrainedBox(
+            constraints:
+                BoxConstraints(maxWidth: constraints.maxWidth * 0.8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: bubbleColor,
+                borderRadius: AppRadius.card,
+                border: Border.all(color: borderColor, width: 1),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: _contentAlignment(message.senderRole),
+                  children: [
+                    if (showSenderLabel)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: Text(
+                          _senderLabel(context),
+                          style: metadataStyle,
+                          textAlign: _textAlign(message.senderRole),
+                        ),
+                      ),
+                    Text(
+                      message.text,
+                      style: messageStyle,
+                      textAlign: _textAlign(message.senderRole),
+                    ),
+                    if (showTimestamp)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Text(
+                          _formatTime(context, message.sentAt),
+                          style: metadataStyle,
+                          textAlign: _textAlign(message.senderRole),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(message.text),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              _formatTime(message.sentAt),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  String _formatTime(DateTime time) {
-    final hours = time.hour.toString().padLeft(2, '0');
-    final minutes = time.minute.toString().padLeft(2, '0');
-    return '$hours:$minutes';
+  Alignment _alignmentFor(ChatSenderRole role) {
+    return switch (role) {
+      ChatSenderRole.client => Alignment.centerLeft,
+      ChatSenderRole.driver => Alignment.centerRight,
+      ChatSenderRole.admin => Alignment.center,
+    };
+  }
+
+  CrossAxisAlignment _contentAlignment(ChatSenderRole role) {
+    return switch (role) {
+      ChatSenderRole.client => CrossAxisAlignment.start,
+      ChatSenderRole.driver => CrossAxisAlignment.end,
+      ChatSenderRole.admin => CrossAxisAlignment.center,
+    };
+  }
+
+  TextAlign _textAlign(ChatSenderRole role) {
+    return switch (role) {
+      ChatSenderRole.client => TextAlign.left,
+      ChatSenderRole.driver => TextAlign.right,
+      ChatSenderRole.admin => TextAlign.center,
+    };
+  }
+
+  Color _bubbleColor(ColorScheme scheme, ChatSenderRole role) {
+    return switch (role) {
+      ChatSenderRole.client => scheme.surfaceContainerHigh,
+      ChatSenderRole.driver => scheme.primaryContainer,
+      ChatSenderRole.admin => scheme.surfaceContainerLow,
+    };
+  }
+
+  Color _borderColor(ColorScheme scheme, ChatSenderRole role) {
+    return switch (role) {
+      ChatSenderRole.client => scheme.outlineVariant,
+      ChatSenderRole.driver => scheme.primary.withOpacity(0.25),
+      ChatSenderRole.admin => scheme.outlineVariant,
+    };
+  }
+
+  String _senderLabel(BuildContext context) {
+    return switch (message.senderRole) {
+      ChatSenderRole.client => context.l10n.chatSenderClientLabel,
+      ChatSenderRole.driver => context.l10n.chatSenderDriverLabel,
+      ChatSenderRole.admin => context.l10n.chatSenderAdminLabel,
+    };
+  }
+
+  String _formatTime(BuildContext context, DateTime time) {
+    final locale = Localizations.localeOf(context).toString();
+    return DateFormat.Hm(locale).format(time);
   }
 }
 

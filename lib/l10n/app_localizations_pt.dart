@@ -502,6 +502,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatMessageHint => 'Escreva uma mensagem ao motorista';
 
   @override
+  String get chatSenderClientLabel => 'Cliente';
+
+  @override
+  String get chatSenderDriverLabel => 'Motorista';
+
+  @override
+  String get chatSenderAdminLabel => 'Sistema';
+
+  @override
   String get sendMessageAction => 'Enviar';
 
   @override
@@ -1010,6 +1019,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get chatMessageHint => 'Escreva uma mensagem ao motorista';
+
+  @override
+  String get chatSenderClientLabel => 'Cliente';
+
+  @override
+  String get chatSenderDriverLabel => 'Motorista';
+
+  @override
+  String get chatSenderAdminLabel => 'Sistema';
 
   @override
   String get sendMessageAction => 'Enviar';

@@ -945,6 +945,24 @@ abstract class AppLocalizations {
   /// **'Escreva uma mensagem ao motorista'**
   String get chatMessageHint;
 
+  /// No description provided for @chatSenderClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get chatSenderClientLabel;
+
+  /// No description provided for @chatSenderDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get chatSenderDriverLabel;
+
+  /// No description provided for @chatSenderAdminLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sistema'**
+  String get chatSenderAdminLabel;
+
   /// No description provided for @sendMessageAction.
   ///
   /// In pt_PT, this message translates to:
