@@ -15,6 +15,7 @@ import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../../map/presentation/bloc/map_event.dart';
 import '../../../map/presentation/bloc/map_failure_reason.dart';
 import '../../../map/presentation/bloc/map_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 
@@ -83,6 +84,7 @@ class _ClientHomeView extends StatelessWidget {
                                       .add(MapCameraUpdated(
                                         zoom: position.zoom,
                                       )),
+                                  mapStyle: MapStyle.premium,
                                 );
                               },
                             );

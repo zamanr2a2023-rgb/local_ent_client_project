@@ -53,6 +53,72 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dismissAction => 'Fechar';
 
   @override
+  String get cancelAction => 'Cancelar';
+
+  @override
+  String get accountAction => 'Conta';
+
+  @override
+  String get accountSheetTitle => 'A sua conta';
+
+  @override
+  String get accountSheetSubtitle => 'Gerir sessão e preferências';
+
+  @override
+  String get accountSheetSignedInLabel => 'Sessão iniciada';
+
+  @override
+  String get accountSheetPreferencesHint =>
+      'As preferências ficam disponíveis em breve.';
+
+  @override
+  String get logoutAction => 'Terminar sessão';
+
+  @override
+  String get logoutConfirmTitle => 'Terminar sessão?';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Tem a certeza de que pretende terminar a sessão?';
+
+  @override
+  String get logoutFailedMessage =>
+      'Não foi possível terminar a sessão. Tente novamente.';
+
+  @override
+  String get cancelAction => 'Cancelar';
+
+  @override
+  String get accountAction => 'Conta';
+
+  @override
+  String get accountSheetTitle => 'A sua conta';
+
+  @override
+  String get accountSheetSubtitle => 'Gerir sessão e preferências';
+
+  @override
+  String get accountSheetSignedInLabel => 'Sessão iniciada';
+
+  @override
+  String get accountSheetPreferencesHint =>
+      'As preferências ficam disponíveis em breve.';
+
+  @override
+  String get logoutAction => 'Terminar sessão';
+
+  @override
+  String get logoutConfirmTitle => 'Terminar sessão?';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Tem a certeza de que pretende terminar a sessão?';
+
+  @override
+  String get logoutFailedMessage =>
+      'Não foi possível terminar a sessão. Tente novamente.';
+
+  @override
   String get emailLabel => 'Email';
 
   @override
@@ -80,6 +146,82 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get authGenericError =>
       'Não foi possível iniciar sessão de momento. Tente novamente.';
+
+  @override
+  String clientHomeGreeting(Object name) {
+    return 'Olá, $name';
+  }
+
+  @override
+  String get clientHomeSubtitle => 'Planeie a sua próxima viagem com conforto.';
+
+  @override
+  String get clientHomeServiceArea => 'Cabo Verde';
+
+  @override
+  String get clientHomeSheetTitle => 'Viagens próximas';
+
+  @override
+  String get destinationInputTitle => 'Para onde vamos?';
+
+  @override
+  String get destinationInputLabel => 'Destino';
+
+  @override
+  String get destinationInputHint => 'Introduza a morada ou local';
+
+  @override
+  String get destinationInputHelper =>
+      'Pode ajustar o destino no mapa mais tarde.';
+
+  @override
+  String driverHomeGreeting(Object name) {
+    return 'Olá, $name';
+  }
+
+  @override
+  String get driverHomeSubtitle => 'Esteja pronto para aceitar novas viagens.';
+
+  @override
+  String get driverAvailabilityTitle => 'Disponibilidade';
+
+  @override
+  String clientHomeGreeting(Object name) {
+    return 'Olá, $name';
+  }
+
+  @override
+  String get clientHomeSubtitle => 'Planeie a sua próxima viagem com conforto.';
+
+  @override
+  String get clientHomeServiceArea => 'Cabo Verde';
+
+  @override
+  String get clientHomeSheetTitle => 'Viagens próximas';
+
+  @override
+  String get destinationInputTitle => 'Para onde vamos?';
+
+  @override
+  String get destinationInputLabel => 'Destino';
+
+  @override
+  String get destinationInputHint => 'Introduza a morada ou local';
+
+  @override
+  String get destinationInputHelper =>
+      'Pode ajustar o destino no mapa mais tarde.';
+
+  @override
+  String driverHomeGreeting(Object name) {
+    return 'Olá, $name';
+  }
+
+  @override
+  String get driverHomeSubtitle => 'Esteja pronto para aceitar novas viagens.';
+
+  @override
+  String get driverAvailabilityTitle => 'Disponibilidade';
 
   @override
   String get availableDriversTitle => 'Motoristas disponíveis';

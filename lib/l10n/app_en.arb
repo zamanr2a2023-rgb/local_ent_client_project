@@ -14,6 +14,16 @@
   "loginSubtitle": "Enter your work credentials to access Local Transport.",
   "authFailureTitle": "Unable to sign in",
   "dismissAction": "Dismiss",
+  "cancelAction": "Cancel",
+  "accountAction": "Account",
+  "accountSheetTitle": "Your account",
+  "accountSheetSubtitle": "Manage your session and preferences",
+  "accountSheetSignedInLabel": "Signed in",
+  "accountSheetPreferencesHint": "Preferences will be available soon.",
+  "logoutAction": "Sign out",
+  "logoutConfirmTitle": "Sign out?",
+  "logoutConfirmMessage": "Are you sure you want to sign out?",
+  "logoutFailedMessage": "Unable to sign out. Please try again.",
   "emailLabel": "Email",
   "emailHint": "client@localtransport.com",
   "passwordLabel": "Password",
@@ -23,6 +33,27 @@
   "authInvalidEmail": "The email address is invalid.",
   "authUnsupportedRole": "The account role is not supported.",
   "authGenericError": "Unable to sign in right now. Please try again.",
+  "clientHomeGreeting": "Hi, {name}",
+  "@clientHomeGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "clientHomeSubtitle": "Plan your next ride with comfort.",
+  "clientHomeServiceArea": "Cabo Verde",
+  "clientHomeSheetTitle": "Nearby rides",
+  "destinationInputTitle": "Where to?",
+  "destinationInputLabel": "Destination",
+  "destinationInputHint": "Enter an address or place",
+  "destinationInputHelper": "You can fine-tune the destination on the map later.",
+  "driverHomeGreeting": "Hi, {name}",
+  "@driverHomeGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "driverHomeSubtitle": "Stay ready to accept new trips.",
+  "driverAvailabilityTitle": "Availability",
   "availableDriversTitle": "Available drivers",
   "driverAvailabilityLoadFailed": "Unable to load driver availability.",
   "noDriversAvailable": "No drivers are currently available.",

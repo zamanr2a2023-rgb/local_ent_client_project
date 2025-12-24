@@ -8,14 +8,17 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
 import '../../../../app/l10n/number_formatters.dart';
+import '../../../../app/router/app_router.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/theme/typography.dart';
+import '../../../../app/widgets/app_account_sheet.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
+import '../../../auth/domain/use_cases/sign_out.dart';
 import '../../../location/presentation/cubit/device_location_cubit.dart';
 import '../../../location/presentation/cubit/device_location_state.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
@@ -25,6 +28,7 @@ import '../../../location/domain/usecases/watch_device_location.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -240,6 +244,7 @@ class _DriverHomeViewState extends State<_DriverHomeView> {
                         locationState.status == DeviceLocationStatus.active,
                     onCameraMove: (_) {},
                     onMapCreated: _handleMapCreated,
+                    mapStyle: MapStyle.premium,
                   );
                 },
               );
@@ -250,7 +255,13 @@ class _DriverHomeViewState extends State<_DriverHomeView> {
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
-                  _DriverAvailabilityCard(driverName: widget.driverName),
+                  _DriverHeaderCard(
+                    driverName: widget.driverName,
+                    onProfileTap: () =>
+                        _openAccountSheet(context, widget.driverName),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const _DriverAvailabilityCard(),
                   const SizedBox(height: AppSpacing.md),
                   BlocBuilder<LocationPermissionCubit, LocationPermissionState>(
                     builder: (context, state) {
@@ -320,10 +331,68 @@ class _DriverHomeViewState extends State<_DriverHomeView> {
   }
 }
 
-class _DriverAvailabilityCard extends StatelessWidget {
-  const _DriverAvailabilityCard({required this.driverName});
+class _DriverHeaderCard extends StatelessWidget {
+  const _DriverHeaderCard({
+    required this.driverName,
+    required this.onProfileTap,
+  });
 
   final String driverName;
+  final VoidCallback onProfileTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      margin: EdgeInsets.zero,
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: colorScheme.primaryContainer,
+            foregroundColor: colorScheme.onPrimaryContainer,
+            child: Text(_initialFor(driverName)),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.driverHomeGreeting(driverName),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  context.l10n.driverHomeSubtitle,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: onProfileTap,
+            icon: const Icon(Icons.person_outline),
+            tooltip: context.l10n.accountAction,
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _initialFor(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      return '?';
+    }
+    return trimmed.substring(0, 1).toUpperCase();
+  }
+}
+
+class _DriverAvailabilityCard extends StatelessWidget {
+  const _DriverAvailabilityCard();
 
   @override
   Widget build(BuildContext context) {
@@ -335,8 +404,8 @@ class _DriverAvailabilityCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.l10n.welcomeDriver(driverName),
-                style: Theme.of(context).textTheme.titleLarge,
+                context.l10n.driverAvailabilityTitle,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.sm),
               Row(
@@ -690,5 +759,62 @@ String _driverTripFailureMessage(
       return l10n.driverTripWatchFailed;
     case DriverTripFailureReason.updateFailed:
       return l10n.driverTripUpdateFailed;
+  }
+}
+
+Future<void> _openAccountSheet(
+  BuildContext context,
+  String driverName,
+) async {
+  await AppAccountSheet.show(
+    context: context,
+    userName: driverName,
+    onSignOut: () => _confirmSignOut(context),
+  );
+}
+
+Future<void> _confirmSignOut(BuildContext context) async {
+  final l10n = context.l10n;
+  final shouldSignOut = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.logoutConfirmTitle),
+      content: Text(l10n.logoutConfirmMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancelAction),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.logoutAction),
+        ),
+      ],
+    ),
+  );
+
+  if (shouldSignOut != true) {
+    return;
+  }
+
+  log('DriverHomePage: signing out.', name: 'DriverHomePage');
+  try {
+    await serviceLocator<SignOutUseCase>().execute();
+    if (!context.mounted) {
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (route) => false,
+      arguments: AppRole.guest,
+    );
+  } catch (error) {
+    log('DriverHomePage: sign-out failed.', name: 'DriverHomePage', error: error);
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.logoutFailedMessage)),
+    );
   }
 }

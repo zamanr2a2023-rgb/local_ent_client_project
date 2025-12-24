@@ -53,6 +53,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dismissAction => 'Dismiss';
 
   @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get accountAction => 'Account';
+
+  @override
+  String get accountSheetTitle => 'Your account';
+
+  @override
+  String get accountSheetSubtitle => 'Manage your session and preferences';
+
+  @override
+  String get accountSheetSignedInLabel => 'Signed in';
+
+  @override
+  String get accountSheetPreferencesHint => 'Preferences will be available soon.';
+
+  @override
+  String get logoutAction => 'Sign out';
+
+  @override
+  String get logoutConfirmTitle => 'Sign out?';
+
+  @override
+  String get logoutConfirmMessage => 'Are you sure you want to sign out?';
+
+  @override
+  String get logoutFailedMessage => 'Unable to sign out. Please try again.';
+
+  @override
   String get emailLabel => 'Email';
 
   @override
@@ -79,6 +109,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authGenericError =>
       'Unable to sign in right now. Please try again.';
+
+  @override
+  String clientHomeGreeting(Object name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get clientHomeSubtitle => 'Plan your next ride with comfort.';
+
+  @override
+  String get clientHomeServiceArea => 'Cabo Verde';
+
+  @override
+  String get clientHomeSheetTitle => 'Nearby rides';
+
+  @override
+  String get destinationInputTitle => 'Where to?';
+
+  @override
+  String get destinationInputLabel => 'Destination';
+
+  @override
+  String get destinationInputHint => 'Enter an address or place';
+
+  @override
+  String get destinationInputHelper =>
+      'You can fine-tune the destination on the map later.';
+
+  @override
+  String driverHomeGreeting(Object name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get driverHomeSubtitle => 'Stay ready to accept new trips.';
+
+  @override
+  String get driverAvailabilityTitle => 'Availability';
 
   @override
   String get availableDriversTitle => 'Available drivers';

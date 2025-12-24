@@ -14,11 +14,13 @@ import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
+import '../../../../app/widgets/app_text_field.dart';
 import '../../../drivers/domain/entities/driver.dart';
 import '../../../drivers/domain/entities/driver_live_location.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_overlay.dart';
 import '../../../map/presentation/widgets/map_view.dart';
@@ -41,12 +43,14 @@ class TripRequestPage extends StatelessWidget {
     required this.clientName,
     required this.driver,
     this.driverLocation,
+    this.destinationLabel,
   });
 
   final String clientId;
   final String clientName;
   final Driver driver;
   final DriverLiveLocation? driverLocation;
+  final String? destinationLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +77,7 @@ class TripRequestPage extends StatelessWidget {
         clientName: clientName,
         driver: driver,
         driverLocation: driverLocation,
+        destinationLabel: destinationLabel,
       ),
     );
   }
@@ -84,12 +89,14 @@ class _TripRequestView extends StatefulWidget {
     required this.clientName,
     required this.driver,
     this.driverLocation,
+    this.destinationLabel,
   });
 
   final String clientId;
   final String clientName;
   final Driver driver;
   final DriverLiveLocation? driverLocation;
+  final String? destinationLabel;
 
   @override
   State<_TripRequestView> createState() => _TripRequestViewState();
@@ -101,11 +108,26 @@ class _TripRequestViewState extends State<_TripRequestView> {
   bool _hasNavigated = false;
   LatLng _mapCenter = _fallbackCamera.target;
   _TripSelectionStep _selectionStep = _TripSelectionStep.selectPickup;
+  late final TextEditingController _destinationController;
 
   static const CameraPosition _fallbackCamera = CameraPosition(
     target: LatLng(37.7749, -122.4194),
     zoom: 13,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _destinationController = TextEditingController(
+      text: widget.destinationLabel,
+    );
+  }
+
+  @override
+  void dispose() {
+    _destinationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +181,18 @@ class _TripRequestViewState extends State<_TripRequestView> {
                       isReview: _selectionStep == _TripSelectionStep.review,
                     ),
                     const SizedBox(height: AppSpacing.sm),
+                    _TripDestinationInputCard(
+                      controller: _destinationController,
+                      onChanged: (value) {
+                        setState(() {});
+                        if (value.isNotEmpty) {
+                          debugPrint(
+                            'TripRequestPage: destination input updated.',
+                          );
+                        }
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     _TripLocationCard(
                       title: context.l10n.pickupLabel,
                       status: _pickup == null
@@ -172,6 +206,9 @@ class _TripRequestViewState extends State<_TripRequestView> {
                       status: _destination == null
                           ? context.l10n.locationPending
                           : context.l10n.locationConfirmed,
+                      subtitle: _destinationController.text.isEmpty
+                          ? null
+                          : _destinationController.text,
                       onClear: _destination == null ? null : _clearDestination,
                     ),
                     if (state.status == TripStateStatus.failure &&
@@ -236,6 +273,7 @@ class _TripRequestViewState extends State<_TripRequestView> {
           disabledPlaceholder: _MapUnavailable(
             message: context.l10n.mapDisabledMessage,
           ),
+          mapStyle: MapStyle.premium,
         );
       },
     );
@@ -466,11 +504,13 @@ class _TripLocationCard extends StatelessWidget {
   const _TripLocationCard({
     required this.title,
     required this.status,
+    this.subtitle,
     this.onClear,
   });
 
   final String title;
   final String status;
+  final String? subtitle;
   final VoidCallback? onClear;
 
   @override
@@ -496,6 +536,16 @@ class _TripLocationCard extends StatelessWidget {
                   status,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -504,6 +554,48 @@ class _TripLocationCard extends StatelessWidget {
               onPressed: onClear,
               child: Text(context.l10n.clearAction),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TripDestinationInputCard extends StatelessWidget {
+  const _TripDestinationInputCard({
+    required this.controller,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.destinationInputTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppTextField(
+            controller: controller,
+            labelText: context.l10n.destinationInputLabel,
+            hintText: context.l10n.destinationInputHint,
+            prefixIcon: const Icon(Icons.search),
+            textInputAction: TextInputAction.search,
+            onChanged: onChanged,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            context.l10n.destinationInputHelper,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
         ],
       ),
     );

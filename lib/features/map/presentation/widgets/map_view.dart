@@ -13,6 +13,7 @@ class MapView extends StatelessWidget {
     this.myLocationEnabled = false,
     this.onMapCreated,
     this.disabledPlaceholder,
+    this.mapStyle,
   });
 
   final Set<Marker> markers;
@@ -22,6 +23,7 @@ class MapView extends StatelessWidget {
   final bool myLocationEnabled;
   final ValueChanged<GoogleMapController>? onMapCreated;
   final Widget? disabledPlaceholder;
+  final String? mapStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,10 @@ class MapView extends StatelessWidget {
       onCameraMove: onCameraMove,
       onMapCreated: (controller) {
         debugPrint('MapView: Google Map ready.');
+        if (mapStyle != null) {
+          debugPrint('MapView: applying map style.');
+          controller.setMapStyle(mapStyle);
+        }
         onMapCreated?.call(controller);
       },
     );

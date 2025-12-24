@@ -25,6 +25,7 @@ import '../../../drivers/domain/usecases/watch_driver_live_location.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_overlay.dart';
 import '../../../map/presentation/widgets/map_view.dart';
@@ -345,6 +346,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
             _mapController = controller;
             log('TripTrackingPage: map ready.', name: 'TripTrackingPage');
           },
+          mapStyle: MapStyle.premium,
         );
       },
     );
