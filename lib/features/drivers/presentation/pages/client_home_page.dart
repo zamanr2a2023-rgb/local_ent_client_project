@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -206,7 +207,7 @@ class _ClientHomeView extends StatelessWidget {
                 snippet: '${driver.vehicleModel} • ${driver.vehiclePlate}',
               ),
               onTap: () {
-                context.read<DriversBloc>().add(DriverSelected(driver.id));
+                _selectDriver(context, driver.id);
               },
             );
           },
@@ -335,29 +336,34 @@ class _DriversBottomSheet extends StatelessWidget {
                           final driver = state.drivers[index];
                           final isSelected =
                               driver.id == state.selectedDriverId;
-                          return AppListTile(
-                            title: driver.name,
-                            subtitle:
-                                '${driver.vehicleModel} • ${driver.vehiclePlate}',
-                            leading: CircleAvatar(
-                              backgroundColor: isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context).colorScheme.surfaceTint,
-                              child: Text(driver.name.substring(0, 1)),
+                          final colorScheme = Theme.of(context).colorScheme;
+                          return Material(
+                            color: isSelected
+                                ? colorScheme.primaryContainer
+                                : Colors.transparent,
+                            child: AppListTile(
+                              title: driver.name,
+                              subtitle:
+                                  '${driver.vehicleModel} • ${driver.vehiclePlate}',
+                              leading: CircleAvatar(
+                                backgroundColor: isSelected
+                                    ? colorScheme.primary
+                                    : colorScheme.surfaceTint,
+                                child: Text(driver.name.substring(0, 1)),
+                              ),
+                              trailing: Icon(
+                                isSelected
+                                    ? Icons.check_circle
+                                    : Icons.radio_button_unchecked,
+                                color: isSelected
+                                    ? colorScheme.primary
+                                    : colorScheme.outlineVariant,
+                              ),
+                              onTap: () => _selectDriver(
+                                context,
+                                driver.id,
+                              ),
                             ),
-                            trailing: Icon(
-                              isSelected
-                                  ? Icons.check_circle
-                                  : Icons.radio_button_unchecked,
-                              color: isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant,
-                            ),
-                            onTap: () => context
-                                .read<DriversBloc>()
-                                .add(DriverSelected(driver.id)),
                           );
                         },
                       );
@@ -378,27 +384,78 @@ class _DriversBottomSheet extends StatelessWidget {
                           ? null
                           : state.liveLocations[selectedDriverId];
 
-                      return AppButton(
-                        label: context.l10n.requestTripCta,
-                        isFullWidth: true,
-                        onPressed: selectedDriver == null
-                            ? null
-                            : () {
-                                debugPrint(
-                                  'ClientHomePage: requesting trip for '
-                                  'driverId=${selectedDriver.id}.',
-                                );
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => TripRequestPage(
-                                      clientId: clientId,
-                                      clientName: clientName,
-                                      driver: selectedDriver,
-                                      driverLocation: selectedLocation,
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (selectedDriver == null)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(bottom: AppSpacing.sm),
+                              child: Text(
+                                context.l10n.selectDriverToContinueHelper,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
                                     ),
+                              ),
+                            )
+                          else
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(bottom: AppSpacing.sm),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.check_circle,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
-                                );
-                              },
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    context.l10n.driverSelectedLabel,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          AppButton(
+                            label: selectedDriver == null
+                                ? context.l10n.requestTripCta
+                                : context.l10n
+                                    .continueWithDriverCta(selectedDriver.name),
+                            isFullWidth: true,
+                            onPressed: selectedDriver == null
+                                ? null
+                                : () {
+                                    debugPrint(
+                                      'ClientHomePage: requesting trip for '
+                                      'driverId=${selectedDriver.id}.',
+                                    );
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => TripRequestPage(
+                                          clientId: clientId,
+                                          clientName: clientName,
+                                          driver: selectedDriver,
+                                          driverLocation: selectedLocation,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -436,4 +493,10 @@ String _locationFailureMessage(
     case LocationPermissionFailureReason.openSettingsFailed:
       return l10n.locationPermissionOpenSettingsFailed;
   }
+}
+
+void _selectDriver(BuildContext context, String driverId) {
+  debugPrint('ClientHomePage: selecting driverId=$driverId.');
+  HapticFeedback.selectionClick();
+  context.read<DriversBloc>().add(DriverSelected(driverId));
 }

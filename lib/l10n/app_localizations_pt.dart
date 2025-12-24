@@ -191,6 +191,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get requestTripCta => 'Pedir viagem';
 
   @override
+  String get selectDriverToContinueHelper =>
+      'Selecione um motorista para continuar';
+
+  @override
+  String get driverSelectedLabel => 'Motorista selecionado';
+
+  @override
+  String continueWithDriverCta(Object driverName) {
+    return 'Continuar com $driverName';
+  }
+
+  @override
   String welcomeDriver(Object name) {
     return 'Bem-vindo, $name';
   }
@@ -682,6 +694,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get requestTripCta => 'Pedir viagem';
+
+  @override
+  String get selectDriverToContinueHelper =>
+      'Selecione um motorista para continuar';
+
+  @override
+  String get driverSelectedLabel => 'Motorista selecionado';
+
+  @override
+  String continueWithDriverCta(Object driverName) {
+    return 'Continuar com $driverName';
+  }
 
   @override
   String welcomeDriver(Object name) {
