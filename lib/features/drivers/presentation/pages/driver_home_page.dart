@@ -25,6 +25,7 @@ import '../../../location/domain/usecases/watch_device_location.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/lat_lng.dart';
@@ -221,10 +222,11 @@ class _DriverHomeViewState extends State<_DriverHomeView> {
                   final position =
                       _currentPosition ?? _fallbackCameraPosition.target;
                   final markers = <Marker>{
-                    Marker(
-                      markerId: MarkerId(widget.driverId),
+                    MapVisualStyle.driverMarker(
+                      id: widget.driverId,
                       position: position,
-                      infoWindow: InfoWindow(title: widget.driverName),
+                      label: widget.driverName,
+                      isHighlighted: true,
                     ),
                   };
 

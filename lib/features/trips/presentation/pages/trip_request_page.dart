@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../../../app/config/build_config.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
@@ -20,6 +19,9 @@ import '../../../drivers/domain/entities/driver_live_location.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_visual_style.dart';
+import '../../../map/presentation/widgets/map_overlay.dart';
+import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/lat_lng.dart';
 import '../../domain/usecases/estimate_fare.dart';
 import '../../domain/usecases/fetch_route_polyline.dart';
@@ -133,70 +135,67 @@ class _TripRequestViewState extends State<_TripRequestView> {
           return Stack(
             children: [
               _buildMapLayer(state),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.arrow_back),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            context.l10n.requestTripTitle,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _TripInstructionCard(
-                        title: _instructionTitle(context),
-                        description: _instructionDescription(context),
-                        isReview: _selectionStep == _TripSelectionStep.review,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _TripLocationCard(
-                        title: context.l10n.pickupLabel,
-                        status: _pickup == null
-                            ? context.l10n.locationPending
-                            : context.l10n.locationConfirmed,
-                        onClear: _pickup == null ? null : _clearPickup,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _TripLocationCard(
-                        title: context.l10n.destinationLabel,
-                        status: _destination == null
-                            ? context.l10n.locationPending
-                            : context.l10n.locationConfirmed,
-                        onClear: _destination == null ? null : _clearDestination,
-                      ),
-                      if (state.status == TripStateStatus.failure &&
-                          state.failureReason != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        AppBanner(
-                          title: context.l10n.tripUpdateFailedTitle,
-                          message: _tripFailureMessage(
-                            context,
-                            state.failureReason,
-                          ),
-                          variant: AppBannerVariant.error,
+              MapOverlay(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.arrow_back),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          context.l10n.requestTripTitle,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ],
-                      if (_shouldShowEstimate(state) &&
-                          _selectionStep == _TripSelectionStep.review) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        _TripEstimateCard(
-                          state: state,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _TripInstructionCard(
+                      title: _instructionTitle(context),
+                      description: _instructionDescription(context),
+                      isReview: _selectionStep == _TripSelectionStep.review,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _TripLocationCard(
+                      title: context.l10n.pickupLabel,
+                      status: _pickup == null
+                          ? context.l10n.locationPending
+                          : context.l10n.locationConfirmed,
+                      onClear: _pickup == null ? null : _clearPickup,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _TripLocationCard(
+                      title: context.l10n.destinationLabel,
+                      status: _destination == null
+                          ? context.l10n.locationPending
+                          : context.l10n.locationConfirmed,
+                      onClear: _destination == null ? null : _clearDestination,
+                    ),
+                    if (state.status == TripStateStatus.failure &&
+                        state.failureReason != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      AppBanner(
+                        title: context.l10n.tripUpdateFailedTitle,
+                        message: _tripFailureMessage(
+                          context,
+                          state.failureReason,
                         ),
-                      ],
-                      const Spacer(),
-                      _buildFooter(context, state),
+                        variant: AppBannerVariant.error,
+                      ),
                     ],
-                  ),
+                    if (_shouldShowEstimate(state) &&
+                        _selectionStep == _TripSelectionStep.review) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _TripEstimateCard(
+                        state: state,
+                      ),
+                    ],
+                    const Spacer(),
+                    _buildFooter(context, state),
+                  ],
                 ),
               ),
               if (_selectionStep != _TripSelectionStep.review)
@@ -213,12 +212,6 @@ class _TripRequestViewState extends State<_TripRequestView> {
   Widget _buildMapLayer(TripState state) {
     return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
       builder: (context, availabilityState) {
-        if (!BuildConfig.enableGoogleMaps) {
-          return _MapUnavailable(
-            message: context.l10n.mapDisabledMessage,
-          );
-        }
-
         if (availabilityState.status == MapAvailabilityStatus.loading) {
           return const Center(child: AppLoadingIndicator());
         }
@@ -232,16 +225,17 @@ class _TripRequestViewState extends State<_TripRequestView> {
           );
         }
 
-        return GoogleMap(
-          initialCameraPosition: _initialCameraPosition(),
-          markers: _buildMarkers(),
-          polylines: _buildPolylines(state),
+        return MapView(
+          cameraPosition: _initialCameraPosition(),
+          markers: _buildMarkers(context),
+          polylines: _buildPolylines(context, state),
           onCameraMove: (position) => _mapCenter = position.target,
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
           onMapCreated: (_) {
             log('TripRequestPage: map ready.', name: 'TripRequestPage');
           },
+          disabledPlaceholder: _MapUnavailable(
+            message: context.l10n.mapDisabledMessage,
+          ),
         );
       },
     );
@@ -283,62 +277,52 @@ class _TripRequestViewState extends State<_TripRequestView> {
     _requestFareEstimate();
   }
 
-  Set<Marker> _buildMarkers() {
+  Set<Marker> _buildMarkers(BuildContext context) {
     final markers = <Marker>{};
     final driverLocation = widget.driverLocation;
     if (driverLocation != null) {
       markers.add(
-        Marker(
-          markerId: MarkerId('driver-${widget.driver.id}'),
+        MapVisualStyle.driverMarker(
+          id: 'driver-${widget.driver.id}',
           position: LatLng(driverLocation.latitude, driverLocation.longitude),
-          infoWindow: InfoWindow(
-            title: widget.driver.name,
-            snippet: '${widget.driver.vehicleModel} • ${widget.driver.vehiclePlate}',
-          ),
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            BitmapDescriptor.hueAzure,
-          ),
+          label: widget.driver.name,
+          snippet:
+              '${widget.driver.vehicleModel} • ${widget.driver.vehiclePlate}',
+          isHighlighted: true,
         ),
       );
     }
     if (_pickup != null) {
       markers.add(
-        Marker(
-          markerId: const MarkerId('pickup'),
+        MapVisualStyle.pickupMarker(
           position: _pickup!,
-          infoWindow: InfoWindow(title: context.l10n.pickupLabel),
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            BitmapDescriptor.hueGreen,
-          ),
+          label: context.l10n.pickupLabel,
         ),
       );
     }
     if (_destination != null) {
       markers.add(
-        Marker(
-          markerId: const MarkerId('destination'),
+        MapVisualStyle.destinationMarker(
           position: _destination!,
-          infoWindow: InfoWindow(title: context.l10n.destinationLabel),
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            BitmapDescriptor.hueRed,
-          ),
+          label: context.l10n.destinationLabel,
         ),
       );
     }
     return markers;
   }
 
-  Set<Polyline> _buildPolylines(TripState state) {
+  Set<Polyline> _buildPolylines(
+    BuildContext context,
+    TripState state,
+  ) {
     if (!_shouldShowEstimate(state) || state.polyline == null) {
       return {};
     }
 
     return {
-      Polyline(
-        polylineId: const PolylineId('route'),
+      MapVisualStyle.routePolyline(
+        context: context,
         points: state.polyline!,
-        color: Theme.of(context).colorScheme.primary,
-        width: 5,
       ),
     };
   }

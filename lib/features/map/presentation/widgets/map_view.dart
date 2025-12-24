@@ -8,27 +8,32 @@ class MapView extends StatelessWidget {
     super.key,
     required this.markers,
     required this.cameraPosition,
-    required this.onCameraMove,
+    this.polylines = const {},
+    this.onCameraMove,
     this.myLocationEnabled = false,
     this.onMapCreated,
+    this.disabledPlaceholder,
   });
 
   final Set<Marker> markers;
   final CameraPosition cameraPosition;
-  final ValueChanged<CameraPosition> onCameraMove;
+  final Set<Polyline> polylines;
+  final ValueChanged<CameraPosition>? onCameraMove;
   final bool myLocationEnabled;
   final ValueChanged<GoogleMapController>? onMapCreated;
+  final Widget? disabledPlaceholder;
 
   @override
   Widget build(BuildContext context) {
     if (!BuildConfig.enableGoogleMaps) {
       debugPrint('MapView: Google Maps disabled for this build.');
-      return const SizedBox.shrink();
+      return disabledPlaceholder ?? const SizedBox.shrink();
     }
 
     return GoogleMap(
       initialCameraPosition: cameraPosition,
       markers: markers,
+      polylines: polylines,
       myLocationEnabled: myLocationEnabled,
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,

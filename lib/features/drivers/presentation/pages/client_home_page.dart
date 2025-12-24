@@ -20,6 +20,7 @@ import '../../../location/presentation/cubit/location_permission_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/presentation/pages/trip_request_page.dart';
 import '../bloc/drivers_bloc.dart';
@@ -196,17 +197,13 @@ class _ClientHomeView extends StatelessWidget {
               return null;
             }
             final isSelected = driver.id == selectedDriverId;
-            final hue = isSelected
-                ? BitmapDescriptor.hueAzure
-                : BitmapDescriptor.hueRed;
-            return Marker(
-              markerId: MarkerId(driver.id),
+            return MapVisualStyle.driverMarker(
+              id: driver.id,
               position: LatLng(location.latitude, location.longitude),
-              icon: BitmapDescriptor.defaultMarkerWithHue(hue),
-              infoWindow: InfoWindow(
-                title: driver.name,
-                snippet: '${driver.vehicleModel} • ${driver.vehiclePlate}',
-              ),
+              label: driver.name,
+              snippet: '${driver.vehicleModel} • ${driver.vehiclePlate}',
+              isHighlighted: isSelected,
+              zIndex: isSelected ? 1 : 0,
               onTap: () {
                 _selectDriver(context, driver.id);
               },
