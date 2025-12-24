@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/elevation.dart';
 import '../theme/radius.dart';
 
 enum AppButtonVariant { primary, secondary, danger }
@@ -83,7 +84,9 @@ class AppButton extends StatelessWidget {
           foregroundColor: colorScheme.onPrimary,
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          elevation: 0,
+          elevation: AppElevation.floating,
+          shadowColor: AppElevation.shadow,
+          surfaceTintColor: AppElevation.surfaceTint,
         );
       case AppButtonVariant.secondary:
         return ElevatedButton.styleFrom(
@@ -91,7 +94,9 @@ class AppButton extends StatelessWidget {
           foregroundColor: colorScheme.onSecondaryContainer,
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          elevation: 0,
+          elevation: AppElevation.floating,
+          shadowColor: AppElevation.shadow,
+          surfaceTintColor: AppElevation.surfaceTint,
           side: BorderSide(color: colorScheme.secondary),
         );
       case AppButtonVariant.danger:
@@ -100,7 +105,9 @@ class AppButton extends StatelessWidget {
           foregroundColor: colorScheme.onError,
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          elevation: 0,
+          elevation: AppElevation.floating,
+          shadowColor: AppElevation.shadow,
+          surfaceTintColor: AppElevation.surfaceTint,
         );
     }
   }
