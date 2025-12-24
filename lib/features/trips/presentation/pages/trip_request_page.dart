@@ -175,62 +175,74 @@ class _TripRequestViewState extends State<_TripRequestView> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    _TripInstructionCard(
-                      title: _instructionTitle(context),
-                      description: _instructionDescription(context),
-                      isReview: _selectionStep == _TripSelectionStep.review,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripDestinationInputCard(
-                      controller: _destinationController,
-                      onChanged: (value) {
-                        setState(() {});
-                        if (value.isNotEmpty) {
-                          debugPrint(
-                            'TripRequestPage: destination input updated.',
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripLocationCard(
-                      title: context.l10n.pickupLabel,
-                      status: _pickup == null
-                          ? context.l10n.locationPending
-                          : context.l10n.locationConfirmed,
-                      onClear: _pickup == null ? null : _clearPickup,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripLocationCard(
-                      title: context.l10n.destinationLabel,
-                      status: _destination == null
-                          ? context.l10n.locationPending
-                          : context.l10n.locationConfirmed,
-                      subtitle: _destinationController.text.isEmpty
-                          ? null
-                          : _destinationController.text,
-                      onClear: _destination == null ? null : _clearDestination,
-                    ),
-                    if (state.status == TripStateStatus.failure &&
-                        state.failureReason != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      AppBanner(
-                        title: context.l10n.tripUpdateFailedTitle,
-                        message: _tripFailureMessage(
-                          context,
-                          state.failureReason,
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _TripInstructionCard(
+                              title: _instructionTitle(context),
+                              description: _instructionDescription(context),
+                              isReview:
+                                  _selectionStep == _TripSelectionStep.review,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            _TripDestinationInputCard(
+                              controller: _destinationController,
+                              onChanged: (value) {
+                                setState(() {});
+                                if (value.isNotEmpty) {
+                                  debugPrint(
+                                    'TripRequestPage: destination input updated.',
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            _TripLocationCard(
+                              title: context.l10n.pickupLabel,
+                              status: _pickup == null
+                                  ? context.l10n.locationPending
+                                  : context.l10n.locationConfirmed,
+                              onClear: _pickup == null ? null : _clearPickup,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            _TripLocationCard(
+                              title: context.l10n.destinationLabel,
+                              status: _destination == null
+                                  ? context.l10n.locationPending
+                                  : context.l10n.locationConfirmed,
+                              subtitle: _destinationController.text.isEmpty
+                                  ? null
+                                  : _destinationController.text,
+                              onClear: _destination == null
+                                  ? null
+                                  : _clearDestination,
+                            ),
+                            if (state.status == TripStateStatus.failure &&
+                                state.failureReason != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              AppBanner(
+                                title: context.l10n.tripUpdateFailedTitle,
+                                message: _tripFailureMessage(
+                                  context,
+                                  state.failureReason,
+                                ),
+                                variant: AppBannerVariant.error,
+                              ),
+                            ],
+                            if (_shouldShowEstimate(state) &&
+                                _selectionStep == _TripSelectionStep.review) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              _TripEstimateCard(
+                                state: state,
+                              ),
+                            ],
+                          ],
                         ),
-                        variant: AppBannerVariant.error,
                       ),
-                    ],
-                    if (_shouldShowEstimate(state) &&
-                        _selectionStep == _TripSelectionStep.review) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      _TripEstimateCard(
-                        state: state,
-                      ),
-                    ],
-                    const Spacer(),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     _buildFooter(context, state),
                   ],
                 ),
