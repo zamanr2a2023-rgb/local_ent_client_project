@@ -214,5 +214,46 @@ Visual refinement
 These guidelines are intentionally principle-based.
 AI agents should apply judgment while staying aligned with the system’s design and product intent.
 
+10. Localization & Language Readiness
+
+The application’s default and primary language is Portuguese (Portugal).
+
+However, the system is designed to support additional languages (starting with English) in the future.
+All new features and UI contributions must be implemented with localization readiness in mind.
+
+Guidelines
+
+All user-facing text must be localizable
+
+No hard-coded strings in widgets, BLoCs, or services
+
+Text must be sourced from the localization system
+
+Language should be neutral and adaptable
+
+Avoid idioms, slang, or culturally specific phrasing that does not translate well
+
+Prefer clear, simple language over informal expressions
+
+Layouts must tolerate text expansion
+
+UI should handle longer English strings without overflow
+
+Avoid fixed-width containers for text when possible
+
+Formatting must be locale-aware
+
+Dates, times, distances, and prices should be prepared for localization
+
+Avoid embedding formatting assumptions directly in UI code
+
+Portuguese (Portugal) remains the reference
+
+Copy and UX decisions should be validated first in pt-PT
+
+Secondary languages must not degrade the primary experience
+
+Localization support should be treated as a structural requirement, not a later refactor.
+
 OBS: Before running any `flutter` commands for the first time, run:
 `export PATH="$PATH:$HOME/flutter/bin"`
