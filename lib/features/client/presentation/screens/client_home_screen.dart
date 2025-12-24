@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/map_availability_messages.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
@@ -11,6 +13,7 @@ import '../../../map/presentation/bloc/map_bloc.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../../map/presentation/bloc/map_event.dart';
+import '../../../map/presentation/bloc/map_failure_reason.dart';
 import '../../../map/presentation/bloc/map_state.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
@@ -50,7 +53,7 @@ class _ClientHomeView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Available drivers',
+            context.l10n.availableDriversTitle,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -85,8 +88,10 @@ class _ClientHomeView extends StatelessWidget {
                             );
                           case MapAvailabilityStatus.unavailable:
                             return _MapUnavailableMessage(
-                              message: availabilityState.message ??
-                                  'Google Maps is unavailable.',
+                              message: mapAvailabilityMessage(
+                                context,
+                                availabilityState.reason,
+                              ),
                             );
                         }
                       },
@@ -105,8 +110,7 @@ class _ClientHomeView extends StatelessWidget {
                         if (state.status == MapStatus.failure) {
                           return Center(
                             child: Text(
-                              state.errorMessage ??
-                                  'Unable to load driver availability.',
+                              _mapFailureMessage(context, state.failureReason),
                             ),
                           );
                         }
@@ -133,8 +137,8 @@ class _DriverList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (drivers.isEmpty) {
-      return const Center(
-        child: Text('No drivers are currently available.'),
+      return Center(
+        child: Text(context.l10n.noDriversAvailable),
       );
     }
 
@@ -145,7 +149,9 @@ class _DriverList extends StatelessWidget {
         final driver = drivers[index];
         return AppListTile(
           title: driver.name,
-          subtitle: driver.isOnline ? 'Online' : 'Offline',
+          subtitle: driver.isOnline
+              ? context.l10n.driverStatusOnline
+              : context.l10n.driverStatusOffline,
           leading: CircleAvatar(
             backgroundColor: driver.isOnline
                 ? Theme.of(context).colorScheme.primary
@@ -179,5 +185,16 @@ class _MapUnavailableMessage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _mapFailureMessage(
+  BuildContext context,
+  MapFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? MapFailureReason.loadDriversFailed) {
+    case MapFailureReason.loadDriversFailed:
+      return l10n.driverAvailabilityLoadFailed;
   }
 }

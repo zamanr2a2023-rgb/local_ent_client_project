@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations_ext.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/drivers/presentation/pages/client_home_page.dart';
 import '../../features/drivers/presentation/pages/driver_home_page.dart';
@@ -43,25 +44,25 @@ class AppRouter {
       case AppRoutes.clientHome:
         return _buildRoute(
           name: AppRoutes.clientHome,
-          title: 'Client Home',
+          titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientHomePage(),
         );
       case AppRoutes.driverHome:
         return _buildRoute(
           name: AppRoutes.driverHome,
-          title: 'Driver Home',
+          titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
           body: const DriverHomePage(),
         );
       case AppRoutes.driverRequests:
         return _buildRoute(
           name: AppRoutes.driverRequests,
-          title: 'Incoming Requests',
+          titleBuilder: (context) => context.l10n.routeDriverRequestsTitle,
           body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
         return _buildRoute(
           name: AppRoutes.trip,
-          title: 'Trip',
+          titleBuilder: (context) => context.l10n.routeTripTitle,
           body: const SizedBox.shrink(),
         );
       case AppRoutes.chat:
@@ -70,7 +71,7 @@ class AppRouter {
             : null;
         return _buildRoute(
           name: AppRoutes.chat,
-          title: 'Chat',
+          titleBuilder: (context) => context.l10n.routeChatTitle,
           body: tripId == null || tripId.isEmpty
               ? const _MissingChatTrip()
               : ChatPage(tripId: tripId),
@@ -126,12 +127,15 @@ class AppRouter {
 
   Route<dynamic> _buildRoute({
     required String name,
-    required String title,
+    required String Function(BuildContext) titleBuilder,
     required Widget body,
   }) {
     return MaterialPageRoute(
       settings: RouteSettings(name: name),
-      builder: (_) => _AppScaffold(title: title, body: body),
+      builder: (context) => _AppScaffold(
+        title: titleBuilder(context),
+        body: body,
+      ),
     );
   }
 
@@ -140,37 +144,37 @@ class AppRouter {
       case AppRoutes.login:
         return _buildRoute(
           name: AppRoutes.login,
-          title: 'Login',
+          titleBuilder: (context) => context.l10n.routeLoginTitle,
           body: const LoginScreen(),
         );
       case AppRoutes.clientHome:
         return _buildRoute(
           name: AppRoutes.clientHome,
-          title: 'Client Home',
+          titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientHomePage(),
         );
       case AppRoutes.driverHome:
         return _buildRoute(
           name: AppRoutes.driverHome,
-          title: 'Driver Home',
+          titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
           body: const DriverHomePage(),
         );
       case AppRoutes.driverRequests:
         return _buildRoute(
           name: AppRoutes.driverRequests,
-          title: 'Incoming Requests',
+          titleBuilder: (context) => context.l10n.routeDriverRequestsTitle,
           body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
         return _buildRoute(
           name: AppRoutes.trip,
-          title: 'Trip',
+          titleBuilder: (context) => context.l10n.routeTripTitle,
           body: const SizedBox.shrink(),
         );
       case AppRoutes.chat:
         return _buildRoute(
           name: AppRoutes.chat,
-          title: 'Chat',
+          titleBuilder: (context) => context.l10n.routeChatTitle,
           body: const _MissingChatTrip(),
         );
     }
@@ -190,9 +194,11 @@ class AppRouter {
 
   Route<dynamic> _buildUnknownRoute() {
     return MaterialPageRoute(
-      builder: (_) => const _AppScaffold(
-        title: 'Not Found',
-        body: Center(child: Text('The requested page was not found.')),
+      builder: (context) => _AppScaffold(
+        title: context.l10n.routeNotFoundTitle,
+        body: Center(
+          child: Text(context.l10n.routeNotFoundMessage),
+        ),
       ),
     );
   }
@@ -218,8 +224,8 @@ class _MissingChatTrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Chat is unavailable without an active trip.'),
+    return Center(
+      child: Text(context.l10n.chatMissingTripMessage),
     );
   }
 }

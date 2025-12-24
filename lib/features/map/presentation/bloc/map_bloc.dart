@@ -5,6 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../domain/use_cases/load_available_drivers.dart';
 import 'map_event.dart';
+import 'map_failure_reason.dart';
 import 'map_state.dart';
 
 class MapBloc extends Bloc<MapEvent, MapState> {
@@ -22,7 +23,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     Emitter<MapState> emit,
   ) async {
     debugPrint('MapBloc: initializing map data.');
-    emit(state.copyWith(status: MapStatus.loading, errorMessage: null));
+    emit(state.copyWith(status: MapStatus.loading, failureReason: null));
 
     try {
       final drivers = await _loadAvailableDriversUseCase();
@@ -43,7 +44,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       emit(
         state.copyWith(
           status: MapStatus.failure,
-          errorMessage: 'Unable to load driver locations.',
+          failureReason: MapFailureReason.loadDriversFailed,
         ),
       );
     }

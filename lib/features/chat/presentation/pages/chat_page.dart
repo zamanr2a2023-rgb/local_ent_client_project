@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -16,6 +17,7 @@ import '../../domain/usecases/send_message.dart';
 import '../../domain/usecases/watch_messages.dart';
 import '../bloc/chat_bloc.dart';
 import '../bloc/chat_event.dart';
+import '../bloc/chat_failure_reason.dart';
 import '../bloc/chat_state.dart';
 
 class ChatPage extends StatefulWidget {
@@ -92,12 +94,15 @@ class _ChatPageState extends State<ChatPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (state.status == ChatStatus.failure &&
-                    state.errorMessage != null)
+                    state.failureReason != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: AppBanner(
-                      title: 'Chat unavailable',
-                      message: state.errorMessage!,
+                      title: context.l10n.chatUnavailableTitle,
+                      message: _chatFailureMessage(
+                        context,
+                        state.failureReason,
+                      ),
                       variant: AppBannerVariant.error,
                     ),
                   ),
@@ -116,14 +121,14 @@ class _ChatPageState extends State<ChatPage> {
                         child: AppTextField(
                           controller: _messageController,
                           focusNode: _messageFocusNode,
-                          hintText: 'Message the driver',
+                          hintText: context.l10n.chatMessageHint,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => _sendMessage(),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       AppButton(
-                        label: 'Send',
+                        label: context.l10n.sendMessageAction,
                         isFullWidth: false,
                         onPressed: _canSend ? _sendMessage : null,
                       ),
@@ -155,7 +160,7 @@ class _ChatMessagesList extends StatelessWidget {
     }
 
     if (messages.isEmpty) {
-      return const Center(child: Text('No messages yet.'));
+      return Center(child: Text(context.l10n.chatEmptyMessage));
     }
 
     return ListView.separated(
@@ -211,5 +216,18 @@ class _ChatMessageCard extends StatelessWidget {
     final hours = time.hour.toString().padLeft(2, '0');
     final minutes = time.minute.toString().padLeft(2, '0');
     return '$hours:$minutes';
+  }
+}
+
+String _chatFailureMessage(
+  BuildContext context,
+  ChatFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? ChatFailureReason.watchFailed) {
+    case ChatFailureReason.watchFailed:
+      return l10n.chatWatchFailedMessage;
+    case ChatFailureReason.sendFailed:
+      return l10n.chatSendFailedMessage;
   }
 }

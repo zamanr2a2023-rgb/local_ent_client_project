@@ -1,4 +1,5 @@
 import '../../domain/entities/chat_message.dart';
+import 'chat_failure_reason.dart';
 
 sealed class ChatEvent {
   const ChatEvent();
@@ -27,7 +28,7 @@ class ChatMessagesUpdated extends ChatEvent {
 }
 
 class ChatFailed extends ChatEvent {
-  const ChatFailed(this.message);
+  const ChatFailed(this.reason);
 
-  final String message;
+  final ChatFailureReason reason;
 }

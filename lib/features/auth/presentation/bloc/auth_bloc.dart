@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/use_cases/sign_in.dart';
 import 'auth_event.dart';
+import 'auth_failure_reason.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
@@ -27,7 +28,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         'AuthBloc: missing credentials for sign-in.',
         name: 'AuthBloc',
       );
-      emit(const AuthFailure('Email and password are required.'));
+      emit(const AuthFailure(AuthFailureReason.missingCredentials));
       return;
     }
 
@@ -46,7 +47,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         error: error,
         stackTrace: stackTrace,
       );
-      emit(AuthFailure(_resolveErrorMessage(error)));
+      emit(AuthFailure(_resolveFailureReason(error)));
     }
   }
 
@@ -55,10 +56,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthInitial());
   }
 
-  String _resolveErrorMessage(Object error) {
+  AuthFailureReason _resolveFailureReason(Object error) {
     if (error is FormatException) {
-      return error.message;
+      return AuthFailureReason.invalidEmail;
     }
-    return 'Unable to sign in right now. Please try again.';
+    if (error is StateError) {
+      return AuthFailureReason.unsupportedRole;
+    }
+    return AuthFailureReason.unknown;
   }
 }

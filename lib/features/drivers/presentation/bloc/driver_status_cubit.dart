@@ -3,10 +3,10 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../domain/entities/driver.dart';
 import '../../domain/usecases/set_driver_availability.dart';
 import '../../domain/usecases/watch_available_drivers.dart';
+import 'driver_status_failure_reason.dart';
 import 'driver_status_state.dart';
 
 class DriverStatusCubit extends Cubit<DriverStatusState> {
@@ -24,7 +24,7 @@ class DriverStatusCubit extends Cubit<DriverStatusState> {
 
   void initialize(String driverId) {
     _driverId = driverId;
-    emit(state.copyWith(status: DriverStatusType.loading, message: null));
+    emit(state.copyWith(status: DriverStatusType.loading, failureReason: null));
     _subscription?.cancel();
     _subscription = _watchAvailableDriversUseCase.execute().listen(
       (drivers) {
@@ -34,7 +34,7 @@ class DriverStatusCubit extends Cubit<DriverStatusState> {
             status: DriverStatusType.ready,
             isOnline: isOnline,
             isSaving: false,
-            message: null,
+            failureReason: null,
           ),
         );
       },
@@ -48,7 +48,7 @@ class DriverStatusCubit extends Cubit<DriverStatusState> {
         emit(
           state.copyWith(
             status: DriverStatusType.failure,
-            message: _resolveErrorMessage(error),
+            failureReason: DriverStatusFailureReason.watchFailed,
             isSaving: false,
           ),
         );
@@ -66,7 +66,7 @@ class DriverStatusCubit extends Cubit<DriverStatusState> {
       'to $isOnline.',
       name: 'DriverStatusCubit',
     );
-    emit(state.copyWith(isSaving: true, message: null));
+    emit(state.copyWith(isSaving: true, failureReason: null));
     try {
       await _setDriverAvailabilityUseCase.execute(
         driverId: driverId,
@@ -82,21 +82,11 @@ class DriverStatusCubit extends Cubit<DriverStatusState> {
       emit(
         state.copyWith(
           status: DriverStatusType.failure,
-          message: _resolveErrorMessage(error),
+          failureReason: DriverStatusFailureReason.updateFailed,
           isSaving: false,
         ),
       );
     }
-  }
-
-  String _resolveErrorMessage(Object error) {
-    if (error is Failure) {
-      return error.message;
-    }
-    if (error is StateError) {
-      return error.message;
-    }
-    return 'Unable to update driver availability.';
   }
 
   @override

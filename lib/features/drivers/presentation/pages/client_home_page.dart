@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/map_availability_messages.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -11,6 +13,7 @@ import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
+import '../../../location/presentation/cubit/location_permission_failure_reason.dart';
 import '../../../location/presentation/cubit/location_permission_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
@@ -19,6 +22,7 @@ import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/presentation/pages/trip_request_page.dart';
 import '../bloc/drivers_bloc.dart';
 import '../bloc/drivers_event.dart';
+import '../bloc/drivers_failure_reason.dart';
 import '../bloc/drivers_state.dart';
 
 class ClientHomePage extends StatefulWidget {
@@ -30,7 +34,8 @@ class ClientHomePage extends StatefulWidget {
 
 class _ClientHomePageState extends State<ClientHomePage> {
   late final String _clientId;
-  late final String _clientName;
+  String? _clientName;
+  bool _didSetDefaultName = false;
 
   @override
   void initState() {
@@ -38,11 +43,20 @@ class _ClientHomePageState extends State<ClientHomePage> {
     final account = serviceLocator<GetCurrentUserUseCase>().execute();
     _clientId = account?.id ??
         'client-session-${DateTime.now().millisecondsSinceEpoch}';
-    _clientName = account?.name ?? 'Client';
+    _clientName = account?.name;
     if (account == null) {
       debugPrint(
         'ClientHomePage: no authenticated user, using session id $_clientId.',
       );
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_clientName == null && !_didSetDefaultName) {
+      _clientName = context.l10n.defaultClientName;
+      _didSetDefaultName = true;
     }
   }
 
@@ -66,7 +80,7 @@ class _ClientHomePageState extends State<ClientHomePage> {
       ],
       child: _ClientHomeView(
         clientId: _clientId,
-        clientName: _clientName,
+        clientName: _clientName ?? context.l10n.defaultClientName,
       ),
     );
   }
@@ -105,9 +119,11 @@ class _ClientHomeView extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: AppBanner(
-                        title: 'Map unavailable',
-                        message: availabilityState.message ??
-                            'Google Maps is unavailable right now.',
+                        title: context.l10n.mapUnavailableTitle,
+                        message: mapAvailabilityMessage(
+                          context,
+                          availabilityState.reason,
+                        ),
                         variant: AppBannerVariant.warning,
                       ),
                     ),
@@ -206,12 +222,11 @@ class _ClientHomeView extends StatelessWidget {
     switch (state.status) {
       case LocationPermissionStatusType.denied:
         return AppBanner(
-          title: 'Location access needed',
-          message: state.message ??
-              'Enable location to show your position on the map.',
+          title: context.l10n.locationAccessNeededTitle,
+          message: context.l10n.locationAccessNeededMessage,
           variant: AppBannerVariant.warning,
           action: AppButton(
-            label: 'Allow',
+            label: context.l10n.allowAction,
             variant: AppButtonVariant.secondary,
             onPressed: () =>
                 context.read<LocationPermissionCubit>().requestPermission(),
@@ -219,12 +234,11 @@ class _ClientHomeView extends StatelessWidget {
         );
       case LocationPermissionStatusType.permanentlyDenied:
         return AppBanner(
-          title: 'Location blocked',
-          message: state.message ??
-              'Open settings to allow location for Local Transport.',
+          title: context.l10n.locationBlockedTitle,
+          message: context.l10n.locationBlockedMessage,
           variant: AppBannerVariant.error,
           action: AppButton(
-            label: 'Open settings',
+            label: context.l10n.openSettingsAction,
             variant: AppButtonVariant.secondary,
             onPressed: () =>
                 context.read<LocationPermissionCubit>().openSettings(),
@@ -232,9 +246,8 @@ class _ClientHomeView extends StatelessWidget {
         );
       case LocationPermissionStatusType.failure:
         return AppBanner(
-          title: 'Location unavailable',
-          message: state.message ??
-              'We could not confirm your location permission.',
+          title: context.l10n.locationUnavailableTitle,
+          message: _locationFailureMessage(context, state.failureReason),
           variant: AppBannerVariant.error,
         );
       case LocationPermissionStatusType.requesting:
@@ -273,7 +286,7 @@ class _DriversBottomSheet extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Available drivers',
+                        context.l10n.availableDriversTitle,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const Icon(Icons.keyboard_arrow_up),
@@ -294,9 +307,11 @@ class _DriversBottomSheet extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             child: AppBanner(
-                              title: 'Drivers unavailable',
-                              message: state.errorMessage ??
-                                  'Unable to load drivers right now.',
+                              title: context.l10n.driversUnavailableTitle,
+                              message: _driversFailureMessage(
+                                context,
+                                state.failureReason,
+                              ),
                               variant: AppBannerVariant.error,
                             ),
                           ),
@@ -304,9 +319,9 @@ class _DriversBottomSheet extends StatelessWidget {
                       }
 
                       if (state.drivers.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
-                            'No available drivers at the moment.',
+                            context.l10n.noDriversAvailable,
                           ),
                         );
                       }
@@ -364,7 +379,7 @@ class _DriversBottomSheet extends StatelessWidget {
                           : state.liveLocations[selectedDriverId];
 
                       return AppButton(
-                        label: 'Request trip',
+                        label: context.l10n.requestTripCta,
                         isFullWidth: true,
                         onPressed: selectedDriver == null
                             ? null
@@ -394,5 +409,31 @@ class _DriversBottomSheet extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+String _driversFailureMessage(
+  BuildContext context,
+  DriversFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? DriversFailureReason.loadFailed) {
+    case DriversFailureReason.loadFailed:
+      return l10n.driversLoadFailedMessage;
+  }
+}
+
+String _locationFailureMessage(
+  BuildContext context,
+  LocationPermissionFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? LocationPermissionFailureReason.checkFailed) {
+    case LocationPermissionFailureReason.checkFailed:
+      return l10n.locationPermissionCheckFailed;
+    case LocationPermissionFailureReason.requestFailed:
+      return l10n.locationPermissionRequestFailed;
+    case LocationPermissionFailureReason.openSettingsFailed:
+      return l10n.locationPermissionOpenSettingsFailed;
   }
 }

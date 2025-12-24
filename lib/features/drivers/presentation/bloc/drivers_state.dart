@@ -1,5 +1,6 @@
 import '../../domain/entities/driver.dart';
 import '../../domain/entities/driver_live_location.dart';
+import 'drivers_failure_reason.dart';
 
 enum DriversStatus {
   initial,
@@ -16,14 +17,14 @@ class DriversState {
     required this.drivers,
     required this.liveLocations,
     this.selectedDriverId,
-    this.errorMessage,
+    this.failureReason,
   });
 
   final DriversStatus status;
   final List<Driver> drivers;
   final Map<String, DriverLiveLocation> liveLocations;
   final String? selectedDriverId;
-  final String? errorMessage;
+  final DriversFailureReason? failureReason;
 
   factory DriversState.initial() {
     return const DriversState(
@@ -38,7 +39,7 @@ class DriversState {
     List<Driver>? drivers,
     Map<String, DriverLiveLocation>? liveLocations,
     Object? selectedDriverId = _unset,
-    String? errorMessage,
+    DriversFailureReason? failureReason,
   }) {
     return DriversState(
       status: status ?? this.status,
@@ -47,7 +48,7 @@ class DriversState {
       selectedDriverId: selectedDriverId == _unset
           ? this.selectedDriverId
           : selectedDriverId as String?,
-      errorMessage: errorMessage,
+      failureReason: failureReason,
     );
   }
 }

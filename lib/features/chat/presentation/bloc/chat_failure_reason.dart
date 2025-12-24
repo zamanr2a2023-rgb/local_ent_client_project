@@ -1,0 +1,4 @@
+enum ChatFailureReason {
+  watchFailed,
+  sendFailed,
+}

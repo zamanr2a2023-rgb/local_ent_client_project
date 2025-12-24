@@ -3,10 +3,10 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/usecases/update_trip_status.dart';
 import '../../domain/usecases/watch_driver_requests.dart';
+import 'driver_requests_failure_reason.dart';
 import 'driver_requests_state.dart';
 
 class DriverRequestsCubit extends Cubit<DriverRequestsState> {
@@ -26,7 +26,12 @@ class DriverRequestsCubit extends Cubit<DriverRequestsState> {
       'DriverRequestsCubit: watching requests for driverId=$driverId.',
       name: 'DriverRequestsCubit',
     );
-    emit(state.copyWith(status: DriverRequestsStatus.loading, message: null));
+    emit(
+      state.copyWith(
+        status: DriverRequestsStatus.loading,
+        failureReason: null,
+      ),
+    );
     _subscription?.cancel();
     _subscription = _watchDriverRequestsUseCase
         .execute(driverId)
@@ -42,7 +47,7 @@ class DriverRequestsCubit extends Cubit<DriverRequestsState> {
                 requests: requests,
                 selectedTripId: selectedTripId,
                 isUpdating: false,
-                message: null,
+                failureReason: null,
               ),
             );
           },
@@ -56,7 +61,7 @@ class DriverRequestsCubit extends Cubit<DriverRequestsState> {
             emit(
               state.copyWith(
                 status: DriverRequestsStatus.failure,
-                message: _resolveErrorMessage(error),
+                failureReason: DriverRequestsFailureReason.watchFailed,
                 isUpdating: false,
               ),
             );
@@ -69,7 +74,7 @@ class DriverRequestsCubit extends Cubit<DriverRequestsState> {
       'DriverRequestsCubit: selected tripId=$tripId.',
       name: 'DriverRequestsCubit',
     );
-    emit(state.copyWith(selectedTripId: tripId, message: null));
+    emit(state.copyWith(selectedTripId: tripId, failureReason: null));
   }
 
   Future<void> acceptTrip(String tripId) async {
@@ -81,7 +86,7 @@ class DriverRequestsCubit extends Cubit<DriverRequestsState> {
   }
 
   Future<void> _updateStatus(String tripId, TripStatus status) async {
-    emit(state.copyWith(isUpdating: true, message: null));
+    emit(state.copyWith(isUpdating: true, failureReason: null));
     try {
       await _updateTripStatusUseCase.execute(tripId, status);
       log(
@@ -98,18 +103,11 @@ class DriverRequestsCubit extends Cubit<DriverRequestsState> {
       emit(
         state.copyWith(
           status: DriverRequestsStatus.failure,
-          message: _resolveErrorMessage(error),
+          failureReason: DriverRequestsFailureReason.updateFailed,
           isUpdating: false,
         ),
       );
     }
-  }
-
-  String _resolveErrorMessage(Object error) {
-    if (error is Failure) {
-      return error.message;
-    }
-    return 'Unable to update trip request.';
   }
 
   @override

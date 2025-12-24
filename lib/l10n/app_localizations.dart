@@ -1,0 +1,993 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_pt.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('pt', 'PT'),
+    Locale('en'),
+    Locale('pt'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local Transport'**
+  String get appTitle;
+
+  /// No description provided for @routeLoginTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar sessão'**
+  String get routeLoginTitle;
+
+  /// No description provided for @routeClientHomeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Início do cliente'**
+  String get routeClientHomeTitle;
+
+  /// No description provided for @routeDriverHomeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Início do motorista'**
+  String get routeDriverHomeTitle;
+
+  /// No description provided for @routeDriverRequestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos pendentes'**
+  String get routeDriverRequestsTitle;
+
+  /// No description provided for @routeTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get routeTripTitle;
+
+  /// No description provided for @routeChatTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chat'**
+  String get routeChatTitle;
+
+  /// No description provided for @routeNotFoundTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não encontrado'**
+  String get routeNotFoundTitle;
+
+  /// No description provided for @routeNotFoundMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A página solicitada não foi encontrada.'**
+  String get routeNotFoundMessage;
+
+  /// No description provided for @chatMissingTripMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O chat não está disponível sem uma viagem ativa.'**
+  String get chatMissingTripMessage;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar sessão'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza as suas credenciais de trabalho para aceder ao Local Transport.'**
+  String get loginSubtitle;
+
+  /// No description provided for @authFailureTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível iniciar sessão'**
+  String get authFailureTitle;
+
+  /// No description provided for @dismissAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechar'**
+  String get dismissAction;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'client@localtransport.com'**
+  String get emailHint;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza a sua palavra-passe'**
+  String get passwordHint;
+
+  /// No description provided for @loginCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Entrar'**
+  String get loginCta;
+
+  /// No description provided for @authMissingCredentials.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O email e a palavra-passe são obrigatórios.'**
+  String get authMissingCredentials;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O endereço de email não é válido.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authUnsupportedRole.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A conta não tem um perfil suportado.'**
+  String get authUnsupportedRole;
+
+  /// No description provided for @authGenericError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível iniciar sessão de momento. Tente novamente.'**
+  String get authGenericError;
+
+  /// No description provided for @availableDriversTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motoristas disponíveis'**
+  String get availableDriversTitle;
+
+  /// No description provided for @driverAvailabilityLoadFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a disponibilidade dos motoristas.'**
+  String get driverAvailabilityLoadFailed;
+
+  /// No description provided for @noDriversAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não há motoristas disponíveis de momento.'**
+  String get noDriversAvailable;
+
+  /// No description provided for @driverStatusOnline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Online'**
+  String get driverStatusOnline;
+
+  /// No description provided for @driverStatusOffline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Offline'**
+  String get driverStatusOffline;
+
+  /// No description provided for @mapUnavailableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa indisponível'**
+  String get mapUnavailableTitle;
+
+  /// No description provided for @mapDisabledMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O Google Maps está desativado nesta versão.'**
+  String get mapDisabledMessage;
+
+  /// No description provided for @mapUnavailableWebMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O Google Maps não está disponível na web.'**
+  String get mapUnavailableWebMessage;
+
+  /// No description provided for @mapMissingApiKeyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A chave da API do Google Maps está em falta.'**
+  String get mapMissingApiKeyMessage;
+
+  /// No description provided for @mapPlatformUnavailableMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A integração do Google Maps não está disponível.'**
+  String get mapPlatformUnavailableMessage;
+
+  /// No description provided for @mapPlatformErrorMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível verificar a disponibilidade do Google Maps.'**
+  String get mapPlatformErrorMessage;
+
+  /// No description provided for @mapUnavailableMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O Google Maps não está disponível.'**
+  String get mapUnavailableMessage;
+
+  /// No description provided for @mapDisabledTrackingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O Google Maps está desativado nesta versão. Acompanhe viagens na app móvel.'**
+  String get mapDisabledTrackingMessage;
+
+  /// No description provided for @mapDisabledNavigationMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O Google Maps está desativado nesta versão. Use a app móvel para navegação.'**
+  String get mapDisabledNavigationMessage;
+
+  /// No description provided for @defaultClientName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get defaultClientName;
+
+  /// No description provided for @defaultDriverName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get defaultDriverName;
+
+  /// No description provided for @locationAccessNeededTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acesso à localização necessário'**
+  String get locationAccessNeededTitle;
+
+  /// No description provided for @locationAccessNeededMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ative a localização para mostrar a sua posição no mapa.'**
+  String get locationAccessNeededMessage;
+
+  /// No description provided for @locationBlockedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localização bloqueada'**
+  String get locationBlockedTitle;
+
+  /// No description provided for @locationBlockedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abra as definições para permitir a localização para o Local Transport.'**
+  String get locationBlockedMessage;
+
+  /// No description provided for @locationUnavailableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localização indisponível'**
+  String get locationUnavailableTitle;
+
+  /// No description provided for @locationPermissionCheckFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível verificar a permissão de localização.'**
+  String get locationPermissionCheckFailed;
+
+  /// No description provided for @locationPermissionRequestFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível pedir a permissão de localização.'**
+  String get locationPermissionRequestFailed;
+
+  /// No description provided for @locationPermissionOpenSettingsFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível abrir as definições neste momento.'**
+  String get locationPermissionOpenSettingsFailed;
+
+  /// No description provided for @allowAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permitir'**
+  String get allowAction;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir definições'**
+  String get openSettingsAction;
+
+  /// No description provided for @locationBroadcastNeededMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ative a localização para partilhar a sua posição com os passageiros.'**
+  String get locationBroadcastNeededMessage;
+
+  /// No description provided for @locationBlockedSettingsMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abra as definições para permitir as permissões de localização.'**
+  String get locationBlockedSettingsMessage;
+
+  /// No description provided for @driversUnavailableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motoristas indisponíveis'**
+  String get driversUnavailableTitle;
+
+  /// No description provided for @driversLoadFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar motoristas neste momento.'**
+  String get driversLoadFailedMessage;
+
+  /// No description provided for @requestTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir viagem'**
+  String get requestTripCta;
+
+  /// No description provided for @welcomeDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bem-vindo, {name}'**
+  String welcomeDriver(Object name);
+
+  /// No description provided for @driverOnlineStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Está online'**
+  String get driverOnlineStatus;
+
+  /// No description provided for @driverOfflineStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Está offline'**
+  String get driverOfflineStatus;
+
+  /// No description provided for @driverAvailabilityWatchFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a disponibilidade.'**
+  String get driverAvailabilityWatchFailed;
+
+  /// No description provided for @driverAvailabilityUpdateFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a disponibilidade.'**
+  String get driverAvailabilityUpdateFailed;
+
+  /// No description provided for @noActiveTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem ativa'**
+  String get noActiveTripTitle;
+
+  /// No description provided for @noActiveTripMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Verifique os pedidos pendentes para aceitar a próxima viagem.'**
+  String get noActiveTripMessage;
+
+  /// No description provided for @viewIncomingRequestsCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver pedidos pendentes'**
+  String get viewIncomingRequestsCta;
+
+  /// No description provided for @currentTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem atual'**
+  String get currentTripTitle;
+
+  /// No description provided for @tripClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente: {client}'**
+  String tripClientLabel(Object client);
+
+  /// No description provided for @tripPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha: {location}'**
+  String tripPickupLabel(Object location);
+
+  /// No description provided for @tripDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino: {location}'**
+  String tripDestinationLabel(Object location);
+
+  /// No description provided for @tripStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado'**
+  String get tripStatusLabel;
+
+  /// No description provided for @tripFareLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa'**
+  String get tripFareLabel;
+
+  /// No description provided for @tripDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância'**
+  String get tripDistanceLabel;
+
+  /// No description provided for @tripEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ETA'**
+  String get tripEtaLabel;
+
+  /// No description provided for @priceValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{price}'**
+  String priceValue(Object price);
+
+  /// No description provided for @distanceValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distance} km'**
+  String distanceValue(Object distance);
+
+  /// No description provided for @durationMinutesValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutesValue(Object minutes);
+
+  /// No description provided for @openTripDetailsCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir detalhes da viagem'**
+  String get openTripDetailsCta;
+
+  /// No description provided for @tripStatusRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido'**
+  String get tripStatusRequested;
+
+  /// No description provided for @tripStatusAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceite'**
+  String get tripStatusAccepted;
+
+  /// No description provided for @tripStatusArrived.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegado'**
+  String get tripStatusArrived;
+
+  /// No description provided for @tripStatusInProgress.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em curso'**
+  String get tripStatusInProgress;
+
+  /// No description provided for @tripStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluído'**
+  String get tripStatusCompleted;
+
+  /// No description provided for @tripStatusCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelado'**
+  String get tripStatusCancelled;
+
+  /// No description provided for @acceptTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceitar viagem'**
+  String get acceptTripCta;
+
+  /// No description provided for @markArrivalCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcar chegada'**
+  String get markArrivalCta;
+
+  /// No description provided for @startTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar viagem'**
+  String get startTripCta;
+
+  /// No description provided for @endTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar viagem'**
+  String get endTripCta;
+
+  /// No description provided for @tripStatusLabelValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado: {status}'**
+  String tripStatusLabelValue(Object status);
+
+  /// No description provided for @tripFareValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa: {price}'**
+  String tripFareValue(Object price);
+
+  /// No description provided for @requestTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir viagem'**
+  String get requestTripTitle;
+
+  /// No description provided for @pickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get pickupLabel;
+
+  /// No description provided for @destinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get destinationLabel;
+
+  /// No description provided for @locationPending.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aguardar confirmação'**
+  String get locationPending;
+
+  /// No description provided for @locationConfirmed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local confirmado'**
+  String get locationConfirmed;
+
+  /// No description provided for @tripUpdateFailedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falha ao atualizar a viagem'**
+  String get tripUpdateFailedTitle;
+
+  /// No description provided for @confirmPickupCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar recolha'**
+  String get confirmPickupCta;
+
+  /// No description provided for @confirmDestinationCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar destino'**
+  String get confirmDestinationCta;
+
+  /// No description provided for @confirmRequestCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar pedido'**
+  String get confirmRequestCta;
+
+  /// No description provided for @clearAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar'**
+  String get clearAction;
+
+  /// No description provided for @estimatedFareTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa da viagem'**
+  String get estimatedFareTitle;
+
+  /// No description provided for @selectPickupTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar local de recolha'**
+  String get selectPickupTitle;
+
+  /// No description provided for @selectPickupDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Desloque o mapa até ao ponto de recolha e confirme.'**
+  String get selectPickupDescription;
+
+  /// No description provided for @selectDestinationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar destino'**
+  String get selectDestinationTitle;
+
+  /// No description provided for @selectDestinationDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste o mapa até ao destino e confirme.'**
+  String get selectDestinationDescription;
+
+  /// No description provided for @reviewConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rever e confirmar'**
+  String get reviewConfirmTitle;
+
+  /// No description provided for @reviewConfirmDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Verifique a estimativa e confirme o pedido.'**
+  String get reviewConfirmDescription;
+
+  /// No description provided for @tripEstimateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível calcular a estimativa da viagem.'**
+  String get tripEstimateFailedMessage;
+
+  /// No description provided for @tripRequestFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível pedir a viagem.'**
+  String get tripRequestFailedMessage;
+
+  /// No description provided for @tripWatchFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível acompanhar a viagem.'**
+  String get tripWatchFailedMessage;
+
+  /// No description provided for @tripUpdateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a viagem.'**
+  String get tripUpdateFailedMessage;
+
+  /// No description provided for @tripTrackingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhamento da viagem'**
+  String get tripTrackingTitle;
+
+  /// No description provided for @tripDataUnavailableMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Os dados da viagem ainda não estão disponíveis.'**
+  String get tripDataUnavailableMessage;
+
+  /// No description provided for @waitingForTripDetailsMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aguardar detalhes da viagem...'**
+  String get waitingForTripDetailsMessage;
+
+  /// No description provided for @driverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista: {name}'**
+  String driverLabel(Object name);
+
+  /// No description provided for @vehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo: {model} • {plate}'**
+  String vehicleLabel(Object model, Object plate);
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chat'**
+  String get chatTitle;
+
+  /// No description provided for @openInGoogleMapsCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir no Google Maps'**
+  String get openInGoogleMapsCta;
+
+  /// No description provided for @cancelTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get cancelTripCta;
+
+  /// No description provided for @activeTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem ativa'**
+  String get activeTripTitle;
+
+  /// No description provided for @routeUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualização de rota'**
+  String get routeUpdateTitle;
+
+  /// No description provided for @routeUpdateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a rota.'**
+  String get routeUpdateFailedMessage;
+
+  /// No description provided for @noActiveTripAssignedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não foi atribuída uma viagem ativa.'**
+  String get noActiveTripAssignedMessage;
+
+  /// No description provided for @noActiveTripIncomingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Consulte os pedidos pendentes para aceitar uma viagem.'**
+  String get noActiveTripIncomingMessage;
+
+  /// No description provided for @driverTripWatchFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a viagem ativa.'**
+  String get driverTripWatchFailed;
+
+  /// No description provided for @driverTripUpdateFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a viagem.'**
+  String get driverTripUpdateFailed;
+
+  /// No description provided for @incomingRequestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos pendentes'**
+  String get incomingRequestsTitle;
+
+  /// No description provided for @incomingRequestsSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Olá {name}, reveja e responda aos pedidos atribuídos.'**
+  String incomingRequestsSubtitle(Object name);
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos'**
+  String get requestsTitle;
+
+  /// No description provided for @requestsUnavailableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos indisponíveis'**
+  String get requestsUnavailableTitle;
+
+  /// No description provided for @requestsLoadFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os pedidos de viagem.'**
+  String get requestsLoadFailedMessage;
+
+  /// No description provided for @noIncomingRequestsMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não há pedidos pendentes neste momento.'**
+  String get noIncomingRequestsMessage;
+
+  /// No description provided for @tripIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem {id}'**
+  String tripIdLabel(Object id);
+
+  /// No description provided for @tripRouteSummary.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha {pickup} → {destination}'**
+  String tripRouteSummary(Object pickup, Object destination);
+
+  /// No description provided for @selectRequestMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um pedido para ver os detalhes.'**
+  String get selectRequestMessage;
+
+  /// No description provided for @tripPreviewTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pré-visualização da viagem'**
+  String get tripPreviewTitle;
+
+  /// No description provided for @estimatedFareValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa: {price}'**
+  String estimatedFareValue(Object price);
+
+  /// No description provided for @requestUpdateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o pedido.'**
+  String get requestUpdateFailedMessage;
+
+  /// No description provided for @rejectTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rejeitar'**
+  String get rejectTripCta;
+
+  /// No description provided for @chatUnavailableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chat indisponível'**
+  String get chatUnavailableTitle;
+
+  /// No description provided for @chatMessageHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escreva uma mensagem ao motorista'**
+  String get chatMessageHint;
+
+  /// No description provided for @sendMessageAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar'**
+  String get sendMessageAction;
+
+  /// No description provided for @chatEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não há mensagens.'**
+  String get chatEmptyMessage;
+
+  /// No description provided for @chatWatchFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o chat.'**
+  String get chatWatchFailedMessage;
+
+  /// No description provided for @chatSendFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível enviar a mensagem.'**
+  String get chatSendFailedMessage;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'pt'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'PT':
+            return AppLocalizationsPtPt();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'pt':
+      return AppLocalizationsPt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

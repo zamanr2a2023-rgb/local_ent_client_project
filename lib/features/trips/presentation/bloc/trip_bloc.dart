@@ -4,7 +4,6 @@ import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../domain/entities/lat_lng.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/usecases/estimate_fare.dart';
@@ -13,6 +12,7 @@ import '../../domain/usecases/request_trip.dart';
 import '../../domain/usecases/update_trip_status.dart';
 import '../../domain/usecases/watch_trip.dart';
 import 'trip_event.dart';
+import 'trip_failure_reason.dart';
 import 'trip_state.dart';
 
 class TripBloc extends Bloc<TripEvent, TripState> {
@@ -52,7 +52,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       'TripBloc: requesting estimate for driverId=${event.driverId}.',
       name: 'TripBloc',
     );
-    emit(state.copyWith(status: TripStateStatus.loading, errorMessage: null));
+    emit(state.copyWith(status: TripStateStatus.loading, failureReason: null));
 
     try {
       final fareEstimate = await _estimateFareUseCase.execute(
@@ -70,7 +70,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
           status: TripStateStatus.success,
           fareEstimate: fareEstimate,
           polyline: polyline,
-          errorMessage: null,
+          failureReason: null,
         ),
       );
     } catch (error, stackTrace) {
@@ -83,7 +83,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       emit(
         state.copyWith(
           status: TripStateStatus.failure,
-          errorMessage: _resolveErrorMessage(error),
+          failureReason: TripFailureReason.estimateFailed,
         ),
       );
     }
@@ -98,7 +98,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       'driverId=${event.driverId}.',
       name: 'TripBloc',
     );
-    emit(state.copyWith(status: TripStateStatus.loading, errorMessage: null));
+    emit(state.copyWith(status: TripStateStatus.loading, failureReason: null));
 
     try {
       final fareEstimate = state.fareEstimate ??
@@ -127,7 +127,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
           fareEstimate: fareEstimate,
           activeTrip: trip,
           polyline: polyline,
-          errorMessage: null,
+          failureReason: null,
         ),
       );
       add(TripWatchStarted(trip.id));
@@ -141,7 +141,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       emit(
         state.copyWith(
           status: TripStateStatus.failure,
-          errorMessage: _resolveErrorMessage(error),
+          failureReason: TripFailureReason.requestFailed,
         ),
       );
     }
@@ -152,7 +152,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     Emitter<TripState> emit,
   ) async {
     log('TripBloc: watching tripId=${event.tripId}.', name: 'TripBloc');
-    emit(state.copyWith(status: TripStateStatus.loading, errorMessage: null));
+    emit(state.copyWith(status: TripStateStatus.loading, failureReason: null));
     await _tripSubscription?.cancel();
     _tripSubscription = _watchTripUseCase.execute(event.tripId).listen(
       (trip) => add(TripWatchUpdated(trip)),
@@ -163,7 +163,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
           error: error,
           stackTrace: stackTrace,
         );
-        add(TripWatchFailed(_resolveErrorMessage(error)));
+        add(const TripWatchFailed(TripFailureReason.watchFailed));
       },
     );
   }
@@ -176,7 +176,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       'TripBloc: updating tripId=${event.tripId} to status=${event.status.name}.',
       name: 'TripBloc',
     );
-    emit(state.copyWith(status: TripStateStatus.loading, errorMessage: null));
+    emit(state.copyWith(status: TripStateStatus.loading, failureReason: null));
     try {
       await _updateTripStatusUseCase.execute(event.tripId, event.status);
       final updatedTrip = _updateActiveTripStatus(event);
@@ -184,7 +184,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         state.copyWith(
           status: TripStateStatus.success,
           activeTrip: updatedTrip,
-          errorMessage: null,
+          failureReason: null,
         ),
       );
     } catch (error, stackTrace) {
@@ -197,7 +197,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       emit(
         state.copyWith(
           status: TripStateStatus.failure,
-          errorMessage: _resolveErrorMessage(error),
+          failureReason: TripFailureReason.updateFailed,
         ),
       );
     }
@@ -217,7 +217,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       state.copyWith(
         status: TripStateStatus.success,
         activeTrip: event.trip,
-        errorMessage: null,
+        failureReason: null,
       ),
     );
   }
@@ -229,7 +229,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(
       state.copyWith(
         status: TripStateStatus.failure,
-        errorMessage: event.message,
+        failureReason: event.reason,
       ),
     );
   }
@@ -259,16 +259,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
           (point) => LatLng(point.latitude, point.longitude),
         )
         .toList();
-  }
-
-  String _resolveErrorMessage(Object error) {
-    if (error is Failure) {
-      return error.message;
-    }
-    if (error is FormatException) {
-      return error.message;
-    }
-    return 'Unable to process trip updates right now. Please try again.';
   }
 
   @override

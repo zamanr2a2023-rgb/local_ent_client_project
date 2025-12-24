@@ -1,3 +1,5 @@
+import 'driver_status_failure_reason.dart';
+
 enum DriverStatusType { initial, loading, ready, failure }
 
 class DriverStatusState {
@@ -5,31 +7,31 @@ class DriverStatusState {
     required this.status,
     required this.isOnline,
     this.isSaving = false,
-    this.message,
+    this.failureReason,
   });
 
   const DriverStatusState.initial()
     : status = DriverStatusType.initial,
       isOnline = false,
       isSaving = false,
-      message = null;
+      failureReason = null;
 
   final DriverStatusType status;
   final bool isOnline;
   final bool isSaving;
-  final String? message;
+  final DriverStatusFailureReason? failureReason;
 
   DriverStatusState copyWith({
     DriverStatusType? status,
     bool? isOnline,
     bool? isSaving,
-    String? message,
+    DriverStatusFailureReason? failureReason,
   }) {
     return DriverStatusState(
       status: status ?? this.status,
       isOnline: isOnline ?? this.isOnline,
       isSaving: isSaving ?? this.isSaving,
-      message: message,
+      failureReason: failureReason,
     );
   }
 }

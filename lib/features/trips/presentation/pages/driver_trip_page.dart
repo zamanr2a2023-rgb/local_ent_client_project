@@ -7,6 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/config/build_config.dart';
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/map_availability_messages.dart';
+import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/theme/typography.dart';
@@ -29,6 +32,7 @@ import '../../domain/usecases/fetch_route_polyline.dart';
 import '../../domain/usecases/update_trip_status.dart';
 import '../../domain/usecases/watch_driver_trip.dart';
 import '../bloc/driver_trip_cubit.dart';
+import '../bloc/driver_trip_failure_reason.dart';
 import '../bloc/driver_trip_state.dart';
 
 class DriverTripPage extends StatefulWidget {
@@ -40,14 +44,15 @@ class DriverTripPage extends StatefulWidget {
 
 class _DriverTripPageState extends State<DriverTripPage> {
   late final String _driverId;
-  late final String _driverName;
+  String? _driverName;
+  bool _didSetDefaultName = false;
   late final FetchRoutePolylineUseCase _fetchRoutePolylineUseCase;
 
   GoogleMapController? _mapController;
   Trip? _activeTrip;
   LatLng? _driverPosition;
   List<LatLng> _routePolyline = [];
-  String? _routeMessage;
+  _RouteFailureReason? _routeFailureReason;
   bool _isRouting = false;
   TripStatus? _lastRouteStatus;
   LatLng? _lastRouteOrigin;
@@ -65,13 +70,22 @@ class _DriverTripPageState extends State<DriverTripPage> {
     _driverId =
         account?.id ??
         'driver-session-${DateTime.now().millisecondsSinceEpoch}';
-    _driverName = account?.name ?? 'Driver';
+    _driverName = account?.name;
     if (account == null) {
       debugPrint(
         'DriverTripPage: no authenticated user, using session id $_driverId.',
       );
     }
     _fetchRoutePolylineUseCase = serviceLocator<FetchRoutePolylineUseCase>();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_driverName == null && !_didSetDefaultName) {
+      _driverName = context.l10n.defaultDriverName;
+      _didSetDefaultName = true;
+    }
   }
 
   @override
@@ -89,7 +103,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
       setState(() {
         _activeTrip = null;
         _routePolyline = [];
-        _routeMessage = null;
+        _routeFailureReason = null;
         _lastRouteStatus = null;
         _lastRouteOrigin = null;
         _lastRouteDestination = null;
@@ -133,7 +147,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
       if (_routePolyline.isNotEmpty) {
         setState(() {
           _routePolyline = [];
-          _routeMessage = null;
+          _routeFailureReason = null;
           _lastRouteStatus = null;
           _lastRouteOrigin = null;
           _lastRouteDestination = null;
@@ -159,7 +173,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
     );
     setState(() {
       _isRouting = true;
-      _routeMessage = null;
+      _routeFailureReason = null;
     });
 
     try {
@@ -185,7 +199,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
       );
       setState(() {
         _isRouting = false;
-        _routeMessage = 'Unable to load route right now.';
+        _routeFailureReason = _RouteFailureReason.routeUnavailable;
       });
     }
   }
@@ -283,12 +297,12 @@ class _DriverTripPageState extends State<DriverTripPage> {
       ],
       child: _DriverTripView(
         driverId: _driverId,
-        driverName: _driverName,
+        driverName: _driverName ?? context.l10n.defaultDriverName,
         onTripUpdated: _handleTripUpdate,
         onLocationUpdated: _handleLocationUpdate,
         onOpenExternalNavigation: _openExternalNavigation,
         buildMapLayer: _buildMapLayer,
-        routeMessage: _routeMessage,
+        routeFailureReason: _routeFailureReason,
       ),
     );
   }
@@ -297,9 +311,8 @@ class _DriverTripPageState extends State<DriverTripPage> {
     return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
       builder: (context, availabilityState) {
         if (!BuildConfig.enableGoogleMaps) {
-          return const _MapUnavailable(
-            message:
-                'Google Maps is disabled for this build. Use the mobile app for navigation.',
+          return _MapUnavailable(
+            message: context.l10n.mapDisabledNavigationMessage,
           );
         }
 
@@ -309,15 +322,17 @@ class _DriverTripPageState extends State<DriverTripPage> {
 
         if (availabilityState.status == MapAvailabilityStatus.unavailable) {
           return _MapUnavailable(
-            message: availabilityState.message ??
-                'Google Maps is unavailable right now.',
+            message: mapAvailabilityMessage(
+              context,
+              availabilityState.reason,
+            ),
           );
         }
 
         final trip = state.trip;
         if (trip == null) {
-          return const _MapUnavailable(
-            message: 'No active trip assigned yet.',
+          return _MapUnavailable(
+            message: context.l10n.noActiveTripAssignedMessage,
           );
         }
 
@@ -325,7 +340,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
           Marker(
             markerId: const MarkerId('pickup'),
             position: LatLng(trip.pickup.latitude, trip.pickup.longitude),
-            infoWindow: const InfoWindow(title: 'Pickup'),
+            infoWindow: InfoWindow(title: context.l10n.pickupLabel),
             icon: BitmapDescriptor.defaultMarkerWithHue(
               BitmapDescriptor.hueGreen,
             ),
@@ -333,7 +348,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
           Marker(
             markerId: const MarkerId('destination'),
             position: LatLng(trip.destination.latitude, trip.destination.longitude),
-            infoWindow: const InfoWindow(title: 'Destination'),
+            infoWindow: InfoWindow(title: context.l10n.destinationLabel),
             icon: BitmapDescriptor.defaultMarkerWithHue(
               BitmapDescriptor.hueRed,
             ),
@@ -394,7 +409,7 @@ class _DriverTripView extends StatelessWidget {
     required this.onLocationUpdated,
     required this.onOpenExternalNavigation,
     required this.buildMapLayer,
-    required this.routeMessage,
+    required this.routeFailureReason,
   });
 
   final String driverId;
@@ -404,7 +419,7 @@ class _DriverTripView extends StatelessWidget {
   final Future<void> Function(Trip trip) onOpenExternalNavigation;
   final Widget Function(BuildContext context, DriverTripState state)
       buildMapLayer;
-  final String? routeMessage;
+  final _RouteFailureReason? routeFailureReason;
 
   @override
   Widget build(BuildContext context) {
@@ -448,7 +463,7 @@ class _DriverTripView extends StatelessWidget {
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Text(
-                              'Active trip',
+                              context.l10n.activeTripTitle,
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                           ],
@@ -458,11 +473,11 @@ class _DriverTripView extends StatelessWidget {
                           state: tripState,
                           driverName: driverName,
                         ),
-                        if (routeMessage != null) ...[
+                        if (routeFailureReason != null) ...[
                           const SizedBox(height: AppSpacing.sm),
                           AppBanner(
-                            title: 'Route update',
-                            message: routeMessage!,
+                            title: context.l10n.routeUpdateTitle,
+                            message: context.l10n.routeUpdateFailedMessage,
                             variant: AppBannerVariant.warning,
                           ),
                         ],
@@ -512,10 +527,11 @@ class _DriverTripStatusCard extends StatelessWidget {
       );
     }
 
-    if (state.status == DriverTripStatus.failure && state.message != null) {
+    if (state.status == DriverTripStatus.failure &&
+        state.failureReason != null) {
       return AppBanner(
-        title: 'Trip update failed',
-        message: state.message!,
+        title: context.l10n.tripUpdateFailedTitle,
+        message: _driverTripFailureMessage(context, state.failureReason),
         variant: AppBannerVariant.error,
       );
     }
@@ -528,14 +544,14 @@ class _DriverTripStatusCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'No active trip',
+              context.l10n.noActiveTripTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.xs),
-            const Text('Head to incoming requests to accept a ride.'),
+            Text(context.l10n.noActiveTripIncomingMessage),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'View incoming requests',
+              label: context.l10n.viewIncomingRequestsCta,
               variant: AppButtonVariant.secondary,
               isFullWidth: true,
               onPressed: () {
@@ -555,34 +571,47 @@ class _DriverTripStatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Driver: $driverName',
+            context.l10n.driverLabel(driverName),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('Client: ${trip.clientId}'),
+          Text(context.l10n.tripClientLabel(trip.clientId)),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Pickup: ${_formatLatLng(trip.pickup)}',
+            context.l10n.tripPickupLabel(_formatLatLng(trip.pickup)),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           Text(
-            'Destination: ${_formatLatLng(trip.destination)}',
+            context.l10n.tripDestinationLabel(_formatLatLng(trip.destination)),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text('Status: ${trip.status.name.toUpperCase()}'),
+          Text(context.l10n.tripStatusLabelValue(
+            _statusLabel(context, trip.status),
+          )),
           const SizedBox(height: AppSpacing.xs),
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Distance: ', style: textTheme.bodyMedium),
                 TextSpan(
-                  text: '${trip.distanceKm.toStringAsFixed(2)} km',
+                  text: context.l10n.tripDistanceLabel,
+                  style: textTheme.bodyMedium,
+                ),
+                TextSpan(
+                  text: context.l10n.distanceValue(
+                    formatDecimal(context, trip.distanceKm, 2),
+                  ),
                   style: textTheme.distanceSecondary,
                 ),
                 TextSpan(text: ' • ', style: textTheme.bodyMedium),
                 TextSpan(
-                  text: '${trip.durationMinutes} min',
+                  text: context.l10n.durationMinutesValue(
+                    formatDecimal(
+                      context,
+                      trip.durationMinutes.toDouble(),
+                      0,
+                    ),
+                  ),
                   style: textTheme.etaPrimary,
                 ),
               ],
@@ -590,7 +619,9 @@ class _DriverTripStatusCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Fare: ${trip.estimatedPrice.toStringAsFixed(2)}',
+            context.l10n.tripFareValue(
+              formatCurrency(context, trip.estimatedPrice),
+            ),
             style: textTheme.priceLarge,
           ),
         ],
@@ -628,7 +659,7 @@ class _DriverTripActions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppButton(
-            label: 'Arrived',
+            label: context.l10n.markArrivalCta,
             isFullWidth: true,
             onPressed: isAccepted
                 ? () => context.read<DriverTripCubit>().updateStatus(
@@ -639,7 +670,7 @@ class _DriverTripActions extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Start trip',
+            label: context.l10n.startTripCta,
             isFullWidth: true,
             onPressed: isArrived
                 ? () => context.read<DriverTripCubit>().updateStatus(
@@ -650,7 +681,7 @@ class _DriverTripActions extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'End trip',
+            label: context.l10n.endTripCta,
             variant: AppButtonVariant.danger,
             isFullWidth: true,
             onPressed: isStarted
@@ -662,14 +693,14 @@ class _DriverTripActions extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Open in Google Maps',
+            label: context.l10n.openInGoogleMapsCta,
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
             onPressed: onOpenExternalNavigation,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Chat',
+            label: context.l10n.chatTitle,
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
             onPressed: onOpenChat,
@@ -691,11 +722,44 @@ class _MapUnavailable extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: AppBanner(
-          title: 'Map unavailable',
+          title: context.l10n.mapUnavailableTitle,
           message: message,
           variant: AppBannerVariant.warning,
         ),
       ),
     );
+  }
+}
+
+enum _RouteFailureReason { routeUnavailable }
+
+String _driverTripFailureMessage(
+  BuildContext context,
+  DriverTripFailureReason? reason,
+) {
+  final l10n = context.l10n;
+  switch (reason ?? DriverTripFailureReason.updateFailed) {
+    case DriverTripFailureReason.watchFailed:
+      return l10n.driverTripWatchFailed;
+    case DriverTripFailureReason.updateFailed:
+      return l10n.driverTripUpdateFailed;
+  }
+}
+
+String _statusLabel(BuildContext context, TripStatus status) {
+  final l10n = context.l10n;
+  switch (status) {
+    case TripStatus.requested:
+      return l10n.tripStatusRequested;
+    case TripStatus.accepted:
+      return l10n.tripStatusAccepted;
+    case TripStatus.arrived:
+      return l10n.tripStatusArrived;
+    case TripStatus.started:
+      return l10n.tripStatusInProgress;
+    case TripStatus.completed:
+      return l10n.tripStatusCompleted;
+    case TripStatus.cancelled:
+      return l10n.tripStatusCancelled;
   }
 }

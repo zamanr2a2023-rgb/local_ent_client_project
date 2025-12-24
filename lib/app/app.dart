@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+import 'l10n/app_localizations_ext.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'theme/app_theme.dart';
@@ -15,11 +17,13 @@ class LocalTransportApp extends StatelessWidget {
     debugPrint('LocalTransportApp: initializing with role=$role');
 
     return MaterialApp(
-      title: 'Local Transport',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.light(),
       initialRoute: AppRoutes.root,
       onGenerateRoute: router.onGenerateRoute,
       onUnknownRoute: router.onUnknownRoute,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
     );
   }
 }

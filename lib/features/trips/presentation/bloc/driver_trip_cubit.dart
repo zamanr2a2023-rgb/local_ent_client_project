@@ -3,10 +3,10 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/usecases/update_trip_status.dart';
 import '../../domain/usecases/watch_driver_trip.dart';
+import 'driver_trip_failure_reason.dart';
 import 'driver_trip_state.dart';
 
 class DriverTripCubit extends Cubit<DriverTripState> {
@@ -26,7 +26,7 @@ class DriverTripCubit extends Cubit<DriverTripState> {
       'DriverTripCubit: watching trip for driverId=$driverId.',
       name: 'DriverTripCubit',
     );
-    emit(state.copyWith(status: DriverTripStatus.loading, message: null));
+    emit(state.copyWith(status: DriverTripStatus.loading, failureReason: null));
     _subscription?.cancel();
     _subscription = _watchDriverTripUseCase
         .execute(driverId)
@@ -36,7 +36,7 @@ class DriverTripCubit extends Cubit<DriverTripState> {
               state.copyWith(
                 status: DriverTripStatus.ready,
                 trip: trip,
-                message: null,
+                failureReason: null,
               ),
             );
           },
@@ -50,7 +50,7 @@ class DriverTripCubit extends Cubit<DriverTripState> {
             emit(
               state.copyWith(
                 status: DriverTripStatus.failure,
-                message: _resolveErrorMessage(error),
+                failureReason: DriverTripFailureReason.watchFailed,
               ),
             );
           },
@@ -65,7 +65,7 @@ class DriverTripCubit extends Cubit<DriverTripState> {
       'DriverTripCubit: updating tripId=$tripId to status=${status.name}.',
       name: 'DriverTripCubit',
     );
-    emit(state.copyWith(status: DriverTripStatus.loading, message: null));
+    emit(state.copyWith(status: DriverTripStatus.loading, failureReason: null));
     try {
       await _updateTripStatusUseCase.execute(tripId, status);
     } catch (error, stackTrace) {
@@ -78,17 +78,10 @@ class DriverTripCubit extends Cubit<DriverTripState> {
       emit(
         state.copyWith(
           status: DriverTripStatus.failure,
-          message: _resolveErrorMessage(error),
+          failureReason: DriverTripFailureReason.updateFailed,
         ),
       );
     }
-  }
-
-  String _resolveErrorMessage(Object error) {
-    if (error is Failure) {
-      return error.message;
-    }
-    return 'Unable to update the trip right now.';
   }
 
   @override

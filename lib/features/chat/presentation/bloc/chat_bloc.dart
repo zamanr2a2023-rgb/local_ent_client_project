@@ -9,6 +9,7 @@ import '../../domain/entities/chat_message.dart';
 import '../../domain/usecases/send_message.dart';
 import '../../domain/usecases/watch_messages.dart';
 import 'chat_event.dart';
+import 'chat_failure_reason.dart';
 import 'chat_state.dart';
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
@@ -41,7 +42,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         status: ChatStatus.loading,
         messages: const [],
         tripId: event.tripId,
-        errorMessage: null,
+        failureReason: null,
       ),
     );
     await _messagesSubscription?.cancel();
@@ -54,7 +55,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           error: error,
           stackTrace: stackTrace,
         );
-        add(ChatFailed('Unable to load chat updates right now.'));
+        add(const ChatFailed(ChatFailureReason.watchFailed));
       },
     );
   }
@@ -105,7 +106,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       emit(
         state.copyWith(
           status: ChatStatus.failure,
-          errorMessage: 'Unable to send message right now.',
+          failureReason: ChatFailureReason.sendFailed,
         ),
       );
     }
@@ -121,7 +122,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       state.copyWith(
         status: ChatStatus.success,
         messages: event.messages,
-        errorMessage: null,
+        failureReason: null,
       ),
     );
   }
@@ -130,7 +131,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     emit(
       state.copyWith(
         status: ChatStatus.failure,
-        errorMessage: event.message,
+        failureReason: event.reason,
       ),
     );
   }
