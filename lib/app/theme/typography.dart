@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'colors.dart';
@@ -116,4 +118,24 @@ class AppTypography {
       ),
     );
   }
+}
+
+extension AppTextTheme on TextTheme {
+  TextStyle get priceLarge => (titleLarge ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurface,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  TextStyle get etaPrimary => (titleMedium ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurface,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  TextStyle get distanceSecondary => (bodyMedium ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurface,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 }

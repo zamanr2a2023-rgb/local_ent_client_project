@@ -11,6 +11,7 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/motion.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/typography.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -385,6 +386,8 @@ class _TripStatusCard extends StatelessWidget {
       );
     }
 
+    final textTheme = Theme.of(context).textTheme;
+
     return AppCard(
       margin: EdgeInsets.zero,
       child: Column(
@@ -401,14 +404,26 @@ class _TripStatusCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text('Status: ${trip.status.name.toUpperCase()}'),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Distance: ${trip.distanceKm.toStringAsFixed(2)} km • '
-            '${trip.durationMinutes} min',
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: 'Distance: ', style: textTheme.bodyMedium),
+                TextSpan(
+                  text: '${trip.distanceKm.toStringAsFixed(2)} km',
+                  style: textTheme.distanceSecondary,
+                ),
+                TextSpan(text: ' • ', style: textTheme.bodyMedium),
+                TextSpan(
+                  text: '${trip.durationMinutes} min',
+                  style: textTheme.etaPrimary,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Fare: ${trip.estimatedPrice.toStringAsFixed(2)}',
-            style: Theme.of(context).textTheme.titleLarge,
+            style: textTheme.priceLarge,
           ),
         ],
       ),

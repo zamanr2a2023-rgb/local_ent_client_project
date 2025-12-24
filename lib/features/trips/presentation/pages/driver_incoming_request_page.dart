@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/typography.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -231,6 +232,8 @@ class _RequestDetailCard extends StatelessWidget {
           );
         }
 
+        final textTheme = Theme.of(context).textTheme;
+
         return AppCard(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -245,7 +248,7 @@ class _RequestDetailCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               Text(
                 'Estimated fare: \$${selectedTrip.estimatedPrice.toStringAsFixed(2)}',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: textTheme.priceLarge,
               ),
               if (state.status == DriverRequestsStatus.failure)
                 Padding(
