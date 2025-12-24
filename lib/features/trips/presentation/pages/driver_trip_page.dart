@@ -26,6 +26,9 @@ import '../../../location/presentation/cubit/location_permission_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_visual_style.dart';
+import '../../../map/presentation/widgets/map_overlay.dart';
+import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/lat_lng.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/usecases/fetch_route_polyline.dart';
@@ -337,33 +340,25 @@ class _DriverTripPageState extends State<DriverTripPage> {
         }
 
         final markers = <Marker>{
-          Marker(
-            markerId: const MarkerId('pickup'),
+          MapVisualStyle.pickupMarker(
             position: LatLng(trip.pickup.latitude, trip.pickup.longitude),
-            infoWindow: InfoWindow(title: context.l10n.pickupLabel),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueGreen,
-            ),
+            label: context.l10n.pickupLabel,
           ),
-          Marker(
-            markerId: const MarkerId('destination'),
-            position: LatLng(trip.destination.latitude, trip.destination.longitude),
-            infoWindow: InfoWindow(title: context.l10n.destinationLabel),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueRed,
+          MapVisualStyle.destinationMarker(
+            position: LatLng(
+              trip.destination.latitude,
+              trip.destination.longitude,
             ),
+            label: context.l10n.destinationLabel,
           ),
         };
 
         if (_driverPosition != null) {
           markers.add(
-            Marker(
-              markerId: MarkerId('driver-$_driverId'),
+            MapVisualStyle.driverMarker(
+              id: 'driver-$_driverId',
               position: _driverPosition!,
-              infoWindow: InfoWindow(title: _driverName),
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueAzure,
-              ),
+              label: _driverName ?? context.l10n.defaultDriverName,
             ),
           );
         }
@@ -371,26 +366,22 @@ class _DriverTripPageState extends State<DriverTripPage> {
         final polylines = _routePolyline.isEmpty
             ? <Polyline>{}
             : {
-                Polyline(
-                  polylineId: const PolylineId('route'),
+                MapVisualStyle.routePolyline(
+                  context: context,
                   points: _routePolyline,
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 5,
                 ),
               };
 
         final target = _driverPosition ??
             LatLng(trip.pickup.latitude, trip.pickup.longitude);
 
-        return GoogleMap(
-          initialCameraPosition: CameraPosition(
+        return MapView(
+          cameraPosition: CameraPosition(
             target: target,
             zoom: _fallbackCameraPosition.zoom,
           ),
           markers: markers,
           polylines: polylines,
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
           onMapCreated: (controller) {
             _mapController = controller;
             log('DriverTripPage: map ready.', name: 'DriverTripPage');
@@ -449,55 +440,52 @@ class _DriverTripView extends StatelessWidget {
             return Stack(
               children: [
                 buildMapLayer(context, tripState),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            IconButton(
-                              onPressed: () => Navigator.of(context).maybePop(),
-                              icon: const Icon(Icons.arrow_back),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              context.l10n.activeTripTitle,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        _DriverTripStatusCard(
-                          state: tripState,
-                          driverName: driverName,
-                        ),
-                        if (routeFailureReason != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          AppBanner(
-                            title: context.l10n.routeUpdateTitle,
-                            message: context.l10n.routeUpdateFailedMessage,
-                            variant: AppBannerVariant.warning,
+                MapOverlay(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: const Icon(Icons.arrow_back),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            context.l10n.activeTripTitle,
+                            style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ],
-                        const Spacer(),
-                        _DriverTripActions(
-                          state: tripState,
-                          onOpenChat: tripState.trip == null
-                              ? null
-                              : () {
-                                  Navigator.of(context).pushNamed(
-                                    AppRoutes.chat,
-                                    arguments: tripState.trip!.id,
-                                  );
-                                },
-                          onOpenExternalNavigation: tripState.trip == null
-                              ? null
-                              : () => onOpenExternalNavigation(tripState.trip!),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      _DriverTripStatusCard(
+                        state: tripState,
+                        driverName: driverName,
+                      ),
+                      if (routeFailureReason != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        AppBanner(
+                          title: context.l10n.routeUpdateTitle,
+                          message: context.l10n.routeUpdateFailedMessage,
+                          variant: AppBannerVariant.warning,
                         ),
                       ],
-                    ),
+                      const Spacer(),
+                      _DriverTripActions(
+                        state: tripState,
+                        onOpenChat: tripState.trip == null
+                            ? null
+                            : () {
+                                Navigator.of(context).pushNamed(
+                                  AppRoutes.chat,
+                                  arguments: tripState.trip!.id,
+                                );
+                              },
+                        onOpenExternalNavigation: tripState.trip == null
+                            ? null
+                            : () => onOpenExternalNavigation(tripState.trip!),
+                      ),
+                    ],
                   ),
                 ),
               ],

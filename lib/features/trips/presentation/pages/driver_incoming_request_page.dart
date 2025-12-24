@@ -20,6 +20,7 @@ import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/lat_lng.dart';
 import '../../domain/entities/trip.dart';
@@ -445,21 +446,13 @@ class _TripMapPreview extends StatelessWidget {
 
         return MapView(
           markers: {
-            Marker(
-              markerId: const MarkerId('pickup'),
+            MapVisualStyle.pickupMarker(
               position: pickup,
-              infoWindow: InfoWindow(title: context.l10n.pickupLabel),
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueRed,
-              ),
+              label: context.l10n.pickupLabel,
             ),
-            Marker(
-              markerId: const MarkerId('destination'),
+            MapVisualStyle.destinationMarker(
               position: destination,
-              infoWindow: InfoWindow(title: context.l10n.destinationLabel),
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueAzure,
-              ),
+              label: context.l10n.destinationLabel,
             ),
           },
           cameraPosition: cameraPosition,
@@ -539,9 +532,9 @@ class _RequestCountdownIndicatorState extends State<_RequestCountdownIndicator> 
       child: LinearProgressIndicator(
         minHeight: AppSpacing.xs,
         value: _progress,
-        backgroundColor: colorScheme.surfaceVariant,
+        backgroundColor: colorScheme.surfaceContainerHighest,
         valueColor: AlwaysStoppedAnimation<Color>(
-          colorScheme.primary.withOpacity(0.4),
+          colorScheme.primary.withValues(alpha: 0.4),
         ),
       ),
     );

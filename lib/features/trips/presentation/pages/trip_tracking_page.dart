@@ -25,6 +25,9 @@ import '../../../drivers/domain/usecases/watch_driver_live_location.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_visual_style.dart';
+import '../../../map/presentation/widgets/map_overlay.dart';
+import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/trip.dart';
 import '../bloc/trip_bloc.dart';
 import '../bloc/trip_event.dart';
@@ -215,47 +218,44 @@ class _TripTrackingViewState extends State<_TripTrackingView>
           return Stack(
             children: [
               _buildMapLayer(state),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.arrow_back),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            context.l10n.tripTrackingTitle,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _TripStatusCard(
-                        driver: widget.driver,
-                        clientName: widget.clientName,
-                        state: state,
-                      ),
-                      const Spacer(),
-                      _TripTrackingActions(
-                        tripId: state.activeTrip?.id ?? _activeTrip?.id,
-                        state: state,
-                        onOpenChat: (tripId) {
-                          Navigator.of(context).pushNamed(
-                            AppRoutes.chat,
-                            arguments: tripId,
-                          );
-                        },
-                        onOpenExternalNavigation: state.activeTrip == null
-                            ? null
-                            : () => _openExternalNavigation(state.activeTrip!),
-                      ),
-                    ],
-                  ),
+              MapOverlay(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.arrow_back),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          context.l10n.tripTrackingTitle,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _TripStatusCard(
+                      driver: widget.driver,
+                      clientName: widget.clientName,
+                      state: state,
+                    ),
+                    const Spacer(),
+                    _TripTrackingActions(
+                      tripId: state.activeTrip?.id ?? _activeTrip?.id,
+                      state: state,
+                      onOpenChat: (tripId) {
+                        Navigator.of(context).pushNamed(
+                          AppRoutes.chat,
+                          arguments: tripId,
+                        );
+                      },
+                      onOpenExternalNavigation: state.activeTrip == null
+                          ? null
+                          : () => _openExternalNavigation(state.activeTrip!),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -299,35 +299,28 @@ class _TripTrackingViewState extends State<_TripTrackingView>
         }
 
         final markers = <Marker>{
-          Marker(
-            markerId: const MarkerId('pickup'),
+          MapVisualStyle.pickupMarker(
             position: LatLng(trip.pickup.latitude, trip.pickup.longitude),
-            infoWindow: InfoWindow(title: context.l10n.pickupLabel),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueGreen,
-            ),
+            label: context.l10n.pickupLabel,
           ),
-          Marker(
-            markerId: const MarkerId('destination'),
-            position: LatLng(trip.destination.latitude, trip.destination.longitude),
-            infoWindow: InfoWindow(title: context.l10n.destinationLabel),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueRed,
+          MapVisualStyle.destinationMarker(
+            position: LatLng(
+              trip.destination.latitude,
+              trip.destination.longitude,
             ),
+            label: context.l10n.destinationLabel,
           ),
         };
 
         if (_driverPosition != null) {
           markers.add(
-            Marker(
-              markerId: const MarkerId('driver'),
+            MapVisualStyle.driverMarker(
+              id: 'driver-${widget.driver.id}',
               position: _driverPosition!,
-              infoWindow: InfoWindow(title: widget.driver.name),
+              label: widget.driver.name,
               rotation: _driverHeading,
               anchor: const Offset(0.5, 0.5),
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueAzure,
-              ),
+              isHighlighted: true,
             ),
           );
         }
@@ -335,23 +328,19 @@ class _TripTrackingViewState extends State<_TripTrackingView>
         final polylines = state.polyline == null
             ? <Polyline>{}
             : {
-                Polyline(
-                  polylineId: const PolylineId('route'),
+                MapVisualStyle.routePolyline(
+                  context: context,
                   points: state.polyline!,
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 5,
                 ),
               };
 
-        return GoogleMap(
-          initialCameraPosition: CameraPosition(
+        return MapView(
+          cameraPosition: CameraPosition(
             target: LatLng(trip.pickup.latitude, trip.pickup.longitude),
             zoom: 13,
           ),
           markers: markers,
           polylines: polylines,
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
           onMapCreated: (controller) {
             _mapController = controller;
             log('TripTrackingPage: map ready.', name: 'TripTrackingPage');

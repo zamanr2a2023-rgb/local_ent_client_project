@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../domain/entities/driver_location.dart';
 import '../../domain/use_cases/load_available_drivers.dart';
+import '../styles/map_visual_style.dart';
 import 'map_event.dart';
 import 'map_failure_reason.dart';
 import 'map_state.dart';
@@ -60,10 +61,10 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   Set<Marker> _buildMarkers(List<DriverLocation> drivers) {
     return drivers
         .map(
-          (driver) => Marker(
-            markerId: MarkerId(driver.id),
+          (driver) => MapVisualStyle.driverMarker(
+            id: driver.id,
             position: LatLng(driver.latitude, driver.longitude),
-            infoWindow: InfoWindow(title: driver.name),
+            label: driver.name,
           ),
         )
         .toSet();
