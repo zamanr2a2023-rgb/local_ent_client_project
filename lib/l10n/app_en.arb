@@ -210,6 +210,13 @@
       "destination": {}
     }
   },
+  "tripRouteLabelsSummary": "{pickup} → {destination}",
+  "@tripRouteLabelsSummary": {
+    "placeholders": {
+      "pickup": {},
+      "destination": {}
+    }
+  },
   "selectRequestMessage": "Select a request to see details.",
   "tripPreviewTitle": "Trip preview",
   "estimatedFareValue": "Estimated fare: {price}",
