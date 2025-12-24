@@ -183,6 +183,66 @@ abstract class AppLocalizations {
   /// **'Fechar'**
   String get dismissAction;
 
+  /// No description provided for @cancelAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get cancelAction;
+
+  /// No description provided for @accountAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conta'**
+  String get accountAction;
+
+  /// No description provided for @accountSheetTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sua conta'**
+  String get accountSheetTitle;
+
+  /// No description provided for @accountSheetSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gerir sessão e preferências'**
+  String get accountSheetSubtitle;
+
+  /// No description provided for @accountSheetSignedInLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sessão iniciada'**
+  String get accountSheetSignedInLabel;
+
+  /// No description provided for @accountSheetPreferencesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As preferências ficam disponíveis em breve.'**
+  String get accountSheetPreferencesHint;
+
+  /// No description provided for @logoutAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar sessão'**
+  String get logoutAction;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar sessão?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tem a certeza de que pretende terminar a sessão?'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @logoutFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível terminar a sessão. Tente novamente.'**
+  String get logoutFailedMessage;
+
   /// No description provided for @emailLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -236,6 +296,72 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível iniciar sessão de momento. Tente novamente.'**
   String get authGenericError;
+
+  /// No description provided for @clientHomeGreeting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Olá, {name}'**
+  String clientHomeGreeting(Object name);
+
+  /// No description provided for @clientHomeSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Planeie a sua próxima viagem com conforto.'**
+  String get clientHomeSubtitle;
+
+  /// No description provided for @clientHomeServiceArea.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cabo Verde'**
+  String get clientHomeServiceArea;
+
+  /// No description provided for @clientHomeSheetTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens próximas'**
+  String get clientHomeSheetTitle;
+
+  /// No description provided for @destinationInputTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Para onde vamos?'**
+  String get destinationInputTitle;
+
+  /// No description provided for @destinationInputLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get destinationInputLabel;
+
+  /// No description provided for @destinationInputHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza a morada ou local'**
+  String get destinationInputHint;
+
+  /// No description provided for @destinationInputHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pode ajustar o destino no mapa mais tarde.'**
+  String get destinationInputHelper;
+
+  /// No description provided for @driverHomeGreeting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Olá, {name}'**
+  String driverHomeGreeting(Object name);
+
+  /// No description provided for @driverHomeSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Esteja pronto para aceitar novas viagens.'**
+  String get driverHomeSubtitle;
+
+  /// No description provided for @driverAvailabilityTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade'**
+  String get driverAvailabilityTitle;
 
   /// No description provided for @availableDriversTitle.
   ///

@@ -20,6 +20,7 @@ import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/lat_lng.dart';
@@ -457,6 +458,7 @@ class _TripMapPreview extends StatelessWidget {
           },
           cameraPosition: cameraPosition,
           onCameraMove: (_) {},
+          mapStyle: MapStyle.premium,
         );
       },
     );

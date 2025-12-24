@@ -6,20 +6,26 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
+import '../../../../app/router/app_router.dart';
+import '../../../../app/router/routes.dart';
 import '../../../../app/theme/sheet_sizes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
+import '../../../../app/widgets/app_account_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
+import '../../../../app/widgets/app_text_field.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
+import '../../../auth/domain/use_cases/sign_out.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
 import '../../../location/presentation/cubit/location_permission_failure_reason.dart';
 import '../../../location/presentation/cubit/location_permission_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/presentation/pages/trip_request_page.dart';
@@ -148,6 +154,7 @@ class _ClientHomeView extends StatelessWidget {
                       cameraPosition: _initialCameraPosition,
                       myLocationEnabled: myLocationEnabled,
                       onCameraMove: (_) {},
+                      mapStyle: MapStyle.premium,
                     );
                   },
                 );
@@ -161,16 +168,21 @@ class _ClientHomeView extends StatelessWidget {
             child: BlocBuilder<LocationPermissionCubit,
                 LocationPermissionState>(
               builder: (context, permissionState) {
-                final banner = _buildPermissionBanner(
-                  context,
-                  permissionState,
-                );
-                if (banner == null) {
-                  return const SizedBox.shrink();
-                }
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: banner,
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _ClientHeaderCard(
+                      clientName: clientName,
+                      onProfileTap: () => _openAccountSheet(
+                        context,
+                        clientName,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (_buildPermissionBanner(context, permissionState)
+                        case final banner?)
+                      banner,
+                  ],
                 );
               },
             ),
@@ -256,7 +268,107 @@ class _ClientHomeView extends StatelessWidget {
   }
 }
 
-class _DriversBottomSheet extends StatelessWidget {
+class _ClientHeaderCard extends StatelessWidget {
+  const _ClientHeaderCard({
+    required this.clientName,
+    required this.onProfileTap,
+  });
+
+  final String clientName;
+  final VoidCallback onProfileTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      margin: EdgeInsets.zero,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.clientHomeGreeting(clientName),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  context.l10n.clientHomeSubtitle,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.place_outlined,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      context.l10n.clientHomeServiceArea,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: onProfileTap,
+            icon: const Icon(Icons.person_outline),
+            tooltip: context.l10n.accountAction,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DestinationInputCard extends StatelessWidget {
+  const _DestinationInputCard({
+    required this.controller,
+  });
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.destinationInputTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppTextField(
+          controller: controller,
+          labelText: context.l10n.destinationInputLabel,
+          hintText: context.l10n.destinationInputHint,
+          prefixIcon: const Icon(Icons.search),
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) {
+            debugPrint('ClientHomePage: destination input submitted.');
+          },
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          context.l10n.destinationInputHelper,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DriversBottomSheet extends StatefulWidget {
   const _DriversBottomSheet({
     required this.clientId,
     required this.clientName,
@@ -264,6 +376,19 @@ class _DriversBottomSheet extends StatelessWidget {
 
   final String clientId;
   final String clientName;
+
+  @override
+  State<_DriversBottomSheet> createState() => _DriversBottomSheetState();
+}
+
+class _DriversBottomSheetState extends State<_DriversBottomSheet> {
+  final TextEditingController _destinationController = TextEditingController();
+
+  @override
+  void dispose() {
+    _destinationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +411,7 @@ class _DriversBottomSheet extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          context.l10n.availableDriversTitle,
+                          context.l10n.clientHomeSheetTitle,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const Icon(Icons.keyboard_arrow_up),
@@ -295,6 +420,14 @@ class _DriversBottomSheet extends StatelessWidget {
                   ),
                 ),
                 const SliverToBoxAdapter(child: Divider(height: 1)),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: _DestinationInputCard(
+                      controller: _destinationController,
+                    ),
+                  ),
+                ),
                 BlocBuilder<DriversBloc, DriversState>(
                   builder: (context, state) {
                     if (state.status == DriversStatus.loading ||
@@ -462,10 +595,11 @@ class _DriversBottomSheet extends StatelessWidget {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
                                           builder: (_) => TripRequestPage(
-                                            clientId: clientId,
-                                            clientName: clientName,
+                                            clientId: widget.clientId,
+                                            clientName: widget.clientName,
                                             driver: selectedDriver,
                                             driverLocation: selectedLocation,
+                                            destinationLabel: _destinationLabel,
                                           ),
                                         ),
                                       );
@@ -483,6 +617,11 @@ class _DriversBottomSheet extends StatelessWidget {
         );
       },
     );
+  }
+
+  String? get _destinationLabel {
+    final trimmed = _destinationController.text.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 }
 
@@ -516,4 +655,61 @@ void _selectDriver(BuildContext context, String driverId) {
   debugPrint('ClientHomePage: selecting driverId=$driverId.');
   HapticFeedback.selectionClick();
   context.read<DriversBloc>().add(DriverSelected(driverId));
+}
+
+Future<void> _openAccountSheet(
+  BuildContext context,
+  String clientName,
+) async {
+  await AppAccountSheet.show(
+    context: context,
+    userName: clientName,
+    onSignOut: () => _confirmSignOut(context),
+  );
+}
+
+Future<void> _confirmSignOut(BuildContext context) async {
+  final l10n = context.l10n;
+  final shouldSignOut = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.logoutConfirmTitle),
+      content: Text(l10n.logoutConfirmMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancelAction),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.logoutAction),
+        ),
+      ],
+    ),
+  );
+
+  if (shouldSignOut != true) {
+    return;
+  }
+
+  debugPrint('ClientHomePage: signing out.');
+  try {
+    await serviceLocator<SignOutUseCase>().execute();
+    if (!context.mounted) {
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (route) => false,
+      arguments: AppRole.guest,
+    );
+  } catch (error) {
+    debugPrint('ClientHomePage: sign-out failed: $error');
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.logoutFailedMessage)),
+    );
+  }
 }

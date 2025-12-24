@@ -13,6 +13,7 @@ import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../domain/use_cases/sign_in.dart';
 
@@ -77,76 +78,90 @@ class _LoginViewState extends State<_LoginView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    context.l10n.loginTitle,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    context.l10n.appTitle,
+                    style: Theme.of(context).textTheme.displaySmall,
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  Text(
+                    context.l10n.loginTitle,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
                   Text(
                     context.l10n.loginSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, state) {
-                      if (state is AuthFailure) {
-                        final message =
-                            _authErrorMessage(context, state.reason);
-                        return Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.md,
-                          ),
-                          child: AppBanner(
-                            title: context.l10n.authFailureTitle,
-                            message: message,
-                            variant: AppBannerVariant.error,
-                            action: TextButton(
-                              onPressed: () {
-                                context
-                                    .read<AuthBloc>()
-                                    .add(const AuthErrorCleared());
-                              },
-                              child: Text(context.l10n.dismissAction),
-                            ),
-                          ),
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
-                  ),
-                  AppTextField(
-                    controller: _emailController,
-                    focusNode: _emailFocus,
-                    labelText: context.l10n.emailLabel,
-                    hintText: context.l10n.emailHint,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) {
-                      _passwordFocus.requestFocus();
-                    },
-                    onChanged: (_) => _clearErrorIfNeeded(context),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocus,
-                    labelText: context.l10n.passwordLabel,
-                    hintText: context.l10n.passwordHint,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(context),
-                    onChanged: (_) => _clearErrorIfNeeded(context),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, state) {
-                      final isLoading = state is AuthLoading;
-                      return AppButton(
-                        label: context.l10n.loginCta,
-                        isFullWidth: true,
-                        isLoading: isLoading,
-                        onPressed: isLoading ? null : () => _submit(context),
-                      );
-                    },
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BlocBuilder<AuthBloc, AuthState>(
+                          builder: (context, state) {
+                            if (state is AuthFailure) {
+                              final message =
+                                  _authErrorMessage(context, state.reason);
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.md,
+                                ),
+                                child: AppBanner(
+                                  title: context.l10n.authFailureTitle,
+                                  message: message,
+                                  variant: AppBannerVariant.error,
+                                  action: TextButton(
+                                    onPressed: () {
+                                      context
+                                          .read<AuthBloc>()
+                                          .add(const AuthErrorCleared());
+                                    },
+                                    child: Text(context.l10n.dismissAction),
+                                  ),
+                                ),
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                        AppTextField(
+                          controller: _emailController,
+                          focusNode: _emailFocus,
+                          labelText: context.l10n.emailLabel,
+                          hintText: context.l10n.emailHint,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) {
+                            _passwordFocus.requestFocus();
+                          },
+                          onChanged: (_) => _clearErrorIfNeeded(context),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppTextField(
+                          controller: _passwordController,
+                          focusNode: _passwordFocus,
+                          labelText: context.l10n.passwordLabel,
+                          hintText: context.l10n.passwordHint,
+                          obscureText: true,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _submit(context),
+                          onChanged: (_) => _clearErrorIfNeeded(context),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        BlocBuilder<AuthBloc, AuthState>(
+                          builder: (context, state) {
+                            final isLoading = state is AuthLoading;
+                            return AppButton(
+                              label: context.l10n.loginCta,
+                              isFullWidth: true,
+                              isLoading: isLoading,
+                              onPressed:
+                                  isLoading ? null : () => _submit(context),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

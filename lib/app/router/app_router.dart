@@ -46,12 +46,14 @@ class AppRouter {
           name: AppRoutes.clientHome,
           titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientHomePage(),
+          showAppBar: false,
         );
       case AppRoutes.driverHome:
         return _buildRoute(
           name: AppRoutes.driverHome,
           titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
           body: const DriverHomePage(),
+          showAppBar: false,
         );
       case AppRoutes.driverRequests:
         return _buildRoute(
@@ -129,12 +131,14 @@ class AppRouter {
     required String name,
     required String Function(BuildContext) titleBuilder,
     required Widget body,
+    bool showAppBar = true,
   }) {
     return MaterialPageRoute(
       settings: RouteSettings(name: name),
       builder: (context) => _AppScaffold(
         title: titleBuilder(context),
         body: body,
+        showAppBar: showAppBar,
       ),
     );
   }
@@ -146,18 +150,21 @@ class AppRouter {
           name: AppRoutes.login,
           titleBuilder: (context) => context.l10n.routeLoginTitle,
           body: const LoginScreen(),
+          showAppBar: false,
         );
       case AppRoutes.clientHome:
         return _buildRoute(
           name: AppRoutes.clientHome,
           titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientHomePage(),
+          showAppBar: false,
         );
       case AppRoutes.driverHome:
         return _buildRoute(
           name: AppRoutes.driverHome,
           titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
           body: const DriverHomePage(),
+          showAppBar: false,
         );
       case AppRoutes.driverRequests:
         return _buildRoute(
@@ -205,15 +212,20 @@ class AppRouter {
 }
 
 class _AppScaffold extends StatelessWidget {
-  const _AppScaffold({required this.title, required this.body});
+  const _AppScaffold({
+    required this.title,
+    required this.body,
+    this.showAppBar = true,
+  });
 
   final String title;
   final Widget body;
+  final bool showAppBar;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: showAppBar ? AppBar(title: Text(title)) : null,
       body: body,
     );
   }

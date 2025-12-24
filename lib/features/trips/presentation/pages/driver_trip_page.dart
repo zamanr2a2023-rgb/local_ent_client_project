@@ -26,6 +26,7 @@ import '../../../location/presentation/cubit/location_permission_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
+import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_overlay.dart';
 import '../../../map/presentation/widgets/map_view.dart';
@@ -386,6 +387,7 @@ class _DriverTripPageState extends State<DriverTripPage> {
             _mapController = controller;
             log('DriverTripPage: map ready.', name: 'DriverTripPage');
           },
+          mapStyle: MapStyle.premium,
         );
       },
     );
