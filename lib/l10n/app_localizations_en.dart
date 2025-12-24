@@ -186,6 +186,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestTripCta => 'Request trip';
 
   @override
+  String get selectDriverToContinueHelper => 'Select a driver to continue';
+
+  @override
+  String get driverSelectedLabel => 'Driver selected';
+
+  @override
+  String continueWithDriverCta(Object driverName) {
+    return 'Continue with $driverName';
+  }
+
+  @override
   String welcomeDriver(Object name) {
     return 'Welcome, $name';
   }

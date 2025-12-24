@@ -54,6 +54,14 @@
   "driversUnavailableTitle": "Drivers unavailable",
   "driversLoadFailedMessage": "Unable to load drivers right now.",
   "requestTripCta": "Request trip",
+  "selectDriverToContinueHelper": "Select a driver to continue",
+  "driverSelectedLabel": "Driver selected",
+  "continueWithDriverCta": "Continue with {driverName}",
+  "@continueWithDriverCta": {
+    "placeholders": {
+      "driverName": {}
+    }
+  },
   "welcomeDriver": "Welcome, {name}",
   "@welcomeDriver": {
     "placeholders": {

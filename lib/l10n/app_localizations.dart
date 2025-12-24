@@ -423,6 +423,24 @@ abstract class AppLocalizations {
   /// **'Pedir viagem'**
   String get requestTripCta;
 
+  /// No description provided for @selectDriverToContinueHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um motorista para continuar'**
+  String get selectDriverToContinueHelper;
+
+  /// No description provided for @driverSelectedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista selecionado'**
+  String get driverSelectedLabel;
+
+  /// No description provided for @continueWithDriverCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Continuar com {driverName}'**
+  String continueWithDriverCta(Object driverName);
+
   /// No description provided for @welcomeDriver.
   ///
   /// In pt_PT, this message translates to:

@@ -54,6 +54,14 @@
   "driversUnavailableTitle": "Motoristas indisponíveis",
   "driversLoadFailedMessage": "Não foi possível carregar motoristas neste momento.",
   "requestTripCta": "Pedir viagem",
+  "selectDriverToContinueHelper": "Selecione um motorista para continuar",
+  "driverSelectedLabel": "Motorista selecionado",
+  "continueWithDriverCta": "Continuar com {driverName}",
+  "@continueWithDriverCta": {
+    "placeholders": {
+      "driverName": {}
+    }
+  },
   "welcomeDriver": "Bem-vindo, {name}",
   "@welcomeDriver": {
     "placeholders": {
