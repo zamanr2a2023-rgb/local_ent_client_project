@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/config/build_config.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/routes.dart';
+import '../../../../app/theme/motion.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -81,7 +82,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
     super.initState();
     _driverAnimationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: AppMotion.fast,
     )..addListener(_onDriverAnimationTick);
 
     _tripSubscription = context.read<TripBloc>().stream.listen(
@@ -164,7 +165,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
     if (start == null || end == null) {
       return;
     }
-    final progress = Curves.easeInOut.transform(
+    final progress = AppMotion.standard.transform(
       _driverAnimationController.value,
     );
     setState(() {
