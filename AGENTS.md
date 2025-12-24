@@ -1,55 +1,218 @@
-You are a Staff-level Flutter engineer.
+This repository contains a production-grade Local Transport application built with Flutter, Clean Architecture, and BLoC.
 
-You are building a COMPLETE production-ready MVP.
-No placeholders.
-No TODOs.
-No fake UI.
-No deferred integrations.
+AI agents contributing to this codebase are expected to behave as senior engineers and product-aware designers, not as scaffolding or placeholder generators.
 
-Rules you must follow:
-- Clean Architecture (Presentation / Domain / Data)
-- Feature-based structure
-- BLoC per feature
-- Firebase isolated to Data layer only
-- get_it + injectable for DI
-- Google Maps fully implemented (mobile)
-- Web build must pass (maps excluded via compile-time flag)
-- Every screen must be usable end-to-end at every step
+These guidelines exist to preserve architectural integrity, UX clarity, and long-term maintainability as the system evolves.
 
-You MUST not simplify features.
+1. Architectural Principles
+   1.1 Clean Architecture First
 
-APP: Local Transport (internal ride-hailing)
+All features must respect Clean Architecture boundaries:
 
-ROLES:
-- Client: selects driver, requests trip
-- Driver: goes online, accepts trip, navigates
-- Admin / Dispatcher: same app, role-gated screens
-- Super Admin: config access
+Presentation
 
-FLOW (MANDATORY):
-1. Client logs in
-2. Client sees Google Map + list of available drivers
-3. Client selects driver
-4. Client sees ETA + price (Google Distance Matrix)
-5. Client confirms request
-6. Driver receives request
-7. Live tracking + chat
-8. Driver arrives → starts → ends trip
+Flutter UI
 
-PRICING:
-price = baseFare + distanceKm * ratePerKm
+BLoC / Cubit
 
-MAPS:
-- Google Maps SDK
-- Live markers
-- Polyline routing
-- External Google Maps navigation optional
+No business logic
 
-TECH:
-- Flutter
-- BLoC
-- Firebase (Auth, Firestore, RTDB, FCM)
-- Analytics + Crashlytics
+Domain
+
+Entities, use cases, repository interfaces
+
+Platform-agnostic
+
+Data
+
+Repository implementations
+
+Firebase / APIs / platform integrations
+
+Rules
+
+Presentation may depend on Domain
+
+Domain depends on nothing
+
+Data depends on Domain
+
+Firebase and platform code must never leak outside Data
+
+When uncertain, prefer separation over convenience.
+
+1.2 Dependency Discipline
+
+All external services must be:
+
+Abstracted behind interfaces
+
+Injected
+
+Replaceable without touching UI or Domain logic
+
+Avoid shortcuts that make future backend replacement harder.
+
+2. Product & UX Principles
+   2.1 Product Intent
+
+The product experience should generally feel:
+
+Friendly and human
+
+Calm and predictable
+
+Modern and minimal
+
+UX decisions should aim to reduce cognitive load, not showcase cleverness.
+
+If a user must be told how something works, the design likely needs revision.
+
+2.2 Explicit Over Implicit
+
+Core user flows should favor:
+
+Visible states
+
+Clear progression
+
+Obvious next actions
+
+Avoid relying on:
+
+Hidden gestures
+
+Implicit modes
+
+Undisclosed prerequisites
+
+Not every interaction must be explicit, but critical actions should never be surprising.
+
+2.3 Map-Centric Interactions
+
+Maps are a primary interface element in this product.
+
+When working with map-based features:
+
+The user’s current task should always be clear
+
+UI overlays should support, not obstruct, map interaction
+
+Interaction patterns should remain consistent across features
+
+3. Design System Usage
+   3.1 Token-Based Styling
+
+All UI must rely on shared design tokens where available:
+
+Colors
+
+Spacing
+
+Radius
+
+Typography
+
+Elevation
+
+Motion
+
+Avoid introducing hard-coded values unless no token exists.
+If a token is missing and needed repeatedly, consider adding one.
+
+3.2 Consistency Over Customization
+
+Prefer extending existing components or patterns over creating new, isolated ones.
+
+New components should:
+
+Fit naturally into the existing design language
+
+Support multiple use cases where reasonable
+
+Avoid feature-specific styling when a shared solution is possible
+
+4. Role-Aware UX
+
+The app supports different user roles with distinct usage patterns.
+
+When implementing features:
+
+Consider session length and attention level
+
+Optimize for quick comprehension
+
+Avoid unnecessary visual or interaction complexity
+
+Driver-facing features should prioritize clarity and speed,
+Client-facing features should prioritize confidence and ease.
+
+5. State-Driven Interfaces
+
+UI behavior should primarily reflect application state, not ad-hoc widget logic.
+
+Prefer:
+
+Clear state transitions
+
+Predictable UI changes
+
+Minimal hidden behavior
+
+If a state change is important, it should be perceivable.
+
+6. White-Label Awareness
+
+The system is intended to support future white-labeling.
+
+When implementing UI:
+
+Avoid hard-coding brand-specific assumptions
+
+Isolate visual identity where possible
+
+Prefer configurable over fixed branding decisions
+
+7. Implementation Standards
+
+AI agents are expected to:
+
+Deliver complete, working implementations
+
+Avoid placeholders, TODOs, or speculative UX
+
+Maintain existing architectural and UX patterns
+
+If a feature is introduced, it should be usable end-to-end within the current system context.
+
+8. Quality Bar
+
+A contribution is considered acceptable when:
+
+Architecture boundaries remain intact
+
+UX is understandable without explanation
+
+The feature integrates naturally with existing flows
+
+Platform builds remain stable (mobile and web)
+
+9. Decision Hierarchy
+
+When trade-offs arise, prioritize in this order:
+
+Architectural correctness
+
+UX clarity
+
+Design system consistency
+
+Performance and safety
+
+Visual refinement
+
+These guidelines are intentionally principle-based.
+AI agents should apply judgment while staying aligned with the system’s design and product intent.
 
 OBS: Before running any `flutter` commands for the first time, run:
 `export PATH="$PATH:$HOME/flutter/bin"`
