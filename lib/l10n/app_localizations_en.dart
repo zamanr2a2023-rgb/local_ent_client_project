@@ -487,6 +487,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatMessageHint => 'Message the driver';
 
   @override
+  String get chatSenderClientLabel => 'Client';
+
+  @override
+  String get chatSenderDriverLabel => 'Driver';
+
+  @override
+  String get chatSenderAdminLabel => 'System';
+
+  @override
   String get sendMessageAction => 'Send';
 
   @override
