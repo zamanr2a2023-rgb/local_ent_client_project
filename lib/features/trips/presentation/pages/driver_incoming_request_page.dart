@@ -282,7 +282,6 @@ class _RequestDetailCard extends StatelessWidget {
 
         final textTheme = Theme.of(context).textTheme;
         final colorScheme = Theme.of(context).colorScheme;
-        final buttonHeight = AppSpacing.xxl * 2;
 
         return AppCard(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -334,33 +333,29 @@ class _RequestDetailCard extends StatelessWidget {
               isCompact
                   ? Column(
                       children: [
-                        SizedBox(
-                          height: buttonHeight,
-                          child: AppButton(
-                            label: context.l10n.acceptTripCta,
-                            isFullWidth: true,
-                            isLoading: state.isUpdating,
-                            onPressed: state.isUpdating
-                                ? null
-                                : () => context
-                                      .read<DriverRequestsCubit>()
-                                      .acceptTrip(selectedTrip.id),
-                          ),
+                        AppButton(
+                          label: context.l10n.acceptTripCta,
+                          size: AppButtonSize.lg,
+                          isFullWidth: true,
+                          isLoading: state.isUpdating,
+                          onPressed: state.isUpdating
+                              ? null
+                              : () => context
+                                    .read<DriverRequestsCubit>()
+                                    .acceptTrip(selectedTrip.id),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        SizedBox(
-                          height: buttonHeight,
-                          child: AppButton(
-                            label: context.l10n.rejectTripCta,
-                            variant: AppButtonVariant.secondary,
-                            isFullWidth: true,
-                            isLoading: state.isUpdating,
-                            onPressed: state.isUpdating
-                                ? null
-                                : () => context
-                                      .read<DriverRequestsCubit>()
-                                      .rejectTrip(selectedTrip.id),
-                          ),
+                        AppButton(
+                          label: context.l10n.rejectTripCta,
+                          variant: AppButtonVariant.secondary,
+                          size: AppButtonSize.lg,
+                          isFullWidth: true,
+                          isLoading: state.isUpdating,
+                          onPressed: state.isUpdating
+                              ? null
+                              : () => context
+                                    .read<DriverRequestsCubit>()
+                                    .rejectTrip(selectedTrip.id),
                         ),
                       ],
                     )

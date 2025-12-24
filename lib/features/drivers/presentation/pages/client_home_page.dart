@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
+import '../../../../app/theme/sheet_sizes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -271,9 +272,9 @@ class _DriversBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.28,
-      minChildSize: 0.2,
-      maxChildSize: 0.6,
+      initialChildSize: AppSheetSizes.half,
+      minChildSize: AppSheetSizes.peek,
+      maxChildSize: AppSheetSizes.full,
       builder: (context, controller) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -345,6 +346,7 @@ class _DriversBottomSheet extends StatelessWidget {
                               title: driver.name,
                               subtitle:
                                   '${driver.vehicleModel} • ${driver.vehiclePlate}',
+                              size: AppListTileSize.compact,
                               leading: CircleAvatar(
                                 backgroundColor: isSelected
                                     ? colorScheme.primary
@@ -435,6 +437,7 @@ class _DriversBottomSheet extends StatelessWidget {
                                 ? context.l10n.requestTripCta
                                 : context.l10n
                                     .continueWithDriverCta(selectedDriver.name),
+                            size: AppButtonSize.lg,
                             isFullWidth: true,
                             onPressed: selectedDriver == null
                                 ? null
