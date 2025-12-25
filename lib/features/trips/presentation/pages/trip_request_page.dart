@@ -9,6 +9,7 @@ import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/sheet_sizes.dart';
 import '../../../../app/theme/typography.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -22,7 +23,6 @@ import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
-import '../../../map/presentation/widgets/map_overlay.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/lat_lng.dart';
 import '../../domain/usecases/estimate_fare.dart';
@@ -157,88 +157,35 @@ class _TripRequestViewState extends State<_TripRequestView> {
           return Stack(
             children: [
               _buildMapLayer(state),
-              MapOverlay(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(Icons.arrow_back),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          context.l10n.requestTripTitle,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripInstructionCard(
-                      title: _instructionTitle(context),
-                      description: _instructionDescription(context),
-                      isReview: _selectionStep == _TripSelectionStep.review,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripDestinationInputCard(
-                      controller: _destinationController,
-                      onChanged: (value) {
-                        setState(() {});
-                        if (value.isNotEmpty) {
-                          debugPrint(
-                            'TripRequestPage: destination input updated.',
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripLocationCard(
-                      title: context.l10n.pickupLabel,
-                      status: _pickup == null
-                          ? context.l10n.locationPending
-                          : context.l10n.locationConfirmed,
-                      onClear: _pickup == null ? null : _clearPickup,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _TripLocationCard(
-                      title: context.l10n.destinationLabel,
-                      status: _destination == null
-                          ? context.l10n.locationPending
-                          : context.l10n.locationConfirmed,
-                      subtitle: _destinationController.text.isEmpty
-                          ? null
-                          : _destinationController.text,
-                      onClear: _destination == null ? null : _clearDestination,
-                    ),
-                    if (state.status == TripStateStatus.failure &&
-                        state.failureReason != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      AppBanner(
-                        title: context.l10n.tripUpdateFailedTitle,
-                        message: _tripFailureMessage(
-                          context,
-                          state.failureReason,
-                        ),
-                        variant: AppBannerVariant.error,
-                      ),
-                    ],
-                    if (_shouldShowEstimate(state) &&
-                        _selectionStep == _TripSelectionStep.review) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      _TripEstimateCard(
-                        state: state,
-                      ),
-                    ],
-                    const Spacer(),
-                    _buildFooter(context, state),
-                  ],
-                ),
+              _TripRequestHeader(
+                onBack: () => Navigator.of(context).maybePop(),
+              ),
+              _TripRequestSheet(
+                selectionStep: _selectionStep,
+                destinationController: _destinationController,
+                pickup: _pickup,
+                destination: _destination,
+                destinationLabel: _destinationController.text,
+                state: state,
+                canConfirmPickup: _canConfirmPickup(state),
+                canConfirmDestination: _canConfirmDestination(state),
+                canConfirmTrip: _canConfirmTrip(state),
+                onDestinationChanged: (value) {
+                  setState(() {});
+                  if (value.isNotEmpty) {
+                    debugPrint('TripRequestPage: destination input updated.');
+                  }
+                },
+                onClearPickup: _pickup == null ? null : _clearPickup,
+                onClearDestination: _destination == null
+                    ? null
+                    : _clearDestination,
+                onConfirmPickup: _confirmPickup,
+                onConfirmDestination: _confirmDestination,
+                onConfirmTrip: () => _confirmTrip(context),
               ),
               if (_selectionStep != _TripSelectionStep.review)
-                const Center(
-                  child: _CenteredPin(),
-                ),
+                _MapCenteredPin(sheetInitialSize: _sheetInitialSize()),
             ],
           );
         },
@@ -255,10 +202,7 @@ class _TripRequestViewState extends State<_TripRequestView> {
 
         if (availabilityState.status == MapAvailabilityStatus.unavailable) {
           return _MapUnavailable(
-            message: mapAvailabilityMessage(
-              context,
-              availabilityState.reason,
-            ),
+            message: mapAvailabilityMessage(context, availabilityState.reason),
           );
         }
 
@@ -279,14 +223,21 @@ class _TripRequestViewState extends State<_TripRequestView> {
     );
   }
 
+  double _sheetInitialSize() {
+    switch (_selectionStep) {
+      case _TripSelectionStep.selectPickup:
+      case _TripSelectionStep.selectDestination:
+        return AppSheetSizes.half;
+      case _TripSelectionStep.review:
+        return AppSheetSizes.full;
+    }
+  }
+
   CameraPosition _initialCameraPosition() {
     final driverLocation = widget.driverLocation;
     if (driverLocation != null) {
       _mapCenter = LatLng(driverLocation.latitude, driverLocation.longitude);
-      return CameraPosition(
-        target: _mapCenter,
-        zoom: 14,
-      );
+      return CameraPosition(target: _mapCenter, zoom: 14);
     }
     _mapCenter = _fallbackCamera.target;
     return _fallbackCamera;
@@ -297,10 +248,7 @@ class _TripRequestViewState extends State<_TripRequestView> {
       _pickup = _mapCenter;
       _selectionStep = _TripSelectionStep.selectDestination;
     });
-    log(
-      'TripRequestPage: pickup confirmed.',
-      name: 'TripRequestPage',
-    );
+    log('TripRequestPage: pickup confirmed.', name: 'TripRequestPage');
   }
 
   void _confirmDestination() {
@@ -308,10 +256,7 @@ class _TripRequestViewState extends State<_TripRequestView> {
       _destination = _mapCenter;
       _selectionStep = _TripSelectionStep.review;
     });
-    log(
-      'TripRequestPage: destination confirmed.',
-      name: 'TripRequestPage',
-    );
+    log('TripRequestPage: destination confirmed.', name: 'TripRequestPage');
     _requestFareEstimate();
   }
 
@@ -349,19 +294,13 @@ class _TripRequestViewState extends State<_TripRequestView> {
     return markers;
   }
 
-  Set<Polyline> _buildPolylines(
-    BuildContext context,
-    TripState state,
-  ) {
+  Set<Polyline> _buildPolylines(BuildContext context, TripState state) {
     if (!_shouldShowEstimate(state) || state.polyline == null) {
       return {};
     }
 
     return {
-      MapVisualStyle.routePolyline(
-        context: context,
-        points: state.polyline!,
-      ),
+      MapVisualStyle.routePolyline(context: context, points: state.polyline!),
     };
   }
 
@@ -396,12 +335,12 @@ class _TripRequestViewState extends State<_TripRequestView> {
       'TripRequestPage: confirming trip for driverId=${widget.driver.id}.',
     );
     context.read<TripBloc>().add(
-          TripRequested(
-            clientId: widget.clientId,
-            driverId: widget.driver.id,
-            pickup: _toEntity(pickup),
-            destination: _toEntity(destination),
-          ),
+      TripRequested(
+        clientId: widget.clientId,
+        driverId: widget.driver.id,
+        pickup: _toEntity(pickup),
+        destination: _toEntity(destination),
+      ),
     );
   }
 
@@ -428,75 +367,280 @@ class _TripRequestViewState extends State<_TripRequestView> {
     if (pickup == null || destination == null) {
       return;
     }
-    log(
-      'TripRequestPage: requesting fare estimate.',
-      name: 'TripRequestPage',
-    );
+    log('TripRequestPage: requesting fare estimate.', name: 'TripRequestPage');
     context.read<TripBloc>().add(
-          TripEstimateRequested(
-            pickup: _toEntity(pickup),
-            destination: _toEntity(destination),
-            driverId: widget.driver.id,
-          ),
-        );
-  }
-
-  String _instructionTitle(BuildContext context) {
-    final l10n = context.l10n;
-    switch (_selectionStep) {
-      case _TripSelectionStep.selectPickup:
-        return l10n.selectPickupTitle;
-      case _TripSelectionStep.selectDestination:
-        return l10n.selectDestinationTitle;
-      case _TripSelectionStep.review:
-        return l10n.reviewConfirmTitle;
-    }
-  }
-
-  String _instructionDescription(BuildContext context) {
-    final l10n = context.l10n;
-    switch (_selectionStep) {
-      case _TripSelectionStep.selectPickup:
-        return l10n.selectPickupDescription;
-      case _TripSelectionStep.selectDestination:
-        return l10n.selectDestinationDescription;
-      case _TripSelectionStep.review:
-        return l10n.reviewConfirmDescription;
-    }
-  }
-
-  Widget _buildFooter(
-    BuildContext context,
-    TripState state,
-  ) {
-    final l10n = context.l10n;
-    switch (_selectionStep) {
-      case _TripSelectionStep.selectPickup:
-        return _TripRequestFooter(
-          isLoading: state.status == TripStateStatus.loading,
-          canConfirm: _canConfirmPickup(state),
-          label: l10n.confirmPickupCta,
-          onConfirm: _confirmPickup,
-        );
-      case _TripSelectionStep.selectDestination:
-        return _TripRequestFooter(
-          isLoading: state.status == TripStateStatus.loading,
-          canConfirm: _canConfirmDestination(state),
-          label: l10n.confirmDestinationCta,
-          onConfirm: _confirmDestination,
-        );
-      case _TripSelectionStep.review:
-        return _TripRequestFooter(
-          isLoading: state.status == TripStateStatus.loading,
-          canConfirm: _canConfirmTrip(state),
-          label: l10n.confirmRequestCta,
-          onConfirm: () => _confirmTrip(context),
-        );
-    }
+      TripEstimateRequested(
+        pickup: _toEntity(pickup),
+        destination: _toEntity(destination),
+        driverId: widget.driver.id,
+      ),
+    );
   }
 
   LatLngEntity _toEntity(LatLng latLng) {
     return LatLngEntity(latitude: latLng.latitude, longitude: latLng.longitude);
+  }
+}
+
+class _TripRequestHeader extends StatelessWidget {
+  const _TripRequestHeader({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          children: [
+            IconButton(onPressed: onBack, icon: const Icon(Icons.arrow_back)),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              context.l10n.requestTripTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TripRequestSheet extends StatelessWidget {
+  const _TripRequestSheet({
+    required this.selectionStep,
+    required this.destinationController,
+    required this.pickup,
+    required this.destination,
+    required this.destinationLabel,
+    required this.state,
+    required this.canConfirmPickup,
+    required this.canConfirmDestination,
+    required this.canConfirmTrip,
+    required this.onDestinationChanged,
+    required this.onClearPickup,
+    required this.onClearDestination,
+    required this.onConfirmPickup,
+    required this.onConfirmDestination,
+    required this.onConfirmTrip,
+  });
+
+  final _TripSelectionStep selectionStep;
+  final TextEditingController destinationController;
+  final LatLng? pickup;
+  final LatLng? destination;
+  final String destinationLabel;
+  final TripState state;
+  final bool canConfirmPickup;
+  final bool canConfirmDestination;
+  final bool canConfirmTrip;
+  final ValueChanged<String> onDestinationChanged;
+  final VoidCallback? onClearPickup;
+  final VoidCallback? onClearDestination;
+  final VoidCallback onConfirmPickup;
+  final VoidCallback onConfirmDestination;
+  final VoidCallback onConfirmTrip;
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: _initialSize(),
+      minChildSize: AppSheetSizes.peek,
+      maxChildSize: _maxSize(),
+      builder: (context, controller) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: AppCard(
+            padding: EdgeInsets.zero,
+            margin: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SheetHandle(),
+                Expanded(
+                  child: ListView(
+                    controller: controller,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    children: [
+                      _TripInstructionCard(
+                        title: _instructionTitle(context, selectionStep),
+                        description: _instructionDescription(
+                          context,
+                          selectionStep,
+                        ),
+                        isReview: selectionStep == _TripSelectionStep.review,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      if (selectionStep != _TripSelectionStep.selectPickup)
+                        _TripDestinationInputCard(
+                          controller: destinationController,
+                          onChanged: onDestinationChanged,
+                        ),
+                      if (selectionStep != _TripSelectionStep.selectPickup)
+                        const SizedBox(height: AppSpacing.sm),
+                      _TripLocationCard(
+                        title: context.l10n.pickupLabel,
+                        status: pickup == null
+                            ? context.l10n.locationPending
+                            : context.l10n.locationConfirmed,
+                        onClear: onClearPickup,
+                      ),
+                      if (selectionStep != _TripSelectionStep.selectPickup) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _TripLocationCard(
+                          title: context.l10n.destinationLabel,
+                          status: destination == null
+                              ? context.l10n.locationPending
+                              : context.l10n.locationConfirmed,
+                          subtitle: destinationLabel.isEmpty
+                              ? null
+                              : destinationLabel,
+                          onClear: onClearDestination,
+                        ),
+                      ],
+                      if (state.status == TripStateStatus.failure &&
+                          state.failureReason != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        AppBanner(
+                          title: context.l10n.tripUpdateFailedTitle,
+                          message: _tripFailureMessage(
+                            context,
+                            state.failureReason,
+                          ),
+                          variant: AppBannerVariant.error,
+                        ),
+                      ],
+                      if (state.fareEstimate != null &&
+                          selectionStep == _TripSelectionStep.review) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _TripEstimateCard(state: state),
+                      ],
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: _TripRequestFooter(
+                    isLoading: state.status == TripStateStatus.loading,
+                    canConfirm: _canConfirm(selectionStep),
+                    label: _footerLabel(context, selectionStep),
+                    onConfirm: _footerAction(selectionStep),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  double _initialSize() {
+    switch (selectionStep) {
+      case _TripSelectionStep.selectPickup:
+      case _TripSelectionStep.selectDestination:
+        return AppSheetSizes.half;
+      case _TripSelectionStep.review:
+        return AppSheetSizes.full;
+    }
+  }
+
+  double _maxSize() {
+    switch (selectionStep) {
+      case _TripSelectionStep.selectPickup:
+      case _TripSelectionStep.selectDestination:
+      case _TripSelectionStep.review:
+        return AppSheetSizes.full;
+    }
+  }
+
+  bool _canConfirm(_TripSelectionStep step) {
+    switch (step) {
+      case _TripSelectionStep.selectPickup:
+        return canConfirmPickup;
+      case _TripSelectionStep.selectDestination:
+        return canConfirmDestination;
+      case _TripSelectionStep.review:
+        return canConfirmTrip;
+    }
+  }
+
+  String _footerLabel(BuildContext context, _TripSelectionStep step) {
+    final l10n = context.l10n;
+    switch (step) {
+      case _TripSelectionStep.selectPickup:
+        return l10n.confirmPickupCta;
+      case _TripSelectionStep.selectDestination:
+        return l10n.confirmDestinationCta;
+      case _TripSelectionStep.review:
+        return l10n.confirmRequestCta;
+    }
+  }
+
+  VoidCallback _footerAction(_TripSelectionStep step) {
+    switch (step) {
+      case _TripSelectionStep.selectPickup:
+        return onConfirmPickup;
+      case _TripSelectionStep.selectDestination:
+        return onConfirmDestination;
+      case _TripSelectionStep.review:
+        return onConfirmTrip;
+    }
+  }
+}
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+      child: Center(
+        child: Container(
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.outlineVariant,
+            borderRadius: BorderRadius.circular(999),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapCenteredPin extends StatelessWidget {
+  const _MapCenteredPin({required this.sheetInitialSize});
+
+  final double sheetInitialSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final reservedHeight = constraints.maxHeight * sheetInitialSize;
+          final availableHeight = constraints.maxHeight - reservedHeight;
+          final topOffset = (availableHeight / 2) - 24;
+          return Stack(
+            children: [
+              Positioned(
+                top: topOffset,
+                left: 0,
+                right: 0,
+                child: const _CenteredPin(),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 }
 
@@ -527,23 +671,16 @@ class _TripLocationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
+                Text(title, style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  status,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+                Text(status, style: Theme.of(context).textTheme.bodyMedium),
                 if (subtitle != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     subtitle!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color:
-                              Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ],
@@ -593,8 +730,8 @@ class _TripDestinationInputCard extends StatelessWidget {
           Text(
             context.l10n.destinationInputHelper,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -603,9 +740,7 @@ class _TripDestinationInputCard extends StatelessWidget {
 }
 
 class _TripEstimateCard extends StatelessWidget {
-  const _TripEstimateCard({
-    required this.state,
-  });
+  const _TripEstimateCard({required this.state});
 
   final TripState state;
 
@@ -621,10 +756,7 @@ class _TripEstimateCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            context.l10n.estimatedFareTitle,
-            style: textTheme.titleMedium,
-          ),
+          Text(context.l10n.estimatedFareTitle, style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
@@ -745,15 +877,9 @@ class _TripInstructionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: textTheme.titleMedium,
-                ),
+                Text(title, style: textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  description,
-                  style: textTheme.bodyMedium,
-                ),
+                Text(description, style: textTheme.bodyMedium),
               ],
             ),
           ),
@@ -805,10 +931,7 @@ class _CenteredPin extends StatelessWidget {
 
 enum _TripSelectionStep { selectPickup, selectDestination, review }
 
-String _tripFailureMessage(
-  BuildContext context,
-  TripFailureReason? reason,
-) {
+String _tripFailureMessage(BuildContext context, TripFailureReason? reason) {
   final l10n = context.l10n;
   switch (reason ?? TripFailureReason.requestFailed) {
     case TripFailureReason.estimateFailed:
@@ -819,5 +942,29 @@ String _tripFailureMessage(
       return l10n.tripWatchFailedMessage;
     case TripFailureReason.updateFailed:
       return l10n.tripUpdateFailedMessage;
+  }
+}
+
+String _instructionTitle(BuildContext context, _TripSelectionStep step) {
+  final l10n = context.l10n;
+  switch (step) {
+    case _TripSelectionStep.selectPickup:
+      return l10n.selectPickupTitle;
+    case _TripSelectionStep.selectDestination:
+      return l10n.selectDestinationTitle;
+    case _TripSelectionStep.review:
+      return l10n.reviewConfirmTitle;
+  }
+}
+
+String _instructionDescription(BuildContext context, _TripSelectionStep step) {
+  final l10n = context.l10n;
+  switch (step) {
+    case _TripSelectionStep.selectPickup:
+      return l10n.selectPickupDescription;
+    case _TripSelectionStep.selectDestination:
+      return l10n.selectDestinationDescription;
+    case _TripSelectionStep.review:
+      return l10n.reviewConfirmDescription;
   }
 }
