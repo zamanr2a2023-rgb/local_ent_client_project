@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/router/app_role.dart';
 import '../../../../app/router/routes.dart';
+import '../../../../app/theme/radius.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -24,8 +25,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   _OnboardingStep _step = _OnboardingStep.welcome;
 
   final CameraPosition _cameraPosition = const CameraPosition(
-    target: LatLng(38.7223, -9.1393),
-    zoom: 13,
+    target: LatLng(14.9167, -23.5092),
+    zoom: 12.5,
   );
 
   @override
@@ -52,39 +53,77 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
           Positioned.fill(
-            child: ColoredBox(
-              color: theme.colorScheme.surface.withValues(alpha: 0.12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    theme.colorScheme.surface.withValues(alpha: 0.1),
+                    theme.colorScheme.surface.withValues(alpha: 0.35),
+                  ],
+                ),
+              ),
             ),
           ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: AppCard(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: _step == _OnboardingStep.welcome
-                        ? _WelcomeStep(
-                            title: l10n.onboardingWelcomeTitle,
-                            message: l10n.onboardingWelcomeMessage,
-                            primaryLabel: l10n.onboardingStartAction,
-                            onPrimary: _handleWelcomeContinue,
-                          )
-                        : _LocationRationaleStep(
-                            title: l10n.onboardingLocationTitle,
-                            message: l10n.onboardingLocationMessage,
-                            primaryLabel: l10n.onboardingLocationAllowAction,
-                            secondaryLabel: l10n.onboardingLocationSkipAction,
-                            onPrimary: () => _completeOnboarding(
-                              allowLocation: true,
-                            ),
-                            onSecondary: () => _completeOnboarding(
-                              allowLocation: false,
-                            ),
-                          ),
+              child: Column(
+                children: [
+                  const Spacer(),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _OnboardingHeader(
+                          step: _step,
+                          backLabel: l10n.onboardingBackAction,
+                          onBack: _handleBack,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          transitionBuilder: (child, animation) {
+                            final slideAnimation = Tween<Offset>(
+                              begin: const Offset(0, 0.06),
+                              end: Offset.zero,
+                            ).animate(animation);
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: slideAnimation,
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: _step == _OnboardingStep.welcome
+                              ? _WelcomeStep(
+                                  title: l10n.onboardingWelcomeTitle,
+                                  message: l10n.onboardingWelcomeMessage,
+                                  primaryLabel: l10n.onboardingStartAction,
+                                  onPrimary: _handleWelcomeContinue,
+                                )
+                              : _LocationRationaleStep(
+                                  title: l10n.onboardingLocationTitle,
+                                  message: l10n.onboardingLocationMessage,
+                                  primaryLabel:
+                                      l10n.onboardingLocationAllowAction,
+                                  secondaryLabel:
+                                      l10n.onboardingLocationSkipAction,
+                                  onPrimary: () => _completeOnboarding(
+                                    allowLocation: true,
+                                  ),
+                                  onSecondary: () => _completeOnboarding(
+                                    allowLocation: false,
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -97,6 +136,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     debugPrint('OnboardingScreen: moving to location rationale step');
     setState(() {
       _step = _OnboardingStep.locationRationale;
+    });
+  }
+
+  void _handleBack() {
+    if (_step == _OnboardingStep.welcome) {
+      return;
+    }
+    debugPrint('OnboardingScreen: returning to welcome step');
+    setState(() {
+      _step = _OnboardingStep.welcome;
     });
   }
 
@@ -135,12 +184,19 @@ class _WelcomeStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       key: const ValueKey('welcome'),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Icon(
+          Icons.waving_hand_outlined,
+          color: colorScheme.primary,
+          size: 28,
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(title, style: textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.sm),
         Text(message, style: textTheme.bodyMedium),
@@ -175,12 +231,19 @@ class _LocationRationaleStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       key: const ValueKey('location'),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Icon(
+          Icons.location_on_outlined,
+          color: colorScheme.primary,
+          size: 28,
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(title, style: textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.sm),
         Text(message, style: textTheme.bodyMedium),
@@ -198,6 +261,92 @@ class _LocationRationaleStep extends StatelessWidget {
           isFullWidth: true,
         ),
       ],
+    );
+  }
+}
+
+class _OnboardingHeader extends StatelessWidget {
+  const _OnboardingHeader({
+    required this.step,
+    required this.backLabel,
+    required this.onBack,
+  });
+
+  final _OnboardingStep step;
+  final String backLabel;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final showBack = step == _OnboardingStep.locationRationale;
+
+    return Row(
+      children: [
+        if (showBack)
+          TextButton.icon(
+            onPressed: onBack,
+            icon: const Icon(Icons.arrow_back),
+            label: Text(backLabel),
+          )
+        else
+          const SizedBox(width: AppSpacing.lg),
+        const Spacer(),
+        _OnboardingProgressIndicator(step: step),
+      ],
+    );
+  }
+}
+
+class _OnboardingProgressIndicator extends StatelessWidget {
+  const _OnboardingProgressIndicator({required this.step});
+
+  final _OnboardingStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isWelcome = step == _OnboardingStep.welcome;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _ProgressDot(
+          isActive: isWelcome,
+          activeColor: colorScheme.primary,
+          inactiveColor: colorScheme.outlineVariant,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        _ProgressDot(
+          isActive: !isWelcome,
+          activeColor: colorScheme.primary,
+          inactiveColor: colorScheme.outlineVariant,
+        ),
+      ],
+    );
+  }
+}
+
+class _ProgressDot extends StatelessWidget {
+  const _ProgressDot({
+    required this.isActive,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
+
+  final bool isActive;
+  final Color activeColor;
+  final Color inactiveColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: 8,
+      width: isActive ? 24 : 8,
+      decoration: BoxDecoration(
+        color: isActive ? activeColor : inactiveColor,
+        borderRadius: AppRadius.chip,
+      ),
     );
   }
 }
