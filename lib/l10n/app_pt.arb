@@ -230,6 +230,14 @@
   "tripTrackingTitle": "Acompanhamento da viagem",
   "tripDataUnavailableMessage": "Os dados da viagem ainda não estão disponíveis.",
   "waitingForTripDetailsMessage": "A aguardar detalhes da viagem...",
+  "etaCountdownLabel": "Chegada estimada",
+  "etaCountdownValue": "{minutes}:{seconds}",
+  "@etaCountdownValue": {
+    "placeholders": {
+      "minutes": {},
+      "seconds": {}
+    }
+  },
   "driverLabel": "Motorista: {name}",
   "@driverLabel": {
     "placeholders": {
@@ -243,9 +251,33 @@
       "plate": {}
     }
   },
+  "shareEtaTitle": "ETA da viagem",
+  "shareEtaSubject": "ETA da viagem",
+  "shareEtaDriverLabel": "Motorista:",
+  "shareEtaClientLabel": "Cliente:",
+  "shareEtaEtaLabel": "Chegada estimada:",
+  "shareEtaFooterLabel": "Enviado via",
   "chatTitle": "Chat",
+  "shareEtaCta": "Partilhar ETA",
+  "safetyEmergencyCta": "Segurança/Emergência",
   "openInGoogleMapsCta": "Abrir no Google Maps",
   "cancelTripCta": "Cancelar viagem",
+  "safetySheetTitle": "Precisa de ajuda?",
+  "safetySheetSubtitle": "Contacte a emergência ou o apoio para assistência imediata.",
+  "safetyEmergencyNumber": "112",
+  "safetySupportNumber": "800123456",
+  "safetyEmergencyCallCta": "Ligar para a emergência ({number})",
+  "@safetyEmergencyCallCta": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "safetySupportCallCta": "Ligar para o apoio ({number})",
+  "@safetySupportCallCta": {
+    "placeholders": {
+      "number": {}
+    }
+  },
   "activeTripTitle": "Viagem ativa",
   "routeUpdateTitle": "Atualização de rota",
   "routeUpdateFailedMessage": "Não foi possível atualizar a rota.",
