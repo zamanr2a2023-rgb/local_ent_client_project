@@ -68,7 +68,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSheetSignedInLabel => 'Signed in';
 
   @override
-  String get accountSheetPreferencesHint => 'Preferences will be available soon.';
+  String get accountSheetPreferencesHint =>
+      'Preferences will be available soon.';
 
   @override
   String get logoutAction => 'Sign out';
