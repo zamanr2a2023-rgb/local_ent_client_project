@@ -195,6 +195,12 @@ abstract class AppLocalizations {
   /// **'Começar'**
   String get onboardingStartAction;
 
+  /// No description provided for @onboardingBackAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar'**
+  String get onboardingBackAction;
+
   /// No description provided for @onboardingLocationTitle.
   ///
   /// In pt_PT, this message translates to:

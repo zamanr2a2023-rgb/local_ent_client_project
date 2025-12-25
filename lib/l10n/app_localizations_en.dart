@@ -59,6 +59,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStartAction => 'Get started';
 
   @override
+  String get onboardingBackAction => 'Back';
+
+  @override
   String get onboardingLocationTitle => 'Location helps';
 
   @override

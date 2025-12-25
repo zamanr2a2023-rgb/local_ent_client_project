@@ -59,6 +59,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingStartAction => 'Começar';
 
   @override
+  String get onboardingBackAction => 'Voltar';
+
+  @override
   String get onboardingLocationTitle => 'A localização ajuda';
 
   @override
@@ -908,6 +911,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get onboardingStartAction => 'Começar';
+
+  @override
+  String get onboardingBackAction => 'Voltar';
 
   @override
   String get onboardingLocationTitle => 'A localização ajuda';

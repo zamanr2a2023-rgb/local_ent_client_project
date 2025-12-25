@@ -16,6 +16,7 @@
   "onboardingWelcomeTitle": "Welcome to Local Transport",
   "onboardingWelcomeMessage": "See nearby drivers and trips on the map after you sign in.",
   "onboardingStartAction": "Get started",
+  "onboardingBackAction": "Back",
   "onboardingLocationTitle": "Location helps",
   "onboardingLocationMessage": "Your location helps us show nearby drivers and improve pickup accuracy.",
   "onboardingLocationAllowAction": "Allow location",
