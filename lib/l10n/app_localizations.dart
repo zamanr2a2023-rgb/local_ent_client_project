@@ -963,6 +963,42 @@ abstract class AppLocalizations {
   /// **'Confirmar pedido'**
   String get confirmRequestCta;
 
+  /// No description provided for @cancelRequestCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar pedido'**
+  String get cancelRequestCta;
+
+  /// No description provided for @contactDriverCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contactar motorista'**
+  String get contactDriverCta;
+
+  /// No description provided for @driverRatingLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliação'**
+  String get driverRatingLabel;
+
+  /// No description provided for @driverRatingUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem avaliações'**
+  String get driverRatingUnavailable;
+
+  /// No description provided for @reviewConfirmationCardTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista e estimativa'**
+  String get reviewConfirmationCardTitle;
+
+  /// No description provided for @valueUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get valueUnavailable;
+
   /// No description provided for @clearAction.
   ///
   /// In pt_PT, this message translates to:

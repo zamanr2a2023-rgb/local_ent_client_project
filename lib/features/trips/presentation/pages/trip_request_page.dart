@@ -8,6 +8,7 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
 import '../../../../app/l10n/number_formatters.dart';
+import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/theme/sheet_sizes.dart';
 import '../../../../app/theme/typography.dart';
@@ -166,6 +167,7 @@ class _TripRequestViewState extends State<_TripRequestView> {
                 pickup: _pickup,
                 destination: _destination,
                 destinationLabel: _destinationController.text,
+                driver: widget.driver,
                 state: state,
                 canConfirmPickup: _canConfirmPickup(state),
                 canConfirmDestination: _canConfirmDestination(state),
@@ -183,6 +185,8 @@ class _TripRequestViewState extends State<_TripRequestView> {
                 onConfirmPickup: _confirmPickup,
                 onConfirmDestination: _confirmDestination,
                 onConfirmTrip: () => _confirmTrip(context),
+                onContactDriver: () => _contactDriver(context),
+                onCancelRequest: _cancelRequest,
               ),
               if (_selectionStep != _TripSelectionStep.review)
                 _MapCenteredPin(sheetInitialSize: _sheetInitialSize()),
@@ -380,6 +384,25 @@ class _TripRequestViewState extends State<_TripRequestView> {
   LatLngEntity _toEntity(LatLng latLng) {
     return LatLngEntity(latitude: latLng.latitude, longitude: latLng.longitude);
   }
+
+  void _contactDriver(BuildContext context) {
+    debugPrint(
+      'TripRequestPage: opening chat placeholder for driverId=${widget.driver.id}.',
+    );
+    Navigator.of(context).pushNamed(AppRoutes.chat, arguments: '');
+  }
+
+  void _cancelRequest() {
+    setState(() {
+      _pickup = null;
+      _destination = null;
+      _selectionStep = _TripSelectionStep.selectPickup;
+    });
+    log(
+      'TripRequestPage: request cancelled before confirmation.',
+      name: 'TripRequestPage',
+    );
+  }
 }
 
 class _TripRequestHeader extends StatelessWidget {
@@ -414,6 +437,7 @@ class _TripRequestSheet extends StatelessWidget {
     required this.pickup,
     required this.destination,
     required this.destinationLabel,
+    required this.driver,
     required this.state,
     required this.canConfirmPickup,
     required this.canConfirmDestination,
@@ -424,6 +448,8 @@ class _TripRequestSheet extends StatelessWidget {
     required this.onConfirmPickup,
     required this.onConfirmDestination,
     required this.onConfirmTrip,
+    required this.onContactDriver,
+    required this.onCancelRequest,
   });
 
   final _TripSelectionStep selectionStep;
@@ -431,6 +457,7 @@ class _TripRequestSheet extends StatelessWidget {
   final LatLng? pickup;
   final LatLng? destination;
   final String destinationLabel;
+  final Driver driver;
   final TripState state;
   final bool canConfirmPickup;
   final bool canConfirmDestination;
@@ -441,6 +468,8 @@ class _TripRequestSheet extends StatelessWidget {
   final VoidCallback onConfirmPickup;
   final VoidCallback onConfirmDestination;
   final VoidCallback onConfirmTrip;
+  final VoidCallback onContactDriver;
+  final VoidCallback onCancelRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -514,10 +543,14 @@ class _TripRequestSheet extends StatelessWidget {
                           variant: AppBannerVariant.error,
                         ),
                       ],
-                      if (state.fareEstimate != null &&
-                          selectionStep == _TripSelectionStep.review) ...[
+                      if (selectionStep == _TripSelectionStep.review) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        _TripEstimateCard(state: state),
+                        _TripConfirmationCard(
+                          driver: driver,
+                          state: state,
+                          onContactDriver: onContactDriver,
+                          onCancelRequest: onCancelRequest,
+                        ),
                       ],
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -739,57 +772,112 @@ class _TripDestinationInputCard extends StatelessWidget {
   }
 }
 
-class _TripEstimateCard extends StatelessWidget {
-  const _TripEstimateCard({required this.state});
+class _TripConfirmationCard extends StatelessWidget {
+  const _TripConfirmationCard({
+    required this.driver,
+    required this.state,
+    required this.onContactDriver,
+    required this.onCancelRequest,
+  });
 
+  final Driver driver;
   final TripState state;
+  final VoidCallback onContactDriver;
+  final VoidCallback onCancelRequest;
 
   @override
   Widget build(BuildContext context) {
-    final estimate = state.fareEstimate;
-    if (estimate == null) {
-      return const SizedBox.shrink();
-    }
     final textTheme = Theme.of(context).textTheme;
     return AppCard(
       margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.estimatedFareTitle, style: textTheme.titleMedium),
+          Text(
+            context.l10n.reviewConfirmationCardTitle,
+            style: textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                child: Text(_driverInitial(driver.name)),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(driver.name, style: textTheme.titleSmall),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      context.l10n.vehicleLabel(
+                        model: driver.vehicleModel,
+                        plate: driver.vehiclePlate,
+                      ),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Icon(
+                Icons.star_border,
+                size: 20,
+                color: Theme.of(context).colorScheme.secondary,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                context.l10n.driverRatingLabel,
+                style: textTheme.labelMedium,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                context.l10n.driverRatingUnavailable,
+                style: textTheme.bodyMedium,
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
               Expanded(
                 child: _TripEstimateMetric(
                   label: context.l10n.tripEtaLabel,
-                  value: context.l10n.durationMinutesValue(
-                    formatDecimal(
-                      context,
-                      estimate.durationMinutes.toDouble(),
-                      0,
-                    ),
-                  ),
+                  value: _estimateEtaValue(context, state),
                   valueStyle: textTheme.etaPrimary,
                 ),
               ),
               Expanded(
                 child: _TripEstimateMetric(
                   label: context.l10n.tripFareLabel,
-                  value: context.l10n.priceValue(
-                    formatCurrency(context, estimate.price),
-                  ),
+                  value: _estimateFareValue(context, state),
                   valueStyle: textTheme.priceLarge,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            context.l10n.distanceValue(
-              formatDecimal(context, estimate.distanceKm, 2),
-            ),
-            style: textTheme.distanceSecondary,
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: context.l10n.contactDriverCta,
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: onContactDriver,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: context.l10n.cancelRequestCta,
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: onCancelRequest,
           ),
         ],
       ),
@@ -967,4 +1055,36 @@ String _instructionDescription(BuildContext context, _TripSelectionStep step) {
     case _TripSelectionStep.review:
       return l10n.reviewConfirmDescription;
   }
+}
+
+String _estimateEtaValue(BuildContext context, TripState state) {
+  final estimate = state.fareEstimate;
+  if (estimate == null) {
+    return context.l10n.valueUnavailable;
+  }
+  return context.l10n.durationMinutesValue(
+    formatDecimal(
+      context,
+      estimate.durationMinutes.toDouble(),
+      0,
+    ),
+  );
+}
+
+String _estimateFareValue(BuildContext context, TripState state) {
+  final estimate = state.fareEstimate;
+  if (estimate == null) {
+    return context.l10n.valueUnavailable;
+  }
+  return context.l10n.priceValue(
+    formatCurrency(context, estimate.price),
+  );
+}
+
+String _driverInitial(String name) {
+  final trimmed = name.trim();
+  if (trimmed.isEmpty) {
+    return '?';
+  }
+  return trimmed.substring(0, 1).toUpperCase();
 }

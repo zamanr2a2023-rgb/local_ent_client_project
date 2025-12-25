@@ -484,6 +484,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmRequestCta => 'Confirm request';
+  @override
+  String get cancelRequestCta => 'Cancel request';
+  @override
+  String get contactDriverCta => 'Contact driver';
+  @override
+  String get driverRatingLabel => 'Rating';
+  @override
+  String get driverRatingUnavailable => 'No ratings yet';
+  @override
+  String get reviewConfirmationCardTitle => 'Driver & estimate';
+  @override
+  String get valueUnavailable => 'Unavailable';
 
   @override
   String get clearAction => 'Clear';
