@@ -34,6 +34,7 @@ class MapView extends StatelessWidget {
 
     return GoogleMap(
       initialCameraPosition: cameraPosition,
+      style: mapStyle,
       markers: markers,
       polylines: polylines,
       myLocationEnabled: myLocationEnabled,
@@ -42,10 +43,6 @@ class MapView extends StatelessWidget {
       onCameraMove: onCameraMove,
       onMapCreated: (controller) {
         debugPrint('MapView: Google Map ready.');
-        if (mapStyle != null) {
-          debugPrint('MapView: applying map style.');
-          controller.setMapStyle(mapStyle);
-        }
         onMapCreated?.call(controller);
       },
     );
