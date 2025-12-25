@@ -53,7 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           Positioned.fill(
             child: ColoredBox(
-              color: theme.colorScheme.surface.withOpacity(0.12),
+              color: theme.colorScheme.surface.withValues(alpha: 0.12),
             ),
           ),
           SafeArea(
