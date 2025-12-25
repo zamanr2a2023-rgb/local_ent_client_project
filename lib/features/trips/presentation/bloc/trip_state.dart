@@ -16,6 +16,7 @@ class TripState {
     required this.status,
     this.fareEstimate,
     this.activeTrip,
+    this.completedTrip,
     this.failureReason,
     this.polyline,
   });
@@ -23,6 +24,7 @@ class TripState {
   final TripStateStatus status;
   final FareEstimate? fareEstimate;
   final Trip? activeTrip;
+  final Trip? completedTrip;
   final TripFailureReason? failureReason;
   final List<LatLng>? polyline;
 
@@ -34,13 +36,17 @@ class TripState {
     TripStateStatus? status,
     FareEstimate? fareEstimate,
     Trip? activeTrip,
+    Trip? completedTrip,
     TripFailureReason? failureReason,
     List<LatLng>? polyline,
+    bool clearCompletedTrip = false,
   }) {
     return TripState(
       status: status ?? this.status,
       fareEstimate: fareEstimate ?? this.fareEstimate,
       activeTrip: activeTrip ?? this.activeTrip,
+      completedTrip:
+          clearCompletedTrip ? null : completedTrip ?? this.completedTrip,
       failureReason: failureReason,
       polyline: polyline ?? this.polyline,
     );

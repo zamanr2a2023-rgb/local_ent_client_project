@@ -141,6 +141,18 @@ abstract class AppLocalizations {
   /// **'Chat'**
   String get routeChatTitle;
 
+  /// No description provided for @routePaymentSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pagamento'**
+  String get routePaymentSummaryTitle;
+
+  /// No description provided for @routeTripRatingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliar viagem'**
+  String get routeTripRatingTitle;
+
   /// No description provided for @routeNotFoundTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -182,6 +194,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Fechar'**
   String get dismissAction;
+
+  /// No description provided for @skipAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ignorar'**
+  String get skipAction;
 
   /// No description provided for @cancelAction.
   ///
@@ -812,6 +830,138 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'ETA'**
   String get tripEtaLabel;
+
+  /// No description provided for @paymentSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo do pagamento'**
+  String get paymentSummaryTitle;
+
+  /// No description provided for @paymentSummarySubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Revise o resumo da viagem e confirme o método de pagamento.'**
+  String get paymentSummarySubtitle;
+
+  /// No description provided for @paymentSummaryFailedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes de pagamento indisponíveis'**
+  String get paymentSummaryFailedTitle;
+
+  /// No description provided for @paymentDetailsLoadFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os detalhes de pagamento neste momento.'**
+  String get paymentDetailsLoadFailedMessage;
+
+  /// No description provided for @paymentMethodUpdateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o método de pagamento neste momento.'**
+  String get paymentMethodUpdateFailedMessage;
+
+  /// No description provided for @paymentBreakdownTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo da viagem'**
+  String get paymentBreakdownTitle;
+
+  /// No description provided for @paymentDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância'**
+  String get paymentDistanceLabel;
+
+  /// No description provided for @paymentDurationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração'**
+  String get paymentDurationLabel;
+
+  /// No description provided for @paymentTotalLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa total'**
+  String get paymentTotalLabel;
+
+  /// No description provided for @paymentMethodSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Método de pagamento'**
+  String get paymentMethodSectionTitle;
+
+  /// No description provided for @paymentMethodCardLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cartão •••• {lastFour}'**
+  String paymentMethodCardLabel(Object lastFour);
+
+  /// No description provided for @paymentMethodCashLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dinheiro'**
+  String get paymentMethodCashLabel;
+
+  /// No description provided for @paymentMethodWalletLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Carteira'**
+  String get paymentMethodWalletLabel;
+
+  /// No description provided for @paymentContinueCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Continuar para avaliação'**
+  String get paymentContinueCta;
+
+  /// No description provided for @tripRatingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliar a viagem'**
+  String get tripRatingTitle;
+
+  /// No description provided for @tripRatingSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Partilhe feedback para melhorar a experiência.'**
+  String get tripRatingSubtitle;
+
+  /// No description provided for @tripRatingPrompt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Como foi a viagem?'**
+  String get tripRatingPrompt;
+
+  /// No description provided for @tripRatingFeedbackLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Comentário adicional (opcional)'**
+  String get tripRatingFeedbackLabel;
+
+  /// No description provided for @tripRatingFeedbackHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Partilhe o que devemos saber'**
+  String get tripRatingFeedbackHint;
+
+  /// No description provided for @tripRatingSubmitCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar avaliação'**
+  String get tripRatingSubmitCta;
+
+  /// No description provided for @tripRatingFailedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível enviar a avaliação'**
+  String get tripRatingFailedTitle;
+
+  /// No description provided for @tripRatingSubmitFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível enviar a avaliação neste momento.'**
+  String get tripRatingSubmitFailedMessage;
 
   /// No description provided for @priceValue.
   ///

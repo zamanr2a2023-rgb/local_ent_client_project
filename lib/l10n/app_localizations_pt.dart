@@ -30,6 +30,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routeChatTitle => 'Chat';
 
   @override
+  String get routePaymentSummaryTitle => 'Pagamento';
+
+  @override
+  String get routeTripRatingTitle => 'Avaliar viagem';
+
+  @override
   String get routeNotFoundTitle => 'Não encontrado';
 
   @override
@@ -51,6 +57,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dismissAction => 'Fechar';
+
+  @override
+  String get skipAction => 'Ignorar';
 
   @override
   String get cancelAction => 'Cancelar';
@@ -413,6 +422,152 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripEtaLabel => 'ETA';
 
   @override
+  String get paymentSummaryTitle => 'Resumo do pagamento';
+
+  @override
+  String get paymentSummarySubtitle =>
+      'Revise o resumo da viagem e confirme o método de pagamento.';
+
+  @override
+  String get paymentSummaryFailedTitle => 'Detalhes de pagamento indisponíveis';
+
+  @override
+  String get paymentDetailsLoadFailedMessage =>
+      'Não foi possível carregar os detalhes de pagamento neste momento.';
+
+  @override
+  String get paymentMethodUpdateFailedMessage =>
+      'Não foi possível atualizar o método de pagamento neste momento.';
+
+  @override
+  String get paymentBreakdownTitle => 'Resumo da viagem';
+
+  @override
+  String get paymentDistanceLabel => 'Distância';
+
+  @override
+  String get paymentDurationLabel => 'Duração';
+
+  @override
+  String get paymentTotalLabel => 'Tarifa total';
+
+  @override
+  String get paymentMethodSectionTitle => 'Método de pagamento';
+
+  @override
+  String paymentMethodCardLabel(Object lastFour) {
+    return 'Cartão •••• $lastFour';
+  }
+
+  @override
+  String get paymentMethodCashLabel => 'Dinheiro';
+
+  @override
+  String get paymentMethodWalletLabel => 'Carteira';
+
+  @override
+  String get paymentContinueCta => 'Continuar para avaliação';
+
+  @override
+  String get tripRatingTitle => 'Avaliar a viagem';
+
+  @override
+  String get tripRatingSubtitle =>
+      'Partilhe feedback para melhorar a experiência.';
+
+  @override
+  String get tripRatingPrompt => 'Como foi a viagem?';
+
+  @override
+  String get tripRatingFeedbackLabel => 'Comentário adicional (opcional)';
+
+  @override
+  String get tripRatingFeedbackHint => 'Partilhe o que devemos saber';
+
+  @override
+  String get tripRatingSubmitCta => 'Enviar avaliação';
+
+  @override
+  String get tripRatingFailedTitle => 'Não foi possível enviar a avaliação';
+
+  @override
+  String get tripRatingSubmitFailedMessage =>
+      'Não foi possível enviar a avaliação neste momento.';
+
+  @override
+  String get paymentSummaryTitle => 'Resumo do pagamento';
+
+  @override
+  String get paymentSummarySubtitle =>
+      'Revise o resumo da viagem e confirme o método de pagamento.';
+
+  @override
+  String get paymentSummaryFailedTitle => 'Detalhes de pagamento indisponíveis';
+
+  @override
+  String get paymentDetailsLoadFailedMessage =>
+      'Não foi possível carregar os detalhes de pagamento neste momento.';
+
+  @override
+  String get paymentMethodUpdateFailedMessage =>
+      'Não foi possível atualizar o método de pagamento neste momento.';
+
+  @override
+  String get paymentBreakdownTitle => 'Resumo da viagem';
+
+  @override
+  String get paymentDistanceLabel => 'Distância';
+
+  @override
+  String get paymentDurationLabel => 'Duração';
+
+  @override
+  String get paymentTotalLabel => 'Tarifa total';
+
+  @override
+  String get paymentMethodSectionTitle => 'Método de pagamento';
+
+  @override
+  String paymentMethodCardLabel(Object lastFour) {
+    return 'Cartão •••• $lastFour';
+  }
+
+  @override
+  String get paymentMethodCashLabel => 'Dinheiro';
+
+  @override
+  String get paymentMethodWalletLabel => 'Carteira';
+
+  @override
+  String get paymentContinueCta => 'Continuar para avaliação';
+
+  @override
+  String get tripRatingTitle => 'Avaliar a viagem';
+
+  @override
+  String get tripRatingSubtitle =>
+      'Partilhe feedback para melhorar a experiência.';
+
+  @override
+  String get tripRatingPrompt => 'Como foi a viagem?';
+
+  @override
+  String get tripRatingFeedbackLabel => 'Comentário adicional (opcional)';
+
+  @override
+  String get tripRatingFeedbackHint => 'Partilhe o que devemos saber';
+
+  @override
+  String get tripRatingSubmitCta => 'Enviar avaliação';
+
+  @override
+  String get tripRatingFailedTitle => 'Não foi possível enviar a avaliação';
+
+  @override
+  String get tripRatingSubmitFailedMessage =>
+      'Não foi possível enviar a avaliação neste momento.';
+
+  @override
   String priceValue(Object price) {
     return '$price';
   }
@@ -773,6 +928,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get routeChatTitle => 'Chat';
 
   @override
+  String get routePaymentSummaryTitle => 'Pagamento';
+
+  @override
+  String get routeTripRatingTitle => 'Avaliar viagem';
+
+  @override
   String get routeNotFoundTitle => 'Não encontrado';
 
   @override
@@ -794,6 +955,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get dismissAction => 'Fechar';
+
+  @override
+  String get skipAction => 'Ignorar';
 
   @override
   String get cancelAction => 'Cancelar';

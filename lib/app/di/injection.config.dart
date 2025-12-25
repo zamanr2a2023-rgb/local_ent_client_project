@@ -45,17 +45,24 @@ import '../../features/trips/data/datasources/trip_share_data_source.dart';
 import '../../features/trips/data/repositories/destination_suggestions_repository_fake_impl.dart';
 import '../../features/trips/data/repositories/ride_options_repository_fake_impl.dart';
 import '../../features/trips/data/repositories/trip_share_repository_impl.dart';
+import '../../features/trips/data/repositories/trip_payment_repository_fake_impl.dart';
+import '../../features/trips/data/repositories/trip_rating_repository_fake_impl.dart';
 import '../../features/trips/data/repositories/trips_repository_fake_impl.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
 import '../../features/trips/domain/repositories/destination_suggestions_repository.dart';
+import '../../features/trips/domain/repositories/trip_payment_repository.dart';
+import '../../features/trips/domain/repositories/trip_rating_repository.dart';
 import '../../features/trips/domain/repositories/ride_options_repository.dart';
 import '../../features/trips/domain/repositories/trip_share_repository.dart';
 import '../../features/trips/domain/usecases/estimate_fare.dart';
+import '../../features/trips/domain/usecases/fetch_payment_details.dart';
 import '../../features/trips/domain/usecases/fetch_route_polyline.dart';
 import '../../features/trips/domain/usecases/get_destination_suggestions.dart';
 import '../../features/trips/domain/usecases/get_ride_options.dart';
 import '../../features/trips/domain/usecases/request_trip.dart';
+import '../../features/trips/domain/usecases/select_payment_method.dart';
 import '../../features/trips/domain/usecases/share_trip_eta.dart';
+import '../../features/trips/domain/usecases/submit_trip_rating.dart';
 import '../../features/trips/domain/usecases/update_trip_status.dart';
 import '../../features/trips/domain/usecases/watch_driver_trip.dart';
 import '../../features/trips/domain/usecases/watch_driver_requests.dart';
@@ -126,6 +133,12 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<TripShareRepository>(
       () => TripShareRepositoryImpl(get<TripShareDataSource>()),
     );
+    registerLazySingleton<TripPaymentRepository>(
+      () => TripPaymentRepositoryFakeImpl(),
+    );
+    registerLazySingleton<TripRatingRepository>(
+      () => TripRatingRepositoryFakeImpl(),
+    );
     registerFactory<SignInUseCase>(() => SignInUseCase(get<AuthRepository>()));
     registerFactory<GetCurrentUserUseCase>(
       () => GetCurrentUserUseCase(get<AuthRepository>()),
@@ -154,6 +167,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<EstimateFareUseCase>(
       () => EstimateFareUseCase(get<TripsRepository>()),
     );
+    registerFactory<FetchPaymentDetailsUseCase>(
+      () => FetchPaymentDetailsUseCase(get<TripPaymentRepository>()),
+    );
     registerFactory<GetDestinationSuggestionsUseCase>(
       () => GetDestinationSuggestionsUseCase(
         get<DestinationSuggestionsRepository>(),
@@ -165,8 +181,14 @@ extension GetItInjectableX on GetIt {
     registerFactory<RequestTripUseCase>(
       () => RequestTripUseCase(get<TripsRepository>()),
     );
+    registerFactory<SelectPaymentMethodUseCase>(
+      () => SelectPaymentMethodUseCase(get<TripPaymentRepository>()),
+    );
     registerFactory<ShareTripEtaUseCase>(
       () => ShareTripEtaUseCase(get<TripShareRepository>()),
+    );
+    registerFactory<SubmitTripRatingUseCase>(
+      () => SubmitTripRatingUseCase(get<TripRatingRepository>()),
     );
     registerFactory<WatchTripUseCase>(
       () => WatchTripUseCase(get<TripsRepository>()),

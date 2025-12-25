@@ -6,6 +6,8 @@ import '../../features/drivers/presentation/pages/client_home_page.dart';
 import '../../features/drivers/presentation/pages/driver_home_page.dart';
 import '../../features/chat/presentation/pages/chat_page.dart';
 import '../../features/trips/presentation/pages/driver_incoming_request_page.dart';
+import '../../features/trips/presentation/pages/payment_summary_page.dart';
+import '../../features/trips/presentation/pages/trip_rating_page.dart';
 import 'routes.dart';
 
 enum AppRole { guest, client, driver, admin, superAdmin }
@@ -78,6 +80,26 @@ class AppRouter {
               ? const _MissingChatTrip()
               : ChatPage(tripId: tripId),
         );
+      case AppRoutes.paymentSummary:
+        final args = settings.arguments;
+        if (args is PaymentSummaryArguments) {
+          return _buildRoute(
+            name: AppRoutes.paymentSummary,
+            titleBuilder: (context) => context.l10n.routePaymentSummaryTitle,
+            body: PaymentSummaryPage(trip: args.trip),
+          );
+        }
+        return _buildUnknownRoute();
+      case AppRoutes.tripRating:
+        final args = settings.arguments;
+        if (args is TripRatingArguments) {
+          return _buildRoute(
+            name: AppRoutes.tripRating,
+            titleBuilder: (context) => context.l10n.routeTripRatingTitle,
+            body: TripRatingPage(tripId: args.tripId),
+          );
+        }
+        return _buildUnknownRoute();
     }
 
     return _buildUnknownRoute();
@@ -116,6 +138,18 @@ class AppRouter {
         AppRole.superAdmin,
       },
       AppRoutes.chat => const {
+        AppRole.client,
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
+      AppRoutes.paymentSummary => const {
+        AppRole.client,
+        AppRole.driver,
+        AppRole.admin,
+        AppRole.superAdmin,
+      },
+      AppRoutes.tripRating => const {
         AppRole.client,
         AppRole.driver,
         AppRole.admin,
@@ -184,6 +218,9 @@ class AppRouter {
           titleBuilder: (context) => context.l10n.routeChatTitle,
           body: const _MissingChatTrip(),
         );
+      case AppRoutes.paymentSummary:
+      case AppRoutes.tripRating:
+        return _buildUnknownRoute();
     }
 
     return _buildUnknownRoute();
