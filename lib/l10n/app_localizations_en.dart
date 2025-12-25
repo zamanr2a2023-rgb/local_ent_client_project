@@ -126,6 +126,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeSheetTitle => 'Nearby rides';
 
   @override
+  String get clientHomeRequestSheetTitle => 'Request a ride';
+
+  @override
+  String get clientHomeCompactSearchPlaceholder => 'Set pickup and destination';
+
+  @override
+  String get clientHomeRideOptionsTitle => 'Ride options';
+
+  @override
+  String get clientHomeRecentDestinationsTitle => 'Recent destinations';
+
+  @override
+  String get clientHomeSuggestedDestinationsTitle => 'Suggested destinations';
+
+  @override
+  String get pickupInputHint => 'Current location';
+
+  @override
   String get destinationInputTitle => 'Where to?';
 
   @override
@@ -137,6 +155,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get destinationInputHelper =>
       'You can fine-tune the destination on the map later.';
+
+  @override
+  String get rideOptionsLoadFailedMessage => 'Unable to load ride options.';
+
+  @override
+  String get destinationSuggestionsLoadFailedMessage =>
+      'Unable to load destination suggestions.';
+
+  @override
+  String get rideOptionBasicLabel => 'Basic';
+
+  @override
+  String get rideOptionBasicDescription => 'Everyday comfort';
+
+  @override
+  String get rideOptionPremiumLabel => 'Premium';
+
+  @override
+  String get rideOptionPremiumDescription => 'Extra space and quiet';
+
+  @override
+  String get rideOptionSharedLabel => 'Shared';
+
+  @override
+  String get rideOptionSharedDescription => 'Lower fare with stops';
+
+  @override
+  String rideOptionEtaLabel(Object eta) {
+    return 'ETA $eta';
+  }
+
+  @override
+  String get destinationSuggestionHomeLabel => 'Home';
+
+  @override
+  String get destinationSuggestionHomeSubtitle => 'Saved address';
+
+  @override
+  String get destinationSuggestionWorkLabel => 'Work';
+
+  @override
+  String get destinationSuggestionWorkSubtitle => 'Frequent destination';
+
+  @override
+  String get destinationSuggestionAirportLabel => 'Airport';
+
+  @override
+  String get destinationSuggestionAirportSubtitle => 'Main terminal';
+
+  @override
+  String get destinationSuggestionCityCenterLabel => 'City center';
+
+  @override
+  String get destinationSuggestionCityCenterSubtitle => 'Central district';
+
+  @override
+  String get destinationSuggestionTrainStationLabel => 'Train station';
+
+  @override
+  String get destinationSuggestionTrainStationSubtitle => 'Main platform';
 
   @override
   String driverHomeGreeting(Object name) {

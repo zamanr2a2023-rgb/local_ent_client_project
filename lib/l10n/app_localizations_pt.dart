@@ -129,6 +129,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeSheetTitle => 'Viagens próximas';
 
   @override
+  String get clientHomeRequestSheetTitle => 'Pedir viagem';
+
+  @override
+  String get clientHomeCompactSearchPlaceholder => 'Definir recolha e destino';
+
+  @override
+  String get clientHomeRideOptionsTitle => 'Opções de viagem';
+
+  @override
+  String get clientHomeRecentDestinationsTitle => 'Destinos recentes';
+
+  @override
+  String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';
+
+  @override
+  String get pickupInputHint => 'Localização atual';
+
+  @override
   String get destinationInputTitle => 'Para onde vamos?';
 
   @override
@@ -140,6 +158,67 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get destinationInputHelper =>
       'Pode ajustar o destino no mapa mais tarde.';
+
+  @override
+  String get rideOptionsLoadFailedMessage =>
+      'Não foi possível carregar as opções de viagem.';
+
+  @override
+  String get destinationSuggestionsLoadFailedMessage =>
+      'Não foi possível carregar os destinos sugeridos.';
+
+  @override
+  String get rideOptionBasicLabel => 'Básico';
+
+  @override
+  String get rideOptionBasicDescription => 'Conforto diário';
+
+  @override
+  String get rideOptionPremiumLabel => 'Premium';
+
+  @override
+  String get rideOptionPremiumDescription => 'Mais espaço e silêncio';
+
+  @override
+  String get rideOptionSharedLabel => 'Partilhado';
+
+  @override
+  String get rideOptionSharedDescription => 'Tarifa mais baixa com paragens';
+
+  @override
+  String rideOptionEtaLabel(Object eta) {
+    return 'Chegada em $eta';
+  }
+
+  @override
+  String get destinationSuggestionHomeLabel => 'Casa';
+
+  @override
+  String get destinationSuggestionHomeSubtitle => 'Morada guardada';
+
+  @override
+  String get destinationSuggestionWorkLabel => 'Trabalho';
+
+  @override
+  String get destinationSuggestionWorkSubtitle => 'Destino frequente';
+
+  @override
+  String get destinationSuggestionAirportLabel => 'Aeroporto';
+
+  @override
+  String get destinationSuggestionAirportSubtitle => 'Terminal principal';
+
+  @override
+  String get destinationSuggestionCityCenterLabel => 'Centro da cidade';
+
+  @override
+  String get destinationSuggestionCityCenterSubtitle => 'Zona central';
+
+  @override
+  String get destinationSuggestionTrainStationLabel => 'Estação';
+
+  @override
+  String get destinationSuggestionTrainStationSubtitle => 'Plataforma principal';
 
   @override
   String driverHomeGreeting(Object name) {
@@ -719,6 +798,24 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientHomeSheetTitle => 'Viagens próximas';
 
   @override
+  String get clientHomeRequestSheetTitle => 'Pedir viagem';
+
+  @override
+  String get clientHomeCompactSearchPlaceholder => 'Definir recolha e destino';
+
+  @override
+  String get clientHomeRideOptionsTitle => 'Opções de viagem';
+
+  @override
+  String get clientHomeRecentDestinationsTitle => 'Destinos recentes';
+
+  @override
+  String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';
+
+  @override
+  String get pickupInputHint => 'Localização atual';
+
+  @override
   String get destinationInputTitle => 'Para onde vamos?';
 
   @override
@@ -730,6 +827,67 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get destinationInputHelper =>
       'Pode ajustar o destino no mapa mais tarde.';
+
+  @override
+  String get rideOptionsLoadFailedMessage =>
+      'Não foi possível carregar as opções de viagem.';
+
+  @override
+  String get destinationSuggestionsLoadFailedMessage =>
+      'Não foi possível carregar os destinos sugeridos.';
+
+  @override
+  String get rideOptionBasicLabel => 'Básico';
+
+  @override
+  String get rideOptionBasicDescription => 'Conforto diário';
+
+  @override
+  String get rideOptionPremiumLabel => 'Premium';
+
+  @override
+  String get rideOptionPremiumDescription => 'Mais espaço e silêncio';
+
+  @override
+  String get rideOptionSharedLabel => 'Partilhado';
+
+  @override
+  String get rideOptionSharedDescription => 'Tarifa mais baixa com paragens';
+
+  @override
+  String rideOptionEtaLabel(Object eta) {
+    return 'Chegada em $eta';
+  }
+
+  @override
+  String get destinationSuggestionHomeLabel => 'Casa';
+
+  @override
+  String get destinationSuggestionHomeSubtitle => 'Morada guardada';
+
+  @override
+  String get destinationSuggestionWorkLabel => 'Trabalho';
+
+  @override
+  String get destinationSuggestionWorkSubtitle => 'Destino frequente';
+
+  @override
+  String get destinationSuggestionAirportLabel => 'Aeroporto';
+
+  @override
+  String get destinationSuggestionAirportSubtitle => 'Terminal principal';
+
+  @override
+  String get destinationSuggestionCityCenterLabel => 'Centro da cidade';
+
+  @override
+  String get destinationSuggestionCityCenterSubtitle => 'Zona central';
+
+  @override
+  String get destinationSuggestionTrainStationLabel => 'Estação';
+
+  @override
+  String get destinationSuggestionTrainStationSubtitle => 'Plataforma principal';
 
   @override
   String driverHomeGreeting(Object name) {

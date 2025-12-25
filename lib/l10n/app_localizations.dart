@@ -321,6 +321,42 @@ abstract class AppLocalizations {
   /// **'Viagens próximas'**
   String get clientHomeSheetTitle;
 
+  /// No description provided for @clientHomeRequestSheetTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir viagem'**
+  String get clientHomeRequestSheetTitle;
+
+  /// No description provided for @clientHomeCompactSearchPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Definir recolha e destino'**
+  String get clientHomeCompactSearchPlaceholder;
+
+  /// No description provided for @clientHomeRideOptionsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Opções de viagem'**
+  String get clientHomeRideOptionsTitle;
+
+  /// No description provided for @clientHomeRecentDestinationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destinos recentes'**
+  String get clientHomeRecentDestinationsTitle;
+
+  /// No description provided for @clientHomeSuggestedDestinationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destinos sugeridos'**
+  String get clientHomeSuggestedDestinationsTitle;
+
+  /// No description provided for @pickupInputHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localização atual'**
+  String get pickupInputHint;
+
   /// No description provided for @destinationInputTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -344,6 +380,120 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Pode ajustar o destino no mapa mais tarde.'**
   String get destinationInputHelper;
+
+  /// No description provided for @rideOptionsLoadFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as opções de viagem.'**
+  String get rideOptionsLoadFailedMessage;
+
+  /// No description provided for @destinationSuggestionsLoadFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os destinos sugeridos.'**
+  String get destinationSuggestionsLoadFailedMessage;
+
+  /// No description provided for @rideOptionBasicLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Básico'**
+  String get rideOptionBasicLabel;
+
+  /// No description provided for @rideOptionBasicDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conforto diário'**
+  String get rideOptionBasicDescription;
+
+  /// No description provided for @rideOptionPremiumLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Premium'**
+  String get rideOptionPremiumLabel;
+
+  /// No description provided for @rideOptionPremiumDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais espaço e silêncio'**
+  String get rideOptionPremiumDescription;
+
+  /// No description provided for @rideOptionSharedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Partilhado'**
+  String get rideOptionSharedLabel;
+
+  /// No description provided for @rideOptionSharedDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa mais baixa com paragens'**
+  String get rideOptionSharedDescription;
+
+  /// No description provided for @rideOptionEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada em {eta}'**
+  String rideOptionEtaLabel(Object eta);
+
+  /// No description provided for @destinationSuggestionHomeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Casa'**
+  String get destinationSuggestionHomeLabel;
+
+  /// No description provided for @destinationSuggestionHomeSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Morada guardada'**
+  String get destinationSuggestionHomeSubtitle;
+
+  /// No description provided for @destinationSuggestionWorkLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Trabalho'**
+  String get destinationSuggestionWorkLabel;
+
+  /// No description provided for @destinationSuggestionWorkSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino frequente'**
+  String get destinationSuggestionWorkSubtitle;
+
+  /// No description provided for @destinationSuggestionAirportLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aeroporto'**
+  String get destinationSuggestionAirportLabel;
+
+  /// No description provided for @destinationSuggestionAirportSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminal principal'**
+  String get destinationSuggestionAirportSubtitle;
+
+  /// No description provided for @destinationSuggestionCityCenterLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Centro da cidade'**
+  String get destinationSuggestionCityCenterLabel;
+
+  /// No description provided for @destinationSuggestionCityCenterSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Zona central'**
+  String get destinationSuggestionCityCenterSubtitle;
+
+  /// No description provided for @destinationSuggestionTrainStationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estação'**
+  String get destinationSuggestionTrainStationLabel;
+
+  /// No description provided for @destinationSuggestionTrainStationSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Plataforma principal'**
+  String get destinationSuggestionTrainStationSubtitle;
 
   /// No description provided for @driverHomeGreeting.
   ///
