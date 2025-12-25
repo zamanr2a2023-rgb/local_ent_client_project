@@ -218,7 +218,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get destinationSuggestionTrainStationLabel => 'Estação';
 
   @override
-  String get destinationSuggestionTrainStationSubtitle => 'Plataforma principal';
+  String get destinationSuggestionTrainStationSubtitle =>
+      'Plataforma principal';
 
   @override
   String driverHomeGreeting(Object name) {
@@ -495,6 +496,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
+  @override
+  String get cancelRequestCta => 'Cancelar pedido';
+  @override
+  String get contactDriverCta => 'Contactar motorista';
+  @override
+  String get driverRatingLabel => 'Avaliação';
+  @override
+  String get driverRatingUnavailable => 'Sem avaliações';
+  @override
+  String get reviewConfirmationCardTitle => 'Motorista e estimativa';
+  @override
+  String get valueUnavailable => 'Indisponível';
 
   @override
   String get clearAction => 'Limpar';
@@ -887,7 +900,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get destinationSuggestionTrainStationLabel => 'Estação';
 
   @override
-  String get destinationSuggestionTrainStationSubtitle => 'Plataforma principal';
+  String get destinationSuggestionTrainStationSubtitle =>
+      'Plataforma principal';
 
   @override
   String driverHomeGreeting(Object name) {
@@ -1164,6 +1178,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
+  @override
+  String get cancelRequestCta => 'Cancelar pedido';
+  @override
+  String get contactDriverCta => 'Contactar motorista';
+  @override
+  String get driverRatingLabel => 'Avaliação';
+  @override
+  String get driverRatingUnavailable => 'Sem avaliações';
+  @override
+  String get reviewConfirmationCardTitle => 'Motorista e estimativa';
+  @override
+  String get valueUnavailable => 'Indisponível';
 
   @override
   String get clearAction => 'Limpar';
