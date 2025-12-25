@@ -260,6 +260,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
           if (completedTrip == null || _hasNavigatedToPayment) {
             return;
           }
+          final tripBloc = context.read<TripBloc>();
           _hasNavigatedToPayment = true;
           log(
             'TripTrackingPage: routing to payment for tripId=${completedTrip.id}.',
@@ -271,9 +272,12 @@ class _TripTrackingViewState extends State<_TripTrackingView>
                 arguments: PaymentSummaryArguments(trip: completedTrip),
               )
               .whenComplete(
-                () => context
-                    .read<TripBloc>()
-                    .add(const TripCompletionHandled()),
+                () {
+                  if (!mounted) {
+                    return;
+                  }
+                  tripBloc.add(const TripCompletionHandled());
+                },
               );
         },
         builder: (context, state) {

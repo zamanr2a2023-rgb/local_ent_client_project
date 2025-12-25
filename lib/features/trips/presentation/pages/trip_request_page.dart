@@ -814,8 +814,8 @@ class _TripConfirmationCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       context.l10n.vehicleLabel(
-                        model: driver.vehicleModel,
-                        plate: driver.vehiclePlate,
+                        driver.vehicleModel,
+                        driver.vehiclePlate,
                       ),
                       style: textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,

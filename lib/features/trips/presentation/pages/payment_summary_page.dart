@@ -213,30 +213,43 @@ class _PaymentMethodSelector extends StatelessWidget {
     return AppCard(
       margin: EdgeInsets.zero,
       padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.sm,
+      child: RadioGroup<String>(
+        groupValue: selectedId,
+        onChanged: (value) {
+          if (isUpdating || value == null) {
+            return;
+          }
+          final selectedMethod = details.availableMethods.firstWhere(
+            (method) => method.id == value,
+          );
+          onMethodSelected(selectedMethod);
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                context.l10n.paymentMethodSectionTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
-            child: Text(
-              context.l10n.paymentMethodSectionTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          for (var index = 0; index < details.availableMethods.length; index++)
-            _PaymentMethodTile(
-              method: details.availableMethods[index],
-              selectedId: selectedId,
-              isUpdating: isUpdating,
-              showDivider: index != details.availableMethods.length - 1,
-              onSelected: onMethodSelected,
-            ),
-        ],
+            for (var index = 0;
+                index < details.availableMethods.length;
+                index++)
+              _PaymentMethodTile(
+                method: details.availableMethods[index],
+                isUpdating: isUpdating,
+                showDivider: index != details.availableMethods.length - 1,
+                onSelected: onMethodSelected,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -245,30 +258,25 @@ class _PaymentMethodSelector extends StatelessWidget {
 class _PaymentMethodTile extends StatelessWidget {
   const _PaymentMethodTile({
     required this.method,
-    required this.selectedId,
     required this.isUpdating,
     required this.showDivider,
     required this.onSelected,
   });
 
   final PaymentMethod method;
-  final String selectedId;
   final bool isUpdating;
   final bool showDivider;
   final ValueChanged<PaymentMethod> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final isSelected = method.id == selectedId;
-
     return Column(
       children: [
         AppListTile(
           title: _paymentMethodLabel(context, method),
           trailing: Radio<String>(
             value: method.id,
-            groupValue: selectedId,
-            onChanged: isUpdating ? null : (_) => onSelected(method),
+            enabled: !isUpdating,
           ),
           onTap: isUpdating ? null : () => onSelected(method),
           size: AppListTileSize.compact,

@@ -578,7 +578,7 @@ class _TripRequestBottomSheetState extends State<_TripRequestBottomSheet> {
                                     ? () {
                                         debugPrint(
                                           'ClientHomePage: requesting trip '
-                                          'driverId=${selectedDriver?.id}, '
+                                          'driverId=${selectedDriver.id}, '
                                           'rideOption=$_selectedRideOption.',
                                         );
                                         Navigator.of(context).push(
@@ -586,7 +586,7 @@ class _TripRequestBottomSheetState extends State<_TripRequestBottomSheet> {
                                             builder: (_) => TripRequestPage(
                                               clientId: widget.clientId,
                                               clientName: widget.clientName,
-                                              driver: selectedDriver!,
+                                              driver: selectedDriver,
                                               driverLocation:
                                                   selectedLocation,
                                               destinationLabel:
@@ -912,7 +912,8 @@ class _RideOptionsSection extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: state.options.length,
-                separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (context, index) {
                   final option = state.options[index];
                   final isSelected = option.type == selectedRideOption;
