@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
 import 'l10n/app_localizations_ext.dart';
+import 'router/app_role.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'theme/app_theme.dart';

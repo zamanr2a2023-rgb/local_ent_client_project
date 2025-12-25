@@ -8,7 +8,7 @@ import '../bloc/auth_failure_reason.dart';
 import '../bloc/auth_state.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../app/router/app_router.dart';
+import '../../../../app/router/app_role.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';

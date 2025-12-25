@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeTripRatingTitle => 'Rate trip';
 
   @override
+  String get routeOnboardingTitle => 'Welcome';
+
+  @override
   String get routeNotFoundTitle => 'Not Found';
 
   @override
@@ -44,6 +47,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatMissingTripMessage =>
       'Chat is unavailable without an active trip.';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Local Transport';
+
+  @override
+  String get onboardingWelcomeMessage =>
+      'See nearby drivers and trips on the map after you sign in.';
+
+  @override
+  String get onboardingStartAction => 'Get started';
+
+  @override
+  String get onboardingLocationTitle => 'Location helps';
+
+  @override
+  String get onboardingLocationMessage =>
+      'Your location helps us show nearby drivers and improve pickup accuracy.';
+
+  @override
+  String get onboardingLocationAllowAction => 'Allow location';
+
+  @override
+  String get onboardingLocationSkipAction => 'Not now';
 
   @override
   String get loginTitle => 'Sign in';

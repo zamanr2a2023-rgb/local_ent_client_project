@@ -4,13 +4,13 @@ import '../l10n/app_localizations_ext.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/drivers/presentation/pages/client_home_page.dart';
 import '../../features/drivers/presentation/pages/driver_home_page.dart';
+import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/chat/presentation/pages/chat_page.dart';
 import '../../features/trips/presentation/pages/driver_incoming_request_page.dart';
 import '../../features/trips/presentation/pages/payment_summary_page.dart';
 import '../../features/trips/presentation/pages/trip_rating_page.dart';
+import 'app_role.dart';
 import 'routes.dart';
-
-enum AppRole { guest, client, driver, admin, superAdmin }
 
 class AppRouter {
   AppRouter({required this.role});
@@ -27,7 +27,7 @@ class AppRouter {
     }
 
     if (routeName == AppRoutes.root) {
-      final target = _initialRouteForRole(role);
+      final target = _initialRoute();
       debugPrint('AppRouter: resolved root to $target for role=$role');
       return _buildRouteForTarget(target);
     }
@@ -41,6 +41,13 @@ class AppRouter {
     }
 
     switch (routeName) {
+      case AppRoutes.onboarding:
+        return _buildRoute(
+          name: AppRoutes.onboarding,
+          titleBuilder: (context) => context.l10n.routeOnboardingTitle,
+          body: OnboardingScreen(role: effectiveRole),
+          showAppBar: false,
+        );
       case AppRoutes.login:
         return _buildRouteForTarget(AppRoutes.login);
       case AppRoutes.clientHome:
@@ -111,6 +118,10 @@ class AppRouter {
   }
 
   bool _isRouteAllowed(String routeName, AppRole effectiveRole) {
+    if (routeName == AppRoutes.onboarding) {
+      return true;
+    }
+
     if (routeName == AppRoutes.login) {
       return true;
     }
@@ -179,6 +190,13 @@ class AppRouter {
 
   Route<dynamic> _buildRouteForTarget(String target) {
     switch (target) {
+      case AppRoutes.onboarding:
+        return _buildRoute(
+          name: AppRoutes.onboarding,
+          titleBuilder: (context) => context.l10n.routeOnboardingTitle,
+          body: OnboardingScreen(role: role),
+          showAppBar: false,
+        );
       case AppRoutes.login:
         return _buildRoute(
           name: AppRoutes.login,
@@ -226,14 +244,8 @@ class AppRouter {
     return _buildUnknownRoute();
   }
 
-  String _initialRouteForRole(AppRole role) {
-    return switch (role) {
-      AppRole.client => AppRoutes.clientHome,
-      AppRole.driver => AppRoutes.driverHome,
-      AppRole.admin => AppRoutes.clientHome,
-      AppRole.superAdmin => AppRoutes.clientHome,
-      AppRole.guest => AppRoutes.login,
-    };
+  String _initialRoute() {
+    return AppRoutes.onboarding;
   }
 
   Route<dynamic> _buildUnknownRoute() {

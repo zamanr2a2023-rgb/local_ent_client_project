@@ -8,7 +8,7 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/router/app_router.dart';
+import '../../../../app/router/app_role.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/theme/typography.dart';

@@ -153,6 +153,12 @@ abstract class AppLocalizations {
   /// **'Avaliar viagem'**
   String get routeTripRatingTitle;
 
+  /// No description provided for @routeOnboardingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bem-vindo'**
+  String get routeOnboardingTitle;
+
   /// No description provided for @routeNotFoundTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -170,6 +176,48 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'O chat não está disponível sem uma viagem ativa.'**
   String get chatMissingTripMessage;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bem-vindo ao Local Transport'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veja motoristas e viagens próximos no mapa após iniciar sessão.'**
+  String get onboardingWelcomeMessage;
+
+  /// No description provided for @onboardingStartAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Começar'**
+  String get onboardingStartAction;
+
+  /// No description provided for @onboardingLocationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A localização ajuda'**
+  String get onboardingLocationTitle;
+
+  /// No description provided for @onboardingLocationMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sua localização permite mostrar motoristas próximos e melhorar a precisão das recolhas.'**
+  String get onboardingLocationMessage;
+
+  /// No description provided for @onboardingLocationAllowAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permitir localização'**
+  String get onboardingLocationAllowAction;
+
+  /// No description provided for @onboardingLocationSkipAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agora não'**
+  String get onboardingLocationSkipAction;
 
   /// No description provided for @loginTitle.
   ///
