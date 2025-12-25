@@ -484,16 +484,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmRequestCta => 'Confirm request';
+
   @override
   String get cancelRequestCta => 'Cancel request';
+
   @override
   String get contactDriverCta => 'Contact driver';
+
   @override
   String get driverRatingLabel => 'Rating';
+
   @override
   String get driverRatingUnavailable => 'No ratings yet';
+
   @override
   String get reviewConfirmationCardTitle => 'Driver & estimate';
+
   @override
   String get valueUnavailable => 'Unavailable';
 
@@ -546,6 +552,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingForTripDetailsMessage => 'Waiting for trip details...';
 
   @override
+  String get etaCountdownLabel => 'Estimated arrival';
+
+  @override
+  String etaCountdownValue(Object minutes, Object seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
   String driverLabel(Object name) {
     return 'Driver: $name';
   }
@@ -556,13 +570,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get shareEtaTitle => 'Trip ETA';
+
+  @override
+  String get shareEtaSubject => 'Trip ETA';
+
+  @override
+  String get shareEtaDriverLabel => 'Driver:';
+
+  @override
+  String get shareEtaClientLabel => 'Client:';
+
+  @override
+  String get shareEtaEtaLabel => 'Estimated arrival:';
+
+  @override
+  String get shareEtaFooterLabel => 'Sent via';
+
+  @override
   String get chatTitle => 'Chat';
+
+  @override
+  String get shareEtaCta => 'Share ETA';
+
+  @override
+  String get safetyEmergencyCta => 'Safety/Emergency';
 
   @override
   String get openInGoogleMapsCta => 'Open in Google Maps';
 
   @override
   String get cancelTripCta => 'Cancel trip';
+
+  @override
+  String get safetySheetTitle => 'Need help?';
+
+  @override
+  String get safetySheetSubtitle =>
+      'Contact emergency services or support for immediate assistance.';
+
+  @override
+  String get safetyEmergencyNumber => '112';
+
+  @override
+  String get safetySupportNumber => '800123456';
+
+  @override
+  String safetyEmergencyCallCta(Object number) {
+    return 'Call emergency services ($number)';
+  }
+
+  @override
+  String safetySupportCallCta(Object number) {
+    return 'Call support ($number)';
+  }
 
   @override
   String get activeTripTitle => 'Active trip';

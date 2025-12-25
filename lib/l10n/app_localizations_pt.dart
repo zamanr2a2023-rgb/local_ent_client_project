@@ -496,16 +496,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
+
   @override
   String get cancelRequestCta => 'Cancelar pedido';
+
   @override
   String get contactDriverCta => 'Contactar motorista';
+
   @override
   String get driverRatingLabel => 'Avaliação';
+
   @override
   String get driverRatingUnavailable => 'Sem avaliações';
+
   @override
   String get reviewConfirmationCardTitle => 'Motorista e estimativa';
+
   @override
   String get valueUnavailable => 'Indisponível';
 
@@ -560,6 +566,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get waitingForTripDetailsMessage => 'A aguardar detalhes da viagem...';
 
   @override
+  String get etaCountdownLabel => 'Chegada estimada';
+
+  @override
+  String etaCountdownValue(Object minutes, Object seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
   String driverLabel(Object name) {
     return 'Motorista: $name';
   }
@@ -570,13 +584,60 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get shareEtaTitle => 'ETA da viagem';
+
+  @override
+  String get shareEtaSubject => 'ETA da viagem';
+
+  @override
+  String get shareEtaDriverLabel => 'Motorista:';
+
+  @override
+  String get shareEtaClientLabel => 'Cliente:';
+
+  @override
+  String get shareEtaEtaLabel => 'Chegada estimada:';
+
+  @override
+  String get shareEtaFooterLabel => 'Enviado via';
+
+  @override
   String get chatTitle => 'Chat';
+
+  @override
+  String get shareEtaCta => 'Partilhar ETA';
+
+  @override
+  String get safetyEmergencyCta => 'Segurança/Emergência';
 
   @override
   String get openInGoogleMapsCta => 'Abrir no Google Maps';
 
   @override
   String get cancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get safetySheetTitle => 'Precisa de ajuda?';
+
+  @override
+  String get safetySheetSubtitle =>
+      'Contacte a emergência ou o apoio para assistência imediata.';
+
+  @override
+  String get safetyEmergencyNumber => '112';
+
+  @override
+  String get safetySupportNumber => '800123456';
+
+  @override
+  String safetyEmergencyCallCta(Object number) {
+    return 'Ligar para a emergência ($number)';
+  }
+
+  @override
+  String safetySupportCallCta(Object number) {
+    return 'Ligar para o apoio ($number)';
+  }
 
   @override
   String get activeTripTitle => 'Viagem ativa';
@@ -1178,16 +1239,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
+
   @override
   String get cancelRequestCta => 'Cancelar pedido';
+
   @override
   String get contactDriverCta => 'Contactar motorista';
+
   @override
   String get driverRatingLabel => 'Avaliação';
+
   @override
   String get driverRatingUnavailable => 'Sem avaliações';
+
   @override
   String get reviewConfirmationCardTitle => 'Motorista e estimativa';
+
   @override
   String get valueUnavailable => 'Indisponível';
 
@@ -1242,6 +1309,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get waitingForTripDetailsMessage => 'A aguardar detalhes da viagem...';
 
   @override
+  String get etaCountdownLabel => 'Chegada estimada';
+
+  @override
+  String etaCountdownValue(Object minutes, Object seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
   String driverLabel(Object name) {
     return 'Motorista: $name';
   }
@@ -1252,13 +1327,60 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String get shareEtaTitle => 'ETA da viagem';
+
+  @override
+  String get shareEtaSubject => 'ETA da viagem';
+
+  @override
+  String get shareEtaDriverLabel => 'Motorista:';
+
+  @override
+  String get shareEtaClientLabel => 'Cliente:';
+
+  @override
+  String get shareEtaEtaLabel => 'Chegada estimada:';
+
+  @override
+  String get shareEtaFooterLabel => 'Enviado via';
+
+  @override
   String get chatTitle => 'Chat';
+
+  @override
+  String get shareEtaCta => 'Partilhar ETA';
+
+  @override
+  String get safetyEmergencyCta => 'Segurança/Emergência';
 
   @override
   String get openInGoogleMapsCta => 'Abrir no Google Maps';
 
   @override
   String get cancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get safetySheetTitle => 'Precisa de ajuda?';
+
+  @override
+  String get safetySheetSubtitle =>
+      'Contacte a emergência ou o apoio para assistência imediata.';
+
+  @override
+  String get safetyEmergencyNumber => '112';
+
+  @override
+  String get safetySupportNumber => '800123456';
+
+  @override
+  String safetyEmergencyCallCta(Object number) {
+    return 'Ligar para a emergência ($number)';
+  }
+
+  @override
+  String safetySupportCallCta(Object number) {
+    return 'Ligar para o apoio ($number)';
+  }
 
   @override
   String get activeTripTitle => 'Viagem ativa';

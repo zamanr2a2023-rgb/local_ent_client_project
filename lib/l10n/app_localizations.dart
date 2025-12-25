@@ -1089,6 +1089,18 @@ abstract class AppLocalizations {
   /// **'A aguardar detalhes da viagem...'**
   String get waitingForTripDetailsMessage;
 
+  /// No description provided for @etaCountdownLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada estimada'**
+  String get etaCountdownLabel;
+
+  /// No description provided for @etaCountdownValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String etaCountdownValue(Object minutes, Object seconds);
+
   /// No description provided for @driverLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -1101,11 +1113,59 @@ abstract class AppLocalizations {
   /// **'Veículo: {model} • {plate}'**
   String vehicleLabel(Object model, Object plate);
 
+  /// No description provided for @shareEtaTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ETA da viagem'**
+  String get shareEtaTitle;
+
+  /// No description provided for @shareEtaSubject.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ETA da viagem'**
+  String get shareEtaSubject;
+
+  /// No description provided for @shareEtaDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista:'**
+  String get shareEtaDriverLabel;
+
+  /// No description provided for @shareEtaClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente:'**
+  String get shareEtaClientLabel;
+
+  /// No description provided for @shareEtaEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada estimada:'**
+  String get shareEtaEtaLabel;
+
+  /// No description provided for @shareEtaFooterLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviado via'**
+  String get shareEtaFooterLabel;
+
   /// No description provided for @chatTitle.
   ///
   /// In pt_PT, this message translates to:
   /// **'Chat'**
   String get chatTitle;
+
+  /// No description provided for @shareEtaCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Partilhar ETA'**
+  String get shareEtaCta;
+
+  /// No description provided for @safetyEmergencyCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Segurança/Emergência'**
+  String get safetyEmergencyCta;
 
   /// No description provided for @openInGoogleMapsCta.
   ///
@@ -1118,6 +1178,42 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Cancelar viagem'**
   String get cancelTripCta;
+
+  /// No description provided for @safetySheetTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Precisa de ajuda?'**
+  String get safetySheetTitle;
+
+  /// No description provided for @safetySheetSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contacte a emergência ou o apoio para assistência imediata.'**
+  String get safetySheetSubtitle;
+
+  /// No description provided for @safetyEmergencyNumber.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'112'**
+  String get safetyEmergencyNumber;
+
+  /// No description provided for @safetySupportNumber.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'800123456'**
+  String get safetySupportNumber;
+
+  /// No description provided for @safetyEmergencyCallCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ligar para a emergência ({number})'**
+  String safetyEmergencyCallCta(Object number);
+
+  /// No description provided for @safetySupportCallCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ligar para o apoio ({number})'**
+  String safetySupportCallCta(Object number);
 
   /// No description provided for @activeTripTitle.
   ///

@@ -230,6 +230,14 @@
   "tripTrackingTitle": "Trip tracking",
   "tripDataUnavailableMessage": "Trip data is not available yet.",
   "waitingForTripDetailsMessage": "Waiting for trip details...",
+  "etaCountdownLabel": "Estimated arrival",
+  "etaCountdownValue": "{minutes}:{seconds}",
+  "@etaCountdownValue": {
+    "placeholders": {
+      "minutes": {},
+      "seconds": {}
+    }
+  },
   "driverLabel": "Driver: {name}",
   "@driverLabel": {
     "placeholders": {
@@ -243,9 +251,33 @@
       "plate": {}
     }
   },
+  "shareEtaTitle": "Trip ETA",
+  "shareEtaSubject": "Trip ETA",
+  "shareEtaDriverLabel": "Driver:",
+  "shareEtaClientLabel": "Client:",
+  "shareEtaEtaLabel": "Estimated arrival:",
+  "shareEtaFooterLabel": "Sent via",
   "chatTitle": "Chat",
+  "shareEtaCta": "Share ETA",
+  "safetyEmergencyCta": "Safety/Emergency",
   "openInGoogleMapsCta": "Open in Google Maps",
   "cancelTripCta": "Cancel trip",
+  "safetySheetTitle": "Need help?",
+  "safetySheetSubtitle": "Contact emergency services or support for immediate assistance.",
+  "safetyEmergencyNumber": "112",
+  "safetySupportNumber": "800123456",
+  "safetyEmergencyCallCta": "Call emergency services ({number})",
+  "@safetyEmergencyCallCta": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "safetySupportCallCta": "Call support ({number})",
+  "@safetySupportCallCta": {
+    "placeholders": {
+      "number": {}
+    }
+  },
   "activeTripTitle": "Active trip",
   "routeUpdateTitle": "Route update",
   "routeUpdateFailedMessage": "Unable to update the route.",

@@ -30,10 +30,13 @@ import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_overlay.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/entities/trip.dart';
+import '../../domain/usecases/share_trip_eta.dart';
 import '../bloc/trip_bloc.dart';
 import '../bloc/trip_event.dart';
 import '../bloc/trip_failure_reason.dart';
 import '../bloc/trip_state.dart';
+import '../widgets/trip_eta_countdown.dart';
+import '../widgets/trip_safety_sheet.dart';
 
 class TripTrackingPage extends StatelessWidget {
   const TripTrackingPage({
@@ -211,6 +214,41 @@ class _TripTrackingViewState extends State<_TripTrackingView>
     }
   }
 
+  Future<void> _shareTripEta(BuildContext context, Trip trip) async {
+    final l10n = context.l10n;
+    final etaValue = l10n.durationMinutesValue(trip.durationMinutes);
+    log('TripTrackingPage: sharing ETA for tripId=${trip.id}.',
+        name: 'TripTrackingPage');
+    try {
+      await serviceLocator<ShareTripEtaUseCase>().execute(
+        ShareTripEtaRequest(
+          tripId: trip.id,
+          driverName: widget.driver.name,
+          clientName: widget.clientName,
+          etaValue: etaValue,
+          subject: l10n.shareEtaSubject,
+          title: l10n.shareEtaTitle,
+          driverLabel: l10n.shareEtaDriverLabel,
+          clientLabel: l10n.shareEtaClientLabel,
+          etaLabel: l10n.shareEtaEtaLabel,
+          footerLabel: l10n.shareEtaFooterLabel,
+          appName: l10n.appTitle,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'TripTrackingPage: failed to share ETA for tripId=${trip.id}.',
+        name: 'TripTrackingPage',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  void _openSafetySheet(BuildContext context) {
+    TripSafetySheet.show(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -252,6 +290,8 @@ class _TripTrackingViewState extends State<_TripTrackingView>
                           arguments: tripId,
                         );
                       },
+                      onShareEta: (trip) => _shareTripEta(context, trip),
+                      onOpenSafety: () => _openSafetySheet(context),
                       onOpenExternalNavigation: state.activeTrip == null
                           ? null
                           : () => _openExternalNavigation(state.activeTrip!),
@@ -395,6 +435,8 @@ class _TripStatusCard extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: AppSpacing.sm),
+          TripEtaCountdown(trip: trip),
+          const SizedBox(height: AppSpacing.sm),
           Text(context.l10n.tripClientLabel(clientName)),
           const SizedBox(height: AppSpacing.xs),
           Text(
@@ -453,12 +495,16 @@ class _TripTrackingActions extends StatelessWidget {
     required this.tripId,
     required this.state,
     required this.onOpenChat,
+    required this.onShareEta,
+    required this.onOpenSafety,
     required this.onOpenExternalNavigation,
   });
 
   final String? tripId;
   final TripState state;
   final ValueChanged<String> onOpenChat;
+  final ValueChanged<Trip> onShareEta;
+  final VoidCallback onOpenSafety;
   final VoidCallback? onOpenExternalNavigation;
 
   @override
@@ -478,6 +524,20 @@ class _TripTrackingActions extends StatelessWidget {
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
             onPressed: tripId == null ? null : () => onOpenChat(tripId!),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: context.l10n.shareEtaCta,
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: trip == null ? null : () => onShareEta(trip),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: context.l10n.safetyEmergencyCta,
+            variant: AppButtonVariant.danger,
+            isFullWidth: true,
+            onPressed: onOpenSafety,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
