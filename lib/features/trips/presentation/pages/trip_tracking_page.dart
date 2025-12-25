@@ -37,6 +37,7 @@ import '../bloc/trip_failure_reason.dart';
 import '../bloc/trip_state.dart';
 import '../widgets/trip_eta_countdown.dart';
 import '../widgets/trip_safety_sheet.dart';
+import 'payment_summary_page.dart';
 
 class TripTrackingPage extends StatelessWidget {
   const TripTrackingPage({
@@ -81,6 +82,7 @@ class _TripTrackingViewState extends State<_TripTrackingView>
   StreamSubscription<DriverLiveLocation>? _driverLocationSubscription;
   GoogleMapController? _mapController;
   Trip? _activeTrip;
+  bool _hasNavigatedToPayment = false;
   LatLng? _driverPosition;
   LatLng? _driverAnimationStart;
   LatLng? _driverAnimationEnd;
@@ -252,7 +254,28 @@ class _TripTrackingViewState extends State<_TripTrackingView>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<TripBloc, TripState>(
+      body: BlocConsumer<TripBloc, TripState>(
+        listener: (context, state) {
+          final completedTrip = state.completedTrip;
+          if (completedTrip == null || _hasNavigatedToPayment) {
+            return;
+          }
+          _hasNavigatedToPayment = true;
+          log(
+            'TripTrackingPage: routing to payment for tripId=${completedTrip.id}.',
+            name: 'TripTrackingPage',
+          );
+          Navigator.of(context)
+              .pushNamed(
+                AppRoutes.paymentSummary,
+                arguments: PaymentSummaryArguments(trip: completedTrip),
+              )
+              .whenComplete(
+                () => context
+                    .read<TripBloc>()
+                    .add(const TripCompletionHandled()),
+              );
+        },
         builder: (context, state) {
           return Stack(
             children: [

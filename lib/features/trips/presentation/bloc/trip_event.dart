@@ -65,3 +65,7 @@ class TripWatchFailed extends TripEvent {
 
   final TripFailureReason reason;
 }
+
+class TripCompletionHandled extends TripEvent {
+  const TripCompletionHandled();
+}

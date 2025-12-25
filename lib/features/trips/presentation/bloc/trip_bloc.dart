@@ -35,6 +35,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<TripCancelled>(_onTripCancelled);
     on<TripWatchUpdated>(_onTripWatchUpdated);
     on<TripWatchFailed>(_onTripWatchFailed);
+    on<TripCompletionHandled>(_onTripCompletionHandled);
   }
 
   final EstimateFareUseCase _estimateFareUseCase;
@@ -184,6 +185,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         state.copyWith(
           status: TripStateStatus.success,
           activeTrip: updatedTrip,
+          completedTrip: _completedTripForStatus(updatedTrip),
           failureReason: null,
         ),
       );
@@ -213,10 +215,18 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     Emitter<TripState> emit,
   ) {
     log('TripBloc: trip update received for ${event.trip.id}.', name: 'TripBloc');
+    if (event.trip.status == TripStatus.completed &&
+        state.completedTrip?.id != event.trip.id) {
+      log(
+        'TripBloc: trip completed for ${event.trip.id}.',
+        name: 'TripBloc',
+      );
+    }
     emit(
       state.copyWith(
         status: TripStateStatus.success,
         activeTrip: event.trip,
+        completedTrip: _completedTripForStatus(event.trip),
         failureReason: null,
       ),
     );
@@ -232,6 +242,13 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         failureReason: event.reason,
       ),
     );
+  }
+
+  void _onTripCompletionHandled(
+    TripCompletionHandled event,
+    Emitter<TripState> emit,
+  ) {
+    emit(state.copyWith(clearCompletedTrip: true));
   }
 
   Trip? _updateActiveTripStatus(TripStatusUpdated event) {
@@ -251,6 +268,16 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       durationMinutes: currentTrip.durationMinutes,
       createdAt: currentTrip.createdAt,
     );
+  }
+
+  Trip? _completedTripForStatus(Trip? trip) {
+    if (trip == null) {
+      return null;
+    }
+    if (trip.status != TripStatus.completed) {
+      return state.completedTrip;
+    }
+    return trip;
   }
 
   List<LatLng> _toUiPolyline(List<LatLngEntity> points) {

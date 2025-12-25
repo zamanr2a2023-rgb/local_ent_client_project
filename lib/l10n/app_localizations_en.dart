@@ -30,6 +30,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeChatTitle => 'Chat';
 
   @override
+  String get routePaymentSummaryTitle => 'Payment';
+
+  @override
+  String get routeTripRatingTitle => 'Rate trip';
+
+  @override
   String get routeNotFoundTitle => 'Not Found';
 
   @override
@@ -51,6 +57,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dismissAction => 'Dismiss';
+
+  @override
+  String get skipAction => 'Skip';
 
   @override
   String get cancelAction => 'Cancel';
@@ -399,6 +408,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripEtaLabel => 'ETA';
+
+  @override
+  String get paymentSummaryTitle => 'Payment summary';
+
+  @override
+  String get paymentSummarySubtitle =>
+      'Review the trip breakdown and confirm how you want to pay.';
+
+  @override
+  String get paymentSummaryFailedTitle => 'Payment details unavailable';
+
+  @override
+  String get paymentDetailsLoadFailedMessage =>
+      'Unable to load the payment details right now.';
+
+  @override
+  String get paymentMethodUpdateFailedMessage =>
+      'Unable to update the payment method right now.';
+
+  @override
+  String get paymentBreakdownTitle => 'Trip breakdown';
+
+  @override
+  String get paymentDistanceLabel => 'Distance';
+
+  @override
+  String get paymentDurationLabel => 'Duration';
+
+  @override
+  String get paymentTotalLabel => 'Total fare';
+
+  @override
+  String get paymentMethodSectionTitle => 'Payment method';
+
+  @override
+  String paymentMethodCardLabel(Object lastFour) {
+    return 'Card •••• $lastFour';
+  }
+
+  @override
+  String get paymentMethodCashLabel => 'Cash';
+
+  @override
+  String get paymentMethodWalletLabel => 'Wallet';
+
+  @override
+  String get paymentContinueCta => 'Continue to rating';
+
+  @override
+  String get tripRatingTitle => 'Rate your trip';
+
+  @override
+  String get tripRatingSubtitle =>
+      'Share feedback to help us improve the experience.';
+
+  @override
+  String get tripRatingPrompt => 'How was the ride?';
+
+  @override
+  String get tripRatingFeedbackLabel => 'Additional feedback (optional)';
+
+  @override
+  String get tripRatingFeedbackHint => 'Share anything we should know';
+
+  @override
+  String get tripRatingSubmitCta => 'Submit rating';
+
+  @override
+  String get tripRatingFailedTitle => 'Rating not submitted';
+
+  @override
+  String get tripRatingSubmitFailedMessage =>
+      'Unable to submit your rating right now.';
 
   @override
   String priceValue(Object price) {
