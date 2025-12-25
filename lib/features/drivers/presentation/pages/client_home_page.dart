@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
-import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/router/app_role.dart';
 import '../../../../app/router/routes.dart';
-import '../../../../app/theme/radius.dart';
 import '../../../../app/theme/sheet_sizes.dart';
 import '../../../../app/theme/spacing.dart';
-import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_account_sheet.dart';
+import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
@@ -21,7 +18,9 @@ import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../auth/domain/use_cases/sign_out.dart';
-import '../../domain/entities/driver.dart';
+import '../../../location/domain/usecases/watch_device_location.dart';
+import '../../../location/presentation/cubit/device_location_cubit.dart';
+import '../../../location/presentation/cubit/device_location_state.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
 import '../../../location/presentation/cubit/location_permission_failure_reason.dart';
 import '../../../location/presentation/cubit/location_permission_state.dart';
@@ -29,19 +28,10 @@ import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../../map/presentation/styles/map_style.dart';
-import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/domain/entities/destination_suggestion.dart';
-import '../../../trips/domain/entities/ride_option.dart';
 import '../../../trips/presentation/cubit/destination_suggestions_cubit.dart';
 import '../../../trips/presentation/cubit/destination_suggestions_state.dart';
-import '../../../trips/presentation/cubit/ride_options_cubit.dart';
-import '../../../trips/presentation/cubit/ride_options_state.dart';
-import '../../../trips/presentation/pages/trip_request_page.dart';
-import '../bloc/drivers_bloc.dart';
-import '../bloc/drivers_event.dart';
-import '../bloc/drivers_failure_reason.dart';
-import '../bloc/drivers_state.dart';
 
 class ClientHomePage extends StatefulWidget {
   const ClientHomePage({super.key});
@@ -51,7 +41,6 @@ class ClientHomePage extends StatefulWidget {
 }
 
 class _ClientHomePageState extends State<ClientHomePage> {
-  late final String _clientId;
   String? _clientName;
   bool _didSetDefaultName = false;
 
@@ -59,13 +48,9 @@ class _ClientHomePageState extends State<ClientHomePage> {
   void initState() {
     super.initState();
     final account = serviceLocator<GetCurrentUserUseCase>().execute();
-    _clientId = account?.id ??
-        'client-session-${DateTime.now().millisecondsSinceEpoch}';
     _clientName = account?.name;
     if (account == null) {
-      debugPrint(
-        'ClientHomePage: no authenticated user, using session id $_clientId.',
-      );
+      debugPrint('ClientHomePage: no authenticated user available.');
     }
   }
 
@@ -83,161 +68,254 @@ class _ClientHomePageState extends State<ClientHomePage> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => serviceLocator<DriversBloc>()
-            ..add(const DriversStarted()),
-        ),
-        BlocProvider(
           create: (_) => MapAvailabilityCubit(
             useCase: serviceLocator<GetMapAvailabilityUseCase>(),
           )..loadAvailability(),
         ),
         BlocProvider(
-          create: (_) => serviceLocator<LocationPermissionCubit>()
-            ..initialize(),
+          create: (_) =>
+              serviceLocator<LocationPermissionCubit>()..initialize(),
+        ),
+        BlocProvider(
+          create: (_) => DeviceLocationCubit(
+            watchDeviceLocationUseCase:
+                serviceLocator<WatchDeviceLocationUseCase>(),
+          ),
         ),
         BlocProvider(
           create: (_) => serviceLocator<DestinationSuggestionsCubit>()..load(),
         ),
-        BlocProvider(
-          create: (_) => serviceLocator<RideOptionsCubit>()..load(),
-        ),
       ],
       child: _ClientHomeView(
-        clientId: _clientId,
         clientName: _clientName ?? context.l10n.defaultClientName,
       ),
     );
   }
 }
 
-class _ClientHomeView extends StatelessWidget {
-  const _ClientHomeView({
-    required this.clientId,
-    required this.clientName,
-  });
+class _ClientHomeView extends StatefulWidget {
+  const _ClientHomeView({required this.clientName});
 
-  final String clientId;
   final String clientName;
 
-  static const CameraPosition _initialCameraPosition = CameraPosition(
+  @override
+  State<_ClientHomeView> createState() => _ClientHomeViewState();
+}
+
+class _ClientHomeViewState extends State<_ClientHomeView> {
+  static const CameraPosition _fallbackCameraPosition = CameraPosition(
     target: LatLng(37.7749, -122.4194),
     zoom: 12.5,
   );
 
+  GoogleMapController? _mapController;
+  LatLng _mapCenter = _fallbackCameraPosition.target;
+  LatLng? _currentLocation;
+  bool _mapReady = false;
+  bool _hasUserMovedMap = false;
+  bool _isCameraUpdateInProgress = false;
+  bool _isSheetExpanded = false;
+
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        BlocBuilder<LocationPermissionCubit, LocationPermissionState>(
-          builder: (context, permissionState) {
-            return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
-              builder: (context, availabilityState) {
-                if (availabilityState.status ==
-                    MapAvailabilityStatus.loading) {
-                  return const Center(child: AppLoadingIndicator());
-                }
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
 
-                if (availabilityState.status ==
-                    MapAvailabilityStatus.unavailable) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: AppBanner(
-                        title: context.l10n.mapUnavailableTitle,
-                        message: mapAvailabilityMessage(
-                          context,
-                          availabilityState.reason,
-                        ),
-                        variant: AppBannerVariant.warning,
-                      ),
-                    ),
-                  );
-                }
+  void _handleLocationPermission(LocationPermissionState state) {
+    if (state.status == LocationPermissionStatusType.granted) {
+      context.read<DeviceLocationCubit>().start();
+    }
+    if (state.status == LocationPermissionStatusType.denied ||
+        state.status == LocationPermissionStatusType.permanentlyDenied) {
+      context.read<DeviceLocationCubit>().stop();
+    }
+  }
 
-                return BlocBuilder<DriversBloc, DriversState>(
-                  builder: (context, driversState) {
-                    final markers = _buildMarkers(
-                      context,
-                      driversState,
-                    );
-                    final myLocationEnabled =
-                        permissionState.status ==
-                            LocationPermissionStatusType.granted;
+  void _handleLocationUpdate(DeviceLocationState state) {
+    if (state.status != DeviceLocationStatus.active || state.location == null) {
+      return;
+    }
+    final location = state.location!;
+    final newPosition = LatLng(location.latitude, location.longitude);
+    if (_currentLocation == newPosition) {
+      return;
+    }
+    setState(() {
+      _currentLocation = newPosition;
+      if (!_hasUserMovedMap) {
+        _mapCenter = newPosition;
+      }
+    });
+    debugPrint(
+      'ClientHomePage: location updated to '
+      '${newPosition.latitude},${newPosition.longitude}.',
+    );
+    if (_mapReady && !_hasUserMovedMap) {
+      _updateCamera(newPosition);
+    }
+  }
 
-                    return MapView(
-                      markers: markers,
-                      cameraPosition: _initialCameraPosition,
-                      myLocationEnabled: myLocationEnabled,
-                      onCameraMove: (_) {},
-                      mapStyle: MapStyle.premium,
-                    );
-                  },
-                );
-              },
-            );
-          },
-        ),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: BlocBuilder<LocationPermissionCubit,
-                LocationPermissionState>(
-              builder: (context, permissionState) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _ClientHeaderCard(
-                      clientName: clientName,
-                      onProfileTap: () => _openAccountSheet(
-                        context,
-                        clientName,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    if (_buildPermissionBanner(context, permissionState)
-                        case final banner?)
-                      banner,
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: _TripRequestBottomSheet(
-            clientId: clientId,
-            clientName: clientName,
-          ),
-        ),
-      ],
+  void _handleMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+    _mapReady = true;
+    final target = _currentLocation ?? _mapCenter;
+    debugPrint(
+      'ClientHomePage: map ready at '
+      '${target.latitude},${target.longitude}.',
+    );
+    _updateCamera(target, animate: false);
+  }
+
+  Future<void> _updateCamera(LatLng target, {bool animate = true}) async {
+    if (!_mapReady) {
+      return;
+    }
+    _isCameraUpdateInProgress = true;
+    if (animate) {
+      await _mapController?.animateCamera(CameraUpdate.newLatLng(target));
+    } else {
+      await _mapController?.moveCamera(CameraUpdate.newLatLng(target));
+    }
+    _isCameraUpdateInProgress = false;
+  }
+
+  void _handleCameraMove(CameraPosition position) {
+    if (_isCameraUpdateInProgress) {
+      return;
+    }
+    final target = position.target;
+    setState(() {
+      _mapCenter = target;
+      if (!_hasUserMovedMap) {
+        _hasUserMovedMap = true;
+        debugPrint('ClientHomePage: map moved by user interaction.');
+      }
+    });
+  }
+
+  void _handleSheetExpansionChanged(bool isExpanded) {
+    if (_isSheetExpanded == isExpanded) {
+      return;
+    }
+    setState(() {
+      _isSheetExpanded = isExpanded;
+    });
+    debugPrint(
+      'ClientHomePage: ride planner sheet '
+      '${isExpanded ? 'expanded' : 'collapsed'}.',
     );
   }
 
-  Set<Marker> _buildMarkers(BuildContext context, DriversState state) {
-    final selectedDriverId = state.selectedDriverId;
-    return state.drivers
-        .map(
-          (driver) {
-            final location = state.liveLocations[driver.id];
-            if (location == null) {
-              return null;
-            }
-            final isSelected = driver.id == selectedDriverId;
-            return MapVisualStyle.driverMarker(
-              id: driver.id,
-              position: LatLng(location.latitude, location.longitude),
-              label: driver.name,
-              snippet: '${driver.vehicleModel} • ${driver.vehiclePlate}',
-              isHighlighted: isSelected,
-              onTap: () {
-                _selectDriver(context, driver.id);
-              },
-            );
-          },
-        )
-        .whereType<Marker>()
-        .toSet();
+  String? get _pickupLabel {
+    final location = _currentLocation;
+    if (location == null) {
+      return null;
+    }
+    return _formatLatLng(location);
+  }
+
+  String? get _destinationLabel {
+    if (!_hasUserMovedMap) {
+      return null;
+    }
+    return _formatLatLng(_mapCenter);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LocationPermissionCubit, LocationPermissionState>(
+          listener: (context, state) => _handleLocationPermission(state),
+        ),
+        BlocListener<DeviceLocationCubit, DeviceLocationState>(
+          listener: (context, state) => _handleLocationUpdate(state),
+        ),
+      ],
+      child: Stack(
+        children: [
+          BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
+            builder: (context, availabilityState) {
+              if (availabilityState.status == MapAvailabilityStatus.loading) {
+                return const Center(child: AppLoadingIndicator());
+              }
+
+              if (availabilityState.status ==
+                  MapAvailabilityStatus.unavailable) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: AppBanner(
+                      title: context.l10n.mapUnavailableTitle,
+                      message: mapAvailabilityMessage(
+                        context,
+                        availabilityState.reason,
+                      ),
+                      variant: AppBannerVariant.warning,
+                    ),
+                  ),
+                );
+              }
+
+              return BlocBuilder<DeviceLocationCubit, DeviceLocationState>(
+                builder: (context, locationState) {
+                  return MapView(
+                    markers: const {},
+                    cameraPosition: CameraPosition(
+                      target: _mapCenter,
+                      zoom: _fallbackCameraPosition.zoom,
+                    ),
+                    myLocationEnabled:
+                        locationState.status == DeviceLocationStatus.active,
+                    onCameraMove: _handleCameraMove,
+                    onMapCreated: _handleMapCreated,
+                    mapStyle: MapStyle.premium,
+                  );
+                },
+              );
+            },
+          ),
+          if (!_isSheetExpanded)
+            const _MapCenteredPin(sheetExtent: AppSheetSizes.peek),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: BlocBuilder<LocationPermissionCubit,
+                  LocationPermissionState>(
+                builder: (context, permissionState) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _ClientHeaderCard(
+                        clientName: widget.clientName,
+                        onProfileTap: () => _openAccountSheet(
+                          context,
+                          widget.clientName,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (_buildPermissionBanner(context, permissionState)
+                          case final banner?)
+                        banner,
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: _RidePlanningBottomSheet(
+              pickupLabel: _pickupLabel,
+              destinationLabel: _destinationLabel,
+              shouldConfirmDestination: _hasUserMovedMap,
+              onExpansionChanged: _handleSheetExpansionChanged,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget? _buildPermissionBanner(
@@ -280,6 +358,11 @@ class _ClientHomeView extends StatelessWidget {
       case LocationPermissionStatusType.initial:
         return null;
     }
+  }
+
+  String _formatLatLng(LatLng location) {
+    return '${location.latitude.toStringAsFixed(4)}, '
+        '${location.longitude.toStringAsFixed(4)}';
   }
 }
 
@@ -344,265 +427,155 @@ class _ClientHeaderCard extends StatelessWidget {
   }
 }
 
-class _TripRequestBottomSheet extends StatefulWidget {
-  const _TripRequestBottomSheet({
-    required this.clientId,
-    required this.clientName,
+class _RidePlanningBottomSheet extends StatefulWidget {
+  const _RidePlanningBottomSheet({
+    required this.pickupLabel,
+    required this.destinationLabel,
+    required this.shouldConfirmDestination,
+    required this.onExpansionChanged,
   });
 
-  final String clientId;
-  final String clientName;
+  final String? pickupLabel;
+  final String? destinationLabel;
+  final bool shouldConfirmDestination;
+  final ValueChanged<bool> onExpansionChanged;
 
   @override
-  State<_TripRequestBottomSheet> createState() =>
-      _TripRequestBottomSheetState();
+  State<_RidePlanningBottomSheet> createState() =>
+      _RidePlanningBottomSheetState();
 }
 
-class _TripRequestBottomSheetState extends State<_TripRequestBottomSheet> {
+class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
   final TextEditingController _pickupController = TextEditingController();
   final TextEditingController _destinationController =
       TextEditingController();
+  final FocusNode _destinationFocusNode = FocusNode();
   final DraggableScrollableController _sheetController =
       DraggableScrollableController();
-  bool _isSearchExpanded = false;
-  RideOptionType? _selectedRideOption;
+  bool _isExpanded = false;
+  bool _hasEditedDestination = false;
+  bool _hasEditedPickup = false;
 
   @override
   void dispose() {
     _pickupController.dispose();
     _destinationController.dispose();
+    _destinationFocusNode.dispose();
     _sheetController.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocListener<RideOptionsCubit, RideOptionsState>(
-      listener: (context, state) {
-        if (state.status == RideOptionsStatus.success &&
-            state.options.isNotEmpty &&
-            _selectedRideOption == null) {
-          setState(() {
-            _selectedRideOption = state.options.first.type;
-          });
-          debugPrint(
-            'ClientHomePage: default ride option set to '
-            '${state.options.first.type}.',
-          );
+  void didUpdateWidget(covariant _RidePlanningBottomSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_hasEditedPickup && widget.pickupLabel != null) {
+      _pickupController.text = widget.pickupLabel!;
+    }
+    if (!_hasEditedDestination) {
+      if (widget.destinationLabel == null) {
+        if (oldWidget.destinationLabel != null) {
+          _destinationController.clear();
         }
+      } else {
+        _destinationController.text = widget.destinationLabel!;
+      }
+    }
+  }
+
+  void _expandSheet() {
+    _sheetController.animateTo(
+      AppSheetSizes.fullScreen,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOut,
+    );
+  }
+
+  void _collapseSheet() {
+    _sheetController.animateTo(
+      AppSheetSizes.peek,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  void _handleExpandedState(bool expanded) {
+    if (_isExpanded == expanded) {
+      return;
+    }
+    setState(() {
+      _isExpanded = expanded;
+    });
+    widget.onExpansionChanged(expanded);
+    if (expanded) {
+      if (widget.pickupLabel != null && !_hasEditedPickup) {
+        _pickupController.text = widget.pickupLabel!;
+      }
+      if (widget.destinationLabel != null && !_hasEditedDestination) {
+        _destinationController.text = widget.destinationLabel!;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _destinationFocusNode.requestFocus();
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<DraggableScrollableNotification>(
+      onNotification: (notification) {
+        final isExpanded =
+            notification.extent >= AppSheetSizes.fullScreen - 0.01;
+        _handleExpandedState(isExpanded);
+        return false;
       },
       child: DraggableScrollableSheet(
         controller: _sheetController,
         initialChildSize: AppSheetSizes.peek,
         minChildSize: AppSheetSizes.peek,
-        maxChildSize: AppSheetSizes.full,
+        maxChildSize: AppSheetSizes.fullScreen,
+        snap: true,
+        snapSizes: const [AppSheetSizes.peek, AppSheetSizes.fullScreen],
         builder: (context, controller) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: AppCard(
               padding: EdgeInsets.zero,
-              child: CustomScrollView(
+              margin: EdgeInsets.zero,
+              child: ListView(
                 controller: controller,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Center(
-                            child: Container(
-                              width: 48,
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .outlineVariant,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            context.l10n.clientHomeRequestSheetTitle,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          AnimatedCrossFade(
-                            duration: const Duration(milliseconds: 200),
-                            crossFadeState: _isSearchExpanded
-                                ? CrossFadeState.showSecond
-                                : CrossFadeState.showFirst,
-                            firstChild: _CompactSearchCard(
-                              pickupLabel: _pickupController.text.isEmpty
-                                  ? context.l10n.pickupInputHint
-                                  : _pickupController.text,
-                              destinationLabel:
-                                  _destinationController.text.isEmpty
-                                      ? context
-                                          .l10n
-                                          .clientHomeCompactSearchPlaceholder
-                                      : _destinationController.text,
-                              onTap: _expandSearch,
-                            ),
-                            secondChild: _ExpandedSearchFields(
-                              pickupController: _pickupController,
-                              destinationController: _destinationController,
-                              onDestinationChanged: (value) {
-                                setState(() {});
-                                if (value.isNotEmpty) {
-                                  debugPrint(
-                                    'ClientHomePage: destination input updated.',
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                      ),
-                      child: _DestinationSuggestionsSection(
-                        onSuggestionSelected: _applySuggestion,
-                      ),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: _RideOptionsSection(
-                        selectedRideOption: _selectedRideOption,
-                        onOptionSelected: (option) {
-                          setState(() {
-                            _selectedRideOption = option.type;
-                          });
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                children: [
+                  const _SheetHandle(),
+                  const SizedBox(height: AppSpacing.md),
+                  if (_isExpanded)
+                    _ExpandedRidePlanner(
+                      pickupController: _pickupController,
+                      destinationController: _destinationController,
+                      destinationFocusNode: _destinationFocusNode,
+                      onBack: _collapseSheet,
+                      onPickupChanged: (value) {
+                        _hasEditedPickup = true;
+                        debugPrint('ClientHomePage: pickup input updated.');
+                      },
+                      onDestinationChanged: (value) {
+                        _hasEditedDestination = true;
+                        if (value.isNotEmpty) {
                           debugPrint(
-                            'ClientHomePage: ride option selected '
-                            '${option.type}.',
+                            'ClientHomePage: destination input updated.',
                           );
-                        },
-                      ),
+                        }
+                      },
+                      onSuggestionSelected: _applySuggestion,
+                    )
+                  else
+                    _CollapsedRidePlanner(
+                      destinationController: _destinationController,
+                      shouldConfirmDestination:
+                          widget.shouldConfirmDestination,
+                      onExpand: _expandSheet,
                     ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: BlocBuilder<DriversBloc, DriversState>(
-                        builder: (context, state) {
-                          if (state.status == DriversStatus.loading ||
-                              state.status == DriversStatus.initial) {
-                            return const Center(
-                              child: AppLoadingIndicator(),
-                            );
-                          }
-
-                          if (state.status == DriversStatus.failure) {
-                            return AppBanner(
-                              title: context.l10n.driversUnavailableTitle,
-                              message: _driversFailureMessage(
-                                context,
-                                state.failureReason,
-                              ),
-                              variant: AppBannerVariant.error,
-                            );
-                          }
-
-                          final selectedDriver =
-                              _resolveSelectedDriver(state);
-                          final selectedLocation = selectedDriver == null
-                              ? null
-                              : state.liveLocations[selectedDriver.id];
-                          final canRequest =
-                              selectedDriver != null &&
-                              _destinationLabel != null &&
-                              _selectedRideOption != null;
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (selectedDriver == null)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.sm,
-                                  ),
-                                  child: Text(
-                                    context.l10n.noDriversAvailable,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
-                                  ),
-                                )
-                              else if (state.selectedDriverId != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.sm,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                      ),
-                                      const SizedBox(width: AppSpacing.sm),
-                                      Text(
-                                        context.l10n.driverSelectedLabel,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              AppButton(
-                                label: context.l10n.requestTripCta,
-                                size: AppButtonSize.lg,
-                                isFullWidth: true,
-                                onPressed: canRequest
-                                    ? () {
-                                        debugPrint(
-                                          'ClientHomePage: requesting trip '
-                                          'driverId=${selectedDriver.id}, '
-                                          'rideOption=$_selectedRideOption.',
-                                        );
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (_) => TripRequestPage(
-                                              clientId: widget.clientId,
-                                              clientName: widget.clientName,
-                                              driver: selectedDriver,
-                                              driverLocation:
-                                                  selectedLocation,
-                                              destinationLabel:
-                                                  _destinationLabel,
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -612,104 +585,64 @@ class _TripRequestBottomSheetState extends State<_TripRequestBottomSheet> {
     );
   }
 
-  void _expandSearch() {
-    if (_isSearchExpanded) {
-      return;
-    }
-    setState(() {
-      _isSearchExpanded = true;
-    });
-    _sheetController.animateTo(
-      AppSheetSizes.half,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-    );
-  }
-
   void _applySuggestion(DestinationSuggestion suggestion) {
     final label = _suggestionLabel(context, suggestion.type);
-    setState(() {
-      _destinationController.text = label;
-    });
+    _destinationController.text = label;
+    _hasEditedDestination = true;
     debugPrint('ClientHomePage: suggestion selected ${suggestion.id}.');
-  }
-
-  String? get _destinationLabel {
-    final trimmed = _destinationController.text.trim();
-    return trimmed.isEmpty ? null : trimmed;
-  }
-
-  Driver? _resolveSelectedDriver(DriversState state) {
-    if (state.drivers.isEmpty) {
-      return null;
-    }
-    final selectedDriverId = state.selectedDriverId;
-    if (selectedDriverId != null) {
-      return state.drivers.firstWhere(
-        (driver) => driver.id == selectedDriverId,
-        orElse: () => state.drivers.first,
-      );
-    }
-    debugPrint('ClientHomePage: using first available driver.');
-    return state.drivers.first;
   }
 }
 
-class _CompactSearchCard extends StatelessWidget {
-  const _CompactSearchCard({
-    required this.pickupLabel,
-    required this.destinationLabel,
-    required this.onTap,
+class _CollapsedRidePlanner extends StatelessWidget {
+  const _CollapsedRidePlanner({
+    required this.destinationController,
+    required this.shouldConfirmDestination,
+    required this.onExpand,
   });
 
-  final String pickupLabel;
-  final String destinationLabel;
-  final VoidCallback onTap;
+  final TextEditingController destinationController;
+  final bool shouldConfirmDestination;
+  final VoidCallback onExpand;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return AppCard(
-      margin: EdgeInsets.zero,
-      onTap: onTap,
+    final l10n = context.l10n;
+    return GestureDetector(
+      onTap: onExpand,
+      behavior: HitTestBehavior.translucent,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.my_location_outlined,
-                color: colorScheme.primary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  pickupLabel,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-              Icon(
-                Icons.keyboard_arrow_up,
-                color: colorScheme.outline,
-              ),
-            ],
+          Text(
+            l10n.clientHomeSetDestinationTitle,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Icon(
-                Icons.search,
-                color: colorScheme.primary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  destinationLabel,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.clientHomeDragMapHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-              ),
-            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AbsorbPointer(
+            child: AppTextField(
+              controller: destinationController,
+              hintText: l10n.destinationInputTitle,
+              prefixIcon: const Icon(Icons.search),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: shouldConfirmDestination
+                ? l10n.confirmDestinationCta
+                : l10n.clientHomeSearchDestinationCta,
+            size: AppButtonSize.lg,
+            isFullWidth: true,
+            onPressed: () {
+              debugPrint('ClientHomePage: ride planner sheet expanded.');
+              onExpand();
+            },
           ),
         ],
       ),
@@ -717,36 +650,67 @@ class _CompactSearchCard extends StatelessWidget {
   }
 }
 
-class _ExpandedSearchFields extends StatelessWidget {
-  const _ExpandedSearchFields({
+class _ExpandedRidePlanner extends StatelessWidget {
+  const _ExpandedRidePlanner({
     required this.pickupController,
     required this.destinationController,
+    required this.destinationFocusNode,
+    required this.onBack,
+    required this.onPickupChanged,
     required this.onDestinationChanged,
+    required this.onSuggestionSelected,
   });
 
   final TextEditingController pickupController;
   final TextEditingController destinationController;
+  final FocusNode destinationFocusNode;
+  final VoidCallback onBack;
+  final ValueChanged<String> onPickupChanged;
   final ValueChanged<String> onDestinationChanged;
+  final ValueChanged<DestinationSuggestion> onSuggestionSelected;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+              tooltip: l10n.backAction,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              l10n.clientHomePlanRideTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
         AppTextField(
           controller: pickupController,
-          labelText: context.l10n.pickupLabel,
-          hintText: context.l10n.pickupInputHint,
+          labelText: l10n.pickupLabel,
+          hintText: l10n.pickupInputHint,
           prefixIcon: const Icon(Icons.my_location_outlined),
           textInputAction: TextInputAction.next,
+          onChanged: onPickupChanged,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppTextField(
           controller: destinationController,
-          labelText: context.l10n.destinationInputLabel,
-          hintText: context.l10n.destinationInputHint,
+          focusNode: destinationFocusNode,
+          labelText: l10n.destinationInputLabel,
+          hintText: l10n.destinationInputHint,
           prefixIcon: const Icon(Icons.search),
           textInputAction: TextInputAction.search,
           onChanged: onDestinationChanged,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _DestinationSuggestionsSection(
+          onSuggestionSelected: onSuggestionSelected,
         ),
       ],
     );
@@ -873,127 +837,63 @@ class _DestinationSuggestionGroup extends StatelessWidget {
   }
 }
 
-class _RideOptionsSection extends StatelessWidget {
-  const _RideOptionsSection({
-    required this.selectedRideOption,
-    required this.onOptionSelected,
-  });
-
-  final RideOptionType? selectedRideOption;
-  final ValueChanged<RideOption> onOptionSelected;
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<RideOptionsCubit, RideOptionsState>(
-      builder: (context, state) {
-        if (state.status == RideOptionsStatus.loading ||
-            state.status == RideOptionsStatus.initial) {
-          return const Center(child: AppLoadingIndicator());
-        }
-
-        if (state.status == RideOptionsStatus.failure) {
-          return AppBanner(
-            title: context.l10n.clientHomeRideOptionsTitle,
-            message: context.l10n.rideOptionsLoadFailedMessage,
-            variant: AppBannerVariant.error,
-          );
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.clientHomeRideOptionsTitle,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              height: 140,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: state.options.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(width: AppSpacing.sm),
-                itemBuilder: (context, index) {
-                  final option = state.options[index];
-                  final isSelected = option.type == selectedRideOption;
-                  return _RideOptionCard(
-                    option: option,
-                    isSelected: isSelected,
-                    onTap: () => onOptionSelected(option),
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      },
+    return Center(
+      child: Container(
+        width: 48,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
     );
   }
 }
 
-class _RideOptionCard extends StatelessWidget {
-  const _RideOptionCard({
-    required this.option,
-    required this.isSelected,
-    required this.onTap,
-  });
+class _MapCenteredPin extends StatelessWidget {
+  const _MapCenteredPin({required this.sheetExtent});
 
-  final RideOption option;
-  final bool isSelected;
-  final VoidCallback onTap;
+  final double sheetExtent;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final etaLabel = context.l10n.durationMinutesValue(option.eta.inMinutes);
-    return ConstrainedBox(
-      constraints: const BoxConstraints.tightFor(width: 200),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: isSelected
-                ? colorScheme.primary
-                : colorScheme.outlineVariant,
-          ),
-          borderRadius: AppRadius.card,
-        ),
-        child: AppCard(
-          margin: EdgeInsets.zero,
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final reservedHeight = constraints.maxHeight * sheetExtent;
+          final availableHeight = constraints.maxHeight - reservedHeight;
+          final topOffset = (availableHeight / 2) - 24;
+          return Stack(
             children: [
-              Text(
-                _rideOptionLabel(context, option.type),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: isSelected
-                          ? colorScheme.primary
-                          : colorScheme.onSurface,
-                    ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                _rideOptionDescription(context, option.type),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-              ),
-              const Spacer(),
-              Text(
-                formatCurrency(context, option.price),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                context.l10n.rideOptionEtaLabel(etaLabel),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+              Positioned(
+                top: topOffset,
+                left: 0,
+                right: 0,
+                child: const _CenteredPin(),
               ),
             ],
-          ),
-        ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CenteredPin extends StatelessWidget {
+  const _CenteredPin();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Icon(
+        Icons.place,
+        size: 48,
+        color: Theme.of(context).colorScheme.primary,
       ),
     );
   }
@@ -1050,45 +950,6 @@ IconData _suggestionIcon(DestinationSuggestionType type) {
   }
 }
 
-String _rideOptionLabel(
-  BuildContext context,
-  RideOptionType type,
-) {
-  switch (type) {
-    case RideOptionType.basic:
-      return context.l10n.rideOptionBasicLabel;
-    case RideOptionType.premium:
-      return context.l10n.rideOptionPremiumLabel;
-    case RideOptionType.shared:
-      return context.l10n.rideOptionSharedLabel;
-  }
-}
-
-String _rideOptionDescription(
-  BuildContext context,
-  RideOptionType type,
-) {
-  switch (type) {
-    case RideOptionType.basic:
-      return context.l10n.rideOptionBasicDescription;
-    case RideOptionType.premium:
-      return context.l10n.rideOptionPremiumDescription;
-    case RideOptionType.shared:
-      return context.l10n.rideOptionSharedDescription;
-  }
-}
-
-String _driversFailureMessage(
-  BuildContext context,
-  DriversFailureReason? reason,
-) {
-  final l10n = context.l10n;
-  switch (reason ?? DriversFailureReason.loadFailed) {
-    case DriversFailureReason.loadFailed:
-      return l10n.driversLoadFailedMessage;
-  }
-}
-
 String _locationFailureMessage(
   BuildContext context,
   LocationPermissionFailureReason? reason,
@@ -1102,12 +963,6 @@ String _locationFailureMessage(
     case LocationPermissionFailureReason.openSettingsFailed:
       return l10n.locationPermissionOpenSettingsFailed;
   }
-}
-
-void _selectDriver(BuildContext context, String driverId) {
-  debugPrint('ClientHomePage: selecting driverId=$driverId.');
-  HapticFeedback.selectionClick();
-  context.read<DriversBloc>().add(DriverSelected(driverId));
 }
 
 Future<void> _openAccountSheet(

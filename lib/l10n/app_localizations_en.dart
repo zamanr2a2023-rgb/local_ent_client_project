@@ -179,6 +179,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeSuggestedDestinationsTitle => 'Suggested destinations';
 
   @override
+  String get clientHomeSetDestinationTitle => 'Set your destination';
+
+  @override
+  String get clientHomeDragMapHint => 'Drag map to move pin';
+
+  @override
+  String get clientHomeSearchDestinationCta => 'Search destination';
+
+  @override
+  String get clientHomePlanRideTitle => 'Plan your ride';
+
+  @override
   String get pickupInputHint => 'Current location';
 
   @override
