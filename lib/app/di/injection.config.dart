@@ -39,15 +39,25 @@ import '../../features/map/domain/repositories/map_repository.dart';
 import '../../features/map/domain/use_cases/get_map_availability.dart';
 import '../../features/map/domain/use_cases/load_available_drivers.dart';
 import '../../features/trips/data/datasources/google_routing_datasource.dart';
+import '../../features/trips/data/datasources/local_destination_suggestions_data_source.dart';
+import '../../features/trips/data/datasources/local_ride_options_data_source.dart';
+import '../../features/trips/data/repositories/destination_suggestions_repository_fake_impl.dart';
+import '../../features/trips/data/repositories/ride_options_repository_fake_impl.dart';
 import '../../features/trips/data/repositories/trips_repository_fake_impl.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
+import '../../features/trips/domain/repositories/destination_suggestions_repository.dart';
+import '../../features/trips/domain/repositories/ride_options_repository.dart';
 import '../../features/trips/domain/usecases/estimate_fare.dart';
 import '../../features/trips/domain/usecases/fetch_route_polyline.dart';
+import '../../features/trips/domain/usecases/get_destination_suggestions.dart';
+import '../../features/trips/domain/usecases/get_ride_options.dart';
 import '../../features/trips/domain/usecases/request_trip.dart';
 import '../../features/trips/domain/usecases/update_trip_status.dart';
 import '../../features/trips/domain/usecases/watch_driver_trip.dart';
 import '../../features/trips/domain/usecases/watch_driver_requests.dart';
 import '../../features/trips/domain/usecases/watch_trip.dart';
+import '../../features/trips/presentation/cubit/destination_suggestions_cubit.dart';
+import '../../features/trips/presentation/cubit/ride_options_cubit.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
 
@@ -82,6 +92,12 @@ extension GetItInjectableX on GetIt {
         apiKey: Env.googleMapsApiKey,
       ),
     );
+    registerLazySingleton<LocalDestinationSuggestionsDataSource>(
+      () => LocalDestinationSuggestionsDataSource(),
+    );
+    registerLazySingleton<LocalRideOptionsDataSource>(
+      () => LocalRideOptionsDataSource(),
+    );
     registerLazySingleton<MapPlatformDataSource>(
       () => MethodChannelMapPlatformDataSource(),
     );
@@ -93,6 +109,14 @@ extension GetItInjectableX on GetIt {
     );
     registerLazySingleton<TripsRepository>(
       () => TripsRepositoryFakeImpl(get<GoogleRoutingDataSource>()),
+    );
+    registerLazySingleton<DestinationSuggestionsRepository>(
+      () => DestinationSuggestionsRepositoryFakeImpl(
+        get<LocalDestinationSuggestionsDataSource>(),
+      ),
+    );
+    registerLazySingleton<RideOptionsRepository>(
+      () => RideOptionsRepositoryFakeImpl(get<LocalRideOptionsDataSource>()),
     );
     registerFactory<SignInUseCase>(() => SignInUseCase(get<AuthRepository>()));
     registerFactory<GetCurrentUserUseCase>(
@@ -121,6 +145,14 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<EstimateFareUseCase>(
       () => EstimateFareUseCase(get<TripsRepository>()),
+    );
+    registerFactory<GetDestinationSuggestionsUseCase>(
+      () => GetDestinationSuggestionsUseCase(
+        get<DestinationSuggestionsRepository>(),
+      ),
+    );
+    registerFactory<GetRideOptionsUseCase>(
+      () => GetRideOptionsUseCase(get<RideOptionsRepository>()),
     );
     registerFactory<RequestTripUseCase>(
       () => RequestTripUseCase(get<TripsRepository>()),
@@ -167,10 +199,20 @@ extension GetItInjectableX on GetIt {
         openSettingsUseCase: get<OpenLocationPermissionSettingsUseCase>(),
       ),
     );
+    registerFactory<DestinationSuggestionsCubit>(
+      () => DestinationSuggestionsCubit(
+        getDestinationSuggestionsUseCase: get<GetDestinationSuggestionsUseCase>(),
+      ),
+    );
     registerFactory<DriversBloc>(
       () => DriversBloc(
         watchAvailableDriversUseCase: get<WatchAvailableDriversUseCase>(),
         watchDriverLiveLocationUseCase: get<WatchDriverLiveLocationUseCase>(),
+      ),
+    );
+    registerFactory<RideOptionsCubit>(
+      () => RideOptionsCubit(
+        getRideOptionsUseCase: get<GetRideOptionsUseCase>(),
       ),
     );
     return this;
