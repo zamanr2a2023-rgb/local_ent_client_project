@@ -201,6 +201,12 @@ abstract class AppLocalizations {
   /// **'Voltar'**
   String get onboardingBackAction;
 
+  /// No description provided for @backAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar'**
+  String get backAction;
+
   /// No description provided for @onboardingLocationTitle.
   ///
   /// In pt_PT, this message translates to:
