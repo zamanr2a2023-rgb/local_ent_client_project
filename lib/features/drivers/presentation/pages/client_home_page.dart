@@ -14,6 +14,7 @@ import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_account_sheet.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../../app/widgets/app_text_field.dart';
