@@ -18,12 +18,16 @@ import '../../features/drivers/domain/usecases/watch_driver_live_location.dart';
 import '../../features/drivers/presentation/bloc/drivers_bloc.dart';
 import '../../features/location/data/datasources/device_location_data_source.dart';
 import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
+import '../../features/location/data/datasources/google_place_name_data_source.dart';
 import '../../features/location/data/datasources/location_permission_data_source.dart';
 import '../../features/location/data/repositories/device_location_repository_impl.dart';
 import '../../features/location/data/repositories/location_permission_repository_impl.dart';
+import '../../features/location/data/repositories/place_name_repository_impl.dart';
 import '../../features/location/domain/repositories/device_location_repository.dart';
 import '../../features/location/domain/repositories/location_permission_repository.dart';
+import '../../features/location/domain/repositories/place_name_repository.dart';
 import '../../features/location/domain/usecases/get_location_permission_status.dart';
+import '../../features/location/domain/usecases/get_place_name.dart';
 import '../../features/location/domain/usecases/open_location_permission_settings.dart';
 import '../../features/location/domain/usecases/request_location_permission.dart';
 import '../../features/location/domain/usecases/watch_device_location.dart';
@@ -97,6 +101,15 @@ extension GetItInjectableX on GetIt {
       () => LocalDriverLocationDataSource(),
     );
     registerLazySingleton<HttpClient>(() => HttpClient());
+    registerLazySingleton<GooglePlaceNameDataSource>(
+      () => GooglePlaceNameDataSource(
+        httpClient: get<HttpClient>(),
+        apiKey: Env.googleMapsApiKey,
+      ),
+    );
+    registerLazySingleton<PlaceNameRepository>(
+      () => PlaceNameRepositoryImpl(get<GooglePlaceNameDataSource>()),
+    );
     registerLazySingleton<GoogleRoutingDataSource>(
       () => GoogleRoutingDataSource(
         httpClient: get<HttpClient>(),
@@ -207,6 +220,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<GetMapAvailabilityUseCase>(
       () => GetMapAvailabilityUseCase(get<MapAvailabilityRepository>()),
+    );
+    registerFactory<GetPlaceNameUseCase>(
+      () => GetPlaceNameUseCase(get<PlaceNameRepository>()),
     );
     registerFactory<WatchDeviceLocationUseCase>(
       () => WatchDeviceLocationUseCase(get<DeviceLocationRepository>()),

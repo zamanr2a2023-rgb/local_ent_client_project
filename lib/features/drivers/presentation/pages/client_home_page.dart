@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -19,6 +21,7 @@ import '../../../../app/widgets/app_text_field.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../auth/domain/use_cases/sign_out.dart';
 import '../../../location/domain/usecases/watch_device_location.dart';
+import '../../../location/domain/usecases/get_place_name.dart';
 import '../../../location/presentation/cubit/device_location_cubit.dart';
 import '../../../location/presentation/cubit/device_location_state.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
@@ -111,14 +114,25 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   GoogleMapController? _mapController;
   LatLng _mapCenter = _fallbackCameraPosition.target;
   LatLng? _currentLocation;
+  LatLng? _lastResolvedDestination;
+  LatLng? _lastResolvedPickup;
+  Timer? _destinationResolveDebounce;
+  String? _pickupPlaceName;
+  String? _destinationPlaceName;
   bool _mapReady = false;
   bool _hasUserMovedMap = false;
   bool _isCameraUpdateInProgress = false;
   bool _isSheetExpanded = false;
+  bool _hasOpenedRidePlanner = false;
+  double _sheetExtent = AppSheetSizes.peek;
+
+  GetPlaceNameUseCase get _placeNameUseCase =>
+      serviceLocator<GetPlaceNameUseCase>();
 
   @override
   void dispose() {
     _mapController?.dispose();
+    _destinationResolveDebounce?.cancel();
     super.dispose();
   }
 
@@ -147,6 +161,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
         _mapCenter = newPosition;
       }
     });
+    _resolvePickupPlaceName(newPosition);
     debugPrint(
       'ClientHomePage: location updated to '
       '${newPosition.latitude},${newPosition.longitude}.',
@@ -187,11 +202,23 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     final target = position.target;
     setState(() {
       _mapCenter = target;
+      _destinationPlaceName = null;
       if (!_hasUserMovedMap) {
         _hasUserMovedMap = true;
         debugPrint('ClientHomePage: map moved by user interaction.');
       }
     });
+  }
+
+  void _handleCameraIdle() {
+    if (!_hasUserMovedMap) {
+      return;
+    }
+    _destinationResolveDebounce?.cancel();
+    _destinationResolveDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _resolveDestinationPlaceName(_mapCenter),
+    );
   }
 
   void _handleSheetExpansionChanged(bool isExpanded) {
@@ -200,6 +227,9 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     }
     setState(() {
       _isSheetExpanded = isExpanded;
+      if (isExpanded) {
+        _hasOpenedRidePlanner = true;
+      }
     });
     debugPrint(
       'ClientHomePage: ride planner sheet '
@@ -207,19 +237,61 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     );
   }
 
-  String? get _pickupLabel {
-    final location = _currentLocation;
-    if (location == null) {
-      return null;
+  void _handleSheetExtentChanged(double extent) {
+    if (_sheetExtent == extent) {
+      return;
     }
-    return _formatLatLng(location);
+    setState(() {
+      _sheetExtent = extent;
+    });
   }
 
-  String? get _destinationLabel {
-    if (!_hasUserMovedMap) {
-      return null;
+  String? get _pickupLabel => _pickupPlaceName;
+
+  String? get _destinationLabel => _destinationPlaceName;
+
+  bool get _shouldConfirmDestination =>
+      _hasOpenedRidePlanner &&
+      _pickupPlaceName != null &&
+      _destinationPlaceName != null;
+
+  Future<void> _resolvePickupPlaceName(LatLng location) async {
+    if (_lastResolvedPickup == location) {
+      return;
     }
-    return _formatLatLng(_mapCenter);
+    _lastResolvedPickup = location;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final placeName = await _placeNameUseCase.execute(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      locale: locale,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _pickupPlaceName = placeName ?? context.l10n.pickupInputHint;
+    });
+  }
+
+  Future<void> _resolveDestinationPlaceName(LatLng target) async {
+    if (_lastResolvedDestination == target) {
+      return;
+    }
+    _lastResolvedDestination = target;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final placeName = await _placeNameUseCase.execute(
+      latitude: target.latitude,
+      longitude: target.longitude,
+      locale: locale,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _destinationPlaceName =
+          placeName ?? context.l10n.clientHomeSelectedLocationLabel;
+    });
   }
 
   @override
@@ -235,49 +307,59 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       ],
       child: Stack(
         children: [
-          BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
-            builder: (context, availabilityState) {
-              if (availabilityState.status == MapAvailabilityStatus.loading) {
-                return const Center(child: AppLoadingIndicator());
-              }
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final mapPaddingBottom = constraints.maxHeight * _sheetExtent;
+              return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
+                builder: (context, availabilityState) {
+                  if (availabilityState.status ==
+                      MapAvailabilityStatus.loading) {
+                    return const Center(child: AppLoadingIndicator());
+                  }
 
-              if (availabilityState.status ==
-                  MapAvailabilityStatus.unavailable) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: AppBanner(
-                      title: context.l10n.mapUnavailableTitle,
-                      message: mapAvailabilityMessage(
-                        context,
-                        availabilityState.reason,
+                  if (availabilityState.status ==
+                      MapAvailabilityStatus.unavailable) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: AppBanner(
+                          title: context.l10n.mapUnavailableTitle,
+                          message: mapAvailabilityMessage(
+                            context,
+                            availabilityState.reason,
+                          ),
+                          variant: AppBannerVariant.warning,
+                        ),
                       ),
-                      variant: AppBannerVariant.warning,
-                    ),
-                  ),
-                );
-              }
+                    );
+                  }
 
-              return BlocBuilder<DeviceLocationCubit, DeviceLocationState>(
-                builder: (context, locationState) {
-                  return MapView(
-                    markers: const {},
-                    cameraPosition: CameraPosition(
-                      target: _mapCenter,
-                      zoom: _fallbackCameraPosition.zoom,
-                    ),
-                    myLocationEnabled:
-                        locationState.status == DeviceLocationStatus.active,
-                    onCameraMove: _handleCameraMove,
-                    onMapCreated: _handleMapCreated,
-                    mapStyle: MapStyle.premium,
+                  return BlocBuilder<DeviceLocationCubit, DeviceLocationState>(
+                    builder: (context, locationState) {
+                      return MapView(
+                        markers: const {},
+                        cameraPosition: CameraPosition(
+                          target: _mapCenter,
+                          zoom: _fallbackCameraPosition.zoom,
+                        ),
+                        myLocationEnabled: locationState.status ==
+                            DeviceLocationStatus.active,
+                        onCameraMove: _handleCameraMove,
+                        onCameraIdle: _handleCameraIdle,
+                        onMapCreated: _handleMapCreated,
+                        mapStyle: MapStyle.premium,
+                        padding: EdgeInsets.only(
+                          bottom: mapPaddingBottom,
+                        ),
+                      );
+                    },
                   );
                 },
               );
             },
           ),
           if (!_isSheetExpanded)
-            const _MapCenteredPin(sheetExtent: AppSheetSizes.peek),
+            _MapCenteredPin(sheetExtent: _sheetExtent),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -287,14 +369,18 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _ClientHeaderCard(
-                        clientName: widget.clientName,
-                        onProfileTap: () => _openAccountSheet(
-                          context,
-                          widget.clientName,
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                          onPressed: () => _openAccountSheet(
+                            context,
+                            widget.clientName,
+                          ),
+                          icon: const Icon(Icons.person_outline),
+                          tooltip: context.l10n.accountAction,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
                       if (_buildPermissionBanner(context, permissionState)
                           case final banner?)
                         banner,
@@ -309,8 +395,9 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
             child: _RidePlanningBottomSheet(
               pickupLabel: _pickupLabel,
               destinationLabel: _destinationLabel,
-              shouldConfirmDestination: _hasUserMovedMap,
+              shouldConfirmDestination: _shouldConfirmDestination,
               onExpansionChanged: _handleSheetExpansionChanged,
+              onExtentChanged: _handleSheetExtentChanged,
             ),
           ),
         ],
@@ -360,71 +447,6 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     }
   }
 
-  String _formatLatLng(LatLng location) {
-    return '${location.latitude.toStringAsFixed(4)}, '
-        '${location.longitude.toStringAsFixed(4)}';
-  }
-}
-
-class _ClientHeaderCard extends StatelessWidget {
-  const _ClientHeaderCard({
-    required this.clientName,
-    required this.onProfileTap,
-  });
-
-  final String clientName;
-  final VoidCallback onProfileTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      margin: EdgeInsets.zero,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.clientHomeGreeting(clientName),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  context.l10n.clientHomeSubtitle,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.place_outlined,
-                      size: 18,
-                      color: colorScheme.primary,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      context.l10n.clientHomeServiceArea,
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: onProfileTap,
-            icon: const Icon(Icons.person_outline),
-            tooltip: context.l10n.accountAction,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _RidePlanningBottomSheet extends StatefulWidget {
@@ -433,12 +455,14 @@ class _RidePlanningBottomSheet extends StatefulWidget {
     required this.destinationLabel,
     required this.shouldConfirmDestination,
     required this.onExpansionChanged,
+    required this.onExtentChanged,
   });
 
   final String? pickupLabel;
   final String? destinationLabel;
   final bool shouldConfirmDestination;
   final ValueChanged<bool> onExpansionChanged;
+  final ValueChanged<double> onExtentChanged;
 
   @override
   State<_RidePlanningBottomSheet> createState() =>
@@ -521,6 +545,11 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
     }
   }
 
+  void _confirmDestination() {
+    debugPrint('ClientHomePage: destination confirmed.');
+    _collapseSheet();
+  }
+
   @override
   Widget build(BuildContext context) {
     return NotificationListener<DraggableScrollableNotification>(
@@ -528,6 +557,7 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
         final isExpanded =
             notification.extent >= AppSheetSizes.fullScreen - 0.01;
         _handleExpandedState(isExpanded);
+        widget.onExtentChanged(notification.extent);
         return false;
       },
       child: DraggableScrollableSheet(
@@ -538,45 +568,57 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
         snap: true,
         snapSizes: const [AppSheetSizes.peek, AppSheetSizes.fullScreen],
         builder: (context, controller) {
+          final bottomInset = MediaQuery.of(context).padding.bottom;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: AppCard(
-              padding: EdgeInsets.zero,
-              margin: EdgeInsets.zero,
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                children: [
-                  const _SheetHandle(),
-                  const SizedBox(height: AppSpacing.md),
-                  if (_isExpanded)
-                    _ExpandedRidePlanner(
-                      pickupController: _pickupController,
-                      destinationController: _destinationController,
-                      destinationFocusNode: _destinationFocusNode,
-                      onBack: _collapseSheet,
-                      onPickupChanged: (value) {
-                        _hasEditedPickup = true;
-                        debugPrint('ClientHomePage: pickup input updated.');
-                      },
-                      onDestinationChanged: (value) {
-                        _hasEditedDestination = true;
-                        if (value.isNotEmpty) {
-                          debugPrint(
-                            'ClientHomePage: destination input updated.',
-                          );
-                        }
-                      },
-                      onSuggestionSelected: _applySuggestion,
-                    )
-                  else
-                    _CollapsedRidePlanner(
-                      destinationController: _destinationController,
-                      shouldConfirmDestination:
-                          widget.shouldConfirmDestination,
-                      onExpand: _expandSheet,
-                    ),
-                ],
+            child: SizedBox.expand(
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                margin: EdgeInsets.zero,
+                child: ListView(
+                  controller: controller,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg + bottomInset,
+                  ),
+                  children: [
+                    const _SheetHandle(),
+                    const SizedBox(height: AppSpacing.md),
+                    if (_isExpanded)
+                      _ExpandedRidePlanner(
+                        pickupController: _pickupController,
+                        destinationController: _destinationController,
+                        destinationFocusNode: _destinationFocusNode,
+                        shouldConfirmDestination:
+                            widget.shouldConfirmDestination,
+                        onBack: _collapseSheet,
+                        onConfirmDestination: _confirmDestination,
+                        onPickupChanged: (value) {
+                          _hasEditedPickup = true;
+                          debugPrint('ClientHomePage: pickup input updated.');
+                        },
+                        onDestinationChanged: (value) {
+                          _hasEditedDestination = true;
+                          if (value.isNotEmpty) {
+                            debugPrint(
+                              'ClientHomePage: destination input updated.',
+                            );
+                          }
+                        },
+                        onSuggestionSelected: _applySuggestion,
+                      )
+                    else
+                      _CollapsedRidePlanner(
+                        destinationController: _destinationController,
+                        shouldConfirmDestination:
+                            widget.shouldConfirmDestination,
+                        onExpand: _expandSheet,
+                        onConfirmDestination: _confirmDestination,
+                      ),
+                  ],
+                ),
               ),
             ),
           );
@@ -598,11 +640,13 @@ class _CollapsedRidePlanner extends StatelessWidget {
     required this.destinationController,
     required this.shouldConfirmDestination,
     required this.onExpand,
+    required this.onConfirmDestination,
   });
 
   final TextEditingController destinationController;
   final bool shouldConfirmDestination;
   final VoidCallback onExpand;
+  final VoidCallback onConfirmDestination;
 
   @override
   Widget build(BuildContext context) {
@@ -640,8 +684,12 @@ class _CollapsedRidePlanner extends StatelessWidget {
             size: AppButtonSize.lg,
             isFullWidth: true,
             onPressed: () {
-              debugPrint('ClientHomePage: ride planner sheet expanded.');
-              onExpand();
+              if (shouldConfirmDestination) {
+                onConfirmDestination();
+              } else {
+                debugPrint('ClientHomePage: ride planner sheet expanded.');
+                onExpand();
+              }
             },
           ),
         ],
@@ -655,7 +703,9 @@ class _ExpandedRidePlanner extends StatelessWidget {
     required this.pickupController,
     required this.destinationController,
     required this.destinationFocusNode,
+    required this.shouldConfirmDestination,
     required this.onBack,
+    required this.onConfirmDestination,
     required this.onPickupChanged,
     required this.onDestinationChanged,
     required this.onSuggestionSelected,
@@ -664,7 +714,9 @@ class _ExpandedRidePlanner extends StatelessWidget {
   final TextEditingController pickupController;
   final TextEditingController destinationController;
   final FocusNode destinationFocusNode;
+  final bool shouldConfirmDestination;
   final VoidCallback onBack;
+  final VoidCallback onConfirmDestination;
   final ValueChanged<String> onPickupChanged;
   final ValueChanged<String> onDestinationChanged;
   final ValueChanged<DestinationSuggestion> onSuggestionSelected;
@@ -712,6 +764,15 @@ class _ExpandedRidePlanner extends StatelessWidget {
         _DestinationSuggestionsSection(
           onSuggestionSelected: onSuggestionSelected,
         ),
+        if (shouldConfirmDestination) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: l10n.confirmDestinationCta,
+            size: AppButtonSize.lg,
+            isFullWidth: true,
+            onPressed: onConfirmDestination,
+          ),
+        ],
       ],
     );
   }
