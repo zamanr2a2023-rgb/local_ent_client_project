@@ -14,10 +14,10 @@ import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_account_sheet.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
-import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
 import '../../../../app/widgets/app_text_field.dart';
+import '../../../../app/theme/elevation.dart';
 import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../auth/domain/use_cases/sign_out.dart';
 import '../../../location/domain/usecases/watch_device_location.dart';
@@ -362,13 +362,18 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
                     children: [
                       Align(
                         alignment: Alignment.centerRight,
-                        child: IconButton(
-                          onPressed: () => _openAccountSheet(
-                            context,
-                            widget.clientName,
+                        child: Material(
+                          color: Theme.of(context).colorScheme.surface,
+                          shape: const CircleBorder(),
+                          elevation: AppElevation.card,
+                          child: IconButton(
+                            onPressed: () => _openAccountSheet(
+                              context,
+                              widget.clientName,
+                            ),
+                            icon: const Icon(Icons.person_outline),
+                            tooltip: context.l10n.accountAction,
                           ),
-                          icon: const Icon(Icons.person_outline),
-                          tooltip: context.l10n.accountAction,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -568,7 +573,7 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
                     AppSpacing.lg,
                     AppSpacing.lg,
                     AppSpacing.lg,
-                    AppSpacing.lg + bottomInset,
+                    AppSpacing.lg + (_isExpanded ? bottomInset : 0),
                   ),
                   children: [
                     const _SheetHandle(),
