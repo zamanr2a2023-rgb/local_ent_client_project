@@ -17,6 +17,7 @@
   "onboardingWelcomeMessage": "Veja motoristas e viagens próximos no mapa após iniciar sessão.",
   "onboardingStartAction": "Começar",
   "onboardingBackAction": "Voltar",
+  "backAction": "Voltar",
   "onboardingLocationTitle": "A localização ajuda",
   "onboardingLocationMessage": "A sua localização permite mostrar motoristas próximos e melhorar a precisão das recolhas.",
   "onboardingLocationAllowAction": "Permitir localização",
