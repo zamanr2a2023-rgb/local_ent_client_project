@@ -182,6 +182,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';
 
   @override
+  String get clientHomeSetDestinationTitle => 'Defina o seu destino';
+
+  @override
+  String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
+
+  @override
+  String get clientHomeSearchDestinationCta => 'Pesquisar destino';
+
+  @override
+  String get clientHomePlanRideTitle => 'Planear a viagem';
+
+  @override
   String get pickupInputHint => 'Localização atual';
 
   @override
@@ -1034,6 +1046,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';
+
+  @override
+  String get clientHomeSetDestinationTitle => 'Defina o seu destino';
+
+  @override
+  String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
+
+  @override
+  String get clientHomeSearchDestinationCta => 'Pesquisar destino';
+
+  @override
+  String get clientHomePlanRideTitle => 'Planear a viagem';
 
   @override
   String get pickupInputHint => 'Localização atual';

@@ -423,6 +423,30 @@ abstract class AppLocalizations {
   /// **'Destinos sugeridos'**
   String get clientHomeSuggestedDestinationsTitle;
 
+  /// No description provided for @clientHomeSetDestinationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina o seu destino'**
+  String get clientHomeSetDestinationTitle;
+
+  /// No description provided for @clientHomeDragMapHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Arraste o mapa para mover o pino'**
+  String get clientHomeDragMapHint;
+
+  /// No description provided for @clientHomeSearchDestinationCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar destino'**
+  String get clientHomeSearchDestinationCta;
+
+  /// No description provided for @clientHomePlanRideTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Planear a viagem'**
+  String get clientHomePlanRideTitle;
+
   /// No description provided for @pickupInputHint.
   ///
   /// In pt_PT, this message translates to:
