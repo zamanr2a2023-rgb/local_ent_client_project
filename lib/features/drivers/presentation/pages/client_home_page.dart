@@ -124,7 +124,6 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   bool _isCameraUpdateInProgress = false;
   bool _isSheetExpanded = false;
   bool _hasOpenedRidePlanner = false;
-  double _sheetExtent = AppSheetSizes.peek;
 
   GetPlaceNameUseCase get _placeNameUseCase =>
       serviceLocator<GetPlaceNameUseCase>();
@@ -237,15 +236,6 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     );
   }
 
-  void _handleSheetExtentChanged(double extent) {
-    if (_sheetExtent == extent) {
-      return;
-    }
-    setState(() {
-      _sheetExtent = extent;
-    });
-  }
-
   String? get _pickupLabel => _pickupPlaceName;
 
   String? get _destinationLabel => _destinationPlaceName;
@@ -309,7 +299,8 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final mapPaddingBottom = constraints.maxHeight * _sheetExtent;
+              final mapPaddingBottom =
+                  constraints.maxHeight * AppSheetSizes.peek;
               return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
                 builder: (context, availabilityState) {
                   if (availabilityState.status ==
@@ -359,7 +350,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
             },
           ),
           if (!_isSheetExpanded)
-            _MapCenteredPin(sheetExtent: _sheetExtent),
+            const _MapCenteredPin(sheetExtent: AppSheetSizes.peek),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -397,7 +388,6 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
               destinationLabel: _destinationLabel,
               shouldConfirmDestination: _shouldConfirmDestination,
               onExpansionChanged: _handleSheetExpansionChanged,
-              onExtentChanged: _handleSheetExtentChanged,
             ),
           ),
         ],
@@ -455,14 +445,12 @@ class _RidePlanningBottomSheet extends StatefulWidget {
     required this.destinationLabel,
     required this.shouldConfirmDestination,
     required this.onExpansionChanged,
-    required this.onExtentChanged,
   });
 
   final String? pickupLabel;
   final String? destinationLabel;
   final bool shouldConfirmDestination;
   final ValueChanged<bool> onExpansionChanged;
-  final ValueChanged<double> onExtentChanged;
 
   @override
   State<_RidePlanningBottomSheet> createState() =>
@@ -557,7 +545,6 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
         final isExpanded =
             notification.extent >= AppSheetSizes.fullScreen - 0.01;
         _handleExpandedState(isExpanded);
-        widget.onExtentChanged(notification.extent);
         return false;
       },
       child: DraggableScrollableSheet(
