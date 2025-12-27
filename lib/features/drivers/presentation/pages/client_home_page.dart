@@ -393,27 +393,22 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
             ),
           ),
           if (!_isSheetExpanded)
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final bottomOffset =
-                    (constraints.maxHeight * AppSheetSizes.peek) +
-                        AppSpacing.md;
-                return Positioned(
-                  right: AppSpacing.lg,
-                  bottom: bottomOffset,
-                  child: Material(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: const CircleBorder(),
-                    elevation: AppElevation.card,
-                    child: IconButton(
-                      onPressed:
-                          _currentLocation == null ? null : _recenterOnUser,
-                      icon: const Icon(Icons.my_location_outlined),
-                      tooltip: context.l10n.clientHomeRecenterAction,
-                    ),
-                  ),
-                );
-              },
+            Positioned(
+              right: AppSpacing.lg,
+              bottom: (MediaQuery.sizeOf(context).height *
+                      AppSheetSizes.peek) +
+                  AppSpacing.md,
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                shape: const CircleBorder(),
+                elevation: AppElevation.card,
+                child: IconButton(
+                  onPressed:
+                      _currentLocation == null ? null : _recenterOnUser,
+                  icon: const Icon(Icons.my_location_outlined),
+                  tooltip: context.l10n.clientHomeRecenterAction,
+                ),
+              ),
             ),
           if (!_isSheetExpanded)
             const _MapCenteredPin(sheetExtent: AppSheetSizes.peek),
