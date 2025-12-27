@@ -314,101 +314,107 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       ],
       child: Stack(
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final mapPaddingBottom =
-                  constraints.maxHeight * AppSheetSizes.peek;
-              return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
-                builder: (context, availabilityState) {
-                  if (availabilityState.status ==
-                      MapAvailabilityStatus.loading) {
-                    return const Center(child: AppLoadingIndicator());
-                  }
+          MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final mapPaddingBottom =
+                    constraints.maxHeight * AppSheetSizes.peek;
+                return BlocBuilder<MapAvailabilityCubit, MapAvailabilityState>(
+                  builder: (context, availabilityState) {
+                    if (availabilityState.status ==
+                        MapAvailabilityStatus.loading) {
+                      return const Center(child: AppLoadingIndicator());
+                    }
 
-                  if (availabilityState.status ==
-                      MapAvailabilityStatus.unavailable) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: AppBanner(
-                          title: context.l10n.mapUnavailableTitle,
-                          message: mapAvailabilityMessage(
-                            context,
-                            availabilityState.reason,
+                    if (availabilityState.status ==
+                        MapAvailabilityStatus.unavailable) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          child: AppBanner(
+                            title: context.l10n.mapUnavailableTitle,
+                            message: mapAvailabilityMessage(
+                              context,
+                              availabilityState.reason,
+                            ),
+                            variant: AppBannerVariant.warning,
                           ),
-                          variant: AppBannerVariant.warning,
-                        ),
-                      ),
-                    );
-                  }
-
-                  return BlocBuilder<DeviceLocationCubit, DeviceLocationState>(
-                    builder: (context, locationState) {
-                      if (_currentLocation == null &&
-                          locationState.status ==
-                              DeviceLocationStatus.active &&
-                          locationState.location != null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (!mounted) {
-                            return;
-                          }
-                          debugPrint(
-                            'ClientHomePage: seeding map camera with device '
-                            'location before initial render.',
-                          );
-                          _handleLocationUpdate(locationState);
-                        });
-                      }
-                      final cameraTarget = locationState.location == null
-                          ? _mapCenter
-                          : LatLng(
-                              locationState.location!.latitude,
-                              locationState.location!.longitude,
-                            );
-                      return MapView(
-                        markers: const {},
-                        cameraPosition: CameraPosition(
-                          target: cameraTarget,
-                          zoom: _fallbackCameraPosition.zoom,
-                        ),
-                        myLocationEnabled: locationState.status ==
-                            DeviceLocationStatus.active,
-                        onCameraMove: _handleCameraMove,
-                        onCameraIdle: _handleCameraIdle,
-                        onMapCreated: _handleMapCreated,
-                        mapStyle: MapStyle.premium,
-                        padding: EdgeInsets.only(
-                          bottom: mapPaddingBottom,
                         ),
                       );
-                    },
-                  );
-                },
-              );
-            },
+                    }
+
+                    return BlocBuilder<DeviceLocationCubit,
+                        DeviceLocationState>(
+                      builder: (context, locationState) {
+                        if (_currentLocation == null &&
+                            locationState.status ==
+                                DeviceLocationStatus.active &&
+                            locationState.location != null) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (!mounted) {
+                              return;
+                            }
+                            debugPrint(
+                              'ClientHomePage: seeding map camera with device '
+                              'location before initial render.',
+                            );
+                            _handleLocationUpdate(locationState);
+                          });
+                        }
+                        final cameraTarget = locationState.location == null
+                            ? _mapCenter
+                            : LatLng(
+                                locationState.location!.latitude,
+                                locationState.location!.longitude,
+                              );
+                        return MapView(
+                          markers: const {},
+                          cameraPosition: CameraPosition(
+                            target: cameraTarget,
+                            zoom: _fallbackCameraPosition.zoom,
+                          ),
+                          myLocationEnabled: locationState.status ==
+                              DeviceLocationStatus.active,
+                          onCameraMove: _handleCameraMove,
+                          onCameraIdle: _handleCameraIdle,
+                          onMapCreated: _handleMapCreated,
+                          mapStyle: MapStyle.premium,
+                          padding: EdgeInsets.only(
+                            bottom: mapPaddingBottom,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
           ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final bottomOffset =
-                  (constraints.maxHeight * AppSheetSizes.peek) +
-                      AppSpacing.lg;
-              return Positioned(
-                right: AppSpacing.lg,
-                bottom: bottomOffset,
-                child: Material(
-                  color: Theme.of(context).colorScheme.surface,
-                  shape: const CircleBorder(),
-                  elevation: AppElevation.card,
-                  child: IconButton(
-                    onPressed:
-                        _currentLocation == null ? null : _recenterOnUser,
-                    icon: const Icon(Icons.my_location_outlined),
-                    tooltip: context.l10n.clientHomeRecenterAction,
+          if (!_isSheetExpanded)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final bottomOffset =
+                    (constraints.maxHeight * AppSheetSizes.peek) +
+                        AppSpacing.md;
+                return Positioned(
+                  right: AppSpacing.lg,
+                  bottom: bottomOffset,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    shape: const CircleBorder(),
+                    elevation: AppElevation.card,
+                    child: IconButton(
+                      onPressed:
+                          _currentLocation == null ? null : _recenterOnUser,
+                      icon: const Icon(Icons.my_location_outlined),
+                      tooltip: context.l10n.clientHomeRecenterAction,
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
+                );
+              },
+            ),
           if (!_isSheetExpanded)
             const _MapCenteredPin(sheetExtent: AppSheetSizes.peek),
           SafeArea(
