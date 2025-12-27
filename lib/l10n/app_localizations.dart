@@ -429,6 +429,24 @@ abstract class AppLocalizations {
   /// **'Destinos sugeridos'**
   String get clientHomeSuggestedDestinationsTitle;
 
+  /// No description provided for @clientHomeMatchedLocationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localizações correspondentes'**
+  String get clientHomeMatchedLocationsTitle;
+
+  /// No description provided for @clientHomeMatchedLocationsEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foram encontradas localizações.'**
+  String get clientHomeMatchedLocationsEmptyMessage;
+
+  /// No description provided for @clientHomeMatchedLocationsLoadFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as localizações correspondentes.'**
+  String get clientHomeMatchedLocationsLoadFailedMessage;
+
   /// No description provided for @clientHomeSetDestinationTitle.
   ///
   /// In pt_PT, this message translates to:

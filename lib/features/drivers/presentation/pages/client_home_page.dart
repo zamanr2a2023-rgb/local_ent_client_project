@@ -23,11 +23,14 @@ import '../../../auth/domain/use_cases/get_current_user.dart';
 import '../../../auth/domain/use_cases/sign_out.dart';
 import '../../../location/domain/usecases/watch_device_location.dart';
 import '../../../location/domain/usecases/get_place_name.dart';
+import '../../../location/domain/entities/place_search_result.dart';
 import '../../../location/presentation/cubit/device_location_cubit.dart';
 import '../../../location/presentation/cubit/device_location_state.dart';
 import '../../../location/presentation/cubit/location_permission_cubit.dart';
 import '../../../location/presentation/cubit/location_permission_failure_reason.dart';
 import '../../../location/presentation/cubit/location_permission_state.dart';
+import '../../../location/presentation/cubit/place_search_cubit.dart';
+import '../../../location/presentation/cubit/place_search_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
@@ -36,6 +39,7 @@ import '../../../map/presentation/widgets/map_view.dart';
 import '../../../trips/domain/entities/destination_suggestion.dart';
 import '../../../trips/presentation/cubit/destination_suggestions_cubit.dart';
 import '../../../trips/presentation/cubit/destination_suggestions_state.dart';
+import '../../../trips/presentation/pages/ride_options_page.dart';
 
 class ClientHomePage extends StatefulWidget {
   const ClientHomePage({super.key});
@@ -88,6 +92,9 @@ class _ClientHomePageState extends State<ClientHomePage> {
         ),
         BlocProvider(
           create: (_) => serviceLocator<DestinationSuggestionsCubit>()..load(),
+        ),
+        BlocProvider(
+          create: (_) => serviceLocator<PlaceSearchCubit>(),
         ),
       ],
       child: _ClientHomeView(
@@ -301,6 +308,24 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     });
   }
 
+  void _openRideOptions(PlaceSearchResult destination) {
+    final pickup = _currentLocation ?? _mapCenter;
+    final pickupLabel = _pickupLabel ?? context.l10n.pickupLabel;
+    debugPrint(
+      'ClientHomePage: navigating to ride options for ${destination.id}.',
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RideOptionsPage(
+          pickup: pickup,
+          destination: LatLng(destination.latitude, destination.longitude),
+          pickupLabel: pickupLabel,
+          destinationLabel: destination.label,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
@@ -454,6 +479,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
               destinationLabel: _destinationLabel,
               shouldConfirmDestination: _shouldConfirmDestination,
               onExpansionChanged: _handleSheetExpansionChanged,
+              onPlaceSelected: _openRideOptions,
             ),
           ),
         ],
@@ -511,12 +537,14 @@ class _RidePlanningBottomSheet extends StatefulWidget {
     required this.destinationLabel,
     required this.shouldConfirmDestination,
     required this.onExpansionChanged,
+    required this.onPlaceSelected,
   });
 
   final String? pickupLabel;
   final String? destinationLabel;
   final bool shouldConfirmDestination;
   final ValueChanged<bool> onExpansionChanged;
+  final ValueChanged<PlaceSearchResult> onPlaceSelected;
 
   @override
   State<_RidePlanningBottomSheet> createState() =>
@@ -654,6 +682,11 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
                         },
                         onDestinationChanged: (value) {
                           _hasEditedDestination = true;
+                          context.read<PlaceSearchCubit>().search(
+                                query: value,
+                                locale: Localizations.localeOf(context)
+                                    .toLanguageTag(),
+                              );
                           if (value.isNotEmpty) {
                             debugPrint(
                               'ClientHomePage: destination input updated.',
@@ -661,6 +694,7 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
                           }
                         },
                         onSuggestionSelected: _applySuggestion,
+                        onPlaceSelected: _applyPlaceMatch,
                       )
                     else
                       _CollapsedRidePlanner(
@@ -685,6 +719,17 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
     _destinationController.text = label;
     _hasEditedDestination = true;
     debugPrint('ClientHomePage: suggestion selected ${suggestion.id}.');
+  }
+
+  void _applyPlaceMatch(PlaceSearchResult match) {
+    _destinationController.text = match.label;
+    _hasEditedDestination = true;
+    debugPrint('ClientHomePage: place match selected ${match.id}.');
+    context.read<PlaceSearchCubit>().search(
+          query: '',
+          locale: Localizations.localeOf(context).toLanguageTag(),
+        );
+    widget.onPlaceSelected(match);
   }
 }
 
@@ -762,6 +807,7 @@ class _ExpandedRidePlanner extends StatelessWidget {
     required this.onPickupChanged,
     required this.onDestinationChanged,
     required this.onSuggestionSelected,
+    required this.onPlaceSelected,
   });
 
   final TextEditingController pickupController;
@@ -773,10 +819,12 @@ class _ExpandedRidePlanner extends StatelessWidget {
   final ValueChanged<String> onPickupChanged;
   final ValueChanged<String> onDestinationChanged;
   final ValueChanged<DestinationSuggestion> onSuggestionSelected;
+  final ValueChanged<PlaceSearchResult> onPlaceSelected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final searchState = context.watch<PlaceSearchCubit>().state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -814,8 +862,23 @@ class _ExpandedRidePlanner extends StatelessWidget {
           onChanged: onDestinationChanged,
         ),
         const SizedBox(height: AppSpacing.md),
-        _DestinationSuggestionsSection(
-          onSuggestionSelected: onSuggestionSelected,
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: destinationController,
+          builder: (context, value, child) {
+            final query = value.text.trim();
+            final shouldShowMatches =
+                query.isNotEmpty && searchState.query == query;
+            if (shouldShowMatches) {
+              return _DestinationMatchesSection(
+                state: searchState,
+                onMatchSelected: onPlaceSelected,
+              );
+            }
+            return child ?? const SizedBox.shrink();
+          },
+          child: _DestinationSuggestionsSection(
+            onSuggestionSelected: onSuggestionSelected,
+          ),
         ),
         if (shouldConfirmDestination) ...[
           const SizedBox(height: AppSpacing.md),
@@ -890,6 +953,101 @@ class _DestinationSuggestionsSection extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _DestinationMatchesSection extends StatelessWidget {
+  const _DestinationMatchesSection({
+    required this.state,
+    required this.onMatchSelected,
+  });
+
+  final PlaceSearchState state;
+  final ValueChanged<PlaceSearchResult> onMatchSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.status == PlaceSearchStatus.loading) {
+      return const Center(child: AppLoadingIndicator());
+    }
+
+    if (state.status == PlaceSearchStatus.failure) {
+      return AppBanner(
+        title: context.l10n.clientHomeMatchedLocationsTitle,
+        message: context.l10n.clientHomeMatchedLocationsLoadFailedMessage,
+        variant: AppBannerVariant.error,
+      );
+    }
+
+    if (state.results.isEmpty) {
+      return AppBanner(
+        title: context.l10n.clientHomeMatchedLocationsTitle,
+        message: context.l10n.clientHomeMatchedLocationsEmptyMessage,
+        variant: AppBannerVariant.info,
+      );
+    }
+
+    return _DestinationMatchGroup(
+      title: context.l10n.clientHomeMatchedLocationsTitle,
+      matches: state.results,
+      onMatchSelected: onMatchSelected,
+    );
+  }
+}
+
+class _DestinationMatchGroup extends StatelessWidget {
+  const _DestinationMatchGroup({
+    required this.title,
+    required this.matches,
+    required this.onMatchSelected,
+  });
+
+  final String title;
+  final List<PlaceSearchResult> matches;
+  final ValueChanged<PlaceSearchResult> onMatchSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard(
+          margin: EdgeInsets.zero,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: List.generate(matches.length, (index) {
+              final match = matches[index];
+              final isLast = index == matches.length - 1;
+              return Column(
+                children: [
+                  AppListTile(
+                    title: match.label,
+                    size: AppListTileSize.compact,
+                    leading: Icon(
+                      Icons.place_outlined,
+                      color: colorScheme.primary,
+                    ),
+                    trailing: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 14,
+                      color: colorScheme.outline,
+                    ),
+                    onTap: () => onMatchSelected(match),
+                  ),
+                  if (!isLast) const Divider(height: 1),
+                ],
+              );
+            }),
+          ),
+        ),
+      ],
     );
   }
 }
