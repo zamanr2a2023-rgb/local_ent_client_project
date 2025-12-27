@@ -188,6 +188,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeDragMapHint => 'Drag map to move pin';
 
   @override
+  String get clientHomeRecenterAction => 'Center map';
+
+  @override
+  String get clientHomeSelectedLocationLabel => 'Selected location';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Search destination';
 
   @override

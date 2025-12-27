@@ -63,6 +63,8 @@
   "clientHomeSetDestinationTitle": "Set your destination",
   "clientHomeDragMapHint": "Drag map to move pin",
   "clientHomeSearchDestinationCta": "Search destination",
+  "clientHomeRecenterAction": "Center map",
+  "clientHomeSelectedLocationLabel": "Selected location",
   "clientHomePlanRideTitle": "Plan your ride",
   "pickupInputHint": "Current location",
   "destinationInputTitle": "Where to?",

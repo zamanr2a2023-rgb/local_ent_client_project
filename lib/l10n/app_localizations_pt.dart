@@ -191,6 +191,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
 
   @override
+  String get clientHomeRecenterAction => 'Centrar mapa';
+
+  @override
+  String get clientHomeSelectedLocationLabel => 'Local selecionado';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
 
   @override
@@ -1058,6 +1064,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
+
+  @override
+  String get clientHomeRecenterAction => 'Centrar mapa';
+
+  @override
+  String get clientHomeSelectedLocationLabel => 'Local selecionado';
 
   @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
