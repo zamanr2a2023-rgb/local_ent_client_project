@@ -328,10 +328,31 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
 
                   return BlocBuilder<DeviceLocationCubit, DeviceLocationState>(
                     builder: (context, locationState) {
+                      if (_currentLocation == null &&
+                          locationState.status ==
+                              DeviceLocationStatus.active &&
+                          locationState.location != null) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) {
+                            return;
+                          }
+                          debugPrint(
+                            'ClientHomePage: seeding map camera with device '
+                            'location before initial render.',
+                          );
+                          _handleLocationUpdate(locationState);
+                        });
+                      }
+                      final cameraTarget = locationState.location == null
+                          ? _mapCenter
+                          : LatLng(
+                              locationState.location!.latitude,
+                              locationState.location!.longitude,
+                            );
                       return MapView(
                         markers: const {},
                         cameraPosition: CameraPosition(
-                          target: _mapCenter,
+                          target: cameraTarget,
                           zoom: _fallbackCameraPosition.zoom,
                         ),
                         myLocationEnabled: locationState.status ==
