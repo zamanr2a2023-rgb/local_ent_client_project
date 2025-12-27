@@ -56,6 +56,7 @@ class AppRouter {
           titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientHomePage(),
           showAppBar: false,
+          resizeToAvoidBottomInset: false,
         );
       case AppRoutes.driverHome:
         return _buildRoute(
