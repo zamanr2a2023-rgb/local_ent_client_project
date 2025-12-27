@@ -109,7 +109,7 @@ class _ClientHomeView extends StatefulWidget {
 class _ClientHomeViewState extends State<_ClientHomeView> {
   static const CameraPosition _fallbackCameraPosition = CameraPosition(
     target: LatLng(37.7749, -122.4194),
-    zoom: 12.5,
+    zoom: 14.5,
   );
 
   GoogleMapController? _mapController;
@@ -219,6 +219,22 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       const Duration(milliseconds: 350),
       () => _resolveDestinationPlaceName(_mapCenter),
     );
+  }
+
+  Future<void> _recenterOnUser() async {
+    final location = _currentLocation;
+    if (location == null) {
+      debugPrint('ClientHomePage: recenter requested without location.');
+      return;
+    }
+    debugPrint('ClientHomePage: recentring map on user location.');
+    setState(() {
+      _mapCenter = location;
+      _hasUserMovedMap = false;
+      _destinationPlaceName = null;
+    });
+    await _updateCamera(location);
+    await _resolvePickupPlaceName(location);
   }
 
   void _handleSheetExpansionChanged(bool isExpanded) {
@@ -368,6 +384,28 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
                     },
                   );
                 },
+              );
+            },
+          ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final bottomOffset =
+                  (constraints.maxHeight * AppSheetSizes.peek) +
+                      AppSpacing.lg;
+              return Positioned(
+                right: AppSpacing.lg,
+                bottom: bottomOffset,
+                child: Material(
+                  color: Theme.of(context).colorScheme.surface,
+                  shape: const CircleBorder(),
+                  elevation: AppElevation.card,
+                  child: IconButton(
+                    onPressed:
+                        _currentLocation == null ? null : _recenterOnUser,
+                    icon: const Icon(Icons.my_location_outlined),
+                    tooltip: context.l10n.clientHomeRecenterAction,
+                  ),
+                ),
               );
             },
           ),

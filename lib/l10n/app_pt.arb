@@ -62,6 +62,7 @@
   "clientHomeSuggestedDestinationsTitle": "Destinos sugeridos",
   "clientHomeSetDestinationTitle": "Defina o seu destino",
   "clientHomeDragMapHint": "Arraste o mapa para mover o pino",
+  "clientHomeRecenterAction": "Centrar mapa",
   "clientHomeSelectedLocationLabel": "Local selecionado",
   "clientHomeSearchDestinationCta": "Pesquisar destino",
   "clientHomePlanRideTitle": "Planear a viagem",

@@ -453,6 +453,12 @@ abstract class AppLocalizations {
   /// **'Pesquisar destino'**
   String get clientHomeSearchDestinationCta;
 
+  /// No description provided for @clientHomeRecenterAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Centrar mapa'**
+  String get clientHomeRecenterAction;
+
   /// No description provided for @clientHomePlanRideTitle.
   ///
   /// In pt_PT, this message translates to:

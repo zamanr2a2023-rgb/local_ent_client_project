@@ -191,6 +191,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientHomeSearchDestinationCta => 'Search destination';
+  @override
+  String get clientHomeRecenterAction => 'Center map';
 
   @override
   String get clientHomePlanRideTitle => 'Plan your ride';

@@ -194,6 +194,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
+  @override
+  String get clientHomeRecenterAction => 'Centrar mapa';
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';
@@ -1065,6 +1067,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
+  @override
+  String get clientHomeRecenterAction => 'Centrar mapa';
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';

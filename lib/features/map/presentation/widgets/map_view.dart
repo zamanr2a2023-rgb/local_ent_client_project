@@ -44,6 +44,7 @@ class MapView extends StatelessWidget {
       myLocationEnabled: myLocationEnabled,
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,
+      rotateGesturesEnabled: false,
       onCameraMove: onCameraMove,
       onCameraIdle: onCameraIdle,
       padding: padding ?? EdgeInsets.zero,
