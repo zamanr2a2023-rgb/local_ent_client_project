@@ -177,6 +177,7 @@ class AppRouter {
     required String Function(BuildContext) titleBuilder,
     required Widget body,
     bool showAppBar = true,
+    bool resizeToAvoidBottomInset = true,
   }) {
     return MaterialPageRoute(
       settings: RouteSettings(name: name),
@@ -184,6 +185,7 @@ class AppRouter {
         title: titleBuilder(context),
         body: body,
         showAppBar: showAppBar,
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       ),
     );
   }
@@ -210,6 +212,7 @@ class AppRouter {
           titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientHomePage(),
           showAppBar: false,
+          resizeToAvoidBottomInset: false,
         );
       case AppRoutes.driverHome:
         return _buildRoute(
@@ -265,16 +268,19 @@ class _AppScaffold extends StatelessWidget {
     required this.title,
     required this.body,
     this.showAppBar = true,
+    this.resizeToAvoidBottomInset = true,
   });
 
   final String title;
   final Widget body;
   final bool showAppBar;
+  final bool resizeToAvoidBottomInset;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: showAppBar ? AppBar(title: Text(title)) : null,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: body,
     );
   }
