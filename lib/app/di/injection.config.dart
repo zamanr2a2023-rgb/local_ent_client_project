@@ -20,6 +20,7 @@ import '../../features/location/data/datasources/device_location_data_source.dar
 import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
 import '../../features/location/data/datasources/google_place_name_data_source.dart';
 import '../../features/location/data/datasources/google_place_search_data_source.dart';
+import '../../features/location/data/datasources/local_place_search_data_source.dart';
 import '../../features/location/data/datasources/location_permission_data_source.dart';
 import '../../features/location/data/repositories/device_location_repository_impl.dart';
 import '../../features/location/data/repositories/location_permission_repository_impl.dart';
@@ -119,11 +120,17 @@ extension GetItInjectableX on GetIt {
         apiKey: Env.googleMapsApiKey,
       ),
     );
+    registerLazySingleton<LocalPlaceSearchDataSource>(
+      () => LocalPlaceSearchDataSource(),
+    );
     registerLazySingleton<PlaceNameRepository>(
       () => PlaceNameRepositoryImpl(get<GooglePlaceNameDataSource>()),
     );
     registerLazySingleton<PlaceSearchRepository>(
-      () => PlaceSearchRepositoryImpl(get<GooglePlaceSearchDataSource>()),
+      () => PlaceSearchRepositoryImpl(
+        remoteDataSource: get<GooglePlaceSearchDataSource>(),
+        localDataSource: get<LocalPlaceSearchDataSource>(),
+      ),
     );
     registerLazySingleton<GoogleRoutingDataSource>(
       () => GoogleRoutingDataSource(

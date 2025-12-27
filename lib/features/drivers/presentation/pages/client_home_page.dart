@@ -585,6 +585,9 @@ class _RidePlanningBottomSheetState extends State<_RidePlanningBottomSheet> {
       } else {
         _destinationController.text = widget.destinationLabel!;
       }
+    } else if (!_destinationFocusNode.hasFocus &&
+        widget.destinationLabel != null) {
+      _destinationController.text = widget.destinationLabel!;
     }
   }
 
