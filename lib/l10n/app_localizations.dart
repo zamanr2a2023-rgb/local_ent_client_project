@@ -441,6 +441,12 @@ abstract class AppLocalizations {
   /// **'Arraste o mapa para mover o pino'**
   String get clientHomeDragMapHint;
 
+  /// No description provided for @clientHomeRecenterAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Centrar mapa'**
+  String get clientHomeRecenterAction;
+
   /// No description provided for @clientHomeSelectedLocationLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -452,12 +458,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Pesquisar destino'**
   String get clientHomeSearchDestinationCta;
-
-  /// No description provided for @clientHomeRecenterAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Centrar mapa'**
-  String get clientHomeRecenterAction;
 
   /// No description provided for @clientHomePlanRideTitle.
   ///
