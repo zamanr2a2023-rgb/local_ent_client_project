@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations_ext.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
-import '../../features/drivers/presentation/pages/client_home_page.dart';
+import '../../features/client/presentation/pages/client_home_page.dart';
 import '../../features/drivers/presentation/pages/driver_home_page.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/chat/presentation/pages/chat_page.dart';
