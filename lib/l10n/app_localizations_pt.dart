@@ -185,6 +185,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';
 
   @override
+  String get clientHomeMatchedLocationsTitle => 'Localizações correspondentes';
+
+  @override
+  String get clientHomeMatchedLocationsEmptyMessage =>
+      'Não foram encontradas localizações.';
+
+  @override
+  String get clientHomeMatchedLocationsLoadFailedMessage =>
+      'Não foi possível carregar as localizações correspondentes.';
+
+  @override
+  String get clientHomeMatchedLocationsTitle => 'Localizações correspondentes';
+
+  @override
+  String get clientHomeMatchedLocationsEmptyMessage =>
+      'Não foram encontradas localizações.';
+
+  @override
+  String get clientHomeMatchedLocationsLoadFailedMessage =>
+      'Não foi possível carregar as localizações correspondentes.';
+
+  @override
   String get clientHomeSetDestinationTitle => 'Defina o seu destino';
 
   @override

@@ -182,6 +182,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeSuggestedDestinationsTitle => 'Suggested destinations';
 
   @override
+  String get clientHomeMatchedLocationsTitle => 'Matched locations';
+
+  @override
+  String get clientHomeMatchedLocationsEmptyMessage => 'No locations found.';
+
+  @override
+  String get clientHomeMatchedLocationsLoadFailedMessage =>
+      'Unable to load matched locations.';
+
+  @override
   String get clientHomeSetDestinationTitle => 'Set your destination';
 
   @override

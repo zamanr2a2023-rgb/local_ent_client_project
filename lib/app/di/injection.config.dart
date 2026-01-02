@@ -19,19 +19,25 @@ import '../../features/drivers/presentation/bloc/drivers_bloc.dart';
 import '../../features/location/data/datasources/device_location_data_source.dart';
 import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
 import '../../features/location/data/datasources/google_place_name_data_source.dart';
+import '../../features/location/data/datasources/google_place_search_data_source.dart';
+import '../../features/location/data/datasources/local_place_search_data_source.dart';
 import '../../features/location/data/datasources/location_permission_data_source.dart';
 import '../../features/location/data/repositories/device_location_repository_impl.dart';
 import '../../features/location/data/repositories/location_permission_repository_impl.dart';
 import '../../features/location/data/repositories/place_name_repository_impl.dart';
+import '../../features/location/data/repositories/place_search_repository_impl.dart';
 import '../../features/location/domain/repositories/device_location_repository.dart';
 import '../../features/location/domain/repositories/location_permission_repository.dart';
 import '../../features/location/domain/repositories/place_name_repository.dart';
+import '../../features/location/domain/repositories/place_search_repository.dart';
 import '../../features/location/domain/usecases/get_location_permission_status.dart';
 import '../../features/location/domain/usecases/get_place_name.dart';
 import '../../features/location/domain/usecases/open_location_permission_settings.dart';
 import '../../features/location/domain/usecases/request_location_permission.dart';
+import '../../features/location/domain/usecases/search_places.dart';
 import '../../features/location/domain/usecases/watch_device_location.dart';
 import '../../features/location/presentation/cubit/location_permission_cubit.dart';
+import '../../features/location/presentation/cubit/place_search_cubit.dart';
 import '../../features/map/data/data_sources/driver_location_data_source.dart';
 import '../../features/map/data/data_sources/local_driver_location_data_source.dart';
 import '../../features/map/data/data_sources/map_platform_data_source.dart';
@@ -73,6 +79,7 @@ import '../../features/trips/domain/usecases/watch_driver_requests.dart';
 import '../../features/trips/domain/usecases/watch_trip.dart';
 import '../../features/trips/presentation/cubit/destination_suggestions_cubit.dart';
 import '../../features/trips/presentation/cubit/ride_options_cubit.dart';
+import '../../features/trips/presentation/cubit/route_preview_cubit.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
 
@@ -107,8 +114,23 @@ extension GetItInjectableX on GetIt {
         apiKey: Env.googleMapsApiKey,
       ),
     );
+    registerLazySingleton<GooglePlaceSearchDataSource>(
+      () => GooglePlaceSearchDataSource(
+        httpClient: get<HttpClient>(),
+        apiKey: Env.googleMapsApiKey,
+      ),
+    );
+    registerLazySingleton<LocalPlaceSearchDataSource>(
+      () => LocalPlaceSearchDataSource(),
+    );
     registerLazySingleton<PlaceNameRepository>(
       () => PlaceNameRepositoryImpl(get<GooglePlaceNameDataSource>()),
+    );
+    registerLazySingleton<PlaceSearchRepository>(
+      () => PlaceSearchRepositoryImpl(
+        remoteDataSource: get<GooglePlaceSearchDataSource>(),
+        localDataSource: get<LocalPlaceSearchDataSource>(),
+      ),
     );
     registerLazySingleton<GoogleRoutingDataSource>(
       () => GoogleRoutingDataSource(
@@ -224,6 +246,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<GetPlaceNameUseCase>(
       () => GetPlaceNameUseCase(get<PlaceNameRepository>()),
     );
+    registerFactory<SearchPlacesUseCase>(
+      () => SearchPlacesUseCase(get<PlaceSearchRepository>()),
+    );
     registerFactory<WatchDeviceLocationUseCase>(
       () => WatchDeviceLocationUseCase(get<DeviceLocationRepository>()),
     );
@@ -248,6 +273,9 @@ extension GetItInjectableX on GetIt {
         openSettingsUseCase: get<OpenLocationPermissionSettingsUseCase>(),
       ),
     );
+    registerFactory<PlaceSearchCubit>(
+      () => PlaceSearchCubit(searchPlacesUseCase: get<SearchPlacesUseCase>()),
+    );
     registerFactory<DestinationSuggestionsCubit>(
       () => DestinationSuggestionsCubit(
         getDestinationSuggestionsUseCase: get<GetDestinationSuggestionsUseCase>(),
@@ -262,6 +290,11 @@ extension GetItInjectableX on GetIt {
     registerFactory<RideOptionsCubit>(
       () => RideOptionsCubit(
         getRideOptionsUseCase: get<GetRideOptionsUseCase>(),
+      ),
+    );
+    registerFactory<RoutePreviewCubit>(
+      () => RoutePreviewCubit(
+        fetchRoutePolylineUseCase: get<FetchRoutePolylineUseCase>(),
       ),
     );
     return this;
