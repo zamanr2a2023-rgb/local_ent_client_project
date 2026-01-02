@@ -49,6 +49,7 @@ class ClientHomePage extends StatefulWidget {
 }
 
 class _ClientHomePageState extends State<ClientHomePage> {
+  String? _clientId;
   String? _clientName;
   bool _didSetDefaultName = false;
 
@@ -57,8 +58,13 @@ class _ClientHomePageState extends State<ClientHomePage> {
     super.initState();
     final account = serviceLocator<GetCurrentUserUseCase>().execute();
     _clientName = account?.name;
+    _clientId = account?.id;
     if (account == null) {
-      debugPrint('ClientHomePage: no authenticated user available.');
+      _clientId = 'client-session-${DateTime.now().millisecondsSinceEpoch}';
+      debugPrint(
+        'ClientHomePage: no authenticated user available, '
+        'using session id $_clientId.',
+      );
     }
   }
 
@@ -311,17 +317,24 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   void _openRideOptions(PlaceSearchResult destination) {
     final pickup = _currentLocation ?? _mapCenter;
     final pickupLabel = _pickupLabel ?? context.l10n.pickupLabel;
+    final clientId = _clientId ??
+        'client-session-${DateTime.now().millisecondsSinceEpoch}';
+    if (_clientId == null) {
+      _clientId = clientId;
+      debugPrint('ClientHomePage: generated client id $clientId.');
+    }
     debugPrint(
       'ClientHomePage: navigating to ride options for ${destination.id}.',
     );
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => RideOptionsPage(
-          pickup: pickup,
-          destination: LatLng(destination.latitude, destination.longitude),
-          pickupLabel: pickupLabel,
-          destinationLabel: destination.label,
-        ),
+    Navigator.of(context).pushNamed(
+      AppRoutes.trip,
+      arguments: RideOptionsArguments(
+        pickup: pickup,
+        destination: LatLng(destination.latitude, destination.longitude),
+        pickupLabel: pickupLabel,
+        destinationLabel: destination.label,
+        clientId: clientId,
+        clientName: widget.clientName,
       ),
     );
   }
