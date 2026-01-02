@@ -104,6 +104,7 @@ class _ClientHomePageState extends State<ClientHomePage> {
         ),
       ],
       child: _ClientHomeView(
+        clientId: _clientId,
         clientName: _clientName ?? context.l10n.defaultClientName,
       ),
     );
@@ -111,8 +112,12 @@ class _ClientHomePageState extends State<ClientHomePage> {
 }
 
 class _ClientHomeView extends StatefulWidget {
-  const _ClientHomeView({required this.clientName});
+  const _ClientHomeView({
+    required this.clientName,
+    required this.clientId,
+  });
 
+  final String? clientId;
   final String clientName;
 
   @override
@@ -133,6 +138,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   Timer? _destinationResolveDebounce;
   String? _pickupPlaceName;
   String? _destinationPlaceName;
+  String? _clientId;
   bool _mapReady = false;
   bool _hasUserMovedMap = false;
   bool _isCameraUpdateInProgress = false;
@@ -141,6 +147,20 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
 
   GetPlaceNameUseCase get _placeNameUseCase =>
       serviceLocator<GetPlaceNameUseCase>();
+
+  @override
+  void initState() {
+    super.initState();
+    _clientId = widget.clientId;
+  }
+
+  @override
+  void didUpdateWidget(covariant _ClientHomeView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.clientId != widget.clientId) {
+      _clientId = widget.clientId;
+    }
+  }
 
   @override
   void dispose() {
