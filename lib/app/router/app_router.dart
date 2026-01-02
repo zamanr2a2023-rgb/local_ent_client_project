@@ -8,6 +8,8 @@ import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/chat/presentation/pages/chat_page.dart';
 import '../../features/trips/presentation/pages/driver_incoming_request_page.dart';
 import '../../features/trips/presentation/pages/payment_summary_page.dart';
+import '../../features/trips/presentation/pages/ride_options_page.dart';
+import '../../features/trips/presentation/pages/trip_request_page.dart';
 import '../../features/trips/presentation/pages/trip_rating_page.dart';
 import 'app_role.dart';
 import 'routes.dart';
@@ -72,11 +74,7 @@ class AppRouter {
           body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
-        return _buildRoute(
-          name: AppRoutes.trip,
-          titleBuilder: (context) => context.l10n.routeTripTitle,
-          body: const SizedBox.shrink(),
-        );
+        return _buildTripRoute(settings.arguments);
       case AppRoutes.chat:
         final tripId = settings.arguments is String
             ? settings.arguments as String
@@ -229,11 +227,7 @@ class AppRouter {
           body: const DriverIncomingRequestPage(),
         );
       case AppRoutes.trip:
-        return _buildRoute(
-          name: AppRoutes.trip,
-          titleBuilder: (context) => context.l10n.routeTripTitle,
-          body: const SizedBox.shrink(),
-        );
+        return _buildTripRoute(null);
       case AppRoutes.chat:
         return _buildRoute(
           name: AppRoutes.chat,
@@ -245,6 +239,38 @@ class AppRouter {
         return _buildUnknownRoute();
     }
 
+    return _buildUnknownRoute();
+  }
+
+  Route<dynamic> _buildTripRoute(Object? arguments) {
+    if (arguments is RideOptionsArguments) {
+      return MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.trip),
+        builder: (_) => RideOptionsPage(
+          pickup: arguments.pickup,
+          destination: arguments.destination,
+          pickupLabel: arguments.pickupLabel,
+          destinationLabel: arguments.destinationLabel,
+          clientId: arguments.clientId,
+          clientName: arguments.clientName,
+        ),
+      );
+    }
+
+    if (arguments is TripRequestArguments) {
+      return MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.trip),
+        builder: (_) => TripRequestPage(
+          clientId: arguments.clientId,
+          clientName: arguments.clientName,
+          driver: arguments.driver,
+          driverLocation: arguments.driverLocation,
+          destinationLabel: arguments.destinationLabel,
+        ),
+      );
+    }
+
+    debugPrint('AppRouter: missing trip arguments, showing unknown route.');
     return _buildUnknownRoute();
   }
 

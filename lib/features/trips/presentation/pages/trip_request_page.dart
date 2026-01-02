@@ -37,6 +37,22 @@ import '../bloc/trip_failure_reason.dart';
 import '../bloc/trip_state.dart';
 import 'trip_tracking_page.dart';
 
+class TripRequestArguments {
+  const TripRequestArguments({
+    required this.clientId,
+    required this.clientName,
+    required this.driver,
+    this.driverLocation,
+    this.destinationLabel,
+  });
+
+  final String clientId;
+  final String clientName;
+  final Driver driver;
+  final DriverLiveLocation? driverLocation;
+  final String? destinationLabel;
+}
+
 class TripRequestPage extends StatelessWidget {
   const TripRequestPage({
     super.key,

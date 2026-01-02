@@ -5,6 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/map_availability_messages.dart';
+import '../../../../app/router/routes.dart';
 import '../../../../app/theme/elevation.dart';
 import '../../../../app/theme/sheet_sizes.dart';
 import '../../../../app/theme/spacing.dart';
@@ -12,14 +13,19 @@ import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_loading_indicator.dart';
-import '../../../map/domain/entities/driver_location.dart';
+import '../../../drivers/domain/entities/driver.dart';
+import '../../../drivers/domain/entities/driver_live_location.dart';
+import '../../../drivers/domain/usecases/watch_available_drivers.dart';
+import '../../../drivers/domain/usecases/watch_driver_live_location.dart';
+import '../../../drivers/presentation/bloc/drivers_bloc.dart';
+import '../../../drivers/presentation/bloc/drivers_event.dart';
+import '../../../drivers/presentation/bloc/drivers_state.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
 import '../../../map/presentation/bloc/map_availability_cubit.dart';
 import '../../../map/presentation/bloc/map_availability_state.dart';
 import '../../../map/presentation/bloc/map_bloc.dart';
 import '../../../map/presentation/bloc/map_event.dart';
-import '../../../map/presentation/bloc/map_failure_reason.dart';
 import '../../../map/presentation/bloc/map_state.dart';
 import '../../../map/presentation/styles/map_style.dart';
 import '../../../map/presentation/styles/map_visual_style.dart';
@@ -27,6 +33,25 @@ import '../../../map/presentation/widgets/map_view.dart';
 import '../../domain/usecases/fetch_route_polyline.dart';
 import '../cubit/route_preview_cubit.dart';
 import '../cubit/route_preview_state.dart';
+import 'trip_request_page.dart';
+
+class RideOptionsArguments {
+  const RideOptionsArguments({
+    required this.pickup,
+    required this.destination,
+    required this.pickupLabel,
+    required this.destinationLabel,
+    required this.clientId,
+    required this.clientName,
+  });
+
+  final LatLng pickup;
+  final LatLng destination;
+  final String pickupLabel;
+  final String destinationLabel;
+  final String clientId;
+  final String clientName;
+}
 
 class RideOptionsPage extends StatelessWidget {
   const RideOptionsPage({
@@ -35,12 +60,16 @@ class RideOptionsPage extends StatelessWidget {
     required this.destination,
     required this.pickupLabel,
     required this.destinationLabel,
+    required this.clientId,
+    required this.clientName,
   });
 
   final LatLng pickup;
   final LatLng destination;
   final String pickupLabel;
   final String destinationLabel;
+  final String clientId;
+  final String clientName;
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +92,22 @@ class RideOptionsPage extends StatelessWidget {
                 serviceLocator<FetchRoutePolylineUseCase>(),
           )..loadRoute(pickup: pickup, destination: destination),
         ),
+        BlocProvider(
+          create: (_) => DriversBloc(
+            watchAvailableDriversUseCase:
+                serviceLocator<WatchAvailableDriversUseCase>(),
+            watchDriverLiveLocationUseCase:
+                serviceLocator<WatchDriverLiveLocationUseCase>(),
+          )..add(const DriversStarted()),
+        ),
       ],
       child: _RideOptionsView(
         pickup: pickup,
         destination: destination,
         pickupLabel: pickupLabel,
         destinationLabel: destinationLabel,
+        clientId: clientId,
+        clientName: clientName,
       ),
     );
   }
@@ -80,12 +119,16 @@ class _RideOptionsView extends StatelessWidget {
     required this.destination,
     required this.pickupLabel,
     required this.destinationLabel,
+    required this.clientId,
+    required this.clientName,
   });
 
   final LatLng pickup;
   final LatLng destination;
   final String pickupLabel;
   final String destinationLabel;
+  final String clientId;
+  final String clientName;
 
   @override
   Widget build(BuildContext context) {
@@ -123,9 +166,13 @@ class _RideOptionsView extends StatelessWidget {
               ),
             ),
           ),
-          const Align(
+          Align(
             alignment: Alignment.bottomCenter,
-            child: _AvailableDriversSheet(),
+            child: _AvailableDriversSheet(
+              clientId: clientId,
+              clientName: clientName,
+              destinationLabel: destinationLabel,
+            ),
           ),
         ],
       ),
@@ -242,7 +289,15 @@ class _RideOptionsMap extends StatelessWidget {
 }
 
 class _AvailableDriversSheet extends StatelessWidget {
-  const _AvailableDriversSheet();
+  const _AvailableDriversSheet({
+    required this.clientId,
+    required this.clientName,
+    required this.destinationLabel,
+  });
+
+  final String clientId;
+  final String clientName;
+  final String destinationLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -267,19 +322,24 @@ class _AvailableDriversSheet extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                BlocBuilder<MapBloc, MapState>(
+                BlocBuilder<DriversBloc, DriversState>(
                   builder: (context, state) {
-                    if (state.status == MapStatus.loading) {
+                    if (state.status == DriversStatus.loading ||
+                        state.status == DriversStatus.initial) {
                       return const Center(child: AppLoadingIndicator());
                     }
 
-                    if (state.status == MapStatus.failure) {
-                      return Text(
-                        _mapFailureMessage(context, state.failureReason),
-                      );
+                    if (state.status == DriversStatus.failure) {
+                      return Text(context.l10n.driverAvailabilityLoadFailed);
                     }
 
-                    return _DriverList(drivers: state.drivers);
+                    return _DriverList(
+                      drivers: state.drivers,
+                      liveLocations: state.liveLocations,
+                      clientId: clientId,
+                      clientName: clientName,
+                      destinationLabel: destinationLabel,
+                    );
                   },
                 ),
               ],
@@ -292,9 +352,19 @@ class _AvailableDriversSheet extends StatelessWidget {
 }
 
 class _DriverList extends StatelessWidget {
-  const _DriverList({required this.drivers});
+  const _DriverList({
+    required this.drivers,
+    required this.liveLocations,
+    required this.clientId,
+    required this.clientName,
+    required this.destinationLabel,
+  });
 
-  final List<DriverLocation> drivers;
+  final List<Driver> drivers;
+  final Map<String, DriverLiveLocation> liveLocations;
+  final String clientId;
+  final String clientName;
+  final String destinationLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -310,18 +380,31 @@ class _DriverList extends StatelessWidget {
           children: [
             AppListTile(
               title: driver.name,
-              subtitle: driver.isOnline
+              subtitle: driver.isAvailable
                   ? context.l10n.driverStatusOnline
                   : context.l10n.driverStatusOffline,
               leading: CircleAvatar(
-                backgroundColor: driver.isOnline
+                backgroundColor: driver.isAvailable
                     ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.outline,
                 child: Text(driver.name.substring(0, 1)),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                debugPrint('RideOptionsPage: selected ${driver.id}.');
+                debugPrint(
+                  'RideOptionsPage: selected ${driver.id}, '
+                  'navigating to trip request.',
+                );
+                Navigator.of(context).pushNamed(
+                  AppRoutes.trip,
+                  arguments: TripRequestArguments(
+                    clientId: clientId,
+                    clientName: clientName,
+                    driver: driver,
+                    driverLocation: liveLocations[driver.id],
+                    destinationLabel: destinationLabel,
+                  ),
+                );
               },
             ),
             if (!isLast) const Divider(height: 1),
@@ -329,13 +412,5 @@ class _DriverList extends StatelessWidget {
         );
       }),
     );
-  }
-}
-
-String _mapFailureMessage(BuildContext context, MapFailureReason? reason) {
-  final l10n = context.l10n;
-  switch (reason ?? MapFailureReason.loadDriversFailed) {
-    case MapFailureReason.loadDriversFailed:
-      return l10n.driverAvailabilityLoadFailed;
   }
 }
