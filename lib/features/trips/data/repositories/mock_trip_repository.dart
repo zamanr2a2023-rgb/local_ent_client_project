@@ -1,0 +1,219 @@
+import 'dart:developer';
+import 'dart:math' as math;
+
+import '../../domain/entities/driver_response.dart';
+import '../../domain/entities/geo_point.dart';
+import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_status.dart';
+import '../../domain/repositories/trips_repository.dart';
+import '../../../profiles/domain/entities/driver_profile.dart';
+import '../../../shared/data/mock_data_store.dart';
+
+class MockTripRepository implements TripsRepository {
+  MockTripRepository(this._store);
+
+  final MockDataStore _store;
+
+  @override
+  Future<Trip> createImmediateTripRequest({
+    required String clientId,
+    required GeoPoint pickup,
+    required GeoPoint destination,
+  }) async {
+    log(
+      'Creating mock trip for clientId=$clientId.',
+      name: 'MockTripRepository',
+    );
+    final trip = _store.createTrip(
+      riderId: clientId,
+      pickup: pickup,
+      dropoff: destination,
+    );
+    log(
+      'Mock trip created with tripId=${trip.id}.',
+      name: 'MockTripRepository',
+    );
+    return trip;
+  }
+
+  @override
+  Future<Trip> assignDriver({
+    required String tripId,
+  }) async {
+    log('Assigning driver for tripId=$tripId.', name: 'MockTripRepository');
+    final trip = _store.fetchTrip(tripId);
+    if (trip.status != TripStatus.requested) {
+      log(
+        'Trip $tripId not in requested state, status=${trip.status.name}.',
+        name: 'MockTripRepository',
+      );
+      return trip;
+    }
+
+    final driver = _selectClosestAvailableDriver(trip.pickup);
+    if (driver == null) {
+      log(
+        'No available drivers for tripId=$tripId.',
+        name: 'MockTripRepository',
+      );
+      throw StateError('No drivers available.');
+    }
+
+    final updatedTrip = trip.copyWith(
+      driverId: driver.userId,
+      vehicleId: driver.currentVehicleId,
+      status: TripStatus.assigned,
+      updatedAt: DateTime.now(),
+    );
+    _store.updateTrip(updatedTrip);
+
+    _store.updateDriverProfile(
+      driver.copyWith(
+        availability: DriverAvailability.busy,
+        activeTripId: updatedTrip.id,
+      ),
+    );
+
+    log(
+      'Driver ${driver.userId} assigned to tripId=$tripId.',
+      name: 'MockTripRepository',
+    );
+    return updatedTrip;
+  }
+
+  @override
+  Future<Trip> driverRespond({
+    required String tripId,
+    required DriverResponse response,
+  }) async {
+    log(
+      'Driver response for tripId=$tripId, response=${response.name}.',
+      name: 'MockTripRepository',
+    );
+    final trip = _store.fetchTrip(tripId);
+    if (trip.driverId == null) {
+      throw StateError('Trip has no assigned driver.');
+    }
+
+    final nextStatus = response == DriverResponse.accept
+        ? TripStatus.accepted
+        : TripStatus.declined;
+
+    final updatedTrip = trip.copyWith(
+      status: nextStatus,
+      updatedAt: DateTime.now(),
+    );
+    _store.updateTrip(updatedTrip);
+
+    if (response == DriverResponse.decline) {
+      final driverProfile = _store.fetchDriverProfile(trip.driverId!);
+      _store.updateDriverProfile(
+        driverProfile.copyWith(
+          availability: DriverAvailability.online,
+          activeTripId: null,
+        ),
+      );
+    }
+
+    log(
+      'Driver response processed for tripId=$tripId, status=${updatedTrip.status.name}.',
+      name: 'MockTripRepository',
+    );
+    return updatedTrip;
+  }
+
+  @override
+  Future<Trip> updateTripStatus({
+    required String tripId,
+    required TripStatus nextStatus,
+  }) async {
+    log(
+      'Updating trip status for tripId=$tripId to ${nextStatus.name}.',
+      name: 'MockTripRepository',
+    );
+    final trip = _store.fetchTrip(tripId);
+    final updatedTrip = trip.copyWith(
+      status: nextStatus,
+      updatedAt: DateTime.now(),
+    );
+    _store.updateTrip(updatedTrip);
+
+    if (nextStatus == TripStatus.finalized ||
+        nextStatus == TripStatus.charged ||
+        nextStatus == TripStatus.declined) {
+      _releaseDriver(updatedTrip);
+    }
+
+    return updatedTrip;
+  }
+
+  @override
+  Stream<Trip> watchTrip({
+    required String tripId,
+  }) {
+    log('Trip stream requested for tripId=$tripId.',
+        name: 'MockTripRepository');
+    return _store.watchTrip(tripId);
+  }
+
+  @override
+  Stream<List<Trip>> watchDriverInbox({
+    required String driverId,
+  }) {
+    log(
+      'Driver inbox stream requested for driverId=$driverId.',
+      name: 'MockTripRepository',
+    );
+    return _store.watchDriverInbox(driverId);
+  }
+
+  DriverProfile? _selectClosestAvailableDriver(GeoPoint pickup) {
+    DriverProfile? selectedDriver;
+    double? smallestDistance;
+    final drivers = _store.fetchDriverProfiles();
+    log(
+      'Selecting driver from ${drivers.length} candidates.',
+      name: 'MockTripRepository',
+    );
+
+    for (final profile in drivers) {
+      if (profile.availability != DriverAvailability.online) {
+        continue;
+      }
+      final location = _store.fetchDriverLocation(profile.userId);
+      final distance = _distanceBetween(pickup, location);
+      if (smallestDistance == null || distance < smallestDistance) {
+        smallestDistance = distance;
+        selectedDriver = profile;
+        continue;
+      }
+      if (distance == smallestDistance &&
+          selectedDriver != null &&
+          profile.userId.compareTo(selectedDriver.userId) < 0) {
+        selectedDriver = profile;
+      }
+    }
+
+    return selectedDriver;
+  }
+
+  void _releaseDriver(Trip trip) {
+    final driverId = trip.driverId;
+    if (driverId == null) {
+      return;
+    }
+    final driverProfile = _store.fetchDriverProfile(driverId);
+    _store.updateDriverProfile(
+      driverProfile.copyWith(
+        availability: DriverAvailability.online,
+        activeTripId: null,
+      ),
+    );
+  }
+
+  double _distanceBetween(GeoPoint start, GeoPoint end) {
+    final latDelta = start.latitude - end.latitude;
+    final lngDelta = start.longitude - end.longitude;
+    return math.sqrt(latDelta * latDelta + lngDelta * lngDelta);
+  }
+}

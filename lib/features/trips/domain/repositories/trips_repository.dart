@@ -1,0 +1,34 @@
+import '../entities/driver_response.dart';
+import '../entities/geo_point.dart';
+import '../entities/trip.dart';
+import '../entities/trip_status.dart';
+
+abstract class TripsRepository {
+  Future<Trip> createImmediateTripRequest({
+    required String clientId,
+    required GeoPoint pickup,
+    required GeoPoint destination,
+  });
+
+  Future<Trip> assignDriver({
+    required String tripId,
+  });
+
+  Future<Trip> driverRespond({
+    required String tripId,
+    required DriverResponse response,
+  });
+
+  Future<Trip> updateTripStatus({
+    required String tripId,
+    required TripStatus nextStatus,
+  });
+
+  Stream<Trip> watchTrip({
+    required String tripId,
+  });
+
+  Stream<List<Trip>> watchDriverInbox({
+    required String driverId,
+  });
+}

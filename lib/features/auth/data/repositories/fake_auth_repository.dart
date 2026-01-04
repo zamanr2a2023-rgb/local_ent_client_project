@@ -64,10 +64,19 @@ class FakeAuthRepository implements AuthRepository {
     if (email.startsWith('client@')) {
       return UserRole.client;
     }
+    if (email.startsWith('cliente')) {
+      return UserRole.client;
+    }
     if (email.startsWith('driver@')) {
       return UserRole.driver;
     }
+    if (email.startsWith('motorista')) {
+      return UserRole.driver;
+    }
     if (email.startsWith('admin@')) {
+      return UserRole.admin;
+    }
+    if (email.startsWith('admin')) {
       return UserRole.admin;
     }
     return null;

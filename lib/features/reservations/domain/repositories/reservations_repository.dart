@@ -1,0 +1,16 @@
+import '../entities/reservation.dart';
+import '../../../trips/domain/entities/geo_point.dart';
+
+abstract class ReservationsRepository {
+  Future<Reservation> createReservation({
+    required String clientId,
+    required DateTime scheduledAt,
+    required GeoPoint pickup,
+    required GeoPoint destination,
+    String? notes,
+  });
+
+  Future<List<Reservation>> dispatchDueReservations({
+    required DateTime now,
+  });
+}

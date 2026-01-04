@@ -1,0 +1,4 @@
+enum DriverResponse {
+  accept,
+  decline,
+}

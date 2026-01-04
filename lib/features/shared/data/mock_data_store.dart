@@ -1,0 +1,385 @@
+import 'dart:async';
+import 'dart:developer';
+
+import '../../audit/domain/entities/audit_log_entry.dart';
+import '../../auth/domain/entities/user_account.dart';
+import '../../profiles/domain/entities/driver_profile.dart';
+import '../../profiles/domain/entities/user_profile.dart';
+import '../../tariffs/domain/entities/tariff_config.dart';
+import '../../tariffs/domain/entities/tariff_multipliers.dart';
+import '../../trips/domain/entities/geo_point.dart';
+import '../../trips/domain/entities/trip.dart';
+import '../../trips/domain/entities/trip_status.dart';
+import '../../fleet/domain/entities/vehicle.dart';
+import '../../reservations/domain/entities/reservation.dart';
+
+class MockDataStore {
+  MockDataStore() {
+    _seedData();
+  }
+
+  final Map<String, UserProfile> _userProfiles = {};
+  final Map<String, DriverProfile> _driverProfiles = {};
+  final Map<String, GeoPoint> _driverLocations = {};
+  final Map<String, Vehicle> _vehicles = {};
+  final Map<String, Trip> _trips = {};
+  final Map<String, Reservation> _reservations = {};
+  final List<AuditLogEntry> _auditLog = [];
+  final Map<String, String> _passwordByEmail = {};
+  final Map<String, String> _userIdByEmail = {};
+
+  TariffConfig _tariffConfig = const TariffConfig(
+    id: 'default-tariff',
+    baseFareCents: 300,
+    perKilometerCents: 120,
+    perMinuteCents: 35,
+    minimumFareCents: 450,
+    cancellationFeeCents: 250,
+    currencyCode: 'EUR',
+  );
+
+  TariffMultipliers _tariffMultipliers = const TariffMultipliers(
+    peakMultiplier: 1.2,
+    nightMultiplier: 1.35,
+  );
+
+  int _tripCounter = 0;
+  int _reservationCounter = 0;
+  UserProfile? _currentSession;
+
+  final StreamController<UserProfile?> _sessionController =
+      StreamController<UserProfile?>.broadcast();
+  final StreamController<List<AuditLogEntry>> _auditController =
+      StreamController<List<AuditLogEntry>>.broadcast();
+  final StreamController<List<DriverProfile>> _driverController =
+      StreamController<List<DriverProfile>>.broadcast();
+  final Map<String, StreamController<Trip>> _tripControllers = {};
+  final Map<String, StreamController<List<Trip>>> _driverInboxControllers = {};
+  final StreamController<TariffConfig> _tariffController =
+      StreamController<TariffConfig>.broadcast();
+  final StreamController<TariffMultipliers> _tariffMultipliersController =
+      StreamController<TariffMultipliers>.broadcast();
+
+  UserProfile? get currentSession => _currentSession;
+
+  Stream<UserProfile?> watchSession() {
+    return _sessionController.stream;
+  }
+
+  void setSession(UserProfile? profile) {
+    _currentSession = profile;
+    _sessionController.add(profile);
+  }
+
+  UserProfile? findUserByEmail(String email) {
+    final userId = _userIdByEmail[email];
+    if (userId == null) {
+      return null;
+    }
+    return _userProfiles[userId];
+  }
+
+  String? findPasswordForEmail(String email) {
+    return _passwordByEmail[email];
+  }
+
+  UserProfile fetchUserProfile(String userId) {
+    final profile = _userProfiles[userId];
+    if (profile == null) {
+      throw StateError('User profile not found for id=$userId');
+    }
+    return profile;
+  }
+
+  UserProfile updateUserProfile(UserProfile profile) {
+    _userProfiles[profile.id] = profile;
+    return profile;
+  }
+
+  DriverProfile fetchDriverProfile(String driverId) {
+    final profile = _driverProfiles[driverId];
+    if (profile == null) {
+      throw StateError('Driver profile not found for id=$driverId');
+    }
+    return profile;
+  }
+
+  DriverProfile updateDriverProfile(DriverProfile profile) {
+    _driverProfiles[profile.userId] = profile;
+    _driverController.add(_driverProfiles.values.toList(growable: false));
+    return profile;
+  }
+
+  GeoPoint fetchDriverLocation(String driverId) {
+    final location = _driverLocations[driverId];
+    if (location == null) {
+      throw StateError('Driver location not found for id=$driverId');
+    }
+    return location;
+  }
+
+  Stream<List<DriverProfile>> watchDriverProfiles() {
+    return _driverController.stream;
+  }
+
+  List<DriverProfile> fetchDriverProfiles() {
+    return _driverProfiles.values.toList(growable: false);
+  }
+
+  Vehicle fetchVehicle(String vehicleId) {
+    final vehicle = _vehicles[vehicleId];
+    if (vehicle == null) {
+      throw StateError('Vehicle not found for id=$vehicleId');
+    }
+    return vehicle;
+  }
+
+  List<Vehicle> fetchVehicles() {
+    return _vehicles.values.toList(growable: false);
+  }
+
+  TariffConfig get tariffConfig => _tariffConfig;
+  TariffMultipliers get tariffMultipliers => _tariffMultipliers;
+
+  Stream<TariffConfig> watchTariffConfig() {
+    return _tariffController.stream;
+  }
+
+  Stream<TariffMultipliers> watchTariffMultipliers() {
+    return _tariffMultipliersController.stream;
+  }
+
+  void updateTariffConfig(TariffConfig config) {
+    _tariffConfig = config;
+    _tariffController.add(config);
+  }
+
+  void updateTariffMultipliers(TariffMultipliers multipliers) {
+    _tariffMultipliers = multipliers;
+    _tariffMultipliersController.add(multipliers);
+  }
+
+  Trip createTrip({
+    required String riderId,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
+  }) {
+    final tripId = 'trip-${_tripCounter + 1}';
+    _tripCounter += 1;
+    final now = DateTime.now();
+    final trip = Trip(
+      id: tripId,
+      riderId: riderId,
+      status: TripStatus.requested,
+      requestedAt: now,
+      updatedAt: now,
+      pickup: pickup,
+      dropoff: dropoff,
+    );
+    _trips[tripId] = trip;
+    _emitTripUpdate(trip);
+    return trip;
+  }
+
+  Trip updateTrip(Trip trip) {
+    _trips[trip.id] = trip;
+    _emitTripUpdate(trip);
+    return trip;
+  }
+
+  Trip fetchTrip(String tripId) {
+    final trip = _trips[tripId];
+    if (trip == null) {
+      throw StateError('Trip not found for id=$tripId');
+    }
+    return trip;
+  }
+
+  Reservation createReservation({
+    required String riderId,
+    required DateTime scheduledAt,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
+    String? notes,
+  }) {
+    final reservationId = 'reservation-${_reservationCounter + 1}';
+    _reservationCounter += 1;
+    final reservation = Reservation(
+      id: reservationId,
+      riderId: riderId,
+      scheduledAt: scheduledAt,
+      pickup: pickup,
+      dropoff: dropoff,
+      notes: notes,
+    );
+    _reservations[reservationId] = reservation;
+    return reservation;
+  }
+
+  List<Reservation> dispatchDueReservations(DateTime now) {
+    return _reservations.values
+        .where((reservation) => !reservation.scheduledAt.isAfter(now))
+        .toList(growable: false);
+  }
+
+  List<Trip> fetchTrips() {
+    return _trips.values.toList(growable: false);
+  }
+
+  Stream<Trip> watchTrip(String tripId) {
+    final controller = _tripControllers.putIfAbsent(
+      tripId,
+      () => StreamController<Trip>.broadcast(),
+    );
+    final existing = _trips[tripId];
+    if (existing != null) {
+      controller.add(existing);
+    }
+    return controller.stream;
+  }
+
+  Stream<List<Trip>> watchDriverInbox(String driverId) {
+    final controller = _driverInboxControllers.putIfAbsent(
+      driverId,
+      () => StreamController<List<Trip>>.broadcast(),
+    );
+    controller.add(_buildDriverInbox(driverId));
+    return controller.stream;
+  }
+
+  List<Trip> fetchDriverInbox(String driverId) {
+    return _buildDriverInbox(driverId);
+  }
+
+  void appendAuditLog(AuditLogEntry entry) {
+    _auditLog.add(entry);
+    _auditController.add(List<AuditLogEntry>.unmodifiable(_auditLog));
+  }
+
+  Stream<List<AuditLogEntry>> watchAuditLog() {
+    _auditController.add(List<AuditLogEntry>.unmodifiable(_auditLog));
+    return _auditController.stream;
+  }
+
+  void seedDriverAvailability() {
+    _driverController.add(_driverProfiles.values.toList(growable: false));
+  }
+
+  void _emitTripUpdate(Trip trip) {
+    final controller = _tripControllers[trip.id];
+    controller?.add(trip);
+    if (trip.driverId != null) {
+      _driverInboxControllers[trip.driverId!]
+          ?.add(_buildDriverInbox(trip.driverId!));
+    }
+  }
+
+  List<Trip> _buildDriverInbox(String driverId) {
+    return _trips.values
+        .where(
+          (trip) =>
+              trip.driverId == driverId && trip.status == TripStatus.assigned,
+        )
+        .toList(growable: false);
+  }
+
+  void _seedData() {
+    log('Seeding mock data store.', name: 'MockDataStore');
+    const clients = [
+      UserProfile(
+        id: 'client-1',
+        role: UserRole.client,
+        displayName: 'Cliente Ana',
+        balanceCents: 1200,
+        debtLimitCents: -2000,
+        email: 'cliente1@local.pt',
+      ),
+      UserProfile(
+        id: 'client-2',
+        role: UserRole.client,
+        displayName: 'Cliente Bruno',
+        balanceCents: -500,
+        debtLimitCents: -2000,
+        email: 'cliente2@local.pt',
+      ),
+    ];
+
+    const drivers = [
+      UserProfile(
+        id: 'driver-1',
+        role: UserRole.driver,
+        displayName: 'Motorista Carla',
+        balanceCents: 0,
+        debtLimitCents: -2000,
+        email: 'motorista1@local.pt',
+      ),
+      UserProfile(
+        id: 'driver-2',
+        role: UserRole.driver,
+        displayName: 'Motorista Duarte',
+        balanceCents: 0,
+        debtLimitCents: -2000,
+        email: 'motorista2@local.pt',
+      ),
+    ];
+
+    const admin = UserProfile(
+      id: 'admin-1',
+      role: UserRole.admin,
+      displayName: 'Admin Sofia',
+      balanceCents: 0,
+      debtLimitCents: -2000,
+      email: 'admin@local.pt',
+    );
+
+    for (final profile in [...clients, ...drivers, admin]) {
+      _userProfiles[profile.id] = profile;
+      final email = profile.email ?? profile.id;
+      _userIdByEmail[email] = profile.id;
+      _passwordByEmail[email] = 'password123';
+    }
+
+    const driverProfiles = [
+      DriverProfile(
+        userId: 'driver-1',
+        availability: DriverAvailability.online,
+        currentVehicleId: 'vehicle-1',
+      ),
+      DriverProfile(
+        userId: 'driver-2',
+        availability: DriverAvailability.online,
+        currentVehicleId: 'vehicle-2',
+      ),
+    ];
+
+    for (final driverProfile in driverProfiles) {
+      _driverProfiles[driverProfile.userId] = driverProfile;
+    }
+
+    _driverLocations.addAll({
+      'driver-1': const GeoPoint(latitude: 38.7223, longitude: -9.1393),
+      'driver-2': const GeoPoint(latitude: 38.7369, longitude: -9.1427),
+    });
+
+    _vehicles.addAll({
+      'vehicle-1': const Vehicle(
+        id: 'vehicle-1',
+        licensePlate: 'AA-10-BB',
+        make: 'Local Motors',
+        model: 'Sedan',
+        color: 'Cinza',
+        capacity: 4,
+      ),
+      'vehicle-2': const Vehicle(
+        id: 'vehicle-2',
+        licensePlate: 'CC-20-DD',
+        make: 'Local Motors',
+        model: 'SUV',
+        color: 'Preto',
+        capacity: 6,
+      ),
+    });
+
+    seedDriverAvailability();
+  }
+}
