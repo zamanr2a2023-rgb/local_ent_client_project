@@ -1,0 +1,464 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Local Transport",
+  "routeLoginTitle": "Iniciar sessão",
+  "routeClientHomeTitle": "Início do cliente",
+  "routeSavedPlacesTitle": "Locais guardados",
+  "routeDriverHomeTitle": "Início do motorista",
+  "routeDriverRequestsTitle": "Pedidos pendentes",
+  "routeTripTitle": "Viagem",
+  "routeChatTitle": "Chat",
+  "routePaymentSummaryTitle": "Pagamento",
+  "routeTripRatingTitle": "Avaliar viagem",
+  "routeOnboardingTitle": "Bem-vindo",
+  "routeNotFoundTitle": "Não encontrado",
+  "routeNotFoundMessage": "A página solicitada não foi encontrada.",
+  "chatMissingTripMessage": "O chat não está disponível sem uma viagem ativa.",
+  "onboardingWelcomeTitle": "Bem-vindo ao Local Transport",
+  "onboardingWelcomeMessage": "Veja motoristas e viagens próximos no mapa após iniciar sessão.",
+  "onboardingStartAction": "Começar",
+  "onboardingBackAction": "Voltar",
+  "backAction": "Voltar",
+  "onboardingLocationTitle": "A localização ajuda",
+  "onboardingLocationMessage": "A sua localização permite mostrar motoristas próximos e melhorar a precisão das recolhas.",
+  "onboardingLocationAllowAction": "Permitir localização",
+  "onboardingLocationSkipAction": "Agora não",
+  "loginTitle": "Iniciar sessão",
+  "loginSubtitle": "Introduza as suas credenciais de trabalho para aceder ao Local Transport.",
+  "authFailureTitle": "Não foi possível iniciar sessão",
+  "dismissAction": "Fechar",
+  "skipAction": "Ignorar",
+  "cancelAction": "Cancelar",
+  "saveAction": "Guardar",
+  "editAction": "Editar",
+  "deleteAction": "Eliminar",
+  "accountAction": "Conta",
+  "accountSheetTitle": "A sua conta",
+  "accountSheetSubtitle": "Gerir sessão e preferências",
+  "accountSheetSignedInLabel": "Sessão iniciada",
+  "accountSheetPreferencesHint": "As preferências ficam disponíveis em breve.",
+  "logoutAction": "Terminar sessão",
+  "logoutConfirmTitle": "Terminar sessão?",
+  "logoutConfirmMessage": "Tem a certeza de que pretende terminar a sessão?",
+  "logoutFailedMessage": "Não foi possível terminar a sessão. Tente novamente.",
+  "emailLabel": "Email",
+  "emailHint": "client@localtransport.com",
+  "passwordLabel": "Palavra-passe",
+  "passwordHint": "Introduza a sua palavra-passe",
+  "loginCta": "Entrar",
+  "authMissingCredentials": "O email e a palavra-passe são obrigatórios.",
+  "authInvalidEmail": "O endereço de email não é válido.",
+  "authUnsupportedRole": "A conta não tem um perfil suportado.",
+  "authGenericError": "Não foi possível iniciar sessão de momento. Tente novamente.",
+  "clientHomeGreeting": "Olá, {name}",
+  "@clientHomeGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "clientHomeSubtitle": "Planeie a sua próxima viagem com conforto.",
+  "clientHomeServiceArea": "Cabo Verde",
+  "clientHomeSheetTitle": "Viagens próximas",
+  "clientHomeRequestSheetTitle": "Pedir viagem",
+  "clientHomeCompactSearchPlaceholder": "Definir recolha e destino",
+  "clientHomeRideOptionsTitle": "Opções de viagem",
+  "clientHomeConfirmRideTitle": "Confirmar viagem",
+  "clientHomeConfirmSummaryTitle": "Resumo da viagem",
+  "clientHomeRideOptionLabel": "Opção",
+  "clientHomeNoDriversAvailableMessage": "Sem motoristas disponíveis neste momento.",
+  "clientHomeRideRequestSuccessMessage": "Pedido enviado. Viagem {tripId} criada.",
+  "@clientHomeRideRequestSuccessMessage": {
+    "description": "Mensagem de sucesso após criar o pedido de viagem.",
+    "placeholders": {
+      "tripId": {}
+    }
+  },
+  "clientHomeRecentDestinationsTitle": "Destinos recentes",
+  "clientHomeRecentPickupsTitle": "Recolhas recentes",
+  "clientHomeRecentLocationsEmptyMessage": "Ainda não existem locais recentes.",
+  "clientHomeSetLocationOnMap": "Definir local no mapa",
+  "clientHomeSetLocationOnMapSubtitle": "Mova o mapa para ajustar o pino.",
+  "clientHomeSavedPlacesCta": "Locais guardados",
+  "clientHomeSavedPlacesSubtitle": "Gerir casa, trabalho e outros.",
+  "clientHomeRideNowChip": "Viajar agora",
+  "clientHomeScheduleLaterChip": "Agendar para mais tarde",
+  "clientHomeSuggestedDestinationsTitle": "Destinos sugeridos",
+  "clientHomePickupEntryTitle": "Defina a recolha",
+  "clientHomePickupEntrySubtitle": "Confirme o local de recolha para continuar.",
+  "clientHomeConfirmPickupCta": "Confirmar recolha",
+  "clientHomeDestinationEntryTitle": "Defina o destino",
+  "clientHomeDestinationEntrySubtitle": "Confirme o destino para ver as opções de viagem.",
+  "clientHomeConfirmDestinationCta": "Confirmar destino",
+  "clientHomeMatchedLocationsTitle": "Localizações correspondentes",
+  "clientHomeMatchedLocationsEmptyMessage": "Não foram encontradas localizações.",
+  "clientHomeMatchedLocationsLoadFailedMessage": "Não foi possível carregar as localizações correspondentes.",
+  "clientHomeSetDestinationTitle": "Defina o seu destino",
+  "clientHomeDragMapHint": "Arraste o mapa para mover o pino",
+  "clientHomeRecenterAction": "Centrar mapa",
+  "clientHomeSelectedLocationLabel": "Local selecionado",
+  "clientHomeSearchDestinationCta": "Pesquisar destino",
+  "clientHomePlanRideTitle": "Planear a viagem",
+  "clientHomePaymentMethodCta": "Método de pagamento",
+  "clientHomeRideOptionsFailedMessage": "Não foi possível carregar as opções de viagem.",
+  "clientHomeRideOptionSimpleTitle": "Simples",
+  "clientHomeRideOptionSimpleSubtitle": "Uma viagem cómoda para o dia a dia.",
+  "clientHomeRideOptionPremiumTitle": "Premium",
+  "clientHomeRideOptionPremiumSubtitle": "Mais espaço e silêncio para relaxar.",
+  "clientHomeRideOptionSharedTitle": "Partilhada",
+  "clientHomeRideOptionSharedSubtitle": "Preço reduzido com recolhas próximas.",
+  "clientHomeRideOptionsEmptyMessage": "Não existem opções de viagem disponíveis de momento.",
+  "clientHomeSeatsLabel": "Lugares",
+  "clientHomeSeatsValue": "{count} lugares",
+  "@clientHomeSeatsValue": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "clientHomeWaitTimeLabel": "Tempo de espera",
+  "clientHomeEtaLabel": "ETA",
+  "clientHomeRideDurationLabel": "Duração",
+  "clientHomeEstimatedPriceLabel": "Tarifa estimada",
+  "clientHomeConfirmRideWithOptionCta": "Escolher {option}",
+  "@clientHomeConfirmRideWithOptionCta": {
+    "placeholders": {
+      "option": {}
+    }
+  },
+  "confirmLocationCta": "Confirmar localização",
+  "confirmRideCta": "Confirmar viagem",
+  "clientHomeRequestingRideTitle": "A pedir viagem",
+  "clientHomeRequestingRideSubtitle": "Estamos a encontrar um motorista próximo.",
+  "pickupInputHint": "Localização atual",
+  "destinationInputTitle": "Para onde vamos?",
+  "destinationInputLabel": "Destino",
+  "destinationInputHint": "Introduza a morada ou local",
+  "destinationInputHelper": "Pode ajustar o destino no mapa mais tarde.",
+  "rideOptionsLoadFailedMessage": "Não foi possível carregar as opções de viagem.",
+  "destinationSuggestionsLoadFailedMessage": "Não foi possível carregar os destinos sugeridos.",
+  "rideOptionBasicLabel": "Básico",
+  "rideOptionBasicDescription": "Conforto diário",
+  "rideOptionPremiumLabel": "Premium",
+  "rideOptionPremiumDescription": "Mais espaço e silêncio",
+  "rideOptionSharedLabel": "Partilhado",
+  "rideOptionSharedDescription": "Tarifa mais baixa com paragens",
+  "rideOptionEtaLabel": "Chegada em {eta}",
+  "@rideOptionEtaLabel": {
+    "placeholders": {
+      "eta": {}
+    }
+  },
+  "destinationSuggestionHomeLabel": "Casa",
+  "destinationSuggestionHomeSubtitle": "Morada guardada",
+  "destinationSuggestionWorkLabel": "Trabalho",
+  "destinationSuggestionWorkSubtitle": "Destino frequente",
+  "destinationSuggestionAirportLabel": "Aeroporto",
+  "destinationSuggestionAirportSubtitle": "Terminal principal",
+  "destinationSuggestionCityCenterLabel": "Centro da cidade",
+  "destinationSuggestionCityCenterSubtitle": "Zona central",
+  "destinationSuggestionTrainStationLabel": "Estação",
+  "destinationSuggestionTrainStationSubtitle": "Plataforma principal",
+  "savedPlacesTitle": "Locais guardados",
+  "savedPlacesEmptyMessage": "Ainda não existem locais guardados.",
+  "savedPlacesLoadFailedMessage": "Não foi possível carregar os locais guardados.",
+  "savedPlacesHomeLabel": "Casa",
+  "savedPlacesWorkLabel": "Trabalho",
+  "savedPlacesAddHomeLabel": "Adicionar casa",
+  "savedPlacesAddWorkLabel": "Adicionar trabalho",
+  "savedPlacesCustomSectionTitle": "Locais guardados",
+  "savedPlacesAddNewCta": "Adicionar novo local",
+  "savedPlacesDeleteTitle": "Eliminar local guardado?",
+  "savedPlacesDeleteMessage": "Este local guardado será removido.",
+  "savedPlacesAddHomeTitle": "Adicionar casa",
+  "savedPlacesAddWorkTitle": "Adicionar trabalho",
+  "savedPlacesAddCustomTitle": "Adicionar novo local",
+  "savedPlacesLabelField": "Etiqueta",
+  "savedPlacesLabelHint": "ex.: Ginásio",
+  "savedPlacesAddressField": "Morada",
+  "savedPlacesAddressHint": "Introduza uma morada",
+  "driverHomeGreeting": "Olá, {name}",
+  "@driverHomeGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "driverHomeSubtitle": "Esteja pronto para aceitar novas viagens.",
+  "driverAvailabilityTitle": "Disponibilidade",
+  "availableDriversTitle": "Motoristas disponíveis",
+  "driverAvailabilityLoadFailed": "Não foi possível carregar a disponibilidade dos motoristas.",
+  "noDriversAvailable": "Não há motoristas disponíveis de momento.",
+  "driverStatusOnline": "Online",
+  "driverStatusOffline": "Offline",
+  "mapUnavailableTitle": "Mapa indisponível",
+  "mapDisabledMessage": "O Google Maps está desativado nesta versão.",
+  "mapUnavailableWebMessage": "O Google Maps não está disponível na web.",
+  "mapMissingApiKeyMessage": "A chave da API do Google Maps está em falta.",
+  "mapPlatformUnavailableMessage": "A integração do Google Maps não está disponível.",
+  "mapPlatformErrorMessage": "Não foi possível verificar a disponibilidade do Google Maps.",
+  "mapUnavailableMessage": "O Google Maps não está disponível.",
+  "mapDisabledTrackingMessage": "O Google Maps está desativado nesta versão. Acompanhe viagens na app móvel.",
+  "mapDisabledNavigationMessage": "O Google Maps está desativado nesta versão. Use a app móvel para navegação.",
+  "defaultClientName": "Cliente",
+  "defaultDriverName": "Motorista",
+  "locationAccessNeededTitle": "Acesso à localização necessário",
+  "locationAccessNeededMessage": "Ative a localização para mostrar a sua posição no mapa.",
+  "locationBlockedTitle": "Localização bloqueada",
+  "locationBlockedMessage": "Abra as definições para permitir a localização para o Local Transport.",
+  "locationUnavailableTitle": "Localização indisponível",
+  "locationPermissionCheckFailed": "Não foi possível verificar a permissão de localização.",
+  "locationPermissionRequestFailed": "Não foi possível pedir a permissão de localização.",
+  "locationPermissionOpenSettingsFailed": "Não foi possível abrir as definições neste momento.",
+  "allowAction": "Permitir",
+  "openSettingsAction": "Abrir definições",
+  "locationBroadcastNeededMessage": "Ative a localização para partilhar a sua posição com os passageiros.",
+  "locationBlockedSettingsMessage": "Abra as definições para permitir as permissões de localização.",
+  "driversUnavailableTitle": "Motoristas indisponíveis",
+  "driversLoadFailedMessage": "Não foi possível carregar motoristas neste momento.",
+  "requestTripCta": "Pedir viagem",
+  "selectDriverToContinueHelper": "Selecione um motorista para continuar",
+  "driverSelectedLabel": "Motorista selecionado",
+  "continueWithDriverCta": "Continuar com {driverName}",
+  "@continueWithDriverCta": {
+    "placeholders": {
+      "driverName": {}
+    }
+  },
+  "welcomeDriver": "Bem-vindo, {name}",
+  "@welcomeDriver": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "driverOnlineStatus": "Está online",
+  "driverOfflineStatus": "Está offline",
+  "driverAvailabilityWatchFailed": "Não foi possível carregar a disponibilidade.",
+  "driverAvailabilityUpdateFailed": "Não foi possível atualizar a disponibilidade.",
+  "noActiveTripTitle": "Sem viagem ativa",
+  "noActiveTripMessage": "Verifique os pedidos pendentes para aceitar a próxima viagem.",
+  "viewIncomingRequestsCta": "Ver pedidos pendentes",
+  "currentTripTitle": "Viagem atual",
+  "tripClientLabel": "Cliente: {client}",
+  "@tripClientLabel": {
+    "placeholders": {
+      "client": {}
+    }
+  },
+  "tripPickupLabel": "Recolha: {location}",
+  "@tripPickupLabel": {
+    "placeholders": {
+      "location": {}
+    }
+  },
+  "tripDestinationLabel": "Destino: {location}",
+  "@tripDestinationLabel": {
+    "placeholders": {
+      "location": {}
+    }
+  },
+  "tripStatusLabel": "Estado",
+  "tripFareLabel": "Tarifa",
+  "tripDistanceLabel": "Distância",
+  "tripEtaLabel": "ETA",
+  "paymentSummaryTitle": "Resumo do pagamento",
+  "paymentSummarySubtitle": "Revise o resumo da viagem e confirme o método de pagamento.",
+  "paymentSummaryFailedTitle": "Detalhes de pagamento indisponíveis",
+  "paymentDetailsLoadFailedMessage": "Não foi possível carregar os detalhes de pagamento neste momento.",
+  "paymentMethodUpdateFailedMessage": "Não foi possível atualizar o método de pagamento neste momento.",
+  "paymentBreakdownTitle": "Resumo da viagem",
+  "paymentDistanceLabel": "Distância",
+  "paymentDurationLabel": "Duração",
+  "paymentTotalLabel": "Tarifa total",
+  "paymentMethodSectionTitle": "Método de pagamento",
+  "paymentMethodCardLabel": "Cartão •••• {lastFour}",
+  "@paymentMethodCardLabel": {
+    "placeholders": {
+      "lastFour": {}
+    }
+  },
+  "paymentMethodCashLabel": "Dinheiro",
+  "paymentMethodWalletLabel": "Carteira",
+  "paymentContinueCta": "Continuar para avaliação",
+  "tripRatingTitle": "Avaliar a viagem",
+  "tripRatingSubtitle": "Partilhe feedback para melhorar a experiência.",
+  "tripRatingPrompt": "Como foi a viagem?",
+  "tripRatingFeedbackLabel": "Comentário adicional (opcional)",
+  "tripRatingFeedbackHint": "Partilhe o que devemos saber",
+  "tripRatingSubmitCta": "Enviar avaliação",
+  "tripRatingFailedTitle": "Não foi possível enviar a avaliação",
+  "tripRatingSubmitFailedMessage": "Não foi possível enviar a avaliação neste momento.",
+  "priceValue": "{price}",
+  "@priceValue": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "distanceValue": "{distance} km",
+  "@distanceValue": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "durationMinutesValue": "{minutes} min",
+  "@durationMinutesValue": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "openTripDetailsCta": "Abrir detalhes da viagem",
+  "tripStatusRequested": "Pedido",
+  "tripStatusAccepted": "Aceite",
+  "tripStatusArrived": "Chegado",
+  "tripStatusInProgress": "Em curso",
+  "tripStatusCompleted": "Concluído",
+  "tripStatusCancelled": "Cancelado",
+  "acceptTripCta": "Aceitar viagem",
+  "markArrivalCta": "Marcar chegada",
+  "startTripCta": "Iniciar viagem",
+  "endTripCta": "Terminar viagem",
+  "tripStatusLabelValue": "Estado: {status}",
+  "@tripStatusLabelValue": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "tripFareValue": "Tarifa: {price}",
+  "@tripFareValue": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "requestTripTitle": "Pedir viagem",
+  "pickupLabel": "Recolha",
+  "destinationLabel": "Destino",
+  "locationPending": "A aguardar confirmação",
+  "locationConfirmed": "Local confirmado",
+  "tripUpdateFailedTitle": "Falha ao atualizar a viagem",
+  "confirmPickupCta": "Confirmar recolha",
+  "confirmDestinationCta": "Confirmar destino",
+  "confirmRequestCta": "Confirmar pedido",
+  "cancelRequestCta": "Cancelar pedido",
+  "contactDriverCta": "Contactar motorista",
+  "driverRatingLabel": "Avaliação",
+  "driverRatingUnavailable": "Sem avaliações",
+  "reviewConfirmationCardTitle": "Motorista e estimativa",
+  "valueUnavailable": "Indisponível",
+  "clearAction": "Limpar",
+  "estimatedFareTitle": "Estimativa da viagem",
+  "selectPickupTitle": "Selecionar local de recolha",
+  "selectPickupDescription": "Desloque o mapa até ao ponto de recolha e confirme.",
+  "selectDestinationTitle": "Selecionar destino",
+  "selectDestinationDescription": "Ajuste o mapa até ao destino e confirme.",
+  "reviewConfirmTitle": "Rever e confirmar",
+  "reviewConfirmDescription": "Verifique a estimativa e confirme o pedido.",
+  "tripEstimateFailedMessage": "Não foi possível calcular a estimativa da viagem.",
+  "tripRequestFailedMessage": "Não foi possível pedir a viagem.",
+  "tripWatchFailedMessage": "Não foi possível acompanhar a viagem.",
+  "tripUpdateFailedMessage": "Não foi possível atualizar a viagem.",
+  "tripTrackingTitle": "Acompanhamento da viagem",
+  "tripDataUnavailableMessage": "Os dados da viagem ainda não estão disponíveis.",
+  "waitingForTripDetailsMessage": "A aguardar detalhes da viagem...",
+  "etaCountdownLabel": "Chegada estimada",
+  "etaCountdownValue": "{minutes}:{seconds}",
+  "@etaCountdownValue": {
+    "placeholders": {
+      "minutes": {},
+      "seconds": {}
+    }
+  },
+  "driverLabel": "Motorista: {name}",
+  "@driverLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "vehicleLabel": "Veículo: {model} • {plate}",
+  "@vehicleLabel": {
+    "placeholders": {
+      "model": {},
+      "plate": {}
+    }
+  },
+  "shareEtaTitle": "ETA da viagem",
+  "shareEtaSubject": "ETA da viagem",
+  "shareEtaDriverLabel": "Motorista:",
+  "shareEtaClientLabel": "Cliente:",
+  "shareEtaEtaLabel": "Chegada estimada:",
+  "shareEtaFooterLabel": "Enviado via",
+  "chatTitle": "Chat",
+  "shareEtaCta": "Partilhar ETA",
+  "safetyEmergencyCta": "Segurança/Emergência",
+  "openInGoogleMapsCta": "Abrir no Google Maps",
+  "cancelTripCta": "Cancelar viagem",
+  "safetySheetTitle": "Precisa de ajuda?",
+  "safetySheetSubtitle": "Contacte a emergência ou o apoio para assistência imediata.",
+  "safetyEmergencyNumber": "112",
+  "safetySupportNumber": "800123456",
+  "safetyEmergencyCallCta": "Ligar para a emergência ({number})",
+  "@safetyEmergencyCallCta": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "safetySupportCallCta": "Ligar para o apoio ({number})",
+  "@safetySupportCallCta": {
+    "placeholders": {
+      "number": {}
+    }
+  },
+  "activeTripTitle": "Viagem ativa",
+  "routeUpdateTitle": "Atualização de rota",
+  "routeUpdateFailedMessage": "Não foi possível atualizar a rota.",
+  "noActiveTripAssignedMessage": "Ainda não foi atribuída uma viagem ativa.",
+  "noActiveTripIncomingMessage": "Consulte os pedidos pendentes para aceitar uma viagem.",
+  "driverTripWatchFailed": "Não foi possível carregar a viagem ativa.",
+  "driverTripUpdateFailed": "Não foi possível atualizar a viagem.",
+  "incomingRequestsTitle": "Pedidos pendentes",
+  "incomingRequestsSubtitle": "Olá {name}, reveja e responda aos pedidos atribuídos.",
+  "@incomingRequestsSubtitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "requestsTitle": "Pedidos",
+  "requestsUnavailableTitle": "Pedidos indisponíveis",
+  "requestsLoadFailedMessage": "Não foi possível carregar os pedidos de viagem.",
+  "noIncomingRequestsMessage": "Não há pedidos pendentes neste momento.",
+  "tripIdLabel": "Viagem {id}",
+  "@tripIdLabel": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "tripRouteSummary": "Recolha {pickup} → {destination}",
+  "@tripRouteSummary": {
+    "placeholders": {
+      "pickup": {},
+      "destination": {}
+    }
+  },
+  "tripRouteLabelsSummary": "{pickup} → {destination}",
+  "@tripRouteLabelsSummary": {
+    "placeholders": {
+      "pickup": {},
+      "destination": {}
+    }
+  },
+  "selectRequestMessage": "Selecione um pedido para ver os detalhes.",
+  "tripPreviewTitle": "Pré-visualização da viagem",
+  "estimatedFareValue": "Estimativa: {price}",
+  "@estimatedFareValue": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "requestUpdateFailedMessage": "Não foi possível atualizar o pedido.",
+  "rejectTripCta": "Rejeitar",
+  "chatUnavailableTitle": "Chat indisponível",
+  "chatMessageHint": "Escreva uma mensagem ao motorista",
+  "chatSenderClientLabel": "Cliente",
+  "chatSenderDriverLabel": "Motorista",
+  "chatSenderAdminLabel": "Sistema",
+  "sendMessageAction": "Enviar",
+  "chatEmptyMessage": "Ainda não há mensagens.",
+  "chatWatchFailedMessage": "Não foi possível carregar o chat.",
+  "chatSendFailedMessage": "Não foi possível enviar a mensagem."
+}
