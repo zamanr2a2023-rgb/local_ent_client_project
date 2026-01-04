@@ -11,6 +11,7 @@ import '../../trips/domain/entities/geo_point.dart';
 import '../../trips/domain/entities/trip.dart';
 import '../../trips/domain/entities/trip_status.dart';
 import '../../fleet/domain/entities/vehicle.dart';
+import '../../reservations/domain/entities/reservation.dart';
 
 class MockDataStore {
   MockDataStore() {
@@ -22,6 +23,7 @@ class MockDataStore {
   final Map<String, GeoPoint> _driverLocations = {};
   final Map<String, Vehicle> _vehicles = {};
   final Map<String, Trip> _trips = {};
+  final Map<String, Reservation> _reservations = {};
   final List<AuditLogEntry> _auditLog = [];
   final Map<String, String> _passwordByEmail = {};
   final Map<String, String> _userIdByEmail = {};
@@ -42,6 +44,7 @@ class MockDataStore {
   );
 
   int _tripCounter = 0;
+  int _reservationCounter = 0;
   UserProfile? _currentSession;
 
   final StreamController<UserProfile?> _sessionController =
@@ -190,6 +193,33 @@ class MockDataStore {
       throw StateError('Trip not found for id=$tripId');
     }
     return trip;
+  }
+
+  Reservation createReservation({
+    required String riderId,
+    required DateTime scheduledAt,
+    required GeoPoint pickup,
+    required GeoPoint dropoff,
+    String? notes,
+  }) {
+    final reservationId = 'reservation-${_reservationCounter + 1}';
+    _reservationCounter += 1;
+    final reservation = Reservation(
+      id: reservationId,
+      riderId: riderId,
+      scheduledAt: scheduledAt,
+      pickup: pickup,
+      dropoff: dropoff,
+      notes: notes,
+    );
+    _reservations[reservationId] = reservation;
+    return reservation;
+  }
+
+  List<Reservation> dispatchDueReservations(DateTime now) {
+    return _reservations.values
+        .where((reservation) => !reservation.scheduledAt.isAfter(now))
+        .toList(growable: false);
   }
 
   List<Trip> fetchTrips() {

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get_it/get_it.dart';
 
 import '../../features/auth/data/repositories/fake_auth_repository.dart';
@@ -7,21 +9,42 @@ import '../../features/auth/domain/repositories/session_repository.dart';
 import '../../features/auth/domain/use_cases/get_current_user.dart';
 import '../../features/auth/domain/use_cases/sign_in.dart';
 import '../../features/auth/domain/use_cases/sign_out.dart';
+import '../../features/auth/domain/use_cases/sign_in_session.dart';
+import '../../features/auth/domain/use_cases/sign_out_session.dart';
+import '../../features/auth/domain/use_cases/watch_session.dart';
 import '../../features/billing/data/repositories/mock_balance_repository.dart';
 import '../../features/billing/data/repositories/mock_pricing_repository.dart';
 import '../../features/billing/domain/repositories/balance_repository.dart';
 import '../../features/billing/domain/repositories/pricing_repository.dart';
+import '../../features/billing/domain/rules/debt_limit_rule.dart';
+import '../../features/billing/domain/use_cases/apply_charge.dart';
+import '../../features/billing/domain/use_cases/can_client_request_trip.dart';
+import '../../features/billing/domain/use_cases/compute_fare.dart';
 import '../../features/trips/data/repositories/mock_trip_repository.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
+import '../../features/trips/domain/use_cases/assign_driver.dart';
+import '../../features/trips/domain/use_cases/create_immediate_trip_request.dart';
+import '../../features/trips/domain/use_cases/driver_respond_to_trip.dart';
+import '../../features/trips/domain/use_cases/update_trip_status.dart';
+import '../../features/trips/domain/use_cases/watch_driver_inbox.dart';
+import '../../features/trips/domain/use_cases/watch_trip.dart';
 import '../../features/profiles/data/repositories/mock_user_repository.dart';
 import '../../features/profiles/domain/repositories/user_repository.dart';
+import '../../features/reservations/data/repositories/mock_reservations_repository.dart';
+import '../../features/reservations/domain/repositories/reservations_repository.dart';
+import '../../features/reservations/domain/use_cases/create_reservation.dart';
+import '../../features/reservations/domain/use_cases/dispatch_due_reservations.dart';
 import '../../features/shared/data/mock_data_store.dart';
 import '../../features/tariffs/data/repositories/mock_tariff_repository.dart';
 import '../../features/tariffs/domain/repositories/tariff_repository.dart';
 import '../../features/audit/data/repositories/mock_audit_repository.dart';
 import '../../features/audit/domain/repositories/audit_repository.dart';
+import '../../features/audit/domain/use_cases/watch_audit_log.dart';
 import '../../features/admin/data/repositories/mock_admin_repository.dart';
 import '../../features/admin/domain/repositories/admin_repository.dart';
+import '../../features/admin/domain/use_cases/query_trips_report.dart';
+import '../../features/admin/domain/use_cases/update_client_balance.dart';
+import '../../features/admin/domain/use_cases/update_tariff_config.dart';
 import '../../features/location/data/datasources/device_location_data_source.dart';
 import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
 import '../../features/location/data/datasources/google_place_name_data_source.dart';
@@ -54,35 +77,78 @@ import '../../features/map/domain/repositories/map_availability_repository.dart'
 import '../../features/map/domain/repositories/map_repository.dart';
 import '../../features/map/domain/use_cases/get_map_availability.dart';
 import '../../features/map/domain/use_cases/load_available_drivers.dart';
+import '../config/app_config.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
 
 extension GetItInjectableX on GetIt {
   GetIt init() {
+    registerLazySingleton<AppConfig>(() => const AppConfig());
     registerLazySingleton<AuthRepository>(() => FakeAuthRepository());
-    registerLazySingleton<MockDataStore>(() => MockDataStore());
-    registerLazySingleton<SessionRepository>(
-      () => MockAuthRepository(get<MockDataStore>()),
+    final appConfig = get<AppConfig>();
+    log(
+      'Configuring repositories. useMockData=${appConfig.useMockData}.',
+      name: 'DependencyInjection',
     );
-    registerLazySingleton<UserRepository>(
-      () => MockUserRepository(get<MockDataStore>()),
-    );
-    registerLazySingleton<TripsRepository>(
-      () => MockTripRepository(get<MockDataStore>()),
-    );
-    registerLazySingleton<TariffRepository>(
-      () => MockTariffRepository(get<MockDataStore>()),
-    );
-    registerLazySingleton<AuditRepository>(
-      () => MockAuditRepository(get<MockDataStore>()),
-    );
-    registerLazySingleton<AdminRepository>(
-      () => MockAdminRepository(get<MockDataStore>()),
-    );
-    registerLazySingleton<BalanceRepository>(
-      () => MockBalanceRepository(get<MockDataStore>()),
-    );
-    registerLazySingleton<PricingRepository>(() => MockPricingRepository());
+    if (appConfig.useMockData) {
+      registerLazySingleton<MockDataStore>(() => MockDataStore());
+      registerLazySingleton<SessionRepository>(
+        () => MockAuthRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<UserRepository>(
+        () => MockUserRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<TripsRepository>(
+        () => MockTripRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<ReservationsRepository>(
+        () => MockReservationsRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<TariffRepository>(
+        () => MockTariffRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<AuditRepository>(
+        () => MockAuditRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<AdminRepository>(
+        () => MockAdminRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<BalanceRepository>(
+        () => MockBalanceRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<PricingRepository>(() => MockPricingRepository());
+    } else {
+      log(
+        'Firebase repositories are not wired. Falling back to mock data.',
+        name: 'DependencyInjection',
+      );
+      registerLazySingleton<MockDataStore>(() => MockDataStore());
+      registerLazySingleton<SessionRepository>(
+        () => MockAuthRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<UserRepository>(
+        () => MockUserRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<TripsRepository>(
+        () => MockTripRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<ReservationsRepository>(
+        () => MockReservationsRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<TariffRepository>(
+        () => MockTariffRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<AuditRepository>(
+        () => MockAuditRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<AdminRepository>(
+        () => MockAdminRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<BalanceRepository>(
+        () => MockBalanceRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<PricingRepository>(() => MockPricingRepository());
+    }
     registerLazySingleton<DeviceLocationDataSource>(
       () => GeolocatorDeviceLocationDataSource(),
     );
@@ -139,6 +205,64 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<SignOutUseCase>(
       () => SignOutUseCase(get<AuthRepository>()),
+    );
+    registerLazySingleton<DebtLimitRule>(() => const DebtLimitRule());
+    registerFactory<SignInSessionUseCase>(
+      () => SignInSessionUseCase(get<SessionRepository>()),
+    );
+    registerFactory<SignOutSessionUseCase>(
+      () => SignOutSessionUseCase(get<SessionRepository>()),
+    );
+    registerFactory<WatchSessionUseCase>(
+      () => WatchSessionUseCase(get<SessionRepository>()),
+    );
+    registerFactory<CreateImmediateTripRequestUseCase>(
+      () => CreateImmediateTripRequestUseCase(get<TripsRepository>()),
+    );
+    registerFactory<AssignDriverUseCase>(
+      () => AssignDriverUseCase(get<TripsRepository>()),
+    );
+    registerFactory<DriverRespondToTripUseCase>(
+      () => DriverRespondToTripUseCase(get<TripsRepository>()),
+    );
+    registerFactory<UpdateTripStatusUseCase>(
+      () => UpdateTripStatusUseCase(get<TripsRepository>()),
+    );
+    registerFactory<WatchTripUseCase>(
+      () => WatchTripUseCase(get<TripsRepository>()),
+    );
+    registerFactory<WatchDriverInboxUseCase>(
+      () => WatchDriverInboxUseCase(get<TripsRepository>()),
+    );
+    registerFactory<CreateReservationUseCase>(
+      () => CreateReservationUseCase(get<ReservationsRepository>()),
+    );
+    registerFactory<DispatchDueReservationsUseCase>(
+      () => DispatchDueReservationsUseCase(get<ReservationsRepository>()),
+    );
+    registerFactory<ComputeFareUseCase>(
+      () => ComputeFareUseCase(get<PricingRepository>()),
+    );
+    registerFactory<ApplyChargeUseCase>(
+      () => ApplyChargeUseCase(get<BalanceRepository>()),
+    );
+    registerFactory<CanClientRequestTripUseCase>(
+      () => CanClientRequestTripUseCase(
+        get<BalanceRepository>(),
+        get<DebtLimitRule>(),
+      ),
+    );
+    registerFactory<UpdateClientBalanceUseCase>(
+      () => UpdateClientBalanceUseCase(get<AdminRepository>()),
+    );
+    registerFactory<UpdateTariffConfigUseCase>(
+      () => UpdateTariffConfigUseCase(get<AdminRepository>()),
+    );
+    registerFactory<QueryTripsReportUseCase>(
+      () => QueryTripsReportUseCase(get<AdminRepository>()),
+    );
+    registerFactory<WatchAuditLogUseCase>(
+      () => WatchAuditLogUseCase(get<AuditRepository>()),
     );
     registerFactory<LoadAvailableDriversUseCase>(
       () => LoadAvailableDriversUseCase(get<MapRepository>()),
