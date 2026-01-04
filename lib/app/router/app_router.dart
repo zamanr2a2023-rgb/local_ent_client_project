@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/home/presentation/screens/home_map_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../l10n/app_localizations_ext.dart';
 import 'app_role.dart';
@@ -44,6 +45,18 @@ class AppRouter {
         );
       case AppRoutes.login:
         return _buildRouteForTarget(AppRoutes.login);
+      case AppRoutes.clientHome:
+        return _buildRoute(
+          name: AppRoutes.clientHome,
+          titleBuilder: (context) => context.l10n.routeClientHomeTitle,
+          body: const HomeMapScreen(),
+        );
+      case AppRoutes.driverHome:
+        return _buildRoute(
+          name: AppRoutes.driverHome,
+          titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
+          body: const HomeMapScreen(),
+        );
     }
 
     return _buildUnknownRoute();
@@ -64,6 +77,8 @@ class AppRouter {
     }
 
     final allowedRoles = switch (routeName) {
+      AppRoutes.clientHome => const <AppRole>{AppRole.client, AppRole.admin},
+      AppRoutes.driverHome => const <AppRole>{AppRole.driver, AppRole.admin},
       _ => const <AppRole>{},
     };
 
@@ -103,6 +118,18 @@ class AppRouter {
           titleBuilder: (context) => context.l10n.routeLoginTitle,
           body: const LoginScreen(),
           showAppBar: false,
+        );
+      case AppRoutes.clientHome:
+        return _buildRoute(
+          name: AppRoutes.clientHome,
+          titleBuilder: (context) => context.l10n.routeClientHomeTitle,
+          body: const HomeMapScreen(),
+        );
+      case AppRoutes.driverHome:
+        return _buildRoute(
+          name: AppRoutes.driverHome,
+          titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
+          body: const HomeMapScreen(),
         );
     }
 

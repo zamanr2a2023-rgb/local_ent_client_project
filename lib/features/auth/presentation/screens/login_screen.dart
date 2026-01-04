@@ -9,6 +9,7 @@ import '../bloc/auth_state.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/router/app_role.dart';
+import '../../../../app/router/routes.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -204,14 +205,11 @@ class _LoginViewState extends State<_LoginView> {
   String _routeForRole(UserRole role) {
     switch (role) {
       case UserRole.client:
-        // TODO: Handle this case.
-        throw UnimplementedError();
+        return AppRoutes.clientHome;
       case UserRole.driver:
-        // TODO: Handle this case.
-        throw UnimplementedError();
+        return AppRoutes.driverHome;
       case UserRole.admin:
-        // TODO: Handle this case.
-        throw UnimplementedError();
+        return AppRoutes.clientHome;
     }
   }
 
