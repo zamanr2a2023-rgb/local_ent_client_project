@@ -13,7 +13,5 @@ class UserAccount {
 enum UserRole {
   client,
   driver,
-  dispatcher,
   admin,
-  superAdmin,
 }

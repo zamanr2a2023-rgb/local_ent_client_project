@@ -86,11 +86,6 @@ import '../../core/network/http_client.dart';
 extension GetItInjectableX on GetIt {
   GetIt init() {
     registerLazySingleton<AuthRepository>(() => FakeAuthRepository());
-    registerLazySingleton<ChatRepository>(() => ChatRepositoryFakeImpl());
-    registerLazySingleton<DriversFakeDataSource>(() => DriversFakeDataSource());
-    registerLazySingleton<DriversRepository>(
-      () => DriversRepositoryFakeImpl(get<DriversFakeDataSource>()),
-    );
     registerLazySingleton<DeviceLocationDataSource>(
       () => GeolocatorDeviceLocationDataSource(),
     );
@@ -132,19 +127,6 @@ extension GetItInjectableX on GetIt {
         localDataSource: get<LocalPlaceSearchDataSource>(),
       ),
     );
-    registerLazySingleton<GoogleRoutingDataSource>(
-      () => GoogleRoutingDataSource(
-        httpClient: get<HttpClient>(),
-        apiKey: Env.googleMapsApiKey,
-      ),
-    );
-    registerLazySingleton<LocalDestinationSuggestionsDataSource>(
-      () => LocalDestinationSuggestionsDataSource(),
-    );
-    registerLazySingleton<LocalRideOptionsDataSource>(
-      () => LocalRideOptionsDataSource(),
-    );
-    registerLazySingleton<TripShareDataSource>(() => TripShareDataSource());
     registerLazySingleton<MapPlatformDataSource>(
       () => MethodChannelMapPlatformDataSource(),
     );
@@ -154,26 +136,6 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<MapRepository>(
       () => MapRepositoryImpl(get<DriverLocationDataSource>()),
     );
-    registerLazySingleton<TripsRepository>(
-      () => TripsRepositoryFakeImpl(get<GoogleRoutingDataSource>()),
-    );
-    registerLazySingleton<DestinationSuggestionsRepository>(
-      () => DestinationSuggestionsRepositoryFakeImpl(
-        get<LocalDestinationSuggestionsDataSource>(),
-      ),
-    );
-    registerLazySingleton<RideOptionsRepository>(
-      () => RideOptionsRepositoryFakeImpl(get<LocalRideOptionsDataSource>()),
-    );
-    registerLazySingleton<TripShareRepository>(
-      () => TripShareRepositoryImpl(get<TripShareDataSource>()),
-    );
-    registerLazySingleton<TripPaymentRepository>(
-      () => TripPaymentRepositoryFakeImpl(),
-    );
-    registerLazySingleton<TripRatingRepository>(
-      () => TripRatingRepositoryFakeImpl(),
-    );
     registerFactory<SignInUseCase>(() => SignInUseCase(get<AuthRepository>()));
     registerFactory<GetCurrentUserUseCase>(
       () => GetCurrentUserUseCase(get<AuthRepository>()),
@@ -181,64 +143,8 @@ extension GetItInjectableX on GetIt {
     registerFactory<SignOutUseCase>(
       () => SignOutUseCase(get<AuthRepository>()),
     );
-    registerFactory<WatchMessagesUseCase>(
-      () => WatchMessagesUseCase(get<ChatRepository>()),
-    );
-    registerFactory<SendMessageUseCase>(
-      () => SendMessageUseCase(get<ChatRepository>()),
-    );
     registerFactory<LoadAvailableDriversUseCase>(
       () => LoadAvailableDriversUseCase(get<MapRepository>()),
-    );
-    registerFactory<WatchAvailableDriversUseCase>(
-      () => WatchAvailableDriversUseCase(get<DriversRepository>()),
-    );
-    registerFactory<WatchDriverLiveLocationUseCase>(
-      () => WatchDriverLiveLocationUseCase(get<DriversRepository>()),
-    );
-    registerFactory<SetDriverAvailabilityUseCase>(
-      () => SetDriverAvailabilityUseCase(get<DriversRepository>()),
-    );
-    registerFactory<EstimateFareUseCase>(
-      () => EstimateFareUseCase(get<TripsRepository>()),
-    );
-    registerFactory<FetchPaymentDetailsUseCase>(
-      () => FetchPaymentDetailsUseCase(get<TripPaymentRepository>()),
-    );
-    registerFactory<GetDestinationSuggestionsUseCase>(
-      () => GetDestinationSuggestionsUseCase(
-        get<DestinationSuggestionsRepository>(),
-      ),
-    );
-    registerFactory<GetRideOptionsUseCase>(
-      () => GetRideOptionsUseCase(get<RideOptionsRepository>()),
-    );
-    registerFactory<RequestTripUseCase>(
-      () => RequestTripUseCase(get<TripsRepository>()),
-    );
-    registerFactory<SelectPaymentMethodUseCase>(
-      () => SelectPaymentMethodUseCase(get<TripPaymentRepository>()),
-    );
-    registerFactory<ShareTripEtaUseCase>(
-      () => ShareTripEtaUseCase(get<TripShareRepository>()),
-    );
-    registerFactory<SubmitTripRatingUseCase>(
-      () => SubmitTripRatingUseCase(get<TripRatingRepository>()),
-    );
-    registerFactory<WatchTripUseCase>(
-      () => WatchTripUseCase(get<TripsRepository>()),
-    );
-    registerFactory<WatchDriverTripUseCase>(
-      () => WatchDriverTripUseCase(get<TripsRepository>()),
-    );
-    registerFactory<WatchDriverRequestsUseCase>(
-      () => WatchDriverRequestsUseCase(get<TripsRepository>()),
-    );
-    registerFactory<UpdateTripStatusUseCase>(
-      () => UpdateTripStatusUseCase(get<TripsRepository>()),
-    );
-    registerFactory<FetchRoutePolylineUseCase>(
-      () => FetchRoutePolylineUseCase(get<TripsRepository>()),
     );
     registerFactory<GetMapAvailabilityUseCase>(
       () => GetMapAvailabilityUseCase(get<MapAvailabilityRepository>()),
@@ -275,27 +181,6 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<PlaceSearchCubit>(
       () => PlaceSearchCubit(searchPlacesUseCase: get<SearchPlacesUseCase>()),
-    );
-    registerFactory<DestinationSuggestionsCubit>(
-      () => DestinationSuggestionsCubit(
-        getDestinationSuggestionsUseCase: get<GetDestinationSuggestionsUseCase>(),
-      ),
-    );
-    registerFactory<DriversBloc>(
-      () => DriversBloc(
-        watchAvailableDriversUseCase: get<WatchAvailableDriversUseCase>(),
-        watchDriverLiveLocationUseCase: get<WatchDriverLiveLocationUseCase>(),
-      ),
-    );
-    registerFactory<RideOptionsCubit>(
-      () => RideOptionsCubit(
-        getRideOptionsUseCase: get<GetRideOptionsUseCase>(),
-      ),
-    );
-    registerFactory<RoutePreviewCubit>(
-      () => RoutePreviewCubit(
-        fetchRoutePolylineUseCase: get<FetchRoutePolylineUseCase>(),
-      ),
     );
     return this;
   }

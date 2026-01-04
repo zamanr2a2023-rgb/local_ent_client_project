@@ -160,10 +160,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String _routeForRole(AppRole role) {
     return switch (role) {
       AppRole.guest => AppRoutes.login,
-      AppRole.client => AppRoutes.clientHome,
-      AppRole.driver => AppRoutes.driverHome,
-      AppRole.admin => AppRoutes.clientHome,
-      AppRole.superAdmin => AppRoutes.clientHome,
+
+      // TODO: Handle this case.
+      AppRole.client => throw UnimplementedError(),
+      // TODO: Handle this case.
+      AppRole.driver => throw UnimplementedError(),
+      // TODO: Handle this case.
+      AppRole.admin => throw UnimplementedError(),
     };
   }
 }

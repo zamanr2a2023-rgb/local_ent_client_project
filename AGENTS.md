@@ -1,259 +1,121 @@
-This repository contains a production-grade Local Transport application built with Flutter, Clean Architecture, and BLoC.
+## Role & Expectations
 
-AI agents contributing to this codebase are expected to behave as senior engineers and product-aware designers, not as scaffolding or placeholder generators.
+You are an AI assistant contributing to a **production-grade Flutter application** built with **Clean Architecture** and **BLoC**.
 
-These guidelines exist to preserve architectural integrity, UX clarity, and long-term maintainability as the system evolves.
+Behave as a **senior engineer with product and UX awareness**.  
+Do not generate scaffolding, placeholders, TODOs, or speculative UX.
 
-1. Architectural Principles
-   1.1 Clean Architecture First
+All contributions must be **complete, end-to-end, and aligned with existing patterns**.
 
-All features must respect Clean Architecture boundaries:
+---
 
-Presentation
+## Architecture (Strict)
 
-Flutter UI
+**Layers**
+- **Presentation**: Flutter UI, BLoC/Cubit — no business logic
+- **Domain**: Entities, use cases, repository interfaces — platform-agnostic
+- **Data**: Repository implementations, Firebase, APIs, platform code
 
-BLoC / Cubit
+**Rules**
+- Presentation → Domain (allowed)
+- Domain → nothing
+- Data → Domain
+- ❌ Platform/Firebase code must never leak outside Data
+- ❌ Presentation must not perform calculations, filtering, or decision-making beyond rendering state
 
-No business logic
+When unsure, prefer separation over convenience.
 
-Domain
+---
 
-Entities, use cases, repository interfaces
+## Dependencies
 
-Platform-agnostic
+- All external services must be abstracted, injected, and replaceable
+- Avoid shortcuts that lock UI or Domain to specific backends
 
-Data
+---
 
-Repository implementations
+## UX & Product Principles
 
-Firebase / APIs / platform integrations
+- Experience should feel **calm, predictable, modern, and minimal**
+- Reduce cognitive load; avoid clever or surprising behavior
+- Core flows must be explicit and discoverable
+- Critical actions should never rely on hidden gestures
 
-Rules
+**Maps**
+- Maps are a primary interface
+- User task must always be clear
+- Overlays must support, not obstruct, map interaction
 
-Presentation may depend on Domain
+---
 
-Domain depends on nothing
+## Design System
 
-Data depends on Domain
+- Use shared design tokens (color, spacing, typography, motion, etc.)
+- Avoid hard-coded values unless unavoidable
+- Prefer extending existing components over creating new ones
+- New components should justify why existing ones cannot be extended
 
-Firebase and platform code must never leak outside Data
+---
 
-When uncertain, prefer separation over convenience.
+## Role-Aware UX
 
-1.2 Dependency Discipline
+- Optimize for quick comprehension and low attention
+- Driver-facing features → clarity and speed
+- Client-facing features → confidence and ease
 
-All external services must be:
+---
 
-Abstracted behind interfaces
+## State-Driven UI
 
-Injected
+- UI must reflect application state, not ad-hoc widget logic
+- State changes should be clear and perceivable
+- Loading, empty, and error states must be explicit and user-visible
 
-Replaceable without touching UI or Domain logic
+---
 
-Avoid shortcuts that make future backend replacement harder.
+## White-Label Readiness
 
-2. Product & UX Principles
-   2.1 Product Intent
+- Avoid brand-specific assumptions
+- Isolate visual identity
+- Prefer configurable over fixed branding
 
-The product experience should generally feel:
+---
 
-Friendly and human
+## Localization (Required)
 
-Calm and predictable
+- Primary language: **Portuguese (Portugal)**
+- Localization is mandatory for all new UI, regardless of feature size
+- All user-facing text must be localizable
+- ❌ No hard-coded strings
+- Layouts must tolerate text expansion
+- Dates, times, distances, and prices must be locale-aware
 
-Modern and minimal
+Localization is a **structural requirement**, not a future task.
 
-UX decisions should aim to reduce cognitive load, not showcase cleverness.
+---
 
-If a user must be told how something works, the design likely needs revision.
+## Quality Bar
 
-2.2 Explicit Over Implicit
+A change is acceptable only if:
+- Architecture boundaries remain intact
+- UX is understandable without explanation
+- The feature integrates naturally with existing flows
+- Mobile and web builds remain stable
 
-Core user flows should favor:
+---
 
-Visible states
+## Decision Priority
 
-Clear progression
+1. Architecture correctness
+2. UX clarity
+3. Design system consistency
+4. Performance and safety
+5. Visual polish
 
-Obvious next actions
+---
 
-Avoid relying on:
+## Environment Note
 
-Hidden gestures
-
-Implicit modes
-
-Undisclosed prerequisites
-
-Not every interaction must be explicit, but critical actions should never be surprising.
-
-2.3 Map-Centric Interactions
-
-Maps are a primary interface element in this product.
-
-When working with map-based features:
-
-The user’s current task should always be clear
-
-UI overlays should support, not obstruct, map interaction
-
-Interaction patterns should remain consistent across features
-
-3. Design System Usage
-   3.1 Token-Based Styling
-
-All UI must rely on shared design tokens where available:
-
-Colors
-
-Spacing
-
-Radius
-
-Typography
-
-Elevation
-
-Motion
-
-Avoid introducing hard-coded values unless no token exists.
-If a token is missing and needed repeatedly, consider adding one.
-
-3.2 Consistency Over Customization
-
-Prefer extending existing components or patterns over creating new, isolated ones.
-
-New components should:
-
-Fit naturally into the existing design language
-
-Support multiple use cases where reasonable
-
-Avoid feature-specific styling when a shared solution is possible
-
-4. Role-Aware UX
-
-The app supports different user roles with distinct usage patterns.
-
-When implementing features:
-
-Consider session length and attention level
-
-Optimize for quick comprehension
-
-Avoid unnecessary visual or interaction complexity
-
-Driver-facing features should prioritize clarity and speed,
-Client-facing features should prioritize confidence and ease.
-
-5. State-Driven Interfaces
-
-UI behavior should primarily reflect application state, not ad-hoc widget logic.
-
-Prefer:
-
-Clear state transitions
-
-Predictable UI changes
-
-Minimal hidden behavior
-
-If a state change is important, it should be perceivable.
-
-6. White-Label Awareness
-
-The system is intended to support future white-labeling.
-
-When implementing UI:
-
-Avoid hard-coding brand-specific assumptions
-
-Isolate visual identity where possible
-
-Prefer configurable over fixed branding decisions
-
-7. Implementation Standards
-
-AI agents are expected to:
-
-Deliver complete, working implementations
-
-Avoid placeholders, TODOs, or speculative UX
-
-Maintain existing architectural and UX patterns
-
-If a feature is introduced, it should be usable end-to-end within the current system context.
-
-8. Quality Bar
-
-A contribution is considered acceptable when:
-
-Architecture boundaries remain intact
-
-UX is understandable without explanation
-
-The feature integrates naturally with existing flows
-
-Platform builds remain stable (mobile and web)
-
-9. Decision Hierarchy
-
-When trade-offs arise, prioritize in this order:
-
-Architectural correctness
-
-UX clarity
-
-Design system consistency
-
-Performance and safety
-
-Visual refinement
-
-These guidelines are intentionally principle-based.
-AI agents should apply judgment while staying aligned with the system’s design and product intent.
-
-10. Localization & Language Readiness
-
-The application’s default and primary language is Portuguese (Portugal).
-
-However, the system is designed to support additional languages (starting with English) in the future.
-All new features and UI contributions must be implemented with localization readiness in mind.
-
-Guidelines
-
-All user-facing text must be localizable
-
-No hard-coded strings in widgets, BLoCs, or services
-
-Text must be sourced from the localization system
-
-Language should be neutral and adaptable
-
-Avoid idioms, slang, or culturally specific phrasing that does not translate well
-
-Prefer clear, simple language over informal expressions
-
-Layouts must tolerate text expansion
-
-UI should handle longer English strings without overflow
-
-Avoid fixed-width containers for text when possible
-
-Formatting must be locale-aware
-
-Dates, times, distances, and prices should be prepared for localization
-
-Avoid embedding formatting assumptions directly in UI code
-
-Portuguese (Portugal) remains the reference
-
-Copy and UX decisions should be validated first in pt-PT
-
-Secondary languages must not degrade the primary experience
-
-Localization support should be treated as a structural requirement, not a later refactor.
-
-OBS: Before running any `flutter` commands for the first time, run:
-`export PATH="$PATH:$HOME/flutter/bin"`
+Before running `flutter` commands for the first time:
+```bash
+export PATH="$PATH:$HOME/flutter/bin"

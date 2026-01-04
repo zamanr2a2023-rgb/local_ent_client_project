@@ -205,13 +205,14 @@ class _LoginViewState extends State<_LoginView> {
   String _routeForRole(UserRole role) {
     switch (role) {
       case UserRole.client:
-        return AppRoutes.clientHome;
+        // TODO: Handle this case.
+        throw UnimplementedError();
       case UserRole.driver:
-        return AppRoutes.driverHome;
+        // TODO: Handle this case.
+        throw UnimplementedError();
       case UserRole.admin:
-      case UserRole.superAdmin:
-      case UserRole.dispatcher:
-        return AppRoutes.clientHome;
+        // TODO: Handle this case.
+        throw UnimplementedError();
     }
   }
 
@@ -222,10 +223,6 @@ class _LoginViewState extends State<_LoginView> {
       case UserRole.driver:
         return AppRole.driver;
       case UserRole.admin:
-        return AppRole.admin;
-      case UserRole.superAdmin:
-        return AppRole.superAdmin;
-      case UserRole.dispatcher:
         return AppRole.admin;
     }
   }
