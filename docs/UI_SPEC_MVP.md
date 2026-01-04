@@ -170,6 +170,19 @@ Use explicit status language for clarity. Keys are examples; actual text lives i
 
 ---
 
+## Shared UI Primitives (Existing + Added)
+Use and reuse these primitives instead of duplicating components:
+- **Buttons:** `AppButton` (`lib/app/widgets/app_button.dart`) with `primary`, `secondary`, `danger`.
+- **Cards:** `AppCard` (`lib/app/widgets/app_card.dart`) for list items and surface grouping.
+- **Bottom sheets:** `AppBottomSheet` (`lib/app/widgets/app_bottom_sheet.dart`) for modal actions.
+- **Banners:** `AppBanner` (`lib/app/widgets/app_banner.dart`) for inline alerts.
+- **Loading indicator:** `AppLoadingIndicator` (`lib/app/widgets/app_loading_indicator.dart`).
+- **Status chip:** `AppStatusChip` (`lib/app/widgets/app_status_chip.dart`) for trip and availability states.
+- **State view:** `AppStateView` (`lib/app/widgets/app_state_view.dart`) for empty/loading/error.
+- **Map overlay:** `AppMapOverlay` (`lib/app/widgets/app_map_overlay.dart`) for non-blocking map overlays.
+
+---
+
 ## Minimal Design Language (Tokens-Based)
 Use existing tokens in `lib/app/theme/*`.
 
