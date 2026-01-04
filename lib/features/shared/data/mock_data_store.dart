@@ -62,8 +62,9 @@ class MockDataStore {
 
   UserProfile? get currentSession => _currentSession;
 
-  Stream<UserProfile?> watchSession() {
-    return _sessionController.stream;
+  Stream<UserProfile?> watchSession() async* {
+    yield _currentSession;
+    yield* _sessionController.stream;
   }
 
   void setSession(UserProfile? profile) {

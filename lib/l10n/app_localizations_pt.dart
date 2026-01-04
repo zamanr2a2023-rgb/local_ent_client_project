@@ -149,11 +149,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authInvalidEmail => 'O endereço de email não é válido.';
 
   @override
+  String get authInvalidCredentials =>
+      'O email ou a palavra-passe estão incorretos.';
+
+  @override
   String get authUnsupportedRole => 'A conta não tem um perfil suportado.';
 
   @override
   String get authGenericError =>
       'Não foi possível iniciar sessão de momento. Tente novamente.';
+
+  @override
+  String get fieldRequiredError => 'Obrigatório';
 
   @override
   String clientHomeGreeting(Object name) {
@@ -1035,11 +1042,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get authInvalidEmail => 'O endereço de email não é válido.';
 
   @override
+  String get authInvalidCredentials =>
+      'O email ou a palavra-passe estão incorretos.';
+
+  @override
   String get authUnsupportedRole => 'A conta não tem um perfil suportado.';
 
   @override
   String get authGenericError =>
       'Não foi possível iniciar sessão de momento. Tente novamente.';
+
+  @override
+  String get fieldRequiredError => 'Obrigatório';
 
   @override
   String clientHomeGreeting(Object name) {

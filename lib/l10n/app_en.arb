@@ -44,8 +44,10 @@
   "loginCta": "Login",
   "authMissingCredentials": "Email and password are required.",
   "authInvalidEmail": "The email address is invalid.",
+  "authInvalidCredentials": "The email or password is incorrect.",
   "authUnsupportedRole": "The account role is not supported.",
   "authGenericError": "Unable to sign in right now. Please try again.",
+  "fieldRequiredError": "Required",
   "clientHomeGreeting": "Hi, {name}",
   "@clientHomeGreeting": {
     "placeholders": {

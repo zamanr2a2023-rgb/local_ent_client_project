@@ -137,7 +137,16 @@ class AppRouter {
   }
 
   String _initialRoute() {
-    return AppRoutes.onboarding;
+    switch (role) {
+      case AppRole.guest:
+        return AppRoutes.onboarding;
+      case AppRole.client:
+        return AppRoutes.clientHome;
+      case AppRole.driver:
+        return AppRoutes.driverHome;
+      case AppRole.admin:
+        return AppRoutes.clientHome;
+    }
   }
 
   Route<dynamic> _buildUnknownRoute() {

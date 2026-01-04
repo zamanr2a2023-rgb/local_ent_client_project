@@ -44,8 +44,10 @@
   "loginCta": "Entrar",
   "authMissingCredentials": "O email e a palavra-passe são obrigatórios.",
   "authInvalidEmail": "O endereço de email não é válido.",
+  "authInvalidCredentials": "O email ou a palavra-passe estão incorretos.",
   "authUnsupportedRole": "A conta não tem um perfil suportado.",
   "authGenericError": "Não foi possível iniciar sessão de momento. Tente novamente.",
+  "fieldRequiredError": "Obrigatório",
   "clientHomeGreeting": "Olá, {name}",
   "@clientHomeGreeting": {
     "placeholders": {

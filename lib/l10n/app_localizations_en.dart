@@ -146,11 +146,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authInvalidEmail => 'The email address is invalid.';
 
   @override
+  String get authInvalidCredentials => 'The email or password is incorrect.';
+
+  @override
   String get authUnsupportedRole => 'The account role is not supported.';
 
   @override
   String get authGenericError =>
       'Unable to sign in right now. Please try again.';
+
+  @override
+  String get fieldRequiredError => 'Required';
 
   @override
   String clientHomeGreeting(Object name) {

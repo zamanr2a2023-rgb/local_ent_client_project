@@ -363,6 +363,12 @@ abstract class AppLocalizations {
   /// **'O endereço de email não é válido.'**
   String get authInvalidEmail;
 
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O email ou a palavra-passe estão incorretos.'**
+  String get authInvalidCredentials;
+
   /// No description provided for @authUnsupportedRole.
   ///
   /// In pt_PT, this message translates to:
@@ -374,6 +380,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível iniciar sessão de momento. Tente novamente.'**
   String get authGenericError;
+
+  /// No description provided for @fieldRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Obrigatório'**
+  String get fieldRequiredError;
 
   /// No description provided for @clientHomeGreeting.
   ///
