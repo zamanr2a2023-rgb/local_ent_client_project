@@ -20,28 +20,40 @@ import '../../features/billing/domain/rules/debt_limit_rule.dart';
 import '../../features/billing/domain/use_cases/apply_charge.dart';
 import '../../features/billing/domain/use_cases/can_client_request_trip.dart';
 import '../../features/billing/domain/use_cases/compute_fare.dart';
+import '../../features/fleet/data/repositories/mock_fleet_repository.dart';
+import '../../features/fleet/domain/repositories/fleet_repository.dart';
+import '../../features/fleet/domain/use_cases/fetch_fleet_vehicles.dart';
 import '../../features/trips/data/repositories/mock_trip_repository.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
 import '../../features/trips/domain/use_cases/assign_driver.dart';
 import '../../features/trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../features/trips/domain/use_cases/driver_respond_to_trip.dart';
+import '../../features/trips/domain/use_cases/fetch_trips.dart';
 import '../../features/trips/domain/use_cases/update_trip_status.dart';
 import '../../features/trips/domain/use_cases/watch_driver_inbox.dart';
 import '../../features/trips/domain/use_cases/watch_trip.dart';
 import '../../features/profiles/data/repositories/mock_user_repository.dart';
 import '../../features/profiles/domain/repositories/user_repository.dart';
+import '../../features/profiles/domain/use_cases/fetch_driver_profile.dart';
+import '../../features/profiles/domain/use_cases/fetch_user_profile.dart';
+import '../../features/profiles/domain/use_cases/fetch_user_profiles.dart';
+import '../../features/profiles/domain/use_cases/update_driver_availability.dart';
 import '../../features/reservations/data/repositories/mock_reservations_repository.dart';
 import '../../features/reservations/domain/repositories/reservations_repository.dart';
 import '../../features/reservations/domain/use_cases/create_reservation.dart';
 import '../../features/reservations/domain/use_cases/dispatch_due_reservations.dart';
+import '../../features/reservations/domain/use_cases/fetch_reservations.dart';
 import '../../features/shared/data/mock_data_store.dart';
 import '../../features/tariffs/data/repositories/mock_tariff_repository.dart';
 import '../../features/tariffs/domain/repositories/tariff_repository.dart';
+import '../../features/tariffs/domain/use_cases/fetch_tariff_config.dart';
+import '../../features/tariffs/domain/use_cases/fetch_tariff_multipliers.dart';
 import '../../features/audit/data/repositories/mock_audit_repository.dart';
 import '../../features/audit/domain/repositories/audit_repository.dart';
 import '../../features/audit/domain/use_cases/watch_audit_log.dart';
 import '../../features/admin/data/repositories/mock_admin_repository.dart';
 import '../../features/admin/domain/repositories/admin_repository.dart';
+import '../../features/admin/domain/use_cases/fetch_dashboard_metrics.dart';
 import '../../features/admin/domain/use_cases/query_trips_report.dart';
 import '../../features/admin/domain/use_cases/update_client_balance.dart';
 import '../../features/admin/domain/use_cases/update_tariff_config.dart';
@@ -104,6 +116,9 @@ extension GetItInjectableX on GetIt {
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
       );
+      registerLazySingleton<FleetRepository>(
+        () => MockFleetRepository(get<MockDataStore>()),
+      );
       registerLazySingleton<TariffRepository>(
         () => MockTariffRepository(get<MockDataStore>()),
       );
@@ -134,6 +149,9 @@ extension GetItInjectableX on GetIt {
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
+      );
+      registerLazySingleton<FleetRepository>(
+        () => MockFleetRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TariffRepository>(
         () => MockTariffRepository(get<MockDataStore>()),
@@ -228,6 +246,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<UpdateTripStatusUseCase>(
       () => UpdateTripStatusUseCase(get<TripsRepository>()),
     );
+    registerFactory<FetchTripsUseCase>(
+      () => FetchTripsUseCase(get<TripsRepository>()),
+    );
     registerFactory<WatchTripUseCase>(
       () => WatchTripUseCase(get<TripsRepository>()),
     );
@@ -239,6 +260,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<DispatchDueReservationsUseCase>(
       () => DispatchDueReservationsUseCase(get<ReservationsRepository>()),
+    );
+    registerFactory<FetchReservationsUseCase>(
+      () => FetchReservationsUseCase(get<ReservationsRepository>()),
     );
     registerFactory<ComputeFareUseCase>(
       () => ComputeFareUseCase(get<PricingRepository>()),
@@ -258,11 +282,38 @@ extension GetItInjectableX on GetIt {
     registerFactory<UpdateTariffConfigUseCase>(
       () => UpdateTariffConfigUseCase(get<AdminRepository>()),
     );
+    registerFactory<FetchDashboardMetricsUseCase>(
+      () => FetchDashboardMetricsUseCase(
+        adminRepository: get<AdminRepository>(),
+        userRepository: get<UserRepository>(),
+      ),
+    );
     registerFactory<QueryTripsReportUseCase>(
       () => QueryTripsReportUseCase(get<AdminRepository>()),
     );
     registerFactory<WatchAuditLogUseCase>(
       () => WatchAuditLogUseCase(get<AuditRepository>()),
+    );
+    registerFactory<FetchUserProfileUseCase>(
+      () => FetchUserProfileUseCase(get<UserRepository>()),
+    );
+    registerFactory<FetchUserProfilesUseCase>(
+      () => FetchUserProfilesUseCase(get<UserRepository>()),
+    );
+    registerFactory<FetchDriverProfileUseCase>(
+      () => FetchDriverProfileUseCase(get<UserRepository>()),
+    );
+    registerFactory<UpdateDriverAvailabilityUseCase>(
+      () => UpdateDriverAvailabilityUseCase(get<UserRepository>()),
+    );
+    registerFactory<FetchFleetVehiclesUseCase>(
+      () => FetchFleetVehiclesUseCase(get<FleetRepository>()),
+    );
+    registerFactory<FetchTariffConfigUseCase>(
+      () => FetchTariffConfigUseCase(get<TariffRepository>()),
+    );
+    registerFactory<FetchTariffMultipliersUseCase>(
+      () => FetchTariffMultipliersUseCase(get<TariffRepository>()),
     );
     registerFactory<LoadAvailableDriversUseCase>(
       () => LoadAvailableDriversUseCase(get<MapRepository>()),

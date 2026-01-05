@@ -148,6 +148,12 @@ class MockTripRepository implements TripsRepository {
   }
 
   @override
+  Future<List<Trip>> fetchTrips() async {
+    log('Fetching all trips.', name: 'MockTripRepository');
+    return _store.fetchTrips();
+  }
+
+  @override
   Stream<Trip> watchTrip({
     required String tripId,
   }) {

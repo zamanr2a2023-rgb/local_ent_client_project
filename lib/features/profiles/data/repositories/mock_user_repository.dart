@@ -20,6 +20,12 @@ class MockUserRepository implements UserRepository {
   }
 
   @override
+  Future<List<UserProfile>> fetchUserProfiles() async {
+    log('Fetching all user profiles.', name: 'MockUserRepository');
+    return _store.fetchUserProfiles();
+  }
+
+  @override
   Future<UserProfile> updateClientBalance({
     required String clientId,
     required int deltaCents,

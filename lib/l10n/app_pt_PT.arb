@@ -48,6 +48,272 @@
   "authUnsupportedRole": "A conta não tem um perfil suportado.",
   "authGenericError": "Não foi possível iniciar sessão de momento. Tente novamente.",
   "fieldRequiredError": "Obrigatório",
+  "routeAdminHomeTitle": "Início da administração",
+  "clientTabRequestRide": "Pedir viagem",
+  "clientTabReservations": "Reservas",
+  "clientTabTrips": "Viagens",
+  "clientTabAccount": "Conta",
+  "driverTabAvailability": "Disponibilidade",
+  "driverTabTrips": "Pedidos",
+  "driverTabHistory": "Viagens",
+  "driverTabAccount": "Conta",
+  "adminTabDashboard": "Painel",
+  "adminTabUsers": "Utilizadores",
+  "adminTabFleet": "Frota",
+  "adminTabTariffs": "Tarifas",
+  "adminTabReports": "Relatórios",
+  "adminTabAudit": "Auditoria",
+  "retryAction": "Tentar novamente",
+  "ctaRequestRide": "Pedir viagem",
+  "ctaGoOnline": "Ficar online",
+  "ctaGoOffline": "Ficar offline",
+  "ctaAcceptTrip": "Aceitar viagem",
+  "ctaDeclineTrip": "Recusar",
+  "ctaSignOut": "Terminar sessão",
+  "loadingMapTitle": "A carregar mapa",
+  "loadingMapMessage": "A preparar o mapa.",
+  "errorMapTitle": "Mapa indisponível",
+  "emptyDriversTitle": "Sem motoristas disponíveis",
+  "emptyDriversMessage": "Não existem motoristas próximos de momento.",
+  "clientRideReadyTitle": "Pronto para pedir",
+  "clientRideReadyMessage": "Defina recolha e destino para continuar.",
+  "loadingAvailabilityTitle": "A verificar disponibilidade",
+  "loadingAvailabilityMessage": "A obter o seu estado atual.",
+  "errorAvailabilityTitle": "Disponibilidade indisponível",
+  "emptyDriverProfileTitle": "Perfil em falta",
+  "emptyDriverProfileMessage": "Não foi possível carregar o seu perfil de motorista.",
+  "driverAvailabilityOnlineMessage": "Está visível para clientes e pode receber viagens.",
+  "driverAvailabilityOfflineMessage": "Está offline e não receberá viagens.",
+  "loadingTripsTitle": "A carregar viagens",
+  "loadingTripsMessage": "A obter atualizações das viagens.",
+  "errorTripsTitle": "Viagens indisponíveis",
+  "errorTripsMessage": "Não foi possível carregar as viagens.",
+  "emptyIncomingTripsTitle": "Sem pedidos",
+  "emptyIncomingTripsMessage": "Mantenha-se online para receber novos pedidos.",
+  "driverIncomingTripsTitle": "Pedidos recebidos",
+  "driverTripRequestTitle": "Novo pedido de viagem",
+  "driverTripRequestRoute": "Recolha {pickupLat}, {pickupLng} → Destino {dropoffLat}, {dropoffLng}",
+  "@driverTripRequestRoute": {
+    "placeholders": {
+      "pickupLat": {},
+      "pickupLng": {},
+      "dropoffLat": {},
+      "dropoffLng": {}
+    }
+  },
+  "loadingReservationsTitle": "A carregar reservas",
+  "loadingReservationsMessage": "A obter as suas reservas.",
+  "errorReservationsTitle": "Reservas indisponíveis",
+  "errorReservationsMessage": "Não foi possível carregar as reservas.",
+  "emptyReservationsTitle": "Sem reservas",
+  "emptyReservationsMessage": "Não existem reservas futuras.",
+  "reservationScheduledLabel": "Agendada para {date} às {time}",
+  "@reservationScheduledLabel": {
+    "placeholders": {
+      "date": {},
+      "time": {}
+    }
+  },
+  "reservationRouteLabel": "Recolha {pickupLat}, {pickupLng} → Destino {dropoffLat}, {dropoffLng}",
+  "@reservationRouteLabel": {
+    "placeholders": {
+      "pickupLat": {},
+      "pickupLng": {},
+      "dropoffLat": {},
+      "dropoffLng": {}
+    }
+  },
+  "emptyTripsTitle": "Sem viagens",
+  "emptyTripsMessage": "O histórico de viagens será apresentado aqui.",
+  "tripStatusAssigned": "Motorista atribuído",
+  "tripStatusArriving": "A caminho",
+  "tripStatusCancelledClient": "Cancelada pelo cliente",
+  "tripStatusCancelledDriver": "Cancelada pelo motorista",
+  "tripStatusNoShow": "Cliente ausente",
+  "tripStatusFinalized": "Finalizada",
+  "tripStatusCharged": "Cobrança concluída",
+  "tripStatusDeclined": "Recusada",
+  "tripDateLabel": "Data {date}",
+  "@tripDateLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "accountTitle": "Conta",
+  "loadingAccountTitle": "A carregar conta",
+  "loadingAccountMessage": "A obter o seu perfil.",
+  "errorAccountTitle": "Conta indisponível",
+  "errorAccountMessage": "Não foi possível carregar a conta.",
+  "emptyAccountTitle": "Conta em falta",
+  "emptyAccountMessage": "Não foi possível encontrar os seus dados.",
+  "accountBalanceLabel": "Saldo {amount} €",
+  "@accountBalanceLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "driverProfileTitle": "Perfil de motorista",
+  "driverProfileStatus": "Estado: {status}",
+  "@driverProfileStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "driverProfileVehicle": "Veículo {id}",
+  "@driverProfileVehicle": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "driverStatusBusy": "Ocupado",
+  "loadingDashboardTitle": "A carregar painel",
+  "loadingDashboardMessage": "A obter os indicadores.",
+  "errorDashboardTitle": "Painel indisponível",
+  "errorDashboardMessage": "Não foi possível carregar os indicadores.",
+  "emptyDashboardTitle": "Sem atividade",
+  "emptyDashboardMessage": "Os indicadores surgirão quando houver viagens.",
+  "dashboardRidesTodayLabel": "Viagens hoje: {count}",
+  "@dashboardRidesTodayLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "dashboardActiveDriversLabel": "Motoristas ativos: {count}",
+  "@dashboardActiveDriversLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "dashboardRevenueLabel": "Receita hoje: {amount} €",
+  "@dashboardRevenueLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "loadingUsersTitle": "A carregar utilizadores",
+  "loadingUsersMessage": "A obter a lista de utilizadores.",
+  "errorUsersTitle": "Utilizadores indisponíveis",
+  "errorUsersMessage": "Não foi possível carregar os utilizadores.",
+  "emptyUsersTitle": "Sem utilizadores",
+  "emptyUsersMessage": "Não existem utilizadores para mostrar.",
+  "roleClientLabel": "Cliente",
+  "roleDriverLabel": "Motorista",
+  "roleAdminLabel": "Admin",
+  "loadingFleetTitle": "A carregar frota",
+  "loadingFleetMessage": "A obter veículos.",
+  "errorFleetTitle": "Frota indisponível",
+  "errorFleetMessage": "Não foi possível carregar a frota.",
+  "emptyFleetTitle": "Sem veículos",
+  "emptyFleetMessage": "Não existem veículos para mostrar.",
+  "fleetVehicleTitle": "Veículo {plate}",
+  "@fleetVehicleTitle": {
+    "placeholders": {
+      "plate": {}
+    }
+  },
+  "fleetVehicleDetails": "{make} {model} · {color} · {capacity} lugares",
+  "@fleetVehicleDetails": {
+    "placeholders": {
+      "make": {},
+      "model": {},
+      "color": {},
+      "capacity": {}
+    }
+  },
+  "loadingTariffsTitle": "A carregar tarifas",
+  "loadingTariffsMessage": "A obter configuração de preços.",
+  "errorTariffsTitle": "Tarifas indisponíveis",
+  "errorTariffsMessage": "Não foi possível carregar as tarifas.",
+  "emptyTariffsTitle": "Sem tarifas",
+  "emptyTariffsMessage": "Não existe configuração tarifária para mostrar.",
+  "tariffConfigTitle": "Configuração tarifária",
+  "tariffBaseFareLabel": "Tarifa base {amount} €",
+  "@tariffBaseFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPerKmLabel": "Por km {amount} €",
+  "@tariffPerKmLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPerMinuteLabel": "Por minuto {amount} €",
+  "@tariffPerMinuteLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffMinimumFareLabel": "Tarifa mínima {amount} €",
+  "@tariffMinimumFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffMultipliersTitle": "Multiplicadores",
+  "tariffPeakMultiplierLabel": "Pico {multiplier}×",
+  "@tariffPeakMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffNightMultiplierLabel": "Noite {multiplier}×",
+  "@tariffNightMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "loadingReportsTitle": "A carregar relatórios",
+  "loadingReportsMessage": "A obter relatórios de viagens.",
+  "errorReportsTitle": "Relatórios indisponíveis",
+  "errorReportsMessage": "Não foi possível carregar relatórios.",
+  "emptyReportsTitle": "Sem relatórios",
+  "emptyReportsMessage": "Não existem viagens no período selecionado.",
+  "reportTripTitle": "Viagem {id}",
+  "@reportTripTitle": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "reportTripDate": "Pedido em {date}",
+  "@reportTripDate": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "reportTripFare": "Tarifa {amount} €",
+  "@reportTripFare": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "loadingAuditTitle": "A carregar auditoria",
+  "loadingAuditMessage": "A obter atividade recente.",
+  "errorAuditTitle": "Auditoria indisponível",
+  "errorAuditMessage": "Não foi possível carregar a auditoria.",
+  "emptyAuditTitle": "Sem registos",
+  "emptyAuditMessage": "Ainda não existem ações registadas.",
+  "auditEntryTitle": "Ação {action}",
+  "@auditEntryTitle": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "auditEntryMeta": "Autor {actor} · Alvo {target}",
+  "@auditEntryMeta": {
+    "placeholders": {
+      "actor": {},
+      "target": {}
+    }
+  },
+  "auditEntryTimestamp": "{date} às {time}",
+  "@auditEntryTimestamp": {
+    "placeholders": {
+      "date": {},
+      "time": {}
+    }
+  },
   "clientHomeGreeting": "Olá, {name}",
   "@clientHomeGreeting": {
     "placeholders": {

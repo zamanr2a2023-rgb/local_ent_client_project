@@ -1,0 +1,312 @@
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/spacing.dart';
+import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_map_overlay.dart';
+import '../../../../app/widgets/app_state_view.dart';
+import '../../../auth/presentation/bloc/session_bloc.dart';
+import '../../../auth/presentation/bloc/session_state.dart';
+import '../../../trips/domain/entities/driver_response.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/use_cases/driver_respond_to_trip.dart';
+import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
+import '../widgets/map_view.dart';
+
+class DriverTripScreen extends StatelessWidget {
+  const DriverTripScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => DriverTripCubit(
+        watchDriverInboxUseCase: serviceLocator<WatchDriverInboxUseCase>(),
+        driverRespondToTripUseCase: serviceLocator<DriverRespondToTripUseCase>(),
+      ),
+      child: const _DriverTripView(),
+    );
+  }
+}
+
+class _DriverTripView extends StatefulWidget {
+  const _DriverTripView();
+
+  @override
+  State<_DriverTripView> createState() => _DriverTripViewState();
+}
+
+class _DriverTripViewState extends State<_DriverTripView> {
+  static const CameraPosition _defaultCamera = CameraPosition(
+    target: LatLng(38.7223, -9.1393),
+    zoom: 12,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    final sessionState = context.read<SessionBloc>().state;
+    if (sessionState is SessionAuthenticated) {
+      context
+          .read<DriverTripCubit>()
+          .start(driverId: sessionState.profile.id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DriverTripCubit, DriverTripState>(
+      builder: (context, state) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: MapView(
+                markers: const {},
+                cameraPosition: _defaultCamera,
+                myLocationEnabled: true,
+              ),
+            ),
+            Positioned.fill(
+              child: _overlayForState(context, state),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _overlayForState(BuildContext context, DriverTripState state) {
+    final l10n = context.l10n;
+    switch (state.status) {
+      case DriverTripStatus.loading:
+        return AppMapOverlay(
+          child: AppStateView(
+            variant: AppStateViewVariant.loading,
+            title: l10n.loadingTripsTitle,
+            message: l10n.loadingTripsMessage,
+          ),
+        );
+      case DriverTripStatus.error:
+            return AppMapOverlay(
+              child: AppStateView(
+                variant: AppStateViewVariant.error,
+                title: l10n.errorTripsTitle,
+                message: l10n.errorTripsMessage,
+                action: AppButton(
+                  label: l10n.retryAction,
+                  onPressed: state.driverId == null
+                      ? null
+                      : () => context
+                          .read<DriverTripCubit>()
+                          .start(driverId: state.driverId!),
+                  variant: AppButtonVariant.secondary,
+                ),
+              ),
+            );
+      case DriverTripStatus.empty:
+        return AppMapOverlay(
+          child: AppStateView(
+            variant: AppStateViewVariant.empty,
+            title: l10n.emptyIncomingTripsTitle,
+            message: l10n.emptyIncomingTripsMessage,
+          ),
+        );
+      case DriverTripStatus.ready:
+        return AppMapOverlay(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.driverIncomingTripsTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ...state.trips.map(
+                  (trip) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: _TripRequestCard(trip: trip),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    }
+  }
+}
+
+class _TripRequestCard extends StatelessWidget {
+  const _TripRequestCard({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.driverTripRequestTitle,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.driverTripRequestRoute(
+              trip.pickup.latitude,
+              trip.pickup.longitude,
+              trip.dropoff.latitude,
+              trip.dropoff.longitude,
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: l10n.ctaAcceptTrip,
+                  onPressed: () => context
+                      .read<DriverTripCubit>()
+                      .respondToTrip(trip.id, DriverResponse.accept),
+                  isFullWidth: true,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: AppButton(
+                  label: l10n.ctaDeclineTrip,
+                  onPressed: () => context
+                      .read<DriverTripCubit>()
+                      .respondToTrip(trip.id, DriverResponse.decline),
+                  isFullWidth: true,
+                  variant: AppButtonVariant.secondary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum DriverTripStatus { loading, empty, ready, error }
+
+class DriverTripState {
+  const DriverTripState({
+    required this.status,
+    this.trips = const [],
+    this.driverId,
+  });
+
+  final DriverTripStatus status;
+  final List<Trip> trips;
+  final String? driverId;
+
+  DriverTripState copyWith({
+    DriverTripStatus? status,
+    List<Trip>? trips,
+    String? driverId,
+  }) {
+    return DriverTripState(
+      status: status ?? this.status,
+      trips: trips ?? this.trips,
+      driverId: driverId ?? this.driverId,
+    );
+  }
+}
+
+class DriverTripCubit extends Cubit<DriverTripState> {
+  DriverTripCubit({
+    required WatchDriverInboxUseCase watchDriverInboxUseCase,
+    required DriverRespondToTripUseCase driverRespondToTripUseCase,
+  })  : _watchDriverInboxUseCase = watchDriverInboxUseCase,
+        _driverRespondToTripUseCase = driverRespondToTripUseCase,
+        super(const DriverTripState(status: DriverTripStatus.loading));
+
+  final WatchDriverInboxUseCase _watchDriverInboxUseCase;
+  final DriverRespondToTripUseCase _driverRespondToTripUseCase;
+  StreamSubscription<List<Trip>>? _subscription;
+
+  Future<void> start({required String driverId}) async {
+    log('DriverTripCubit: starting inbox for driverId=$driverId.',
+        name: 'DriverTripCubit');
+    emit(DriverTripState(status: DriverTripStatus.loading, driverId: driverId));
+    await _subscription?.cancel();
+    _subscription = _watchDriverInboxUseCase.execute(driverId).listen(
+      (trips) {
+        if (trips.isEmpty) {
+          emit(
+            DriverTripState(
+              status: DriverTripStatus.empty,
+              driverId: driverId,
+            ),
+          );
+          return;
+        }
+        emit(
+          DriverTripState(
+            status: DriverTripStatus.ready,
+            trips: trips,
+            driverId: driverId,
+          ),
+        );
+      },
+      onError: (error, stackTrace) {
+        log(
+          'DriverTripCubit: inbox failed.',
+          name: 'DriverTripCubit',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        emit(
+          DriverTripState(
+            status: DriverTripStatus.error,
+            driverId: driverId,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> respondToTrip(String tripId, DriverResponse response) async {
+    log(
+      'DriverTripCubit: responding to tripId=$tripId response=${response.name}.',
+      name: 'DriverTripCubit',
+    );
+    try {
+      await _driverRespondToTripUseCase.execute(
+        DriverRespondToTripRequest(tripId: tripId, response: response),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: failed to respond.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
+  }
+}

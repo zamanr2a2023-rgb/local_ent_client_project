@@ -92,6 +92,10 @@ class MockDataStore {
     return profile;
   }
 
+  List<UserProfile> fetchUserProfiles() {
+    return _userProfiles.values.toList(growable: false);
+  }
+
   UserProfile updateUserProfile(UserProfile profile) {
     _userProfiles[profile.id] = profile;
     return profile;
@@ -220,6 +224,12 @@ class MockDataStore {
   List<Reservation> dispatchDueReservations(DateTime now) {
     return _reservations.values
         .where((reservation) => !reservation.scheduledAt.isAfter(now))
+        .toList(growable: false);
+  }
+
+  List<Reservation> fetchReservations(String clientId) {
+    return _reservations.values
+        .where((reservation) => reservation.riderId == clientId)
         .toList(growable: false);
   }
 

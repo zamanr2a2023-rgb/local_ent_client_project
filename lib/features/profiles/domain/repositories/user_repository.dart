@@ -6,6 +6,8 @@ abstract class UserRepository {
     required String userId,
   });
 
+  Future<List<UserProfile>> fetchUserProfiles();
+
   Future<UserProfile> updateClientBalance({
     required String clientId,
     required int deltaCents,

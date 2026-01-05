@@ -306,8 +306,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get driverHomeSubtitle => 'Esteja pronto para aceitar novas viagens.';
 
-  @override
-  String get driverAvailabilityTitle => 'Disponibilidade';
 
   @override
   String get availableDriversTitle => 'Motoristas disponíveis';
@@ -895,6 +893,484 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatSendFailedMessage => 'Não foi possível enviar a mensagem.';
+
+  @override
+  String get routeAdminHomeTitle => 'Início da administração';
+
+  @override
+  String get clientTabRequestRide => 'Pedir viagem';
+
+  @override
+  String get clientTabReservations => 'Reservas';
+
+  @override
+  String get clientTabTrips => 'Viagens';
+
+  @override
+  String get clientTabAccount => 'Conta';
+
+  @override
+  String get driverTabAvailability => 'Disponibilidade';
+
+  @override
+  String get driverTabTrips => 'Pedidos';
+
+  @override
+  String get driverTabHistory => 'Viagens';
+
+  @override
+  String get driverTabAccount => 'Conta';
+
+  @override
+  String get adminTabDashboard => 'Painel';
+
+  @override
+  String get adminTabUsers => 'Utilizadores';
+
+  @override
+  String get adminTabFleet => 'Frota';
+
+  @override
+  String get adminTabTariffs => 'Tarifas';
+
+  @override
+  String get adminTabReports => 'Relatórios';
+
+  @override
+  String get adminTabAudit => 'Auditoria';
+
+  @override
+  String get retryAction => 'Tentar novamente';
+
+  @override
+  String get ctaRequestRide => 'Pedir viagem';
+
+  @override
+  String get ctaGoOnline => 'Ficar online';
+
+  @override
+  String get ctaGoOffline => 'Ficar offline';
+
+  @override
+  String get ctaAcceptTrip => 'Aceitar viagem';
+
+  @override
+  String get ctaDeclineTrip => 'Recusar';
+
+  @override
+  String get ctaSignOut => 'Terminar sessão';
+
+  @override
+  String get loadingMapTitle => 'A carregar mapa';
+
+  @override
+  String get loadingMapMessage => 'A preparar o mapa.';
+
+  @override
+  String get errorMapTitle => 'Mapa indisponível';
+
+  @override
+  String get emptyDriversTitle => 'Sem motoristas disponíveis';
+
+  @override
+  String get emptyDriversMessage => 'Não existem motoristas próximos de momento.';
+
+  @override
+  String get clientRideReadyTitle => 'Pronto para pedir';
+
+  @override
+  String get clientRideReadyMessage => 'Defina recolha e destino para continuar.';
+
+  @override
+  String get loadingAvailabilityTitle => 'A verificar disponibilidade';
+
+  @override
+  String get loadingAvailabilityMessage => 'A obter o seu estado atual.';
+
+  @override
+  String get errorAvailabilityTitle => 'Disponibilidade indisponível';
+
+  @override
+  String get emptyDriverProfileTitle => 'Perfil em falta';
+
+  @override
+  String get emptyDriverProfileMessage =>
+      'Não foi possível carregar o seu perfil de motorista.';
+
+  @override
+  String get driverAvailabilityTitle => 'Disponibilidade';
+
+
+  @override
+  String get driverAvailabilityOnlineMessage =>
+      'Está visível para clientes e pode receber viagens.';
+
+  @override
+  String get driverAvailabilityOfflineMessage =>
+      'Está offline e não receberá viagens.';
+
+  @override
+  String get loadingTripsTitle => 'A carregar viagens';
+
+  @override
+  String get loadingTripsMessage => 'A obter atualizações das viagens.';
+
+  @override
+  String get errorTripsTitle => 'Viagens indisponíveis';
+
+  @override
+  String get errorTripsMessage => 'Não foi possível carregar as viagens.';
+
+  @override
+  String get emptyIncomingTripsTitle => 'Sem pedidos';
+
+  @override
+  String get emptyIncomingTripsMessage =>
+      'Mantenha-se online para receber novos pedidos.';
+
+  @override
+  String get driverIncomingTripsTitle => 'Pedidos recebidos';
+
+  @override
+  String get driverTripRequestTitle => 'Novo pedido de viagem';
+
+  @override
+  String driverTripRequestRoute(
+    Object pickupLat,
+    Object pickupLng,
+    Object dropoffLat,
+    Object dropoffLng,
+  ) {
+    return 'Recolha $pickupLat, $pickupLng → Destino $dropoffLat, $dropoffLng';
+  }
+
+  @override
+  String get loadingReservationsTitle => 'A carregar reservas';
+
+  @override
+  String get loadingReservationsMessage => 'A obter as suas reservas.';
+
+  @override
+  String get errorReservationsTitle => 'Reservas indisponíveis';
+
+  @override
+  String get errorReservationsMessage => 'Não foi possível carregar as reservas.';
+
+  @override
+  String get emptyReservationsTitle => 'Sem reservas';
+
+  @override
+  String get emptyReservationsMessage => 'Não existem reservas futuras.';
+
+  @override
+  String reservationScheduledLabel(Object date, Object time) {
+    return 'Agendada para $date às $time';
+  }
+
+  @override
+  String reservationRouteLabel(
+    Object pickupLat,
+    Object pickupLng,
+    Object dropoffLat,
+    Object dropoffLng,
+  ) {
+    return 'Recolha $pickupLat, $pickupLng → Destino $dropoffLat, $dropoffLng';
+  }
+
+  @override
+  String get emptyTripsTitle => 'Sem viagens';
+
+  @override
+  String get emptyTripsMessage => 'O histórico de viagens será apresentado aqui.';
+
+  @override
+  String tripDateLabel(Object date) {
+    return 'Data $date';
+  }
+
+
+  @override
+  String get tripStatusAssigned => 'Motorista atribuído';
+
+
+  @override
+  String get tripStatusArriving => 'A caminho';
+
+
+  @override
+  String get tripStatusCancelledClient => 'Cancelada pelo cliente';
+
+  @override
+  String get tripStatusCancelledDriver => 'Cancelada pelo motorista';
+
+  @override
+  String get tripStatusNoShow => 'Cliente ausente';
+
+  @override
+  String get tripStatusFinalized => 'Finalizada';
+
+  @override
+  String get tripStatusCharged => 'Cobrança concluída';
+
+  @override
+  String get tripStatusDeclined => 'Recusada';
+
+  @override
+  String get accountTitle => 'Conta';
+
+  @override
+  String get loadingAccountTitle => 'A carregar conta';
+
+  @override
+  String get loadingAccountMessage => 'A obter o seu perfil.';
+
+  @override
+  String get errorAccountTitle => 'Conta indisponível';
+
+  @override
+  String get errorAccountMessage => 'Não foi possível carregar a conta.';
+
+  @override
+  String get emptyAccountTitle => 'Conta em falta';
+
+  @override
+  String get emptyAccountMessage => 'Não foi possível encontrar os seus dados.';
+
+  @override
+  String accountBalanceLabel(Object amount) {
+    return 'Saldo $amount €';
+  }
+
+  @override
+  String get driverProfileTitle => 'Perfil de motorista';
+
+  @override
+  String driverProfileStatus(Object status) {
+    return 'Estado: $status';
+  }
+
+  @override
+  String driverProfileVehicle(Object id) {
+    return 'Veículo $id';
+  }
+
+  @override
+  String get driverStatusBusy => 'Ocupado';
+
+  @override
+  String get loadingDashboardTitle => 'A carregar painel';
+
+  @override
+  String get loadingDashboardMessage => 'A obter os indicadores.';
+
+  @override
+  String get errorDashboardTitle => 'Painel indisponível';
+
+  @override
+  String get errorDashboardMessage => 'Não foi possível carregar os indicadores.';
+
+  @override
+  String get emptyDashboardTitle => 'Sem atividade';
+
+  @override
+  String get emptyDashboardMessage =>
+      'Os indicadores surgirão quando houver viagens.';
+
+  @override
+  String dashboardRidesTodayLabel(Object count) {
+    return 'Viagens hoje: $count';
+  }
+
+  @override
+  String dashboardActiveDriversLabel(Object count) {
+    return 'Motoristas ativos: $count';
+  }
+
+  @override
+  String dashboardRevenueLabel(Object amount) {
+    return 'Receita hoje: $amount €';
+  }
+
+  @override
+  String get loadingUsersTitle => 'A carregar utilizadores';
+
+  @override
+  String get loadingUsersMessage => 'A obter a lista de utilizadores.';
+
+  @override
+  String get errorUsersTitle => 'Utilizadores indisponíveis';
+
+  @override
+  String get errorUsersMessage => 'Não foi possível carregar os utilizadores.';
+
+  @override
+  String get emptyUsersTitle => 'Sem utilizadores';
+
+  @override
+  String get emptyUsersMessage => 'Não existem utilizadores para mostrar.';
+
+  @override
+  String get roleClientLabel => 'Cliente';
+
+  @override
+  String get roleDriverLabel => 'Motorista';
+
+  @override
+  String get roleAdminLabel => 'Admin';
+
+  @override
+  String get loadingFleetTitle => 'A carregar frota';
+
+  @override
+  String get loadingFleetMessage => 'A obter veículos.';
+
+  @override
+  String get errorFleetTitle => 'Frota indisponível';
+
+  @override
+  String get errorFleetMessage => 'Não foi possível carregar a frota.';
+
+  @override
+  String get emptyFleetTitle => 'Sem veículos';
+
+  @override
+  String get emptyFleetMessage => 'Não existem veículos para mostrar.';
+
+  @override
+  String fleetVehicleTitle(Object plate) {
+    return 'Veículo $plate';
+  }
+
+  @override
+  String fleetVehicleDetails(
+    Object make,
+    Object model,
+    Object color,
+    Object capacity,
+  ) {
+    return '$make $model · $color · $capacity lugares';
+  }
+
+  @override
+  String get loadingTariffsTitle => 'A carregar tarifas';
+
+  @override
+  String get loadingTariffsMessage => 'A obter configuração de preços.';
+
+  @override
+  String get errorTariffsTitle => 'Tarifas indisponíveis';
+
+  @override
+  String get errorTariffsMessage => 'Não foi possível carregar as tarifas.';
+
+  @override
+  String get emptyTariffsTitle => 'Sem tarifas';
+
+  @override
+  String get emptyTariffsMessage =>
+      'Não existe configuração tarifária para mostrar.';
+
+  @override
+  String get tariffConfigTitle => 'Configuração tarifária';
+
+  @override
+  String tariffBaseFareLabel(Object amount) {
+    return 'Tarifa base $amount €';
+  }
+
+  @override
+  String tariffPerKmLabel(Object amount) {
+    return 'Por km $amount €';
+  }
+
+  @override
+  String tariffPerMinuteLabel(Object amount) {
+    return 'Por minuto $amount €';
+  }
+
+  @override
+  String tariffMinimumFareLabel(Object amount) {
+    return 'Tarifa mínima $amount €';
+  }
+
+  @override
+  String get tariffMultipliersTitle => 'Multiplicadores';
+
+  @override
+  String tariffPeakMultiplierLabel(Object multiplier) {
+    return 'Pico $multiplier×';
+  }
+
+  @override
+  String tariffNightMultiplierLabel(Object multiplier) {
+    return 'Noite $multiplier×';
+  }
+
+  @override
+  String get loadingReportsTitle => 'A carregar relatórios';
+
+  @override
+  String get loadingReportsMessage => 'A obter relatórios de viagens.';
+
+  @override
+  String get errorReportsTitle => 'Relatórios indisponíveis';
+
+  @override
+  String get errorReportsMessage => 'Não foi possível carregar relatórios.';
+
+  @override
+  String get emptyReportsTitle => 'Sem relatórios';
+
+  @override
+  String get emptyReportsMessage => 'Não existem viagens no período selecionado.';
+
+  @override
+  String reportTripTitle(Object id) {
+    return 'Viagem $id';
+  }
+
+  @override
+  String reportTripDate(Object date) {
+    return 'Pedido em $date';
+  }
+
+  @override
+  String reportTripFare(Object amount) {
+    return 'Tarifa $amount €';
+  }
+
+  @override
+  String get loadingAuditTitle => 'A carregar auditoria';
+
+  @override
+  String get loadingAuditMessage => 'A obter atividade recente.';
+
+  @override
+  String get errorAuditTitle => 'Auditoria indisponível';
+
+  @override
+  String get errorAuditMessage => 'Não foi possível carregar a auditoria.';
+
+  @override
+  String get emptyAuditTitle => 'Sem registos';
+
+  @override
+  String get emptyAuditMessage => 'Ainda não existem ações registadas.';
+
+  @override
+  String auditEntryTitle(Object action) {
+    return 'Ação $action';
+  }
+
+  @override
+  String auditEntryMeta(Object actor, Object target) {
+    return 'Autor $actor · Alvo $target';
+  }
+
+  @override
+  String auditEntryTimestamp(Object date, Object time) {
+    return '$date às $time';
+  }
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1788,4 +2264,466 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get chatSendFailedMessage => 'Não foi possível enviar a mensagem.';
+
+  @override
+  String get routeAdminHomeTitle => 'Início da administração';
+
+  @override
+  String get clientTabRequestRide => 'Pedir viagem';
+
+  @override
+  String get clientTabReservations => 'Reservas';
+
+  @override
+  String get clientTabTrips => 'Viagens';
+
+  @override
+  String get clientTabAccount => 'Conta';
+
+  @override
+  String get driverTabAvailability => 'Disponibilidade';
+
+  @override
+  String get driverTabTrips => 'Pedidos';
+
+  @override
+  String get driverTabHistory => 'Viagens';
+
+  @override
+  String get driverTabAccount => 'Conta';
+
+  @override
+  String get adminTabDashboard => 'Painel';
+
+  @override
+  String get adminTabUsers => 'Utilizadores';
+
+  @override
+  String get adminTabFleet => 'Frota';
+
+  @override
+  String get adminTabTariffs => 'Tarifas';
+
+  @override
+  String get adminTabReports => 'Relatórios';
+
+  @override
+  String get adminTabAudit => 'Auditoria';
+
+  @override
+  String get retryAction => 'Tentar novamente';
+
+  @override
+  String get ctaRequestRide => 'Pedir viagem';
+
+  @override
+  String get ctaGoOnline => 'Ficar online';
+
+  @override
+  String get ctaGoOffline => 'Ficar offline';
+
+  @override
+  String get ctaAcceptTrip => 'Aceitar viagem';
+
+  @override
+  String get ctaDeclineTrip => 'Recusar';
+
+  @override
+  String get ctaSignOut => 'Terminar sessão';
+
+  @override
+  String get loadingMapTitle => 'A carregar mapa';
+
+  @override
+  String get loadingMapMessage => 'A preparar o mapa.';
+
+  @override
+  String get errorMapTitle => 'Mapa indisponível';
+
+  @override
+  String get emptyDriversTitle => 'Sem motoristas disponíveis';
+
+  @override
+  String get emptyDriversMessage => 'Não existem motoristas próximos de momento.';
+
+  @override
+  String get clientRideReadyTitle => 'Pronto para pedir';
+
+  @override
+  String get clientRideReadyMessage => 'Defina recolha e destino para continuar.';
+
+  @override
+  String get loadingAvailabilityTitle => 'A verificar disponibilidade';
+
+  @override
+  String get loadingAvailabilityMessage => 'A obter o seu estado atual.';
+
+  @override
+  String get errorAvailabilityTitle => 'Disponibilidade indisponível';
+
+  @override
+  String get emptyDriverProfileTitle => 'Perfil em falta';
+
+  @override
+  String get emptyDriverProfileMessage =>
+      'Não foi possível carregar o seu perfil de motorista.';
+
+  @override
+  String get driverAvailabilityOnlineMessage =>
+      'Está visível para clientes e pode receber viagens.';
+
+  @override
+  String get driverAvailabilityOfflineMessage =>
+      'Está offline e não receberá viagens.';
+
+  @override
+  String get loadingTripsTitle => 'A carregar viagens';
+
+  @override
+  String get loadingTripsMessage => 'A obter atualizações das viagens.';
+
+  @override
+  String get errorTripsTitle => 'Viagens indisponíveis';
+
+  @override
+  String get errorTripsMessage => 'Não foi possível carregar as viagens.';
+
+  @override
+  String get emptyIncomingTripsTitle => 'Sem pedidos';
+
+  @override
+  String get emptyIncomingTripsMessage =>
+      'Mantenha-se online para receber novos pedidos.';
+
+  @override
+  String get driverIncomingTripsTitle => 'Pedidos recebidos';
+
+  @override
+  String get driverTripRequestTitle => 'Novo pedido de viagem';
+
+  @override
+  String driverTripRequestRoute(
+    Object pickupLat,
+    Object pickupLng,
+    Object dropoffLat,
+    Object dropoffLng,
+  ) {
+    return 'Recolha $pickupLat, $pickupLng → Destino $dropoffLat, $dropoffLng';
+  }
+
+  @override
+  String get loadingReservationsTitle => 'A carregar reservas';
+
+  @override
+  String get loadingReservationsMessage => 'A obter as suas reservas.';
+
+  @override
+  String get errorReservationsTitle => 'Reservas indisponíveis';
+
+  @override
+  String get errorReservationsMessage => 'Não foi possível carregar as reservas.';
+
+  @override
+  String get emptyReservationsTitle => 'Sem reservas';
+
+  @override
+  String get emptyReservationsMessage => 'Não existem reservas futuras.';
+
+  @override
+  String reservationScheduledLabel(Object date, Object time) {
+    return 'Agendada para $date às $time';
+  }
+
+  @override
+  String reservationRouteLabel(
+    Object pickupLat,
+    Object pickupLng,
+    Object dropoffLat,
+    Object dropoffLng,
+  ) {
+    return 'Recolha $pickupLat, $pickupLng → Destino $dropoffLat, $dropoffLng';
+  }
+
+  @override
+  String get emptyTripsTitle => 'Sem viagens';
+
+  @override
+  String get emptyTripsMessage => 'O histórico de viagens será apresentado aqui.';
+
+
+  @override
+  String get tripStatusAssigned => 'Motorista atribuído';
+
+
+  @override
+  String get tripStatusArriving => 'A caminho';
+
+
+  @override
+  String get tripStatusCancelledClient => 'Cancelada pelo cliente';
+
+  @override
+  String get tripStatusCancelledDriver => 'Cancelada pelo motorista';
+
+  @override
+  String get tripStatusNoShow => 'Cliente ausente';
+
+  @override
+  String get tripStatusFinalized => 'Finalizada';
+
+  @override
+  String get tripStatusCharged => 'Cobrança concluída';
+
+  @override
+  String get tripStatusDeclined => 'Recusada';
+
+  @override
+  String get accountTitle => 'Conta';
+
+  @override
+  String get loadingAccountTitle => 'A carregar conta';
+
+  @override
+  String get loadingAccountMessage => 'A obter o seu perfil.';
+
+  @override
+  String get errorAccountTitle => 'Conta indisponível';
+
+  @override
+  String get errorAccountMessage => 'Não foi possível carregar a conta.';
+
+  @override
+  String get emptyAccountTitle => 'Conta em falta';
+
+  @override
+  String get emptyAccountMessage => 'Não foi possível encontrar os seus dados.';
+
+  @override
+  String accountBalanceLabel(Object amount) {
+    return 'Saldo $amount €';
+  }
+
+  @override
+  String get driverProfileTitle => 'Perfil de motorista';
+
+  @override
+  String driverProfileStatus(Object status) {
+    return 'Estado: $status';
+  }
+
+  @override
+  String driverProfileVehicle(Object id) {
+    return 'Veículo $id';
+  }
+
+  @override
+  String get driverStatusBusy => 'Ocupado';
+
+  @override
+  String get loadingDashboardTitle => 'A carregar painel';
+
+  @override
+  String get loadingDashboardMessage => 'A obter os indicadores.';
+
+  @override
+  String get errorDashboardTitle => 'Painel indisponível';
+
+  @override
+  String get errorDashboardMessage => 'Não foi possível carregar os indicadores.';
+
+  @override
+  String get emptyDashboardTitle => 'Sem atividade';
+
+  @override
+  String get emptyDashboardMessage =>
+      'Os indicadores surgirão quando houver viagens.';
+
+  @override
+  String dashboardRidesTodayLabel(Object count) {
+    return 'Viagens hoje: $count';
+  }
+
+  @override
+  String dashboardActiveDriversLabel(Object count) {
+    return 'Motoristas ativos: $count';
+  }
+
+  @override
+  String dashboardRevenueLabel(Object amount) {
+    return 'Receita hoje: $amount €';
+  }
+
+  @override
+  String get loadingUsersTitle => 'A carregar utilizadores';
+
+  @override
+  String get loadingUsersMessage => 'A obter a lista de utilizadores.';
+
+  @override
+  String get errorUsersTitle => 'Utilizadores indisponíveis';
+
+  @override
+  String get errorUsersMessage => 'Não foi possível carregar os utilizadores.';
+
+  @override
+  String get emptyUsersTitle => 'Sem utilizadores';
+
+  @override
+  String get emptyUsersMessage => 'Não existem utilizadores para mostrar.';
+
+  @override
+  String get roleClientLabel => 'Cliente';
+
+  @override
+  String get roleDriverLabel => 'Motorista';
+
+  @override
+  String get roleAdminLabel => 'Admin';
+
+  @override
+  String get loadingFleetTitle => 'A carregar frota';
+
+  @override
+  String get loadingFleetMessage => 'A obter veículos.';
+
+  @override
+  String get errorFleetTitle => 'Frota indisponível';
+
+  @override
+  String get errorFleetMessage => 'Não foi possível carregar a frota.';
+
+  @override
+  String get emptyFleetTitle => 'Sem veículos';
+
+  @override
+  String get emptyFleetMessage => 'Não existem veículos para mostrar.';
+
+  @override
+  String fleetVehicleTitle(Object plate) {
+    return 'Veículo $plate';
+  }
+
+  @override
+  String fleetVehicleDetails(
+    Object make,
+    Object model,
+    Object color,
+    Object capacity,
+  ) {
+    return '$make $model · $color · $capacity lugares';
+  }
+
+  @override
+  String get loadingTariffsTitle => 'A carregar tarifas';
+
+  @override
+  String get loadingTariffsMessage => 'A obter configuração de preços.';
+
+  @override
+  String get errorTariffsTitle => 'Tarifas indisponíveis';
+
+  @override
+  String get errorTariffsMessage => 'Não foi possível carregar as tarifas.';
+
+  @override
+  String get tariffConfigTitle => 'Configuração tarifária';
+
+  @override
+  String tariffBaseFareLabel(Object amount) {
+    return 'Tarifa base $amount €';
+  }
+
+  @override
+  String tariffPerKmLabel(Object amount) {
+    return 'Por km $amount €';
+  }
+
+  @override
+  String tariffPerMinuteLabel(Object amount) {
+    return 'Por minuto $amount €';
+  }
+
+  @override
+  String tariffMinimumFareLabel(Object amount) {
+    return 'Tarifa mínima $amount €';
+  }
+
+  @override
+  String get tariffMultipliersTitle => 'Multiplicadores';
+
+  @override
+  String tariffPeakMultiplierLabel(Object multiplier) {
+    return 'Pico $multiplier×';
+  }
+
+  @override
+  String tariffNightMultiplierLabel(Object multiplier) {
+    return 'Noite $multiplier×';
+  }
+
+  @override
+  String get loadingReportsTitle => 'A carregar relatórios';
+
+  @override
+  String get loadingReportsMessage => 'A obter relatórios de viagens.';
+
+  @override
+  String get errorReportsTitle => 'Relatórios indisponíveis';
+
+  @override
+  String get errorReportsMessage => 'Não foi possível carregar relatórios.';
+
+  @override
+  String get emptyReportsTitle => 'Sem relatórios';
+
+  @override
+  String get emptyReportsMessage => 'Não existem viagens no período selecionado.';
+
+  @override
+  String reportTripTitle(Object id) {
+    return 'Viagem $id';
+  }
+
+  @override
+  String reportTripDate(Object date) {
+    return 'Pedido em $date';
+  }
+
+  @override
+  String reportTripFare(Object amount) {
+    return 'Tarifa $amount €';
+  }
+
+  @override
+  String get loadingAuditTitle => 'A carregar auditoria';
+
+  @override
+  String get loadingAuditMessage => 'A obter atividade recente.';
+
+  @override
+  String get errorAuditTitle => 'Auditoria indisponível';
+
+  @override
+  String get errorAuditMessage => 'Não foi possível carregar a auditoria.';
+
+  @override
+  String get emptyAuditTitle => 'Sem registos';
+
+  @override
+  String get emptyAuditMessage => 'Ainda não existem ações registadas.';
+
+  @override
+  String auditEntryTitle(Object action) {
+    return 'Ação $action';
+  }
+
+  @override
+  String auditEntryMeta(Object actor, Object target) {
+    return 'Autor $actor · Alvo $target';
+  }
+
+  @override
+  String auditEntryTimestamp(Object date, Object time) {
+    return '$date às $time';
+  }
 }

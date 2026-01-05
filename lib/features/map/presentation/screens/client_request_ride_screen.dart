@@ -1,0 +1,249 @@
+import 'dart:developer';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/spacing.dart';
+import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_map_overlay.dart';
+import '../../../../app/widgets/app_state_view.dart';
+import '../../domain/entities/map_availability_reason.dart';
+import '../../domain/entities/driver_location.dart';
+import '../../domain/use_cases/get_map_availability.dart';
+import '../../domain/use_cases/load_available_drivers.dart';
+import '../../../../app/di/injection.dart';
+import '../widgets/map_view.dart';
+
+class ClientRequestRideScreen extends StatelessWidget {
+  const ClientRequestRideScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ClientRequestRideCubit(
+        getMapAvailabilityUseCase: serviceLocator<GetMapAvailabilityUseCase>(),
+        loadAvailableDriversUseCase:
+            serviceLocator<LoadAvailableDriversUseCase>(),
+      )..load(),
+      child: const _ClientRequestRideView(),
+    );
+  }
+}
+
+class _ClientRequestRideView extends StatelessWidget {
+  const _ClientRequestRideView();
+
+  static const CameraPosition _defaultCamera = CameraPosition(
+    target: LatLng(38.7223, -9.1393),
+    zoom: 12,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ClientRequestRideCubit, ClientRequestRideState>(
+      builder: (context, state) {
+        final markers = state.drivers
+            .map(
+              (driver) => Marker(
+                markerId: MarkerId(driver.id),
+                position: LatLng(driver.latitude, driver.longitude),
+                infoWindow: InfoWindow(title: driver.name),
+              ),
+            )
+            .toSet();
+
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: MapView(
+                markers: markers,
+                cameraPosition: _defaultCamera,
+                myLocationEnabled: true,
+              ),
+            ),
+            Positioned.fill(
+              child: _overlayForState(context, state),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _overlayForState(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final l10n = context.l10n;
+    switch (state.status) {
+      case ClientRequestRideStatus.loading:
+        return AppMapOverlay(
+          child: AppStateView(
+            variant: AppStateViewVariant.loading,
+            title: l10n.loadingMapTitle,
+            message: l10n.loadingMapMessage,
+          ),
+        );
+      case ClientRequestRideStatus.error:
+        return AppMapOverlay(
+          child: AppStateView(
+            variant: AppStateViewVariant.error,
+            title: l10n.errorMapTitle,
+            message: _mapErrorMessage(context, state.failureReason),
+            action: AppButton(
+              label: l10n.retryAction,
+              onPressed: () => context.read<ClientRequestRideCubit>().load(),
+              variant: AppButtonVariant.secondary,
+            ),
+          ),
+        );
+      case ClientRequestRideStatus.empty:
+        return AppMapOverlay(
+          child: AppStateView(
+            variant: AppStateViewVariant.empty,
+            title: l10n.emptyDriversTitle,
+            message: l10n.emptyDriversMessage,
+            action: AppButton(
+              label: l10n.retryAction,
+              onPressed: () => context.read<ClientRequestRideCubit>().load(),
+              variant: AppButtonVariant.secondary,
+            ),
+          ),
+        );
+      case ClientRequestRideStatus.ready:
+        return AppMapOverlay(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.clientRideReadyTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.clientRideReadyMessage,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: l10n.ctaRequestRide,
+                  onPressed: null,
+                  isFullWidth: true,
+                ),
+              ],
+            ),
+          ),
+        );
+    }
+  }
+
+  String _mapErrorMessage(
+    BuildContext context,
+    MapAvailabilityReason? reason,
+  ) {
+    final l10n = context.l10n;
+    switch (reason) {
+      case MapAvailabilityReason.mapsDisabled:
+        return l10n.mapDisabledMessage;
+      case MapAvailabilityReason.mapsUnavailableWeb:
+        return l10n.mapUnavailableWebMessage;
+      case MapAvailabilityReason.missingApiKey:
+        return l10n.mapMissingApiKeyMessage;
+      case MapAvailabilityReason.platformUnavailable:
+        return l10n.mapPlatformUnavailableMessage;
+      case MapAvailabilityReason.platformError:
+        return l10n.mapPlatformErrorMessage;
+      case MapAvailabilityReason.unknown:
+      case null:
+        return l10n.mapUnavailableMessage;
+    }
+  }
+}
+
+enum ClientRequestRideStatus { loading, error, empty, ready }
+
+class ClientRequestRideState {
+  const ClientRequestRideState({
+    required this.status,
+    this.failureReason,
+    this.drivers = const [],
+  });
+
+  final ClientRequestRideStatus status;
+  final MapAvailabilityReason? failureReason;
+  final List<DriverLocation> drivers;
+
+  ClientRequestRideState copyWith({
+    ClientRequestRideStatus? status,
+    MapAvailabilityReason? failureReason,
+    List<DriverLocation>? drivers,
+  }) {
+    return ClientRequestRideState(
+      status: status ?? this.status,
+      failureReason: failureReason ?? this.failureReason,
+      drivers: drivers ?? this.drivers,
+    );
+  }
+}
+
+class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
+  ClientRequestRideCubit({
+    required GetMapAvailabilityUseCase getMapAvailabilityUseCase,
+    required LoadAvailableDriversUseCase loadAvailableDriversUseCase,
+  })  : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
+        _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
+        super(const ClientRequestRideState(status: ClientRequestRideStatus.loading));
+
+  final GetMapAvailabilityUseCase _getMapAvailabilityUseCase;
+  final LoadAvailableDriversUseCase _loadAvailableDriversUseCase;
+
+  Future<void> load() async {
+    log('ClientRequestRideCubit: loading map state.',
+        name: 'ClientRequestRideCubit');
+    emit(const ClientRequestRideState(status: ClientRequestRideStatus.loading));
+    try {
+      final availability = await _getMapAvailabilityUseCase.call();
+      if (!availability.isAvailable) {
+        log('ClientRequestRideCubit: map unavailable.',
+            name: 'ClientRequestRideCubit');
+        emit(
+          ClientRequestRideState(
+            status: ClientRequestRideStatus.error,
+            failureReason: availability.reason,
+          ),
+        );
+        return;
+      }
+      final drivers = await _loadAvailableDriversUseCase.call();
+      if (drivers.isEmpty) {
+        log('ClientRequestRideCubit: no drivers available.',
+            name: 'ClientRequestRideCubit');
+        emit(
+          const ClientRequestRideState(status: ClientRequestRideStatus.empty),
+        );
+        return;
+      }
+      emit(
+        ClientRequestRideState(
+          status: ClientRequestRideStatus.ready,
+          drivers: drivers,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: failed to load.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(
+        const ClientRequestRideState(status: ClientRequestRideStatus.error),
+      );
+    }
+  }
+}
