@@ -546,6 +546,8 @@
   "tripStatusLabel": "Estado",
   "tripFareLabel": "Tarifa",
   "tripDistanceLabel": "Distância",
+  "tripWaitingLabel": "Tempo de espera",
+  "tripDurationLabel": "Duração da viagem",
   "tripEtaLabel": "ETA",
   "paymentSummaryTitle": "Resumo do pagamento",
   "paymentSummarySubtitle": "Revise o resumo da viagem e confirme o método de pagamento.",

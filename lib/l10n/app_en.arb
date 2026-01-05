@@ -181,6 +181,8 @@
   "tripStatusLabel": "Status",
   "tripFareLabel": "Fare",
   "tripDistanceLabel": "Distance",
+  "tripWaitingLabel": "Waiting time",
+  "tripDurationLabel": "Trip duration",
   "tripEtaLabel": "ETA",
   "paymentSummaryTitle": "Payment summary",
   "paymentSummarySubtitle": "Review the trip breakdown and confirm how you want to pay.",

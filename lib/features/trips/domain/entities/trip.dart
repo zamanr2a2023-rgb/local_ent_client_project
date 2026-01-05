@@ -14,6 +14,10 @@ class Trip {
     this.vehicleId,
     this.estimatedFareCents,
     this.actualFareCents,
+    this.waitingMinutes = 0,
+    this.tripDurationSeconds = 0,
+    this.tripDistanceMeters = 0,
+    this.routePoints = const [],
   });
 
   final String id;
@@ -27,6 +31,10 @@ class Trip {
   final GeoPoint dropoff;
   final int? estimatedFareCents;
   final int? actualFareCents;
+  final int waitingMinutes;
+  final int tripDurationSeconds;
+  final int tripDistanceMeters;
+  final List<GeoPoint> routePoints;
 
   Trip copyWith({
     String? driverId,
@@ -37,6 +45,10 @@ class Trip {
     GeoPoint? dropoff,
     int? estimatedFareCents,
     int? actualFareCents,
+    int? waitingMinutes,
+    int? tripDurationSeconds,
+    int? tripDistanceMeters,
+    List<GeoPoint>? routePoints,
   }) {
     return Trip(
       id: id,
@@ -50,6 +62,10 @@ class Trip {
       dropoff: dropoff ?? this.dropoff,
       estimatedFareCents: estimatedFareCents ?? this.estimatedFareCents,
       actualFareCents: actualFareCents ?? this.actualFareCents,
+      waitingMinutes: waitingMinutes ?? this.waitingMinutes,
+      tripDurationSeconds: tripDurationSeconds ?? this.tripDurationSeconds,
+      tripDistanceMeters: tripDistanceMeters ?? this.tripDistanceMeters,
+      routePoints: routePoints ?? this.routePoints,
     );
   }
 }

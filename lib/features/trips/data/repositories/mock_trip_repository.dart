@@ -10,12 +10,15 @@ import '../../domain/rules/trip_state_machine.dart';
 import '../../../profiles/domain/entities/driver_profile.dart';
 import '../../../shared/data/mock_data_store.dart';
 import '../../../../core/time/clock.dart';
+import '../services/mock_trip_metrics_service.dart';
 
 class MockTripRepository implements TripsRepository {
-  MockTripRepository(this._store, this._clock);
+  MockTripRepository(this._store, this._clock)
+      : _metricsService = MockTripMetricsService(_clock);
 
   final MockDataStore _store;
   final Clock _clock;
+  final MockTripMetricsService _metricsService;
   final TripStateMachine _stateMachine = const TripStateMachine();
 
   @override
@@ -139,8 +142,10 @@ class MockTripRepository implements TripsRepository {
       name: 'MockTripRepository',
     );
     final trip = _store.fetchTrip(tripId);
+    final metricsTrip =
+        _metricsService.applyMetrics(trip: trip, nextStatus: nextStatus);
     final updatedTrip = _stateMachine.transition(
-      trip: trip,
+      trip: metricsTrip,
       nextStatus: nextStatus,
       timestamp: _clock.now(),
     );

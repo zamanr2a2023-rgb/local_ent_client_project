@@ -1012,6 +1012,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripDistanceLabel => 'Distance';
 
   @override
+  String get tripWaitingLabel => 'Waiting time';
+
+  @override
+  String get tripDurationLabel => 'Trip duration';
+
+  @override
   String get tripEtaLabel => 'ETA';
 
   @override

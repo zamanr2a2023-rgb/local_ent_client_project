@@ -1896,6 +1896,18 @@ abstract class AppLocalizations {
   /// **'Distância'**
   String get tripDistanceLabel;
 
+  /// No description provided for @tripWaitingLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo de espera'**
+  String get tripWaitingLabel;
+
+  /// No description provided for @tripDurationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração da viagem'**
+  String get tripDurationLabel;
+
   /// No description provided for @tripEtaLabel.
   ///
   /// In pt_PT, this message translates to:

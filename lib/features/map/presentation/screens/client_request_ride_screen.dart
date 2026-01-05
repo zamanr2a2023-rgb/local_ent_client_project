@@ -89,11 +89,13 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
               ),
             )
             .toSet();
+        final polylines = _buildPolylines(context, state.activeTrip);
         final routePreview = _buildRoutePreview(context, state.activeTrip);
 
         return MapSurface(
           cameraPosition: _defaultCamera,
           markers: markers,
+          polylines: polylines,
           mapAvailable: state.mapStatus != ClientRequestMapStatus.error,
           routePreview: routePreview,
           overlayTitle: _overlayTitle(context, state),
@@ -102,6 +104,23 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         );
       },
     );
+  }
+
+  Set<Polyline> _buildPolylines(BuildContext context, Trip? trip) {
+    if (trip == null || trip.routePoints.length < 2) {
+      return const {};
+    }
+    final points = trip.routePoints
+        .map((point) => LatLng(point.latitude, point.longitude))
+        .toList(growable: false);
+    return {
+      Polyline(
+        polylineId: const PolylineId('trip-route'),
+        color: Theme.of(context).colorScheme.primary,
+        width: 4,
+        points: points,
+      ),
+    };
   }
 
   String _overlayTitle(
@@ -750,6 +769,9 @@ class _TripTrackingContent extends StatelessWidget {
         ),
       );
     }
+    details.addAll(
+      _buildMetricDetails(context, trip),
+    );
 
     return TripTrackingCard(
       title: l10n.tripTrackingTitle,
@@ -801,6 +823,30 @@ class _TripTrackingContent extends StatelessWidget {
         return null;
     }
   }
+}
+
+List<TripTrackingDetail> _buildMetricDetails(
+  BuildContext context,
+  Trip trip,
+) {
+  final l10n = context.l10n;
+  final durationMinutes = (trip.tripDurationSeconds / 60).floor();
+  final distanceKm = trip.tripDistanceMeters / 1000;
+  final formattedDistance = formatDecimal(context, distanceKm, 1);
+  return [
+    TripTrackingDetail(
+      label: l10n.tripWaitingLabel,
+      value: l10n.durationMinutesValue(trip.waitingMinutes),
+    ),
+    TripTrackingDetail(
+      label: l10n.tripDurationLabel,
+      value: l10n.durationMinutesValue(durationMinutes),
+    ),
+    TripTrackingDetail(
+      label: l10n.tripDistanceLabel,
+      value: l10n.distanceValue(formattedDistance),
+    ),
+  ];
 }
 
 String _clientStatusLabel(BuildContext context, TripStatus status) {

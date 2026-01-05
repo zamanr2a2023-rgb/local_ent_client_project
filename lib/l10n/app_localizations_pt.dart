@@ -1032,6 +1032,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripDistanceLabel => 'Distância';
 
   @override
+  String get tripWaitingLabel => 'Tempo de espera';
+
+  @override
+  String get tripDurationLabel => 'Duração da viagem';
+
+  @override
   String get tripEtaLabel => 'ETA';
 
   @override
@@ -2502,6 +2508,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripDistanceLabel => 'Distância';
+
+  @override
+  String get tripWaitingLabel => 'Tempo de espera';
+
+  @override
+  String get tripDurationLabel => 'Duração da viagem';
 
   @override
   String get tripEtaLabel => 'ETA';

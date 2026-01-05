@@ -73,8 +73,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
       builder: (context, state) {
         final routePreview =
             _buildRoutePreview(context, state.activeTrip, state.trips);
+        final polylines = _buildPolylines(context, state.activeTrip);
         return MapSurface(
           cameraPosition: _defaultCamera,
+          polylines: polylines,
           routePreview: routePreview,
           overlayTitle: _overlayTitle(context, state),
           overlayCollapsedMessage: _overlayMessage(context, state),
@@ -191,6 +193,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
               label: l10n.destinationLabel,
               value: _coordinateLabel(context, activeTrip.dropoff),
             ),
+            ..._buildMetricDetails(context, activeTrip),
           ],
           footer: _buildActiveTripFooter(context, state, activeTrip),
         );
@@ -228,6 +231,23 @@ class _DriverTripViewState extends State<_DriverTripView> {
     final latitude = formatDecimal(context, point.latitude, 4);
     final longitude = formatDecimal(context, point.longitude, 4);
     return '$latitude, $longitude';
+  }
+
+  Set<Polyline> _buildPolylines(BuildContext context, Trip? trip) {
+    if (trip == null || trip.routePoints.length < 2) {
+      return const {};
+    }
+    final points = trip.routePoints
+        .map((point) => LatLng(point.latitude, point.longitude))
+        .toList(growable: false);
+    return {
+      Polyline(
+        polylineId: const PolylineId('trip-route'),
+        color: Theme.of(context).colorScheme.primary,
+        width: 4,
+        points: points,
+      ),
+    };
   }
 
   String _driverStatusLabel(BuildContext context, TripStatus status) {
@@ -289,6 +309,30 @@ class _DriverTripViewState extends State<_DriverTripView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: items,
     );
+  }
+
+  List<TripTrackingDetail> _buildMetricDetails(
+    BuildContext context,
+    Trip trip,
+  ) {
+    final l10n = context.l10n;
+    final durationMinutes = (trip.tripDurationSeconds / 60).floor();
+    final distanceKm = trip.tripDistanceMeters / 1000;
+    final formattedDistance = formatDecimal(context, distanceKm, 1);
+    return [
+      TripTrackingDetail(
+        label: l10n.tripWaitingLabel,
+        value: l10n.durationMinutesValue(trip.waitingMinutes),
+      ),
+      TripTrackingDetail(
+        label: l10n.tripDurationLabel,
+        value: l10n.durationMinutesValue(durationMinutes),
+      ),
+      TripTrackingDetail(
+        label: l10n.tripDistanceLabel,
+        value: l10n.distanceValue(formattedDistance),
+      ),
+    ];
   }
 
   Widget? _activeTripAction(
