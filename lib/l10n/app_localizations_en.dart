@@ -983,6 +983,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientRideReadyMessage => 'Select pickup and destination to continue.';
 
   @override
+  String get clientRequestingRideTitle => 'Requesting ride';
+
+  @override
+  String get clientRequestingRideMessage => 'Finding a driver nearby.';
+
+  @override
+  String get clientDriverAssignedTitle => 'Driver assigned';
+
+  @override
+  String get clientDriverAssignedMessage =>
+      'Your driver is reviewing the request.';
+
+  @override
+  String get clientDriverAcceptedTitle => 'Driver confirmed';
+
+  @override
+  String get clientDriverAcceptedMessage => 'Your driver accepted the trip.';
+
+  @override
+  String get clientNotAttendedTitle => 'Driver unavailable';
+
+  @override
+  String get clientNotAttendedMessage =>
+      'The driver could not take the trip. Try again.';
+
+  @override
+  String get clientRequestFailedTitle => 'Request failed';
+
+  @override
+  String get clientRequestFailedMessage =>
+      'Unable to request a ride right now.';
+
+  @override
   String get loadingAvailabilityTitle => 'Checking availability';
 
   @override

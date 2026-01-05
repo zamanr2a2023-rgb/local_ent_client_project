@@ -181,7 +181,7 @@ extension GetItInjectableX on GetIt {
           LocationPermissionRepositoryImpl(get<LocationPermissionDataSource>()),
     );
     registerLazySingleton<DriverLocationDataSource>(
-      () => LocalDriverLocationDataSource(),
+      () => LocalDriverLocationDataSource(get<MockDataStore>()),
     );
     registerLazySingleton<HttpClient>(() => HttpClient());
     registerLazySingleton<GooglePlaceNameDataSource>(

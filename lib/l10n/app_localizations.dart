@@ -1876,6 +1876,66 @@ abstract class AppLocalizations {
   /// **'Defina recolha e destino para continuar.'**
   String get clientRideReadyMessage;
 
+  /// No description provided for @clientRequestingRideTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A pedir viagem'**
+  String get clientRequestingRideTitle;
+
+  /// No description provided for @clientRequestingRideMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A procurar um motorista próximo.'**
+  String get clientRequestingRideMessage;
+
+  /// No description provided for @clientDriverAssignedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído'**
+  String get clientDriverAssignedTitle;
+
+  /// No description provided for @clientDriverAssignedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista está a rever o pedido.'**
+  String get clientDriverAssignedMessage;
+
+  /// No description provided for @clientDriverAcceptedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista confirmado'**
+  String get clientDriverAcceptedTitle;
+
+  /// No description provided for @clientDriverAcceptedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista aceitou a viagem.'**
+  String get clientDriverAcceptedMessage;
+
+  /// No description provided for @clientNotAttendedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista indisponível'**
+  String get clientNotAttendedTitle;
+
+  /// No description provided for @clientNotAttendedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista não conseguiu aceitar. Tente novamente.'**
+  String get clientNotAttendedMessage;
+
+  /// No description provided for @clientRequestFailedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido falhou'**
+  String get clientRequestFailedTitle;
+
+  /// No description provided for @clientRequestFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível pedir a viagem agora.'**
+  String get clientRequestFailedMessage;
+
   /// No description provided for @loadingAvailabilityTitle.
   ///
   /// In pt_PT, this message translates to:

@@ -1004,6 +1004,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientRideReadyMessage => 'Defina recolha e destino para continuar.';
 
   @override
+  String get clientRequestingRideTitle => 'A pedir viagem';
+
+  @override
+  String get clientRequestingRideMessage => 'A procurar um motorista próximo.';
+
+  @override
+  String get clientDriverAssignedTitle => 'Motorista atribuído';
+
+  @override
+  String get clientDriverAssignedMessage => 'O motorista está a rever o pedido.';
+
+  @override
+  String get clientDriverAcceptedTitle => 'Motorista confirmado';
+
+  @override
+  String get clientDriverAcceptedMessage => 'O motorista aceitou a viagem.';
+
+  @override
+  String get clientNotAttendedTitle => 'Motorista indisponível';
+
+  @override
+  String get clientNotAttendedMessage =>
+      'O motorista não conseguiu aceitar. Tente novamente.';
+
+  @override
+  String get clientRequestFailedTitle => 'Pedido falhou';
+
+  @override
+  String get clientRequestFailedMessage =>
+      'Não foi possível pedir a viagem agora.';
+
+  @override
   String get loadingAvailabilityTitle => 'A verificar disponibilidade';
 
   @override
@@ -2373,6 +2405,38 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientRideReadyMessage => 'Defina recolha e destino para continuar.';
+
+  @override
+  String get clientRequestingRideTitle => 'A pedir viagem';
+
+  @override
+  String get clientRequestingRideMessage => 'A procurar um motorista próximo.';
+
+  @override
+  String get clientDriverAssignedTitle => 'Motorista atribuído';
+
+  @override
+  String get clientDriverAssignedMessage => 'O motorista está a rever o pedido.';
+
+  @override
+  String get clientDriverAcceptedTitle => 'Motorista confirmado';
+
+  @override
+  String get clientDriverAcceptedMessage => 'O motorista aceitou a viagem.';
+
+  @override
+  String get clientNotAttendedTitle => 'Motorista indisponível';
+
+  @override
+  String get clientNotAttendedMessage =>
+      'O motorista não conseguiu aceitar. Tente novamente.';
+
+  @override
+  String get clientRequestFailedTitle => 'Pedido falhou';
+
+  @override
+  String get clientRequestFailedMessage =>
+      'Não foi possível pedir a viagem agora.';
 
   @override
   String get loadingAvailabilityTitle => 'A verificar disponibilidade';
