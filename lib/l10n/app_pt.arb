@@ -87,10 +87,14 @@
   "clientDriverAssignedMessage": "O motorista está a rever o pedido.",
   "clientDriverAcceptedTitle": "Motorista confirmado",
   "clientDriverAcceptedMessage": "O motorista aceitou a viagem.",
+  "clientDriverOnTheWayStatus": "Motorista a caminho",
+  "clientDriverArrivedStatus": "Motorista chegou à recolha",
   "clientNotAttendedTitle": "Motorista indisponível",
   "clientNotAttendedMessage": "O motorista não conseguiu aceitar. Tente novamente.",
   "clientRequestFailedTitle": "Pedido falhou",
   "clientRequestFailedMessage": "Não foi possível pedir a viagem agora.",
+  "driverDetailsLoadingMessage": "A carregar os detalhes do motorista.",
+  "driverDetailsFailedMessage": "Não foi possível carregar os detalhes do motorista.",
   "loadingAvailabilityTitle": "A verificar disponibilidade",
   "loadingAvailabilityMessage": "A obter o seu estado atual.",
   "errorAvailabilityTitle": "Disponibilidade indisponível",
@@ -115,6 +119,9 @@
       "dropoffLng": {}
     }
   },
+  "driverNavigateToPickupTitle": "Navegar para a recolha",
+  "driverMarkEnRouteCta": "A caminho da recolha",
+  "driverMarkArrivedCta": "Cheguei à recolha",
   "loadingReservationsTitle": "A carregar reservas",
   "loadingReservationsMessage": "A obter as suas reservas.",
   "errorReservationsTitle": "Reservas indisponíveis",
@@ -648,6 +655,10 @@
       "name": {}
     }
   },
+  "driverNameLabel": "Motorista",
+  "@driverNameLabel": {},
+  "vehicleInfoLabel": "Veículo",
+  "@vehicleInfoLabel": {},
   "vehicleLabel": "Veículo: {model} • {plate}",
   "@vehicleLabel": {
     "placeholders": {

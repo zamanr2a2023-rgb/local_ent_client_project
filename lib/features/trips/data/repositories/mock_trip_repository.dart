@@ -6,6 +6,7 @@ import '../../domain/entities/geo_point.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_status.dart';
 import '../../domain/repositories/trips_repository.dart';
+import '../../domain/rules/trip_state_machine.dart';
 import '../../../profiles/domain/entities/driver_profile.dart';
 import '../../../shared/data/mock_data_store.dart';
 
@@ -13,6 +14,7 @@ class MockTripRepository implements TripsRepository {
   MockTripRepository(this._store);
 
   final MockDataStore _store;
+  final TripStateMachine _stateMachine = const TripStateMachine();
 
   @override
   Future<Trip> createImmediateTripRequest({
@@ -99,9 +101,10 @@ class MockTripRepository implements TripsRepository {
         ? TripStatus.accepted
         : TripStatus.declined;
 
-    final updatedTrip = trip.copyWith(
-      status: nextStatus,
-      updatedAt: DateTime.now(),
+    final updatedTrip = _stateMachine.transition(
+      trip: trip,
+      nextStatus: nextStatus,
+      timestamp: DateTime.now(),
     );
     _store.updateTrip(updatedTrip);
 
@@ -132,9 +135,10 @@ class MockTripRepository implements TripsRepository {
       name: 'MockTripRepository',
     );
     final trip = _store.fetchTrip(tripId);
-    final updatedTrip = trip.copyWith(
-      status: nextStatus,
-      updatedAt: DateTime.now(),
+    final updatedTrip = _stateMachine.transition(
+      trip: trip,
+      nextStatus: nextStatus,
+      timestamp: DateTime.now(),
     );
     _store.updateTrip(updatedTrip);
 

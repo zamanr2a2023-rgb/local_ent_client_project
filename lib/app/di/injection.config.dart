@@ -22,6 +22,7 @@ import '../../features/billing/domain/use_cases/can_client_request_trip.dart';
 import '../../features/billing/domain/use_cases/compute_fare.dart';
 import '../../features/fleet/data/repositories/mock_fleet_repository.dart';
 import '../../features/fleet/domain/repositories/fleet_repository.dart';
+import '../../features/fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../features/fleet/domain/use_cases/fetch_fleet_vehicles.dart';
 import '../../features/trips/data/repositories/mock_trip_repository.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
@@ -308,6 +309,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<FetchFleetVehiclesUseCase>(
       () => FetchFleetVehiclesUseCase(get<FleetRepository>()),
+    );
+    registerFactory<FetchVehicleUseCase>(
+      () => FetchVehicleUseCase(get<FleetRepository>()),
     );
     registerFactory<FetchTariffConfigUseCase>(
       () => FetchTariffConfigUseCase(get<TariffRepository>()),

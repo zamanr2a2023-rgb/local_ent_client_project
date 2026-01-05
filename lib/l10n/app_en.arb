@@ -294,6 +294,10 @@
       "name": {}
     }
   },
+  "driverNameLabel": "Driver",
+  "@driverNameLabel": {},
+  "vehicleInfoLabel": "Vehicle",
+  "@vehicleInfoLabel": {},
   "vehicleLabel": "Vehicle: {model} • {plate}",
   "@vehicleLabel": {
     "placeholders": {
@@ -436,10 +440,14 @@
   "clientDriverAssignedMessage": "Your driver is reviewing the request.",
   "clientDriverAcceptedTitle": "Driver confirmed",
   "clientDriverAcceptedMessage": "Your driver accepted the trip.",
+  "clientDriverOnTheWayStatus": "Driver on the way",
+  "clientDriverArrivedStatus": "Driver arrived at pickup",
   "clientNotAttendedTitle": "Driver unavailable",
   "clientNotAttendedMessage": "The driver could not take the trip. Try again.",
   "clientRequestFailedTitle": "Request failed",
   "clientRequestFailedMessage": "Unable to request a ride right now.",
+  "driverDetailsLoadingMessage": "Loading driver details.",
+  "driverDetailsFailedMessage": "Unable to load driver details.",
   "loadingAvailabilityTitle": "Checking availability",
   "loadingAvailabilityMessage": "Fetching your current status.",
   "errorAvailabilityTitle": "Availability unavailable",
@@ -465,6 +473,9 @@
       "dropoffLng": {}
     }
   },
+  "driverNavigateToPickupTitle": "Navigate to pickup",
+  "driverMarkEnRouteCta": "Mark enroute",
+  "driverMarkArrivedCta": "Arrived at pickup",
   "loadingReservationsTitle": "Loading reservations",
   "loadingReservationsMessage": "Fetching your upcoming rides.",
   "errorReservationsTitle": "Reservations unavailable",

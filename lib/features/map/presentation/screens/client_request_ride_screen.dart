@@ -9,21 +9,25 @@ import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
-import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
+import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../domain/entities/map_availability_reason.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../domain/use_cases/get_map_availability.dart';
 import '../../domain/use_cases/load_available_drivers.dart';
 import '../../../../app/di/injection.dart';
+import '../../../profiles/domain/entities/user_profile.dart';
+import '../../../profiles/domain/use_cases/fetch_user_profile.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../widgets/map_surface.dart';
 
 class ClientRequestRideScreen extends StatelessWidget {
@@ -40,6 +44,8 @@ class ClientRequestRideScreen extends StatelessWidget {
             serviceLocator<CreateImmediateTripRequestUseCase>(),
         assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
         watchTripUseCase: serviceLocator<WatchTripUseCase>(),
+        fetchUserProfileUseCase: serviceLocator<FetchUserProfileUseCase>(),
+        fetchVehicleUseCase: serviceLocator<FetchVehicleUseCase>(),
       ),
       child: const _ClientRequestRideView(),
     );
@@ -176,17 +182,9 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
           message: l10n.clientRequestingRideMessage,
         );
       case ClientRequestStatus.assigned:
-        return _TripSummaryCard(
-          title: l10n.clientDriverAssignedTitle,
-          message: l10n.clientDriverAssignedMessage,
-          trip: state.activeTrip,
-        );
+        return _TripTrackingContent(state: state);
       case ClientRequestStatus.accepted:
-        return _TripSummaryCard(
-          title: l10n.clientDriverAcceptedTitle,
-          message: l10n.clientDriverAcceptedMessage,
-          trip: state.activeTrip,
-        );
+        return _TripTrackingContent(state: state);
       case ClientRequestStatus.notAttended:
         return AppStateView(
           variant: AppStateViewVariant.empty,
@@ -332,6 +330,9 @@ class ClientRequestRideState {
     this.activeTrip,
     this.clientId,
     this.isRequesting = false,
+    this.driverProfile,
+    this.vehicle,
+    this.driverDetailsStatus = DriverDetailsStatus.idle,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -341,6 +342,9 @@ class ClientRequestRideState {
   final Trip? activeTrip;
   final String? clientId;
   final bool isRequesting;
+  final UserProfile? driverProfile;
+  final Vehicle? vehicle;
+  final DriverDetailsStatus driverDetailsStatus;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -350,6 +354,9 @@ class ClientRequestRideState {
     Trip? activeTrip,
     String? clientId,
     bool? isRequesting,
+    UserProfile? driverProfile,
+    Vehicle? vehicle,
+    DriverDetailsStatus? driverDetailsStatus,
   }) {
     return ClientRequestRideState(
       mapStatus: mapStatus ?? this.mapStatus,
@@ -359,6 +366,9 @@ class ClientRequestRideState {
       activeTrip: activeTrip ?? this.activeTrip,
       clientId: clientId ?? this.clientId,
       isRequesting: isRequesting ?? this.isRequesting,
+      driverProfile: driverProfile ?? this.driverProfile,
+      vehicle: vehicle ?? this.vehicle,
+      driverDetailsStatus: driverDetailsStatus ?? this.driverDetailsStatus,
     );
   }
 }
@@ -370,11 +380,15 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     required CreateImmediateTripRequestUseCase createImmediateTripRequestUseCase,
     required AssignDriverUseCase assignDriverUseCase,
     required WatchTripUseCase watchTripUseCase,
+    required FetchUserProfileUseCase fetchUserProfileUseCase,
+    required FetchVehicleUseCase fetchVehicleUseCase,
   })  : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
         _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
         _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
         _assignDriverUseCase = assignDriverUseCase,
         _watchTripUseCase = watchTripUseCase,
+        _fetchUserProfileUseCase = fetchUserProfileUseCase,
+        _fetchVehicleUseCase = fetchVehicleUseCase,
         super(
           const ClientRequestRideState(
             mapStatus: ClientRequestMapStatus.loading,
@@ -387,6 +401,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   final CreateImmediateTripRequestUseCase _createImmediateTripRequestUseCase;
   final AssignDriverUseCase _assignDriverUseCase;
   final WatchTripUseCase _watchTripUseCase;
+  final FetchUserProfileUseCase _fetchUserProfileUseCase;
+  final FetchVehicleUseCase _fetchVehicleUseCase;
   StreamSubscription<Trip>? _tripSubscription;
 
   Future<void> load({required String clientId}) async {
@@ -400,6 +416,9 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         failureReason: null,
         activeTrip: null,
         isRequesting: false,
+        driverProfile: null,
+        vehicle: null,
+        driverDetailsStatus: DriverDetailsStatus.idle,
       ),
     );
     await _loadMapAndDrivers();
@@ -496,6 +515,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
           isRequesting: false,
         ),
       );
+      await _loadDriverDetails(assigned);
       await _watchTrip(assigned.id);
     } catch (error, stackTrace) {
       log(
@@ -522,8 +542,75 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         requestStatus: ClientRequestStatus.idle,
         activeTrip: null,
         isRequesting: false,
+        driverProfile: null,
+        vehicle: null,
+        driverDetailsStatus: DriverDetailsStatus.idle,
       ),
     );
+  }
+
+  Future<void> reloadDriverDetails() async {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return;
+    }
+    await _loadDriverDetails(trip, forceRefresh: true);
+  }
+
+  Future<void> _loadDriverDetails(
+    Trip trip, {
+    bool forceRefresh = false,
+  }) async {
+    final driverId = trip.driverId;
+    if (driverId == null) {
+      emit(
+        state.copyWith(
+          driverProfile: null,
+          vehicle: null,
+          driverDetailsStatus: DriverDetailsStatus.idle,
+        ),
+      );
+      return;
+    }
+    if (!forceRefresh &&
+        state.driverDetailsStatus == DriverDetailsStatus.ready &&
+        state.driverProfile?.id == driverId &&
+        state.vehicle?.id == trip.vehicleId) {
+      return;
+    }
+    log(
+      'ClientRequestRideCubit: loading driver details for tripId=${trip.id}.',
+      name: 'ClientRequestRideCubit',
+    );
+    emit(
+      state.copyWith(
+        driverDetailsStatus: DriverDetailsStatus.loading,
+        driverProfile: null,
+        vehicle: null,
+      ),
+    );
+    try {
+      final driverProfile = await _fetchUserProfileUseCase.execute(driverId);
+      Vehicle? vehicle;
+      if (trip.vehicleId != null) {
+        vehicle = await _fetchVehicleUseCase.execute(trip.vehicleId!);
+      }
+      emit(
+        state.copyWith(
+          driverProfile: driverProfile,
+          vehicle: vehicle,
+          driverDetailsStatus: DriverDetailsStatus.ready,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: driver details load failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(driverDetailsStatus: DriverDetailsStatus.error));
+    }
   }
 
   Future<void> _watchTrip(String tripId) async {
@@ -537,6 +624,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
             requestStatus: nextStatus,
           ),
         );
+        _loadDriverDetails(trip);
       },
       onError: (error, stackTrace) {
         log(
@@ -589,6 +677,8 @@ enum ClientRequestStatus {
   failed,
 }
 
+enum DriverDetailsStatus { idle, loading, ready, error }
+
 const GeoPoint _defaultPickup =
     GeoPoint(latitude: 38.7223, longitude: -9.1393);
 const GeoPoint _defaultDestination =
@@ -600,69 +690,119 @@ String _formatCoordinateLabel(BuildContext context, GeoPoint point) {
   return '$latitude, $longitude';
 }
 
-class _TripSummaryCard extends StatelessWidget {
-  const _TripSummaryCard({
-    required this.title,
-    required this.message,
-    required this.trip,
-  });
+class _TripTrackingContent extends StatelessWidget {
+  const _TripTrackingContent({required this.state});
 
-  final String title;
-  final String message;
-  final Trip? trip;
+  final ClientRequestRideState state;
 
   @override
   Widget build(BuildContext context) {
+    final trip = state.activeTrip;
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final pickup = trip?.pickup ?? _defaultPickup;
-    final destination = trip?.dropoff ?? _defaultDestination;
+    if (trip == null) {
+      return AppStateView(
+        variant: AppStateViewVariant.empty,
+        title: l10n.tripTrackingTitle,
+        message: l10n.tripDataUnavailableMessage,
+      );
+    }
+    final details = <TripTrackingDetail>[];
+    final driverProfile = state.driverProfile;
+    if (driverProfile != null) {
+      details.add(
+        TripTrackingDetail(
+          label: l10n.driverNameLabel,
+          value: driverProfile.displayName,
+        ),
+      );
+    }
+    final vehicle = state.vehicle;
+    if (vehicle != null) {
+      details.add(
+        TripTrackingDetail(
+          label: l10n.vehicleInfoLabel,
+          value: l10n.vehicleLabel(
+            '${vehicle.make} ${vehicle.model}',
+            vehicle.licensePlate,
+          ),
+        ),
+      );
+    }
 
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text(message, style: textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.md),
-          _TripSummaryRow(
-            label: l10n.pickupLabel,
-            value: _formatCoordinateLabel(context, pickup),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _TripSummaryRow(
-            label: l10n.destinationLabel,
-            value: _formatCoordinateLabel(context, destination),
-          ),
-        ],
-      ),
+    return TripTrackingCard(
+      title: state.requestStatus == ClientRequestStatus.assigned
+          ? l10n.clientDriverAssignedTitle
+          : l10n.clientDriverAcceptedTitle,
+      statusLabel: l10n.tripStatusLabel,
+      statusValue: _clientStatusLabel(context, trip.status),
+      details: details,
+      footer: _buildDriverDetailsFooter(context, state),
     );
   }
-}
 
-class _TripSummaryRow extends StatelessWidget {
-  const _TripSummaryRow({required this.label, required this.value});
+  String _clientStatusLabel(BuildContext context, TripStatus status) {
+    final l10n = context.l10n;
+    switch (status) {
+      case TripStatus.requested:
+      case TripStatus.assigned:
+        return l10n.tripStatusAssigned;
+      case TripStatus.accepted:
+      case TripStatus.enRoute:
+        return l10n.clientDriverOnTheWayStatus;
+      case TripStatus.arrived:
+        return l10n.clientDriverArrivedStatus;
+      case TripStatus.inTrip:
+      case TripStatus.atDestination:
+      case TripStatus.extensionWindow:
+        return l10n.tripStatusInProgress;
+      case TripStatus.finalized:
+        return l10n.tripStatusFinalized;
+      case TripStatus.charged:
+        return l10n.tripStatusCharged;
+      case TripStatus.declined:
+        return l10n.tripStatusDeclined;
+    }
+  }
 
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 120,
-          child: Text(label, style: textTheme.bodySmall),
-        ),
-        Expanded(
-          child: Text(value, style: textTheme.bodyMedium),
-        ),
-      ],
-    );
+  Widget? _buildDriverDetailsFooter(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final l10n = context.l10n;
+    switch (state.driverDetailsStatus) {
+      case DriverDetailsStatus.loading:
+        return Text(
+          l10n.driverDetailsLoadingMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case DriverDetailsStatus.error:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.driverDetailsFailedMessage,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: l10n.retryAction,
+              onPressed: () =>
+                  context.read<ClientRequestRideCubit>().reloadDriverDetails(),
+              variant: AppButtonVariant.secondary,
+              isFullWidth: true,
+            ),
+          ],
+        );
+      case DriverDetailsStatus.idle:
+        return Text(
+          l10n.tripDataUnavailableMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case DriverDetailsStatus.ready:
+        return null;
+    }
   }
 }
