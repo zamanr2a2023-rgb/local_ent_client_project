@@ -385,6 +385,22 @@
   "chatEmptyMessage": "No messages yet.",
   "chatWatchFailedMessage": "Unable to load chat updates right now.",
   "chatSendFailedMessage": "Unable to send message right now.",
+  "routePreviewTitle": "Route preview",
+  "routePreviewMessage": "Showing a simplified route overview.",
+  "expandAction": "Expand",
+  "collapseAction": "Collapse",
+  "clientDriversAvailableCount": "{count} drivers nearby",
+  "@clientDriversAvailableCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "driverIncomingTripsCount": "{count} requests waiting",
+  "@driverIncomingTripsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "routeAdminHomeTitle": "Admin Home",
   "clientTabRequestRide": "Request ride",
   "clientTabReservations": "Reservations",

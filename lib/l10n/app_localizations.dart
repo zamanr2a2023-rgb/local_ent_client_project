@@ -1666,6 +1666,42 @@ abstract class AppLocalizations {
   /// **'Não foi possível enviar a mensagem.'**
   String get chatSendFailedMessage;
 
+  /// No description provided for @routePreviewTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pré-visualização do trajeto'**
+  String get routePreviewTitle;
+
+  /// No description provided for @routePreviewMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A mostrar um resumo simples do trajeto.'**
+  String get routePreviewMessage;
+
+  /// No description provided for @expandAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Expandir'**
+  String get expandAction;
+
+  /// No description provided for @collapseAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolher'**
+  String get collapseAction;
+
+  /// No description provided for @clientDriversAvailableCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count} motoristas próximos'**
+  String clientDriversAvailableCount(Object count);
+
+  /// No description provided for @driverIncomingTripsCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count} pedidos pendentes'**
+  String driverIncomingTripsCount(Object count);
+
   /// No description provided for @routeAdminHomeTitle.
   ///
   /// In pt_PT, this message translates to:

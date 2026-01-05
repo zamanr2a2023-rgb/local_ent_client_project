@@ -874,6 +874,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSendFailedMessage => 'Unable to send message right now.';
 
   @override
+  String get routePreviewTitle => 'Route preview';
+
+  @override
+  String get routePreviewMessage => 'Showing a simplified route overview.';
+
+  @override
+  String get expandAction => 'Expand';
+
+  @override
+  String get collapseAction => 'Collapse';
+
+  @override
+  String clientDriversAvailableCount(Object count) {
+    return '$count drivers nearby';
+  }
+
+  @override
+  String driverIncomingTripsCount(Object count) {
+    return '$count requests waiting';
+  }
+
+  @override
   String get routeAdminHomeTitle => 'Admin Home';
 
   @override

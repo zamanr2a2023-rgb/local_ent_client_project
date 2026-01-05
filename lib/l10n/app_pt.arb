@@ -728,5 +728,21 @@
   "sendMessageAction": "Enviar",
   "chatEmptyMessage": "Ainda não há mensagens.",
   "chatWatchFailedMessage": "Não foi possível carregar o chat.",
-  "chatSendFailedMessage": "Não foi possível enviar a mensagem."
+  "chatSendFailedMessage": "Não foi possível enviar a mensagem.",
+  "routePreviewTitle": "Pré-visualização do trajeto",
+  "routePreviewMessage": "A mostrar um resumo simples do trajeto.",
+  "expandAction": "Expandir",
+  "collapseAction": "Recolher",
+  "clientDriversAvailableCount": "{count} motoristas próximos",
+  "@clientDriversAvailableCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "driverIncomingTripsCount": "{count} pedidos pendentes",
+  "@driverIncomingTripsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  }
 }

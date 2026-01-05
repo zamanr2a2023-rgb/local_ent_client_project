@@ -895,6 +895,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chatSendFailedMessage => 'Não foi possível enviar a mensagem.';
 
   @override
+  String get routePreviewTitle => 'Pré-visualização do trajeto';
+
+  @override
+  String get routePreviewMessage => 'A mostrar um resumo simples do trajeto.';
+
+  @override
+  String get expandAction => 'Expandir';
+
+  @override
+  String get collapseAction => 'Recolher';
+
+  @override
+  String clientDriversAvailableCount(Object count) {
+    return '$count motoristas próximos';
+  }
+
+  @override
+  String driverIncomingTripsCount(Object count) {
+    return '$count pedidos pendentes';
+  }
+
+  @override
   String get routeAdminHomeTitle => 'Início da administração';
 
   @override

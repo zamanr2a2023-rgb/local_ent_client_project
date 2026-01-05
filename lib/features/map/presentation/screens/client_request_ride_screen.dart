@@ -7,14 +7,13 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
-import '../../../../app/widgets/app_map_overlay.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../domain/entities/map_availability_reason.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../domain/use_cases/get_map_availability.dart';
 import '../../domain/use_cases/load_available_drivers.dart';
 import '../../../../app/di/injection.dart';
-import '../widgets/map_view.dart';
+import '../widgets/map_surface.dart';
 
 class ClientRequestRideScreen extends StatelessWidget {
   const ClientRequestRideScreen({super.key});
@@ -53,93 +52,140 @@ class _ClientRequestRideView extends StatelessWidget {
               ),
             )
             .toSet();
+        final routePreview = _buildRoutePreview(context);
 
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: MapView(
-                markers: markers,
-                cameraPosition: _defaultCamera,
-                myLocationEnabled: true,
-              ),
-            ),
-            Positioned.fill(
-              child: _overlayForState(context, state),
-            ),
-          ],
+        return MapSurface(
+          cameraPosition: _defaultCamera,
+          markers: markers,
+          mapAvailable: state.failureReason == null,
+          routePreview: routePreview,
+          overlayTitle: _overlayTitle(context, state),
+          overlayCollapsedMessage: _overlayMessage(context, state),
+          overlayExpandedContent: _overlayContent(context, state),
         );
       },
     );
   }
 
-  Widget _overlayForState(
+  String _overlayTitle(
     BuildContext context,
     ClientRequestRideState state,
   ) {
     final l10n = context.l10n;
     switch (state.status) {
       case ClientRequestRideStatus.loading:
-        return AppMapOverlay(
-          child: AppStateView(
-            variant: AppStateViewVariant.loading,
-            title: l10n.loadingMapTitle,
-            message: l10n.loadingMapMessage,
-          ),
+        return l10n.loadingMapTitle;
+      case ClientRequestRideStatus.error:
+        return l10n.errorMapTitle;
+      case ClientRequestRideStatus.empty:
+        return l10n.emptyDriversTitle;
+      case ClientRequestRideStatus.ready:
+        return l10n.clientRideReadyTitle;
+    }
+  }
+
+  String _overlayMessage(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final l10n = context.l10n;
+    switch (state.status) {
+      case ClientRequestRideStatus.loading:
+        return l10n.loadingMapMessage;
+      case ClientRequestRideStatus.error:
+        return _mapErrorMessage(context, state.failureReason);
+      case ClientRequestRideStatus.empty:
+        return l10n.emptyDriversMessage;
+      case ClientRequestRideStatus.ready:
+        return l10n.clientDriversAvailableCount(state.drivers.length);
+    }
+  }
+
+  Widget _overlayContent(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final l10n = context.l10n;
+    switch (state.status) {
+      case ClientRequestRideStatus.loading:
+        return AppStateView(
+          variant: AppStateViewVariant.loading,
+          title: l10n.loadingMapTitle,
+          message: l10n.loadingMapMessage,
         );
       case ClientRequestRideStatus.error:
-        return AppMapOverlay(
-          child: AppStateView(
-            variant: AppStateViewVariant.error,
-            title: l10n.errorMapTitle,
-            message: _mapErrorMessage(context, state.failureReason),
-            action: AppButton(
-              label: l10n.retryAction,
-              onPressed: () => context.read<ClientRequestRideCubit>().load(),
-              variant: AppButtonVariant.secondary,
-            ),
+        return AppStateView(
+          variant: AppStateViewVariant.error,
+          title: l10n.errorMapTitle,
+          message: _mapErrorMessage(context, state.failureReason),
+          action: AppButton(
+            label: l10n.retryAction,
+            onPressed: () => context.read<ClientRequestRideCubit>().load(),
+            variant: AppButtonVariant.secondary,
           ),
         );
       case ClientRequestRideStatus.empty:
-        return AppMapOverlay(
-          child: AppStateView(
-            variant: AppStateViewVariant.empty,
-            title: l10n.emptyDriversTitle,
-            message: l10n.emptyDriversMessage,
-            action: AppButton(
-              label: l10n.retryAction,
-              onPressed: () => context.read<ClientRequestRideCubit>().load(),
-              variant: AppButtonVariant.secondary,
-            ),
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.emptyDriversTitle,
+          message: l10n.emptyDriversMessage,
+          action: AppButton(
+            label: l10n.retryAction,
+            onPressed: () => context.read<ClientRequestRideCubit>().load(),
+            variant: AppButtonVariant.secondary,
           ),
         );
       case ClientRequestRideStatus.ready:
-        return AppMapOverlay(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.clientRideReadyTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.clientRideReadyMessage,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppButton(
-                  label: l10n.ctaRequestRide,
-                  onPressed: null,
-                  isFullWidth: true,
-                ),
-              ],
-            ),
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.clientRideReadyTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.clientRideReadyMessage,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: l10n.ctaRequestRide,
+                onPressed: null,
+                isFullWidth: true,
+              ),
+            ],
           ),
         );
     }
+  }
+
+  MapSurfaceRoutePreview _buildRoutePreview(BuildContext context) {
+    final l10n = context.l10n;
+    const pickup = LatLng(38.7223, -9.1393);
+    const destination = LatLng(38.7369, -9.1427);
+    return MapSurfaceRoutePreview(
+      pickupTitle: l10n.pickupLabel,
+      pickupValue: _coordinateLabel(pickup),
+      destinationTitle: l10n.destinationLabel,
+      destinationValue: _coordinateLabel(destination),
+      etaTitle: l10n.tripEtaLabel,
+      etaValue: l10n.durationMinutesValue(12),
+      pathPoints: const [
+        Offset(0.1, 0.2),
+        Offset(0.35, 0.35),
+        Offset(0.6, 0.5),
+        Offset(0.85, 0.75),
+      ],
+    );
+  }
+
+  String _coordinateLabel(LatLng point) {
+    return '${point.latitude.toStringAsFixed(4)}, '
+        '${point.longitude.toStringAsFixed(4)}';
   }
 
   String _mapErrorMessage(

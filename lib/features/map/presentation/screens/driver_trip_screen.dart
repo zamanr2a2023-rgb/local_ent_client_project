@@ -9,15 +9,15 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
-import '../../../../app/widgets/app_map_overlay.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../trips/domain/entities/driver_response.dart';
+import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
-import '../widgets/map_view.dart';
+import '../widgets/map_surface.dart';
 
 class DriverTripScreen extends StatelessWidget {
   const DriverTripScreen({super.key});
@@ -62,84 +62,128 @@ class _DriverTripViewState extends State<_DriverTripView> {
   Widget build(BuildContext context) {
     return BlocBuilder<DriverTripCubit, DriverTripState>(
       builder: (context, state) {
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: MapView(
-                markers: const {},
-                cameraPosition: _defaultCamera,
-                myLocationEnabled: true,
-              ),
-            ),
-            Positioned.fill(
-              child: _overlayForState(context, state),
-            ),
-          ],
+        final routePreview = _buildRoutePreview(context, state.trips);
+        return MapSurface(
+          cameraPosition: _defaultCamera,
+          routePreview: routePreview,
+          overlayTitle: _overlayTitle(context, state),
+          overlayCollapsedMessage: _overlayMessage(context, state),
+          overlayExpandedContent: _overlayContent(context, state),
         );
       },
     );
   }
 
-  Widget _overlayForState(BuildContext context, DriverTripState state) {
+  String _overlayTitle(BuildContext context, DriverTripState state) {
     final l10n = context.l10n;
     switch (state.status) {
       case DriverTripStatus.loading:
-        return AppMapOverlay(
-          child: AppStateView(
-            variant: AppStateViewVariant.loading,
-            title: l10n.loadingTripsTitle,
-            message: l10n.loadingTripsMessage,
-          ),
+        return l10n.loadingTripsTitle;
+      case DriverTripStatus.error:
+        return l10n.errorTripsTitle;
+      case DriverTripStatus.empty:
+        return l10n.emptyIncomingTripsTitle;
+      case DriverTripStatus.ready:
+        return l10n.driverIncomingTripsTitle;
+    }
+  }
+
+  String _overlayMessage(BuildContext context, DriverTripState state) {
+    final l10n = context.l10n;
+    switch (state.status) {
+      case DriverTripStatus.loading:
+        return l10n.loadingTripsMessage;
+      case DriverTripStatus.error:
+        return l10n.errorTripsMessage;
+      case DriverTripStatus.empty:
+        return l10n.emptyIncomingTripsMessage;
+      case DriverTripStatus.ready:
+        return l10n.driverIncomingTripsCount(state.trips.length);
+    }
+  }
+
+  Widget _overlayContent(BuildContext context, DriverTripState state) {
+    final l10n = context.l10n;
+    switch (state.status) {
+      case DriverTripStatus.loading:
+        return AppStateView(
+          variant: AppStateViewVariant.loading,
+          title: l10n.loadingTripsTitle,
+          message: l10n.loadingTripsMessage,
         );
       case DriverTripStatus.error:
-            return AppMapOverlay(
-              child: AppStateView(
-                variant: AppStateViewVariant.error,
-                title: l10n.errorTripsTitle,
-                message: l10n.errorTripsMessage,
-                action: AppButton(
-                  label: l10n.retryAction,
-                  onPressed: state.driverId == null
-                      ? null
-                      : () => context
-                          .read<DriverTripCubit>()
-                          .start(driverId: state.driverId!),
-                  variant: AppButtonVariant.secondary,
-                ),
-              ),
-            );
-      case DriverTripStatus.empty:
-        return AppMapOverlay(
-          child: AppStateView(
-            variant: AppStateViewVariant.empty,
-            title: l10n.emptyIncomingTripsTitle,
-            message: l10n.emptyIncomingTripsMessage,
+        return AppStateView(
+          variant: AppStateViewVariant.error,
+          title: l10n.errorTripsTitle,
+          message: l10n.errorTripsMessage,
+          action: AppButton(
+            label: l10n.retryAction,
+            onPressed: state.driverId == null
+                ? null
+                : () => context
+                    .read<DriverTripCubit>()
+                    .start(driverId: state.driverId!),
+            variant: AppButtonVariant.secondary,
           ),
         );
+      case DriverTripStatus.empty:
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.emptyIncomingTripsTitle,
+          message: l10n.emptyIncomingTripsMessage,
+        );
       case DriverTripStatus.ready:
-        return AppMapOverlay(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.driverIncomingTripsTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.driverIncomingTripsTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ...state.trips.map(
+                (trip) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _TripRequestCard(trip: trip),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                ...state.trips.map(
-                  (trip) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: _TripRequestCard(trip: trip),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
     }
+  }
+
+  MapSurfaceRoutePreview _buildRoutePreview(
+    BuildContext context,
+    List<Trip> trips,
+  ) {
+    final l10n = context.l10n;
+    final trip = trips.isNotEmpty ? trips.first : null;
+    final pickup = trip?.pickup ?? const GeoPoint(latitude: 38.7223, longitude: -9.1393);
+    final destination =
+        trip?.dropoff ?? const GeoPoint(latitude: 38.7369, longitude: -9.1427);
+    return MapSurfaceRoutePreview(
+      pickupTitle: l10n.pickupLabel,
+      pickupValue: _coordinateLabel(pickup),
+      destinationTitle: l10n.destinationLabel,
+      destinationValue: _coordinateLabel(destination),
+      etaTitle: l10n.tripEtaLabel,
+      etaValue: l10n.durationMinutesValue(10),
+      pathPoints: const [
+        Offset(0.15, 0.2),
+        Offset(0.4, 0.35),
+        Offset(0.65, 0.6),
+        Offset(0.85, 0.78),
+      ],
+    );
+  }
+
+  String _coordinateLabel(GeoPoint point) {
+    return '${point.latitude.toStringAsFixed(4)}, '
+        '${point.longitude.toStringAsFixed(4)}';
   }
 }
 
