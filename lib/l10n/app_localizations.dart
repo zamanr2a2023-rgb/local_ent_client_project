@@ -633,6 +633,48 @@ abstract class AppLocalizations {
   /// **'Não foi possível pedir a viagem agora.'**
   String get clientRequestFailedMessage;
 
+  /// No description provided for @requestExtraTimeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir tempo extra'**
+  String get requestExtraTimeCta;
+
+  /// No description provided for @extensionAcceptCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceitar tempo extra'**
+  String get extensionAcceptCta;
+
+  /// No description provided for @extensionDeclineCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusar tempo extra'**
+  String get extensionDeclineCta;
+
+  /// No description provided for @extensionRequestPendingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de tempo extra enviado.'**
+  String get extensionRequestPendingMessage;
+
+  /// No description provided for @extensionRequestAcceptedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo extra aprovado.'**
+  String get extensionRequestAcceptedMessage;
+
+  /// No description provided for @extensionRequestDeclinedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo extra recusado.'**
+  String get extensionRequestDeclinedMessage;
+
+  /// No description provided for @extensionRequestExpiredMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela de tempo extra terminou.'**
+  String get extensionRequestExpiredMessage;
+
   /// No description provided for @clientDebtLimitTitle.
   ///
   /// In pt_PT, this message translates to:

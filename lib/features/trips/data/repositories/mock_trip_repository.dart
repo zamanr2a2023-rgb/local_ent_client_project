@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import '../../domain/entities/driver_response.dart';
 import '../../domain/entities/geo_point.dart';
+import '../../domain/entities/extension_request_status.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_status.dart';
 import '../../domain/repositories/trips_repository.dart';
@@ -161,7 +162,8 @@ class MockTripRepository implements TripsRepository {
     if (nextStatus == TripStatus.finalized) {
       return _finalizeTrip(trip);
     }
-    final multiplierTrip = await _applyFareMultiplier(trip, nextStatus);
+    final syncedTrip = _syncExtensionWindow(trip);
+    final multiplierTrip = await _applyFareMultiplier(syncedTrip, nextStatus);
     final metricsTrip = _metricsService.applyMetrics(
       trip: multiplierTrip,
       nextStatus: nextStatus,
@@ -196,29 +198,122 @@ class MockTripRepository implements TripsRepository {
     return trip.copyWith(fareMultiplier: selection.multiplier);
   }
 
+  Trip _syncExtensionWindow(Trip trip) {
+    if (trip.status != TripStatus.extensionWindow ||
+        trip.extensionWindowEndsAt == null ||
+        trip.extensionUsed) {
+      return trip;
+    }
+    final now = _clock.now();
+    if (now.isAfter(trip.extensionWindowEndsAt!)) {
+      final expiredTrip = trip.copyWith(
+        extensionStatus: ExtensionRequestStatus.expired,
+        extensionUsed: true,
+      );
+      _store.updateTrip(expiredTrip);
+      return expiredTrip;
+    }
+    return trip;
+  }
+
   Future<Trip> _finalizeTrip(Trip trip) async {
     if (trip.actualFareCents != null || trip.status == TripStatus.charged) {
       return trip;
     }
+    final now = _clock.now();
+    final extensionMinutes = _computeExtensionMinutes(trip, now);
     final tariffConfig = await _tariffRepository.fetchTariffConfig();
     final fareCents = await ComputeFareUseCase(_pricingRepository).execute(
-      ComputeFareRequest(trip: trip, tariffConfig: tariffConfig),
+      ComputeFareRequest(
+        trip: trip.copyWith(extensionWaitingMinutes: extensionMinutes),
+        tariffConfig: tariffConfig,
+      ),
     );
     await ApplyChargeUseCase(_balanceRepository).execute(
       ApplyChargeRequest(tripId: trip.id, amountCents: fareCents),
     );
     final finalized = _stateMachine.transition(
-      trip: trip.copyWith(actualFareCents: fareCents),
+      trip: trip.copyWith(
+        actualFareCents: fareCents,
+        extensionWaitingMinutes: extensionMinutes,
+      ),
       nextStatus: TripStatus.finalized,
-      timestamp: _clock.now(),
+      timestamp: now,
     );
     final charged = _stateMachine.transition(
       trip: finalized,
       nextStatus: TripStatus.charged,
-      timestamp: _clock.now(),
+      timestamp: now,
     );
     _store.updateTrip(charged);
     return charged;
+  }
+
+  int _computeExtensionMinutes(Trip trip, DateTime now) {
+    final acceptedAt = trip.extensionAcceptedAt;
+    if (acceptedAt == null) {
+      return 0;
+    }
+    final elapsed = now.difference(acceptedAt);
+    return elapsed.isNegative ? 0 : elapsed.inMinutes;
+  }
+
+  @override
+  Future<Trip> requestExtension({required String tripId}) async {
+    log('Extension requested for tripId=$tripId.', name: 'MockTripRepository');
+    final trip = _syncExtensionWindow(_store.fetchTrip(tripId));
+    if (!_canRequestExtension(trip)) {
+      throw StateError('Extension request not allowed.');
+    }
+    final updated = trip.copyWith(
+      extensionStatus: ExtensionRequestStatus.requested,
+      extensionRequestedAt: _clock.now(),
+    );
+    _store.updateTrip(updated);
+    return updated;
+  }
+
+  @override
+  Future<Trip> respondToExtension({
+    required String tripId,
+    required bool accepted,
+  }) async {
+    log(
+      'Extension response for tripId=$tripId accepted=$accepted.',
+      name: 'MockTripRepository',
+    );
+    final trip = _syncExtensionWindow(_store.fetchTrip(tripId));
+    if (trip.extensionStatus != ExtensionRequestStatus.requested ||
+        trip.extensionUsed) {
+      throw StateError('No pending extension request.');
+    }
+    if (!accepted) {
+      final declined = trip.copyWith(
+        extensionStatus: ExtensionRequestStatus.declined,
+        extensionUsed: true,
+      );
+      _store.updateTrip(declined);
+      return _finalizeTrip(declined);
+    }
+    final acceptedTrip = trip.copyWith(
+      extensionStatus: ExtensionRequestStatus.accepted,
+      extensionAcceptedAt: _clock.now(),
+      extensionUsed: true,
+    );
+    _store.updateTrip(acceptedTrip);
+    return acceptedTrip;
+  }
+
+  bool _canRequestExtension(Trip trip) {
+    final endsAt = trip.extensionWindowEndsAt;
+    if (trip.status != TripStatus.extensionWindow ||
+        endsAt == null ||
+        trip.extensionUsed) {
+      return false;
+    }
+    final now = _clock.now();
+    return now.isBefore(endsAt) &&
+        trip.extensionStatus == ExtensionRequestStatus.none;
   }
 
   @override

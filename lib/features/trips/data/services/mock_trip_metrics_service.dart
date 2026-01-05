@@ -1,4 +1,5 @@
 import '../../../../core/time/clock.dart';
+import '../../domain/entities/extension_request_status.dart';
 import '../../domain/entities/geo_point.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_status.dart';
@@ -20,6 +21,12 @@ class MockTripMetricsService {
       );
     }
 
+    if (nextStatus == TripStatus.extensionWindow) {
+      return trip.copyWith(
+        extensionWindowEndsAt: now.add(const Duration(minutes: 1)),
+      );
+    }
+
     if (trip.status == TripStatus.inTrip &&
         nextStatus == TripStatus.atDestination) {
       final durationSeconds = now.difference(trip.updatedAt).inSeconds;
@@ -33,7 +40,15 @@ class MockTripMetricsService {
     }
 
     if (nextStatus == TripStatus.arrived) {
-      return trip.copyWith(waitingMinutes: 0);
+      return trip.copyWith(
+        waitingMinutes: 0,
+        extensionWindowEndsAt: null,
+        extensionRequestedAt: null,
+        extensionAcceptedAt: null,
+        extensionWaitingMinutes: 0,
+        extensionStatus: ExtensionRequestStatus.none,
+        extensionUsed: false,
+      );
     }
 
     return trip;

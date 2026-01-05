@@ -10,7 +10,8 @@ class FareEngine {
   }) {
     final distanceKm = trip.tripDistanceMeters / 1000;
     final durationMinutes = (trip.tripDurationSeconds / 60).ceil();
-    final waitingMinutes = trip.waitingMinutes;
+    final waitingMinutes =
+        trip.waitingMinutes + trip.extensionWaitingMinutes;
 
     final distanceCost = (distanceKm * tariffConfig.perKilometerCents).round();
     final durationCost = durationMinutes * tariffConfig.perMinuteCents;

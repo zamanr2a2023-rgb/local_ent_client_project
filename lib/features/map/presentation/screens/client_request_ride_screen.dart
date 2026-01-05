@@ -21,11 +21,14 @@ import '../../domain/use_cases/load_available_drivers.dart';
 import '../../../../app/di/injection.dart';
 import '../../../profiles/domain/entities/user_profile.dart';
 import '../../../profiles/domain/use_cases/fetch_user_profile.dart';
+import '../../../trips/domain/entities/extension_request_status.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
+import '../../../trips/domain/use_cases/can_request_extension.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
+import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../widgets/map_surface.dart';
@@ -46,6 +49,10 @@ class ClientRequestRideScreen extends StatelessWidget {
         watchTripUseCase: serviceLocator<WatchTripUseCase>(),
         fetchUserProfileUseCase: serviceLocator<FetchUserProfileUseCase>(),
         fetchVehicleUseCase: serviceLocator<FetchVehicleUseCase>(),
+        canRequestExtensionUseCase:
+            serviceLocator<CanRequestExtensionUseCase>(),
+        requestTripExtensionUseCase:
+            serviceLocator<RequestTripExtensionUseCase>(),
       ),
       child: const _ClientRequestRideView(),
     );
@@ -403,6 +410,7 @@ class ClientRequestRideState {
     this.vehicle,
     this.driverDetailsStatus = DriverDetailsStatus.idle,
     this.requestFailureReason = ClientRequestFailureReason.none,
+    this.canRequestExtension = false,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -416,6 +424,7 @@ class ClientRequestRideState {
   final Vehicle? vehicle;
   final DriverDetailsStatus driverDetailsStatus;
   final ClientRequestFailureReason requestFailureReason;
+  final bool canRequestExtension;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -429,6 +438,7 @@ class ClientRequestRideState {
     Vehicle? vehicle,
     DriverDetailsStatus? driverDetailsStatus,
     ClientRequestFailureReason? requestFailureReason,
+    bool? canRequestExtension,
   }) {
     return ClientRequestRideState(
       mapStatus: mapStatus ?? this.mapStatus,
@@ -443,6 +453,7 @@ class ClientRequestRideState {
       driverDetailsStatus: driverDetailsStatus ?? this.driverDetailsStatus,
       requestFailureReason:
           requestFailureReason ?? this.requestFailureReason,
+      canRequestExtension: canRequestExtension ?? this.canRequestExtension,
     );
   }
 }
@@ -456,6 +467,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     required WatchTripUseCase watchTripUseCase,
     required FetchUserProfileUseCase fetchUserProfileUseCase,
     required FetchVehicleUseCase fetchVehicleUseCase,
+    required CanRequestExtensionUseCase canRequestExtensionUseCase,
+    required RequestTripExtensionUseCase requestTripExtensionUseCase,
   })  : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
         _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
         _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
@@ -463,6 +476,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         _watchTripUseCase = watchTripUseCase,
         _fetchUserProfileUseCase = fetchUserProfileUseCase,
         _fetchVehicleUseCase = fetchVehicleUseCase,
+        _canRequestExtensionUseCase = canRequestExtensionUseCase,
+        _requestTripExtensionUseCase = requestTripExtensionUseCase,
         super(
           const ClientRequestRideState(
             mapStatus: ClientRequestMapStatus.loading,
@@ -477,6 +492,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   final WatchTripUseCase _watchTripUseCase;
   final FetchUserProfileUseCase _fetchUserProfileUseCase;
   final FetchVehicleUseCase _fetchVehicleUseCase;
+  final CanRequestExtensionUseCase _canRequestExtensionUseCase;
+  final RequestTripExtensionUseCase _requestTripExtensionUseCase;
   StreamSubscription<Trip>? _tripSubscription;
 
   Future<void> load({required String clientId}) async {
@@ -632,8 +649,28 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         vehicle: null,
         driverDetailsStatus: DriverDetailsStatus.idle,
         requestFailureReason: ClientRequestFailureReason.none,
+        canRequestExtension: false,
       ),
     );
+  }
+
+  Future<void> requestExtension() async {
+    final trip = state.activeTrip;
+    if (trip == null || !state.canRequestExtension) {
+      return;
+    }
+    log('ClientRequestRideCubit: requesting extension tripId=${trip.id}.',
+        name: 'ClientRequestRideCubit');
+    try {
+      await _requestTripExtensionUseCase.execute(trip.id);
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: extension request failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   Future<void> reloadDriverDetails() async {
@@ -709,6 +746,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
           state.copyWith(
             activeTrip: trip,
             requestStatus: nextStatus,
+            canRequestExtension: _canRequestExtensionUseCase.execute(trip),
           ),
         );
         _loadDriverDetails(trip);
@@ -835,16 +873,26 @@ class _TripTrackingContent extends StatelessWidget {
     ClientRequestRideState state,
   ) {
     final l10n = context.l10n;
+    final extensionContent = _buildExtensionFooter(context, state);
     switch (state.driverDetailsStatus) {
       case DriverDetailsStatus.loading:
-        return Text(
-          l10n.driverDetailsLoadingMessage,
-          style: Theme.of(context).textTheme.bodySmall,
+        return _buildFooterSection(
+          context,
+          [
+            Text(
+              l10n.driverDetailsLoadingMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (extensionContent != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              extensionContent,
+            ],
+          ],
         );
       case DriverDetailsStatus.error:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        return _buildFooterSection(
+          context,
+          [
             Text(
               l10n.driverDetailsFailedMessage,
               style: Theme.of(context)
@@ -860,16 +908,84 @@ class _TripTrackingContent extends StatelessWidget {
               variant: AppButtonVariant.secondary,
               isFullWidth: true,
             ),
+            if (extensionContent != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              extensionContent,
+            ],
           ],
         );
       case DriverDetailsStatus.idle:
-        return Text(
-          l10n.tripDataUnavailableMessage,
-          style: Theme.of(context).textTheme.bodySmall,
+        return _buildFooterSection(
+          context,
+          [
+            Text(
+              l10n.tripDataUnavailableMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (extensionContent != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              extensionContent,
+            ],
+          ],
         );
       case DriverDetailsStatus.ready:
-        return null;
+        return extensionContent;
     }
+  }
+
+  Widget? _buildExtensionFooter(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return null;
+    }
+    final l10n = context.l10n;
+    switch (trip.extensionStatus) {
+      case ExtensionRequestStatus.requested:
+        return Text(
+          l10n.extensionRequestPendingMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.accepted:
+        return Text(
+          l10n.extensionRequestAcceptedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.declined:
+        return Text(
+          l10n.extensionRequestDeclinedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.expired:
+        return Text(
+          l10n.extensionRequestExpiredMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.none:
+        break;
+    }
+    if (!state.canRequestExtension) {
+      return null;
+    }
+    return AppButton(
+      label: l10n.requestExtraTimeCta,
+      onPressed: () =>
+          context.read<ClientRequestRideCubit>().requestExtension(),
+      isFullWidth: true,
+      variant: AppButtonVariant.secondary,
+    );
+  }
+
+  Widget _buildFooterSection(
+    BuildContext context,
+    List<Widget> children,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
   }
 }
 

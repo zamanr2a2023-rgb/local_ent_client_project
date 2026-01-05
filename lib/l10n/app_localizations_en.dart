@@ -286,6 +286,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to request a ride right now.';
 
   @override
+  String get requestExtraTimeCta => 'Request extra time';
+
+  @override
+  String get extensionAcceptCta => 'Accept extra time';
+
+  @override
+  String get extensionDeclineCta => 'Decline extra time';
+
+  @override
+  String get extensionRequestPendingMessage => 'Extra time request sent.';
+
+  @override
+  String get extensionRequestAcceptedMessage => 'Extra time approved.';
+
+  @override
+  String get extensionRequestDeclinedMessage => 'Extra time declined.';
+
+  @override
+  String get extensionRequestExpiredMessage => 'Extra time window expired.';
+
+  @override
   String get clientDebtLimitTitle => 'Unable to request trip';
 
   @override

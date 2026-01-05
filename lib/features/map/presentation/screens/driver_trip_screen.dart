@@ -15,10 +15,12 @@ import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../profiles/domain/use_cases/fetch_driver_profile.dart';
 import '../../../trips/domain/entities/driver_response.dart';
+import '../../../trips/domain/entities/extension_request_status.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/use_cases/driver_respond_to_trip.dart';
+import '../../../trips/domain/use_cases/respond_trip_extension.dart';
 import '../../../trips/domain/use_cases/update_trip_status.dart';
 import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
@@ -37,6 +39,8 @@ class DriverTripScreen extends StatelessWidget {
         fetchDriverProfileUseCase: serviceLocator<FetchDriverProfileUseCase>(),
         watchTripUseCase: serviceLocator<WatchTripUseCase>(),
         updateTripStatusUseCase: serviceLocator<UpdateTripStatusUseCase>(),
+        respondTripExtensionUseCase:
+            serviceLocator<RespondTripExtensionUseCase>(),
       ),
       child: const _DriverTripView(),
     );
@@ -298,6 +302,11 @@ class _DriverTripViewState extends State<_DriverTripView> {
       );
       items.add(const SizedBox(height: AppSpacing.sm));
     }
+    final extensionContent = _buildExtensionFooter(context, trip, cubit);
+    if (extensionContent != null) {
+      items.add(extensionContent);
+      items.add(const SizedBox(height: AppSpacing.sm));
+    }
     final action = _activeTripAction(context, trip, cubit);
     if (action != null) {
       items.add(action);
@@ -309,6 +318,54 @@ class _DriverTripViewState extends State<_DriverTripView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: items,
     );
+  }
+
+  Widget? _buildExtensionFooter(
+    BuildContext context,
+    Trip trip,
+    DriverTripCubit cubit,
+  ) {
+    final l10n = context.l10n;
+    switch (trip.extensionStatus) {
+      case ExtensionRequestStatus.requested:
+        return Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: l10n.extensionAcceptCta,
+                onPressed: () => cubit.respondToExtension(trip.id, true),
+                isFullWidth: true,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: AppButton(
+                label: l10n.extensionDeclineCta,
+                onPressed: () => cubit.respondToExtension(trip.id, false),
+                isFullWidth: true,
+                variant: AppButtonVariant.secondary,
+              ),
+            ),
+          ],
+        );
+      case ExtensionRequestStatus.accepted:
+        return Text(
+          l10n.extensionRequestAcceptedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.declined:
+        return Text(
+          l10n.extensionRequestDeclinedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.expired:
+        return Text(
+          l10n.extensionRequestExpiredMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.none:
+        return null;
+    }
   }
 
   List<TripTrackingDetail> _buildMetricDetails(
@@ -492,11 +549,13 @@ class DriverTripCubit extends Cubit<DriverTripState> {
     required FetchDriverProfileUseCase fetchDriverProfileUseCase,
     required WatchTripUseCase watchTripUseCase,
     required UpdateTripStatusUseCase updateTripStatusUseCase,
+    required RespondTripExtensionUseCase respondTripExtensionUseCase,
   })  : _watchDriverInboxUseCase = watchDriverInboxUseCase,
         _driverRespondToTripUseCase = driverRespondToTripUseCase,
         _fetchDriverProfileUseCase = fetchDriverProfileUseCase,
         _watchTripUseCase = watchTripUseCase,
         _updateTripStatusUseCase = updateTripStatusUseCase,
+        _respondTripExtensionUseCase = respondTripExtensionUseCase,
         super(const DriverTripState(status: DriverTripStatus.loading));
 
   final WatchDriverInboxUseCase _watchDriverInboxUseCase;
@@ -504,6 +563,7 @@ class DriverTripCubit extends Cubit<DriverTripState> {
   final FetchDriverProfileUseCase _fetchDriverProfileUseCase;
   final WatchTripUseCase _watchTripUseCase;
   final UpdateTripStatusUseCase _updateTripStatusUseCase;
+  final RespondTripExtensionUseCase _respondTripExtensionUseCase;
   StreamSubscription<List<Trip>>? _inboxSubscription;
   StreamSubscription<Trip>? _tripSubscription;
 
@@ -658,6 +718,26 @@ class DriverTripCubit extends Cubit<DriverTripState> {
     } catch (error, stackTrace) {
       log(
         'DriverTripCubit: trip update failed.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(tripUpdateFailed: true));
+    }
+  }
+
+  Future<void> respondToExtension(String tripId, bool accepted) async {
+    log(
+      'DriverTripCubit: responding to extension tripId=$tripId accepted=$accepted.',
+      name: 'DriverTripCubit',
+    );
+    try {
+      await _respondTripExtensionUseCase.execute(
+        RespondTripExtensionRequest(tripId: tripId, accepted: accepted),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: extension response failed.',
         name: 'DriverTripCubit',
         error: error,
         stackTrace: stackTrace,

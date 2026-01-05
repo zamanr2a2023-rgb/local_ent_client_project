@@ -24,6 +24,15 @@ abstract class TripsRepository {
     required TripStatus nextStatus,
   });
 
+  Future<Trip> requestExtension({
+    required String tripId,
+  });
+
+  Future<Trip> respondToExtension({
+    required String tripId,
+    required bool accepted,
+  });
+
   Future<List<Trip>> fetchTrips();
 
   Stream<Trip> watchTrip({

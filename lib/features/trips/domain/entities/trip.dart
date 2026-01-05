@@ -1,4 +1,5 @@
 import 'geo_point.dart';
+import 'extension_request_status.dart';
 import 'trip_status.dart';
 
 class Trip {
@@ -19,6 +20,12 @@ class Trip {
     this.tripDistanceMeters = 0,
     this.routePoints = const [],
     this.fareMultiplier,
+    this.extensionStatus = ExtensionRequestStatus.none,
+    this.extensionWindowEndsAt,
+    this.extensionRequestedAt,
+    this.extensionAcceptedAt,
+    this.extensionWaitingMinutes = 0,
+    this.extensionUsed = false,
   });
 
   final String id;
@@ -37,6 +44,12 @@ class Trip {
   final int tripDistanceMeters;
   final List<GeoPoint> routePoints;
   final double? fareMultiplier;
+  final ExtensionRequestStatus extensionStatus;
+  final DateTime? extensionWindowEndsAt;
+  final DateTime? extensionRequestedAt;
+  final DateTime? extensionAcceptedAt;
+  final int extensionWaitingMinutes;
+  final bool extensionUsed;
 
   Trip copyWith({
     String? driverId,
@@ -52,6 +65,12 @@ class Trip {
     int? tripDistanceMeters,
     List<GeoPoint>? routePoints,
     double? fareMultiplier,
+    ExtensionRequestStatus? extensionStatus,
+    DateTime? extensionWindowEndsAt,
+    DateTime? extensionRequestedAt,
+    DateTime? extensionAcceptedAt,
+    int? extensionWaitingMinutes,
+    bool? extensionUsed,
   }) {
     return Trip(
       id: id,
@@ -70,6 +89,13 @@ class Trip {
       tripDistanceMeters: tripDistanceMeters ?? this.tripDistanceMeters,
       routePoints: routePoints ?? this.routePoints,
       fareMultiplier: fareMultiplier ?? this.fareMultiplier,
+      extensionStatus: extensionStatus ?? this.extensionStatus,
+      extensionWindowEndsAt: extensionWindowEndsAt ?? this.extensionWindowEndsAt,
+      extensionRequestedAt: extensionRequestedAt ?? this.extensionRequestedAt,
+      extensionAcceptedAt: extensionAcceptedAt ?? this.extensionAcceptedAt,
+      extensionWaitingMinutes:
+          extensionWaitingMinutes ?? this.extensionWaitingMinutes,
+      extensionUsed: extensionUsed ?? this.extensionUsed,
     );
   }
 }

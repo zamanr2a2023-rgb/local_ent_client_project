@@ -291,6 +291,28 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível pedir a viagem agora.';
 
   @override
+  String get requestExtraTimeCta => 'Pedir tempo extra';
+
+  @override
+  String get extensionAcceptCta => 'Aceitar tempo extra';
+
+  @override
+  String get extensionDeclineCta => 'Recusar tempo extra';
+
+  @override
+  String get extensionRequestPendingMessage => 'Pedido de tempo extra enviado.';
+
+  @override
+  String get extensionRequestAcceptedMessage => 'Tempo extra aprovado.';
+
+  @override
+  String get extensionRequestDeclinedMessage => 'Tempo extra recusado.';
+
+  @override
+  String get extensionRequestExpiredMessage =>
+      'Janela de tempo extra terminou.';
+
+  @override
   String get clientDebtLimitTitle => 'Não foi possível pedir a viagem';
 
   @override
@@ -1799,6 +1821,28 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientRequestFailedMessage =>
       'Não foi possível pedir a viagem agora.';
+
+  @override
+  String get requestExtraTimeCta => 'Pedir tempo extra';
+
+  @override
+  String get extensionAcceptCta => 'Aceitar tempo extra';
+
+  @override
+  String get extensionDeclineCta => 'Recusar tempo extra';
+
+  @override
+  String get extensionRequestPendingMessage => 'Pedido de tempo extra enviado.';
+
+  @override
+  String get extensionRequestAcceptedMessage => 'Tempo extra aprovado.';
+
+  @override
+  String get extensionRequestDeclinedMessage => 'Tempo extra recusado.';
+
+  @override
+  String get extensionRequestExpiredMessage =>
+      'Janela de tempo extra terminou.';
 
   @override
   String get clientDebtLimitTitle => 'Não foi possível pedir a viagem';
