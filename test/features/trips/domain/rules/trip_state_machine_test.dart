@@ -56,16 +56,11 @@ void main() {
       final finalized = machine.transition(
         trip: extensionWindow,
         nextStatus: TripStatus.finalized,
-        timestamp: DateTime.utc(2024, 1, 1, 0, 8),
-      );
-      final charged = machine.transition(
-        trip: finalized,
-        nextStatus: TripStatus.charged,
-        timestamp: DateTime.utc(2024, 1, 1, 0, 9),
+        timestamp: DateTime.utc(2024, 1, 1, 0, 8, 1),
       );
 
-      expect(charged.status, TripStatus.charged);
-      expect(charged.updatedAt, DateTime.utc(2024, 1, 1, 0, 9));
+      expect(finalized.status, TripStatus.finalized);
+      expect(finalized.updatedAt, DateTime.utc(2024, 1, 1, 0, 8, 1));
     });
 
     test('rejects invalid transitions', () {
@@ -95,7 +90,7 @@ void main() {
       final trip = Trip(
         id: 'trip-3',
         riderId: 'rider-3',
-        status: TripStatus.charged,
+        status: TripStatus.finalized,
         requestedAt: DateTime.utc(2024, 3, 1),
         updatedAt: DateTime.utc(2024, 3, 1),
         pickup: const GeoPoint(latitude: 38.7223, longitude: -9.1393),
@@ -109,32 +104,32 @@ void main() {
       expect(
         () => machine.transition(
           trip: trip,
-          nextStatus: TripStatus.finalized,
+          nextStatus: TripStatus.charged,
           timestamp: DateTime.utc(2024, 3, 1, 0, 1),
         ),
         throwsA(isA<StateError>()),
       );
     });
 
-    test('allows only charging after finalization', () {
+    test('blocks finalization before extension window elapses', () {
       final machine = TripStateMachine();
       final trip = Trip(
         id: 'trip-4',
         riderId: 'rider-4',
-        status: TripStatus.finalized,
+        status: TripStatus.extensionWindow,
         requestedAt: DateTime.utc(2024, 4, 1),
-        updatedAt: DateTime.utc(2024, 4, 1),
+        updatedAt: DateTime.utc(2024, 4, 1, 0, 0),
         pickup: const GeoPoint(latitude: 38.7223, longitude: -9.1393),
         dropoff: const GeoPoint(latitude: 38.7369, longitude: -9.1427),
       );
 
       expect(
-        machine.canTransition(trip.status, TripStatus.charged),
-        isTrue,
-      );
-      expect(
-        machine.canTransition(trip.status, TripStatus.inTrip),
-        isFalse,
+        () => machine.transition(
+          trip: trip,
+          nextStatus: TripStatus.finalized,
+          timestamp: DateTime.utc(2024, 4, 1, 0, 0, 30),
+        ),
+        throwsA(isA<StateError>()),
       );
     });
   });

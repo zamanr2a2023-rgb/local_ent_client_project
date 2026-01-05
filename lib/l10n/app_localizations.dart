@@ -764,6 +764,30 @@ abstract class AppLocalizations {
   /// **'Cheguei à recolha'**
   String get driverMarkArrivedCta;
 
+  /// No description provided for @driverStartTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar viagem'**
+  String get driverStartTripCta;
+
+  /// No description provided for @driverArriveDestinationCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegar ao destino'**
+  String get driverArriveDestinationCta;
+
+  /// No description provided for @driverStartExtensionWindowCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar janela de extensão'**
+  String get driverStartExtensionWindowCta;
+
+  /// No description provided for @driverFinalizeTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Finalizar viagem'**
+  String get driverFinalizeTripCta;
+
   /// No description provided for @loadingReservationsTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -2057,6 +2081,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Em curso'**
   String get tripStatusInProgress;
+
+  /// No description provided for @tripStatusAtDestination.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegou ao destino'**
+  String get tripStatusAtDestination;
+
+  /// No description provided for @tripStatusExtensionWindow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela de extensão (1 min)'**
+  String get tripStatusExtensionWindow;
 
   /// No description provided for @tripStatusCompleted.
   ///

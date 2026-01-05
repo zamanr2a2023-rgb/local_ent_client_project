@@ -11,6 +11,16 @@ class TripStateMachine {
     required TripStatus nextStatus,
     required DateTime timestamp,
   }) {
+    if (trip.status == TripStatus.extensionWindow &&
+        nextStatus == TripStatus.finalized &&
+        timestamp.difference(trip.updatedAt) < const Duration(minutes: 1)) {
+      log(
+        'TripStateMachine: extension window not elapsed for tripId=${trip.id}.',
+        name: 'TripStateMachine',
+      );
+      throw StateError('Extension window has not elapsed.');
+    }
+
     if (!canTransition(trip.status, nextStatus)) {
       log(
         'TripStateMachine: invalid transition from ${trip.status} to $nextStatus for tripId=${trip.id}.',
@@ -27,10 +37,6 @@ class TripStateMachine {
       return false;
     }
 
-    if (from == TripStatus.finalized) {
-      return to == TripStatus.charged;
-    }
-
     final allowed = _allowedTransitions[from];
     return allowed != null && allowed.contains(to);
   }
@@ -42,7 +48,7 @@ class TripStateMachine {
     TripStatus.enRoute: {TripStatus.arrived},
     TripStatus.arrived: {TripStatus.inTrip},
     TripStatus.inTrip: {TripStatus.atDestination},
-    TripStatus.atDestination: {TripStatus.extensionWindow, TripStatus.finalized},
+    TripStatus.atDestination: {TripStatus.extensionWindow},
     TripStatus.extensionWindow: {TripStatus.finalized},
   };
 }

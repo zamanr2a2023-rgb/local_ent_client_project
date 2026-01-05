@@ -14,5 +14,7 @@ enum TripStatus {
 
 extension TripStatusX on TripStatus {
   bool get isLocked =>
-      this == TripStatus.charged || this == TripStatus.declined;
+      this == TripStatus.charged ||
+      this == TripStatus.declined ||
+      this == TripStatus.finalized;
 }

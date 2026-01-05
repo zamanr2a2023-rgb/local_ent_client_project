@@ -367,6 +367,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverMarkArrivedCta => 'Cheguei à recolha';
 
   @override
+  String get driverStartTripCta => 'Iniciar viagem';
+
+  @override
+  String get driverArriveDestinationCta => 'Chegar ao destino';
+
+  @override
+  String get driverStartExtensionWindowCta => 'Iniciar janela de extensão';
+
+  @override
+  String get driverFinalizeTripCta => 'Finalizar viagem';
+
+  @override
   String get loadingReservationsTitle => 'A carregar reservas';
 
   @override
@@ -1124,6 +1136,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripStatusInProgress => 'Em curso';
+
+  @override
+  String get tripStatusAtDestination => 'Chegou ao destino';
+
+  @override
+  String get tripStatusExtensionWindow => 'Janela de extensão (1 min)';
 
   @override
   String get tripStatusCompleted => 'Concluído';
@@ -1821,6 +1839,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverMarkArrivedCta => 'Cheguei à recolha';
 
   @override
+  String get driverStartTripCta => 'Iniciar viagem';
+
+  @override
+  String get driverArriveDestinationCta => 'Chegar ao destino';
+
+  @override
+  String get driverStartExtensionWindowCta => 'Iniciar janela de extensão';
+
+  @override
+  String get driverFinalizeTripCta => 'Finalizar viagem';
+
+  @override
   String get loadingReservationsTitle => 'A carregar reservas';
 
   @override
@@ -2578,6 +2608,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripStatusInProgress => 'Em curso';
+
+  @override
+  String get tripStatusAtDestination => 'Chegou ao destino';
+
+  @override
+  String get tripStatusExtensionWindow => 'Janela de extensão (1 min)';
 
   @override
   String get tripStatusCompleted => 'Concluído';

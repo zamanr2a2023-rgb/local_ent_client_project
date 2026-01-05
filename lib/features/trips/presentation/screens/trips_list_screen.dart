@@ -176,9 +176,9 @@ class _TripCard extends StatelessWidget {
       case TripStatus.inTrip:
         return l10n.tripStatusInProgress;
       case TripStatus.atDestination:
-        return l10n.tripStatusCompleted;
+        return l10n.tripStatusAtDestination;
       case TripStatus.extensionWindow:
-        return l10n.tripStatusInProgress;
+        return l10n.tripStatusExtensionWindow;
       case TripStatus.finalized:
         return l10n.tripStatusFinalized;
       case TripStatus.charged:

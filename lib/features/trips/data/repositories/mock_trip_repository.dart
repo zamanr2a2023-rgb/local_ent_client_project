@@ -9,11 +9,13 @@ import '../../domain/repositories/trips_repository.dart';
 import '../../domain/rules/trip_state_machine.dart';
 import '../../../profiles/domain/entities/driver_profile.dart';
 import '../../../shared/data/mock_data_store.dart';
+import '../../../../core/time/clock.dart';
 
 class MockTripRepository implements TripsRepository {
-  MockTripRepository(this._store);
+  MockTripRepository(this._store, this._clock);
 
   final MockDataStore _store;
+  final Clock _clock;
   final TripStateMachine _stateMachine = const TripStateMachine();
 
   @override
@@ -61,11 +63,13 @@ class MockTripRepository implements TripsRepository {
       throw StateError('No drivers available.');
     }
 
-    final updatedTrip = trip.copyWith(
-      driverId: driver.userId,
-      vehicleId: driver.currentVehicleId,
-      status: TripStatus.assigned,
-      updatedAt: DateTime.now(),
+    final updatedTrip = _stateMachine.transition(
+      trip: trip.copyWith(
+        driverId: driver.userId,
+        vehicleId: driver.currentVehicleId,
+      ),
+      nextStatus: TripStatus.assigned,
+      timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
 
@@ -104,7 +108,7 @@ class MockTripRepository implements TripsRepository {
     final updatedTrip = _stateMachine.transition(
       trip: trip,
       nextStatus: nextStatus,
-      timestamp: DateTime.now(),
+      timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
 
@@ -138,7 +142,7 @@ class MockTripRepository implements TripsRepository {
     final updatedTrip = _stateMachine.transition(
       trip: trip,
       nextStatus: nextStatus,
-      timestamp: DateTime.now(),
+      timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
 

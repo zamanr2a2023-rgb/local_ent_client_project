@@ -360,6 +360,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverMarkArrivedCta => 'Arrived at pickup';
 
   @override
+  String get driverStartTripCta => 'Start trip';
+
+  @override
+  String get driverArriveDestinationCta => 'Arrive at destination';
+
+  @override
+  String get driverStartExtensionWindowCta => 'Start extension window';
+
+  @override
+  String get driverFinalizeTripCta => 'Finalize trip';
+
+  @override
   String get loadingReservationsTitle => 'Loading reservations';
 
   @override
@@ -1104,6 +1116,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripStatusInProgress => 'In progress';
+
+  @override
+  String get tripStatusAtDestination => 'Arrived at destination';
+
+  @override
+  String get tripStatusExtensionWindow => 'Extension window (1 min)';
 
   @override
   String get tripStatusCompleted => 'Completed';

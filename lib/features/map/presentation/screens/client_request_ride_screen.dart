@@ -114,9 +114,9 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestStatus.searching:
         return l10n.clientRequestingRideTitle;
       case ClientRequestStatus.assigned:
-        return l10n.clientDriverAssignedTitle;
+        return _trackingOverlayTitle(context, state);
       case ClientRequestStatus.accepted:
-        return l10n.clientDriverAcceptedTitle;
+        return _trackingOverlayTitle(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedTitle;
       case ClientRequestStatus.failed:
@@ -146,9 +146,9 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestStatus.searching:
         return l10n.clientRequestingRideMessage;
       case ClientRequestStatus.assigned:
-        return l10n.clientDriverAssignedMessage;
+        return _trackingOverlayMessage(context, state);
       case ClientRequestStatus.accepted:
-        return l10n.clientDriverAcceptedMessage;
+        return _trackingOverlayMessage(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedMessage;
       case ClientRequestStatus.failed:
@@ -166,6 +166,28 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestMapStatus.ready:
         return l10n.clientDriversAvailableCount(state.drivers.length);
     }
+  }
+
+  String _trackingOverlayTitle(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return context.l10n.tripTrackingTitle;
+    }
+    return context.l10n.tripTrackingTitle;
+  }
+
+  String _trackingOverlayMessage(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return context.l10n.tripDataUnavailableMessage;
+    }
+    return _clientStatusLabel(context, trip.status);
   }
 
   Widget _overlayContent(
@@ -730,38 +752,12 @@ class _TripTrackingContent extends StatelessWidget {
     }
 
     return TripTrackingCard(
-      title: state.requestStatus == ClientRequestStatus.assigned
-          ? l10n.clientDriverAssignedTitle
-          : l10n.clientDriverAcceptedTitle,
+      title: l10n.tripTrackingTitle,
       statusLabel: l10n.tripStatusLabel,
       statusValue: _clientStatusLabel(context, trip.status),
       details: details,
       footer: _buildDriverDetailsFooter(context, state),
     );
-  }
-
-  String _clientStatusLabel(BuildContext context, TripStatus status) {
-    final l10n = context.l10n;
-    switch (status) {
-      case TripStatus.requested:
-      case TripStatus.assigned:
-        return l10n.tripStatusAssigned;
-      case TripStatus.accepted:
-      case TripStatus.enRoute:
-        return l10n.clientDriverOnTheWayStatus;
-      case TripStatus.arrived:
-        return l10n.clientDriverArrivedStatus;
-      case TripStatus.inTrip:
-      case TripStatus.atDestination:
-      case TripStatus.extensionWindow:
-        return l10n.tripStatusInProgress;
-      case TripStatus.finalized:
-        return l10n.tripStatusFinalized;
-      case TripStatus.charged:
-        return l10n.tripStatusCharged;
-      case TripStatus.declined:
-        return l10n.tripStatusDeclined;
-    }
   }
 
   Widget? _buildDriverDetailsFooter(
@@ -804,5 +800,33 @@ class _TripTrackingContent extends StatelessWidget {
       case DriverDetailsStatus.ready:
         return null;
     }
+  }
+}
+
+String _clientStatusLabel(BuildContext context, TripStatus status) {
+  final l10n = context.l10n;
+  switch (status) {
+    case TripStatus.requested:
+      return l10n.tripStatusRequested;
+    case TripStatus.assigned:
+      return l10n.tripStatusAssigned;
+    case TripStatus.accepted:
+      return l10n.tripStatusAccepted;
+    case TripStatus.enRoute:
+      return l10n.clientDriverOnTheWayStatus;
+    case TripStatus.arrived:
+      return l10n.clientDriverArrivedStatus;
+    case TripStatus.inTrip:
+      return l10n.tripStatusInProgress;
+    case TripStatus.atDestination:
+      return l10n.tripStatusAtDestination;
+    case TripStatus.extensionWindow:
+      return l10n.tripStatusExtensionWindow;
+    case TripStatus.finalized:
+      return l10n.tripStatusFinalized;
+    case TripStatus.charged:
+      return l10n.tripStatusCharged;
+    case TripStatus.declined:
+      return l10n.tripStatusDeclined;
   }
 }

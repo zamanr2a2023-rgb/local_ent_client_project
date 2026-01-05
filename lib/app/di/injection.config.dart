@@ -93,6 +93,7 @@ import '../../features/map/domain/use_cases/load_available_drivers.dart';
 import '../config/app_config.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
+import '../../core/time/clock.dart';
 
 extension GetItInjectableX on GetIt {
   GetIt init() {
@@ -112,7 +113,7 @@ extension GetItInjectableX on GetIt {
         () => MockUserRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TripsRepository>(
-        () => MockTripRepository(get<MockDataStore>()),
+        () => MockTripRepository(get<MockDataStore>(), get<Clock>()),
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
@@ -146,7 +147,7 @@ extension GetItInjectableX on GetIt {
         () => MockUserRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TripsRepository>(
-        () => MockTripRepository(get<MockDataStore>()),
+        () => MockTripRepository(get<MockDataStore>(), get<Clock>()),
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
@@ -171,6 +172,7 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<DeviceLocationDataSource>(
       () => GeolocatorDeviceLocationDataSource(),
     );
+    registerLazySingleton<Clock>(() => SystemClock());
     registerLazySingleton<DeviceLocationRepository>(
       () => DeviceLocationRepositoryImpl(get<DeviceLocationDataSource>()),
     );

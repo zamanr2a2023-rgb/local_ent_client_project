@@ -244,9 +244,11 @@ class _DriverTripViewState extends State<_DriverTripView> {
       case TripStatus.arrived:
         return l10n.tripStatusArrived;
       case TripStatus.inTrip:
-      case TripStatus.atDestination:
-      case TripStatus.extensionWindow:
         return l10n.tripStatusInProgress;
+      case TripStatus.atDestination:
+        return l10n.tripStatusAtDestination;
+      case TripStatus.extensionWindow:
+        return l10n.tripStatusExtensionWindow;
       case TripStatus.finalized:
         return l10n.tripStatusFinalized;
       case TripStatus.charged:
@@ -306,6 +308,30 @@ class _DriverTripViewState extends State<_DriverTripView> {
         return AppButton(
           label: l10n.driverMarkArrivedCta,
           onPressed: () => cubit.updateTripStatus(TripStatus.arrived),
+          isFullWidth: true,
+        );
+      case TripStatus.arrived:
+        return AppButton(
+          label: l10n.driverStartTripCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.inTrip),
+          isFullWidth: true,
+        );
+      case TripStatus.inTrip:
+        return AppButton(
+          label: l10n.driverArriveDestinationCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.atDestination),
+          isFullWidth: true,
+        );
+      case TripStatus.atDestination:
+        return AppButton(
+          label: l10n.driverStartExtensionWindowCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.extensionWindow),
+          isFullWidth: true,
+        );
+      case TripStatus.extensionWindow:
+        return AppButton(
+          label: l10n.driverFinalizeTripCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.finalized),
           isFullWidth: true,
         );
       default:
