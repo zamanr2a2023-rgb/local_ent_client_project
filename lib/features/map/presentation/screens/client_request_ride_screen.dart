@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -169,9 +170,9 @@ class _ClientRequestRideView extends StatelessWidget {
     const destination = LatLng(38.7369, -9.1427);
     return MapSurfaceRoutePreview(
       pickupTitle: l10n.pickupLabel,
-      pickupValue: _coordinateLabel(pickup),
+      pickupValue: _coordinateLabel(context, pickup),
       destinationTitle: l10n.destinationLabel,
-      destinationValue: _coordinateLabel(destination),
+      destinationValue: _coordinateLabel(context, destination),
       etaTitle: l10n.tripEtaLabel,
       etaValue: l10n.durationMinutesValue(12),
       pathPoints: const [
@@ -183,9 +184,10 @@ class _ClientRequestRideView extends StatelessWidget {
     );
   }
 
-  String _coordinateLabel(LatLng point) {
-    return '${point.latitude.toStringAsFixed(4)}, '
-        '${point.longitude.toStringAsFixed(4)}';
+  String _coordinateLabel(BuildContext context, LatLng point) {
+    final latitude = formatDecimal(context, point.latitude, 4);
+    final longitude = formatDecimal(context, point.longitude, 4);
+    return '$latitude, $longitude';
   }
 
   String _mapErrorMessage(

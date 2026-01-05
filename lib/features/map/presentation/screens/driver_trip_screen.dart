@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -162,14 +163,15 @@ class _DriverTripViewState extends State<_DriverTripView> {
   ) {
     final l10n = context.l10n;
     final trip = trips.isNotEmpty ? trips.first : null;
-    final pickup = trip?.pickup ?? const GeoPoint(latitude: 38.7223, longitude: -9.1393);
+    final pickup =
+        trip?.pickup ?? const GeoPoint(latitude: 38.7223, longitude: -9.1393);
     final destination =
         trip?.dropoff ?? const GeoPoint(latitude: 38.7369, longitude: -9.1427);
     return MapSurfaceRoutePreview(
       pickupTitle: l10n.pickupLabel,
-      pickupValue: _coordinateLabel(pickup),
+      pickupValue: _coordinateLabel(context, pickup),
       destinationTitle: l10n.destinationLabel,
-      destinationValue: _coordinateLabel(destination),
+      destinationValue: _coordinateLabel(context, destination),
       etaTitle: l10n.tripEtaLabel,
       etaValue: l10n.durationMinutesValue(10),
       pathPoints: const [
@@ -181,9 +183,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
     );
   }
 
-  String _coordinateLabel(GeoPoint point) {
-    return '${point.latitude.toStringAsFixed(4)}, '
-        '${point.longitude.toStringAsFixed(4)}';
+  String _coordinateLabel(BuildContext context, GeoPoint point) {
+    final latitude = formatDecimal(context, point.latitude, 4);
+    final longitude = formatDecimal(context, point.longitude, 4);
+    return '$latitude, $longitude';
   }
 }
 
@@ -195,6 +198,10 @@ class _TripRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final pickupLatitude = formatDecimal(context, trip.pickup.latitude, 4);
+    final pickupLongitude = formatDecimal(context, trip.pickup.longitude, 4);
+    final dropoffLatitude = formatDecimal(context, trip.dropoff.latitude, 4);
+    final dropoffLongitude = formatDecimal(context, trip.dropoff.longitude, 4);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -212,10 +219,10 @@ class _TripRequestCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.driverTripRequestRoute(
-              trip.pickup.latitude,
-              trip.pickup.longitude,
-              trip.dropoff.latitude,
-              trip.dropoff.longitude,
+              pickupLatitude,
+              pickupLongitude,
+              dropoffLatitude,
+              dropoffLongitude,
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),

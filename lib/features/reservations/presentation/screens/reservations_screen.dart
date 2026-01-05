@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -112,6 +113,14 @@ class _ReservationCard extends StatelessWidget {
         .formatFullDate(reservation.scheduledAt);
     final timeText = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(reservation.scheduledAt));
+    final pickupLatitude =
+        formatDecimal(context, reservation.pickup.latitude, 4);
+    final pickupLongitude =
+        formatDecimal(context, reservation.pickup.longitude, 4);
+    final dropoffLatitude =
+        formatDecimal(context, reservation.dropoff.latitude, 4);
+    final dropoffLongitude =
+        formatDecimal(context, reservation.dropoff.longitude, 4);
 
     return AppCard(
       child: Padding(
@@ -126,10 +135,10 @@ class _ReservationCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.reservationRouteLabel(
-                reservation.pickup.latitude,
-                reservation.pickup.longitude,
-                reservation.dropoff.latitude,
-                reservation.dropoff.longitude,
+                pickupLatitude,
+                pickupLongitude,
+                dropoffLatitude,
+                dropoffLongitude,
               ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
