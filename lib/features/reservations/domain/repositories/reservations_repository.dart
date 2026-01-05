@@ -13,4 +13,8 @@ abstract class ReservationsRepository {
   Future<List<Reservation>> dispatchDueReservations({
     required DateTime now,
   });
+
+  Future<List<Reservation>> fetchReservations({
+    required String clientId,
+  });
 }

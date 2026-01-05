@@ -44,8 +44,10 @@
   "loginCta": "Login",
   "authMissingCredentials": "Email and password are required.",
   "authInvalidEmail": "The email address is invalid.",
+  "authInvalidCredentials": "The email or password is incorrect.",
   "authUnsupportedRole": "The account role is not supported.",
   "authGenericError": "Unable to sign in right now. Please try again.",
+  "fieldRequiredError": "Required",
   "clientHomeGreeting": "Hi, {name}",
   "@clientHomeGreeting": {
     "placeholders": {
@@ -105,7 +107,6 @@
     }
   },
   "driverHomeSubtitle": "Stay ready to accept new trips.",
-  "driverAvailabilityTitle": "Availability",
   "availableDriversTitle": "Available drivers",
   "driverAvailabilityLoadFailed": "Unable to load driver availability.",
   "noDriversAvailable": "No drivers are currently available.",
@@ -383,5 +384,298 @@
   "sendMessageAction": "Send",
   "chatEmptyMessage": "No messages yet.",
   "chatWatchFailedMessage": "Unable to load chat updates right now.",
-  "chatSendFailedMessage": "Unable to send message right now."
+  "chatSendFailedMessage": "Unable to send message right now.",
+  "routePreviewTitle": "Route preview",
+  "routePreviewMessage": "Showing a simplified route overview.",
+  "expandAction": "Expand",
+  "collapseAction": "Collapse",
+  "clientDriversAvailableCount": "{count} drivers nearby",
+  "@clientDriversAvailableCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "driverIncomingTripsCount": "{count} requests waiting",
+  "@driverIncomingTripsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "routeAdminHomeTitle": "Admin Home",
+  "clientTabRequestRide": "Request ride",
+  "clientTabReservations": "Reservations",
+  "clientTabTrips": "Trips",
+  "clientTabAccount": "Account",
+  "driverTabAvailability": "Availability",
+  "driverTabTrips": "Incoming",
+  "driverTabHistory": "Trips",
+  "driverTabAccount": "Account",
+  "adminTabDashboard": "Dashboard",
+  "adminTabUsers": "Users",
+  "adminTabFleet": "Fleet",
+  "adminTabTariffs": "Tariffs",
+  "adminTabReports": "Reports",
+  "adminTabAudit": "Audit",
+  "retryAction": "Retry",
+  "ctaRequestRide": "Request ride",
+  "ctaGoOnline": "Go online",
+  "ctaGoOffline": "Go offline",
+  "ctaAcceptTrip": "Accept trip",
+  "ctaDeclineTrip": "Decline",
+  "ctaSignOut": "Sign out",
+  "loadingMapTitle": "Loading map",
+  "loadingMapMessage": "Getting the map ready.",
+  "errorMapTitle": "Map unavailable",
+  "emptyDriversTitle": "No drivers available",
+  "emptyDriversMessage": "No drivers are nearby right now.",
+  "clientRideReadyTitle": "Ready to request",
+  "clientRideReadyMessage": "Select pickup and destination to continue.",
+  "clientRequestingRideTitle": "Requesting ride",
+  "clientRequestingRideMessage": "Finding a driver nearby.",
+  "clientDriverAssignedTitle": "Driver assigned",
+  "clientDriverAssignedMessage": "Your driver is reviewing the request.",
+  "clientDriverAcceptedTitle": "Driver confirmed",
+  "clientDriverAcceptedMessage": "Your driver accepted the trip.",
+  "clientNotAttendedTitle": "Driver unavailable",
+  "clientNotAttendedMessage": "The driver could not take the trip. Try again.",
+  "clientRequestFailedTitle": "Request failed",
+  "clientRequestFailedMessage": "Unable to request a ride right now.",
+  "loadingAvailabilityTitle": "Checking availability",
+  "loadingAvailabilityMessage": "Fetching your current status.",
+  "errorAvailabilityTitle": "Availability unavailable",
+  "emptyDriverProfileTitle": "Profile missing",
+  "emptyDriverProfileMessage": "We could not load your driver profile.",
+  "driverAvailabilityTitle": "Availability",
+  "driverAvailabilityOnlineMessage": "You are visible to riders and can receive trips.",
+  "driverAvailabilityOfflineMessage": "You are offline and will not receive trips.",
+  "loadingTripsTitle": "Loading trips",
+  "loadingTripsMessage": "Fetching trip updates.",
+  "errorTripsTitle": "Trips unavailable",
+  "errorTripsMessage": "Unable to load trips right now.",
+  "emptyIncomingTripsTitle": "No incoming trips",
+  "emptyIncomingTripsMessage": "Stay online to receive new requests.",
+  "driverIncomingTripsTitle": "Incoming trips",
+  "driverTripRequestTitle": "New trip request",
+  "driverTripRequestRoute": "Pickup {pickupLat}, {pickupLng} → Dropoff {dropoffLat}, {dropoffLng}",
+  "@driverTripRequestRoute": {
+    "placeholders": {
+      "pickupLat": {},
+      "pickupLng": {},
+      "dropoffLat": {},
+      "dropoffLng": {}
+    }
+  },
+  "loadingReservationsTitle": "Loading reservations",
+  "loadingReservationsMessage": "Fetching your upcoming rides.",
+  "errorReservationsTitle": "Reservations unavailable",
+  "errorReservationsMessage": "Unable to load reservations.",
+  "emptyReservationsTitle": "No reservations",
+  "emptyReservationsMessage": "You do not have upcoming reservations.",
+  "reservationScheduledLabel": "Scheduled for {date} at {time}",
+  "@reservationScheduledLabel": {
+    "placeholders": {
+      "date": {},
+      "time": {}
+    }
+  },
+  "reservationRouteLabel": "Pickup {pickupLat}, {pickupLng} → Dropoff {dropoffLat}, {dropoffLng}",
+  "@reservationRouteLabel": {
+    "placeholders": {
+      "pickupLat": {},
+      "pickupLng": {},
+      "dropoffLat": {},
+      "dropoffLng": {}
+    }
+  },
+  "emptyTripsTitle": "No trips yet",
+  "emptyTripsMessage": "Your trip history will appear here.",
+  "tripStatusAssigned": "Assigned",
+  "tripStatusArriving": "Arriving",
+  "tripStatusCancelledClient": "Cancelled by client",
+  "tripStatusCancelledDriver": "Cancelled by driver",
+  "tripStatusNoShow": "No show",
+  "tripStatusFinalized": "Finalized",
+  "tripStatusCharged": "Charged",
+  "tripStatusDeclined": "Declined",
+  "tripDateLabel": "Date {date}",
+  "@tripDateLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "accountTitle": "Account",
+  "loadingAccountTitle": "Loading account",
+  "loadingAccountMessage": "Fetching your profile.",
+  "errorAccountTitle": "Account unavailable",
+  "errorAccountMessage": "Unable to load account details.",
+  "emptyAccountTitle": "Account missing",
+  "emptyAccountMessage": "We could not find your account details.",
+  "accountBalanceLabel": "Balance {amount} €",
+  "@accountBalanceLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "driverProfileTitle": "Driver profile",
+  "driverProfileStatus": "Status: {status}",
+  "@driverProfileStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "driverProfileVehicle": "Vehicle {id}",
+  "@driverProfileVehicle": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "driverStatusBusy": "Busy",
+  "loadingDashboardTitle": "Loading dashboard",
+  "loadingDashboardMessage": "Fetching the latest KPIs.",
+  "errorDashboardTitle": "Dashboard unavailable",
+  "errorDashboardMessage": "Unable to load dashboard metrics.",
+  "emptyDashboardTitle": "No activity yet",
+  "emptyDashboardMessage": "KPIs will appear once trips start.",
+  "dashboardRidesTodayLabel": "Rides today: {count}",
+  "@dashboardRidesTodayLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "dashboardActiveDriversLabel": "Active drivers: {count}",
+  "@dashboardActiveDriversLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "dashboardRevenueLabel": "Revenue today: {amount} €",
+  "@dashboardRevenueLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "loadingUsersTitle": "Loading users",
+  "loadingUsersMessage": "Fetching user list.",
+  "errorUsersTitle": "Users unavailable",
+  "errorUsersMessage": "Unable to load users.",
+  "emptyUsersTitle": "No users found",
+  "emptyUsersMessage": "There are no users to display.",
+  "roleClientLabel": "Client",
+  "roleDriverLabel": "Driver",
+  "roleAdminLabel": "Admin",
+  "loadingFleetTitle": "Loading fleet",
+  "loadingFleetMessage": "Fetching vehicles.",
+  "errorFleetTitle": "Fleet unavailable",
+  "errorFleetMessage": "Unable to load fleet.",
+  "emptyFleetTitle": "No vehicles",
+  "emptyFleetMessage": "There are no vehicles to display.",
+  "fleetVehicleTitle": "Vehicle {plate}",
+  "@fleetVehicleTitle": {
+    "placeholders": {
+      "plate": {}
+    }
+  },
+  "fleetVehicleDetails": "{make} {model} · {color} · {capacity} seats",
+  "@fleetVehicleDetails": {
+    "placeholders": {
+      "make": {},
+      "model": {},
+      "color": {},
+      "capacity": {}
+    }
+  },
+  "loadingTariffsTitle": "Loading tariffs",
+  "loadingTariffsMessage": "Fetching pricing configuration.",
+  "errorTariffsTitle": "Tariffs unavailable",
+  "errorTariffsMessage": "Unable to load tariffs.",
+  "emptyTariffsTitle": "No tariffs available",
+  "emptyTariffsMessage": "There is no tariff configuration to display.",
+  "tariffConfigTitle": "Tariff configuration",
+  "tariffBaseFareLabel": "Base fare {amount} €",
+  "@tariffBaseFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPerKmLabel": "Per km {amount} €",
+  "@tariffPerKmLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPerMinuteLabel": "Per minute {amount} €",
+  "@tariffPerMinuteLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffMinimumFareLabel": "Minimum fare {amount} €",
+  "@tariffMinimumFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffMultipliersTitle": "Tariff multipliers",
+  "tariffPeakMultiplierLabel": "Peak {multiplier}×",
+  "@tariffPeakMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffNightMultiplierLabel": "Night {multiplier}×",
+  "@tariffNightMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "loadingReportsTitle": "Loading reports",
+  "loadingReportsMessage": "Fetching trip reports.",
+  "errorReportsTitle": "Reports unavailable",
+  "errorReportsMessage": "Unable to load reports.",
+  "emptyReportsTitle": "No reports available",
+  "emptyReportsMessage": "There are no trips in the selected period.",
+  "reportTripTitle": "Trip {id}",
+  "@reportTripTitle": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "reportTripDate": "Requested {date}",
+  "@reportTripDate": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "reportTripFare": "Fare {amount} €",
+  "@reportTripFare": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "loadingAuditTitle": "Loading audit log",
+  "loadingAuditMessage": "Fetching recent activity.",
+  "errorAuditTitle": "Audit unavailable",
+  "errorAuditMessage": "Unable to load audit log.",
+  "emptyAuditTitle": "No audit entries",
+  "emptyAuditMessage": "No administrative actions recorded yet.",
+  "auditEntryTitle": "Action {action}",
+  "@auditEntryTitle": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "auditEntryMeta": "Actor {actor} · Target {target}",
+  "@auditEntryMeta": {
+    "placeholders": {
+      "actor": {},
+      "target": {}
+    }
+  },
+  "auditEntryTimestamp": "{date} at {time}",
+  "@auditEntryTimestamp": {
+    "placeholders": {
+      "date": {},
+      "time": {}
+    }
+  }
 }

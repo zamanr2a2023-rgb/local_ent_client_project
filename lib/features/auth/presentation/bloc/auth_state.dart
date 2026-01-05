@@ -1,4 +1,4 @@
-import '../../domain/entities/user_account.dart';
+import '../../../profiles/domain/entities/user_profile.dart';
 import 'auth_failure_reason.dart';
 
 abstract class AuthState {
@@ -20,7 +20,7 @@ class AuthFailure extends AuthState {
 }
 
 class AuthSuccess extends AuthState {
-  const AuthSuccess(this.account);
+  const AuthSuccess(this.profile);
 
-  final UserAccount account;
+  final UserProfile profile;
 }

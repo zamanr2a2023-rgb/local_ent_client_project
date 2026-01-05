@@ -41,4 +41,15 @@ class MockReservationsRepository implements ReservationsRepository {
     );
     return _store.dispatchDueReservations(now);
   }
+
+  @override
+  Future<List<Reservation>> fetchReservations({
+    required String clientId,
+  }) async {
+    log(
+      'Fetching reservations for clientId=$clientId.',
+      name: 'MockReservationsRepository',
+    );
+    return _store.fetchReservations(clientId);
+  }
 }

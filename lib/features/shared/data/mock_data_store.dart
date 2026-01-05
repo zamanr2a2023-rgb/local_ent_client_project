@@ -62,8 +62,9 @@ class MockDataStore {
 
   UserProfile? get currentSession => _currentSession;
 
-  Stream<UserProfile?> watchSession() {
-    return _sessionController.stream;
+  Stream<UserProfile?> watchSession() async* {
+    yield _currentSession;
+    yield* _sessionController.stream;
   }
 
   void setSession(UserProfile? profile) {
@@ -89,6 +90,10 @@ class MockDataStore {
       throw StateError('User profile not found for id=$userId');
     }
     return profile;
+  }
+
+  List<UserProfile> fetchUserProfiles() {
+    return _userProfiles.values.toList(growable: false);
   }
 
   UserProfile updateUserProfile(UserProfile profile) {
@@ -219,6 +224,12 @@ class MockDataStore {
   List<Reservation> dispatchDueReservations(DateTime now) {
     return _reservations.values
         .where((reservation) => !reservation.scheduledAt.isAfter(now))
+        .toList(growable: false);
+  }
+
+  List<Reservation> fetchReservations(String clientId) {
+    return _reservations.values
+        .where((reservation) => reservation.riderId == clientId)
         .toList(growable: false);
   }
 
