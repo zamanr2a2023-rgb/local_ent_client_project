@@ -1,9 +1,11 @@
 class TariffMultipliers {
   const TariffMultipliers({
-    required this.peakMultiplier,
-    required this.nightMultiplier,
+    required this.holidayMultiplier,
+    required this.timeBandMultiplier,
+    required this.weekdayMultiplier,
   });
 
-  final double peakMultiplier;
-  final double nightMultiplier;
+  final double holidayMultiplier;
+  final double timeBandMultiplier;
+  final double weekdayMultiplier;
 }

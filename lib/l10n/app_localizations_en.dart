@@ -286,6 +286,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to request a ride right now.';
 
   @override
+  String get clientDebtLimitTitle => 'Unable to request trip';
+
+  @override
+  String get clientDebtLimitMessage =>
+      'Your balance reached the debt limit. Please top up to request a new trip.';
+
+  @override
   String get driverDetailsLoadingMessage => 'Loading driver details.';
 
   @override
@@ -613,12 +620,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String tariffWaitingPerMinuteLabel(Object amount) {
+    return 'Waiting per minute $amount €';
+  }
+
+  @override
+  String tariffPenaltyLabel(Object amount) {
+    return 'Penalty $amount €';
+  }
+
+  @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Minimum fare $amount €';
   }
 
   @override
   String get tariffMultipliersTitle => 'Tariff multipliers';
+
+  @override
+  String tariffHolidayMultiplierLabel(Object multiplier) {
+    return 'Holiday $multiplier×';
+  }
+
+  @override
+  String tariffTimeBandMultiplierLabel(Object multiplier) {
+    return 'Time band $multiplier×';
+  }
+
+  @override
+  String tariffWeekdayMultiplierLabel(Object multiplier) {
+    return 'Weekday $multiplier×';
+  }
 
   @override
   String tariffPeakMultiplierLabel(Object multiplier) {

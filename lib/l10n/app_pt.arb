@@ -93,6 +93,8 @@
   "clientNotAttendedMessage": "O motorista não conseguiu aceitar. Tente novamente.",
   "clientRequestFailedTitle": "Pedido falhou",
   "clientRequestFailedMessage": "Não foi possível pedir a viagem agora.",
+  "clientDebtLimitTitle": "Não foi possível pedir a viagem",
+  "clientDebtLimitMessage": "O seu saldo atingiu o limite de dívida. Recarregue para pedir uma nova viagem.",
   "driverDetailsLoadingMessage": "A carregar os detalhes do motorista.",
   "driverDetailsFailedMessage": "Não foi possível carregar os detalhes do motorista.",
   "loadingAvailabilityTitle": "A verificar disponibilidade",
@@ -270,6 +272,18 @@
       "amount": {}
     }
   },
+  "tariffWaitingPerMinuteLabel": "Espera por minuto {amount} €",
+  "@tariffWaitingPerMinuteLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPenaltyLabel": "Penalização {amount} €",
+  "@tariffPenaltyLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "tariffMinimumFareLabel": "Tarifa mínima {amount} €",
   "@tariffMinimumFareLabel": {
     "placeholders": {
@@ -277,6 +291,24 @@
     }
   },
   "tariffMultipliersTitle": "Multiplicadores",
+  "tariffHolidayMultiplierLabel": "Feriado {multiplier}×",
+  "@tariffHolidayMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffTimeBandMultiplierLabel": "Faixa horária {multiplier}×",
+  "@tariffTimeBandMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffWeekdayMultiplierLabel": "Dia útil {multiplier}×",
+  "@tariffWeekdayMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
   "tariffPeakMultiplierLabel": "Pico {multiplier}×",
   "@tariffPeakMultiplierLabel": {
     "placeholders": {

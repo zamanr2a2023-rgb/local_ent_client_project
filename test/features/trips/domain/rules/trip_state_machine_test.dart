@@ -85,7 +85,7 @@ void main() {
       );
     });
 
-    test('prevents changes after finalization', () {
+    test('allows charging after finalization', () {
       final machine = TripStateMachine();
       final trip = Trip(
         id: 'trip-3',
@@ -97,18 +97,13 @@ void main() {
         dropoff: const GeoPoint(latitude: 38.7369, longitude: -9.1427),
       );
 
-      expect(
-        machine.canTransition(trip.status, TripStatus.finalized),
-        isFalse,
+      final charged = machine.transition(
+        trip: trip,
+        nextStatus: TripStatus.charged,
+        timestamp: DateTime.utc(2024, 3, 1, 0, 1),
       );
-      expect(
-        () => machine.transition(
-          trip: trip,
-          nextStatus: TripStatus.charged,
-          timestamp: DateTime.utc(2024, 3, 1, 0, 1),
-        ),
-        throwsA(isA<StateError>()),
-      );
+
+      expect(charged.status, TripStatus.charged);
     });
 
     test('blocks finalization before extension window elapses', () {

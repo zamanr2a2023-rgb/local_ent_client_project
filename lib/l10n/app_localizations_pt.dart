@@ -291,6 +291,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível pedir a viagem agora.';
 
   @override
+  String get clientDebtLimitTitle => 'Não foi possível pedir a viagem';
+
+  @override
+  String get clientDebtLimitMessage =>
+      'O seu saldo atingiu o limite de dívida. Recarregue para pedir uma nova viagem.';
+
+  @override
   String get driverDetailsLoadingMessage =>
       'A carregar os detalhes do motorista.';
 
@@ -623,12 +630,37 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String tariffWaitingPerMinuteLabel(Object amount) {
+    return 'Espera por minuto $amount €';
+  }
+
+  @override
+  String tariffPenaltyLabel(Object amount) {
+    return 'Penalização $amount €';
+  }
+
+  @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Tarifa mínima $amount €';
   }
 
   @override
   String get tariffMultipliersTitle => 'Multiplicadores';
+
+  @override
+  String tariffHolidayMultiplierLabel(Object multiplier) {
+    return 'Feriado $multiplier×';
+  }
+
+  @override
+  String tariffTimeBandMultiplierLabel(Object multiplier) {
+    return 'Faixa horária $multiplier×';
+  }
+
+  @override
+  String tariffWeekdayMultiplierLabel(Object multiplier) {
+    return 'Dia útil $multiplier×';
+  }
 
   @override
   String tariffPeakMultiplierLabel(Object multiplier) {
@@ -1769,6 +1801,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não foi possível pedir a viagem agora.';
 
   @override
+  String get clientDebtLimitTitle => 'Não foi possível pedir a viagem';
+
+  @override
+  String get clientDebtLimitMessage =>
+      'O seu saldo atingiu o limite de dívida. Recarregue para pedir uma nova viagem.';
+
+  @override
   String get driverDetailsLoadingMessage =>
       'A carregar os detalhes do motorista.';
 
@@ -2101,12 +2140,37 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String tariffWaitingPerMinuteLabel(Object amount) {
+    return 'Espera por minuto $amount €';
+  }
+
+  @override
+  String tariffPenaltyLabel(Object amount) {
+    return 'Penalização $amount €';
+  }
+
+  @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Tarifa mínima $amount €';
   }
 
   @override
   String get tariffMultipliersTitle => 'Multiplicadores';
+
+  @override
+  String tariffHolidayMultiplierLabel(Object multiplier) {
+    return 'Feriado $multiplier×';
+  }
+
+  @override
+  String tariffTimeBandMultiplierLabel(Object multiplier) {
+    return 'Faixa horária $multiplier×';
+  }
+
+  @override
+  String tariffWeekdayMultiplierLabel(Object multiplier) {
+    return 'Dia útil $multiplier×';
+  }
 
   @override
   String tariffPeakMultiplierLabel(Object multiplier) {

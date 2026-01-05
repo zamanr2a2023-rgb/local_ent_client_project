@@ -11,14 +11,30 @@ import '../../../profiles/domain/entities/driver_profile.dart';
 import '../../../shared/data/mock_data_store.dart';
 import '../../../../core/time/clock.dart';
 import '../services/mock_trip_metrics_service.dart';
+import '../../../billing/domain/repositories/pricing_repository.dart';
+import '../../../billing/domain/repositories/balance_repository.dart';
+import '../../../tariffs/domain/repositories/tariff_repository.dart';
+import '../../../billing/domain/use_cases/compute_fare.dart';
+import '../../../billing/domain/use_cases/apply_charge.dart';
+import '../../../billing/domain/rules/tariff_multiplier_selector.dart';
 
 class MockTripRepository implements TripsRepository {
-  MockTripRepository(this._store, this._clock)
-      : _metricsService = MockTripMetricsService(_clock);
+  MockTripRepository(
+    this._store,
+    this._clock,
+    this._tariffRepository,
+    this._pricingRepository,
+    this._balanceRepository,
+  )   : _metricsService = MockTripMetricsService(_clock),
+        _multiplierSelector = const TariffMultiplierSelector();
 
   final MockDataStore _store;
   final Clock _clock;
+  final TariffRepository _tariffRepository;
+  final PricingRepository _pricingRepository;
+  final BalanceRepository _balanceRepository;
   final MockTripMetricsService _metricsService;
+  final TariffMultiplierSelector _multiplierSelector;
   final TripStateMachine _stateMachine = const TripStateMachine();
 
   @override
@@ -142,8 +158,14 @@ class MockTripRepository implements TripsRepository {
       name: 'MockTripRepository',
     );
     final trip = _store.fetchTrip(tripId);
-    final metricsTrip =
-        _metricsService.applyMetrics(trip: trip, nextStatus: nextStatus);
+    if (nextStatus == TripStatus.finalized) {
+      return _finalizeTrip(trip);
+    }
+    final multiplierTrip = await _applyFareMultiplier(trip, nextStatus);
+    final metricsTrip = _metricsService.applyMetrics(
+      trip: multiplierTrip,
+      nextStatus: nextStatus,
+    );
     final updatedTrip = _stateMachine.transition(
       trip: metricsTrip,
       nextStatus: nextStatus,
@@ -158,6 +180,45 @@ class MockTripRepository implements TripsRepository {
     }
 
     return updatedTrip;
+  }
+
+  Future<Trip> _applyFareMultiplier(Trip trip, TripStatus nextStatus) async {
+    if (nextStatus != TripStatus.inTrip || trip.fareMultiplier != null) {
+      return trip;
+    }
+    final multipliers = await _tariffRepository.fetchTariffMultipliers();
+    final selection = _multiplierSelector.select(_clock.now(), multipliers);
+    log(
+      'Applying fare multiplier type=${selection.type.name} '
+      'value=${selection.multiplier} for tripId=${trip.id}.',
+      name: 'MockTripRepository',
+    );
+    return trip.copyWith(fareMultiplier: selection.multiplier);
+  }
+
+  Future<Trip> _finalizeTrip(Trip trip) async {
+    if (trip.actualFareCents != null || trip.status == TripStatus.charged) {
+      return trip;
+    }
+    final tariffConfig = await _tariffRepository.fetchTariffConfig();
+    final fareCents = await ComputeFareUseCase(_pricingRepository).execute(
+      ComputeFareRequest(trip: trip, tariffConfig: tariffConfig),
+    );
+    await ApplyChargeUseCase(_balanceRepository).execute(
+      ApplyChargeRequest(tripId: trip.id, amountCents: fareCents),
+    );
+    final finalized = _stateMachine.transition(
+      trip: trip.copyWith(actualFareCents: fareCents),
+      nextStatus: TripStatus.finalized,
+      timestamp: _clock.now(),
+    );
+    final charged = _stateMachine.transition(
+      trip: finalized,
+      nextStatus: TripStatus.charged,
+      timestamp: _clock.now(),
+    );
+    _store.updateTrip(charged);
+    return charged;
   }
 
   @override

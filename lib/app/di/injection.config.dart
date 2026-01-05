@@ -113,7 +113,13 @@ extension GetItInjectableX on GetIt {
         () => MockUserRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TripsRepository>(
-        () => MockTripRepository(get<MockDataStore>(), get<Clock>()),
+        () => MockTripRepository(
+          get<MockDataStore>(),
+          get<Clock>(),
+          get<TariffRepository>(),
+          get<PricingRepository>(),
+          get<BalanceRepository>(),
+        ),
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
@@ -147,7 +153,13 @@ extension GetItInjectableX on GetIt {
         () => MockUserRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TripsRepository>(
-        () => MockTripRepository(get<MockDataStore>(), get<Clock>()),
+        () => MockTripRepository(
+          get<MockDataStore>(),
+          get<Clock>(),
+          get<TariffRepository>(),
+          get<PricingRepository>(),
+          get<BalanceRepository>(),
+        ),
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
@@ -238,7 +250,10 @@ extension GetItInjectableX on GetIt {
       () => WatchSessionUseCase(get<SessionRepository>()),
     );
     registerFactory<CreateImmediateTripRequestUseCase>(
-      () => CreateImmediateTripRequestUseCase(get<TripsRepository>()),
+      () => CreateImmediateTripRequestUseCase(
+        get<TripsRepository>(),
+        get<CanClientRequestTripUseCase>(),
+      ),
     );
     registerFactory<AssignDriverUseCase>(
       () => AssignDriverUseCase(get<TripsRepository>()),

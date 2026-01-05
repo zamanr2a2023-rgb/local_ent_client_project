@@ -50,5 +50,6 @@ class TripStateMachine {
     TripStatus.inTrip: {TripStatus.atDestination},
     TripStatus.atDestination: {TripStatus.extensionWindow},
     TripStatus.extensionWindow: {TripStatus.finalized},
+    TripStatus.finalized: {TripStatus.charged},
   };
 }

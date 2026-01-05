@@ -633,6 +633,18 @@ abstract class AppLocalizations {
   /// **'Não foi possível pedir a viagem agora.'**
   String get clientRequestFailedMessage;
 
+  /// No description provided for @clientDebtLimitTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível pedir a viagem'**
+  String get clientDebtLimitTitle;
+
+  /// No description provided for @clientDebtLimitMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O seu saldo atingiu o limite de dívida. Recarregue para pedir uma nova viagem.'**
+  String get clientDebtLimitMessage;
+
   /// No description provided for @driverDetailsLoadingMessage.
   ///
   /// In pt_PT, this message translates to:
@@ -1200,6 +1212,18 @@ abstract class AppLocalizations {
   /// **'Por minuto {amount} €'**
   String tariffPerMinuteLabel(Object amount);
 
+  /// No description provided for @tariffWaitingPerMinuteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera por minuto {amount} €'**
+  String tariffWaitingPerMinuteLabel(Object amount);
+
+  /// No description provided for @tariffPenaltyLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalização {amount} €'**
+  String tariffPenaltyLabel(Object amount);
+
   /// No description provided for @tariffMinimumFareLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -1211,6 +1235,24 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Multiplicadores'**
   String get tariffMultipliersTitle;
+
+  /// No description provided for @tariffHolidayMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriado {multiplier}×'**
+  String tariffHolidayMultiplierLabel(Object multiplier);
+
+  /// No description provided for @tariffTimeBandMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa horária {multiplier}×'**
+  String tariffTimeBandMultiplierLabel(Object multiplier);
+
+  /// No description provided for @tariffWeekdayMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dia útil {multiplier}×'**
+  String tariffWeekdayMultiplierLabel(Object multiplier);
 
   /// No description provided for @tariffPeakMultiplierLabel.
   ///

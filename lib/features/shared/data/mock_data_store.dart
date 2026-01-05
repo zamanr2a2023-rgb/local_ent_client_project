@@ -33,14 +33,17 @@ class MockDataStore {
     baseFareCents: 300,
     perKilometerCents: 120,
     perMinuteCents: 35,
+    waitingPerMinuteCents: 25,
+    penaltyCents: 150,
     minimumFareCents: 450,
     cancellationFeeCents: 250,
     currencyCode: 'EUR',
   );
 
   TariffMultipliers _tariffMultipliers = const TariffMultipliers(
-    peakMultiplier: 1.2,
-    nightMultiplier: 1.35,
+    holidayMultiplier: 1.5,
+    timeBandMultiplier: 1.2,
+    weekdayMultiplier: 1.0,
   );
 
   int _tripCounter = 0;

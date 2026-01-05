@@ -3,11 +3,16 @@ import 'dart:developer';
 import '../entities/geo_point.dart';
 import '../entities/trip.dart';
 import '../repositories/trips_repository.dart';
+import '../../../billing/domain/use_cases/can_client_request_trip.dart';
 
 class CreateImmediateTripRequestUseCase {
-  CreateImmediateTripRequestUseCase(this._repository);
+  CreateImmediateTripRequestUseCase(
+    this._repository,
+    this._canClientRequestTripUseCase,
+  );
 
   final TripsRepository _repository;
+  final CanClientRequestTripUseCase _canClientRequestTripUseCase;
 
   Future<Trip> execute(CreateImmediateTripRequest request) async {
     log(
@@ -15,6 +20,15 @@ class CreateImmediateTripRequestUseCase {
       name: 'CreateImmediateTripRequestUseCase',
     );
     try {
+      final canRequest =
+          await _canClientRequestTripUseCase.execute(request.clientId);
+      if (!canRequest) {
+        log(
+          'Immediate trip request blocked for clientId=${request.clientId}.',
+          name: 'CreateImmediateTripRequestUseCase',
+        );
+        throw const TripRequestBlockedException();
+      }
       final trip = await _repository.createImmediateTripRequest(
         clientId: request.clientId,
         pickup: request.pickup,
@@ -47,4 +61,8 @@ class CreateImmediateTripRequest {
   final String clientId;
   final GeoPoint pickup;
   final GeoPoint destination;
+}
+
+class TripRequestBlockedException implements Exception {
+  const TripRequestBlockedException();
 }

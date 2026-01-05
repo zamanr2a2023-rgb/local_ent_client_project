@@ -241,8 +241,8 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestStatus.failed:
         return AppStateView(
           variant: AppStateViewVariant.error,
-          title: l10n.clientRequestFailedTitle,
-          message: l10n.clientRequestFailedMessage,
+          title: _requestFailureTitle(context, state.requestFailureReason),
+          message: _requestFailureMessage(context, state.requestFailureReason),
           action: AppButton(
             label: l10n.retryAction,
             onPressed: () =>
@@ -316,6 +316,34 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     }
   }
 
+  String _requestFailureTitle(
+    BuildContext context,
+    ClientRequestFailureReason reason,
+  ) {
+    final l10n = context.l10n;
+    switch (reason) {
+      case ClientRequestFailureReason.debtLimit:
+        return l10n.clientDebtLimitTitle;
+      case ClientRequestFailureReason.none:
+      case ClientRequestFailureReason.unknown:
+        return l10n.clientRequestFailedTitle;
+    }
+  }
+
+  String _requestFailureMessage(
+    BuildContext context,
+    ClientRequestFailureReason reason,
+  ) {
+    final l10n = context.l10n;
+    switch (reason) {
+      case ClientRequestFailureReason.debtLimit:
+        return l10n.clientDebtLimitMessage;
+      case ClientRequestFailureReason.none:
+      case ClientRequestFailureReason.unknown:
+        return l10n.clientRequestFailedMessage;
+    }
+  }
+
   MapSurfaceRoutePreview _buildRoutePreview(
     BuildContext context,
     Trip? activeTrip,
@@ -374,6 +402,7 @@ class ClientRequestRideState {
     this.driverProfile,
     this.vehicle,
     this.driverDetailsStatus = DriverDetailsStatus.idle,
+    this.requestFailureReason = ClientRequestFailureReason.none,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -386,6 +415,7 @@ class ClientRequestRideState {
   final UserProfile? driverProfile;
   final Vehicle? vehicle;
   final DriverDetailsStatus driverDetailsStatus;
+  final ClientRequestFailureReason requestFailureReason;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -398,6 +428,7 @@ class ClientRequestRideState {
     UserProfile? driverProfile,
     Vehicle? vehicle,
     DriverDetailsStatus? driverDetailsStatus,
+    ClientRequestFailureReason? requestFailureReason,
   }) {
     return ClientRequestRideState(
       mapStatus: mapStatus ?? this.mapStatus,
@@ -410,6 +441,8 @@ class ClientRequestRideState {
       driverProfile: driverProfile ?? this.driverProfile,
       vehicle: vehicle ?? this.vehicle,
       driverDetailsStatus: driverDetailsStatus ?? this.driverDetailsStatus,
+      requestFailureReason:
+          requestFailureReason ?? this.requestFailureReason,
     );
   }
 }
@@ -460,6 +493,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         driverProfile: null,
         vehicle: null,
         driverDetailsStatus: DriverDetailsStatus.idle,
+        requestFailureReason: ClientRequestFailureReason.none,
       ),
     );
     await _loadMapAndDrivers();
@@ -544,6 +578,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         state.copyWith(
           activeTrip: trip,
           requestStatus: ClientRequestStatus.searching,
+          requestFailureReason: ClientRequestFailureReason.none,
         ),
       );
       final assigned = await _assignDriverUseCase.execute(trip.id);
@@ -554,10 +589,19 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
           activeTrip: assigned,
           requestStatus: ClientRequestStatus.assigned,
           isRequesting: false,
+          requestFailureReason: ClientRequestFailureReason.none,
         ),
       );
       await _loadDriverDetails(assigned);
       await _watchTrip(assigned.id);
+    } on TripRequestBlockedException {
+      emit(
+        state.copyWith(
+          requestStatus: ClientRequestStatus.failed,
+          isRequesting: false,
+          requestFailureReason: ClientRequestFailureReason.debtLimit,
+        ),
+      );
     } catch (error, stackTrace) {
       log(
         'ClientRequestRideCubit: failed to request ride.',
@@ -569,6 +613,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         state.copyWith(
           requestStatus: ClientRequestStatus.failed,
           isRequesting: false,
+          requestFailureReason: ClientRequestFailureReason.unknown,
         ),
       );
     }
@@ -586,6 +631,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         driverProfile: null,
         vehicle: null,
         driverDetailsStatus: DriverDetailsStatus.idle,
+        requestFailureReason: ClientRequestFailureReason.none,
       ),
     );
   }
@@ -719,6 +765,8 @@ enum ClientRequestStatus {
 }
 
 enum DriverDetailsStatus { idle, loading, ready, error }
+
+enum ClientRequestFailureReason { none, debtLimit, unknown }
 
 const GeoPoint _defaultPickup =
     GeoPoint(latitude: 38.7223, longitude: -9.1393);

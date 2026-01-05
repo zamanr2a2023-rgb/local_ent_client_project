@@ -18,6 +18,7 @@ class Trip {
     this.tripDurationSeconds = 0,
     this.tripDistanceMeters = 0,
     this.routePoints = const [],
+    this.fareMultiplier,
   });
 
   final String id;
@@ -35,6 +36,7 @@ class Trip {
   final int tripDurationSeconds;
   final int tripDistanceMeters;
   final List<GeoPoint> routePoints;
+  final double? fareMultiplier;
 
   Trip copyWith({
     String? driverId,
@@ -49,6 +51,7 @@ class Trip {
     int? tripDurationSeconds,
     int? tripDistanceMeters,
     List<GeoPoint>? routePoints,
+    double? fareMultiplier,
   }) {
     return Trip(
       id: id,
@@ -66,6 +69,7 @@ class Trip {
       tripDurationSeconds: tripDurationSeconds ?? this.tripDurationSeconds,
       tripDistanceMeters: tripDistanceMeters ?? this.tripDistanceMeters,
       routePoints: routePoints ?? this.routePoints,
+      fareMultiplier: fareMultiplier ?? this.fareMultiplier,
     );
   }
 }
