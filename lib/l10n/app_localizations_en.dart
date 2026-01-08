@@ -419,6 +419,94 @@ class AppLocalizationsEn extends AppLocalizations {
       'You do not have upcoming reservations.';
 
   @override
+  String get createReservationCta => 'Create reservation';
+
+  @override
+  String get createReservationTitle => 'New reservation';
+
+  @override
+  String get createReservationSubmitCta => 'Confirm reservation';
+
+  @override
+  String get createReservationErrorTitle => 'Unable to create reservation';
+
+  @override
+  String get reservationDateLabel => 'Reservation date';
+
+  @override
+  String get reservationDatePlaceholder => 'Select a date.';
+
+  @override
+  String get reservationDateRequiredError => 'Select a date.';
+
+  @override
+  String get reservationTimeLabel => 'Reservation time';
+
+  @override
+  String get reservationTimePlaceholder => 'Select a time.';
+
+  @override
+  String get reservationTimeRequiredError => 'Select a time.';
+
+  @override
+  String get selectDateCta => 'Choose date';
+
+  @override
+  String get selectTimeCta => 'Choose time';
+
+  @override
+  String get reservationPickupSectionTitle => 'Pickup location';
+
+  @override
+  String get reservationPickupLatitudeLabel => 'Pickup latitude';
+
+  @override
+  String get reservationPickupLongitudeLabel => 'Pickup longitude';
+
+  @override
+  String get reservationDestinationSectionTitle => 'Destination';
+
+  @override
+  String get reservationDestinationLatitudeLabel => 'Destination latitude';
+
+  @override
+  String get reservationDestinationLongitudeLabel => 'Destination longitude';
+
+  @override
+  String get reservationPastTimeError =>
+      'The selected time has already passed. Choose a different time.';
+
+  @override
+  String get reservationDriverUnavailableError =>
+      'No drivers are available for that time.';
+
+  @override
+  String get reservationVehicleUnavailableError =>
+      'No vehicles are available for that time.';
+
+  @override
+  String get reservationCoordinateInvalidError => 'Enter a valid coordinate.';
+
+  @override
+  String get genericErrorMessage => 'Something went wrong. Please try again.';
+
+  @override
+  String get reservationStatusScheduled => 'Status: scheduled';
+
+  @override
+  String get reservationStatusDispatched => 'Status: dispatched';
+
+  @override
+  String get reservationStatusCompleted => 'Status: completed';
+
+  @override
+  String get reservationStatusFailed => 'Status: not attended';
+
+  @override
+  String get reservationFailedMessage =>
+      'We could not assign a driver in time.';
+
+  @override
   String reservationScheduledLabel(Object date, Object time) {
     return 'Scheduled for $date at $time';
   }

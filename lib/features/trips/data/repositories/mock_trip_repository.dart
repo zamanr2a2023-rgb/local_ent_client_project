@@ -9,6 +9,7 @@ import '../../domain/entities/trip_status.dart';
 import '../../domain/repositories/trips_repository.dart';
 import '../../domain/rules/trip_state_machine.dart';
 import '../../../profiles/domain/entities/driver_profile.dart';
+import '../../../reservations/domain/entities/reservation.dart';
 import '../../../shared/data/mock_data_store.dart';
 import '../../../../core/time/clock.dart';
 import '../services/mock_trip_metrics_service.dart';
@@ -131,6 +132,12 @@ class MockTripRepository implements TripsRepository {
       timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
+    if (response == DriverResponse.decline) {
+      _store.updateReservationStatusForTrip(
+        updatedTrip.id,
+        ReservationStatus.failed,
+      );
+    }
 
     if (response == DriverResponse.decline) {
       final driverProfile = _store.fetchDriverProfile(trip.driverId!);
@@ -246,6 +253,10 @@ class MockTripRepository implements TripsRepository {
       timestamp: now,
     );
     _store.updateTrip(charged);
+    _store.updateReservationStatusForTrip(
+      charged.id,
+      ReservationStatus.completed,
+    );
     return charged;
   }
 

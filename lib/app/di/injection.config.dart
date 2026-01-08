@@ -47,6 +47,7 @@ import '../../features/reservations/domain/repositories/reservations_repository.
 import '../../features/reservations/domain/use_cases/create_reservation.dart';
 import '../../features/reservations/domain/use_cases/dispatch_due_reservations.dart';
 import '../../features/reservations/domain/use_cases/fetch_reservations.dart';
+import '../../features/reservations/domain/use_cases/run_reservation_dispatcher.dart';
 import '../../features/shared/data/mock_data_store.dart';
 import '../../features/tariffs/data/repositories/mock_tariff_repository.dart';
 import '../../features/tariffs/domain/repositories/tariff_repository.dart';
@@ -286,10 +287,20 @@ extension GetItInjectableX on GetIt {
       () => WatchDriverInboxUseCase(get<TripsRepository>()),
     );
     registerFactory<CreateReservationUseCase>(
-      () => CreateReservationUseCase(get<ReservationsRepository>()),
+      () => CreateReservationUseCase(
+        get<ReservationsRepository>(),
+        get<Clock>(),
+      ),
     );
     registerFactory<DispatchDueReservationsUseCase>(
       () => DispatchDueReservationsUseCase(get<ReservationsRepository>()),
+    );
+    registerFactory<RunReservationDispatcherUseCase>(
+      () => RunReservationDispatcherUseCase(
+        get<ReservationsRepository>(),
+        get<TripsRepository>(),
+        get<Clock>(),
+      ),
     );
     registerFactory<FetchReservationsUseCase>(
       () => FetchReservationsUseCase(get<ReservationsRepository>()),

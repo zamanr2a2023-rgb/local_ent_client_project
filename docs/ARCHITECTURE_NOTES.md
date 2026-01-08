@@ -45,6 +45,11 @@ This keeps platform/Firebase code isolated to Data. UI never performs business l
 
 This ensures mock data is replaceable without leaking into Domain/Presentation.
 
+## Reservation Dispatch (Mock Runtime)
+- The reservation dispatcher runs while the app is open via a lightweight UI runner.
+- A periodic tick (every minute) invokes the domain use case with `Clock.now()`.
+- No background service is used; dispatch only occurs when the app is in the foreground.
+
 ## Switching to Firebase Later (Without Breaking Boundaries)
 When ready to replace mocks:
 1. **Add Firebase data sources in Data layer**

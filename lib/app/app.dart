@@ -6,6 +6,7 @@ import '../features/auth/presentation/bloc/session_bloc.dart';
 import '../features/auth/presentation/bloc/session_state.dart';
 import '../features/auth/domain/entities/user_account.dart';
 import '../features/auth/domain/use_cases/watch_session.dart';
+import '../features/reservations/presentation/widgets/reservation_dispatch_runner.dart';
 import 'l10n/app_localizations_ext.dart';
 import 'router/app_role.dart';
 import 'router/app_router.dart';
@@ -42,15 +43,17 @@ class LocalTransportApp extends StatelessWidget {
 
           debugPrint('LocalTransportApp: initializing with role=$role');
 
-          return MaterialApp(
-            key: ValueKey(role),
-            onGenerateTitle: (context) => context.l10n.appTitle,
-            theme: AppTheme.light(),
-            initialRoute: AppRoutes.root,
-            onGenerateRoute: router.onGenerateRoute,
-            onUnknownRoute: router.onUnknownRoute,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          return ReservationDispatchRunner(
+            child: MaterialApp(
+              key: ValueKey(role),
+              onGenerateTitle: (context) => context.l10n.appTitle,
+              theme: AppTheme.light(),
+              initialRoute: AppRoutes.root,
+              onGenerateRoute: router.onGenerateRoute,
+              onUnknownRoute: router.onUnknownRoute,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
           );
         },
       ),

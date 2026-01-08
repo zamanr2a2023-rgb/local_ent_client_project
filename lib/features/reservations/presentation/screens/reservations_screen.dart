@@ -12,6 +12,7 @@ import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
+import 'create_reservation_screen.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/use_cases/fetch_reservations.dart';
 
@@ -83,21 +84,60 @@ class _ReservationsViewState extends State<_ReservationsView> {
                 variant: AppStateViewVariant.empty,
                 title: l10n.emptyReservationsTitle,
                 message: l10n.emptyReservationsMessage,
+                action: AppButton(
+                  label: l10n.createReservationCta,
+                  onPressed: state.clientId == null
+                      ? null
+                      : () => _openCreateReservation(
+                            context,
+                            state.clientId!,
+                          ),
+                  isFullWidth: true,
+                ),
               );
             case ReservationsStatus.ready:
               return ListView.separated(
                 padding: const EdgeInsets.all(AppSpacing.lg),
-                itemBuilder: (context, index) => _ReservationCard(
-                  reservation: state.reservations[index],
-                ),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return AppButton(
+                      label: l10n.createReservationCta,
+                      onPressed: state.clientId == null
+                          ? null
+                          : () => _openCreateReservation(
+                                context,
+                                state.clientId!,
+                              ),
+                      isFullWidth: true,
+                    );
+                  }
+                  return _ReservationCard(
+                    reservation: state.reservations[index - 1],
+                  );
+                },
                 separatorBuilder: (context, index) =>
                     const SizedBox(height: AppSpacing.md),
-                itemCount: state.reservations.length,
+                itemCount: state.reservations.length + 1,
               );
           }
         },
       ),
     );
+  }
+
+  Future<void> _openCreateReservation(
+    BuildContext context,
+    String clientId,
+  ) async {
+    final reservation = await Navigator.of(context).push<Reservation>(
+      MaterialPageRoute(
+        builder: (_) => CreateReservationScreen(clientId: clientId),
+      ),
+    );
+    if (!context.mounted || reservation == null) {
+      return;
+    }
+    context.read<ReservationsCubit>().loadReservations(clientId);
   }
 }
 
@@ -121,6 +161,7 @@ class _ReservationCard extends StatelessWidget {
         formatDecimal(context, reservation.dropoff.latitude, 4);
     final dropoffLongitude =
         formatDecimal(context, reservation.dropoff.longitude, 4);
+    final statusText = _statusLabel(context, reservation.status);
 
     return AppCard(
       child: Padding(
@@ -132,6 +173,21 @@ class _ReservationCard extends StatelessWidget {
               l10n.reservationScheduledLabel(dateText, timeText),
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              statusText,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (reservation.status == ReservationStatus.failed)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  l10n.reservationFailedMessage,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                ),
+              ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.reservationRouteLabel(
@@ -146,6 +202,20 @@ class _ReservationCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _statusLabel(BuildContext context, ReservationStatus status) {
+    final l10n = context.l10n;
+    switch (status) {
+      case ReservationStatus.scheduled:
+        return l10n.reservationStatusScheduled;
+      case ReservationStatus.dispatched:
+        return l10n.reservationStatusDispatched;
+      case ReservationStatus.completed:
+        return l10n.reservationStatusCompleted;
+      case ReservationStatus.failed:
+        return l10n.reservationStatusFailed;
+    }
   }
 }
 

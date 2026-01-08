@@ -1,5 +1,7 @@
 import '../../../trips/domain/entities/geo_point.dart';
 
+enum ReservationStatus { scheduled, dispatched, completed, failed }
+
 class Reservation {
   const Reservation({
     required this.id,
@@ -7,6 +9,7 @@ class Reservation {
     required this.scheduledAt,
     required this.pickup,
     required this.dropoff,
+    this.status = ReservationStatus.scheduled,
     this.notes,
     this.tripId,
   });
@@ -16,6 +19,7 @@ class Reservation {
   final DateTime scheduledAt;
   final GeoPoint pickup;
   final GeoPoint dropoff;
+  final ReservationStatus status;
   final String? notes;
   final String? tripId;
 
@@ -23,6 +27,7 @@ class Reservation {
     DateTime? scheduledAt,
     GeoPoint? pickup,
     GeoPoint? dropoff,
+    ReservationStatus? status,
     String? notes,
     String? tripId,
   }) {
@@ -32,6 +37,7 @@ class Reservation {
       scheduledAt: scheduledAt ?? this.scheduledAt,
       pickup: pickup ?? this.pickup,
       dropoff: dropoff ?? this.dropoff,
+      status: status ?? this.status,
       notes: notes ?? this.notes,
       tripId: tripId ?? this.tripId,
     );

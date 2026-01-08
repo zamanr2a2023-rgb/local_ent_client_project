@@ -427,6 +427,96 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emptyReservationsMessage => 'Não existem reservas futuras.';
 
   @override
+  String get createReservationCta => 'Criar reserva';
+
+  @override
+  String get createReservationTitle => 'Nova reserva';
+
+  @override
+  String get createReservationSubmitCta => 'Confirmar reserva';
+
+  @override
+  String get createReservationErrorTitle => 'Não foi possível criar a reserva';
+
+  @override
+  String get reservationDateLabel => 'Data da reserva';
+
+  @override
+  String get reservationDatePlaceholder => 'Selecione uma data.';
+
+  @override
+  String get reservationDateRequiredError => 'Selecione uma data.';
+
+  @override
+  String get reservationTimeLabel => 'Hora da reserva';
+
+  @override
+  String get reservationTimePlaceholder => 'Selecione uma hora.';
+
+  @override
+  String get reservationTimeRequiredError => 'Selecione uma hora.';
+
+  @override
+  String get selectDateCta => 'Escolher data';
+
+  @override
+  String get selectTimeCta => 'Escolher hora';
+
+  @override
+  String get reservationPickupSectionTitle => 'Local de recolha';
+
+  @override
+  String get reservationPickupLatitudeLabel => 'Latitude da recolha';
+
+  @override
+  String get reservationPickupLongitudeLabel => 'Longitude da recolha';
+
+  @override
+  String get reservationDestinationSectionTitle => 'Destino';
+
+  @override
+  String get reservationDestinationLatitudeLabel => 'Latitude do destino';
+
+  @override
+  String get reservationDestinationLongitudeLabel => 'Longitude do destino';
+
+  @override
+  String get reservationPastTimeError =>
+      'A hora selecionada já passou. Escolha outro horário.';
+
+  @override
+  String get reservationDriverUnavailableError =>
+      'Não há motoristas disponíveis para esse horário.';
+
+  @override
+  String get reservationVehicleUnavailableError =>
+      'Não há veículos disponíveis para esse horário.';
+
+  @override
+  String get reservationCoordinateInvalidError =>
+      'Introduza uma coordenada válida.';
+
+  @override
+  String get genericErrorMessage =>
+      'Ocorreu um erro inesperado. Tente novamente.';
+
+  @override
+  String get reservationStatusScheduled => 'Estado: agendada';
+
+  @override
+  String get reservationStatusDispatched => 'Estado: em despacho';
+
+  @override
+  String get reservationStatusCompleted => 'Estado: concluída';
+
+  @override
+  String get reservationStatusFailed => 'Estado: não atendida';
+
+  @override
+  String get reservationFailedMessage =>
+      'Não foi possível atribuir um motorista a tempo.';
+
+  @override
   String reservationScheduledLabel(Object date, Object time) {
     return 'Agendada para $date às $time';
   }
@@ -1957,6 +2047,96 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get emptyReservationsMessage => 'Não existem reservas futuras.';
+
+  @override
+  String get createReservationCta => 'Criar reserva';
+
+  @override
+  String get createReservationTitle => 'Nova reserva';
+
+  @override
+  String get createReservationSubmitCta => 'Confirmar reserva';
+
+  @override
+  String get createReservationErrorTitle => 'Não foi possível criar a reserva';
+
+  @override
+  String get reservationDateLabel => 'Data da reserva';
+
+  @override
+  String get reservationDatePlaceholder => 'Selecione uma data.';
+
+  @override
+  String get reservationDateRequiredError => 'Selecione uma data.';
+
+  @override
+  String get reservationTimeLabel => 'Hora da reserva';
+
+  @override
+  String get reservationTimePlaceholder => 'Selecione uma hora.';
+
+  @override
+  String get reservationTimeRequiredError => 'Selecione uma hora.';
+
+  @override
+  String get selectDateCta => 'Escolher data';
+
+  @override
+  String get selectTimeCta => 'Escolher hora';
+
+  @override
+  String get reservationPickupSectionTitle => 'Local de recolha';
+
+  @override
+  String get reservationPickupLatitudeLabel => 'Latitude da recolha';
+
+  @override
+  String get reservationPickupLongitudeLabel => 'Longitude da recolha';
+
+  @override
+  String get reservationDestinationSectionTitle => 'Destino';
+
+  @override
+  String get reservationDestinationLatitudeLabel => 'Latitude do destino';
+
+  @override
+  String get reservationDestinationLongitudeLabel => 'Longitude do destino';
+
+  @override
+  String get reservationPastTimeError =>
+      'A hora selecionada já passou. Escolha outro horário.';
+
+  @override
+  String get reservationDriverUnavailableError =>
+      'Não há motoristas disponíveis para esse horário.';
+
+  @override
+  String get reservationVehicleUnavailableError =>
+      'Não há veículos disponíveis para esse horário.';
+
+  @override
+  String get reservationCoordinateInvalidError =>
+      'Introduza uma coordenada válida.';
+
+  @override
+  String get genericErrorMessage =>
+      'Ocorreu um erro inesperado. Tente novamente.';
+
+  @override
+  String get reservationStatusScheduled => 'Estado: agendada';
+
+  @override
+  String get reservationStatusDispatched => 'Estado: em despacho';
+
+  @override
+  String get reservationStatusCompleted => 'Estado: concluída';
+
+  @override
+  String get reservationStatusFailed => 'Estado: não atendida';
+
+  @override
+  String get reservationFailedMessage =>
+      'Não foi possível atribuir um motorista a tempo.';
 
   @override
   String reservationScheduledLabel(Object date, Object time) {

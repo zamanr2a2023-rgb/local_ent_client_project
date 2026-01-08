@@ -878,6 +878,174 @@ abstract class AppLocalizations {
   /// **'Não existem reservas futuras.'**
   String get emptyReservationsMessage;
 
+  /// No description provided for @createReservationCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Criar reserva'**
+  String get createReservationCta;
+
+  /// No description provided for @createReservationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova reserva'**
+  String get createReservationTitle;
+
+  /// No description provided for @createReservationSubmitCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar reserva'**
+  String get createReservationSubmitCta;
+
+  /// No description provided for @createReservationErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível criar a reserva'**
+  String get createReservationErrorTitle;
+
+  /// No description provided for @reservationDateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data da reserva'**
+  String get reservationDateLabel;
+
+  /// No description provided for @reservationDatePlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione uma data.'**
+  String get reservationDatePlaceholder;
+
+  /// No description provided for @reservationDateRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione uma data.'**
+  String get reservationDateRequiredError;
+
+  /// No description provided for @reservationTimeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora da reserva'**
+  String get reservationTimeLabel;
+
+  /// No description provided for @reservationTimePlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione uma hora.'**
+  String get reservationTimePlaceholder;
+
+  /// No description provided for @reservationTimeRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione uma hora.'**
+  String get reservationTimeRequiredError;
+
+  /// No description provided for @selectDateCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher data'**
+  String get selectDateCta;
+
+  /// No description provided for @selectTimeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher hora'**
+  String get selectTimeCta;
+
+  /// No description provided for @reservationPickupSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local de recolha'**
+  String get reservationPickupSectionTitle;
+
+  /// No description provided for @reservationPickupLatitudeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Latitude da recolha'**
+  String get reservationPickupLatitudeLabel;
+
+  /// No description provided for @reservationPickupLongitudeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Longitude da recolha'**
+  String get reservationPickupLongitudeLabel;
+
+  /// No description provided for @reservationDestinationSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get reservationDestinationSectionTitle;
+
+  /// No description provided for @reservationDestinationLatitudeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Latitude do destino'**
+  String get reservationDestinationLatitudeLabel;
+
+  /// No description provided for @reservationDestinationLongitudeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Longitude do destino'**
+  String get reservationDestinationLongitudeLabel;
+
+  /// No description provided for @reservationPastTimeError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A hora selecionada já passou. Escolha outro horário.'**
+  String get reservationPastTimeError;
+
+  /// No description provided for @reservationDriverUnavailableError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não há motoristas disponíveis para esse horário.'**
+  String get reservationDriverUnavailableError;
+
+  /// No description provided for @reservationVehicleUnavailableError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não há veículos disponíveis para esse horário.'**
+  String get reservationVehicleUnavailableError;
+
+  /// No description provided for @reservationCoordinateInvalidError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza uma coordenada válida.'**
+  String get reservationCoordinateInvalidError;
+
+  /// No description provided for @genericErrorMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ocorreu um erro inesperado. Tente novamente.'**
+  String get genericErrorMessage;
+
+  /// No description provided for @reservationStatusScheduled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado: agendada'**
+  String get reservationStatusScheduled;
+
+  /// No description provided for @reservationStatusDispatched.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado: em despacho'**
+  String get reservationStatusDispatched;
+
+  /// No description provided for @reservationStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado: concluída'**
+  String get reservationStatusCompleted;
+
+  /// No description provided for @reservationStatusFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado: não atendida'**
+  String get reservationStatusFailed;
+
+  /// No description provided for @reservationFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atribuir um motorista a tempo.'**
+  String get reservationFailedMessage;
+
   /// No description provided for @reservationScheduledLabel.
   ///
   /// In pt_PT, this message translates to:
