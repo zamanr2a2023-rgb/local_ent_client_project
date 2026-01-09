@@ -211,7 +211,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
             AppBanner(
               title: statusLabel,
               message: l10n.tripStatusLabelValue(statusLabel),
-              variant: statusPresentation.tone.toBannerVariant(),
+              tone: statusPresentation.tone,
             ),
             const SizedBox(height: AppSpacingSemantics.gap.stack),
             TripTrackingCard(

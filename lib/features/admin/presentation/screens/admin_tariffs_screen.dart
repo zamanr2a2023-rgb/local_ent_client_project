@@ -8,8 +8,10 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_snackbar.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../tariffs/domain/entities/tariff_config.dart';
@@ -92,13 +94,21 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
           _syncControllers(context, state.config!, state.multipliers!);
           if (state.saveStatus == AdminTariffsSaveStatus.success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.adminTariffSaveSuccessMessage)),
+              AppSnackBar(
+                context: context,
+                message: l10n.adminTariffSaveSuccessMessage,
+                tone: Tone.success,
+              ),
             );
             context.read<AdminTariffsCubit>().clearSaveStatus();
           }
           if (state.saveStatus == AdminTariffsSaveStatus.failure) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.adminTariffSaveFailedMessage)),
+              AppSnackBar(
+                context: context,
+                message: l10n.adminTariffSaveFailedMessage,
+                tone: Tone.error,
+              ),
             );
             context.read<AdminTariffsCubit>().clearSaveStatus();
           }
@@ -242,7 +252,11 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
       noShowThreshold,
     ].any((value) => value == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.adminTariffInvalidMessage)),
+        AppSnackBar(
+          context: context,
+          message: l10n.adminTariffInvalidMessage,
+          tone: Tone.warning,
+        ),
       );
       return;
     }
@@ -269,7 +283,11 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
     final weekday = _parseMultiplier(_weekdayMultiplierController.text);
     if ([holiday, timeBand, weekday].any((value) => value == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.adminTariffInvalidMessage)),
+        AppSnackBar(
+          context: context,
+          message: l10n.adminTariffInvalidMessage,
+          tone: Tone.warning,
+        ),
       );
       return;
     }
