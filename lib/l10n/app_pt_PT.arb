@@ -87,6 +87,14 @@
   "clientDriverArrivedStatus": "Motorista chegou à recolha",
   "clientNotAttendedTitle": "Motorista indisponível",
   "clientNotAttendedMessage": "O motorista não conseguiu aceitar. Tente novamente.",
+  "clientNoShowTitle": "Não comparência registada",
+  "clientNoShowMessage": "O motorista marcou uma não comparência.",
+  "clientNoShowFeeMessage": "O motorista marcou uma não comparência. Taxa aplicada: {fee} €.",
+  "@clientNoShowFeeMessage": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
   "clientRequestFailedTitle": "Pedido falhou",
   "clientRequestFailedMessage": "Não foi possível pedir a viagem agora.",
   "clientCancelTripCta": "Cancelar viagem",
@@ -116,6 +124,7 @@
   "driverCancelTripNoteHint": "Escreva um detalhe, se necessário.",
   "driverCancelTripConfirmCta": "Confirmar cancelamento",
   "driverCancelTripFailedMessage": "Não foi possível cancelar a viagem.",
+  "driverNoShowFailedMessage": "Não foi possível marcar a não comparência.",
   "driverCancelReasonVehicleIssue": "Problema no veículo",
   "driverCancelReasonUnsafeConditions": "Condições inseguras",
   "driverCancelReasonDelayedTooLong": "Atraso demasiado longo",
@@ -158,6 +167,7 @@
   "driverNavigateToPickupTitle": "Navegar para a recolha",
   "driverMarkEnRouteCta": "A caminho da recolha",
   "driverMarkArrivedCta": "Cheguei à recolha",
+  "driverMarkNoShowCta": "Marcar não comparência",
   "driverStartTripCta": "Iniciar viagem",
   "driverArriveDestinationCta": "Chegar ao destino",
   "driverStartExtensionWindowCta": "Iniciar janela de extensão",
@@ -348,6 +358,18 @@
   },
   "tariffMinimumFareLabel": "Tarifa mínima {amount} €",
   "@tariffMinimumFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffNoShowThresholdLabel": "Limite de não comparência {value}",
+  "@tariffNoShowThresholdLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tariffNoShowFeeLabel": "Taxa de não comparência {amount} €",
+  "@tariffNoShowFeeLabel": {
     "placeholders": {
       "amount": {}
     }

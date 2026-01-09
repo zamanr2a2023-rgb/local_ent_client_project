@@ -136,6 +136,20 @@ class _TariffConfigCard extends StatelessWidget {
                 (config.minimumFareCents / 100).toStringAsFixed(2),
               ),
             ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.tariffNoShowThresholdLabel(
+                l10n.durationMinutesValue(
+                  config.noShowWaitingThresholdMinutes,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.tariffNoShowFeeLabel(
+                (config.noShowFeeCents / 100).toStringAsFixed(2),
+              ),
+            ),
           ],
         ),
       ),

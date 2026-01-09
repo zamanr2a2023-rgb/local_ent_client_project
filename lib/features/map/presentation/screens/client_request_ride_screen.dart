@@ -150,6 +150,8 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         return _trackingOverlayTitle(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedTitle;
+      case ClientRequestStatus.noShow:
+        return l10n.clientNoShowTitle;
       case ClientRequestStatus.cancelledByClient:
         return l10n.clientTripCancelledTitle;
       case ClientRequestStatus.cancelledByDriver:
@@ -186,6 +188,8 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         return _trackingOverlayMessage(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedMessage;
+      case ClientRequestStatus.noShow:
+        return _noShowMessage(context, state);
       case ClientRequestStatus.cancelledByClient:
         return l10n.clientTripCancelledMessage;
       case ClientRequestStatus.cancelledByDriver:
@@ -253,6 +257,18 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
           message: l10n.clientNotAttendedMessage,
           action: AppButton(
             label: l10n.retryAction,
+            onPressed: () =>
+                context.read<ClientRequestRideCubit>().resetRequest(),
+            variant: AppButtonVariant.secondary,
+          ),
+        );
+      case ClientRequestStatus.noShow:
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.clientNoShowTitle,
+          message: _noShowMessage(context, state),
+          action: AppButton(
+            label: l10n.clientCancelTripResetCta,
             onPressed: () =>
                 context.read<ClientRequestRideCubit>().resetRequest(),
             variant: AppButtonVariant.secondary,
@@ -860,6 +876,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         return ClientRequestStatus.cancelledByClient;
       case TripStatus.cancelledByDriver:
         return ClientRequestStatus.cancelledByDriver;
+      case TripStatus.noShow:
+        return ClientRequestStatus.noShow;
     }
   }
 
@@ -879,6 +897,7 @@ enum ClientRequestStatus {
   assigned,
   accepted,
   notAttended,
+  noShow,
   cancelledByClient,
   cancelledByDriver,
   failed,
@@ -1222,6 +1241,8 @@ String _clientStatusLabel(BuildContext context, TripStatus status) {
       return l10n.tripStatusCancelledClient;
     case TripStatus.cancelledByDriver:
       return l10n.tripStatusCancelledDriver;
+    case TripStatus.noShow:
+      return l10n.tripStatusNoShow;
   }
 }
 
@@ -1249,4 +1270,21 @@ String _cancelledMessage(
   }
   final formatted = (feeCents / 100).toStringAsFixed(2);
   return l10n.clientCancelTripFeeMessage(formatted);
+}
+
+String _noShowMessage(
+  BuildContext context,
+  ClientRequestRideState state,
+) {
+  final l10n = context.l10n;
+  final trip = state.activeTrip;
+  if (trip == null || trip.actualFareCents == null) {
+    return l10n.clientNoShowMessage;
+  }
+  final feeCents = trip.actualFareCents!;
+  if (feeCents == 0) {
+    return l10n.clientNoShowMessage;
+  }
+  final formatted = (feeCents / 100).toStringAsFixed(2);
+  return l10n.clientNoShowFeeMessage(formatted);
 }

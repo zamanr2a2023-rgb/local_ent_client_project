@@ -30,9 +30,11 @@ import '../../features/trips/domain/use_cases/assign_driver.dart';
 import '../../features/trips/domain/use_cases/can_request_extension.dart';
 import '../../features/trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../features/trips/domain/use_cases/cancel_trip_by_driver.dart';
+import '../../features/trips/domain/use_cases/can_mark_no_show.dart';
 import '../../features/trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../features/trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../features/trips/domain/use_cases/fetch_trips.dart';
+import '../../features/trips/domain/use_cases/mark_trip_no_show.dart';
 import '../../features/trips/domain/use_cases/request_trip_extension.dart';
 import '../../features/trips/domain/use_cases/respond_trip_extension.dart';
 import '../../features/trips/domain/use_cases/update_trip_status.dart';
@@ -267,6 +269,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<CanRequestExtensionUseCase>(
       () => CanRequestExtensionUseCase(get<Clock>()),
     );
+    registerFactory<CanMarkNoShowUseCase>(
+      () => CanMarkNoShowUseCase(get<TariffRepository>(), get<Clock>()),
+    );
     registerFactory<CancelTripByClientUseCase>(
       () => CancelTripByClientUseCase(
         get<TripsRepository>(),
@@ -279,6 +284,15 @@ extension GetItInjectableX on GetIt {
     registerFactory<CancelTripByDriverUseCase>(
       () => CancelTripByDriverUseCase(
         get<TripsRepository>(),
+        get<AuditRepository>(),
+        get<Clock>(),
+      ),
+    );
+    registerFactory<MarkTripNoShowUseCase>(
+      () => MarkTripNoShowUseCase(
+        get<TripsRepository>(),
+        get<TariffRepository>(),
+        get<BalanceRepository>(),
         get<AuditRepository>(),
         get<Clock>(),
       ),

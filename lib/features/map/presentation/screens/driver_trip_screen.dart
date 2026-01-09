@@ -24,7 +24,10 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../../trips/domain/use_cases/cancel_trip_by_driver.dart';
+import '../../../trips/domain/use_cases/can_mark_no_show.dart';
+import '../../../trips/domain/use_cases/mark_trip_no_show.dart';
 import '../../../trips/domain/use_cases/respond_trip_extension.dart';
+import '../../../trips/domain/use_cases/trip_no_show_exceptions.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/update_trip_status.dart';
 import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
@@ -46,6 +49,8 @@ class DriverTripScreen extends StatelessWidget {
         watchTripUseCase: serviceLocator<WatchTripUseCase>(),
         updateTripStatusUseCase: serviceLocator<UpdateTripStatusUseCase>(),
         cancelTripByDriverUseCase: serviceLocator<CancelTripByDriverUseCase>(),
+        canMarkNoShowUseCase: serviceLocator<CanMarkNoShowUseCase>(),
+        markTripNoShowUseCase: serviceLocator<MarkTripNoShowUseCase>(),
         respondTripExtensionUseCase:
             serviceLocator<RespondTripExtensionUseCase>(),
       ),
@@ -291,6 +296,8 @@ class _DriverTripViewState extends State<_DriverTripView> {
         return l10n.tripStatusCancelledClient;
       case TripStatus.cancelledByDriver:
         return l10n.tripStatusCancelledDriver;
+      case TripStatus.noShow:
+        return l10n.tripStatusNoShow;
     }
   }
 
@@ -323,12 +330,29 @@ class _DriverTripViewState extends State<_DriverTripView> {
       );
       items.add(const SizedBox(height: AppSpacing.sm));
     }
+    if (state.noShowFailed) {
+      items.add(
+        Text(
+          context.l10n.driverNoShowFailedMessage,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
+      );
+      items.add(const SizedBox(height: AppSpacing.sm));
+    }
     final extensionContent = _buildExtensionFooter(context, trip, cubit);
     if (extensionContent != null) {
       items.add(extensionContent);
       items.add(const SizedBox(height: AppSpacing.sm));
     }
-    final action = _activeTripAction(context, trip, cubit);
+    final action = _activeTripAction(
+      context,
+      trip,
+      cubit,
+      canMarkNoShow: state.canMarkNoShow,
+      isMarkingNoShow: state.isMarkingNoShow,
+    );
     if (action != null) {
       items.add(action);
     }
@@ -498,8 +522,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
   Widget? _activeTripAction(
     BuildContext context,
     Trip trip,
-    DriverTripCubit cubit,
-  ) {
+    DriverTripCubit cubit, {
+    required bool canMarkNoShow,
+    required bool isMarkingNoShow,
+  }) {
     final l10n = context.l10n;
     switch (trip.status) {
       case TripStatus.accepted:
@@ -515,10 +541,25 @@ class _DriverTripViewState extends State<_DriverTripView> {
           isFullWidth: true,
         );
       case TripStatus.arrived:
-        return AppButton(
-          label: l10n.driverStartTripCta,
-          onPressed: () => cubit.updateTripStatus(TripStatus.inTrip),
-          isFullWidth: true,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppButton(
+              label: l10n.driverStartTripCta,
+              onPressed: () => cubit.updateTripStatus(TripStatus.inTrip),
+              isFullWidth: true,
+            ),
+            if (canMarkNoShow) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: l10n.driverMarkNoShowCta,
+                onPressed: () => cubit.markNoShow(),
+                isFullWidth: true,
+                variant: AppButtonVariant.danger,
+                isLoading: isMarkingNoShow,
+              ),
+            ],
+          ],
         );
       case TripStatus.inTrip:
         return AppButton(
@@ -621,7 +662,10 @@ class DriverTripState {
     this.activeTrip,
     this.tripUpdateFailed = false,
     this.cancelFailed = false,
+    this.noShowFailed = false,
     this.isCancelling = false,
+    this.isMarkingNoShow = false,
+    this.canMarkNoShow = false,
   });
 
   final DriverTripStatus status;
@@ -630,7 +674,10 @@ class DriverTripState {
   final Trip? activeTrip;
   final bool tripUpdateFailed;
   final bool cancelFailed;
+  final bool noShowFailed;
   final bool isCancelling;
+  final bool isMarkingNoShow;
+  final bool canMarkNoShow;
 
   DriverTripState copyWith({
     DriverTripStatus? status,
@@ -639,7 +686,10 @@ class DriverTripState {
     Trip? activeTrip,
     bool? tripUpdateFailed,
     bool? cancelFailed,
+    bool? noShowFailed,
     bool? isCancelling,
+    bool? isMarkingNoShow,
+    bool? canMarkNoShow,
   }) {
     return DriverTripState(
       status: status ?? this.status,
@@ -648,7 +698,10 @@ class DriverTripState {
       activeTrip: activeTrip ?? this.activeTrip,
       tripUpdateFailed: tripUpdateFailed ?? this.tripUpdateFailed,
       cancelFailed: cancelFailed ?? this.cancelFailed,
+      noShowFailed: noShowFailed ?? this.noShowFailed,
       isCancelling: isCancelling ?? this.isCancelling,
+      isMarkingNoShow: isMarkingNoShow ?? this.isMarkingNoShow,
+      canMarkNoShow: canMarkNoShow ?? this.canMarkNoShow,
     );
   }
 }
@@ -661,6 +714,8 @@ class DriverTripCubit extends Cubit<DriverTripState> {
     required WatchTripUseCase watchTripUseCase,
     required UpdateTripStatusUseCase updateTripStatusUseCase,
     required CancelTripByDriverUseCase cancelTripByDriverUseCase,
+    required CanMarkNoShowUseCase canMarkNoShowUseCase,
+    required MarkTripNoShowUseCase markTripNoShowUseCase,
     required RespondTripExtensionUseCase respondTripExtensionUseCase,
   }) : _watchDriverInboxUseCase = watchDriverInboxUseCase,
        _driverRespondToTripUseCase = driverRespondToTripUseCase,
@@ -668,6 +723,8 @@ class DriverTripCubit extends Cubit<DriverTripState> {
        _watchTripUseCase = watchTripUseCase,
        _updateTripStatusUseCase = updateTripStatusUseCase,
        _cancelTripByDriverUseCase = cancelTripByDriverUseCase,
+       _canMarkNoShowUseCase = canMarkNoShowUseCase,
+       _markTripNoShowUseCase = markTripNoShowUseCase,
        _respondTripExtensionUseCase = respondTripExtensionUseCase,
        super(const DriverTripState(status: DriverTripStatus.loading));
 
@@ -677,6 +734,8 @@ class DriverTripCubit extends Cubit<DriverTripState> {
   final WatchTripUseCase _watchTripUseCase;
   final UpdateTripStatusUseCase _updateTripStatusUseCase;
   final CancelTripByDriverUseCase _cancelTripByDriverUseCase;
+  final CanMarkNoShowUseCase _canMarkNoShowUseCase;
+  final MarkTripNoShowUseCase _markTripNoShowUseCase;
   final RespondTripExtensionUseCase _respondTripExtensionUseCase;
   StreamSubscription<List<Trip>>? _inboxSubscription;
   StreamSubscription<Trip>? _tripSubscription;
@@ -761,20 +820,27 @@ class DriverTripCubit extends Cubit<DriverTripState> {
         driverId: driverId,
         tripUpdateFailed: false,
         cancelFailed: false,
+        noShowFailed: false,
         isCancelling: false,
+        isMarkingNoShow: false,
+        canMarkNoShow: false,
       ),
     );
     _tripSubscription = _watchTripUseCase
         .execute(tripId)
         .listen(
-          (trip) {
+          (trip) async {
+            final canMarkNoShow = await _canMarkNoShowUseCase.execute(trip);
             emit(
               state.copyWith(
                 status: DriverTripStatus.activeTrip,
                 activeTrip: trip,
                 driverId: driverId,
                 cancelFailed: false,
+                noShowFailed: false,
                 isCancelling: false,
+                isMarkingNoShow: false,
+                canMarkNoShow: canMarkNoShow,
               ),
             );
           },
@@ -872,6 +938,31 @@ class DriverTripCubit extends Cubit<DriverTripState> {
         stackTrace: stackTrace,
       );
       emit(state.copyWith(isCancelling: false, cancelFailed: true));
+    }
+  }
+
+  Future<void> markNoShow() async {
+    final trip = state.activeTrip;
+    final driverId = state.driverId;
+    if (trip == null || driverId == null) {
+      return;
+    }
+    emit(state.copyWith(isMarkingNoShow: true, noShowFailed: false));
+    try {
+      await _markTripNoShowUseCase.execute(
+        MarkTripNoShowRequest(tripId: trip.id, driverId: driverId),
+      );
+      emit(state.copyWith(isMarkingNoShow: false, noShowFailed: false));
+    } on TripNoShowNotAllowedException {
+      emit(state.copyWith(isMarkingNoShow: false, noShowFailed: true));
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: no-show failed.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(isMarkingNoShow: false, noShowFailed: true));
     }
   }
 

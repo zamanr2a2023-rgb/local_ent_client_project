@@ -284,6 +284,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'O motorista não conseguiu aceitar. Tente novamente.';
 
   @override
+  String get clientNoShowTitle => 'Não comparência registada';
+
+  @override
+  String get clientNoShowMessage => 'O motorista marcou uma não comparência.';
+
+  @override
+  String clientNoShowFeeMessage(Object fee) {
+    return 'O motorista marcou uma não comparência. Taxa aplicada: $fee €.';
+  }
+
+  @override
   String get clientRequestFailedTitle => 'Pedido falhou';
 
   @override
@@ -362,6 +373,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get driverCancelTripFailedMessage =>
       'Não foi possível cancelar a viagem.';
+
+  @override
+  String get driverNoShowFailedMessage =>
+      'Não foi possível marcar a não comparência.';
 
   @override
   String get driverCancelReasonVehicleIssue => 'Problema no veículo';
@@ -479,6 +494,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get driverMarkArrivedCta => 'Cheguei à recolha';
+
+  @override
+  String get driverMarkNoShowCta => 'Marcar não comparência';
 
   @override
   String get driverStartTripCta => 'Iniciar viagem';
@@ -839,6 +857,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Tarifa mínima $amount €';
+  }
+
+  @override
+  String tariffNoShowThresholdLabel(Object value) {
+    return 'Limite de não comparência $value';
+  }
+
+  @override
+  String tariffNoShowFeeLabel(Object amount) {
+    return 'Taxa de não comparência $amount €';
   }
 
   @override
@@ -2546,6 +2574,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Tarifa mínima $amount €';
+  }
+
+  @override
+  String tariffNoShowThresholdLabel(Object value) {
+    return 'Limite de não comparência $value';
+  }
+
+  @override
+  String tariffNoShowFeeLabel(Object amount) {
+    return 'Taxa de não comparência $amount €';
   }
 
   @override

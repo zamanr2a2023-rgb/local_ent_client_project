@@ -621,6 +621,24 @@ abstract class AppLocalizations {
   /// **'O motorista não conseguiu aceitar. Tente novamente.'**
   String get clientNotAttendedMessage;
 
+  /// No description provided for @clientNoShowTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não comparência registada'**
+  String get clientNoShowTitle;
+
+  /// No description provided for @clientNoShowMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista marcou uma não comparência.'**
+  String get clientNoShowMessage;
+
+  /// No description provided for @clientNoShowFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista marcou uma não comparência. Taxa aplicada: {fee} €.'**
+  String clientNoShowFeeMessage(Object fee);
+
   /// No description provided for @clientRequestFailedTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -764,6 +782,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível cancelar a viagem.'**
   String get driverCancelTripFailedMessage;
+
+  /// No description provided for @driverNoShowFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível marcar a não comparência.'**
+  String get driverNoShowFailedMessage;
 
   /// No description provided for @driverCancelReasonVehicleIssue.
   ///
@@ -973,6 +997,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Cheguei à recolha'**
   String get driverMarkArrivedCta;
+
+  /// No description provided for @driverMarkNoShowCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcar não comparência'**
+  String get driverMarkNoShowCta;
 
   /// No description provided for @driverStartTripCta.
   ///
@@ -1595,6 +1625,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Tarifa mínima {amount} €'**
   String tariffMinimumFareLabel(Object amount);
+
+  /// No description provided for @tariffNoShowThresholdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de não comparência {value}'**
+  String tariffNoShowThresholdLabel(Object value);
+
+  /// No description provided for @tariffNoShowFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de não comparência {amount} €'**
+  String tariffNoShowFeeLabel(Object amount);
 
   /// No description provided for @tariffMultipliersTitle.
   ///

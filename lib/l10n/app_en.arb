@@ -448,6 +448,14 @@
   "clientDriverArrivedStatus": "Driver arrived at pickup",
   "clientNotAttendedTitle": "Driver unavailable",
   "clientNotAttendedMessage": "The driver could not take the trip. Try again.",
+  "clientNoShowTitle": "No-show recorded",
+  "clientNoShowMessage": "The driver marked a no-show.",
+  "clientNoShowFeeMessage": "The driver marked a no-show. Fee applied: €{fee}.",
+  "@clientNoShowFeeMessage": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
   "clientRequestFailedTitle": "Request failed",
   "clientRequestFailedMessage": "Unable to request a ride right now.",
   "clientCancelTripCta": "Cancel ride",
@@ -477,6 +485,7 @@
   "driverCancelTripNoteHint": "Add a detail if needed.",
   "driverCancelTripConfirmCta": "Confirm cancellation",
   "driverCancelTripFailedMessage": "Unable to cancel the trip.",
+  "driverNoShowFailedMessage": "Unable to mark the no-show.",
   "driverCancelReasonVehicleIssue": "Vehicle issue",
   "driverCancelReasonUnsafeConditions": "Unsafe conditions",
   "driverCancelReasonDelayedTooLong": "Delay is too long",
@@ -520,6 +529,7 @@
   "driverNavigateToPickupTitle": "Navigate to pickup",
   "driverMarkEnRouteCta": "Mark enroute",
   "driverMarkArrivedCta": "Arrived at pickup",
+  "driverMarkNoShowCta": "Mark no-show",
   "driverStartTripCta": "Start trip",
   "driverArriveDestinationCta": "Arrive at destination",
   "driverStartExtensionWindowCta": "Start extension window",
@@ -710,6 +720,18 @@
   },
   "tariffMinimumFareLabel": "Minimum fare {amount} €",
   "@tariffMinimumFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffNoShowThresholdLabel": "No-show threshold {value}",
+  "@tariffNoShowThresholdLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tariffNoShowFeeLabel": "No-show fee {amount} €",
+  "@tariffNoShowFeeLabel": {
     "placeholders": {
       "amount": {}
     }

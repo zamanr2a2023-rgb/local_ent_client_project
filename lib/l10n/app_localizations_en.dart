@@ -279,6 +279,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The driver could not take the trip. Try again.';
 
   @override
+  String get clientNoShowTitle => 'No-show recorded';
+
+  @override
+  String get clientNoShowMessage => 'The driver marked a no-show.';
+
+  @override
+  String clientNoShowFeeMessage(Object fee) {
+    return 'The driver marked a no-show. Fee applied: €$fee.';
+  }
+
+  @override
   String get clientRequestFailedTitle => 'Request failed';
 
   @override
@@ -355,6 +366,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverCancelTripFailedMessage => 'Unable to cancel the trip.';
+
+  @override
+  String get driverNoShowFailedMessage => 'Unable to mark the no-show.';
 
   @override
   String get driverCancelReasonVehicleIssue => 'Vehicle issue';
@@ -469,6 +483,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverMarkArrivedCta => 'Arrived at pickup';
+
+  @override
+  String get driverMarkNoShowCta => 'Mark no-show';
 
   @override
   String get driverStartTripCta => 'Start trip';
@@ -824,6 +841,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Minimum fare $amount €';
+  }
+
+  @override
+  String tariffNoShowThresholdLabel(Object value) {
+    return 'No-show threshold $value';
+  }
+
+  @override
+  String tariffNoShowFeeLabel(Object amount) {
+    return 'No-show fee $amount €';
   }
 
   @override
