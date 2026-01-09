@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_color_schemes.dart';
 import 'elevation.dart';
 import 'radius.dart';
 import 'semantic/app_color_semantics.dart';
@@ -13,43 +14,7 @@ class AppTheme {
   static ThemeData light() {
     debugPrint('AppTheme: building light theme');
 
-    final colorScheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColorSemantics.accent.primary,
-      onPrimary: AppColorSemantics.accent.onPrimary,
-      primaryContainer: AppColorSemantics.accent.primaryContainer,
-      onPrimaryContainer: AppColorSemantics.accent.onPrimaryContainer,
-      secondary: AppColorSemantics.accent.secondary,
-      onSecondary: AppColorSemantics.accent.onSecondary,
-      secondaryContainer: AppColorSemantics.accent.secondaryContainer,
-      onSecondaryContainer: AppColorSemantics.accent.onSecondaryContainer,
-      tertiary: AppColorSemantics.accent.tertiary,
-      onTertiary: AppColorSemantics.accent.onTertiary,
-      tertiaryContainer: AppColorSemantics.accent.tertiaryContainer,
-      onTertiaryContainer: AppColorSemantics.accent.onTertiaryContainer,
-      error: AppColorSemantics.status.error,
-      onError: AppColorSemantics.status.onError,
-      errorContainer: AppColorSemantics.status.errorContainer,
-      onErrorContainer: AppColorSemantics.status.onErrorContainer,
-      surface: AppColorSemantics.surface.primary,
-      onSurface: AppColorSemantics.text.primary,
-      onSurfaceVariant: AppColorSemantics.text.secondary,
-      surfaceDim: AppColorSemantics.surface.dim,
-      surfaceBright: AppColorSemantics.surface.bright,
-      surfaceContainerLowest: AppColorSemantics.surface.containerLowest,
-      surfaceContainerLow: AppColorSemantics.surface.containerLow,
-      surfaceContainer: AppColorSemantics.surface.container,
-      surfaceContainerHigh: AppColorSemantics.surface.containerHigh,
-      surfaceContainerHighest: AppColorSemantics.surface.containerHighest,
-      outline: AppColorSemantics.border.defaultBorder,
-      outlineVariant: AppColorSemantics.border.subtle,
-      shadow: AppColorSemantics.scrim,
-      scrim: AppColorSemantics.scrim,
-      inverseSurface: AppColorSemantics.surface.inverse,
-      onInverseSurface: AppColorSemantics.text.onInverse,
-      inversePrimary: AppColorSemantics.accent.inversePrimary,
-      surfaceTint: AppColorSemantics.accent.primary,
-    );
+    final colorScheme = AppColorSchemes.light;
 
     final textTheme = AppTypography.textTheme(
       semantics: const AppTypographySemantics(),
