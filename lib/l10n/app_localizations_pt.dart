@@ -877,6 +877,54 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String adminFleetAssignedDriverLabel(Object name) {
+    return 'Motorista $name';
+  }
+
+  @override
+  String adminFleetAvailabilityLabel(Object status) {
+    return 'Disponibilidade $status';
+  }
+
+  @override
+  String get adminFleetDriverUnassignedLabel => 'Sem motorista atribuído';
+
+  @override
+  String get adminFleetAssignDriverCta => 'Atribuir motorista';
+
+  @override
+  String get adminFleetAssignDriverTitle => 'Atribuir motorista';
+
+  @override
+  String get adminFleetAssignDriverSubtitle =>
+      'Escolha um motorista para este veículo.';
+
+  @override
+  String get adminFleetAssignDriverLabel => 'Motorista';
+
+  @override
+  String get adminFleetAssignDriverUnassigned => 'Sem atribuição';
+
+  @override
+  String adminFleetAssignDriverOption(Object name, Object status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get adminFleetAssignDriverConfirmCta => 'Confirmar atribuição';
+
+  @override
+  String get adminFleetAssignDriverSuccessMessage => 'Atribuição atualizada.';
+
+  @override
+  String get adminFleetAssignDriverFailedMessage =>
+      'Não foi possível atualizar a atribuição.';
+
+  @override
+  String get adminFleetAssignDriverBlockedMessage =>
+      'O motorista está numa viagem ativa.';
+
+  @override
   String get loadingTariffsTitle => 'A carregar tarifas';
 
   @override

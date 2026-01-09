@@ -716,6 +716,35 @@
       "capacity": {}
     }
   },
+  "adminFleetAssignedDriverLabel": "Driver {name}",
+  "@adminFleetAssignedDriverLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "adminFleetAvailabilityLabel": "Availability {status}",
+  "@adminFleetAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminFleetDriverUnassignedLabel": "No driver assigned",
+  "adminFleetAssignDriverCta": "Assign driver",
+  "adminFleetAssignDriverTitle": "Assign driver",
+  "adminFleetAssignDriverSubtitle": "Choose a driver for this vehicle.",
+  "adminFleetAssignDriverLabel": "Driver",
+  "adminFleetAssignDriverUnassigned": "Unassigned",
+  "adminFleetAssignDriverOption": "{name} · {status}",
+  "@adminFleetAssignDriverOption": {
+    "placeholders": {
+      "name": {},
+      "status": {}
+    }
+  },
+  "adminFleetAssignDriverConfirmCta": "Confirm assignment",
+  "adminFleetAssignDriverSuccessMessage": "Assignment updated.",
+  "adminFleetAssignDriverFailedMessage": "Unable to update assignment.",
+  "adminFleetAssignDriverBlockedMessage": "Driver is on an active trip.",
   "loadingTariffsTitle": "Loading tariffs",
   "loadingTariffsMessage": "Fetching pricing configuration.",
   "errorTariffsTitle": "Tariffs unavailable",

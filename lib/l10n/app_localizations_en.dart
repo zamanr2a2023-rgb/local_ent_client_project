@@ -860,6 +860,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String adminFleetAssignedDriverLabel(Object name) {
+    return 'Driver $name';
+  }
+
+  @override
+  String adminFleetAvailabilityLabel(Object status) {
+    return 'Availability $status';
+  }
+
+  @override
+  String get adminFleetDriverUnassignedLabel => 'No driver assigned';
+
+  @override
+  String get adminFleetAssignDriverCta => 'Assign driver';
+
+  @override
+  String get adminFleetAssignDriverTitle => 'Assign driver';
+
+  @override
+  String get adminFleetAssignDriverSubtitle =>
+      'Choose a driver for this vehicle.';
+
+  @override
+  String get adminFleetAssignDriverLabel => 'Driver';
+
+  @override
+  String get adminFleetAssignDriverUnassigned => 'Unassigned';
+
+  @override
+  String adminFleetAssignDriverOption(Object name, Object status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get adminFleetAssignDriverConfirmCta => 'Confirm assignment';
+
+  @override
+  String get adminFleetAssignDriverSuccessMessage => 'Assignment updated.';
+
+  @override
+  String get adminFleetAssignDriverFailedMessage =>
+      'Unable to update assignment.';
+
+  @override
+  String get adminFleetAssignDriverBlockedMessage =>
+      'Driver is on an active trip.';
+
+  @override
   String get loadingTariffsTitle => 'Loading tariffs';
 
   @override

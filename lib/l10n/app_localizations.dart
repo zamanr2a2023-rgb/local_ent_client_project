@@ -1668,6 +1668,84 @@ abstract class AppLocalizations {
     Object capacity,
   );
 
+  /// No description provided for @adminFleetAssignedDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista {name}'**
+  String adminFleetAssignedDriverLabel(Object name);
+
+  /// No description provided for @adminFleetAvailabilityLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade {status}'**
+  String adminFleetAvailabilityLabel(Object status);
+
+  /// No description provided for @adminFleetDriverUnassignedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motorista atribuído'**
+  String get adminFleetDriverUnassignedLabel;
+
+  /// No description provided for @adminFleetAssignDriverCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir motorista'**
+  String get adminFleetAssignDriverCta;
+
+  /// No description provided for @adminFleetAssignDriverTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir motorista'**
+  String get adminFleetAssignDriverTitle;
+
+  /// No description provided for @adminFleetAssignDriverSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha um motorista para este veículo.'**
+  String get adminFleetAssignDriverSubtitle;
+
+  /// No description provided for @adminFleetAssignDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminFleetAssignDriverLabel;
+
+  /// No description provided for @adminFleetAssignDriverUnassigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem atribuição'**
+  String get adminFleetAssignDriverUnassigned;
+
+  /// No description provided for @adminFleetAssignDriverOption.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{name} · {status}'**
+  String adminFleetAssignDriverOption(Object name, Object status);
+
+  /// No description provided for @adminFleetAssignDriverConfirmCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar atribuição'**
+  String get adminFleetAssignDriverConfirmCta;
+
+  /// No description provided for @adminFleetAssignDriverSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuição atualizada.'**
+  String get adminFleetAssignDriverSuccessMessage;
+
+  /// No description provided for @adminFleetAssignDriverFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a atribuição.'**
+  String get adminFleetAssignDriverFailedMessage;
+
+  /// No description provided for @adminFleetAssignDriverBlockedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista está numa viagem ativa.'**
+  String get adminFleetAssignDriverBlockedMessage;
+
   /// No description provided for @loadingTariffsTitle.
   ///
   /// In pt_PT, this message translates to:

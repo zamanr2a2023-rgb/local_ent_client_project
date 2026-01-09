@@ -9,6 +9,11 @@ abstract class AdminRepository {
     required String reason,
   });
 
+  Future<void> assignDriverToVehicle({
+    required String driverId,
+    required String? vehicleId,
+  });
+
   Future<void> updateTariffConfig({
     required TariffConfig tariffConfig,
   });

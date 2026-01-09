@@ -39,6 +39,30 @@ class MockAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<void> assignDriverToVehicle({
+    required String driverId,
+    required String? vehicleId,
+  }) async {
+    log(
+      'Admin assigning driverId=$driverId to vehicleId=$vehicleId.',
+      name: 'MockAdminRepository',
+    );
+    _store.assignDriverToVehicle(
+      driverId: driverId,
+      vehicleId: vehicleId,
+    );
+    _appendAudit(
+      action: 'vehicle_assignment',
+      actorId: 'admin',
+      targetId: vehicleId ?? 'unassigned',
+      metadata: {
+        'driverId': driverId,
+        if (vehicleId != null) 'vehicleId': vehicleId,
+      },
+    );
+  }
+
+  @override
   Future<void> updateTariffConfig({
     required TariffConfig tariffConfig,
   }) async {

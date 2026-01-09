@@ -354,6 +354,35 @@
       "capacity": {}
     }
   },
+  "adminFleetAssignedDriverLabel": "Motorista {name}",
+  "@adminFleetAssignedDriverLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "adminFleetAvailabilityLabel": "Disponibilidade {status}",
+  "@adminFleetAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminFleetDriverUnassignedLabel": "Sem motorista atribuído",
+  "adminFleetAssignDriverCta": "Atribuir motorista",
+  "adminFleetAssignDriverTitle": "Atribuir motorista",
+  "adminFleetAssignDriverSubtitle": "Escolha um motorista para este veículo.",
+  "adminFleetAssignDriverLabel": "Motorista",
+  "adminFleetAssignDriverUnassigned": "Sem atribuição",
+  "adminFleetAssignDriverOption": "{name} · {status}",
+  "@adminFleetAssignDriverOption": {
+    "placeholders": {
+      "name": {},
+      "status": {}
+    }
+  },
+  "adminFleetAssignDriverConfirmCta": "Confirmar atribuição",
+  "adminFleetAssignDriverSuccessMessage": "Atribuição atualizada.",
+  "adminFleetAssignDriverFailedMessage": "Não foi possível atualizar a atribuição.",
+  "adminFleetAssignDriverBlockedMessage": "O motorista está numa viagem ativa.",
   "loadingTariffsTitle": "A carregar tarifas",
   "loadingTariffsMessage": "A obter configuração de preços.",
   "errorTariffsTitle": "Tarifas indisponíveis",
