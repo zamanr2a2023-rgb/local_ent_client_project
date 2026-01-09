@@ -26,6 +26,8 @@ class Trip {
     this.extensionAcceptedAt,
     this.extensionWaitingMinutes = 0,
     this.extensionUsed = false,
+    this.cancellationReason,
+    this.cancellationNote,
   });
 
   final String id;
@@ -50,6 +52,8 @@ class Trip {
   final DateTime? extensionAcceptedAt;
   final int extensionWaitingMinutes;
   final bool extensionUsed;
+  final String? cancellationReason;
+  final String? cancellationNote;
 
   Trip copyWith({
     String? driverId,
@@ -71,6 +75,8 @@ class Trip {
     DateTime? extensionAcceptedAt,
     int? extensionWaitingMinutes,
     bool? extensionUsed,
+    String? cancellationReason,
+    String? cancellationNote,
   }) {
     return Trip(
       id: id,
@@ -96,6 +102,8 @@ class Trip {
       extensionWaitingMinutes:
           extensionWaitingMinutes ?? this.extensionWaitingMinutes,
       extensionUsed: extensionUsed ?? this.extensionUsed,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
+      cancellationNote: cancellationNote ?? this.cancellationNote,
     );
   }
 }

@@ -28,6 +28,8 @@ import '../../features/trips/data/repositories/mock_trip_repository.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
 import '../../features/trips/domain/use_cases/assign_driver.dart';
 import '../../features/trips/domain/use_cases/can_request_extension.dart';
+import '../../features/trips/domain/use_cases/cancel_trip_by_client.dart';
+import '../../features/trips/domain/use_cases/cancel_trip_by_driver.dart';
 import '../../features/trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../features/trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../features/trips/domain/use_cases/fetch_trips.dart';
@@ -264,6 +266,22 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<CanRequestExtensionUseCase>(
       () => CanRequestExtensionUseCase(get<Clock>()),
+    );
+    registerFactory<CancelTripByClientUseCase>(
+      () => CancelTripByClientUseCase(
+        get<TripsRepository>(),
+        get<TariffRepository>(),
+        get<BalanceRepository>(),
+        get<AuditRepository>(),
+        get<Clock>(),
+      ),
+    );
+    registerFactory<CancelTripByDriverUseCase>(
+      () => CancelTripByDriverUseCase(
+        get<TripsRepository>(),
+        get<AuditRepository>(),
+        get<Clock>(),
+      ),
     );
     registerFactory<DriverRespondToTripUseCase>(
       () => DriverRespondToTripUseCase(get<TripsRepository>()),

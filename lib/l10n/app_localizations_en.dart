@@ -286,6 +286,89 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to request a ride right now.';
 
   @override
+  String get clientCancelTripCta => 'Cancel ride';
+
+  @override
+  String get clientCancelTripConfirmTitle => 'Cancel ride?';
+
+  @override
+  String get clientCancelTripConfirmMessage =>
+      'Cancelling ends the ride immediately.';
+
+  @override
+  String get clientCancelTripConfirmCta => 'Confirm cancellation';
+
+  @override
+  String get clientCancelTripFeeHint =>
+      'A cancellation fee may apply depending on the current status.';
+
+  @override
+  String get clientCancelTripFailedMessage => 'Unable to cancel the ride.';
+
+  @override
+  String get clientCancelTripNoFeeMessage => 'Cancellation without fees.';
+
+  @override
+  String clientCancelTripFeeMessage(Object amount) {
+    return 'Cancellation fee applied: €$amount.';
+  }
+
+  @override
+  String get clientCancelTripResetCta => 'Request a new ride';
+
+  @override
+  String get clientTripCancelledTitle => 'Trip cancelled';
+
+  @override
+  String get clientTripCancelledMessage => 'The trip was cancelled.';
+
+  @override
+  String get clientTripCancelledByDriverTitle => 'Driver cancelled';
+
+  @override
+  String get clientTripCancelledByDriverMessage =>
+      'The driver cancelled the trip.';
+
+  @override
+  String get keepTripCta => 'Keep trip';
+
+  @override
+  String get driverCancelTripCta => 'Cancel ride';
+
+  @override
+  String get driverCancelTripTitle => 'Cancel ride';
+
+  @override
+  String get driverCancelTripSubtitle => 'Select a reason to log.';
+
+  @override
+  String get driverCancelTripReasonLabel => 'Reason';
+
+  @override
+  String get driverCancelTripNoteLabel => 'Additional note (optional)';
+
+  @override
+  String get driverCancelTripNoteHint => 'Add a detail if needed.';
+
+  @override
+  String get driverCancelTripConfirmCta => 'Confirm cancellation';
+
+  @override
+  String get driverCancelTripFailedMessage => 'Unable to cancel the trip.';
+
+  @override
+  String get driverCancelReasonVehicleIssue => 'Vehicle issue';
+
+  @override
+  String get driverCancelReasonUnsafeConditions => 'Unsafe conditions';
+
+  @override
+  String get driverCancelReasonDelayedTooLong => 'Delay is too long';
+
+  @override
+  String get driverCancelReasonOther => 'Other reason';
+
+  @override
   String get requestExtraTimeCta => 'Request extra time';
 
   @override

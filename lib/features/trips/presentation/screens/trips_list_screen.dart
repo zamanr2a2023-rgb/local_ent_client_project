@@ -185,6 +185,10 @@ class _TripCard extends StatelessWidget {
         return l10n.tripStatusCharged;
       case TripStatus.declined:
         return l10n.tripStatusDeclined;
+      case TripStatus.cancelledByClient:
+        return l10n.tripStatusCancelledClient;
+      case TripStatus.cancelledByDriver:
+        return l10n.tripStatusCancelledDriver;
     }
   }
 }

@@ -291,6 +291,91 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível pedir a viagem agora.';
 
   @override
+  String get clientCancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get clientCancelTripConfirmTitle => 'Cancelar viagem?';
+
+  @override
+  String get clientCancelTripConfirmMessage =>
+      'O cancelamento termina a viagem imediatamente.';
+
+  @override
+  String get clientCancelTripConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String get clientCancelTripFeeHint =>
+      'Poderá ser aplicada uma taxa de cancelamento dependendo do estado atual.';
+
+  @override
+  String get clientCancelTripFailedMessage =>
+      'Não foi possível cancelar a viagem.';
+
+  @override
+  String get clientCancelTripNoFeeMessage => 'Cancelamento sem custos.';
+
+  @override
+  String clientCancelTripFeeMessage(Object amount) {
+    return 'Taxa de cancelamento aplicada: $amount €.';
+  }
+
+  @override
+  String get clientCancelTripResetCta => 'Pedir nova viagem';
+
+  @override
+  String get clientTripCancelledTitle => 'Viagem cancelada';
+
+  @override
+  String get clientTripCancelledMessage => 'A viagem foi cancelada.';
+
+  @override
+  String get clientTripCancelledByDriverTitle => 'Motorista cancelou';
+
+  @override
+  String get clientTripCancelledByDriverMessage =>
+      'O motorista cancelou a viagem.';
+
+  @override
+  String get keepTripCta => 'Manter viagem';
+
+  @override
+  String get driverCancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get driverCancelTripTitle => 'Cancelar viagem';
+
+  @override
+  String get driverCancelTripSubtitle => 'Selecione um motivo para registo.';
+
+  @override
+  String get driverCancelTripReasonLabel => 'Motivo';
+
+  @override
+  String get driverCancelTripNoteLabel => 'Nota adicional (opcional)';
+
+  @override
+  String get driverCancelTripNoteHint => 'Escreva um detalhe, se necessário.';
+
+  @override
+  String get driverCancelTripConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String get driverCancelTripFailedMessage =>
+      'Não foi possível cancelar a viagem.';
+
+  @override
+  String get driverCancelReasonVehicleIssue => 'Problema no veículo';
+
+  @override
+  String get driverCancelReasonUnsafeConditions => 'Condições inseguras';
+
+  @override
+  String get driverCancelReasonDelayedTooLong => 'Atraso demasiado longo';
+
+  @override
+  String get driverCancelReasonOther => 'Outro motivo';
+
+  @override
   String get requestExtraTimeCta => 'Pedir tempo extra';
 
   @override
@@ -1911,6 +1996,91 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientRequestFailedMessage =>
       'Não foi possível pedir a viagem agora.';
+
+  @override
+  String get clientCancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get clientCancelTripConfirmTitle => 'Cancelar viagem?';
+
+  @override
+  String get clientCancelTripConfirmMessage =>
+      'O cancelamento termina a viagem imediatamente.';
+
+  @override
+  String get clientCancelTripConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String get clientCancelTripFeeHint =>
+      'Poderá ser aplicada uma taxa de cancelamento dependendo do estado atual.';
+
+  @override
+  String get clientCancelTripFailedMessage =>
+      'Não foi possível cancelar a viagem.';
+
+  @override
+  String get clientCancelTripNoFeeMessage => 'Cancelamento sem custos.';
+
+  @override
+  String clientCancelTripFeeMessage(Object amount) {
+    return 'Taxa de cancelamento aplicada: $amount €.';
+  }
+
+  @override
+  String get clientCancelTripResetCta => 'Pedir nova viagem';
+
+  @override
+  String get clientTripCancelledTitle => 'Viagem cancelada';
+
+  @override
+  String get clientTripCancelledMessage => 'A viagem foi cancelada.';
+
+  @override
+  String get clientTripCancelledByDriverTitle => 'Motorista cancelou';
+
+  @override
+  String get clientTripCancelledByDriverMessage =>
+      'O motorista cancelou a viagem.';
+
+  @override
+  String get keepTripCta => 'Manter viagem';
+
+  @override
+  String get driverCancelTripCta => 'Cancelar viagem';
+
+  @override
+  String get driverCancelTripTitle => 'Cancelar viagem';
+
+  @override
+  String get driverCancelTripSubtitle => 'Selecione um motivo para registo.';
+
+  @override
+  String get driverCancelTripReasonLabel => 'Motivo';
+
+  @override
+  String get driverCancelTripNoteLabel => 'Nota adicional (opcional)';
+
+  @override
+  String get driverCancelTripNoteHint => 'Escreva um detalhe, se necessário.';
+
+  @override
+  String get driverCancelTripConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String get driverCancelTripFailedMessage =>
+      'Não foi possível cancelar a viagem.';
+
+  @override
+  String get driverCancelReasonVehicleIssue => 'Problema no veículo';
+
+  @override
+  String get driverCancelReasonUnsafeConditions => 'Condições inseguras';
+
+  @override
+  String get driverCancelReasonDelayedTooLong => 'Atraso demasiado longo';
+
+  @override
+  String get driverCancelReasonOther => 'Outro motivo';
 
   @override
   String get requestExtraTimeCta => 'Pedir tempo extra';

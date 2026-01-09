@@ -3,6 +3,8 @@ enum TripStatus {
   assigned,
   accepted,
   declined,
+  cancelledByClient,
+  cancelledByDriver,
   enRoute,
   arrived,
   inTrip,
@@ -14,5 +16,8 @@ enum TripStatus {
 
 extension TripStatusX on TripStatus {
   bool get isLocked =>
-      this == TripStatus.charged || this == TripStatus.declined;
+      this == TripStatus.charged ||
+      this == TripStatus.declined ||
+      this == TripStatus.cancelledByClient ||
+      this == TripStatus.cancelledByDriver;
 }

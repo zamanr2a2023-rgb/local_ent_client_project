@@ -42,11 +42,31 @@ class TripStateMachine {
   }
 
   static const Map<TripStatus, Set<TripStatus>> _allowedTransitions = {
-    TripStatus.requested: {TripStatus.assigned},
-    TripStatus.assigned: {TripStatus.accepted, TripStatus.declined},
-    TripStatus.accepted: {TripStatus.enRoute},
-    TripStatus.enRoute: {TripStatus.arrived},
-    TripStatus.arrived: {TripStatus.inTrip},
+    TripStatus.requested: {
+      TripStatus.assigned,
+      TripStatus.cancelledByClient,
+    },
+    TripStatus.assigned: {
+      TripStatus.accepted,
+      TripStatus.declined,
+      TripStatus.cancelledByClient,
+      TripStatus.cancelledByDriver,
+    },
+    TripStatus.accepted: {
+      TripStatus.enRoute,
+      TripStatus.cancelledByClient,
+      TripStatus.cancelledByDriver,
+    },
+    TripStatus.enRoute: {
+      TripStatus.arrived,
+      TripStatus.cancelledByClient,
+      TripStatus.cancelledByDriver,
+    },
+    TripStatus.arrived: {
+      TripStatus.inTrip,
+      TripStatus.cancelledByClient,
+      TripStatus.cancelledByDriver,
+    },
     TripStatus.inTrip: {TripStatus.atDestination},
     TripStatus.atDestination: {TripStatus.extensionWindow},
     TripStatus.extensionWindow: {TripStatus.finalized},

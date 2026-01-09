@@ -28,6 +28,11 @@ class FakeTripsRepository implements TripsRepository {
   Trip? createdTrip;
 
   @override
+  Future<Trip> fetchTrip({required String tripId}) async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<Trip> createImmediateTripRequest({
     required String clientId,
     required GeoPoint pickup,
@@ -53,6 +58,17 @@ class FakeTripsRepository implements TripsRepository {
       throw StateError('No drivers available.');
     }
     return createdTrip!.copyWith(status: TripStatus.assigned);
+  }
+
+  @override
+  Future<Trip> cancelTrip({
+    required String tripId,
+    required TripStatus status,
+    int? cancellationFeeCents,
+    String? cancellationReason,
+    String? cancellationNote,
+  }) async {
+    throw UnimplementedError();
   }
 
   @override

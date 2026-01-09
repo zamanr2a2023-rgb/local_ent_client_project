@@ -8,6 +8,8 @@ class TariffConfig {
     required this.penaltyCents,
     required this.minimumFareCents,
     required this.cancellationFeeCents,
+    required this.cancellationFeeBeforeArrivalCents,
+    required this.cancellationFeeAfterArrivalCents,
     required this.currencyCode,
   });
 
@@ -19,6 +21,8 @@ class TariffConfig {
   final int penaltyCents;
   final int minimumFareCents;
   final int cancellationFeeCents;
+  final int cancellationFeeBeforeArrivalCents;
+  final int cancellationFeeAfterArrivalCents;
   final String currencyCode;
 
   TariffConfig copyWith({
@@ -29,6 +33,8 @@ class TariffConfig {
     int? penaltyCents,
     int? minimumFareCents,
     int? cancellationFeeCents,
+    int? cancellationFeeBeforeArrivalCents,
+    int? cancellationFeeAfterArrivalCents,
     String? currencyCode,
   }) {
     return TariffConfig(
@@ -40,6 +46,10 @@ class TariffConfig {
       penaltyCents: penaltyCents ?? this.penaltyCents,
       minimumFareCents: minimumFareCents ?? this.minimumFareCents,
       cancellationFeeCents: cancellationFeeCents ?? this.cancellationFeeCents,
+      cancellationFeeBeforeArrivalCents: cancellationFeeBeforeArrivalCents ??
+          this.cancellationFeeBeforeArrivalCents,
+      cancellationFeeAfterArrivalCents:
+          cancellationFeeAfterArrivalCents ?? this.cancellationFeeAfterArrivalCents,
       currencyCode: currencyCode ?? this.currencyCode,
     );
   }

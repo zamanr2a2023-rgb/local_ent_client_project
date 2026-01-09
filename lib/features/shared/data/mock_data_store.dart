@@ -37,6 +37,8 @@ class MockDataStore {
     penaltyCents: 150,
     minimumFareCents: 450,
     cancellationFeeCents: 250,
+    cancellationFeeBeforeArrivalCents: 0,
+    cancellationFeeAfterArrivalCents: 250,
     currencyCode: 'EUR',
   );
 

@@ -633,6 +633,162 @@ abstract class AppLocalizations {
   /// **'Não foi possível pedir a viagem agora.'**
   String get clientRequestFailedMessage;
 
+  /// No description provided for @clientCancelTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get clientCancelTripCta;
+
+  /// No description provided for @clientCancelTripConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem?'**
+  String get clientCancelTripConfirmTitle;
+
+  /// No description provided for @clientCancelTripConfirmMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cancelamento termina a viagem imediatamente.'**
+  String get clientCancelTripConfirmMessage;
+
+  /// No description provided for @clientCancelTripConfirmCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar cancelamento'**
+  String get clientCancelTripConfirmCta;
+
+  /// No description provided for @clientCancelTripFeeHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Poderá ser aplicada uma taxa de cancelamento dependendo do estado atual.'**
+  String get clientCancelTripFeeHint;
+
+  /// No description provided for @clientCancelTripFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível cancelar a viagem.'**
+  String get clientCancelTripFailedMessage;
+
+  /// No description provided for @clientCancelTripNoFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento sem custos.'**
+  String get clientCancelTripNoFeeMessage;
+
+  /// No description provided for @clientCancelTripFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de cancelamento aplicada: {amount} €.'**
+  String clientCancelTripFeeMessage(Object amount);
+
+  /// No description provided for @clientCancelTripResetCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir nova viagem'**
+  String get clientCancelTripResetCta;
+
+  /// No description provided for @clientTripCancelledTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem cancelada'**
+  String get clientTripCancelledTitle;
+
+  /// No description provided for @clientTripCancelledMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A viagem foi cancelada.'**
+  String get clientTripCancelledMessage;
+
+  /// No description provided for @clientTripCancelledByDriverTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista cancelou'**
+  String get clientTripCancelledByDriverTitle;
+
+  /// No description provided for @clientTripCancelledByDriverMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista cancelou a viagem.'**
+  String get clientTripCancelledByDriverMessage;
+
+  /// No description provided for @keepTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manter viagem'**
+  String get keepTripCta;
+
+  /// No description provided for @driverCancelTripCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get driverCancelTripCta;
+
+  /// No description provided for @driverCancelTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get driverCancelTripTitle;
+
+  /// No description provided for @driverCancelTripSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um motivo para registo.'**
+  String get driverCancelTripSubtitle;
+
+  /// No description provided for @driverCancelTripReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get driverCancelTripReasonLabel;
+
+  /// No description provided for @driverCancelTripNoteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nota adicional (opcional)'**
+  String get driverCancelTripNoteLabel;
+
+  /// No description provided for @driverCancelTripNoteHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escreva um detalhe, se necessário.'**
+  String get driverCancelTripNoteHint;
+
+  /// No description provided for @driverCancelTripConfirmCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar cancelamento'**
+  String get driverCancelTripConfirmCta;
+
+  /// No description provided for @driverCancelTripFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível cancelar a viagem.'**
+  String get driverCancelTripFailedMessage;
+
+  /// No description provided for @driverCancelReasonVehicleIssue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Problema no veículo'**
+  String get driverCancelReasonVehicleIssue;
+
+  /// No description provided for @driverCancelReasonUnsafeConditions.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Condições inseguras'**
+  String get driverCancelReasonUnsafeConditions;
+
+  /// No description provided for @driverCancelReasonDelayedTooLong.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atraso demasiado longo'**
+  String get driverCancelReasonDelayedTooLong;
+
+  /// No description provided for @driverCancelReasonOther.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Outro motivo'**
+  String get driverCancelReasonOther;
+
   /// No description provided for @requestExtraTimeCta.
   ///
   /// In pt_PT, this message translates to:

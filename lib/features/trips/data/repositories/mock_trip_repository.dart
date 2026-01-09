@@ -62,6 +62,12 @@ class MockTripRepository implements TripsRepository {
   }
 
   @override
+  Future<Trip> fetchTrip({required String tripId}) async {
+    log('Fetching trip tripId=$tripId.', name: 'MockTripRepository');
+    return _store.fetchTrip(tripId);
+  }
+
+  @override
   Future<Trip> assignDriver({
     required String tripId,
   }) async {
@@ -221,6 +227,37 @@ class MockTripRepository implements TripsRepository {
       return expiredTrip;
     }
     return trip;
+  }
+
+  @override
+  Future<Trip> cancelTrip({
+    required String tripId,
+    required TripStatus status,
+    int? cancellationFeeCents,
+    String? cancellationReason,
+    String? cancellationNote,
+  }) async {
+    log(
+      'Cancelling tripId=$tripId with status=${status.name}.',
+      name: 'MockTripRepository',
+    );
+    final trip = _store.fetchTrip(tripId);
+    final updatedTrip = _stateMachine.transition(
+      trip: trip.copyWith(
+        actualFareCents: cancellationFeeCents ?? trip.actualFareCents,
+        cancellationReason: cancellationReason,
+        cancellationNote: cancellationNote,
+      ),
+      nextStatus: status,
+      timestamp: _clock.now(),
+    );
+    _store.updateTrip(updatedTrip);
+    _releaseDriver(updatedTrip);
+    _store.updateReservationStatusForTrip(
+      updatedTrip.id,
+      ReservationStatus.failed,
+    );
+    return updatedTrip;
   }
 
   Future<Trip> _finalizeTrip(Trip trip) async {
