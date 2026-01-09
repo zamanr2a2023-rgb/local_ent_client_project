@@ -14,4 +14,10 @@ class MockFleetRepository implements FleetRepository {
     log('Fetching fleet vehicles.', name: 'MockFleetRepository');
     return _store.fetchVehicles();
   }
+
+  @override
+  Future<Vehicle> fetchVehicle({required String vehicleId}) async {
+    log('Fetching vehicle for id=$vehicleId.', name: 'MockFleetRepository');
+    return _store.fetchVehicle(vehicleId);
+  }
 }

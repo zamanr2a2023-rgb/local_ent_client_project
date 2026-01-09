@@ -3,16 +3,41 @@ import 'dart:math' as math;
 
 import '../../domain/entities/driver_response.dart';
 import '../../domain/entities/geo_point.dart';
+import '../../domain/entities/extension_request_status.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_status.dart';
 import '../../domain/repositories/trips_repository.dart';
+import '../../domain/rules/trip_state_machine.dart';
 import '../../../profiles/domain/entities/driver_profile.dart';
+import '../../../reservations/domain/entities/reservation.dart';
 import '../../../shared/data/mock_data_store.dart';
+import '../../../../core/time/clock.dart';
+import '../services/mock_trip_metrics_service.dart';
+import '../../../billing/domain/repositories/pricing_repository.dart';
+import '../../../billing/domain/repositories/balance_repository.dart';
+import '../../../tariffs/domain/repositories/tariff_repository.dart';
+import '../../../billing/domain/use_cases/compute_fare.dart';
+import '../../../billing/domain/use_cases/apply_charge.dart';
+import '../../../billing/domain/rules/tariff_multiplier_selector.dart';
 
 class MockTripRepository implements TripsRepository {
-  MockTripRepository(this._store);
+  MockTripRepository(
+    this._store,
+    this._clock,
+    this._tariffRepository,
+    this._pricingRepository,
+    this._balanceRepository,
+  )   : _metricsService = MockTripMetricsService(_clock),
+        _multiplierSelector = const TariffMultiplierSelector();
 
   final MockDataStore _store;
+  final Clock _clock;
+  final TariffRepository _tariffRepository;
+  final PricingRepository _pricingRepository;
+  final BalanceRepository _balanceRepository;
+  final MockTripMetricsService _metricsService;
+  final TariffMultiplierSelector _multiplierSelector;
+  final TripStateMachine _stateMachine = const TripStateMachine();
 
   @override
   Future<Trip> createImmediateTripRequest({
@@ -34,6 +59,12 @@ class MockTripRepository implements TripsRepository {
       name: 'MockTripRepository',
     );
     return trip;
+  }
+
+  @override
+  Future<Trip> fetchTrip({required String tripId}) async {
+    log('Fetching trip tripId=$tripId.', name: 'MockTripRepository');
+    return _store.fetchTrip(tripId);
   }
 
   @override
@@ -59,11 +90,13 @@ class MockTripRepository implements TripsRepository {
       throw StateError('No drivers available.');
     }
 
-    final updatedTrip = trip.copyWith(
-      driverId: driver.userId,
-      vehicleId: driver.currentVehicleId,
-      status: TripStatus.assigned,
-      updatedAt: DateTime.now(),
+    final updatedTrip = _stateMachine.transition(
+      trip: trip.copyWith(
+        driverId: driver.userId,
+        vehicleId: driver.currentVehicleId,
+      ),
+      nextStatus: TripStatus.assigned,
+      timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
 
@@ -99,11 +132,18 @@ class MockTripRepository implements TripsRepository {
         ? TripStatus.accepted
         : TripStatus.declined;
 
-    final updatedTrip = trip.copyWith(
-      status: nextStatus,
-      updatedAt: DateTime.now(),
+    final updatedTrip = _stateMachine.transition(
+      trip: trip,
+      nextStatus: nextStatus,
+      timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
+    if (response == DriverResponse.decline) {
+      _store.updateReservationStatusForTrip(
+        updatedTrip.id,
+        ReservationStatus.failed,
+      );
+    }
 
     if (response == DriverResponse.decline) {
       final driverProfile = _store.fetchDriverProfile(trip.driverId!);
@@ -132,9 +172,19 @@ class MockTripRepository implements TripsRepository {
       name: 'MockTripRepository',
     );
     final trip = _store.fetchTrip(tripId);
-    final updatedTrip = trip.copyWith(
-      status: nextStatus,
-      updatedAt: DateTime.now(),
+    if (nextStatus == TripStatus.finalized) {
+      return _finalizeTrip(trip);
+    }
+    final syncedTrip = _syncExtensionWindow(trip);
+    final multiplierTrip = await _applyFareMultiplier(syncedTrip, nextStatus);
+    final metricsTrip = _metricsService.applyMetrics(
+      trip: multiplierTrip,
+      nextStatus: nextStatus,
+    );
+    final updatedTrip = _stateMachine.transition(
+      trip: metricsTrip,
+      nextStatus: nextStatus,
+      timestamp: _clock.now(),
     );
     _store.updateTrip(updatedTrip);
 
@@ -145,6 +195,173 @@ class MockTripRepository implements TripsRepository {
     }
 
     return updatedTrip;
+  }
+
+  Future<Trip> _applyFareMultiplier(Trip trip, TripStatus nextStatus) async {
+    if (nextStatus != TripStatus.inTrip || trip.fareMultiplier != null) {
+      return trip;
+    }
+    final multipliers = await _tariffRepository.fetchTariffMultipliers();
+    final selection = _multiplierSelector.select(_clock.now(), multipliers);
+    log(
+      'Applying fare multiplier type=${selection.type.name} '
+      'value=${selection.multiplier} for tripId=${trip.id}.',
+      name: 'MockTripRepository',
+    );
+    return trip.copyWith(fareMultiplier: selection.multiplier);
+  }
+
+  Trip _syncExtensionWindow(Trip trip) {
+    if (trip.status != TripStatus.extensionWindow ||
+        trip.extensionWindowEndsAt == null ||
+        trip.extensionUsed) {
+      return trip;
+    }
+    final now = _clock.now();
+    if (now.isAfter(trip.extensionWindowEndsAt!)) {
+      final expiredTrip = trip.copyWith(
+        extensionStatus: ExtensionRequestStatus.expired,
+        extensionUsed: true,
+      );
+      _store.updateTrip(expiredTrip);
+      return expiredTrip;
+    }
+    return trip;
+  }
+
+  @override
+  Future<Trip> cancelTrip({
+    required String tripId,
+    required TripStatus status,
+    int? cancellationFeeCents,
+    String? cancellationReason,
+    String? cancellationNote,
+  }) async {
+    log(
+      'Cancelling tripId=$tripId with status=${status.name}.',
+      name: 'MockTripRepository',
+    );
+    final trip = _store.fetchTrip(tripId);
+    final updatedTrip = _stateMachine.transition(
+      trip: trip.copyWith(
+        actualFareCents: cancellationFeeCents ?? trip.actualFareCents,
+        cancellationReason: cancellationReason,
+        cancellationNote: cancellationNote,
+      ),
+      nextStatus: status,
+      timestamp: _clock.now(),
+    );
+    _store.updateTrip(updatedTrip);
+    _releaseDriver(updatedTrip);
+    _store.updateReservationStatusForTrip(
+      updatedTrip.id,
+      ReservationStatus.failed,
+    );
+    return updatedTrip;
+  }
+
+  Future<Trip> _finalizeTrip(Trip trip) async {
+    if (trip.actualFareCents != null || trip.status == TripStatus.charged) {
+      return trip;
+    }
+    final now = _clock.now();
+    final extensionMinutes = _computeExtensionMinutes(trip, now);
+    final tariffConfig = await _tariffRepository.fetchTariffConfig();
+    final fareCents = await ComputeFareUseCase(_pricingRepository).execute(
+      ComputeFareRequest(
+        trip: trip.copyWith(extensionWaitingMinutes: extensionMinutes),
+        tariffConfig: tariffConfig,
+      ),
+    );
+    await ApplyChargeUseCase(_balanceRepository).execute(
+      ApplyChargeRequest(tripId: trip.id, amountCents: fareCents),
+    );
+    final finalized = _stateMachine.transition(
+      trip: trip.copyWith(
+        actualFareCents: fareCents,
+        extensionWaitingMinutes: extensionMinutes,
+      ),
+      nextStatus: TripStatus.finalized,
+      timestamp: now,
+    );
+    final charged = _stateMachine.transition(
+      trip: finalized,
+      nextStatus: TripStatus.charged,
+      timestamp: now,
+    );
+    _store.updateTrip(charged);
+    _store.updateReservationStatusForTrip(
+      charged.id,
+      ReservationStatus.completed,
+    );
+    return charged;
+  }
+
+  int _computeExtensionMinutes(Trip trip, DateTime now) {
+    final acceptedAt = trip.extensionAcceptedAt;
+    if (acceptedAt == null) {
+      return 0;
+    }
+    final elapsed = now.difference(acceptedAt);
+    return elapsed.isNegative ? 0 : elapsed.inMinutes;
+  }
+
+  @override
+  Future<Trip> requestExtension({required String tripId}) async {
+    log('Extension requested for tripId=$tripId.', name: 'MockTripRepository');
+    final trip = _syncExtensionWindow(_store.fetchTrip(tripId));
+    if (!_canRequestExtension(trip)) {
+      throw StateError('Extension request not allowed.');
+    }
+    final updated = trip.copyWith(
+      extensionStatus: ExtensionRequestStatus.requested,
+      extensionRequestedAt: _clock.now(),
+    );
+    _store.updateTrip(updated);
+    return updated;
+  }
+
+  @override
+  Future<Trip> respondToExtension({
+    required String tripId,
+    required bool accepted,
+  }) async {
+    log(
+      'Extension response for tripId=$tripId accepted=$accepted.',
+      name: 'MockTripRepository',
+    );
+    final trip = _syncExtensionWindow(_store.fetchTrip(tripId));
+    if (trip.extensionStatus != ExtensionRequestStatus.requested ||
+        trip.extensionUsed) {
+      throw StateError('No pending extension request.');
+    }
+    if (!accepted) {
+      final declined = trip.copyWith(
+        extensionStatus: ExtensionRequestStatus.declined,
+        extensionUsed: true,
+      );
+      _store.updateTrip(declined);
+      return _finalizeTrip(declined);
+    }
+    final acceptedTrip = trip.copyWith(
+      extensionStatus: ExtensionRequestStatus.accepted,
+      extensionAcceptedAt: _clock.now(),
+      extensionUsed: true,
+    );
+    _store.updateTrip(acceptedTrip);
+    return acceptedTrip;
+  }
+
+  bool _canRequestExtension(Trip trip) {
+    final endsAt = trip.extensionWindowEndsAt;
+    if (trip.status != TripStatus.extensionWindow ||
+        endsAt == null ||
+        trip.extensionUsed) {
+      return false;
+    }
+    final now = _clock.now();
+    return now.isBefore(endsAt) &&
+        trip.extensionStatus == ExtensionRequestStatus.none;
   }
 
   @override

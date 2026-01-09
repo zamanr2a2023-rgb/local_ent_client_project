@@ -9,15 +9,27 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_text_field.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
+import '../../../profiles/domain/use_cases/fetch_driver_profile.dart';
 import '../../../trips/domain/entities/driver_response.dart';
+import '../../../trips/domain/entities/driver_cancellation_reason.dart';
+import '../../../trips/domain/entities/extension_request_status.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/use_cases/driver_respond_to_trip.dart';
+import '../../../trips/domain/use_cases/cancel_trip_by_driver.dart';
+import '../../../trips/domain/use_cases/respond_trip_extension.dart';
+import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
+import '../../../trips/domain/use_cases/update_trip_status.dart';
 import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
+import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../widgets/map_surface.dart';
 
 class DriverTripScreen extends StatelessWidget {
@@ -28,7 +40,14 @@ class DriverTripScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => DriverTripCubit(
         watchDriverInboxUseCase: serviceLocator<WatchDriverInboxUseCase>(),
-        driverRespondToTripUseCase: serviceLocator<DriverRespondToTripUseCase>(),
+        driverRespondToTripUseCase:
+            serviceLocator<DriverRespondToTripUseCase>(),
+        fetchDriverProfileUseCase: serviceLocator<FetchDriverProfileUseCase>(),
+        watchTripUseCase: serviceLocator<WatchTripUseCase>(),
+        updateTripStatusUseCase: serviceLocator<UpdateTripStatusUseCase>(),
+        cancelTripByDriverUseCase: serviceLocator<CancelTripByDriverUseCase>(),
+        respondTripExtensionUseCase:
+            serviceLocator<RespondTripExtensionUseCase>(),
       ),
       child: const _DriverTripView(),
     );
@@ -53,9 +72,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
     super.initState();
     final sessionState = context.read<SessionBloc>().state;
     if (sessionState is SessionAuthenticated) {
-      context
-          .read<DriverTripCubit>()
-          .start(driverId: sessionState.profile.id);
+      context.read<DriverTripCubit>().start(driverId: sessionState.profile.id);
     }
   }
 
@@ -63,9 +80,15 @@ class _DriverTripViewState extends State<_DriverTripView> {
   Widget build(BuildContext context) {
     return BlocBuilder<DriverTripCubit, DriverTripState>(
       builder: (context, state) {
-        final routePreview = _buildRoutePreview(context, state.trips);
+        final routePreview = _buildRoutePreview(
+          context,
+          state.activeTrip,
+          state.trips,
+        );
+        final polylines = _buildPolylines(context, state.activeTrip);
         return MapSurface(
           cameraPosition: _defaultCamera,
+          polylines: polylines,
           routePreview: routePreview,
           overlayTitle: _overlayTitle(context, state),
           overlayCollapsedMessage: _overlayMessage(context, state),
@@ -84,8 +107,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
         return l10n.errorTripsTitle;
       case DriverTripStatus.empty:
         return l10n.emptyIncomingTripsTitle;
-      case DriverTripStatus.ready:
+      case DriverTripStatus.inbox:
         return l10n.driverIncomingTripsTitle;
+      case DriverTripStatus.activeTrip:
+        return l10n.driverNavigateToPickupTitle;
     }
   }
 
@@ -98,8 +123,12 @@ class _DriverTripViewState extends State<_DriverTripView> {
         return l10n.errorTripsMessage;
       case DriverTripStatus.empty:
         return l10n.emptyIncomingTripsMessage;
-      case DriverTripStatus.ready:
+      case DriverTripStatus.inbox:
         return l10n.driverIncomingTripsCount(state.trips.length);
+      case DriverTripStatus.activeTrip:
+        return state.activeTrip == null
+            ? l10n.loadingTripsMessage
+            : _driverStatusLabel(context, state.activeTrip!.status);
     }
   }
 
@@ -121,9 +150,9 @@ class _DriverTripViewState extends State<_DriverTripView> {
             label: l10n.retryAction,
             onPressed: state.driverId == null
                 ? null
-                : () => context
-                    .read<DriverTripCubit>()
-                    .start(driverId: state.driverId!),
+                : () => context.read<DriverTripCubit>().start(
+                    driverId: state.driverId!,
+                  ),
             variant: AppButtonVariant.secondary,
           ),
         );
@@ -133,7 +162,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
           title: l10n.emptyIncomingTripsTitle,
           message: l10n.emptyIncomingTripsMessage,
         );
-      case DriverTripStatus.ready:
+      case DriverTripStatus.inbox:
         return Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -154,15 +183,42 @@ class _DriverTripViewState extends State<_DriverTripView> {
             ],
           ),
         );
+      case DriverTripStatus.activeTrip:
+        final activeTrip = state.activeTrip;
+        if (activeTrip == null) {
+          return AppStateView(
+            variant: AppStateViewVariant.loading,
+            title: l10n.loadingTripsTitle,
+            message: l10n.loadingTripsMessage,
+          );
+        }
+        return TripTrackingCard(
+          title: l10n.driverNavigateToPickupTitle,
+          statusLabel: l10n.tripStatusLabel,
+          statusValue: _driverStatusLabel(context, activeTrip.status),
+          details: [
+            TripTrackingDetail(
+              label: l10n.pickupLabel,
+              value: _coordinateLabel(context, activeTrip.pickup),
+            ),
+            TripTrackingDetail(
+              label: l10n.destinationLabel,
+              value: _coordinateLabel(context, activeTrip.dropoff),
+            ),
+            ..._buildMetricDetails(context, activeTrip),
+          ],
+          footer: _buildActiveTripFooter(context, state, activeTrip),
+        );
     }
   }
 
   MapSurfaceRoutePreview _buildRoutePreview(
     BuildContext context,
+    Trip? activeTrip,
     List<Trip> trips,
   ) {
     final l10n = context.l10n;
-    final trip = trips.isNotEmpty ? trips.first : null;
+    final trip = activeTrip ?? (trips.isNotEmpty ? trips.first : null);
     final pickup =
         trip?.pickup ?? const GeoPoint(latitude: 38.7223, longitude: -9.1393);
     final destination =
@@ -187,6 +243,304 @@ class _DriverTripViewState extends State<_DriverTripView> {
     final latitude = formatDecimal(context, point.latitude, 4);
     final longitude = formatDecimal(context, point.longitude, 4);
     return '$latitude, $longitude';
+  }
+
+  Set<Polyline> _buildPolylines(BuildContext context, Trip? trip) {
+    if (trip == null || trip.routePoints.length < 2) {
+      return const {};
+    }
+    final points = trip.routePoints
+        .map((point) => LatLng(point.latitude, point.longitude))
+        .toList(growable: false);
+    return {
+      Polyline(
+        polylineId: const PolylineId('trip-route'),
+        color: Theme.of(context).colorScheme.primary,
+        width: 4,
+        points: points,
+      ),
+    };
+  }
+
+  String _driverStatusLabel(BuildContext context, TripStatus status) {
+    final l10n = context.l10n;
+    switch (status) {
+      case TripStatus.requested:
+        return l10n.tripStatusRequested;
+      case TripStatus.assigned:
+        return l10n.tripStatusAssigned;
+      case TripStatus.accepted:
+        return l10n.tripStatusAccepted;
+      case TripStatus.enRoute:
+        return l10n.tripStatusArriving;
+      case TripStatus.arrived:
+        return l10n.tripStatusArrived;
+      case TripStatus.inTrip:
+        return l10n.tripStatusInProgress;
+      case TripStatus.atDestination:
+        return l10n.tripStatusAtDestination;
+      case TripStatus.extensionWindow:
+        return l10n.tripStatusExtensionWindow;
+      case TripStatus.finalized:
+        return l10n.tripStatusFinalized;
+      case TripStatus.charged:
+        return l10n.tripStatusCharged;
+      case TripStatus.declined:
+        return l10n.tripStatusDeclined;
+      case TripStatus.cancelledByClient:
+        return l10n.tripStatusCancelledClient;
+      case TripStatus.cancelledByDriver:
+        return l10n.tripStatusCancelledDriver;
+    }
+  }
+
+  Widget _buildActiveTripFooter(
+    BuildContext context,
+    DriverTripState state,
+    Trip trip,
+  ) {
+    final cubit = context.read<DriverTripCubit>();
+    final List<Widget> items = [];
+    if (state.tripUpdateFailed) {
+      items.add(
+        Text(
+          context.l10n.driverTripUpdateFailed,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
+      );
+      items.add(const SizedBox(height: AppSpacing.sm));
+    }
+    if (state.cancelFailed) {
+      items.add(
+        Text(
+          context.l10n.driverCancelTripFailedMessage,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
+      );
+      items.add(const SizedBox(height: AppSpacing.sm));
+    }
+    final extensionContent = _buildExtensionFooter(context, trip, cubit);
+    if (extensionContent != null) {
+      items.add(extensionContent);
+      items.add(const SizedBox(height: AppSpacing.sm));
+    }
+    final action = _activeTripAction(context, trip, cubit);
+    if (action != null) {
+      items.add(action);
+    }
+    final cancelAction = _buildCancelAction(context, state, trip);
+    if (cancelAction != null) {
+      if (action != null) {
+        items.add(const SizedBox(height: AppSpacing.sm));
+      }
+      items.add(cancelAction);
+    }
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: items,
+    );
+  }
+
+  Future<void> _showDriverCancelSheet(
+    BuildContext context,
+    DriverTripState state,
+    Trip trip,
+  ) async {
+    final reasons = _buildCancelReasons(context);
+    final payload = await AppBottomSheet.show<_DriverCancelPayload>(
+      context: context,
+      title: context.l10n.driverCancelTripTitle,
+      subtitle: context.l10n.driverCancelTripSubtitle,
+      child: _DriverCancelSheet(reasons: reasons),
+    );
+    if (!context.mounted || payload == null) {
+      return;
+    }
+    final driverId = state.driverId ?? trip.driverId;
+    if (driverId == null) {
+      return;
+    }
+    context.read<DriverTripCubit>().cancelTrip(
+      tripId: trip.id,
+      driverId: driverId,
+      reason: payload.reason,
+      note: payload.note,
+    );
+  }
+
+  List<_DriverCancelReasonOption> _buildCancelReasons(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      _DriverCancelReasonOption(
+        reason: DriverCancellationReason.vehicleIssue,
+        label: l10n.driverCancelReasonVehicleIssue,
+      ),
+      _DriverCancelReasonOption(
+        reason: DriverCancellationReason.unsafeConditions,
+        label: l10n.driverCancelReasonUnsafeConditions,
+      ),
+      _DriverCancelReasonOption(
+        reason: DriverCancellationReason.delayedTooLong,
+        label: l10n.driverCancelReasonDelayedTooLong,
+      ),
+      _DriverCancelReasonOption(
+        reason: DriverCancellationReason.other,
+        label: l10n.driverCancelReasonOther,
+      ),
+    ];
+  }
+
+  Widget? _buildCancelAction(
+    BuildContext context,
+    DriverTripState state,
+    Trip trip,
+  ) {
+    if (!_canCancelTrip(trip.status)) {
+      return null;
+    }
+    return AppButton(
+      label: context.l10n.driverCancelTripCta,
+      isFullWidth: true,
+      isLoading: state.isCancelling,
+      variant: AppButtonVariant.danger,
+      onPressed: state.isCancelling
+          ? null
+          : () => _showDriverCancelSheet(context, state, trip),
+    );
+  }
+
+  bool _canCancelTrip(TripStatus status) {
+    return status == TripStatus.assigned ||
+        status == TripStatus.accepted ||
+        status == TripStatus.enRoute ||
+        status == TripStatus.arrived;
+  }
+
+  Widget? _buildExtensionFooter(
+    BuildContext context,
+    Trip trip,
+    DriverTripCubit cubit,
+  ) {
+    final l10n = context.l10n;
+    switch (trip.extensionStatus) {
+      case ExtensionRequestStatus.requested:
+        return Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: l10n.extensionAcceptCta,
+                onPressed: () => cubit.respondToExtension(trip.id, true),
+                isFullWidth: true,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: AppButton(
+                label: l10n.extensionDeclineCta,
+                onPressed: () => cubit.respondToExtension(trip.id, false),
+                isFullWidth: true,
+                variant: AppButtonVariant.secondary,
+              ),
+            ),
+          ],
+        );
+      case ExtensionRequestStatus.accepted:
+        return Text(
+          l10n.extensionRequestAcceptedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.declined:
+        return Text(
+          l10n.extensionRequestDeclinedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.expired:
+        return Text(
+          l10n.extensionRequestExpiredMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.none:
+        return null;
+    }
+  }
+
+  List<TripTrackingDetail> _buildMetricDetails(
+    BuildContext context,
+    Trip trip,
+  ) {
+    final l10n = context.l10n;
+    final durationMinutes = (trip.tripDurationSeconds / 60).floor();
+    final distanceKm = trip.tripDistanceMeters / 1000;
+    final formattedDistance = formatDecimal(context, distanceKm, 1);
+    return [
+      TripTrackingDetail(
+        label: l10n.tripWaitingLabel,
+        value: l10n.durationMinutesValue(trip.waitingMinutes),
+      ),
+      TripTrackingDetail(
+        label: l10n.tripDurationLabel,
+        value: l10n.durationMinutesValue(durationMinutes),
+      ),
+      TripTrackingDetail(
+        label: l10n.tripDistanceLabel,
+        value: l10n.distanceValue(formattedDistance),
+      ),
+    ];
+  }
+
+  Widget? _activeTripAction(
+    BuildContext context,
+    Trip trip,
+    DriverTripCubit cubit,
+  ) {
+    final l10n = context.l10n;
+    switch (trip.status) {
+      case TripStatus.accepted:
+        return AppButton(
+          label: l10n.driverMarkEnRouteCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.enRoute),
+          isFullWidth: true,
+        );
+      case TripStatus.enRoute:
+        return AppButton(
+          label: l10n.driverMarkArrivedCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.arrived),
+          isFullWidth: true,
+        );
+      case TripStatus.arrived:
+        return AppButton(
+          label: l10n.driverStartTripCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.inTrip),
+          isFullWidth: true,
+        );
+      case TripStatus.inTrip:
+        return AppButton(
+          label: l10n.driverArriveDestinationCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.atDestination),
+          isFullWidth: true,
+        );
+      case TripStatus.atDestination:
+        return AppButton(
+          label: l10n.driverStartExtensionWindowCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.extensionWindow),
+          isFullWidth: true,
+        );
+      case TripStatus.extensionWindow:
+        return AppButton(
+          label: l10n.driverFinalizeTripCta,
+          onPressed: () => cubit.updateTripStatus(TripStatus.finalized),
+          isFullWidth: true,
+        );
+      default:
+        return null;
+    }
   }
 }
 
@@ -257,28 +611,44 @@ class _TripRequestCard extends StatelessWidget {
   }
 }
 
-enum DriverTripStatus { loading, empty, ready, error }
+enum DriverTripStatus { loading, empty, inbox, activeTrip, error }
 
 class DriverTripState {
   const DriverTripState({
     required this.status,
     this.trips = const [],
     this.driverId,
+    this.activeTrip,
+    this.tripUpdateFailed = false,
+    this.cancelFailed = false,
+    this.isCancelling = false,
   });
 
   final DriverTripStatus status;
   final List<Trip> trips;
   final String? driverId;
+  final Trip? activeTrip;
+  final bool tripUpdateFailed;
+  final bool cancelFailed;
+  final bool isCancelling;
 
   DriverTripState copyWith({
     DriverTripStatus? status,
     List<Trip>? trips,
     String? driverId,
+    Trip? activeTrip,
+    bool? tripUpdateFailed,
+    bool? cancelFailed,
+    bool? isCancelling,
   }) {
     return DriverTripState(
       status: status ?? this.status,
       trips: trips ?? this.trips,
       driverId: driverId ?? this.driverId,
+      activeTrip: activeTrip ?? this.activeTrip,
+      tripUpdateFailed: tripUpdateFailed ?? this.tripUpdateFailed,
+      cancelFailed: cancelFailed ?? this.cancelFailed,
+      isCancelling: isCancelling ?? this.isCancelling,
     );
   }
 }
@@ -287,53 +657,142 @@ class DriverTripCubit extends Cubit<DriverTripState> {
   DriverTripCubit({
     required WatchDriverInboxUseCase watchDriverInboxUseCase,
     required DriverRespondToTripUseCase driverRespondToTripUseCase,
-  })  : _watchDriverInboxUseCase = watchDriverInboxUseCase,
-        _driverRespondToTripUseCase = driverRespondToTripUseCase,
-        super(const DriverTripState(status: DriverTripStatus.loading));
+    required FetchDriverProfileUseCase fetchDriverProfileUseCase,
+    required WatchTripUseCase watchTripUseCase,
+    required UpdateTripStatusUseCase updateTripStatusUseCase,
+    required CancelTripByDriverUseCase cancelTripByDriverUseCase,
+    required RespondTripExtensionUseCase respondTripExtensionUseCase,
+  }) : _watchDriverInboxUseCase = watchDriverInboxUseCase,
+       _driverRespondToTripUseCase = driverRespondToTripUseCase,
+       _fetchDriverProfileUseCase = fetchDriverProfileUseCase,
+       _watchTripUseCase = watchTripUseCase,
+       _updateTripStatusUseCase = updateTripStatusUseCase,
+       _cancelTripByDriverUseCase = cancelTripByDriverUseCase,
+       _respondTripExtensionUseCase = respondTripExtensionUseCase,
+       super(const DriverTripState(status: DriverTripStatus.loading));
 
   final WatchDriverInboxUseCase _watchDriverInboxUseCase;
   final DriverRespondToTripUseCase _driverRespondToTripUseCase;
-  StreamSubscription<List<Trip>>? _subscription;
+  final FetchDriverProfileUseCase _fetchDriverProfileUseCase;
+  final WatchTripUseCase _watchTripUseCase;
+  final UpdateTripStatusUseCase _updateTripStatusUseCase;
+  final CancelTripByDriverUseCase _cancelTripByDriverUseCase;
+  final RespondTripExtensionUseCase _respondTripExtensionUseCase;
+  StreamSubscription<List<Trip>>? _inboxSubscription;
+  StreamSubscription<Trip>? _tripSubscription;
 
   Future<void> start({required String driverId}) async {
-    log('DriverTripCubit: starting inbox for driverId=$driverId.',
-        name: 'DriverTripCubit');
-    emit(DriverTripState(status: DriverTripStatus.loading, driverId: driverId));
-    await _subscription?.cancel();
-    _subscription = _watchDriverInboxUseCase.execute(driverId).listen(
-      (trips) {
-        if (trips.isEmpty) {
-          emit(
-            DriverTripState(
-              status: DriverTripStatus.empty,
-              driverId: driverId,
-            ),
-          );
-          return;
-        }
-        emit(
-          DriverTripState(
-            status: DriverTripStatus.ready,
-            trips: trips,
-            driverId: driverId,
-          ),
-        );
-      },
-      onError: (error, stackTrace) {
-        log(
-          'DriverTripCubit: inbox failed.',
-          name: 'DriverTripCubit',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        emit(
-          DriverTripState(
-            status: DriverTripStatus.error,
-            driverId: driverId,
-          ),
-        );
-      },
+    log(
+      'DriverTripCubit: starting inbox for driverId=$driverId.',
+      name: 'DriverTripCubit',
     );
+    emit(DriverTripState(status: DriverTripStatus.loading, driverId: driverId));
+    await _inboxSubscription?.cancel();
+    await _tripSubscription?.cancel();
+    try {
+      final profile = await _fetchDriverProfileUseCase.execute(driverId);
+      final activeTripId = profile.activeTripId;
+      if (activeTripId != null) {
+        log(
+          'DriverTripCubit: active trip detected tripId=$activeTripId.',
+          name: 'DriverTripCubit',
+        );
+        await _watchActiveTrip(activeTripId, driverId);
+        return;
+      }
+      await _watchInbox(driverId);
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: failed to load driver profile.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(DriverTripState(status: DriverTripStatus.error, driverId: driverId));
+    }
+  }
+
+  Future<void> _watchInbox(String driverId) async {
+    await _inboxSubscription?.cancel();
+    _inboxSubscription = _watchDriverInboxUseCase
+        .execute(driverId)
+        .listen(
+          (trips) {
+            if (trips.isEmpty) {
+              emit(
+                DriverTripState(
+                  status: DriverTripStatus.empty,
+                  driverId: driverId,
+                ),
+              );
+              return;
+            }
+            emit(
+              DriverTripState(
+                status: DriverTripStatus.inbox,
+                trips: trips,
+                driverId: driverId,
+              ),
+            );
+          },
+          onError: (error, stackTrace) {
+            log(
+              'DriverTripCubit: inbox failed.',
+              name: 'DriverTripCubit',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            emit(
+              DriverTripState(
+                status: DriverTripStatus.error,
+                driverId: driverId,
+              ),
+            );
+          },
+        );
+  }
+
+  Future<void> _watchActiveTrip(String tripId, String driverId) async {
+    await _inboxSubscription?.cancel();
+    await _tripSubscription?.cancel();
+    emit(
+      state.copyWith(
+        status: DriverTripStatus.activeTrip,
+        driverId: driverId,
+        tripUpdateFailed: false,
+        cancelFailed: false,
+        isCancelling: false,
+      ),
+    );
+    _tripSubscription = _watchTripUseCase
+        .execute(tripId)
+        .listen(
+          (trip) {
+            emit(
+              state.copyWith(
+                status: DriverTripStatus.activeTrip,
+                activeTrip: trip,
+                driverId: driverId,
+                cancelFailed: false,
+                isCancelling: false,
+              ),
+            );
+          },
+          onError: (error, stackTrace) {
+            log(
+              'DriverTripCubit: active trip watch failed.',
+              name: 'DriverTripCubit',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            emit(
+              state.copyWith(
+                status: DriverTripStatus.error,
+                driverId: driverId,
+              ),
+            );
+          },
+        );
   }
 
   Future<void> respondToTrip(String tripId, DriverResponse response) async {
@@ -342,9 +801,15 @@ class DriverTripCubit extends Cubit<DriverTripState> {
       name: 'DriverTripCubit',
     );
     try {
-      await _driverRespondToTripUseCase.execute(
+      final trip = await _driverRespondToTripUseCase.execute(
         DriverRespondToTripRequest(tripId: tripId, response: response),
       );
+      if (response == DriverResponse.accept) {
+        final driverId = state.driverId ?? trip.driverId;
+        if (driverId != null) {
+          await _watchActiveTrip(trip.id, driverId);
+        }
+      }
     } catch (error, stackTrace) {
       log(
         'DriverTripCubit: failed to respond.',
@@ -355,9 +820,187 @@ class DriverTripCubit extends Cubit<DriverTripState> {
     }
   }
 
+  Future<void> updateTripStatus(TripStatus nextStatus) async {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return;
+    }
+    log(
+      'DriverTripCubit: updating tripId=${trip.id} to ${nextStatus.name}.',
+      name: 'DriverTripCubit',
+    );
+    try {
+      await _updateTripStatusUseCase.execute(
+        UpdateTripStatusRequest(tripId: trip.id, nextStatus: nextStatus),
+      );
+      emit(state.copyWith(tripUpdateFailed: false));
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: trip update failed.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(tripUpdateFailed: true));
+    }
+  }
+
+  Future<void> cancelTrip({
+    required String tripId,
+    required String driverId,
+    required DriverCancellationReason reason,
+    String? note,
+  }) async {
+    emit(state.copyWith(isCancelling: true, cancelFailed: false));
+    try {
+      await _cancelTripByDriverUseCase.execute(
+        CancelTripByDriverRequest(
+          tripId: tripId,
+          driverId: driverId,
+          reason: reason,
+          note: note,
+        ),
+      );
+      emit(state.copyWith(isCancelling: false, cancelFailed: false));
+    } on TripCancellationNotAllowedException {
+      emit(state.copyWith(isCancelling: false, cancelFailed: true));
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: cancellation failed.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(isCancelling: false, cancelFailed: true));
+    }
+  }
+
+  Future<void> respondToExtension(String tripId, bool accepted) async {
+    log(
+      'DriverTripCubit: responding to extension tripId=$tripId accepted=$accepted.',
+      name: 'DriverTripCubit',
+    );
+    try {
+      await _respondTripExtensionUseCase.execute(
+        RespondTripExtensionRequest(tripId: tripId, accepted: accepted),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: extension response failed.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(tripUpdateFailed: true));
+    }
+  }
+
   @override
   Future<void> close() async {
-    await _subscription?.cancel();
+    await _inboxSubscription?.cancel();
+    await _tripSubscription?.cancel();
     return super.close();
   }
+}
+
+class _DriverCancelPayload {
+  const _DriverCancelPayload({required this.reason, this.note});
+
+  final DriverCancellationReason reason;
+  final String? note;
+}
+
+class _DriverCancelSheet extends StatefulWidget {
+  const _DriverCancelSheet({required this.reasons});
+
+  final List<_DriverCancelReasonOption> reasons;
+
+  @override
+  State<_DriverCancelSheet> createState() => _DriverCancelSheetState();
+}
+
+class _DriverCancelSheetState extends State<_DriverCancelSheet> {
+  DriverCancellationReason? _selectedReason;
+  final _noteController = TextEditingController();
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<DriverCancellationReason>(
+          initialValue: _selectedReason,
+          items: widget.reasons
+              .map(
+                (option) => DropdownMenuItem(
+                  value: option.reason,
+                  child: Text(option.label),
+                ),
+              )
+              .toList(growable: false),
+          onChanged: (value) {
+            setState(() {
+              _selectedReason = value;
+            });
+          },
+          decoration: InputDecoration(
+            labelText: "l10n.driverCancelTripReasonLabel",
+          ).applyDefaults(Theme.of(context).inputDecorationTheme),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppTextField(
+          controller: _noteController,
+          labelText: l10n.driverCancelTripNoteLabel,
+          hintText: l10n.driverCancelTripNoteHint,
+          maxLines: 3,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: l10n.keepTripCta,
+                variant: AppButtonVariant.secondary,
+                isFullWidth: true,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: AppButton(
+                label: l10n.driverCancelTripConfirmCta,
+                variant: AppButtonVariant.danger,
+                isFullWidth: true,
+                onPressed: _selectedReason == null
+                    ? null
+                    : () => Navigator.of(context).pop(
+                        _DriverCancelPayload(
+                          reason: _selectedReason!,
+                          note: _noteController.text.trim().isEmpty
+                              ? null
+                              : _noteController.text.trim(),
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _DriverCancelReasonOption {
+  const _DriverCancelReasonOption({required this.reason, required this.label});
+
+  final DriverCancellationReason reason;
+  final String label;
 }

@@ -181,6 +181,8 @@
   "tripStatusLabel": "Status",
   "tripFareLabel": "Fare",
   "tripDistanceLabel": "Distance",
+  "tripWaitingLabel": "Waiting time",
+  "tripDurationLabel": "Trip duration",
   "tripEtaLabel": "ETA",
   "paymentSummaryTitle": "Payment summary",
   "paymentSummarySubtitle": "Review the trip breakdown and confirm how you want to pay.",
@@ -232,6 +234,8 @@
   "tripStatusAccepted": "Accepted",
   "tripStatusArrived": "Arrived",
   "tripStatusInProgress": "In progress",
+  "tripStatusAtDestination": "Arrived at destination",
+  "tripStatusExtensionWindow": "Extension window (1 min)",
   "tripStatusCompleted": "Completed",
   "tripStatusCancelled": "Cancelled",
   "acceptTripCta": "Accept trip",
@@ -294,6 +298,10 @@
       "name": {}
     }
   },
+  "driverNameLabel": "Driver",
+  "@driverNameLabel": {},
+  "vehicleInfoLabel": "Vehicle",
+  "@vehicleInfoLabel": {},
   "vehicleLabel": "Vehicle: {model} • {plate}",
   "@vehicleLabel": {
     "placeholders": {
@@ -436,10 +444,54 @@
   "clientDriverAssignedMessage": "Your driver is reviewing the request.",
   "clientDriverAcceptedTitle": "Driver confirmed",
   "clientDriverAcceptedMessage": "Your driver accepted the trip.",
+  "clientDriverOnTheWayStatus": "Driver on the way",
+  "clientDriverArrivedStatus": "Driver arrived at pickup",
   "clientNotAttendedTitle": "Driver unavailable",
   "clientNotAttendedMessage": "The driver could not take the trip. Try again.",
   "clientRequestFailedTitle": "Request failed",
   "clientRequestFailedMessage": "Unable to request a ride right now.",
+  "clientCancelTripCta": "Cancel ride",
+  "clientCancelTripConfirmTitle": "Cancel ride?",
+  "clientCancelTripConfirmMessage": "Cancelling ends the ride immediately.",
+  "clientCancelTripConfirmCta": "Confirm cancellation",
+  "clientCancelTripFeeHint": "A cancellation fee may apply depending on the current status.",
+  "clientCancelTripFailedMessage": "Unable to cancel the ride.",
+  "clientCancelTripNoFeeMessage": "Cancellation without fees.",
+  "clientCancelTripFeeMessage": "Cancellation fee applied: €{amount}.",
+  "@clientCancelTripFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "clientCancelTripResetCta": "Request a new ride",
+  "clientTripCancelledTitle": "Trip cancelled",
+  "clientTripCancelledMessage": "The trip was cancelled.",
+  "clientTripCancelledByDriverTitle": "Driver cancelled",
+  "clientTripCancelledByDriverMessage": "The driver cancelled the trip.",
+  "keepTripCta": "Keep trip",
+  "driverCancelTripCta": "Cancel ride",
+  "driverCancelTripTitle": "Cancel ride",
+  "driverCancelTripSubtitle": "Select a reason to log.",
+  "driverCancelTripReasonLabel": "Reason",
+  "driverCancelTripNoteLabel": "Additional note (optional)",
+  "driverCancelTripNoteHint": "Add a detail if needed.",
+  "driverCancelTripConfirmCta": "Confirm cancellation",
+  "driverCancelTripFailedMessage": "Unable to cancel the trip.",
+  "driverCancelReasonVehicleIssue": "Vehicle issue",
+  "driverCancelReasonUnsafeConditions": "Unsafe conditions",
+  "driverCancelReasonDelayedTooLong": "Delay is too long",
+  "driverCancelReasonOther": "Other reason",
+  "requestExtraTimeCta": "Request extra time",
+  "extensionAcceptCta": "Accept extra time",
+  "extensionDeclineCta": "Decline extra time",
+  "extensionRequestPendingMessage": "Extra time request sent.",
+  "extensionRequestAcceptedMessage": "Extra time approved.",
+  "extensionRequestDeclinedMessage": "Extra time declined.",
+  "extensionRequestExpiredMessage": "Extra time window expired.",
+  "clientDebtLimitTitle": "Unable to request trip",
+  "clientDebtLimitMessage": "Your balance reached the debt limit. Please top up to request a new trip.",
+  "driverDetailsLoadingMessage": "Loading driver details.",
+  "driverDetailsFailedMessage": "Unable to load driver details.",
   "loadingAvailabilityTitle": "Checking availability",
   "loadingAvailabilityMessage": "Fetching your current status.",
   "errorAvailabilityTitle": "Availability unavailable",
@@ -465,12 +517,47 @@
       "dropoffLng": {}
     }
   },
+  "driverNavigateToPickupTitle": "Navigate to pickup",
+  "driverMarkEnRouteCta": "Mark enroute",
+  "driverMarkArrivedCta": "Arrived at pickup",
+  "driverStartTripCta": "Start trip",
+  "driverArriveDestinationCta": "Arrive at destination",
+  "driverStartExtensionWindowCta": "Start extension window",
+  "driverFinalizeTripCta": "Finalize trip",
   "loadingReservationsTitle": "Loading reservations",
   "loadingReservationsMessage": "Fetching your upcoming rides.",
   "errorReservationsTitle": "Reservations unavailable",
   "errorReservationsMessage": "Unable to load reservations.",
   "emptyReservationsTitle": "No reservations",
   "emptyReservationsMessage": "You do not have upcoming reservations.",
+  "createReservationCta": "Create reservation",
+  "createReservationTitle": "New reservation",
+  "createReservationSubmitCta": "Confirm reservation",
+  "createReservationErrorTitle": "Unable to create reservation",
+  "reservationDateLabel": "Reservation date",
+  "reservationDatePlaceholder": "Select a date.",
+  "reservationDateRequiredError": "Select a date.",
+  "reservationTimeLabel": "Reservation time",
+  "reservationTimePlaceholder": "Select a time.",
+  "reservationTimeRequiredError": "Select a time.",
+  "selectDateCta": "Choose date",
+  "selectTimeCta": "Choose time",
+  "reservationPickupSectionTitle": "Pickup location",
+  "reservationPickupLatitudeLabel": "Pickup latitude",
+  "reservationPickupLongitudeLabel": "Pickup longitude",
+  "reservationDestinationSectionTitle": "Destination",
+  "reservationDestinationLatitudeLabel": "Destination latitude",
+  "reservationDestinationLongitudeLabel": "Destination longitude",
+  "reservationPastTimeError": "The selected time has already passed. Choose a different time.",
+  "reservationDriverUnavailableError": "No drivers are available for that time.",
+  "reservationVehicleUnavailableError": "No vehicles are available for that time.",
+  "reservationCoordinateInvalidError": "Enter a valid coordinate.",
+  "genericErrorMessage": "Something went wrong. Please try again.",
+  "reservationStatusScheduled": "Status: scheduled",
+  "reservationStatusDispatched": "Status: dispatched",
+  "reservationStatusCompleted": "Status: completed",
+  "reservationStatusFailed": "Status: not attended",
+  "reservationFailedMessage": "We could not assign a driver in time.",
   "reservationScheduledLabel": "Scheduled for {date} at {time}",
   "@reservationScheduledLabel": {
     "placeholders": {
@@ -609,6 +696,18 @@
       "amount": {}
     }
   },
+  "tariffWaitingPerMinuteLabel": "Waiting per minute {amount} €",
+  "@tariffWaitingPerMinuteLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPenaltyLabel": "Penalty {amount} €",
+  "@tariffPenaltyLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "tariffMinimumFareLabel": "Minimum fare {amount} €",
   "@tariffMinimumFareLabel": {
     "placeholders": {
@@ -616,6 +715,24 @@
     }
   },
   "tariffMultipliersTitle": "Tariff multipliers",
+  "tariffHolidayMultiplierLabel": "Holiday {multiplier}×",
+  "@tariffHolidayMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffTimeBandMultiplierLabel": "Time band {multiplier}×",
+  "@tariffTimeBandMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffWeekdayMultiplierLabel": "Weekday {multiplier}×",
+  "@tariffWeekdayMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
   "tariffPeakMultiplierLabel": "Peak {multiplier}×",
   "@tariffPeakMultiplierLabel": {
     "placeholders": {

@@ -87,10 +87,54 @@
   "clientDriverAssignedMessage": "O motorista está a rever o pedido.",
   "clientDriverAcceptedTitle": "Motorista confirmado",
   "clientDriverAcceptedMessage": "O motorista aceitou a viagem.",
+  "clientDriverOnTheWayStatus": "Motorista a caminho",
+  "clientDriverArrivedStatus": "Motorista chegou à recolha",
   "clientNotAttendedTitle": "Motorista indisponível",
   "clientNotAttendedMessage": "O motorista não conseguiu aceitar. Tente novamente.",
   "clientRequestFailedTitle": "Pedido falhou",
   "clientRequestFailedMessage": "Não foi possível pedir a viagem agora.",
+  "clientCancelTripCta": "Cancelar viagem",
+  "clientCancelTripConfirmTitle": "Cancelar viagem?",
+  "clientCancelTripConfirmMessage": "O cancelamento termina a viagem imediatamente.",
+  "clientCancelTripConfirmCta": "Confirmar cancelamento",
+  "clientCancelTripFeeHint": "Poderá ser aplicada uma taxa de cancelamento dependendo do estado atual.",
+  "clientCancelTripFailedMessage": "Não foi possível cancelar a viagem.",
+  "clientCancelTripNoFeeMessage": "Cancelamento sem custos.",
+  "clientCancelTripFeeMessage": "Taxa de cancelamento aplicada: {amount} €.",
+  "@clientCancelTripFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "clientCancelTripResetCta": "Pedir nova viagem",
+  "clientTripCancelledTitle": "Viagem cancelada",
+  "clientTripCancelledMessage": "A viagem foi cancelada.",
+  "clientTripCancelledByDriverTitle": "Motorista cancelou",
+  "clientTripCancelledByDriverMessage": "O motorista cancelou a viagem.",
+  "keepTripCta": "Manter viagem",
+  "driverCancelTripCta": "Cancelar viagem",
+  "driverCancelTripTitle": "Cancelar viagem",
+  "driverCancelTripSubtitle": "Selecione um motivo para registo.",
+  "driverCancelTripReasonLabel": "Motivo",
+  "driverCancelTripNoteLabel": "Nota adicional (opcional)",
+  "driverCancelTripNoteHint": "Escreva um detalhe, se necessário.",
+  "driverCancelTripConfirmCta": "Confirmar cancelamento",
+  "driverCancelTripFailedMessage": "Não foi possível cancelar a viagem.",
+  "driverCancelReasonVehicleIssue": "Problema no veículo",
+  "driverCancelReasonUnsafeConditions": "Condições inseguras",
+  "driverCancelReasonDelayedTooLong": "Atraso demasiado longo",
+  "driverCancelReasonOther": "Outro motivo",
+  "requestExtraTimeCta": "Pedir tempo extra",
+  "extensionAcceptCta": "Aceitar tempo extra",
+  "extensionDeclineCta": "Recusar tempo extra",
+  "extensionRequestPendingMessage": "Pedido de tempo extra enviado.",
+  "extensionRequestAcceptedMessage": "Tempo extra aprovado.",
+  "extensionRequestDeclinedMessage": "Tempo extra recusado.",
+  "extensionRequestExpiredMessage": "Janela de tempo extra terminou.",
+  "clientDebtLimitTitle": "Não foi possível pedir a viagem",
+  "clientDebtLimitMessage": "O seu saldo atingiu o limite de dívida. Recarregue para pedir uma nova viagem.",
+  "driverDetailsLoadingMessage": "A carregar os detalhes do motorista.",
+  "driverDetailsFailedMessage": "Não foi possível carregar os detalhes do motorista.",
   "loadingAvailabilityTitle": "A verificar disponibilidade",
   "loadingAvailabilityMessage": "A obter o seu estado atual.",
   "errorAvailabilityTitle": "Disponibilidade indisponível",
@@ -115,12 +159,47 @@
       "dropoffLng": {}
     }
   },
+  "driverNavigateToPickupTitle": "Navegar para a recolha",
+  "driverMarkEnRouteCta": "A caminho da recolha",
+  "driverMarkArrivedCta": "Cheguei à recolha",
+  "driverStartTripCta": "Iniciar viagem",
+  "driverArriveDestinationCta": "Chegar ao destino",
+  "driverStartExtensionWindowCta": "Iniciar janela de extensão",
+  "driverFinalizeTripCta": "Finalizar viagem",
   "loadingReservationsTitle": "A carregar reservas",
   "loadingReservationsMessage": "A obter as suas reservas.",
   "errorReservationsTitle": "Reservas indisponíveis",
   "errorReservationsMessage": "Não foi possível carregar as reservas.",
   "emptyReservationsTitle": "Sem reservas",
   "emptyReservationsMessage": "Não existem reservas futuras.",
+  "createReservationCta": "Criar reserva",
+  "createReservationTitle": "Nova reserva",
+  "createReservationSubmitCta": "Confirmar reserva",
+  "createReservationErrorTitle": "Não foi possível criar a reserva",
+  "reservationDateLabel": "Data da reserva",
+  "reservationDatePlaceholder": "Selecione uma data.",
+  "reservationDateRequiredError": "Selecione uma data.",
+  "reservationTimeLabel": "Hora da reserva",
+  "reservationTimePlaceholder": "Selecione uma hora.",
+  "reservationTimeRequiredError": "Selecione uma hora.",
+  "selectDateCta": "Escolher data",
+  "selectTimeCta": "Escolher hora",
+  "reservationPickupSectionTitle": "Local de recolha",
+  "reservationPickupLatitudeLabel": "Latitude da recolha",
+  "reservationPickupLongitudeLabel": "Longitude da recolha",
+  "reservationDestinationSectionTitle": "Destino",
+  "reservationDestinationLatitudeLabel": "Latitude do destino",
+  "reservationDestinationLongitudeLabel": "Longitude do destino",
+  "reservationPastTimeError": "A hora selecionada já passou. Escolha outro horário.",
+  "reservationDriverUnavailableError": "Não há motoristas disponíveis para esse horário.",
+  "reservationVehicleUnavailableError": "Não há veículos disponíveis para esse horário.",
+  "reservationCoordinateInvalidError": "Introduza uma coordenada válida.",
+  "genericErrorMessage": "Ocorreu um erro inesperado. Tente novamente.",
+  "reservationStatusScheduled": "Estado: agendada",
+  "reservationStatusDispatched": "Estado: em despacho",
+  "reservationStatusCompleted": "Estado: concluída",
+  "reservationStatusFailed": "Estado: não atendida",
+  "reservationFailedMessage": "Não foi possível atribuir um motorista a tempo.",
   "reservationScheduledLabel": "Agendada para {date} às {time}",
   "@reservationScheduledLabel": {
     "placeholders": {
@@ -259,6 +338,18 @@
       "amount": {}
     }
   },
+  "tariffWaitingPerMinuteLabel": "Espera por minuto {amount} €",
+  "@tariffWaitingPerMinuteLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffPenaltyLabel": "Penalização {amount} €",
+  "@tariffPenaltyLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "tariffMinimumFareLabel": "Tarifa mínima {amount} €",
   "@tariffMinimumFareLabel": {
     "placeholders": {
@@ -266,6 +357,24 @@
     }
   },
   "tariffMultipliersTitle": "Multiplicadores",
+  "tariffHolidayMultiplierLabel": "Feriado {multiplier}×",
+  "@tariffHolidayMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffTimeBandMultiplierLabel": "Faixa horária {multiplier}×",
+  "@tariffTimeBandMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "tariffWeekdayMultiplierLabel": "Dia útil {multiplier}×",
+  "@tariffWeekdayMultiplierLabel": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
   "tariffPeakMultiplierLabel": "Pico {multiplier}×",
   "@tariffPeakMultiplierLabel": {
     "placeholders": {
@@ -535,6 +644,8 @@
   "tripStatusLabel": "Estado",
   "tripFareLabel": "Tarifa",
   "tripDistanceLabel": "Distância",
+  "tripWaitingLabel": "Tempo de espera",
+  "tripDurationLabel": "Duração da viagem",
   "tripEtaLabel": "ETA",
   "paymentSummaryTitle": "Resumo do pagamento",
   "paymentSummarySubtitle": "Revise o resumo da viagem e confirme o método de pagamento.",
@@ -586,6 +697,8 @@
   "tripStatusAccepted": "Aceite",
   "tripStatusArrived": "Chegado",
   "tripStatusInProgress": "Em curso",
+  "tripStatusAtDestination": "Chegou ao destino",
+  "tripStatusExtensionWindow": "Janela de extensão (1 min)",
   "tripStatusCompleted": "Concluído",
   "tripStatusCancelled": "Cancelado",
   "acceptTripCta": "Aceitar viagem",
@@ -648,6 +761,10 @@
       "name": {}
     }
   },
+  "driverNameLabel": "Motorista",
+  "@driverNameLabel": {},
+  "vehicleInfoLabel": "Veículo",
+  "@vehicleInfoLabel": {},
   "vehicleLabel": "Veículo: {model} • {plate}",
   "@vehicleLabel": {
     "placeholders": {

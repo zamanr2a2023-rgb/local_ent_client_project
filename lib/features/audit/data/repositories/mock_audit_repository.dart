@@ -14,4 +14,10 @@ class MockAuditRepository implements AuditRepository {
     log('Audit log watch started.', name: 'MockAuditRepository');
     return _store.watchAuditLog();
   }
+
+  @override
+  Future<void> appendEntry(AuditLogEntry entry) async {
+    log('Appending audit entry ${entry.action}.', name: 'MockAuditRepository');
+    _store.appendAuditLog(entry);
+  }
 }

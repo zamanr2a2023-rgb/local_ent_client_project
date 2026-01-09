@@ -8,22 +8,32 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/spacing.dart';
+import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
-import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
+import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../domain/entities/map_availability_reason.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../domain/use_cases/get_map_availability.dart';
 import '../../domain/use_cases/load_available_drivers.dart';
 import '../../../../app/di/injection.dart';
+import '../../../profiles/domain/entities/user_profile.dart';
+import '../../../profiles/domain/use_cases/fetch_user_profile.dart';
+import '../../../trips/domain/entities/extension_request_status.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
+import '../../../trips/domain/use_cases/can_request_extension.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
+import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
+import '../../../trips/domain/use_cases/request_trip_extension.dart';
+import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../widgets/map_surface.dart';
 
 class ClientRequestRideScreen extends StatelessWidget {
@@ -39,7 +49,15 @@ class ClientRequestRideScreen extends StatelessWidget {
         createImmediateTripRequestUseCase:
             serviceLocator<CreateImmediateTripRequestUseCase>(),
         assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
+        cancelTripByClientUseCase:
+            serviceLocator<CancelTripByClientUseCase>(),
         watchTripUseCase: serviceLocator<WatchTripUseCase>(),
+        fetchUserProfileUseCase: serviceLocator<FetchUserProfileUseCase>(),
+        fetchVehicleUseCase: serviceLocator<FetchVehicleUseCase>(),
+        canRequestExtensionUseCase:
+            serviceLocator<CanRequestExtensionUseCase>(),
+        requestTripExtensionUseCase:
+            serviceLocator<RequestTripExtensionUseCase>(),
       ),
       child: const _ClientRequestRideView(),
     );
@@ -83,11 +101,13 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
               ),
             )
             .toSet();
+        final polylines = _buildPolylines(context, state.activeTrip);
         final routePreview = _buildRoutePreview(context, state.activeTrip);
 
         return MapSurface(
           cameraPosition: _defaultCamera,
           markers: markers,
+          polylines: polylines,
           mapAvailable: state.mapStatus != ClientRequestMapStatus.error,
           routePreview: routePreview,
           overlayTitle: _overlayTitle(context, state),
@@ -96,6 +116,23 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         );
       },
     );
+  }
+
+  Set<Polyline> _buildPolylines(BuildContext context, Trip? trip) {
+    if (trip == null || trip.routePoints.length < 2) {
+      return const {};
+    }
+    final points = trip.routePoints
+        .map((point) => LatLng(point.latitude, point.longitude))
+        .toList(growable: false);
+    return {
+      Polyline(
+        polylineId: const PolylineId('trip-route'),
+        color: Theme.of(context).colorScheme.primary,
+        width: 4,
+        points: points,
+      ),
+    };
   }
 
   String _overlayTitle(
@@ -108,11 +145,15 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestStatus.searching:
         return l10n.clientRequestingRideTitle;
       case ClientRequestStatus.assigned:
-        return l10n.clientDriverAssignedTitle;
+        return _trackingOverlayTitle(context, state);
       case ClientRequestStatus.accepted:
-        return l10n.clientDriverAcceptedTitle;
+        return _trackingOverlayTitle(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedTitle;
+      case ClientRequestStatus.cancelledByClient:
+        return l10n.clientTripCancelledTitle;
+      case ClientRequestStatus.cancelledByDriver:
+        return l10n.clientTripCancelledByDriverTitle;
       case ClientRequestStatus.failed:
         return l10n.clientRequestFailedTitle;
       case ClientRequestStatus.idle:
@@ -140,11 +181,15 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestStatus.searching:
         return l10n.clientRequestingRideMessage;
       case ClientRequestStatus.assigned:
-        return l10n.clientDriverAssignedMessage;
+        return _trackingOverlayMessage(context, state);
       case ClientRequestStatus.accepted:
-        return l10n.clientDriverAcceptedMessage;
+        return _trackingOverlayMessage(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedMessage;
+      case ClientRequestStatus.cancelledByClient:
+        return l10n.clientTripCancelledMessage;
+      case ClientRequestStatus.cancelledByDriver:
+        return l10n.clientTripCancelledByDriverMessage;
       case ClientRequestStatus.failed:
         return l10n.clientRequestFailedMessage;
       case ClientRequestStatus.idle:
@@ -162,6 +207,28 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     }
   }
 
+  String _trackingOverlayTitle(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return context.l10n.tripTrackingTitle;
+    }
+    return context.l10n.tripTrackingTitle;
+  }
+
+  String _trackingOverlayMessage(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return context.l10n.tripDataUnavailableMessage;
+    }
+    return _clientStatusLabel(context, trip.status);
+  }
+
   Widget _overlayContent(
     BuildContext context,
     ClientRequestRideState state,
@@ -176,17 +243,9 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
           message: l10n.clientRequestingRideMessage,
         );
       case ClientRequestStatus.assigned:
-        return _TripSummaryCard(
-          title: l10n.clientDriverAssignedTitle,
-          message: l10n.clientDriverAssignedMessage,
-          trip: state.activeTrip,
-        );
+        return _TripTrackingContent(state: state);
       case ClientRequestStatus.accepted:
-        return _TripSummaryCard(
-          title: l10n.clientDriverAcceptedTitle,
-          message: l10n.clientDriverAcceptedMessage,
-          trip: state.activeTrip,
-        );
+        return _TripTrackingContent(state: state);
       case ClientRequestStatus.notAttended:
         return AppStateView(
           variant: AppStateViewVariant.empty,
@@ -199,11 +258,35 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
             variant: AppButtonVariant.secondary,
           ),
         );
+      case ClientRequestStatus.cancelledByClient:
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.clientTripCancelledTitle,
+          message: _cancelledMessage(context, state),
+          action: AppButton(
+            label: l10n.clientCancelTripResetCta,
+            onPressed: () =>
+                context.read<ClientRequestRideCubit>().resetRequest(),
+            variant: AppButtonVariant.secondary,
+          ),
+        );
+      case ClientRequestStatus.cancelledByDriver:
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.clientTripCancelledByDriverTitle,
+          message: _cancelledMessage(context, state),
+          action: AppButton(
+            label: l10n.clientCancelTripResetCta,
+            onPressed: () =>
+                context.read<ClientRequestRideCubit>().resetRequest(),
+            variant: AppButtonVariant.secondary,
+          ),
+        );
       case ClientRequestStatus.failed:
         return AppStateView(
           variant: AppStateViewVariant.error,
-          title: l10n.clientRequestFailedTitle,
-          message: l10n.clientRequestFailedMessage,
+          title: _requestFailureTitle(context, state.requestFailureReason),
+          message: _requestFailureMessage(context, state.requestFailureReason),
           action: AppButton(
             label: l10n.retryAction,
             onPressed: () =>
@@ -277,6 +360,34 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     }
   }
 
+  String _requestFailureTitle(
+    BuildContext context,
+    ClientRequestFailureReason reason,
+  ) {
+    final l10n = context.l10n;
+    switch (reason) {
+      case ClientRequestFailureReason.debtLimit:
+        return l10n.clientDebtLimitTitle;
+      case ClientRequestFailureReason.none:
+      case ClientRequestFailureReason.unknown:
+        return l10n.clientRequestFailedTitle;
+    }
+  }
+
+  String _requestFailureMessage(
+    BuildContext context,
+    ClientRequestFailureReason reason,
+  ) {
+    final l10n = context.l10n;
+    switch (reason) {
+      case ClientRequestFailureReason.debtLimit:
+        return l10n.clientDebtLimitMessage;
+      case ClientRequestFailureReason.none:
+      case ClientRequestFailureReason.unknown:
+        return l10n.clientRequestFailedMessage;
+    }
+  }
+
   MapSurfaceRoutePreview _buildRoutePreview(
     BuildContext context,
     Trip? activeTrip,
@@ -332,6 +443,13 @@ class ClientRequestRideState {
     this.activeTrip,
     this.clientId,
     this.isRequesting = false,
+    this.driverProfile,
+    this.vehicle,
+    this.driverDetailsStatus = DriverDetailsStatus.idle,
+    this.requestFailureReason = ClientRequestFailureReason.none,
+    this.canRequestExtension = false,
+    this.isCancelling = false,
+    this.cancelFailed = false,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -341,6 +459,13 @@ class ClientRequestRideState {
   final Trip? activeTrip;
   final String? clientId;
   final bool isRequesting;
+  final UserProfile? driverProfile;
+  final Vehicle? vehicle;
+  final DriverDetailsStatus driverDetailsStatus;
+  final ClientRequestFailureReason requestFailureReason;
+  final bool canRequestExtension;
+  final bool isCancelling;
+  final bool cancelFailed;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -350,6 +475,13 @@ class ClientRequestRideState {
     Trip? activeTrip,
     String? clientId,
     bool? isRequesting,
+    UserProfile? driverProfile,
+    Vehicle? vehicle,
+    DriverDetailsStatus? driverDetailsStatus,
+    ClientRequestFailureReason? requestFailureReason,
+    bool? canRequestExtension,
+    bool? isCancelling,
+    bool? cancelFailed,
   }) {
     return ClientRequestRideState(
       mapStatus: mapStatus ?? this.mapStatus,
@@ -359,6 +491,14 @@ class ClientRequestRideState {
       activeTrip: activeTrip ?? this.activeTrip,
       clientId: clientId ?? this.clientId,
       isRequesting: isRequesting ?? this.isRequesting,
+      driverProfile: driverProfile ?? this.driverProfile,
+      vehicle: vehicle ?? this.vehicle,
+      driverDetailsStatus: driverDetailsStatus ?? this.driverDetailsStatus,
+      requestFailureReason:
+          requestFailureReason ?? this.requestFailureReason,
+      canRequestExtension: canRequestExtension ?? this.canRequestExtension,
+      isCancelling: isCancelling ?? this.isCancelling,
+      cancelFailed: cancelFailed ?? this.cancelFailed,
     );
   }
 }
@@ -369,12 +509,22 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     required LoadAvailableDriversUseCase loadAvailableDriversUseCase,
     required CreateImmediateTripRequestUseCase createImmediateTripRequestUseCase,
     required AssignDriverUseCase assignDriverUseCase,
+    required CancelTripByClientUseCase cancelTripByClientUseCase,
     required WatchTripUseCase watchTripUseCase,
+    required FetchUserProfileUseCase fetchUserProfileUseCase,
+    required FetchVehicleUseCase fetchVehicleUseCase,
+    required CanRequestExtensionUseCase canRequestExtensionUseCase,
+    required RequestTripExtensionUseCase requestTripExtensionUseCase,
   })  : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
         _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
         _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
         _assignDriverUseCase = assignDriverUseCase,
+        _cancelTripByClientUseCase = cancelTripByClientUseCase,
         _watchTripUseCase = watchTripUseCase,
+        _fetchUserProfileUseCase = fetchUserProfileUseCase,
+        _fetchVehicleUseCase = fetchVehicleUseCase,
+        _canRequestExtensionUseCase = canRequestExtensionUseCase,
+        _requestTripExtensionUseCase = requestTripExtensionUseCase,
         super(
           const ClientRequestRideState(
             mapStatus: ClientRequestMapStatus.loading,
@@ -386,7 +536,12 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   final LoadAvailableDriversUseCase _loadAvailableDriversUseCase;
   final CreateImmediateTripRequestUseCase _createImmediateTripRequestUseCase;
   final AssignDriverUseCase _assignDriverUseCase;
+  final CancelTripByClientUseCase _cancelTripByClientUseCase;
   final WatchTripUseCase _watchTripUseCase;
+  final FetchUserProfileUseCase _fetchUserProfileUseCase;
+  final FetchVehicleUseCase _fetchVehicleUseCase;
+  final CanRequestExtensionUseCase _canRequestExtensionUseCase;
+  final RequestTripExtensionUseCase _requestTripExtensionUseCase;
   StreamSubscription<Trip>? _tripSubscription;
 
   Future<void> load({required String clientId}) async {
@@ -400,6 +555,12 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         failureReason: null,
         activeTrip: null,
         isRequesting: false,
+        driverProfile: null,
+        vehicle: null,
+        driverDetailsStatus: DriverDetailsStatus.idle,
+        requestFailureReason: ClientRequestFailureReason.none,
+        isCancelling: false,
+        cancelFailed: false,
       ),
     );
     await _loadMapAndDrivers();
@@ -484,6 +645,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         state.copyWith(
           activeTrip: trip,
           requestStatus: ClientRequestStatus.searching,
+          requestFailureReason: ClientRequestFailureReason.none,
         ),
       );
       final assigned = await _assignDriverUseCase.execute(trip.id);
@@ -494,9 +656,19 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
           activeTrip: assigned,
           requestStatus: ClientRequestStatus.assigned,
           isRequesting: false,
+          requestFailureReason: ClientRequestFailureReason.none,
         ),
       );
+      await _loadDriverDetails(assigned);
       await _watchTrip(assigned.id);
+    } on TripRequestBlockedException {
+      emit(
+        state.copyWith(
+          requestStatus: ClientRequestStatus.failed,
+          isRequesting: false,
+          requestFailureReason: ClientRequestFailureReason.debtLimit,
+        ),
+      );
     } catch (error, stackTrace) {
       log(
         'ClientRequestRideCubit: failed to request ride.',
@@ -508,6 +680,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         state.copyWith(
           requestStatus: ClientRequestStatus.failed,
           isRequesting: false,
+          requestFailureReason: ClientRequestFailureReason.unknown,
         ),
       );
     }
@@ -522,8 +695,120 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         requestStatus: ClientRequestStatus.idle,
         activeTrip: null,
         isRequesting: false,
+        driverProfile: null,
+        vehicle: null,
+        driverDetailsStatus: DriverDetailsStatus.idle,
+        requestFailureReason: ClientRequestFailureReason.none,
+        canRequestExtension: false,
+        isCancelling: false,
+        cancelFailed: false,
       ),
     );
+  }
+
+  Future<void> requestExtension() async {
+    final trip = state.activeTrip;
+    if (trip == null || !state.canRequestExtension) {
+      return;
+    }
+    log('ClientRequestRideCubit: requesting extension tripId=${trip.id}.',
+        name: 'ClientRequestRideCubit');
+    try {
+      await _requestTripExtensionUseCase.execute(trip.id);
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: extension request failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<void> cancelTrip() async {
+    final trip = state.activeTrip;
+    if (trip == null || state.isCancelling) {
+      return;
+    }
+    emit(state.copyWith(isCancelling: true, cancelFailed: false));
+    try {
+      await _cancelTripByClientUseCase.execute(trip.id);
+      emit(state.copyWith(isCancelling: false, cancelFailed: false));
+    } on TripCancellationNotAllowedException {
+      emit(state.copyWith(isCancelling: false, cancelFailed: true));
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: cancellation failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(isCancelling: false, cancelFailed: true));
+    }
+  }
+
+  Future<void> reloadDriverDetails() async {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return;
+    }
+    await _loadDriverDetails(trip, forceRefresh: true);
+  }
+
+  Future<void> _loadDriverDetails(
+    Trip trip, {
+    bool forceRefresh = false,
+  }) async {
+    final driverId = trip.driverId;
+    if (driverId == null) {
+      emit(
+        state.copyWith(
+          driverProfile: null,
+          vehicle: null,
+          driverDetailsStatus: DriverDetailsStatus.idle,
+        ),
+      );
+      return;
+    }
+    if (!forceRefresh &&
+        state.driverDetailsStatus == DriverDetailsStatus.ready &&
+        state.driverProfile?.id == driverId &&
+        state.vehicle?.id == trip.vehicleId) {
+      return;
+    }
+    log(
+      'ClientRequestRideCubit: loading driver details for tripId=${trip.id}.',
+      name: 'ClientRequestRideCubit',
+    );
+    emit(
+      state.copyWith(
+        driverDetailsStatus: DriverDetailsStatus.loading,
+        driverProfile: null,
+        vehicle: null,
+      ),
+    );
+    try {
+      final driverProfile = await _fetchUserProfileUseCase.execute(driverId);
+      Vehicle? vehicle;
+      if (trip.vehicleId != null) {
+        vehicle = await _fetchVehicleUseCase.execute(trip.vehicleId!);
+      }
+      emit(
+        state.copyWith(
+          driverProfile: driverProfile,
+          vehicle: vehicle,
+          driverDetailsStatus: DriverDetailsStatus.ready,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: driver details load failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(driverDetailsStatus: DriverDetailsStatus.error));
+    }
   }
 
   Future<void> _watchTrip(String tripId) async {
@@ -535,8 +820,12 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
           state.copyWith(
             activeTrip: trip,
             requestStatus: nextStatus,
+            canRequestExtension: _canRequestExtensionUseCase.execute(trip),
+            cancelFailed: false,
+            isCancelling: false,
           ),
         );
+        _loadDriverDetails(trip);
       },
       onError: (error, stackTrace) {
         log(
@@ -567,6 +856,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         return ClientRequestStatus.accepted;
       case TripStatus.declined:
         return ClientRequestStatus.notAttended;
+      case TripStatus.cancelledByClient:
+        return ClientRequestStatus.cancelledByClient;
+      case TripStatus.cancelledByDriver:
+        return ClientRequestStatus.cancelledByDriver;
     }
   }
 
@@ -586,8 +879,14 @@ enum ClientRequestStatus {
   assigned,
   accepted,
   notAttended,
+  cancelledByClient,
+  cancelledByDriver,
   failed,
 }
+
+enum DriverDetailsStatus { idle, loading, ready, error }
+
+enum ClientRequestFailureReason { none, debtLimit, unknown }
 
 const GeoPoint _defaultPickup =
     GeoPoint(latitude: 38.7223, longitude: -9.1393);
@@ -600,69 +899,354 @@ String _formatCoordinateLabel(BuildContext context, GeoPoint point) {
   return '$latitude, $longitude';
 }
 
-class _TripSummaryCard extends StatelessWidget {
-  const _TripSummaryCard({
-    required this.title,
-    required this.message,
-    required this.trip,
-  });
+class _TripTrackingContent extends StatelessWidget {
+  const _TripTrackingContent({required this.state});
 
-  final String title;
-  final String message;
-  final Trip? trip;
+  final ClientRequestRideState state;
 
   @override
   Widget build(BuildContext context) {
+    final trip = state.activeTrip;
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final pickup = trip?.pickup ?? _defaultPickup;
-    final destination = trip?.dropoff ?? _defaultDestination;
+    if (trip == null) {
+      return AppStateView(
+        variant: AppStateViewVariant.empty,
+        title: l10n.tripTrackingTitle,
+        message: l10n.tripDataUnavailableMessage,
+      );
+    }
+    final details = <TripTrackingDetail>[];
+    final driverProfile = state.driverProfile;
+    if (driverProfile != null) {
+      details.add(
+        TripTrackingDetail(
+          label: l10n.driverNameLabel,
+          value: driverProfile.displayName,
+        ),
+      );
+    }
+    final vehicle = state.vehicle;
+    if (vehicle != null) {
+      details.add(
+        TripTrackingDetail(
+          label: l10n.vehicleInfoLabel,
+          value: l10n.vehicleLabel(
+            '${vehicle.make} ${vehicle.model}',
+            vehicle.licensePlate,
+          ),
+        ),
+      );
+    }
+    details.addAll(
+      _buildMetricDetails(context, trip),
+    );
 
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text(message, style: textTheme.bodyMedium),
-          const SizedBox(height: AppSpacing.md),
-          _TripSummaryRow(
-            label: l10n.pickupLabel,
-            value: _formatCoordinateLabel(context, pickup),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _TripSummaryRow(
-            label: l10n.destinationLabel,
-            value: _formatCoordinateLabel(context, destination),
-          ),
-        ],
-      ),
+    return TripTrackingCard(
+      title: l10n.tripTrackingTitle,
+      statusLabel: l10n.tripStatusLabel,
+      statusValue: _clientStatusLabel(context, trip.status),
+      details: details,
+      footer: _buildTrackingFooter(context, state),
     );
   }
-}
 
-class _TripSummaryRow extends StatelessWidget {
-  const _TripSummaryRow({required this.label, required this.value});
+  Widget? _buildTrackingFooter(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final extensionContent = _buildExtensionFooter(context, state);
+    final cancelContent = _buildCancelFooter(context, state);
+    if (extensionContent == null && cancelContent == null) {
+      return null;
+    }
+    switch (state.driverDetailsStatus) {
+      case DriverDetailsStatus.loading:
+        return _buildFooterSection(
+          context,
+          [
+            Text(
+              context.l10n.driverDetailsLoadingMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            ..._buildFooterContent(extensionContent, cancelContent),
+          ],
+        );
+      case DriverDetailsStatus.error:
+        return _buildFooterSection(
+          context,
+          [
+            Text(
+              context.l10n.driverDetailsFailedMessage,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: context.l10n.retryAction,
+              onPressed: () =>
+                  context.read<ClientRequestRideCubit>().reloadDriverDetails(),
+              variant: AppButtonVariant.secondary,
+              isFullWidth: true,
+            ),
+            ..._buildFooterContent(extensionContent, cancelContent),
+          ],
+        );
+      case DriverDetailsStatus.idle:
+        return _buildFooterSection(
+          context,
+          [
+            Text(
+              context.l10n.tripDataUnavailableMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            ..._buildFooterContent(extensionContent, cancelContent),
+          ],
+        );
+      case DriverDetailsStatus.ready:
+        return _buildFooterSection(
+          context,
+          _buildFooterContent(extensionContent, cancelContent),
+        );
+    }
+  }
 
-  final String label;
-  final String value;
+  List<Widget> _buildFooterContent(
+    Widget? extensionContent,
+    Widget? cancelContent,
+  ) {
+    final items = <Widget>[];
+    if (extensionContent != null) {
+      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(extensionContent);
+    }
+    if (cancelContent != null) {
+      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(cancelContent);
+    }
+    return items;
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget? _buildCancelFooter(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null || !_canCancelTrip(trip.status)) {
+      return null;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: 120,
-          child: Text(label, style: textTheme.bodySmall),
-        ),
-        Expanded(
-          child: Text(value, style: textTheme.bodyMedium),
+        if (state.cancelFailed)
+          Text(
+            context.l10n.clientCancelTripFailedMessage,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
+          ),
+        if (state.cancelFailed) const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: context.l10n.clientCancelTripCta,
+          isFullWidth: true,
+          isLoading: state.isCancelling,
+          variant: AppButtonVariant.danger,
+          onPressed: state.isCancelling
+              ? null
+              : () => _confirmClientCancellation(context),
         ),
       ],
     );
   }
+
+  Future<void> _confirmClientCancellation(BuildContext context) async {
+    final l10n = context.l10n;
+    final confirm = await AppBottomSheet.show<bool>(
+      context: context,
+      title: l10n.clientCancelTripConfirmTitle,
+      subtitle: l10n.clientCancelTripConfirmMessage,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.clientCancelTripFeeHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: l10n.keepTripCta,
+                  variant: AppButtonVariant.secondary,
+                  isFullWidth: true,
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: AppButton(
+                  label: l10n.clientCancelTripConfirmCta,
+                  variant: AppButtonVariant.danger,
+                  isFullWidth: true,
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || confirm != true) {
+      return;
+    }
+    context.read<ClientRequestRideCubit>().cancelTrip();
+  }
+
+  bool _canCancelTrip(TripStatus status) {
+    return status == TripStatus.requested ||
+        status == TripStatus.assigned ||
+        status == TripStatus.accepted ||
+        status == TripStatus.enRoute ||
+        status == TripStatus.arrived;
+  }
+
+  Widget? _buildExtensionFooter(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return null;
+    }
+    final l10n = context.l10n;
+    switch (trip.extensionStatus) {
+      case ExtensionRequestStatus.requested:
+        return Text(
+          l10n.extensionRequestPendingMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.accepted:
+        return Text(
+          l10n.extensionRequestAcceptedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.declined:
+        return Text(
+          l10n.extensionRequestDeclinedMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.expired:
+        return Text(
+          l10n.extensionRequestExpiredMessage,
+          style: Theme.of(context).textTheme.bodySmall,
+        );
+      case ExtensionRequestStatus.none:
+        break;
+    }
+    if (!state.canRequestExtension) {
+      return null;
+    }
+    return AppButton(
+      label: l10n.requestExtraTimeCta,
+      onPressed: () =>
+          context.read<ClientRequestRideCubit>().requestExtension(),
+      isFullWidth: true,
+      variant: AppButtonVariant.secondary,
+    );
+  }
+
+  Widget _buildFooterSection(
+    BuildContext context,
+    List<Widget> children,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+}
+
+List<TripTrackingDetail> _buildMetricDetails(
+  BuildContext context,
+  Trip trip,
+) {
+  final l10n = context.l10n;
+  final durationMinutes = (trip.tripDurationSeconds / 60).floor();
+  final distanceKm = trip.tripDistanceMeters / 1000;
+  final formattedDistance = formatDecimal(context, distanceKm, 1);
+  return [
+    TripTrackingDetail(
+      label: l10n.tripWaitingLabel,
+      value: l10n.durationMinutesValue(trip.waitingMinutes),
+    ),
+    TripTrackingDetail(
+      label: l10n.tripDurationLabel,
+      value: l10n.durationMinutesValue(durationMinutes),
+    ),
+    TripTrackingDetail(
+      label: l10n.tripDistanceLabel,
+      value: l10n.distanceValue(formattedDistance),
+    ),
+  ];
+}
+
+String _clientStatusLabel(BuildContext context, TripStatus status) {
+  final l10n = context.l10n;
+  switch (status) {
+    case TripStatus.requested:
+      return l10n.tripStatusRequested;
+    case TripStatus.assigned:
+      return l10n.tripStatusAssigned;
+    case TripStatus.accepted:
+      return l10n.tripStatusAccepted;
+    case TripStatus.enRoute:
+      return l10n.clientDriverOnTheWayStatus;
+    case TripStatus.arrived:
+      return l10n.clientDriverArrivedStatus;
+    case TripStatus.inTrip:
+      return l10n.tripStatusInProgress;
+    case TripStatus.atDestination:
+      return l10n.tripStatusAtDestination;
+    case TripStatus.extensionWindow:
+      return l10n.tripStatusExtensionWindow;
+    case TripStatus.finalized:
+      return l10n.tripStatusFinalized;
+    case TripStatus.charged:
+      return l10n.tripStatusCharged;
+    case TripStatus.declined:
+      return l10n.tripStatusDeclined;
+    case TripStatus.cancelledByClient:
+      return l10n.tripStatusCancelledClient;
+    case TripStatus.cancelledByDriver:
+      return l10n.tripStatusCancelledDriver;
+  }
+}
+
+String _cancelledMessage(
+  BuildContext context,
+  ClientRequestRideState state,
+) {
+  final l10n = context.l10n;
+  final baseMessage =
+      state.requestStatus == ClientRequestStatus.cancelledByDriver
+          ? l10n.clientTripCancelledByDriverMessage
+          : l10n.clientTripCancelledMessage;
+  final trip = state.activeTrip;
+  if (trip == null) {
+    return baseMessage;
+  }
+  final feeCents = trip.actualFareCents;
+  if (feeCents == null) {
+    return baseMessage;
+  }
+  if (feeCents == 0) {
+    return state.requestStatus == ClientRequestStatus.cancelledByDriver
+        ? baseMessage
+        : l10n.clientCancelTripNoFeeMessage;
+  }
+  final formatted = (feeCents / 100).toStringAsFixed(2);
+  return l10n.clientCancelTripFeeMessage(formatted);
 }

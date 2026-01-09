@@ -120,6 +120,18 @@ class _TariffConfigCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
+              l10n.tariffWaitingPerMinuteLabel(
+                (config.waitingPerMinuteCents / 100).toStringAsFixed(2),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.tariffPenaltyLabel(
+                (config.penaltyCents / 100).toStringAsFixed(2),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
               l10n.tariffMinimumFareLabel(
                 (config.minimumFareCents / 100).toStringAsFixed(2),
               ),
@@ -152,14 +164,20 @@ class _TariffMultipliersCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              l10n.tariffPeakMultiplierLabel(
-                multipliers.peakMultiplier.toStringAsFixed(2),
+              l10n.tariffHolidayMultiplierLabel(
+                multipliers.holidayMultiplier.toStringAsFixed(2),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              l10n.tariffNightMultiplierLabel(
-                multipliers.nightMultiplier.toStringAsFixed(2),
+              l10n.tariffTimeBandMultiplierLabel(
+                multipliers.timeBandMultiplier.toStringAsFixed(2),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.tariffWeekdayMultiplierLabel(
+                multipliers.weekdayMultiplier.toStringAsFixed(2),
               ),
             ),
           ],

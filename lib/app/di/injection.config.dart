@@ -22,13 +22,19 @@ import '../../features/billing/domain/use_cases/can_client_request_trip.dart';
 import '../../features/billing/domain/use_cases/compute_fare.dart';
 import '../../features/fleet/data/repositories/mock_fleet_repository.dart';
 import '../../features/fleet/domain/repositories/fleet_repository.dart';
+import '../../features/fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../features/fleet/domain/use_cases/fetch_fleet_vehicles.dart';
 import '../../features/trips/data/repositories/mock_trip_repository.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
 import '../../features/trips/domain/use_cases/assign_driver.dart';
+import '../../features/trips/domain/use_cases/can_request_extension.dart';
+import '../../features/trips/domain/use_cases/cancel_trip_by_client.dart';
+import '../../features/trips/domain/use_cases/cancel_trip_by_driver.dart';
 import '../../features/trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../features/trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../features/trips/domain/use_cases/fetch_trips.dart';
+import '../../features/trips/domain/use_cases/request_trip_extension.dart';
+import '../../features/trips/domain/use_cases/respond_trip_extension.dart';
 import '../../features/trips/domain/use_cases/update_trip_status.dart';
 import '../../features/trips/domain/use_cases/watch_driver_inbox.dart';
 import '../../features/trips/domain/use_cases/watch_trip.dart';
@@ -43,6 +49,7 @@ import '../../features/reservations/domain/repositories/reservations_repository.
 import '../../features/reservations/domain/use_cases/create_reservation.dart';
 import '../../features/reservations/domain/use_cases/dispatch_due_reservations.dart';
 import '../../features/reservations/domain/use_cases/fetch_reservations.dart';
+import '../../features/reservations/domain/use_cases/run_reservation_dispatcher.dart';
 import '../../features/shared/data/mock_data_store.dart';
 import '../../features/tariffs/data/repositories/mock_tariff_repository.dart';
 import '../../features/tariffs/domain/repositories/tariff_repository.dart';
@@ -92,6 +99,7 @@ import '../../features/map/domain/use_cases/load_available_drivers.dart';
 import '../config/app_config.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
+import '../../core/time/clock.dart';
 
 extension GetItInjectableX on GetIt {
   GetIt init() {
@@ -111,7 +119,13 @@ extension GetItInjectableX on GetIt {
         () => MockUserRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TripsRepository>(
-        () => MockTripRepository(get<MockDataStore>()),
+        () => MockTripRepository(
+          get<MockDataStore>(),
+          get<Clock>(),
+          get<TariffRepository>(),
+          get<PricingRepository>(),
+          get<BalanceRepository>(),
+        ),
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
@@ -145,7 +159,13 @@ extension GetItInjectableX on GetIt {
         () => MockUserRepository(get<MockDataStore>()),
       );
       registerLazySingleton<TripsRepository>(
-        () => MockTripRepository(get<MockDataStore>()),
+        () => MockTripRepository(
+          get<MockDataStore>(),
+          get<Clock>(),
+          get<TariffRepository>(),
+          get<PricingRepository>(),
+          get<BalanceRepository>(),
+        ),
       );
       registerLazySingleton<ReservationsRepository>(
         () => MockReservationsRepository(get<MockDataStore>()),
@@ -170,6 +190,7 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<DeviceLocationDataSource>(
       () => GeolocatorDeviceLocationDataSource(),
     );
+    registerLazySingleton<Clock>(() => SystemClock());
     registerLazySingleton<DeviceLocationRepository>(
       () => DeviceLocationRepositoryImpl(get<DeviceLocationDataSource>()),
     );
@@ -235,16 +256,44 @@ extension GetItInjectableX on GetIt {
       () => WatchSessionUseCase(get<SessionRepository>()),
     );
     registerFactory<CreateImmediateTripRequestUseCase>(
-      () => CreateImmediateTripRequestUseCase(get<TripsRepository>()),
+      () => CreateImmediateTripRequestUseCase(
+        get<TripsRepository>(),
+        get<CanClientRequestTripUseCase>(),
+      ),
     );
     registerFactory<AssignDriverUseCase>(
       () => AssignDriverUseCase(get<TripsRepository>()),
+    );
+    registerFactory<CanRequestExtensionUseCase>(
+      () => CanRequestExtensionUseCase(get<Clock>()),
+    );
+    registerFactory<CancelTripByClientUseCase>(
+      () => CancelTripByClientUseCase(
+        get<TripsRepository>(),
+        get<TariffRepository>(),
+        get<BalanceRepository>(),
+        get<AuditRepository>(),
+        get<Clock>(),
+      ),
+    );
+    registerFactory<CancelTripByDriverUseCase>(
+      () => CancelTripByDriverUseCase(
+        get<TripsRepository>(),
+        get<AuditRepository>(),
+        get<Clock>(),
+      ),
     );
     registerFactory<DriverRespondToTripUseCase>(
       () => DriverRespondToTripUseCase(get<TripsRepository>()),
     );
     registerFactory<UpdateTripStatusUseCase>(
       () => UpdateTripStatusUseCase(get<TripsRepository>()),
+    );
+    registerFactory<RequestTripExtensionUseCase>(
+      () => RequestTripExtensionUseCase(get<TripsRepository>()),
+    );
+    registerFactory<RespondTripExtensionUseCase>(
+      () => RespondTripExtensionUseCase(get<TripsRepository>()),
     );
     registerFactory<FetchTripsUseCase>(
       () => FetchTripsUseCase(get<TripsRepository>()),
@@ -256,10 +305,20 @@ extension GetItInjectableX on GetIt {
       () => WatchDriverInboxUseCase(get<TripsRepository>()),
     );
     registerFactory<CreateReservationUseCase>(
-      () => CreateReservationUseCase(get<ReservationsRepository>()),
+      () => CreateReservationUseCase(
+        get<ReservationsRepository>(),
+        get<Clock>(),
+      ),
     );
     registerFactory<DispatchDueReservationsUseCase>(
       () => DispatchDueReservationsUseCase(get<ReservationsRepository>()),
+    );
+    registerFactory<RunReservationDispatcherUseCase>(
+      () => RunReservationDispatcherUseCase(
+        get<ReservationsRepository>(),
+        get<TripsRepository>(),
+        get<Clock>(),
+      ),
     );
     registerFactory<FetchReservationsUseCase>(
       () => FetchReservationsUseCase(get<ReservationsRepository>()),
@@ -308,6 +367,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<FetchFleetVehiclesUseCase>(
       () => FetchFleetVehiclesUseCase(get<FleetRepository>()),
+    );
+    registerFactory<FetchVehicleUseCase>(
+      () => FetchVehicleUseCase(get<FleetRepository>()),
     );
     registerFactory<FetchTariffConfigUseCase>(
       () => FetchTariffConfigUseCase(get<TariffRepository>()),

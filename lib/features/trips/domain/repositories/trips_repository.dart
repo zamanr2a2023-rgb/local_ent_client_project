@@ -10,6 +10,10 @@ abstract class TripsRepository {
     required GeoPoint destination,
   });
 
+  Future<Trip> fetchTrip({
+    required String tripId,
+  });
+
   Future<Trip> assignDriver({
     required String tripId,
   });
@@ -24,6 +28,15 @@ abstract class TripsRepository {
     required TripStatus nextStatus,
   });
 
+  Future<Trip> requestExtension({
+    required String tripId,
+  });
+
+  Future<Trip> respondToExtension({
+    required String tripId,
+    required bool accepted,
+  });
+
   Future<List<Trip>> fetchTrips();
 
   Stream<Trip> watchTrip({
@@ -32,5 +45,13 @@ abstract class TripsRepository {
 
   Stream<List<Trip>> watchDriverInbox({
     required String driverId,
+  });
+
+  Future<Trip> cancelTrip({
+    required String tripId,
+    required TripStatus status,
+    int? cancellationFeeCents,
+    String? cancellationReason,
+    String? cancellationNote,
   });
 }

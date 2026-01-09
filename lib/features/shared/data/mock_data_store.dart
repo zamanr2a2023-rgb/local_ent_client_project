@@ -33,14 +33,19 @@ class MockDataStore {
     baseFareCents: 300,
     perKilometerCents: 120,
     perMinuteCents: 35,
+    waitingPerMinuteCents: 25,
+    penaltyCents: 150,
     minimumFareCents: 450,
     cancellationFeeCents: 250,
+    cancellationFeeBeforeArrivalCents: 0,
+    cancellationFeeAfterArrivalCents: 250,
     currencyCode: 'EUR',
   );
 
   TariffMultipliers _tariffMultipliers = const TariffMultipliers(
-    peakMultiplier: 1.2,
-    nightMultiplier: 1.35,
+    holidayMultiplier: 1.5,
+    timeBandMultiplier: 1.2,
+    weekdayMultiplier: 1.0,
   );
 
   int _tripCounter = 0;
@@ -215,15 +220,75 @@ class MockDataStore {
       scheduledAt: scheduledAt,
       pickup: pickup,
       dropoff: dropoff,
+      status: ReservationStatus.scheduled,
       notes: notes,
     );
     _reservations[reservationId] = reservation;
     return reservation;
   }
 
+  Reservation updateReservation(Reservation reservation) {
+    _reservations[reservation.id] = reservation;
+    return reservation;
+  }
+
+  Reservation? updateReservationStatusForTrip(
+    String tripId,
+    ReservationStatus status,
+  ) {
+    Reservation? reservation;
+    for (final entry in _reservations.values) {
+      if (entry.tripId == tripId) {
+        reservation = entry;
+        break;
+      }
+    }
+    if (reservation == null) {
+      return null;
+    }
+    final updated = reservation.copyWith(status: status);
+    _reservations[updated.id] = updated;
+    return updated;
+  }
+
+  bool hasAvailableDriverAt(DateTime scheduledAt) {
+    return _driverProfiles.values.any(
+      (profile) => profile.availability == DriverAvailability.online,
+    );
+  }
+
+  bool hasAvailableVehicleAt(DateTime scheduledAt) {
+    if (_vehicles.isEmpty) {
+      return false;
+    }
+    final busyVehicleIds = _driverProfiles.values
+        .where(
+          (profile) =>
+              profile.availability == DriverAvailability.busy &&
+              profile.currentVehicleId != null,
+        )
+        .map((profile) => profile.currentVehicleId!)
+        .toSet();
+    return _vehicles.keys.any((vehicleId) => !busyVehicleIds.contains(vehicleId));
+  }
+
   List<Reservation> dispatchDueReservations(DateTime now) {
     return _reservations.values
-        .where((reservation) => !reservation.scheduledAt.isAfter(now))
+        .where((reservation) {
+          if (reservation.status != ReservationStatus.scheduled) {
+            return false;
+          }
+          if (reservation.scheduledAt.isAfter(now)) {
+            return false;
+          }
+          final dispatchStart = DateTime(
+            reservation.scheduledAt.year,
+            reservation.scheduledAt.month,
+            reservation.scheduledAt.day,
+            5,
+          );
+          return !now.isBefore(dispatchStart);
+        })
         .toList(growable: false);
   }
 
