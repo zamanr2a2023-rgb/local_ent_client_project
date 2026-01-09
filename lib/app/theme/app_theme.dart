@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'elevation.dart';
 import 'radius.dart';
 import 'semantic/app_color_semantics.dart';
+import 'semantic/app_spacing_semantics.dart';
 import 'semantic/app_typography_semantics.dart';
 import 'typography.dart';
 
@@ -76,6 +77,20 @@ class AppTheme {
         color: colorScheme.outlineVariant,
         thickness: 1,
         space: 1,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colorScheme.surface,
+        selectedColor: colorScheme.surfaceContainerHigh,
+        disabledColor: colorScheme.surfaceContainerLow,
+        padding: AppSpacingSemantics.control.paddingCompact,
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.chip),
+        labelStyle: textTheme.labelLarge?.copyWith(
+          color: colorScheme.onSurface,
+        ),
+        secondaryLabelStyle: textTheme.labelLarge?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+        ),
+        brightness: Brightness.light,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
