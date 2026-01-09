@@ -657,6 +657,41 @@
   "errorUsersMessage": "Unable to load users.",
   "emptyUsersTitle": "No users found",
   "emptyUsersMessage": "There are no users to display.",
+  "adminUserDetailsTitle": "User details",
+  "adminUserBalanceLabel": "Balance {amount}",
+  "@adminUserBalanceLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserDebtLimitLabel": "Debt limit {amount}",
+  "@adminUserDebtLimitLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserAvailabilityLabel": "Availability {status}",
+  "@adminUserAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminUserAvailabilityOnline": "Online",
+  "adminUserAvailabilityOffline": "Offline",
+  "adminUserAvailabilityBusy": "Busy",
+  "adminUserAvailabilityUnknown": "Unknown",
+  "adminAdjustBalanceTitle": "Adjust balance",
+  "adminAdjustBalanceSubtitle": "Apply a positive or negative adjustment with a reason.",
+  "adminBalanceDeltaLabel": "Adjustment amount",
+  "adminBalanceDeltaHint": "e.g. -5.00",
+  "adminBalanceDeltaHelper": "Use negative values to decrease balance.",
+  "adminBalanceReasonLabel": "Reason",
+  "adminBalanceReasonHint": "e.g. Manual correction",
+  "adminBalanceApplyCta": "Apply adjustment",
+  "adminBalanceUpdateSuccessMessage": "Balance updated.",
+  "adminBalanceUpdateFailedMessage": "Unable to update balance.",
+  "adminBalanceDeltaInvalidMessage": "Enter a valid amount.",
+  "adminBalanceReasonRequiredMessage": "Reason is required.",
   "roleClientLabel": "Client",
   "roleDriverLabel": "Driver",
   "roleAdminLabel": "Admin",

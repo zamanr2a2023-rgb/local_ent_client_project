@@ -766,6 +766,75 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emptyUsersMessage => 'Não existem utilizadores para mostrar.';
 
   @override
+  String get adminUserDetailsTitle => 'Detalhes do utilizador';
+
+  @override
+  String adminUserBalanceLabel(Object amount) {
+    return 'Saldo $amount';
+  }
+
+  @override
+  String adminUserDebtLimitLabel(Object amount) {
+    return 'Limite de dívida $amount';
+  }
+
+  @override
+  String adminUserAvailabilityLabel(Object status) {
+    return 'Disponibilidade $status';
+  }
+
+  @override
+  String get adminUserAvailabilityOnline => 'Online';
+
+  @override
+  String get adminUserAvailabilityOffline => 'Offline';
+
+  @override
+  String get adminUserAvailabilityBusy => 'Ocupado';
+
+  @override
+  String get adminUserAvailabilityUnknown => 'Indisponível';
+
+  @override
+  String get adminAdjustBalanceTitle => 'Ajustar saldo';
+
+  @override
+  String get adminAdjustBalanceSubtitle =>
+      'Aplique um ajuste positivo ou negativo com uma justificação.';
+
+  @override
+  String get adminBalanceDeltaLabel => 'Montante do ajuste';
+
+  @override
+  String get adminBalanceDeltaHint => 'ex.: -5,00';
+
+  @override
+  String get adminBalanceDeltaHelper =>
+      'Use valores negativos para reduzir o saldo.';
+
+  @override
+  String get adminBalanceReasonLabel => 'Motivo';
+
+  @override
+  String get adminBalanceReasonHint => 'ex.: Correção manual';
+
+  @override
+  String get adminBalanceApplyCta => 'Aplicar ajuste';
+
+  @override
+  String get adminBalanceUpdateSuccessMessage => 'Saldo atualizado.';
+
+  @override
+  String get adminBalanceUpdateFailedMessage =>
+      'Não foi possível atualizar o saldo.';
+
+  @override
+  String get adminBalanceDeltaInvalidMessage => 'Introduza um valor válido.';
+
+  @override
+  String get adminBalanceReasonRequiredMessage => 'O motivo é obrigatório.';
+
+  @override
   String get roleClientLabel => 'Cliente';
 
   @override

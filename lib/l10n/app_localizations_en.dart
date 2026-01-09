@@ -750,6 +750,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyUsersMessage => 'There are no users to display.';
 
   @override
+  String get adminUserDetailsTitle => 'User details';
+
+  @override
+  String adminUserBalanceLabel(Object amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String adminUserDebtLimitLabel(Object amount) {
+    return 'Debt limit $amount';
+  }
+
+  @override
+  String adminUserAvailabilityLabel(Object status) {
+    return 'Availability $status';
+  }
+
+  @override
+  String get adminUserAvailabilityOnline => 'Online';
+
+  @override
+  String get adminUserAvailabilityOffline => 'Offline';
+
+  @override
+  String get adminUserAvailabilityBusy => 'Busy';
+
+  @override
+  String get adminUserAvailabilityUnknown => 'Unknown';
+
+  @override
+  String get adminAdjustBalanceTitle => 'Adjust balance';
+
+  @override
+  String get adminAdjustBalanceSubtitle =>
+      'Apply a positive or negative adjustment with a reason.';
+
+  @override
+  String get adminBalanceDeltaLabel => 'Adjustment amount';
+
+  @override
+  String get adminBalanceDeltaHint => 'e.g. -5.00';
+
+  @override
+  String get adminBalanceDeltaHelper =>
+      'Use negative values to decrease balance.';
+
+  @override
+  String get adminBalanceReasonLabel => 'Reason';
+
+  @override
+  String get adminBalanceReasonHint => 'e.g. Manual correction';
+
+  @override
+  String get adminBalanceApplyCta => 'Apply adjustment';
+
+  @override
+  String get adminBalanceUpdateSuccessMessage => 'Balance updated.';
+
+  @override
+  String get adminBalanceUpdateFailedMessage => 'Unable to update balance.';
+
+  @override
+  String get adminBalanceDeltaInvalidMessage => 'Enter a valid amount.';
+
+  @override
+  String get adminBalanceReasonRequiredMessage => 'Reason is required.';
+
+  @override
   String get roleClientLabel => 'Client';
 
   @override

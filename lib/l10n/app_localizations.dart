@@ -1477,6 +1477,126 @@ abstract class AppLocalizations {
   /// **'Não existem utilizadores para mostrar.'**
   String get emptyUsersMessage;
 
+  /// No description provided for @adminUserDetailsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes do utilizador'**
+  String get adminUserDetailsTitle;
+
+  /// No description provided for @adminUserBalanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo {amount}'**
+  String adminUserBalanceLabel(Object amount);
+
+  /// No description provided for @adminUserDebtLimitLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de dívida {amount}'**
+  String adminUserDebtLimitLabel(Object amount);
+
+  /// No description provided for @adminUserAvailabilityLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade {status}'**
+  String adminUserAvailabilityLabel(Object status);
+
+  /// No description provided for @adminUserAvailabilityOnline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Online'**
+  String get adminUserAvailabilityOnline;
+
+  /// No description provided for @adminUserAvailabilityOffline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Offline'**
+  String get adminUserAvailabilityOffline;
+
+  /// No description provided for @adminUserAvailabilityBusy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ocupado'**
+  String get adminUserAvailabilityBusy;
+
+  /// No description provided for @adminUserAvailabilityUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get adminUserAvailabilityUnknown;
+
+  /// No description provided for @adminAdjustBalanceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustar saldo'**
+  String get adminAdjustBalanceTitle;
+
+  /// No description provided for @adminAdjustBalanceSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplique um ajuste positivo ou negativo com uma justificação.'**
+  String get adminAdjustBalanceSubtitle;
+
+  /// No description provided for @adminBalanceDeltaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Montante do ajuste'**
+  String get adminBalanceDeltaLabel;
+
+  /// No description provided for @adminBalanceDeltaHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: -5,00'**
+  String get adminBalanceDeltaHint;
+
+  /// No description provided for @adminBalanceDeltaHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Use valores negativos para reduzir o saldo.'**
+  String get adminBalanceDeltaHelper;
+
+  /// No description provided for @adminBalanceReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get adminBalanceReasonLabel;
+
+  /// No description provided for @adminBalanceReasonHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: Correção manual'**
+  String get adminBalanceReasonHint;
+
+  /// No description provided for @adminBalanceApplyCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar ajuste'**
+  String get adminBalanceApplyCta;
+
+  /// No description provided for @adminBalanceUpdateSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo atualizado.'**
+  String get adminBalanceUpdateSuccessMessage;
+
+  /// No description provided for @adminBalanceUpdateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o saldo.'**
+  String get adminBalanceUpdateFailedMessage;
+
+  /// No description provided for @adminBalanceDeltaInvalidMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um valor válido.'**
+  String get adminBalanceDeltaInvalidMessage;
+
+  /// No description provided for @adminBalanceReasonRequiredMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motivo é obrigatório.'**
+  String get adminBalanceReasonRequiredMessage;
+
   /// No description provided for @roleClientLabel.
   ///
   /// In pt_PT, this message translates to:

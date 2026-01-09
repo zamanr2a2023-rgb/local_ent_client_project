@@ -295,6 +295,41 @@
   "errorUsersMessage": "Não foi possível carregar os utilizadores.",
   "emptyUsersTitle": "Sem utilizadores",
   "emptyUsersMessage": "Não existem utilizadores para mostrar.",
+  "adminUserDetailsTitle": "Detalhes do utilizador",
+  "adminUserBalanceLabel": "Saldo {amount}",
+  "@adminUserBalanceLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserDebtLimitLabel": "Limite de dívida {amount}",
+  "@adminUserDebtLimitLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserAvailabilityLabel": "Disponibilidade {status}",
+  "@adminUserAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminUserAvailabilityOnline": "Online",
+  "adminUserAvailabilityOffline": "Offline",
+  "adminUserAvailabilityBusy": "Ocupado",
+  "adminUserAvailabilityUnknown": "Indisponível",
+  "adminAdjustBalanceTitle": "Ajustar saldo",
+  "adminAdjustBalanceSubtitle": "Aplique um ajuste positivo ou negativo com uma justificação.",
+  "adminBalanceDeltaLabel": "Montante do ajuste",
+  "adminBalanceDeltaHint": "ex.: -5,00",
+  "adminBalanceDeltaHelper": "Use valores negativos para reduzir o saldo.",
+  "adminBalanceReasonLabel": "Motivo",
+  "adminBalanceReasonHint": "ex.: Correção manual",
+  "adminBalanceApplyCta": "Aplicar ajuste",
+  "adminBalanceUpdateSuccessMessage": "Saldo atualizado.",
+  "adminBalanceUpdateFailedMessage": "Não foi possível atualizar o saldo.",
+  "adminBalanceDeltaInvalidMessage": "Introduza um valor válido.",
+  "adminBalanceReasonRequiredMessage": "O motivo é obrigatório.",
   "roleClientLabel": "Cliente",
   "roleDriverLabel": "Motorista",
   "roleAdminLabel": "Admin",
