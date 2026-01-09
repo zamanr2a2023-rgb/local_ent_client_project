@@ -94,6 +94,7 @@ class AppButton extends StatelessWidget {
           elevation: AppElevation.floating,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
+          minimumSize: const Size(0, 48),
         );
       case AppButtonVariant.secondary:
         return ElevatedButton.styleFrom(
@@ -105,6 +106,7 @@ class AppButton extends StatelessWidget {
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
           side: BorderSide(color: colorScheme.secondary),
+          minimumSize: const Size(0, 48),
         );
       case AppButtonVariant.danger:
         return ElevatedButton.styleFrom(
@@ -115,6 +117,7 @@ class AppButton extends StatelessWidget {
           elevation: AppElevation.floating,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
+          minimumSize: const Size(0, 48),
         );
     }
   }

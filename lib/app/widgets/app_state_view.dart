@@ -24,28 +24,41 @@ class AppStateView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final icon = _iconForVariant();
 
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (variant == AppStateViewVariant.loading)
-            const AppLoadingIndicator()
-          else
-            Icon(icon, size: 32),
-          if (title != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(title!, style: textTheme.titleMedium, textAlign: TextAlign.center),
-          ],
-          if (message != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(message!, style: textTheme.bodyMedium, textAlign: TextAlign.center),
-          ],
-          if (action != null) ...[
-            const SizedBox(height: AppSpacing.lg),
-            action!,
-          ],
-        ],
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (variant == AppStateViewVariant.loading)
+                const AppLoadingIndicator()
+              else
+                Icon(icon, size: 32),
+              if (title != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  title!,
+                  style: textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (message != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  message!,
+                  style: textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (action != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                action!,
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

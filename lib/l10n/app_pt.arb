@@ -500,6 +500,46 @@
   "errorReportsMessage": "Não foi possível carregar relatórios.",
   "emptyReportsTitle": "Sem relatórios",
   "emptyReportsMessage": "Não existem viagens no período selecionado.",
+  "adminReportsFiltersTitle": "Filtros",
+  "adminReportsDateRangeLabel": "Período",
+  "adminReportsDateRangeValue": "{start} - {end}",
+  "@adminReportsDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminReportsDateRangeCta": "Alterar",
+  "adminReportsDateRangePickerTitle": "Selecionar período",
+  "adminReportsGroupingLabel": "Agrupar por",
+  "adminReportsGroupingClient": "Cliente",
+  "adminReportsGroupingDriver": "Motorista",
+  "adminReportsGroupingVehicle": "Veículo",
+  "adminReportsSummaryTitle": "Resumo",
+  "adminReportsMetricTripsLabel": "Viagens",
+  "adminReportsMetricDurationLabel": "Tempo total",
+  "adminReportsMetricDistanceLabel": "Distância",
+  "adminReportsMetricCostLabel": "Custos",
+  "adminReportsMetricDebtLabel": "Dívida",
+  "adminReportsExportCta": "Exportar CSV",
+  "adminReportsExportCopiedMessage": "CSV copiado para a área de transferência.",
+  "adminReportsTableTitle": "Detalhe",
+  "adminReportsRowMetrics": "Viagens {trips} • Tempo {duration} • Distância {distance} • Custos {cost} • Dívida {debt}",
+  "@adminReportsRowMetrics": {
+    "placeholders": {
+      "trips": {},
+      "duration": {},
+      "distance": {},
+      "cost": {},
+      "debt": {}
+    }
+  },
+  "adminReportsUnassignedDriverLabel": "Motorista não atribuído",
+  "adminReportsUnassignedVehicleLabel": "Veículo não atribuído",
+  "adminReportsUnknownClientLabel": "Cliente desconhecido",
+  "adminReportsUnknownDriverLabel": "Motorista desconhecido",
+  "adminReportsUnknownVehicleLabel": "Veículo desconhecido",
+  "adminReportsCsvSummaryLabel": "Resumo",
   "reportTripTitle": "Viagem {id}",
   "@reportTripTitle": {
     "placeholders": {
@@ -524,6 +564,47 @@
   "errorAuditMessage": "Não foi possível carregar a auditoria.",
   "emptyAuditTitle": "Sem registos",
   "emptyAuditMessage": "Ainda não existem ações registadas.",
+  "adminAuditFiltersTitle": "Filtros",
+  "adminAuditDateRangeLabel": "Período",
+  "adminAuditDateRangeValue": "{start} - {end}",
+  "@adminAuditDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminAuditDateRangeCta": "Alterar",
+  "adminAuditDateRangePickerTitle": "Selecionar período",
+  "adminAuditActionLabel": "Ação",
+  "adminAuditActionAll": "Todas as ações",
+  "adminAuditActionBalance": "Ajustes de saldo",
+  "adminAuditActionTariff": "Alterações de tarifa",
+  "adminAuditBalanceAdjustmentTitle": "Ajuste de saldo",
+  "adminAuditBalanceAdjustmentDetail": "Montante {amount} • Motivo {reason}",
+  "@adminAuditBalanceAdjustmentDetail": {
+    "placeholders": {
+      "amount": {},
+      "reason": {}
+    }
+  },
+  "adminAuditTariffUpdateTitle": "Atualização de tarifa",
+  "adminAuditTariffUpdateDetail": "Base {base} • Km {perKm} • Min {perMinute}",
+  "@adminAuditTariffUpdateDetail": {
+    "placeholders": {
+      "base": {},
+      "perKm": {},
+      "perMinute": {}
+    }
+  },
+  "adminAuditTariffMultiplierUpdateTitle": "Multiplicadores de tarifa atualizados",
+  "adminAuditTariffMultiplierUpdateDetail": "Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×",
+  "@adminAuditTariffMultiplierUpdateDetail": {
+    "placeholders": {
+      "holiday": {},
+      "timeBand": {},
+      "weekday": {}
+    }
+  },
   "auditEntryTitle": "Ação {action}",
   "@auditEntryTitle": {
     "placeholders": {

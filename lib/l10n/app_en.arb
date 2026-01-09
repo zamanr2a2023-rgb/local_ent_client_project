@@ -858,6 +858,46 @@
   "errorReportsMessage": "Unable to load reports.",
   "emptyReportsTitle": "No reports available",
   "emptyReportsMessage": "There are no trips in the selected period.",
+  "adminReportsFiltersTitle": "Filters",
+  "adminReportsDateRangeLabel": "Date range",
+  "adminReportsDateRangeValue": "{start} - {end}",
+  "@adminReportsDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminReportsDateRangeCta": "Change",
+  "adminReportsDateRangePickerTitle": "Select period",
+  "adminReportsGroupingLabel": "Group by",
+  "adminReportsGroupingClient": "Client",
+  "adminReportsGroupingDriver": "Driver",
+  "adminReportsGroupingVehicle": "Vehicle",
+  "adminReportsSummaryTitle": "Summary",
+  "adminReportsMetricTripsLabel": "Trips",
+  "adminReportsMetricDurationLabel": "Total time",
+  "adminReportsMetricDistanceLabel": "Distance",
+  "adminReportsMetricCostLabel": "Costs",
+  "adminReportsMetricDebtLabel": "Debt",
+  "adminReportsExportCta": "Export CSV",
+  "adminReportsExportCopiedMessage": "CSV copied to clipboard.",
+  "adminReportsTableTitle": "Details",
+  "adminReportsRowMetrics": "Trips {trips} • Time {duration} • Distance {distance} • Costs {cost} • Debt {debt}",
+  "@adminReportsRowMetrics": {
+    "placeholders": {
+      "trips": {},
+      "duration": {},
+      "distance": {},
+      "cost": {},
+      "debt": {}
+    }
+  },
+  "adminReportsUnassignedDriverLabel": "Unassigned driver",
+  "adminReportsUnassignedVehicleLabel": "Unassigned vehicle",
+  "adminReportsUnknownClientLabel": "Unknown client",
+  "adminReportsUnknownDriverLabel": "Unknown driver",
+  "adminReportsUnknownVehicleLabel": "Unknown vehicle",
+  "adminReportsCsvSummaryLabel": "Summary",
   "reportTripTitle": "Trip {id}",
   "@reportTripTitle": {
     "placeholders": {
@@ -882,6 +922,47 @@
   "errorAuditMessage": "Unable to load audit log.",
   "emptyAuditTitle": "No audit entries",
   "emptyAuditMessage": "No administrative actions recorded yet.",
+  "adminAuditFiltersTitle": "Filters",
+  "adminAuditDateRangeLabel": "Date range",
+  "adminAuditDateRangeValue": "{start} - {end}",
+  "@adminAuditDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminAuditDateRangeCta": "Change",
+  "adminAuditDateRangePickerTitle": "Select period",
+  "adminAuditActionLabel": "Action",
+  "adminAuditActionAll": "All actions",
+  "adminAuditActionBalance": "Balance adjustments",
+  "adminAuditActionTariff": "Tariff changes",
+  "adminAuditBalanceAdjustmentTitle": "Balance adjustment",
+  "adminAuditBalanceAdjustmentDetail": "Amount {amount} • Reason {reason}",
+  "@adminAuditBalanceAdjustmentDetail": {
+    "placeholders": {
+      "amount": {},
+      "reason": {}
+    }
+  },
+  "adminAuditTariffUpdateTitle": "Tariff update",
+  "adminAuditTariffUpdateDetail": "Base {base} • Km {perKm} • Min {perMinute}",
+  "@adminAuditTariffUpdateDetail": {
+    "placeholders": {
+      "base": {},
+      "perKm": {},
+      "perMinute": {}
+    }
+  },
+  "adminAuditTariffMultiplierUpdateTitle": "Tariff multipliers updated",
+  "adminAuditTariffMultiplierUpdateDetail": "Holiday {holiday}× • Time band {timeBand}× • Weekday {weekday}×",
+  "@adminAuditTariffMultiplierUpdateDetail": {
+    "placeholders": {
+      "holiday": {},
+      "timeBand": {},
+      "weekday": {}
+    }
+  },
   "auditEntryTitle": "Action {action}",
   "@auditEntryTitle": {
     "placeholders": {

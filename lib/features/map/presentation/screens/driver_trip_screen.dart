@@ -1043,7 +1043,7 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
             });
           },
           decoration: InputDecoration(
-            labelText: "l10n.driverCancelTripReasonLabel",
+            labelText: l10n.driverCancelTripReasonLabel,
           ).applyDefaults(Theme.of(context).inputDecorationTheme),
         ),
         const SizedBox(height: AppSpacing.md),

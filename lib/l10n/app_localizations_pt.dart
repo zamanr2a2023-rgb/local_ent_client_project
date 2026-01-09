@@ -1105,6 +1105,92 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não existem viagens no período selecionado.';
 
   @override
+  String get adminReportsFiltersTitle => 'Filtros';
+
+  @override
+  String get adminReportsDateRangeLabel => 'Período';
+
+  @override
+  String adminReportsDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminReportsDateRangeCta => 'Alterar';
+
+  @override
+  String get adminReportsDateRangePickerTitle => 'Selecionar período';
+
+  @override
+  String get adminReportsGroupingLabel => 'Agrupar por';
+
+  @override
+  String get adminReportsGroupingClient => 'Cliente';
+
+  @override
+  String get adminReportsGroupingDriver => 'Motorista';
+
+  @override
+  String get adminReportsGroupingVehicle => 'Veículo';
+
+  @override
+  String get adminReportsSummaryTitle => 'Resumo';
+
+  @override
+  String get adminReportsMetricTripsLabel => 'Viagens';
+
+  @override
+  String get adminReportsMetricDurationLabel => 'Tempo total';
+
+  @override
+  String get adminReportsMetricDistanceLabel => 'Distância';
+
+  @override
+  String get adminReportsMetricCostLabel => 'Custos';
+
+  @override
+  String get adminReportsMetricDebtLabel => 'Dívida';
+
+  @override
+  String get adminReportsExportCta => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportCopiedMessage =>
+      'CSV copiado para a área de transferência.';
+
+  @override
+  String get adminReportsTableTitle => 'Detalhe';
+
+  @override
+  String adminReportsRowMetrics(
+    Object trips,
+    Object duration,
+    Object distance,
+    Object cost,
+    Object debt,
+  ) {
+    return 'Viagens $trips • Tempo $duration • Distância $distance • Custos $cost • Dívida $debt';
+  }
+
+  @override
+  String get adminReportsUnassignedDriverLabel => 'Motorista não atribuído';
+
+  @override
+  String get adminReportsUnassignedVehicleLabel => 'Veículo não atribuído';
+
+  @override
+  String get adminReportsUnknownClientLabel => 'Cliente desconhecido';
+
+  @override
+  String get adminReportsUnknownDriverLabel => 'Motorista desconhecido';
+
+  @override
+  String get adminReportsUnknownVehicleLabel => 'Veículo desconhecido';
+
+  @override
+  String get adminReportsCsvSummaryLabel => 'Resumo';
+
+  @override
   String reportTripTitle(Object id) {
     return 'Viagem $id';
   }
@@ -1136,6 +1222,68 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get emptyAuditMessage => 'Ainda não existem ações registadas.';
+
+  @override
+  String get adminAuditFiltersTitle => 'Filtros';
+
+  @override
+  String get adminAuditDateRangeLabel => 'Período';
+
+  @override
+  String adminAuditDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminAuditDateRangeCta => 'Alterar';
+
+  @override
+  String get adminAuditDateRangePickerTitle => 'Selecionar período';
+
+  @override
+  String get adminAuditActionLabel => 'Ação';
+
+  @override
+  String get adminAuditActionAll => 'Todas as ações';
+
+  @override
+  String get adminAuditActionBalance => 'Ajustes de saldo';
+
+  @override
+  String get adminAuditActionTariff => 'Alterações de tarifa';
+
+  @override
+  String get adminAuditBalanceAdjustmentTitle => 'Ajuste de saldo';
+
+  @override
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason) {
+    return 'Montante $amount • Motivo $reason';
+  }
+
+  @override
+  String get adminAuditTariffUpdateTitle => 'Atualização de tarifa';
+
+  @override
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  ) {
+    return 'Base $base • Km $perKm • Min $perMinute';
+  }
+
+  @override
+  String get adminAuditTariffMultiplierUpdateTitle =>
+      'Multiplicadores de tarifa atualizados';
+
+  @override
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  ) {
+    return 'Feriado $holiday× • Faixa horária $timeBand× • Dias úteis $weekday×';
+  }
 
   @override
   String auditEntryTitle(Object action) {

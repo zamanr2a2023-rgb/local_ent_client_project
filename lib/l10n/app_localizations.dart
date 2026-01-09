@@ -2034,6 +2034,162 @@ abstract class AppLocalizations {
   /// **'Não existem viagens no período selecionado.'**
   String get emptyReportsMessage;
 
+  /// No description provided for @adminReportsFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminReportsFiltersTitle;
+
+  /// No description provided for @adminReportsDateRangeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período'**
+  String get adminReportsDateRangeLabel;
+
+  /// No description provided for @adminReportsDateRangeValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{start} - {end}'**
+  String adminReportsDateRangeValue(Object start, Object end);
+
+  /// No description provided for @adminReportsDateRangeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar'**
+  String get adminReportsDateRangeCta;
+
+  /// No description provided for @adminReportsDateRangePickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar período'**
+  String get adminReportsDateRangePickerTitle;
+
+  /// No description provided for @adminReportsGroupingLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agrupar por'**
+  String get adminReportsGroupingLabel;
+
+  /// No description provided for @adminReportsGroupingClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminReportsGroupingClient;
+
+  /// No description provided for @adminReportsGroupingDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminReportsGroupingDriver;
+
+  /// No description provided for @adminReportsGroupingVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo'**
+  String get adminReportsGroupingVehicle;
+
+  /// No description provided for @adminReportsSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo'**
+  String get adminReportsSummaryTitle;
+
+  /// No description provided for @adminReportsMetricTripsLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens'**
+  String get adminReportsMetricTripsLabel;
+
+  /// No description provided for @adminReportsMetricDurationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo total'**
+  String get adminReportsMetricDurationLabel;
+
+  /// No description provided for @adminReportsMetricDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância'**
+  String get adminReportsMetricDistanceLabel;
+
+  /// No description provided for @adminReportsMetricCostLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Custos'**
+  String get adminReportsMetricCostLabel;
+
+  /// No description provided for @adminReportsMetricDebtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dívida'**
+  String get adminReportsMetricDebtLabel;
+
+  /// No description provided for @adminReportsExportCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar CSV'**
+  String get adminReportsExportCta;
+
+  /// No description provided for @adminReportsExportCopiedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'CSV copiado para a área de transferência.'**
+  String get adminReportsExportCopiedMessage;
+
+  /// No description provided for @adminReportsTableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe'**
+  String get adminReportsTableTitle;
+
+  /// No description provided for @adminReportsRowMetrics.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens {trips} • Tempo {duration} • Distância {distance} • Custos {cost} • Dívida {debt}'**
+  String adminReportsRowMetrics(
+    Object trips,
+    Object duration,
+    Object distance,
+    Object cost,
+    Object debt,
+  );
+
+  /// No description provided for @adminReportsUnassignedDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista não atribuído'**
+  String get adminReportsUnassignedDriverLabel;
+
+  /// No description provided for @adminReportsUnassignedVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo não atribuído'**
+  String get adminReportsUnassignedVehicleLabel;
+
+  /// No description provided for @adminReportsUnknownClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente desconhecido'**
+  String get adminReportsUnknownClientLabel;
+
+  /// No description provided for @adminReportsUnknownDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista desconhecido'**
+  String get adminReportsUnknownDriverLabel;
+
+  /// No description provided for @adminReportsUnknownVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo desconhecido'**
+  String get adminReportsUnknownVehicleLabel;
+
+  /// No description provided for @adminReportsCsvSummaryLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo'**
+  String get adminReportsCsvSummaryLabel;
+
   /// No description provided for @reportTripTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -2087,6 +2243,104 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Ainda não existem ações registadas.'**
   String get emptyAuditMessage;
+
+  /// No description provided for @adminAuditFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminAuditFiltersTitle;
+
+  /// No description provided for @adminAuditDateRangeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período'**
+  String get adminAuditDateRangeLabel;
+
+  /// No description provided for @adminAuditDateRangeValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{start} - {end}'**
+  String adminAuditDateRangeValue(Object start, Object end);
+
+  /// No description provided for @adminAuditDateRangeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar'**
+  String get adminAuditDateRangeCta;
+
+  /// No description provided for @adminAuditDateRangePickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar período'**
+  String get adminAuditDateRangePickerTitle;
+
+  /// No description provided for @adminAuditActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ação'**
+  String get adminAuditActionLabel;
+
+  /// No description provided for @adminAuditActionAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas as ações'**
+  String get adminAuditActionAll;
+
+  /// No description provided for @adminAuditActionBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustes de saldo'**
+  String get adminAuditActionBalance;
+
+  /// No description provided for @adminAuditActionTariff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterações de tarifa'**
+  String get adminAuditActionTariff;
+
+  /// No description provided for @adminAuditBalanceAdjustmentTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste de saldo'**
+  String get adminAuditBalanceAdjustmentTitle;
+
+  /// No description provided for @adminAuditBalanceAdjustmentDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Montante {amount} • Motivo {reason}'**
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason);
+
+  /// No description provided for @adminAuditTariffUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualização de tarifa'**
+  String get adminAuditTariffUpdateTitle;
+
+  /// No description provided for @adminAuditTariffUpdateDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Base {base} • Km {perKm} • Min {perMinute}'**
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  );
+
+  /// No description provided for @adminAuditTariffMultiplierUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicadores de tarifa atualizados'**
+  String get adminAuditTariffMultiplierUpdateTitle;
+
+  /// No description provided for @adminAuditTariffMultiplierUpdateDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×'**
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  );
 
   /// No description provided for @auditEntryTitle.
   ///

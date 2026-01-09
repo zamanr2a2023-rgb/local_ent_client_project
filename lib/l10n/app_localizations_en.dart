@@ -1086,6 +1086,91 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no trips in the selected period.';
 
   @override
+  String get adminReportsFiltersTitle => 'Filters';
+
+  @override
+  String get adminReportsDateRangeLabel => 'Date range';
+
+  @override
+  String adminReportsDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminReportsDateRangeCta => 'Change';
+
+  @override
+  String get adminReportsDateRangePickerTitle => 'Select period';
+
+  @override
+  String get adminReportsGroupingLabel => 'Group by';
+
+  @override
+  String get adminReportsGroupingClient => 'Client';
+
+  @override
+  String get adminReportsGroupingDriver => 'Driver';
+
+  @override
+  String get adminReportsGroupingVehicle => 'Vehicle';
+
+  @override
+  String get adminReportsSummaryTitle => 'Summary';
+
+  @override
+  String get adminReportsMetricTripsLabel => 'Trips';
+
+  @override
+  String get adminReportsMetricDurationLabel => 'Total time';
+
+  @override
+  String get adminReportsMetricDistanceLabel => 'Distance';
+
+  @override
+  String get adminReportsMetricCostLabel => 'Costs';
+
+  @override
+  String get adminReportsMetricDebtLabel => 'Debt';
+
+  @override
+  String get adminReportsExportCta => 'Export CSV';
+
+  @override
+  String get adminReportsExportCopiedMessage => 'CSV copied to clipboard.';
+
+  @override
+  String get adminReportsTableTitle => 'Details';
+
+  @override
+  String adminReportsRowMetrics(
+    Object trips,
+    Object duration,
+    Object distance,
+    Object cost,
+    Object debt,
+  ) {
+    return 'Trips $trips • Time $duration • Distance $distance • Costs $cost • Debt $debt';
+  }
+
+  @override
+  String get adminReportsUnassignedDriverLabel => 'Unassigned driver';
+
+  @override
+  String get adminReportsUnassignedVehicleLabel => 'Unassigned vehicle';
+
+  @override
+  String get adminReportsUnknownClientLabel => 'Unknown client';
+
+  @override
+  String get adminReportsUnknownDriverLabel => 'Unknown driver';
+
+  @override
+  String get adminReportsUnknownVehicleLabel => 'Unknown vehicle';
+
+  @override
+  String get adminReportsCsvSummaryLabel => 'Summary';
+
+  @override
   String reportTripTitle(Object id) {
     return 'Trip $id';
   }
@@ -1117,6 +1202,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyAuditMessage => 'No administrative actions recorded yet.';
+
+  @override
+  String get adminAuditFiltersTitle => 'Filters';
+
+  @override
+  String get adminAuditDateRangeLabel => 'Date range';
+
+  @override
+  String adminAuditDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminAuditDateRangeCta => 'Change';
+
+  @override
+  String get adminAuditDateRangePickerTitle => 'Select period';
+
+  @override
+  String get adminAuditActionLabel => 'Action';
+
+  @override
+  String get adminAuditActionAll => 'All actions';
+
+  @override
+  String get adminAuditActionBalance => 'Balance adjustments';
+
+  @override
+  String get adminAuditActionTariff => 'Tariff changes';
+
+  @override
+  String get adminAuditBalanceAdjustmentTitle => 'Balance adjustment';
+
+  @override
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason) {
+    return 'Amount $amount • Reason $reason';
+  }
+
+  @override
+  String get adminAuditTariffUpdateTitle => 'Tariff update';
+
+  @override
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  ) {
+    return 'Base $base • Km $perKm • Min $perMinute';
+  }
+
+  @override
+  String get adminAuditTariffMultiplierUpdateTitle =>
+      'Tariff multipliers updated';
+
+  @override
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  ) {
+    return 'Holiday $holiday× • Time band $timeBand× • Weekday $weekday×';
+  }
 
   @override
   String auditEntryTitle(Object action) {
