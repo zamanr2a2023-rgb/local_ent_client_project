@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/primitives/app_size_primitives.dart';
 import '../theme/spacing.dart';
 import 'app_loading_indicator.dart';
 
@@ -35,7 +36,7 @@ class AppStateView extends StatelessWidget {
               if (variant == AppStateViewVariant.loading)
                 const AppLoadingIndicator()
               else
-                Icon(icon, size: 32),
+                Icon(icon, size: AppSizePrimitives.iconLg),
               if (title != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(

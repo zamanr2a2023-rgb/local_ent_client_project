@@ -1,8 +1,10 @@
+import 'primitives/app_size_primitives.dart';
+
 class AppSheetSizes {
   const AppSheetSizes._();
 
-  static const double peek = 0.35;
-  static const double half = 0.28;
-  static const double full = 0.6;
-  static const double fullScreen = 0.92;
+  static const double peek = AppSizePrimitives.sheetPeek;
+  static const double half = AppSizePrimitives.sheetHalf;
+  static const double full = AppSizePrimitives.sheetFull;
+  static const double fullScreen = AppSizePrimitives.sheetFullScreen;
 }

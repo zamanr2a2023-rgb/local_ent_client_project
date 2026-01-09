@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations_ext.dart';
+import '../theme/primitives/app_size_primitives.dart';
 import '../theme/spacing.dart';
 import 'app_bottom_sheet.dart';
 import 'app_list_tile.dart';
@@ -66,7 +67,7 @@ class AppAccountSheet extends StatelessWidget {
           ),
           trailing: Icon(
             Icons.arrow_forward_ios,
-            size: 16,
+            size: AppSizePrimitives.iconSm,
             color: colorScheme.onSurfaceVariant,
           ),
           onTap: () {

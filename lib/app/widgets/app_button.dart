@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/primitives/app_size_primitives.dart';
 import '../theme/elevation.dart';
 import '../theme/radius.dart';
 import '../theme/spacing.dart';
@@ -94,7 +95,7 @@ class AppButton extends StatelessWidget {
           elevation: AppElevation.floating,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSizePrimitives.tapTargetHeight),
         );
       case AppButtonVariant.secondary:
         return ElevatedButton.styleFrom(
@@ -106,7 +107,7 @@ class AppButton extends StatelessWidget {
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
           side: BorderSide(color: colorScheme.secondary),
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSizePrimitives.tapTargetHeight),
         );
       case AppButtonVariant.danger:
         return ElevatedButton.styleFrom(
@@ -117,7 +118,7 @@ class AppButton extends StatelessWidget {
           elevation: AppElevation.floating,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSizePrimitives.tapTargetHeight),
         );
     }
   }

@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+import 'primitives/app_radius_primitives.dart';
+
 class AppRadius {
   const AppRadius._();
 
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 24;
+  static const double sm = AppRadiusPrimitives.sm;
+  static const double md = AppRadiusPrimitives.md;
+  static const double lg = AppRadiusPrimitives.lg;
+  static const double xl = AppRadiusPrimitives.xl;
 
   static BorderRadius circular(double value) => BorderRadius.circular(value);
 

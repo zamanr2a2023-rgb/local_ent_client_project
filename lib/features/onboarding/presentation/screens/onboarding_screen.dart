@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/router/app_role.dart';
 import '../../../../app/router/routes.dart';
+import '../../../../app/theme/primitives/app_size_primitives.dart';
 import '../../../../app/theme/radius.dart';
 import '../../../../app/theme/spacing.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -193,7 +194,7 @@ class _WelcomeStep extends StatelessWidget {
         Icon(
           Icons.waving_hand_outlined,
           color: colorScheme.primary,
-          size: 28,
+          size: AppSizePrimitives.iconMd,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(title, style: textTheme.headlineSmall),
@@ -240,7 +241,7 @@ class _LocationRationaleStep extends StatelessWidget {
         Icon(
           Icons.location_on_outlined,
           color: colorScheme.primary,
-          size: 28,
+          size: AppSizePrimitives.iconMd,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(title, style: textTheme.headlineSmall),

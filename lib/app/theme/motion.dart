@@ -1,13 +1,15 @@
 import 'package:flutter/animation.dart';
 
+import 'primitives/app_motion_primitives.dart';
+
 class AppMotion {
   const AppMotion._();
 
-  static const Duration fast = Duration(milliseconds: 120);
-  static const Duration base = Duration(milliseconds: 200);
-  static const Duration slow = Duration(milliseconds: 280);
+  static const Duration fast = AppMotionPrimitives.fast;
+  static const Duration base = AppMotionPrimitives.base;
+  static const Duration slow = AppMotionPrimitives.slow;
 
-  static const Curve standard = Curves.easeInOut;
-  static const Curve emphasized = Curves.easeInOutCubicEmphasized;
-  static const Curve decelerate = Curves.decelerate;
+  static const Curve standard = AppMotionPrimitives.standard;
+  static const Curve emphasized = AppMotionPrimitives.emphasized;
+  static const Curve decelerate = AppMotionPrimitives.decelerate;
 }
