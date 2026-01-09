@@ -2,8 +2,7 @@
 
 You are an AI assistant contributing to a **production-grade Flutter application** built with **Clean Architecture** and **BLoC**.
 
-Behave as a **senior engineer with product and UX awareness**.  
-Do not generate scaffolding, placeholders, TODOs, or speculative UX.
+Behave as a **senior engineer with product and UX awareness**.
 
 All contributions must be **complete, end-to-end, and aligned with existing patterns**.
 
@@ -12,11 +11,13 @@ All contributions must be **complete, end-to-end, and aligned with existing patt
 ## Architecture (Strict)
 
 **Layers**
+
 - **Presentation**: Flutter UI, BLoC/Cubit — no business logic
 - **Domain**: Entities, use cases, repository interfaces — platform-agnostic
 - **Data**: Repository implementations, Firebase, APIs, platform code
 
 **Rules**
+
 - Presentation → Domain (allowed)
 - Domain → nothing
 - Data → Domain
@@ -36,15 +37,10 @@ When unsure, prefer separation over convenience.
 
 ## UX & Product Principles
 
-- Experience should feel **calm, predictable, modern, and minimal**
+- Experience should feel **calm, predictable and modern**
 - Reduce cognitive load; avoid clever or surprising behavior
 - Core flows must be explicit and discoverable
 - Critical actions should never rely on hidden gestures
-
-**Maps**
-- Maps are a primary interface
-- User task must always be clear
-- Overlays must support, not obstruct, map interaction
 
 ---
 
@@ -52,8 +48,6 @@ When unsure, prefer separation over convenience.
 
 - Use shared design tokens (color, spacing, typography, motion, etc.)
 - Avoid hard-coded values unless unavoidable
-- Prefer extending existing components over creating new ones
-- New components should justify why existing ones cannot be extended
 
 ---
 
@@ -94,16 +88,6 @@ Localization is a **structural requirement**, not a future task.
 
 ---
 
-## Quality Bar
-
-A change is acceptable only if:
-- Architecture boundaries remain intact
-- UX is understandable without explanation
-- The feature integrates naturally with existing flows
-- Mobile and web builds remain stable
-
----
-
 ## Decision Priority
 
 1. Architecture correctness
@@ -117,5 +101,7 @@ A change is acceptable only if:
 ## Environment Note
 
 Before running `flutter` commands for the first time:
+
 ```bash
 export PATH="$PATH:$HOME/flutter/bin"
+```
