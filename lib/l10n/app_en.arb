@@ -448,6 +448,14 @@
   "clientDriverArrivedStatus": "Driver arrived at pickup",
   "clientNotAttendedTitle": "Driver unavailable",
   "clientNotAttendedMessage": "The driver could not take the trip. Try again.",
+  "clientNoShowTitle": "No-show recorded",
+  "clientNoShowMessage": "The driver marked a no-show.",
+  "clientNoShowFeeMessage": "The driver marked a no-show. Fee applied: €{fee}.",
+  "@clientNoShowFeeMessage": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
   "clientRequestFailedTitle": "Request failed",
   "clientRequestFailedMessage": "Unable to request a ride right now.",
   "clientCancelTripCta": "Cancel ride",
@@ -477,6 +485,7 @@
   "driverCancelTripNoteHint": "Add a detail if needed.",
   "driverCancelTripConfirmCta": "Confirm cancellation",
   "driverCancelTripFailedMessage": "Unable to cancel the trip.",
+  "driverNoShowFailedMessage": "Unable to mark the no-show.",
   "driverCancelReasonVehicleIssue": "Vehicle issue",
   "driverCancelReasonUnsafeConditions": "Unsafe conditions",
   "driverCancelReasonDelayedTooLong": "Delay is too long",
@@ -520,6 +529,7 @@
   "driverNavigateToPickupTitle": "Navigate to pickup",
   "driverMarkEnRouteCta": "Mark enroute",
   "driverMarkArrivedCta": "Arrived at pickup",
+  "driverMarkNoShowCta": "Mark no-show",
   "driverStartTripCta": "Start trip",
   "driverArriveDestinationCta": "Arrive at destination",
   "driverStartExtensionWindowCta": "Start extension window",
@@ -647,6 +657,41 @@
   "errorUsersMessage": "Unable to load users.",
   "emptyUsersTitle": "No users found",
   "emptyUsersMessage": "There are no users to display.",
+  "adminUserDetailsTitle": "User details",
+  "adminUserBalanceLabel": "Balance {amount}",
+  "@adminUserBalanceLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserDebtLimitLabel": "Debt limit {amount}",
+  "@adminUserDebtLimitLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserAvailabilityLabel": "Availability {status}",
+  "@adminUserAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminUserAvailabilityOnline": "Online",
+  "adminUserAvailabilityOffline": "Offline",
+  "adminUserAvailabilityBusy": "Busy",
+  "adminUserAvailabilityUnknown": "Unknown",
+  "adminAdjustBalanceTitle": "Adjust balance",
+  "adminAdjustBalanceSubtitle": "Apply a positive or negative adjustment with a reason.",
+  "adminBalanceDeltaLabel": "Adjustment amount",
+  "adminBalanceDeltaHint": "e.g. -5.00",
+  "adminBalanceDeltaHelper": "Use negative values to decrease balance.",
+  "adminBalanceReasonLabel": "Reason",
+  "adminBalanceReasonHint": "e.g. Manual correction",
+  "adminBalanceApplyCta": "Apply adjustment",
+  "adminBalanceUpdateSuccessMessage": "Balance updated.",
+  "adminBalanceUpdateFailedMessage": "Unable to update balance.",
+  "adminBalanceDeltaInvalidMessage": "Enter a valid amount.",
+  "adminBalanceReasonRequiredMessage": "Reason is required.",
   "roleClientLabel": "Client",
   "roleDriverLabel": "Driver",
   "roleAdminLabel": "Admin",
@@ -671,12 +716,62 @@
       "capacity": {}
     }
   },
+  "adminFleetAssignedDriverLabel": "Driver {name}",
+  "@adminFleetAssignedDriverLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "adminFleetAvailabilityLabel": "Availability {status}",
+  "@adminFleetAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminFleetDriverUnassignedLabel": "No driver assigned",
+  "adminFleetAssignDriverCta": "Assign driver",
+  "adminFleetAssignDriverTitle": "Assign driver",
+  "adminFleetAssignDriverSubtitle": "Choose a driver for this vehicle.",
+  "adminFleetAssignDriverLabel": "Driver",
+  "adminFleetAssignDriverUnassigned": "Unassigned",
+  "adminFleetAssignDriverOption": "{name} · {status}",
+  "@adminFleetAssignDriverOption": {
+    "placeholders": {
+      "name": {},
+      "status": {}
+    }
+  },
+  "adminFleetAssignDriverConfirmCta": "Confirm assignment",
+  "adminFleetAssignDriverSuccessMessage": "Assignment updated.",
+  "adminFleetAssignDriverFailedMessage": "Unable to update assignment.",
+  "adminFleetAssignDriverBlockedMessage": "Driver is on an active trip.",
   "loadingTariffsTitle": "Loading tariffs",
   "loadingTariffsMessage": "Fetching pricing configuration.",
   "errorTariffsTitle": "Tariffs unavailable",
   "errorTariffsMessage": "Unable to load tariffs.",
   "emptyTariffsTitle": "No tariffs available",
   "emptyTariffsMessage": "There is no tariff configuration to display.",
+  "adminTariffSaveSuccessMessage": "Tariff settings updated.",
+  "adminTariffSaveFailedMessage": "Unable to update tariff settings.",
+  "adminTariffInvalidMessage": "Check the values and try again.",
+  "adminTariffCurrencyHint": "e.g. 3.50",
+  "adminTariffMinutesHint": "e.g. 5",
+  "adminTariffMultiplierHint": "e.g. 1.25",
+  "adminTariffBaseFareFieldLabel": "Base fare (€)",
+  "adminTariffPerKmFieldLabel": "Per km (€)",
+  "adminTariffPerMinuteFieldLabel": "Per minute (€)",
+  "adminTariffWaitingPerMinuteFieldLabel": "Waiting per minute (€)",
+  "adminTariffPenaltyFieldLabel": "Penalty (€)",
+  "adminTariffMinimumFareFieldLabel": "Minimum fare (€)",
+  "adminTariffCancelBeforeFieldLabel": "Cancellation before arrival (€)",
+  "adminTariffCancelAfterFieldLabel": "Cancellation after arrival (€)",
+  "adminTariffNoShowThresholdFieldLabel": "No-show threshold (minutes)",
+  "adminTariffNoShowFeeFieldLabel": "No-show fee (€)",
+  "adminTariffSaveConfigCta": "Save tariff configuration",
+  "adminTariffHolidayMultiplierFieldLabel": "Holiday multiplier",
+  "adminTariffTimeBandMultiplierFieldLabel": "Time band multiplier",
+  "adminTariffWeekdayMultiplierFieldLabel": "Weekday multiplier",
+  "adminTariffSaveMultipliersCta": "Save multipliers",
   "tariffConfigTitle": "Tariff configuration",
   "tariffBaseFareLabel": "Base fare {amount} €",
   "@tariffBaseFareLabel": {
@@ -710,6 +805,18 @@
   },
   "tariffMinimumFareLabel": "Minimum fare {amount} €",
   "@tariffMinimumFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffNoShowThresholdLabel": "No-show threshold {value}",
+  "@tariffNoShowThresholdLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tariffNoShowFeeLabel": "No-show fee {amount} €",
+  "@tariffNoShowFeeLabel": {
     "placeholders": {
       "amount": {}
     }
@@ -751,6 +858,46 @@
   "errorReportsMessage": "Unable to load reports.",
   "emptyReportsTitle": "No reports available",
   "emptyReportsMessage": "There are no trips in the selected period.",
+  "adminReportsFiltersTitle": "Filters",
+  "adminReportsDateRangeLabel": "Date range",
+  "adminReportsDateRangeValue": "{start} - {end}",
+  "@adminReportsDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminReportsDateRangeCta": "Change",
+  "adminReportsDateRangePickerTitle": "Select period",
+  "adminReportsGroupingLabel": "Group by",
+  "adminReportsGroupingClient": "Client",
+  "adminReportsGroupingDriver": "Driver",
+  "adminReportsGroupingVehicle": "Vehicle",
+  "adminReportsSummaryTitle": "Summary",
+  "adminReportsMetricTripsLabel": "Trips",
+  "adminReportsMetricDurationLabel": "Total time",
+  "adminReportsMetricDistanceLabel": "Distance",
+  "adminReportsMetricCostLabel": "Costs",
+  "adminReportsMetricDebtLabel": "Debt",
+  "adminReportsExportCta": "Export CSV",
+  "adminReportsExportCopiedMessage": "CSV copied to clipboard.",
+  "adminReportsTableTitle": "Details",
+  "adminReportsRowMetrics": "Trips {trips} • Time {duration} • Distance {distance} • Costs {cost} • Debt {debt}",
+  "@adminReportsRowMetrics": {
+    "placeholders": {
+      "trips": {},
+      "duration": {},
+      "distance": {},
+      "cost": {},
+      "debt": {}
+    }
+  },
+  "adminReportsUnassignedDriverLabel": "Unassigned driver",
+  "adminReportsUnassignedVehicleLabel": "Unassigned vehicle",
+  "adminReportsUnknownClientLabel": "Unknown client",
+  "adminReportsUnknownDriverLabel": "Unknown driver",
+  "adminReportsUnknownVehicleLabel": "Unknown vehicle",
+  "adminReportsCsvSummaryLabel": "Summary",
   "reportTripTitle": "Trip {id}",
   "@reportTripTitle": {
     "placeholders": {
@@ -775,6 +922,47 @@
   "errorAuditMessage": "Unable to load audit log.",
   "emptyAuditTitle": "No audit entries",
   "emptyAuditMessage": "No administrative actions recorded yet.",
+  "adminAuditFiltersTitle": "Filters",
+  "adminAuditDateRangeLabel": "Date range",
+  "adminAuditDateRangeValue": "{start} - {end}",
+  "@adminAuditDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminAuditDateRangeCta": "Change",
+  "adminAuditDateRangePickerTitle": "Select period",
+  "adminAuditActionLabel": "Action",
+  "adminAuditActionAll": "All actions",
+  "adminAuditActionBalance": "Balance adjustments",
+  "adminAuditActionTariff": "Tariff changes",
+  "adminAuditBalanceAdjustmentTitle": "Balance adjustment",
+  "adminAuditBalanceAdjustmentDetail": "Amount {amount} • Reason {reason}",
+  "@adminAuditBalanceAdjustmentDetail": {
+    "placeholders": {
+      "amount": {},
+      "reason": {}
+    }
+  },
+  "adminAuditTariffUpdateTitle": "Tariff update",
+  "adminAuditTariffUpdateDetail": "Base {base} • Km {perKm} • Min {perMinute}",
+  "@adminAuditTariffUpdateDetail": {
+    "placeholders": {
+      "base": {},
+      "perKm": {},
+      "perMinute": {}
+    }
+  },
+  "adminAuditTariffMultiplierUpdateTitle": "Tariff multipliers updated",
+  "adminAuditTariffMultiplierUpdateDetail": "Holiday {holiday}× • Time band {timeBand}× • Weekday {weekday}×",
+  "@adminAuditTariffMultiplierUpdateDetail": {
+    "placeholders": {
+      "holiday": {},
+      "timeBand": {},
+      "weekday": {}
+    }
+  },
   "auditEntryTitle": "Action {action}",
   "@auditEntryTitle": {
     "placeholders": {

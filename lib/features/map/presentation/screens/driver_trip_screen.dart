@@ -8,7 +8,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_text_field.dart';
@@ -24,12 +25,17 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../../trips/domain/use_cases/cancel_trip_by_driver.dart';
+import '../../../trips/domain/use_cases/can_mark_no_show.dart';
+import '../../../trips/domain/use_cases/mark_trip_no_show.dart';
 import '../../../trips/domain/use_cases/respond_trip_extension.dart';
+import '../../../trips/domain/use_cases/trip_no_show_exceptions.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/update_trip_status.dart';
 import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
+import '../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../widgets/map_surface.dart';
 
 class DriverTripScreen extends StatelessWidget {
@@ -46,6 +52,8 @@ class DriverTripScreen extends StatelessWidget {
         watchTripUseCase: serviceLocator<WatchTripUseCase>(),
         updateTripStatusUseCase: serviceLocator<UpdateTripStatusUseCase>(),
         cancelTripByDriverUseCase: serviceLocator<CancelTripByDriverUseCase>(),
+        canMarkNoShowUseCase: serviceLocator<CanMarkNoShowUseCase>(),
+        markTripNoShowUseCase: serviceLocator<MarkTripNoShowUseCase>(),
         respondTripExtensionUseCase:
             serviceLocator<RespondTripExtensionUseCase>(),
       ),
@@ -66,6 +74,8 @@ class _DriverTripViewState extends State<_DriverTripView> {
     target: LatLng(38.7223, -9.1393),
     zoom: 12,
   );
+  static const TripStatusPresentationTokens _tripStatusPresentationTokens =
+      TripStatusPresentationTokens();
 
   @override
   void initState() {
@@ -128,7 +138,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
       case DriverTripStatus.activeTrip:
         return state.activeTrip == null
             ? l10n.loadingTripsMessage
-            : _driverStatusLabel(context, state.activeTrip!.status);
+            : _statusLabel(context, state.activeTrip!.status);
     }
   }
 
@@ -164,7 +174,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
         );
       case DriverTripStatus.inbox:
         return Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,10 +183,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
                 l10n.driverIncomingTripsTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacingSemantics.gap.stack),
               ...state.trips.map(
                 (trip) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: const EdgeInsets.only(bottom: AppSpacingSemantics.gap.stack),
                   child: _TripRequestCard(trip: trip),
                 ),
               ),
@@ -192,22 +202,39 @@ class _DriverTripViewState extends State<_DriverTripView> {
             message: l10n.loadingTripsMessage,
           );
         }
-        return TripTrackingCard(
-          title: l10n.driverNavigateToPickupTitle,
-          statusLabel: l10n.tripStatusLabel,
-          statusValue: _driverStatusLabel(context, activeTrip.status),
-          details: [
-            TripTrackingDetail(
-              label: l10n.pickupLabel,
-              value: _coordinateLabel(context, activeTrip.pickup),
+        final statusPresentation =
+            _tripStatusPresentationTokens.resolve(activeTrip.status);
+        final statusLabel = statusPresentation.localizedLabel(l10n);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppBanner(
+              title: statusLabel,
+              message: l10n.tripStatusLabelValue(statusLabel),
+              tone: statusPresentation.tone,
             ),
-            TripTrackingDetail(
-              label: l10n.destinationLabel,
-              value: _coordinateLabel(context, activeTrip.dropoff),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            TripTrackingCard(
+              title: l10n.driverNavigateToPickupTitle,
+              statusLabel: l10n.tripStatusLabel,
+              statusValue: statusLabel,
+              timeline: TripStatusTimeline(
+                items: _tripStatusPresentationTokens.timeline(activeTrip.status),
+              ),
+              details: [
+                TripTrackingDetail(
+                  label: l10n.pickupLabel,
+                  value: _coordinateLabel(context, activeTrip.pickup),
+                ),
+                TripTrackingDetail(
+                  label: l10n.destinationLabel,
+                  value: _coordinateLabel(context, activeTrip.dropoff),
+                ),
+                ..._buildMetricDetails(context, activeTrip),
+              ],
+              footer: _buildActiveTripFooter(context, state, activeTrip),
             ),
-            ..._buildMetricDetails(context, activeTrip),
           ],
-          footer: _buildActiveTripFooter(context, state, activeTrip),
         );
     }
   }
@@ -262,36 +289,9 @@ class _DriverTripViewState extends State<_DriverTripView> {
     };
   }
 
-  String _driverStatusLabel(BuildContext context, TripStatus status) {
-    final l10n = context.l10n;
-    switch (status) {
-      case TripStatus.requested:
-        return l10n.tripStatusRequested;
-      case TripStatus.assigned:
-        return l10n.tripStatusAssigned;
-      case TripStatus.accepted:
-        return l10n.tripStatusAccepted;
-      case TripStatus.enRoute:
-        return l10n.tripStatusArriving;
-      case TripStatus.arrived:
-        return l10n.tripStatusArrived;
-      case TripStatus.inTrip:
-        return l10n.tripStatusInProgress;
-      case TripStatus.atDestination:
-        return l10n.tripStatusAtDestination;
-      case TripStatus.extensionWindow:
-        return l10n.tripStatusExtensionWindow;
-      case TripStatus.finalized:
-        return l10n.tripStatusFinalized;
-      case TripStatus.charged:
-        return l10n.tripStatusCharged;
-      case TripStatus.declined:
-        return l10n.tripStatusDeclined;
-      case TripStatus.cancelledByClient:
-        return l10n.tripStatusCancelledClient;
-      case TripStatus.cancelledByDriver:
-        return l10n.tripStatusCancelledDriver;
-    }
+  String _statusLabel(BuildContext context, TripStatus status) {
+    final presentation = _tripStatusPresentationTokens.resolve(status);
+    return presentation.localizedLabel(context.l10n);
   }
 
   Widget _buildActiveTripFooter(
@@ -310,7 +310,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
           ),
         ),
       );
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
     }
     if (state.cancelFailed) {
       items.add(
@@ -321,21 +321,38 @@ class _DriverTripViewState extends State<_DriverTripView> {
           ),
         ),
       );
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
+    }
+    if (state.noShowFailed) {
+      items.add(
+        Text(
+          context.l10n.driverNoShowFailedMessage,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
+      );
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
     }
     final extensionContent = _buildExtensionFooter(context, trip, cubit);
     if (extensionContent != null) {
       items.add(extensionContent);
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
     }
-    final action = _activeTripAction(context, trip, cubit);
+    final action = _activeTripAction(
+      context,
+      trip,
+      cubit,
+      canMarkNoShow: state.canMarkNoShow,
+      isMarkingNoShow: state.isMarkingNoShow,
+    );
     if (action != null) {
       items.add(action);
     }
     final cancelAction = _buildCancelAction(context, state, trip);
     if (cancelAction != null) {
       if (action != null) {
-        items.add(const SizedBox(height: AppSpacing.sm));
+        items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
       }
       items.add(cancelAction);
     }
@@ -440,7 +457,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
                 isFullWidth: true,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacingSemantics.gap.inline),
             Expanded(
               child: AppButton(
                 label: l10n.extensionDeclineCta,
@@ -498,8 +515,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
   Widget? _activeTripAction(
     BuildContext context,
     Trip trip,
-    DriverTripCubit cubit,
-  ) {
+    DriverTripCubit cubit, {
+    required bool canMarkNoShow,
+    required bool isMarkingNoShow,
+  }) {
     final l10n = context.l10n;
     switch (trip.status) {
       case TripStatus.accepted:
@@ -515,10 +534,25 @@ class _DriverTripViewState extends State<_DriverTripView> {
           isFullWidth: true,
         );
       case TripStatus.arrived:
-        return AppButton(
-          label: l10n.driverStartTripCta,
-          onPressed: () => cubit.updateTripStatus(TripStatus.inTrip),
-          isFullWidth: true,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppButton(
+              label: l10n.driverStartTripCta,
+              onPressed: () => cubit.updateTripStatus(TripStatus.inTrip),
+              isFullWidth: true,
+            ),
+            if (canMarkNoShow) ...[
+              const SizedBox(height: AppSpacingSemantics.gap.inline),
+              AppButton(
+                label: l10n.driverMarkNoShowCta,
+                onPressed: () => cubit.markNoShow(),
+                isFullWidth: true,
+                variant: AppButtonVariant.danger,
+                isLoading: isMarkingNoShow,
+              ),
+            ],
+          ],
         );
       case TripStatus.inTrip:
         return AppButton(
@@ -558,7 +592,7 @@ class _TripRequestCard extends StatelessWidget {
     final dropoffLongitude = formatDecimal(context, trip.dropoff.longitude, 4);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacingSemantics.gap.stack),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -570,7 +604,7 @@ class _TripRequestCard extends StatelessWidget {
             l10n.driverTripRequestTitle,
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacingSemantics.gap.compact),
           Text(
             l10n.driverTripRequestRoute(
               pickupLatitude,
@@ -580,7 +614,7 @@ class _TripRequestCard extends StatelessWidget {
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacingSemantics.gap.inline),
           Row(
             children: [
               Expanded(
@@ -592,7 +626,7 @@ class _TripRequestCard extends StatelessWidget {
                   isFullWidth: true,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacingSemantics.gap.inline),
               Expanded(
                 child: AppButton(
                   label: l10n.ctaDeclineTrip,
@@ -621,7 +655,10 @@ class DriverTripState {
     this.activeTrip,
     this.tripUpdateFailed = false,
     this.cancelFailed = false,
+    this.noShowFailed = false,
     this.isCancelling = false,
+    this.isMarkingNoShow = false,
+    this.canMarkNoShow = false,
   });
 
   final DriverTripStatus status;
@@ -630,7 +667,10 @@ class DriverTripState {
   final Trip? activeTrip;
   final bool tripUpdateFailed;
   final bool cancelFailed;
+  final bool noShowFailed;
   final bool isCancelling;
+  final bool isMarkingNoShow;
+  final bool canMarkNoShow;
 
   DriverTripState copyWith({
     DriverTripStatus? status,
@@ -639,7 +679,10 @@ class DriverTripState {
     Trip? activeTrip,
     bool? tripUpdateFailed,
     bool? cancelFailed,
+    bool? noShowFailed,
     bool? isCancelling,
+    bool? isMarkingNoShow,
+    bool? canMarkNoShow,
   }) {
     return DriverTripState(
       status: status ?? this.status,
@@ -648,7 +691,10 @@ class DriverTripState {
       activeTrip: activeTrip ?? this.activeTrip,
       tripUpdateFailed: tripUpdateFailed ?? this.tripUpdateFailed,
       cancelFailed: cancelFailed ?? this.cancelFailed,
+      noShowFailed: noShowFailed ?? this.noShowFailed,
       isCancelling: isCancelling ?? this.isCancelling,
+      isMarkingNoShow: isMarkingNoShow ?? this.isMarkingNoShow,
+      canMarkNoShow: canMarkNoShow ?? this.canMarkNoShow,
     );
   }
 }
@@ -661,6 +707,8 @@ class DriverTripCubit extends Cubit<DriverTripState> {
     required WatchTripUseCase watchTripUseCase,
     required UpdateTripStatusUseCase updateTripStatusUseCase,
     required CancelTripByDriverUseCase cancelTripByDriverUseCase,
+    required CanMarkNoShowUseCase canMarkNoShowUseCase,
+    required MarkTripNoShowUseCase markTripNoShowUseCase,
     required RespondTripExtensionUseCase respondTripExtensionUseCase,
   }) : _watchDriverInboxUseCase = watchDriverInboxUseCase,
        _driverRespondToTripUseCase = driverRespondToTripUseCase,
@@ -668,6 +716,8 @@ class DriverTripCubit extends Cubit<DriverTripState> {
        _watchTripUseCase = watchTripUseCase,
        _updateTripStatusUseCase = updateTripStatusUseCase,
        _cancelTripByDriverUseCase = cancelTripByDriverUseCase,
+       _canMarkNoShowUseCase = canMarkNoShowUseCase,
+       _markTripNoShowUseCase = markTripNoShowUseCase,
        _respondTripExtensionUseCase = respondTripExtensionUseCase,
        super(const DriverTripState(status: DriverTripStatus.loading));
 
@@ -677,6 +727,8 @@ class DriverTripCubit extends Cubit<DriverTripState> {
   final WatchTripUseCase _watchTripUseCase;
   final UpdateTripStatusUseCase _updateTripStatusUseCase;
   final CancelTripByDriverUseCase _cancelTripByDriverUseCase;
+  final CanMarkNoShowUseCase _canMarkNoShowUseCase;
+  final MarkTripNoShowUseCase _markTripNoShowUseCase;
   final RespondTripExtensionUseCase _respondTripExtensionUseCase;
   StreamSubscription<List<Trip>>? _inboxSubscription;
   StreamSubscription<Trip>? _tripSubscription;
@@ -761,20 +813,27 @@ class DriverTripCubit extends Cubit<DriverTripState> {
         driverId: driverId,
         tripUpdateFailed: false,
         cancelFailed: false,
+        noShowFailed: false,
         isCancelling: false,
+        isMarkingNoShow: false,
+        canMarkNoShow: false,
       ),
     );
     _tripSubscription = _watchTripUseCase
         .execute(tripId)
         .listen(
-          (trip) {
+          (trip) async {
+            final canMarkNoShow = await _canMarkNoShowUseCase.execute(trip);
             emit(
               state.copyWith(
                 status: DriverTripStatus.activeTrip,
                 activeTrip: trip,
                 driverId: driverId,
                 cancelFailed: false,
+                noShowFailed: false,
                 isCancelling: false,
+                isMarkingNoShow: false,
+                canMarkNoShow: canMarkNoShow,
               ),
             );
           },
@@ -875,6 +934,31 @@ class DriverTripCubit extends Cubit<DriverTripState> {
     }
   }
 
+  Future<void> markNoShow() async {
+    final trip = state.activeTrip;
+    final driverId = state.driverId;
+    if (trip == null || driverId == null) {
+      return;
+    }
+    emit(state.copyWith(isMarkingNoShow: true, noShowFailed: false));
+    try {
+      await _markTripNoShowUseCase.execute(
+        MarkTripNoShowRequest(tripId: trip.id, driverId: driverId),
+      );
+      emit(state.copyWith(isMarkingNoShow: false, noShowFailed: false));
+    } on TripNoShowNotAllowedException {
+      emit(state.copyWith(isMarkingNoShow: false, noShowFailed: true));
+    } catch (error, stackTrace) {
+      log(
+        'DriverTripCubit: no-show failed.',
+        name: 'DriverTripCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(state.copyWith(isMarkingNoShow: false, noShowFailed: true));
+    }
+  }
+
   Future<void> respondToExtension(String tripId, bool accepted) async {
     log(
       'DriverTripCubit: responding to extension tripId=$tripId accepted=$accepted.',
@@ -952,17 +1036,17 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
             });
           },
           decoration: InputDecoration(
-            labelText: "l10n.driverCancelTripReasonLabel",
+            labelText: l10n.driverCancelTripReasonLabel,
           ).applyDefaults(Theme.of(context).inputDecorationTheme),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacingSemantics.gap.stack),
         AppTextField(
           controller: _noteController,
           labelText: l10n.driverCancelTripNoteLabel,
           hintText: l10n.driverCancelTripNoteHint,
           maxLines: 3,
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacingSemantics.gap.stack),
         Row(
           children: [
             Expanded(
@@ -973,7 +1057,7 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacingSemantics.gap.inline),
             Expanded(
               child: AppButton(
                 label: l10n.driverCancelTripConfirmCta,

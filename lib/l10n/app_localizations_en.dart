@@ -279,6 +279,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The driver could not take the trip. Try again.';
 
   @override
+  String get clientNoShowTitle => 'No-show recorded';
+
+  @override
+  String get clientNoShowMessage => 'The driver marked a no-show.';
+
+  @override
+  String clientNoShowFeeMessage(Object fee) {
+    return 'The driver marked a no-show. Fee applied: €$fee.';
+  }
+
+  @override
   String get clientRequestFailedTitle => 'Request failed';
 
   @override
@@ -355,6 +366,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverCancelTripFailedMessage => 'Unable to cancel the trip.';
+
+  @override
+  String get driverNoShowFailedMessage => 'Unable to mark the no-show.';
 
   @override
   String get driverCancelReasonVehicleIssue => 'Vehicle issue';
@@ -469,6 +483,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverMarkArrivedCta => 'Arrived at pickup';
+
+  @override
+  String get driverMarkNoShowCta => 'Mark no-show';
 
   @override
   String get driverStartTripCta => 'Start trip';
@@ -733,6 +750,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyUsersMessage => 'There are no users to display.';
 
   @override
+  String get adminUserDetailsTitle => 'User details';
+
+  @override
+  String adminUserBalanceLabel(Object amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String adminUserDebtLimitLabel(Object amount) {
+    return 'Debt limit $amount';
+  }
+
+  @override
+  String adminUserAvailabilityLabel(Object status) {
+    return 'Availability $status';
+  }
+
+  @override
+  String get adminUserAvailabilityOnline => 'Online';
+
+  @override
+  String get adminUserAvailabilityOffline => 'Offline';
+
+  @override
+  String get adminUserAvailabilityBusy => 'Busy';
+
+  @override
+  String get adminUserAvailabilityUnknown => 'Unknown';
+
+  @override
+  String get adminAdjustBalanceTitle => 'Adjust balance';
+
+  @override
+  String get adminAdjustBalanceSubtitle =>
+      'Apply a positive or negative adjustment with a reason.';
+
+  @override
+  String get adminBalanceDeltaLabel => 'Adjustment amount';
+
+  @override
+  String get adminBalanceDeltaHint => 'e.g. -5.00';
+
+  @override
+  String get adminBalanceDeltaHelper =>
+      'Use negative values to decrease balance.';
+
+  @override
+  String get adminBalanceReasonLabel => 'Reason';
+
+  @override
+  String get adminBalanceReasonHint => 'e.g. Manual correction';
+
+  @override
+  String get adminBalanceApplyCta => 'Apply adjustment';
+
+  @override
+  String get adminBalanceUpdateSuccessMessage => 'Balance updated.';
+
+  @override
+  String get adminBalanceUpdateFailedMessage => 'Unable to update balance.';
+
+  @override
+  String get adminBalanceDeltaInvalidMessage => 'Enter a valid amount.';
+
+  @override
+  String get adminBalanceReasonRequiredMessage => 'Reason is required.';
+
+  @override
   String get roleClientLabel => 'Client';
 
   @override
@@ -775,6 +860,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String adminFleetAssignedDriverLabel(Object name) {
+    return 'Driver $name';
+  }
+
+  @override
+  String adminFleetAvailabilityLabel(Object status) {
+    return 'Availability $status';
+  }
+
+  @override
+  String get adminFleetDriverUnassignedLabel => 'No driver assigned';
+
+  @override
+  String get adminFleetAssignDriverCta => 'Assign driver';
+
+  @override
+  String get adminFleetAssignDriverTitle => 'Assign driver';
+
+  @override
+  String get adminFleetAssignDriverSubtitle =>
+      'Choose a driver for this vehicle.';
+
+  @override
+  String get adminFleetAssignDriverLabel => 'Driver';
+
+  @override
+  String get adminFleetAssignDriverUnassigned => 'Unassigned';
+
+  @override
+  String adminFleetAssignDriverOption(Object name, Object status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get adminFleetAssignDriverConfirmCta => 'Confirm assignment';
+
+  @override
+  String get adminFleetAssignDriverSuccessMessage => 'Assignment updated.';
+
+  @override
+  String get adminFleetAssignDriverFailedMessage =>
+      'Unable to update assignment.';
+
+  @override
+  String get adminFleetAssignDriverBlockedMessage =>
+      'Driver is on an active trip.';
+
+  @override
   String get loadingTariffsTitle => 'Loading tariffs';
 
   @override
@@ -792,6 +925,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptyTariffsMessage =>
       'There is no tariff configuration to display.';
+
+  @override
+  String get adminTariffSaveSuccessMessage => 'Tariff settings updated.';
+
+  @override
+  String get adminTariffSaveFailedMessage =>
+      'Unable to update tariff settings.';
+
+  @override
+  String get adminTariffInvalidMessage => 'Check the values and try again.';
+
+  @override
+  String get adminTariffCurrencyHint => 'e.g. 3.50';
+
+  @override
+  String get adminTariffMinutesHint => 'e.g. 5';
+
+  @override
+  String get adminTariffMultiplierHint => 'e.g. 1.25';
+
+  @override
+  String get adminTariffBaseFareFieldLabel => 'Base fare (€)';
+
+  @override
+  String get adminTariffPerKmFieldLabel => 'Per km (€)';
+
+  @override
+  String get adminTariffPerMinuteFieldLabel => 'Per minute (€)';
+
+  @override
+  String get adminTariffWaitingPerMinuteFieldLabel =>
+      'Waiting per minute (€)';
+
+  @override
+  String get adminTariffPenaltyFieldLabel => 'Penalty (€)';
+
+  @override
+  String get adminTariffMinimumFareFieldLabel => 'Minimum fare (€)';
+
+  @override
+  String get adminTariffCancelBeforeFieldLabel =>
+      'Cancellation before arrival (€)';
+
+  @override
+  String get adminTariffCancelAfterFieldLabel =>
+      'Cancellation after arrival (€)';
+
+  @override
+  String get adminTariffNoShowThresholdFieldLabel =>
+      'No-show threshold (minutes)';
+
+  @override
+  String get adminTariffNoShowFeeFieldLabel => 'No-show fee (€)';
+
+  @override
+  String get adminTariffSaveConfigCta => 'Save tariff configuration';
+
+  @override
+  String get adminTariffHolidayMultiplierFieldLabel => 'Holiday multiplier';
+
+  @override
+  String get adminTariffTimeBandMultiplierFieldLabel =>
+      'Time band multiplier';
+
+  @override
+  String get adminTariffWeekdayMultiplierFieldLabel => 'Weekday multiplier';
+
+  @override
+  String get adminTariffSaveMultipliersCta => 'Save multipliers';
 
   @override
   String get tariffConfigTitle => 'Tariff configuration';
@@ -824,6 +1026,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tariffMinimumFareLabel(Object amount) {
     return 'Minimum fare $amount €';
+  }
+
+  @override
+  String tariffNoShowThresholdLabel(Object value) {
+    return 'No-show threshold $value';
+  }
+
+  @override
+  String tariffNoShowFeeLabel(Object amount) {
+    return 'No-show fee $amount €';
   }
 
   @override
@@ -874,6 +1086,91 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no trips in the selected period.';
 
   @override
+  String get adminReportsFiltersTitle => 'Filters';
+
+  @override
+  String get adminReportsDateRangeLabel => 'Date range';
+
+  @override
+  String adminReportsDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminReportsDateRangeCta => 'Change';
+
+  @override
+  String get adminReportsDateRangePickerTitle => 'Select period';
+
+  @override
+  String get adminReportsGroupingLabel => 'Group by';
+
+  @override
+  String get adminReportsGroupingClient => 'Client';
+
+  @override
+  String get adminReportsGroupingDriver => 'Driver';
+
+  @override
+  String get adminReportsGroupingVehicle => 'Vehicle';
+
+  @override
+  String get adminReportsSummaryTitle => 'Summary';
+
+  @override
+  String get adminReportsMetricTripsLabel => 'Trips';
+
+  @override
+  String get adminReportsMetricDurationLabel => 'Total time';
+
+  @override
+  String get adminReportsMetricDistanceLabel => 'Distance';
+
+  @override
+  String get adminReportsMetricCostLabel => 'Costs';
+
+  @override
+  String get adminReportsMetricDebtLabel => 'Debt';
+
+  @override
+  String get adminReportsExportCta => 'Export CSV';
+
+  @override
+  String get adminReportsExportCopiedMessage => 'CSV copied to clipboard.';
+
+  @override
+  String get adminReportsTableTitle => 'Details';
+
+  @override
+  String adminReportsRowMetrics(
+    Object trips,
+    Object duration,
+    Object distance,
+    Object cost,
+    Object debt,
+  ) {
+    return 'Trips $trips • Time $duration • Distance $distance • Costs $cost • Debt $debt';
+  }
+
+  @override
+  String get adminReportsUnassignedDriverLabel => 'Unassigned driver';
+
+  @override
+  String get adminReportsUnassignedVehicleLabel => 'Unassigned vehicle';
+
+  @override
+  String get adminReportsUnknownClientLabel => 'Unknown client';
+
+  @override
+  String get adminReportsUnknownDriverLabel => 'Unknown driver';
+
+  @override
+  String get adminReportsUnknownVehicleLabel => 'Unknown vehicle';
+
+  @override
+  String get adminReportsCsvSummaryLabel => 'Summary';
+
+  @override
   String reportTripTitle(Object id) {
     return 'Trip $id';
   }
@@ -905,6 +1202,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyAuditMessage => 'No administrative actions recorded yet.';
+
+  @override
+  String get adminAuditFiltersTitle => 'Filters';
+
+  @override
+  String get adminAuditDateRangeLabel => 'Date range';
+
+  @override
+  String adminAuditDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminAuditDateRangeCta => 'Change';
+
+  @override
+  String get adminAuditDateRangePickerTitle => 'Select period';
+
+  @override
+  String get adminAuditActionLabel => 'Action';
+
+  @override
+  String get adminAuditActionAll => 'All actions';
+
+  @override
+  String get adminAuditActionBalance => 'Balance adjustments';
+
+  @override
+  String get adminAuditActionTariff => 'Tariff changes';
+
+  @override
+  String get adminAuditBalanceAdjustmentTitle => 'Balance adjustment';
+
+  @override
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason) {
+    return 'Amount $amount • Reason $reason';
+  }
+
+  @override
+  String get adminAuditTariffUpdateTitle => 'Tariff update';
+
+  @override
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  ) {
+    return 'Base $base • Km $perKm • Min $perMinute';
+  }
+
+  @override
+  String get adminAuditTariffMultiplierUpdateTitle =>
+      'Tariff multipliers updated';
+
+  @override
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  ) {
+    return 'Holiday $holiday× • Time band $timeBand× • Weekday $weekday×';
+  }
 
   @override
   String auditEntryTitle(Object action) {

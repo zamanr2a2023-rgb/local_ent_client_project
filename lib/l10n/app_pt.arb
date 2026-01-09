@@ -91,6 +91,14 @@
   "clientDriverArrivedStatus": "Motorista chegou à recolha",
   "clientNotAttendedTitle": "Motorista indisponível",
   "clientNotAttendedMessage": "O motorista não conseguiu aceitar. Tente novamente.",
+  "clientNoShowTitle": "Não comparência registada",
+  "clientNoShowMessage": "O motorista marcou uma não comparência.",
+  "clientNoShowFeeMessage": "O motorista marcou uma não comparência. Taxa aplicada: {fee} €.",
+  "@clientNoShowFeeMessage": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
   "clientRequestFailedTitle": "Pedido falhou",
   "clientRequestFailedMessage": "Não foi possível pedir a viagem agora.",
   "clientCancelTripCta": "Cancelar viagem",
@@ -120,6 +128,7 @@
   "driverCancelTripNoteHint": "Escreva um detalhe, se necessário.",
   "driverCancelTripConfirmCta": "Confirmar cancelamento",
   "driverCancelTripFailedMessage": "Não foi possível cancelar a viagem.",
+  "driverNoShowFailedMessage": "Não foi possível marcar a não comparência.",
   "driverCancelReasonVehicleIssue": "Problema no veículo",
   "driverCancelReasonUnsafeConditions": "Condições inseguras",
   "driverCancelReasonDelayedTooLong": "Atraso demasiado longo",
@@ -162,6 +171,7 @@
   "driverNavigateToPickupTitle": "Navegar para a recolha",
   "driverMarkEnRouteCta": "A caminho da recolha",
   "driverMarkArrivedCta": "Cheguei à recolha",
+  "driverMarkNoShowCta": "Marcar não comparência",
   "driverStartTripCta": "Iniciar viagem",
   "driverArriveDestinationCta": "Chegar ao destino",
   "driverStartExtensionWindowCta": "Iniciar janela de extensão",
@@ -289,6 +299,41 @@
   "errorUsersMessage": "Não foi possível carregar os utilizadores.",
   "emptyUsersTitle": "Sem utilizadores",
   "emptyUsersMessage": "Não existem utilizadores para mostrar.",
+  "adminUserDetailsTitle": "Detalhes do utilizador",
+  "adminUserBalanceLabel": "Saldo {amount}",
+  "@adminUserBalanceLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserDebtLimitLabel": "Limite de dívida {amount}",
+  "@adminUserDebtLimitLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "adminUserAvailabilityLabel": "Disponibilidade {status}",
+  "@adminUserAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminUserAvailabilityOnline": "Online",
+  "adminUserAvailabilityOffline": "Offline",
+  "adminUserAvailabilityBusy": "Ocupado",
+  "adminUserAvailabilityUnknown": "Indisponível",
+  "adminAdjustBalanceTitle": "Ajustar saldo",
+  "adminAdjustBalanceSubtitle": "Aplique um ajuste positivo ou negativo com uma justificação.",
+  "adminBalanceDeltaLabel": "Montante do ajuste",
+  "adminBalanceDeltaHint": "ex.: -5,00",
+  "adminBalanceDeltaHelper": "Use valores negativos para reduzir o saldo.",
+  "adminBalanceReasonLabel": "Motivo",
+  "adminBalanceReasonHint": "ex.: Correção manual",
+  "adminBalanceApplyCta": "Aplicar ajuste",
+  "adminBalanceUpdateSuccessMessage": "Saldo atualizado.",
+  "adminBalanceUpdateFailedMessage": "Não foi possível atualizar o saldo.",
+  "adminBalanceDeltaInvalidMessage": "Introduza um valor válido.",
+  "adminBalanceReasonRequiredMessage": "O motivo é obrigatório.",
   "roleClientLabel": "Cliente",
   "roleDriverLabel": "Motorista",
   "roleAdminLabel": "Admin",
@@ -313,12 +358,62 @@
       "capacity": {}
     }
   },
+  "adminFleetAssignedDriverLabel": "Motorista {name}",
+  "@adminFleetAssignedDriverLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "adminFleetAvailabilityLabel": "Disponibilidade {status}",
+  "@adminFleetAvailabilityLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "adminFleetDriverUnassignedLabel": "Sem motorista atribuído",
+  "adminFleetAssignDriverCta": "Atribuir motorista",
+  "adminFleetAssignDriverTitle": "Atribuir motorista",
+  "adminFleetAssignDriverSubtitle": "Escolha um motorista para este veículo.",
+  "adminFleetAssignDriverLabel": "Motorista",
+  "adminFleetAssignDriverUnassigned": "Sem atribuição",
+  "adminFleetAssignDriverOption": "{name} · {status}",
+  "@adminFleetAssignDriverOption": {
+    "placeholders": {
+      "name": {},
+      "status": {}
+    }
+  },
+  "adminFleetAssignDriverConfirmCta": "Confirmar atribuição",
+  "adminFleetAssignDriverSuccessMessage": "Atribuição atualizada.",
+  "adminFleetAssignDriverFailedMessage": "Não foi possível atualizar a atribuição.",
+  "adminFleetAssignDriverBlockedMessage": "O motorista está numa viagem ativa.",
   "loadingTariffsTitle": "A carregar tarifas",
   "loadingTariffsMessage": "A obter configuração de preços.",
   "errorTariffsTitle": "Tarifas indisponíveis",
   "errorTariffsMessage": "Não foi possível carregar as tarifas.",
   "emptyTariffsTitle": "Sem tarifas",
   "emptyTariffsMessage": "Não existe configuração tarifária para mostrar.",
+  "adminTariffSaveSuccessMessage": "Configuração tarifária atualizada.",
+  "adminTariffSaveFailedMessage": "Não foi possível atualizar a configuração tarifária.",
+  "adminTariffInvalidMessage": "Verifique os valores e tente novamente.",
+  "adminTariffCurrencyHint": "ex.: 3,50",
+  "adminTariffMinutesHint": "ex.: 5",
+  "adminTariffMultiplierHint": "ex.: 1,25",
+  "adminTariffBaseFareFieldLabel": "Tarifa base (€)",
+  "adminTariffPerKmFieldLabel": "Por km (€)",
+  "adminTariffPerMinuteFieldLabel": "Por minuto (€)",
+  "adminTariffWaitingPerMinuteFieldLabel": "Espera por minuto (€)",
+  "adminTariffPenaltyFieldLabel": "Penalização (€)",
+  "adminTariffMinimumFareFieldLabel": "Tarifa mínima (€)",
+  "adminTariffCancelBeforeFieldLabel": "Cancelamento antes da chegada (€)",
+  "adminTariffCancelAfterFieldLabel": "Cancelamento após a chegada (€)",
+  "adminTariffNoShowThresholdFieldLabel": "Limite de não comparência (minutos)",
+  "adminTariffNoShowFeeFieldLabel": "Taxa de não comparência (€)",
+  "adminTariffSaveConfigCta": "Guardar configuração tarifária",
+  "adminTariffHolidayMultiplierFieldLabel": "Multiplicador de feriado",
+  "adminTariffTimeBandMultiplierFieldLabel": "Multiplicador de faixa horária",
+  "adminTariffWeekdayMultiplierFieldLabel": "Multiplicador de dia útil",
+  "adminTariffSaveMultipliersCta": "Guardar multiplicadores",
   "tariffConfigTitle": "Configuração tarifária",
   "tariffBaseFareLabel": "Tarifa base {amount} €",
   "@tariffBaseFareLabel": {
@@ -352,6 +447,18 @@
   },
   "tariffMinimumFareLabel": "Tarifa mínima {amount} €",
   "@tariffMinimumFareLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "tariffNoShowThresholdLabel": "Limite de não comparência {value}",
+  "@tariffNoShowThresholdLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "tariffNoShowFeeLabel": "Taxa de não comparência {amount} €",
+  "@tariffNoShowFeeLabel": {
     "placeholders": {
       "amount": {}
     }
@@ -393,6 +500,46 @@
   "errorReportsMessage": "Não foi possível carregar relatórios.",
   "emptyReportsTitle": "Sem relatórios",
   "emptyReportsMessage": "Não existem viagens no período selecionado.",
+  "adminReportsFiltersTitle": "Filtros",
+  "adminReportsDateRangeLabel": "Período",
+  "adminReportsDateRangeValue": "{start} - {end}",
+  "@adminReportsDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminReportsDateRangeCta": "Alterar",
+  "adminReportsDateRangePickerTitle": "Selecionar período",
+  "adminReportsGroupingLabel": "Agrupar por",
+  "adminReportsGroupingClient": "Cliente",
+  "adminReportsGroupingDriver": "Motorista",
+  "adminReportsGroupingVehicle": "Veículo",
+  "adminReportsSummaryTitle": "Resumo",
+  "adminReportsMetricTripsLabel": "Viagens",
+  "adminReportsMetricDurationLabel": "Tempo total",
+  "adminReportsMetricDistanceLabel": "Distância",
+  "adminReportsMetricCostLabel": "Custos",
+  "adminReportsMetricDebtLabel": "Dívida",
+  "adminReportsExportCta": "Exportar CSV",
+  "adminReportsExportCopiedMessage": "CSV copiado para a área de transferência.",
+  "adminReportsTableTitle": "Detalhe",
+  "adminReportsRowMetrics": "Viagens {trips} • Tempo {duration} • Distância {distance} • Custos {cost} • Dívida {debt}",
+  "@adminReportsRowMetrics": {
+    "placeholders": {
+      "trips": {},
+      "duration": {},
+      "distance": {},
+      "cost": {},
+      "debt": {}
+    }
+  },
+  "adminReportsUnassignedDriverLabel": "Motorista não atribuído",
+  "adminReportsUnassignedVehicleLabel": "Veículo não atribuído",
+  "adminReportsUnknownClientLabel": "Cliente desconhecido",
+  "adminReportsUnknownDriverLabel": "Motorista desconhecido",
+  "adminReportsUnknownVehicleLabel": "Veículo desconhecido",
+  "adminReportsCsvSummaryLabel": "Resumo",
   "reportTripTitle": "Viagem {id}",
   "@reportTripTitle": {
     "placeholders": {
@@ -417,6 +564,47 @@
   "errorAuditMessage": "Não foi possível carregar a auditoria.",
   "emptyAuditTitle": "Sem registos",
   "emptyAuditMessage": "Ainda não existem ações registadas.",
+  "adminAuditFiltersTitle": "Filtros",
+  "adminAuditDateRangeLabel": "Período",
+  "adminAuditDateRangeValue": "{start} - {end}",
+  "@adminAuditDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminAuditDateRangeCta": "Alterar",
+  "adminAuditDateRangePickerTitle": "Selecionar período",
+  "adminAuditActionLabel": "Ação",
+  "adminAuditActionAll": "Todas as ações",
+  "adminAuditActionBalance": "Ajustes de saldo",
+  "adminAuditActionTariff": "Alterações de tarifa",
+  "adminAuditBalanceAdjustmentTitle": "Ajuste de saldo",
+  "adminAuditBalanceAdjustmentDetail": "Montante {amount} • Motivo {reason}",
+  "@adminAuditBalanceAdjustmentDetail": {
+    "placeholders": {
+      "amount": {},
+      "reason": {}
+    }
+  },
+  "adminAuditTariffUpdateTitle": "Atualização de tarifa",
+  "adminAuditTariffUpdateDetail": "Base {base} • Km {perKm} • Min {perMinute}",
+  "@adminAuditTariffUpdateDetail": {
+    "placeholders": {
+      "base": {},
+      "perKm": {},
+      "perMinute": {}
+    }
+  },
+  "adminAuditTariffMultiplierUpdateTitle": "Multiplicadores de tarifa atualizados",
+  "adminAuditTariffMultiplierUpdateDetail": "Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×",
+  "@adminAuditTariffMultiplierUpdateDetail": {
+    "placeholders": {
+      "holiday": {},
+      "timeBand": {},
+      "weekday": {}
+    }
+  },
   "auditEntryTitle": "Ação {action}",
   "@auditEntryTitle": {
     "placeholders": {

@@ -7,7 +7,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -33,7 +34,9 @@ import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
+import '../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../widgets/map_surface.dart';
 
 class ClientRequestRideScreen extends StatelessWidget {
@@ -150,6 +153,8 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         return _trackingOverlayTitle(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedTitle;
+      case ClientRequestStatus.noShow:
+        return l10n.clientNoShowTitle;
       case ClientRequestStatus.cancelledByClient:
         return l10n.clientTripCancelledTitle;
       case ClientRequestStatus.cancelledByDriver:
@@ -186,6 +191,8 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         return _trackingOverlayMessage(context, state);
       case ClientRequestStatus.notAttended:
         return l10n.clientNotAttendedMessage;
+      case ClientRequestStatus.noShow:
+        return _noShowMessage(context, state);
       case ClientRequestStatus.cancelledByClient:
         return l10n.clientTripCancelledMessage;
       case ClientRequestStatus.cancelledByDriver:
@@ -226,7 +233,7 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     if (trip == null) {
       return context.l10n.tripDataUnavailableMessage;
     }
-    return _clientStatusLabel(context, trip.status);
+    return _statusLabel(context, trip.status);
   }
 
   Widget _overlayContent(
@@ -253,6 +260,18 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
           message: l10n.clientNotAttendedMessage,
           action: AppButton(
             label: l10n.retryAction,
+            onPressed: () =>
+                context.read<ClientRequestRideCubit>().resetRequest(),
+            variant: AppButtonVariant.secondary,
+          ),
+        );
+      case ClientRequestStatus.noShow:
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.clientNoShowTitle,
+          message: _noShowMessage(context, state),
+          action: AppButton(
+            label: l10n.clientCancelTripResetCta,
             onPressed: () =>
                 context.read<ClientRequestRideCubit>().resetRequest(),
             variant: AppButtonVariant.secondary,
@@ -330,7 +349,7 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         );
       case ClientRequestMapStatus.ready:
         return Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,12 +358,12 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
                 l10n.clientRideReadyTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacingSemantics.gap.inline),
               Text(
                 l10n.clientRideReadyMessage,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacingSemantics.gap.stack),
               AppButton(
                 label: l10n.ctaRequestRide,
                 onPressed: state.isRequesting
@@ -860,6 +879,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         return ClientRequestStatus.cancelledByClient;
       case TripStatus.cancelledByDriver:
         return ClientRequestStatus.cancelledByDriver;
+      case TripStatus.noShow:
+        return ClientRequestStatus.noShow;
     }
   }
 
@@ -879,6 +900,7 @@ enum ClientRequestStatus {
   assigned,
   accepted,
   notAttended,
+  noShow,
   cancelledByClient,
   cancelledByDriver,
   failed,
@@ -892,6 +914,8 @@ const GeoPoint _defaultPickup =
     GeoPoint(latitude: 38.7223, longitude: -9.1393);
 const GeoPoint _defaultDestination =
     GeoPoint(latitude: 38.7369, longitude: -9.1427);
+const TripStatusPresentationTokens _tripStatusPresentationTokens =
+    TripStatusPresentationTokens();
 
 String _formatCoordinateLabel(BuildContext context, GeoPoint point) {
   final latitude = formatDecimal(context, point.latitude, 4);
@@ -915,6 +939,9 @@ class _TripTrackingContent extends StatelessWidget {
         message: l10n.tripDataUnavailableMessage,
       );
     }
+    final statusPresentation =
+        _tripStatusPresentationTokens.resolve(trip.status);
+    final statusLabel = statusPresentation.localizedLabel(l10n);
     final details = <TripTrackingDetail>[];
     final driverProfile = state.driverProfile;
     if (driverProfile != null) {
@@ -941,12 +968,26 @@ class _TripTrackingContent extends StatelessWidget {
       _buildMetricDetails(context, trip),
     );
 
-    return TripTrackingCard(
-      title: l10n.tripTrackingTitle,
-      statusLabel: l10n.tripStatusLabel,
-      statusValue: _clientStatusLabel(context, trip.status),
-      details: details,
-      footer: _buildTrackingFooter(context, state),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppBanner(
+          title: statusLabel,
+          message: l10n.tripStatusLabelValue(statusLabel),
+          tone: statusPresentation.tone,
+        ),
+        const SizedBox(height: AppSpacingSemantics.gap.stack),
+        TripTrackingCard(
+          title: l10n.tripTrackingTitle,
+          statusLabel: l10n.tripStatusLabel,
+          statusValue: statusLabel,
+          timeline: TripStatusTimeline(
+            items: _tripStatusPresentationTokens.timeline(trip.status),
+          ),
+          details: details,
+          footer: _buildTrackingFooter(context, state),
+        ),
+      ],
     );
   }
 
@@ -982,7 +1023,7 @@ class _TripTrackingContent extends StatelessWidget {
                   .bodySmall
                   ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppButton(
               label: context.l10n.retryAction,
               onPressed: () =>
@@ -1018,11 +1059,11 @@ class _TripTrackingContent extends StatelessWidget {
   ) {
     final items = <Widget>[];
     if (extensionContent != null) {
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
       items.add(extensionContent);
     }
     if (cancelContent != null) {
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
       items.add(cancelContent);
     }
     return items;
@@ -1047,7 +1088,7 @@ class _TripTrackingContent extends StatelessWidget {
                 .bodySmall
                 ?.copyWith(color: Theme.of(context).colorScheme.error),
           ),
-        if (state.cancelFailed) const SizedBox(height: AppSpacing.sm),
+        if (state.cancelFailed) const SizedBox(height: AppSpacingSemantics.gap.inline),
         AppButton(
           label: context.l10n.clientCancelTripCta,
           isFullWidth: true,
@@ -1074,7 +1115,7 @@ class _TripTrackingContent extends StatelessWidget {
             l10n.clientCancelTripFeeHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacingSemantics.gap.stack),
           Row(
             children: [
               Expanded(
@@ -1085,7 +1126,7 @@ class _TripTrackingContent extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pop(false),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacingSemantics.gap.inline),
               Expanded(
                 child: AppButton(
                   label: l10n.clientCancelTripConfirmCta,
@@ -1193,36 +1234,9 @@ List<TripTrackingDetail> _buildMetricDetails(
   ];
 }
 
-String _clientStatusLabel(BuildContext context, TripStatus status) {
-  final l10n = context.l10n;
-  switch (status) {
-    case TripStatus.requested:
-      return l10n.tripStatusRequested;
-    case TripStatus.assigned:
-      return l10n.tripStatusAssigned;
-    case TripStatus.accepted:
-      return l10n.tripStatusAccepted;
-    case TripStatus.enRoute:
-      return l10n.clientDriverOnTheWayStatus;
-    case TripStatus.arrived:
-      return l10n.clientDriverArrivedStatus;
-    case TripStatus.inTrip:
-      return l10n.tripStatusInProgress;
-    case TripStatus.atDestination:
-      return l10n.tripStatusAtDestination;
-    case TripStatus.extensionWindow:
-      return l10n.tripStatusExtensionWindow;
-    case TripStatus.finalized:
-      return l10n.tripStatusFinalized;
-    case TripStatus.charged:
-      return l10n.tripStatusCharged;
-    case TripStatus.declined:
-      return l10n.tripStatusDeclined;
-    case TripStatus.cancelledByClient:
-      return l10n.tripStatusCancelledClient;
-    case TripStatus.cancelledByDriver:
-      return l10n.tripStatusCancelledDriver;
-  }
+String _statusLabel(BuildContext context, TripStatus status) {
+  final presentation = _tripStatusPresentationTokens.resolve(status);
+  return presentation.localizedLabel(context.l10n);
 }
 
 String _cancelledMessage(
@@ -1249,4 +1263,21 @@ String _cancelledMessage(
   }
   final formatted = (feeCents / 100).toStringAsFixed(2);
   return l10n.clientCancelTripFeeMessage(formatted);
+}
+
+String _noShowMessage(
+  BuildContext context,
+  ClientRequestRideState state,
+) {
+  final l10n = context.l10n;
+  final trip = state.activeTrip;
+  if (trip == null || trip.actualFareCents == null) {
+    return l10n.clientNoShowMessage;
+  }
+  final feeCents = trip.actualFareCents!;
+  if (feeCents == 0) {
+    return l10n.clientNoShowMessage;
+  }
+  final formatted = (feeCents / 100).toStringAsFixed(2);
+  return l10n.clientNoShowFeeMessage(formatted);
 }

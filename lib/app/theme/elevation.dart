@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import 'primitives/app_elevation_primitives.dart';
+
 class AppElevation {
   const AppElevation._();
 
-  static const double none = 0;
-  static const double card = 1;
-  static const double sheet = 3;
-  static const double floating = 6;
-  static const double overlay = 12;
+  static const double none = AppElevationPrimitives.level0;
+  static const double card = AppElevationPrimitives.level1;
+  static const double sheet = AppElevationPrimitives.level2;
+  static const double floating = AppElevationPrimitives.level3;
+  static const double overlay = AppElevationPrimitives.level4;
 
-  static const Color shadow = Color(0x1A000000);
-  static const Color surfaceTint = Color(0x141B5E20);
+  static const Color shadow = AppElevationPrimitives.shadow;
+  static const Color surfaceTint = AppElevationPrimitives.surfaceTint;
 }

@@ -5,6 +5,7 @@ import '../../domain/repositories/admin_repository.dart';
 import '../../../audit/domain/entities/audit_log_entry.dart';
 import '../../../shared/data/mock_data_store.dart';
 import '../../../tariffs/domain/entities/tariff_config.dart';
+import '../../../tariffs/domain/entities/tariff_multipliers.dart';
 import '../../../trips/domain/entities/trip.dart';
 
 class MockAdminRepository implements AdminRepository {
@@ -39,6 +40,30 @@ class MockAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<void> assignDriverToVehicle({
+    required String driverId,
+    required String? vehicleId,
+  }) async {
+    log(
+      'Admin assigning driverId=$driverId to vehicleId=$vehicleId.',
+      name: 'MockAdminRepository',
+    );
+    _store.assignDriverToVehicle(
+      driverId: driverId,
+      vehicleId: vehicleId,
+    );
+    _appendAudit(
+      action: 'vehicle_assignment',
+      actorId: 'admin',
+      targetId: vehicleId ?? 'unassigned',
+      metadata: {
+        'driverId': driverId,
+        if (vehicleId != null) 'vehicleId': vehicleId,
+      },
+    );
+  }
+
+  @override
   Future<void> updateTariffConfig({
     required TariffConfig tariffConfig,
   }) async {
@@ -55,6 +80,34 @@ class MockAdminRepository implements AdminRepository {
         'baseFareCents': tariffConfig.baseFareCents.toString(),
         'perKilometerCents': tariffConfig.perKilometerCents.toString(),
         'perMinuteCents': tariffConfig.perMinuteCents.toString(),
+        'waitingPerMinuteCents': tariffConfig.waitingPerMinuteCents.toString(),
+        'penaltyCents': tariffConfig.penaltyCents.toString(),
+        'minimumFareCents': tariffConfig.minimumFareCents.toString(),
+        'cancellationFeeBeforeArrivalCents':
+            tariffConfig.cancellationFeeBeforeArrivalCents.toString(),
+        'cancellationFeeAfterArrivalCents':
+            tariffConfig.cancellationFeeAfterArrivalCents.toString(),
+        'noShowWaitingThresholdMinutes':
+            tariffConfig.noShowWaitingThresholdMinutes.toString(),
+        'noShowFeeCents': tariffConfig.noShowFeeCents.toString(),
+      },
+    );
+  }
+
+  @override
+  Future<void> updateTariffMultipliers({
+    required TariffMultipliers multipliers,
+  }) async {
+    log('Admin updating tariff multipliers.', name: 'MockAdminRepository');
+    _store.updateTariffMultipliers(multipliers);
+    _appendAudit(
+      action: 'tariff_multiplier_update',
+      actorId: 'admin',
+      targetId: 'tariff-multipliers',
+      metadata: {
+        'holidayMultiplier': multipliers.holidayMultiplier.toString(),
+        'timeBandMultiplier': multipliers.timeBandMultiplier.toString(),
+        'weekdayMultiplier': multipliers.weekdayMultiplier.toString(),
       },
     );
   }

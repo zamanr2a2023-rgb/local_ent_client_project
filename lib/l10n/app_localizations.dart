@@ -621,6 +621,24 @@ abstract class AppLocalizations {
   /// **'O motorista não conseguiu aceitar. Tente novamente.'**
   String get clientNotAttendedMessage;
 
+  /// No description provided for @clientNoShowTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não comparência registada'**
+  String get clientNoShowTitle;
+
+  /// No description provided for @clientNoShowMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista marcou uma não comparência.'**
+  String get clientNoShowMessage;
+
+  /// No description provided for @clientNoShowFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista marcou uma não comparência. Taxa aplicada: {fee} €.'**
+  String clientNoShowFeeMessage(Object fee);
+
   /// No description provided for @clientRequestFailedTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -764,6 +782,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível cancelar a viagem.'**
   String get driverCancelTripFailedMessage;
+
+  /// No description provided for @driverNoShowFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível marcar a não comparência.'**
+  String get driverNoShowFailedMessage;
 
   /// No description provided for @driverCancelReasonVehicleIssue.
   ///
@@ -973,6 +997,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Cheguei à recolha'**
   String get driverMarkArrivedCta;
+
+  /// No description provided for @driverMarkNoShowCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcar não comparência'**
+  String get driverMarkNoShowCta;
 
   /// No description provided for @driverStartTripCta.
   ///
@@ -1447,6 +1477,126 @@ abstract class AppLocalizations {
   /// **'Não existem utilizadores para mostrar.'**
   String get emptyUsersMessage;
 
+  /// No description provided for @adminUserDetailsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes do utilizador'**
+  String get adminUserDetailsTitle;
+
+  /// No description provided for @adminUserBalanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo {amount}'**
+  String adminUserBalanceLabel(Object amount);
+
+  /// No description provided for @adminUserDebtLimitLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de dívida {amount}'**
+  String adminUserDebtLimitLabel(Object amount);
+
+  /// No description provided for @adminUserAvailabilityLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade {status}'**
+  String adminUserAvailabilityLabel(Object status);
+
+  /// No description provided for @adminUserAvailabilityOnline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Online'**
+  String get adminUserAvailabilityOnline;
+
+  /// No description provided for @adminUserAvailabilityOffline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Offline'**
+  String get adminUserAvailabilityOffline;
+
+  /// No description provided for @adminUserAvailabilityBusy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ocupado'**
+  String get adminUserAvailabilityBusy;
+
+  /// No description provided for @adminUserAvailabilityUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get adminUserAvailabilityUnknown;
+
+  /// No description provided for @adminAdjustBalanceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustar saldo'**
+  String get adminAdjustBalanceTitle;
+
+  /// No description provided for @adminAdjustBalanceSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplique um ajuste positivo ou negativo com uma justificação.'**
+  String get adminAdjustBalanceSubtitle;
+
+  /// No description provided for @adminBalanceDeltaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Montante do ajuste'**
+  String get adminBalanceDeltaLabel;
+
+  /// No description provided for @adminBalanceDeltaHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: -5,00'**
+  String get adminBalanceDeltaHint;
+
+  /// No description provided for @adminBalanceDeltaHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Use valores negativos para reduzir o saldo.'**
+  String get adminBalanceDeltaHelper;
+
+  /// No description provided for @adminBalanceReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get adminBalanceReasonLabel;
+
+  /// No description provided for @adminBalanceReasonHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: Correção manual'**
+  String get adminBalanceReasonHint;
+
+  /// No description provided for @adminBalanceApplyCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar ajuste'**
+  String get adminBalanceApplyCta;
+
+  /// No description provided for @adminBalanceUpdateSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo atualizado.'**
+  String get adminBalanceUpdateSuccessMessage;
+
+  /// No description provided for @adminBalanceUpdateFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o saldo.'**
+  String get adminBalanceUpdateFailedMessage;
+
+  /// No description provided for @adminBalanceDeltaInvalidMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um valor válido.'**
+  String get adminBalanceDeltaInvalidMessage;
+
+  /// No description provided for @adminBalanceReasonRequiredMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motivo é obrigatório.'**
+  String get adminBalanceReasonRequiredMessage;
+
   /// No description provided for @roleClientLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -1518,6 +1668,84 @@ abstract class AppLocalizations {
     Object capacity,
   );
 
+  /// No description provided for @adminFleetAssignedDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista {name}'**
+  String adminFleetAssignedDriverLabel(Object name);
+
+  /// No description provided for @adminFleetAvailabilityLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade {status}'**
+  String adminFleetAvailabilityLabel(Object status);
+
+  /// No description provided for @adminFleetDriverUnassignedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motorista atribuído'**
+  String get adminFleetDriverUnassignedLabel;
+
+  /// No description provided for @adminFleetAssignDriverCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir motorista'**
+  String get adminFleetAssignDriverCta;
+
+  /// No description provided for @adminFleetAssignDriverTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir motorista'**
+  String get adminFleetAssignDriverTitle;
+
+  /// No description provided for @adminFleetAssignDriverSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha um motorista para este veículo.'**
+  String get adminFleetAssignDriverSubtitle;
+
+  /// No description provided for @adminFleetAssignDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminFleetAssignDriverLabel;
+
+  /// No description provided for @adminFleetAssignDriverUnassigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem atribuição'**
+  String get adminFleetAssignDriverUnassigned;
+
+  /// No description provided for @adminFleetAssignDriverOption.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{name} · {status}'**
+  String adminFleetAssignDriverOption(Object name, Object status);
+
+  /// No description provided for @adminFleetAssignDriverConfirmCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar atribuição'**
+  String get adminFleetAssignDriverConfirmCta;
+
+  /// No description provided for @adminFleetAssignDriverSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuição atualizada.'**
+  String get adminFleetAssignDriverSuccessMessage;
+
+  /// No description provided for @adminFleetAssignDriverFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a atribuição.'**
+  String get adminFleetAssignDriverFailedMessage;
+
+  /// No description provided for @adminFleetAssignDriverBlockedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista está numa viagem ativa.'**
+  String get adminFleetAssignDriverBlockedMessage;
+
   /// No description provided for @loadingTariffsTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -1553,6 +1781,132 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não existe configuração tarifária para mostrar.'**
   String get emptyTariffsMessage;
+
+  /// No description provided for @adminTariffSaveSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração tarifária atualizada.'**
+  String get adminTariffSaveSuccessMessage;
+
+  /// No description provided for @adminTariffSaveFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a configuração tarifária.'**
+  String get adminTariffSaveFailedMessage;
+
+  /// No description provided for @adminTariffInvalidMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Verifique os valores e tente novamente.'**
+  String get adminTariffInvalidMessage;
+
+  /// No description provided for @adminTariffCurrencyHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: 3,50'**
+  String get adminTariffCurrencyHint;
+
+  /// No description provided for @adminTariffMinutesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: 5'**
+  String get adminTariffMinutesHint;
+
+  /// No description provided for @adminTariffMultiplierHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: 1,25'**
+  String get adminTariffMultiplierHint;
+
+  /// No description provided for @adminTariffBaseFareFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa base (€)'**
+  String get adminTariffBaseFareFieldLabel;
+
+  /// No description provided for @adminTariffPerKmFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por km (€)'**
+  String get adminTariffPerKmFieldLabel;
+
+  /// No description provided for @adminTariffPerMinuteFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por minuto (€)'**
+  String get adminTariffPerMinuteFieldLabel;
+
+  /// No description provided for @adminTariffWaitingPerMinuteFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera por minuto (€)'**
+  String get adminTariffWaitingPerMinuteFieldLabel;
+
+  /// No description provided for @adminTariffPenaltyFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalização (€)'**
+  String get adminTariffPenaltyFieldLabel;
+
+  /// No description provided for @adminTariffMinimumFareFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa mínima (€)'**
+  String get adminTariffMinimumFareFieldLabel;
+
+  /// No description provided for @adminTariffCancelBeforeFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento antes da chegada (€)'**
+  String get adminTariffCancelBeforeFieldLabel;
+
+  /// No description provided for @adminTariffCancelAfterFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento após a chegada (€)'**
+  String get adminTariffCancelAfterFieldLabel;
+
+  /// No description provided for @adminTariffNoShowThresholdFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de não comparência (minutos)'**
+  String get adminTariffNoShowThresholdFieldLabel;
+
+  /// No description provided for @adminTariffNoShowFeeFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de não comparência (€)'**
+  String get adminTariffNoShowFeeFieldLabel;
+
+  /// No description provided for @adminTariffSaveConfigCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar configuração tarifária'**
+  String get adminTariffSaveConfigCta;
+
+  /// No description provided for @adminTariffHolidayMultiplierFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador de feriado'**
+  String get adminTariffHolidayMultiplierFieldLabel;
+
+  /// No description provided for @adminTariffTimeBandMultiplierFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador de faixa horária'**
+  String get adminTariffTimeBandMultiplierFieldLabel;
+
+  /// No description provided for @adminTariffWeekdayMultiplierFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador de dia útil'**
+  String get adminTariffWeekdayMultiplierFieldLabel;
+
+  /// No description provided for @adminTariffSaveMultipliersCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar multiplicadores'**
+  String get adminTariffSaveMultipliersCta;
 
   /// No description provided for @tariffConfigTitle.
   ///
@@ -1595,6 +1949,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Tarifa mínima {amount} €'**
   String tariffMinimumFareLabel(Object amount);
+
+  /// No description provided for @tariffNoShowThresholdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de não comparência {value}'**
+  String tariffNoShowThresholdLabel(Object value);
+
+  /// No description provided for @tariffNoShowFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de não comparência {amount} €'**
+  String tariffNoShowFeeLabel(Object amount);
 
   /// No description provided for @tariffMultipliersTitle.
   ///
@@ -1668,6 +2034,162 @@ abstract class AppLocalizations {
   /// **'Não existem viagens no período selecionado.'**
   String get emptyReportsMessage;
 
+  /// No description provided for @adminReportsFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminReportsFiltersTitle;
+
+  /// No description provided for @adminReportsDateRangeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período'**
+  String get adminReportsDateRangeLabel;
+
+  /// No description provided for @adminReportsDateRangeValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{start} - {end}'**
+  String adminReportsDateRangeValue(Object start, Object end);
+
+  /// No description provided for @adminReportsDateRangeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar'**
+  String get adminReportsDateRangeCta;
+
+  /// No description provided for @adminReportsDateRangePickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar período'**
+  String get adminReportsDateRangePickerTitle;
+
+  /// No description provided for @adminReportsGroupingLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agrupar por'**
+  String get adminReportsGroupingLabel;
+
+  /// No description provided for @adminReportsGroupingClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminReportsGroupingClient;
+
+  /// No description provided for @adminReportsGroupingDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminReportsGroupingDriver;
+
+  /// No description provided for @adminReportsGroupingVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo'**
+  String get adminReportsGroupingVehicle;
+
+  /// No description provided for @adminReportsSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo'**
+  String get adminReportsSummaryTitle;
+
+  /// No description provided for @adminReportsMetricTripsLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens'**
+  String get adminReportsMetricTripsLabel;
+
+  /// No description provided for @adminReportsMetricDurationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo total'**
+  String get adminReportsMetricDurationLabel;
+
+  /// No description provided for @adminReportsMetricDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância'**
+  String get adminReportsMetricDistanceLabel;
+
+  /// No description provided for @adminReportsMetricCostLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Custos'**
+  String get adminReportsMetricCostLabel;
+
+  /// No description provided for @adminReportsMetricDebtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dívida'**
+  String get adminReportsMetricDebtLabel;
+
+  /// No description provided for @adminReportsExportCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar CSV'**
+  String get adminReportsExportCta;
+
+  /// No description provided for @adminReportsExportCopiedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'CSV copiado para a área de transferência.'**
+  String get adminReportsExportCopiedMessage;
+
+  /// No description provided for @adminReportsTableTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe'**
+  String get adminReportsTableTitle;
+
+  /// No description provided for @adminReportsRowMetrics.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens {trips} • Tempo {duration} • Distância {distance} • Custos {cost} • Dívida {debt}'**
+  String adminReportsRowMetrics(
+    Object trips,
+    Object duration,
+    Object distance,
+    Object cost,
+    Object debt,
+  );
+
+  /// No description provided for @adminReportsUnassignedDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista não atribuído'**
+  String get adminReportsUnassignedDriverLabel;
+
+  /// No description provided for @adminReportsUnassignedVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo não atribuído'**
+  String get adminReportsUnassignedVehicleLabel;
+
+  /// No description provided for @adminReportsUnknownClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente desconhecido'**
+  String get adminReportsUnknownClientLabel;
+
+  /// No description provided for @adminReportsUnknownDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista desconhecido'**
+  String get adminReportsUnknownDriverLabel;
+
+  /// No description provided for @adminReportsUnknownVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo desconhecido'**
+  String get adminReportsUnknownVehicleLabel;
+
+  /// No description provided for @adminReportsCsvSummaryLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo'**
+  String get adminReportsCsvSummaryLabel;
+
   /// No description provided for @reportTripTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -1721,6 +2243,104 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Ainda não existem ações registadas.'**
   String get emptyAuditMessage;
+
+  /// No description provided for @adminAuditFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminAuditFiltersTitle;
+
+  /// No description provided for @adminAuditDateRangeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período'**
+  String get adminAuditDateRangeLabel;
+
+  /// No description provided for @adminAuditDateRangeValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{start} - {end}'**
+  String adminAuditDateRangeValue(Object start, Object end);
+
+  /// No description provided for @adminAuditDateRangeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar'**
+  String get adminAuditDateRangeCta;
+
+  /// No description provided for @adminAuditDateRangePickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar período'**
+  String get adminAuditDateRangePickerTitle;
+
+  /// No description provided for @adminAuditActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ação'**
+  String get adminAuditActionLabel;
+
+  /// No description provided for @adminAuditActionAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas as ações'**
+  String get adminAuditActionAll;
+
+  /// No description provided for @adminAuditActionBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustes de saldo'**
+  String get adminAuditActionBalance;
+
+  /// No description provided for @adminAuditActionTariff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterações de tarifa'**
+  String get adminAuditActionTariff;
+
+  /// No description provided for @adminAuditBalanceAdjustmentTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste de saldo'**
+  String get adminAuditBalanceAdjustmentTitle;
+
+  /// No description provided for @adminAuditBalanceAdjustmentDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Montante {amount} • Motivo {reason}'**
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason);
+
+  /// No description provided for @adminAuditTariffUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualização de tarifa'**
+  String get adminAuditTariffUpdateTitle;
+
+  /// No description provided for @adminAuditTariffUpdateDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Base {base} • Km {perKm} • Min {perMinute}'**
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  );
+
+  /// No description provided for @adminAuditTariffMultiplierUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicadores de tarifa atualizados'**
+  String get adminAuditTariffMultiplierUpdateTitle;
+
+  /// No description provided for @adminAuditTariffMultiplierUpdateDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×'**
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  );
 
   /// No description provided for @auditEntryTitle.
   ///

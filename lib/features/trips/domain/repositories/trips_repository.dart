@@ -54,4 +54,9 @@ abstract class TripsRepository {
     String? cancellationReason,
     String? cancellationNote,
   });
+
+  Future<Trip> markNoShow({
+    required String tripId,
+    required int feeCents,
+  });
 }

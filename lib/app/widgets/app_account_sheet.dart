@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations_ext.dart';
-import '../theme/spacing.dart';
+import '../theme/primitives/app_size_primitives.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 import 'app_bottom_sheet.dart';
 import 'app_list_tile.dart';
 
@@ -49,7 +50,7 @@ class AppAccountSheet extends StatelessWidget {
         ),
         const Divider(height: 1),
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.all(AppSpacingSemantics.gap.inline),
           child: Text(
             context.l10n.accountSheetPreferencesHint,
             style: textTheme.bodySmall?.copyWith(
@@ -66,7 +67,7 @@ class AppAccountSheet extends StatelessWidget {
           ),
           trailing: Icon(
             Icons.arrow_forward_ios,
-            size: 16,
+            size: AppSizePrimitives.iconSm,
             color: colorScheme.onSurfaceVariant,
           ),
           onTap: () {

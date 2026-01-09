@@ -64,6 +64,7 @@ class TripStateMachine {
     },
     TripStatus.arrived: {
       TripStatus.inTrip,
+      TripStatus.noShow,
       TripStatus.cancelledByClient,
       TripStatus.cancelledByDriver,
     },
