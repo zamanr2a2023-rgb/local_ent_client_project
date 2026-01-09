@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/primitives/app_size_primitives.dart';
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 import 'app_loading_indicator.dart';
 
 enum AppStateViewVariant { loading, empty, error }
@@ -29,7 +29,7 @@ class AppStateView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -38,7 +38,7 @@ class AppStateView extends StatelessWidget {
               else
                 Icon(icon, size: AppSizePrimitives.iconLg),
               if (title != null) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacingSemantics.gap.stack),
                 Text(
                   title!,
                   style: textTheme.titleMedium,
@@ -46,7 +46,7 @@ class AppStateView extends StatelessWidget {
                 ),
               ],
               if (message != null) ...[
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacingSemantics.gap.compact),
                 Text(
                   message!,
                   style: textTheme.bodyMedium,
@@ -54,7 +54,7 @@ class AppStateView extends StatelessWidget {
                 ),
               ],
               if (action != null) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacingSemantics.gap.section),
                 action!,
               ],
             ],

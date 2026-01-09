@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/primitives/app_size_primitives.dart';
 import '../theme/elevation.dart';
 import '../theme/radius.dart';
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 enum AppButtonVariant { primary, secondary, danger }
 
@@ -73,9 +73,10 @@ class AppButton extends StatelessWidget {
               else if (leading != null)
                 leading!,
               if (leading != null || isLoading)
-                const SizedBox(width: AppSpacing.sm),
+                SizedBox(width: AppSpacingSemantics.control.inlineGap),
               Text(label),
-              if (trailing != null) const SizedBox(width: AppSpacing.sm),
+              if (trailing != null)
+                SizedBox(width: AppSpacingSemantics.control.inlineGap),
               if (trailing != null) trailing!,
             ],
           ),
@@ -126,20 +127,11 @@ class AppButton extends StatelessWidget {
   EdgeInsets _paddingForSize() {
     switch (size) {
       case AppButtonSize.sm:
-        return const EdgeInsets.symmetric(
-          vertical: AppSpacing.sm,
-          horizontal: AppSpacing.md,
-        );
+        return AppSpacingSemantics.control.paddingCompact;
       case AppButtonSize.md:
-        return const EdgeInsets.symmetric(
-          vertical: AppSpacing.md,
-          horizontal: AppSpacing.lg,
-        );
+        return AppSpacingSemantics.control.paddingRegular;
       case AppButtonSize.lg:
-        return const EdgeInsets.symmetric(
-          vertical: AppSpacing.lg,
-          horizontal: AppSpacing.xl,
-        );
+        return AppSpacingSemantics.control.paddingSpacious;
     }
   }
 }

@@ -6,7 +6,7 @@ import '../../../../app/router/app_role.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/primitives/app_size_primitives.dart';
 import '../../../../app/theme/radius.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../map/presentation/widgets/map_view.dart';
@@ -69,12 +69,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
               child: Column(
                 children: [
                   const Spacer(),
                   AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -83,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           backLabel: l10n.onboardingBackAction,
                           onBack: _handleBack,
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacingSemantics.gap.section),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 250),
                           transitionBuilder: (child, animation) {
@@ -196,11 +196,11 @@ class _WelcomeStep extends StatelessWidget {
           color: colorScheme.primary,
           size: AppSizePrimitives.iconMd,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacingSemantics.gap.inline),
         Text(title, style: textTheme.headlineSmall),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacingSemantics.gap.inline),
         Text(message, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacingSemantics.gap.section),
         AppButton(
           label: primaryLabel,
           onPressed: onPrimary,
@@ -243,17 +243,17 @@ class _LocationRationaleStep extends StatelessWidget {
           color: colorScheme.primary,
           size: AppSizePrimitives.iconMd,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacingSemantics.gap.inline),
         Text(title, style: textTheme.headlineSmall),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacingSemantics.gap.inline),
         Text(message, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacingSemantics.gap.section),
         AppButton(
           label: primaryLabel,
           onPressed: onPrimary,
           isFullWidth: true,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacingSemantics.gap.inline),
         AppButton(
           label: secondaryLabel,
           onPressed: onSecondary,
@@ -289,7 +289,7 @@ class _OnboardingHeader extends StatelessWidget {
             label: Text(backLabel),
           )
         else
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacingSemantics.gap.section),
         const Spacer(),
         _OnboardingProgressIndicator(step: step),
       ],
@@ -315,7 +315,7 @@ class _OnboardingProgressIndicator extends StatelessWidget {
           activeColor: colorScheme.primary,
           inactiveColor: colorScheme.outlineVariant,
         ),
-        const SizedBox(width: AppSpacing.xs),
+        const SizedBox(width: AppSpacingSemantics.gap.compact),
         _ProgressDot(
           isActive: !isWelcome,
           activeColor: colorScheme.primary,

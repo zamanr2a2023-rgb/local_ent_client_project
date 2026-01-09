@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 enum AppListTileSize { compact, regular }
 
@@ -45,13 +45,13 @@ class AppListTile extends StatelessWidget {
     switch (size) {
       case AppListTileSize.compact:
         return const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
+          horizontal: AppSpacingSemantics.gap.stack,
+          vertical: AppSpacingSemantics.gap.compact,
         );
       case AppListTileSize.regular:
         return const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacingSemantics.inset.card,
+          vertical: AppSpacingSemantics.gap.inline,
         );
     }
   }

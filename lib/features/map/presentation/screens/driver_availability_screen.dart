@@ -6,7 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_map_overlay.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -130,7 +130,7 @@ class _DriverAvailabilityViewState extends State<_DriverAvailabilityView> {
             : l10n.ctaGoOnline;
         return AppMapOverlay(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,14 +139,14 @@ class _DriverAvailabilityViewState extends State<_DriverAvailabilityView> {
                   l10n.driverAvailabilityTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacingSemantics.gap.inline),
                 Text(
                   isOnline
                       ? l10n.driverAvailabilityOnlineMessage
                       : l10n.driverAvailabilityOfflineMessage,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacingSemantics.gap.stack),
                 AppButton(
                   label: ctaLabel,
                   onPressed: state.isUpdating

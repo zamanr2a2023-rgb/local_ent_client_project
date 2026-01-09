@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/radius.dart';
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 enum AppBannerVariant { info, warning, error }
 
@@ -32,12 +32,12 @@ class AppBanner extends StatelessWidget {
         border: Border.all(color: colors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacingSemantics.inset.card),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(colors.icon, color: colors.foreground),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacingSemantics.gap.stack),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +48,7 @@ class AppBanner extends StatelessWidget {
                       color: colors.foreground,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacingSemantics.gap.compact),
                   Text(
                     message,
                     style: textTheme.bodyMedium?.copyWith(
@@ -59,7 +59,7 @@ class AppBanner extends StatelessWidget {
               ),
             ),
             if (action != null) ...[
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacingSemantics.gap.inline),
               action!,
             ],
           ],

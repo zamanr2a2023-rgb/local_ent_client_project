@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -59,10 +59,7 @@ class AppTextField extends StatelessWidget {
         errorText: errorText,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
+        contentPadding: AppSpacingSemantics.control.paddingRegular,
       ).applyDefaults(theme.inputDecorationTheme),
     );
   }

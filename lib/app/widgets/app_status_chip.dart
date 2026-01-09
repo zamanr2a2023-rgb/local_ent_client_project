@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/radius.dart';
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 enum AppStatusChipVariant { neutral, success, warning, error }
 
@@ -28,8 +28,8 @@ class AppStatusChip extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
+          horizontal: AppSpacingSemantics.gap.inline,
+          vertical: AppSpacingSemantics.gap.compact,
         ),
         child: Text(
           label,

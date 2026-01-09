@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'colors.dart';
 import 'elevation.dart';
 import 'radius.dart';
+import 'semantic/app_color_semantics.dart';
+import 'semantic/app_typography_semantics.dart';
 import 'typography.dart';
 
 class AppTheme {
@@ -11,45 +12,47 @@ class AppTheme {
   static ThemeData light() {
     debugPrint('AppTheme: building light theme');
 
-    final colorScheme = const ColorScheme(
+    final colorScheme = ColorScheme(
       brightness: Brightness.light,
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
-      primaryContainer: AppColors.primaryContainer,
-      onPrimaryContainer: AppColors.onPrimaryContainer,
-      secondary: AppColors.secondary,
-      onSecondary: AppColors.onSecondary,
-      secondaryContainer: AppColors.secondaryContainer,
-      onSecondaryContainer: AppColors.onSecondaryContainer,
-      tertiary: AppColors.tertiary,
-      onTertiary: AppColors.onTertiary,
-      tertiaryContainer: AppColors.tertiaryContainer,
-      onTertiaryContainer: AppColors.onTertiaryContainer,
-      error: AppColors.error,
-      onError: AppColors.onError,
-      errorContainer: AppColors.errorContainer,
-      onErrorContainer: AppColors.onErrorContainer,
-      surface: AppColors.surface,
-      onSurface: AppColors.onSurface,
-      onSurfaceVariant: AppColors.onSurfaceVariant,
-      surfaceDim: AppColors.surfaceDim,
-      surfaceBright: AppColors.surfaceBright,
-      surfaceContainerLowest: AppColors.surfaceContainerLowest,
-      surfaceContainerLow: AppColors.surfaceContainerLow,
-      surfaceContainer: AppColors.surfaceContainer,
-      surfaceContainerHigh: AppColors.surfaceContainerHigh,
-      surfaceContainerHighest: AppColors.surfaceContainerHighest,
-      outline: AppColors.outline,
-      outlineVariant: AppColors.outlineVariant,
-      shadow: AppColors.shadow,
-      scrim: AppColors.scrim,
-      inverseSurface: AppColors.inverseSurface,
-      onInverseSurface: AppColors.onInverseSurface,
-      inversePrimary: AppColors.inversePrimary,
-      surfaceTint: AppColors.surfaceTint,
+      primary: AppColorSemantics.accent.primary,
+      onPrimary: AppColorSemantics.accent.onPrimary,
+      primaryContainer: AppColorSemantics.accent.primaryContainer,
+      onPrimaryContainer: AppColorSemantics.accent.onPrimaryContainer,
+      secondary: AppColorSemantics.accent.secondary,
+      onSecondary: AppColorSemantics.accent.onSecondary,
+      secondaryContainer: AppColorSemantics.accent.secondaryContainer,
+      onSecondaryContainer: AppColorSemantics.accent.onSecondaryContainer,
+      tertiary: AppColorSemantics.accent.tertiary,
+      onTertiary: AppColorSemantics.accent.onTertiary,
+      tertiaryContainer: AppColorSemantics.accent.tertiaryContainer,
+      onTertiaryContainer: AppColorSemantics.accent.onTertiaryContainer,
+      error: AppColorSemantics.status.error,
+      onError: AppColorSemantics.status.onError,
+      errorContainer: AppColorSemantics.status.errorContainer,
+      onErrorContainer: AppColorSemantics.status.onErrorContainer,
+      surface: AppColorSemantics.surface.primary,
+      onSurface: AppColorSemantics.text.primary,
+      onSurfaceVariant: AppColorSemantics.text.secondary,
+      surfaceDim: AppColorSemantics.surface.dim,
+      surfaceBright: AppColorSemantics.surface.bright,
+      surfaceContainerLowest: AppColorSemantics.surface.containerLowest,
+      surfaceContainerLow: AppColorSemantics.surface.containerLow,
+      surfaceContainer: AppColorSemantics.surface.container,
+      surfaceContainerHigh: AppColorSemantics.surface.containerHigh,
+      surfaceContainerHighest: AppColorSemantics.surface.containerHighest,
+      outline: AppColorSemantics.border.defaultBorder,
+      outlineVariant: AppColorSemantics.border.subtle,
+      shadow: AppColorSemantics.scrim,
+      scrim: AppColorSemantics.scrim,
+      inverseSurface: AppColorSemantics.surface.inverse,
+      onInverseSurface: AppColorSemantics.text.onInverse,
+      inversePrimary: AppColorSemantics.accent.inversePrimary,
+      surfaceTint: AppColorSemantics.accent.primary,
     );
 
-    final textTheme = AppTypography.textTheme();
+    final textTheme = AppTypography.textTheme(
+      semantics: const AppTypographySemantics(),
+    );
 
     return ThemeData(
       useMaterial3: true,

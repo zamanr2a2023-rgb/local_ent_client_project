@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/elevation.dart';
 import '../theme/radius.dart';
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 class AppMapOverlay extends StatelessWidget {
   const AppMapOverlay({
     super.key,
     required this.child,
     this.maxHeightFactor = 0.4,
-    this.padding = const EdgeInsets.all(AppSpacing.lg),
+    this.padding = const EdgeInsets.all(AppSpacingSemantics.inset.sheet),
   });
 
   final Widget child;
