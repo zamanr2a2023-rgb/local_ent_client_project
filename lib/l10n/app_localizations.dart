@@ -2244,6 +2244,104 @@ abstract class AppLocalizations {
   /// **'Ainda não existem ações registadas.'**
   String get emptyAuditMessage;
 
+  /// No description provided for @adminAuditFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminAuditFiltersTitle;
+
+  /// No description provided for @adminAuditDateRangeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período'**
+  String get adminAuditDateRangeLabel;
+
+  /// No description provided for @adminAuditDateRangeValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{start} - {end}'**
+  String adminAuditDateRangeValue(Object start, Object end);
+
+  /// No description provided for @adminAuditDateRangeCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar'**
+  String get adminAuditDateRangeCta;
+
+  /// No description provided for @adminAuditDateRangePickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar período'**
+  String get adminAuditDateRangePickerTitle;
+
+  /// No description provided for @adminAuditActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ação'**
+  String get adminAuditActionLabel;
+
+  /// No description provided for @adminAuditActionAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas as ações'**
+  String get adminAuditActionAll;
+
+  /// No description provided for @adminAuditActionBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustes de saldo'**
+  String get adminAuditActionBalance;
+
+  /// No description provided for @adminAuditActionTariff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterações de tarifa'**
+  String get adminAuditActionTariff;
+
+  /// No description provided for @adminAuditBalanceAdjustmentTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste de saldo'**
+  String get adminAuditBalanceAdjustmentTitle;
+
+  /// No description provided for @adminAuditBalanceAdjustmentDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Montante {amount} • Motivo {reason}'**
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason);
+
+  /// No description provided for @adminAuditTariffUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualização de tarifa'**
+  String get adminAuditTariffUpdateTitle;
+
+  /// No description provided for @adminAuditTariffUpdateDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Base {base} • Km {perKm} • Min {perMinute}'**
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  );
+
+  /// No description provided for @adminAuditTariffMultiplierUpdateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicadores de tarifa atualizados'**
+  String get adminAuditTariffMultiplierUpdateTitle;
+
+  /// No description provided for @adminAuditTariffMultiplierUpdateDetail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×'**
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  );
+
   /// No description provided for @auditEntryTitle.
   ///
   /// In pt_PT, this message translates to:

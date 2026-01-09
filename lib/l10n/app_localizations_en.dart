@@ -1204,6 +1204,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyAuditMessage => 'No administrative actions recorded yet.';
 
   @override
+  String get adminAuditFiltersTitle => 'Filters';
+
+  @override
+  String get adminAuditDateRangeLabel => 'Date range';
+
+  @override
+  String adminAuditDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminAuditDateRangeCta => 'Change';
+
+  @override
+  String get adminAuditDateRangePickerTitle => 'Select period';
+
+  @override
+  String get adminAuditActionLabel => 'Action';
+
+  @override
+  String get adminAuditActionAll => 'All actions';
+
+  @override
+  String get adminAuditActionBalance => 'Balance adjustments';
+
+  @override
+  String get adminAuditActionTariff => 'Tariff changes';
+
+  @override
+  String get adminAuditBalanceAdjustmentTitle => 'Balance adjustment';
+
+  @override
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason) {
+    return 'Amount $amount • Reason $reason';
+  }
+
+  @override
+  String get adminAuditTariffUpdateTitle => 'Tariff update';
+
+  @override
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  ) {
+    return 'Base $base • Km $perKm • Min $perMinute';
+  }
+
+  @override
+  String get adminAuditTariffMultiplierUpdateTitle =>
+      'Tariff multipliers updated';
+
+  @override
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  ) {
+    return 'Holiday $holiday× • Time band $timeBand× • Weekday $weekday×';
+  }
+
+  @override
   String auditEntryTitle(Object action) {
     return 'Action $action';
   }

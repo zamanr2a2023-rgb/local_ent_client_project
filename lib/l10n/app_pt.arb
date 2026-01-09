@@ -564,6 +564,47 @@
   "errorAuditMessage": "Não foi possível carregar a auditoria.",
   "emptyAuditTitle": "Sem registos",
   "emptyAuditMessage": "Ainda não existem ações registadas.",
+  "adminAuditFiltersTitle": "Filtros",
+  "adminAuditDateRangeLabel": "Período",
+  "adminAuditDateRangeValue": "{start} - {end}",
+  "@adminAuditDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminAuditDateRangeCta": "Alterar",
+  "adminAuditDateRangePickerTitle": "Selecionar período",
+  "adminAuditActionLabel": "Ação",
+  "adminAuditActionAll": "Todas as ações",
+  "adminAuditActionBalance": "Ajustes de saldo",
+  "adminAuditActionTariff": "Alterações de tarifa",
+  "adminAuditBalanceAdjustmentTitle": "Ajuste de saldo",
+  "adminAuditBalanceAdjustmentDetail": "Montante {amount} • Motivo {reason}",
+  "@adminAuditBalanceAdjustmentDetail": {
+    "placeholders": {
+      "amount": {},
+      "reason": {}
+    }
+  },
+  "adminAuditTariffUpdateTitle": "Atualização de tarifa",
+  "adminAuditTariffUpdateDetail": "Base {base} • Km {perKm} • Min {perMinute}",
+  "@adminAuditTariffUpdateDetail": {
+    "placeholders": {
+      "base": {},
+      "perKm": {},
+      "perMinute": {}
+    }
+  },
+  "adminAuditTariffMultiplierUpdateTitle": "Multiplicadores de tarifa atualizados",
+  "adminAuditTariffMultiplierUpdateDetail": "Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×",
+  "@adminAuditTariffMultiplierUpdateDetail": {
+    "placeholders": {
+      "holiday": {},
+      "timeBand": {},
+      "weekday": {}
+    }
+  },
   "auditEntryTitle": "Ação {action}",
   "@auditEntryTitle": {
     "placeholders": {

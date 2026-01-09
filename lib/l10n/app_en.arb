@@ -922,6 +922,47 @@
   "errorAuditMessage": "Unable to load audit log.",
   "emptyAuditTitle": "No audit entries",
   "emptyAuditMessage": "No administrative actions recorded yet.",
+  "adminAuditFiltersTitle": "Filters",
+  "adminAuditDateRangeLabel": "Date range",
+  "adminAuditDateRangeValue": "{start} - {end}",
+  "@adminAuditDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminAuditDateRangeCta": "Change",
+  "adminAuditDateRangePickerTitle": "Select period",
+  "adminAuditActionLabel": "Action",
+  "adminAuditActionAll": "All actions",
+  "adminAuditActionBalance": "Balance adjustments",
+  "adminAuditActionTariff": "Tariff changes",
+  "adminAuditBalanceAdjustmentTitle": "Balance adjustment",
+  "adminAuditBalanceAdjustmentDetail": "Amount {amount} • Reason {reason}",
+  "@adminAuditBalanceAdjustmentDetail": {
+    "placeholders": {
+      "amount": {},
+      "reason": {}
+    }
+  },
+  "adminAuditTariffUpdateTitle": "Tariff update",
+  "adminAuditTariffUpdateDetail": "Base {base} • Km {perKm} • Min {perMinute}",
+  "@adminAuditTariffUpdateDetail": {
+    "placeholders": {
+      "base": {},
+      "perKm": {},
+      "perMinute": {}
+    }
+  },
+  "adminAuditTariffMultiplierUpdateTitle": "Tariff multipliers updated",
+  "adminAuditTariffMultiplierUpdateDetail": "Holiday {holiday}× • Time band {timeBand}× • Weekday {weekday}×",
+  "@adminAuditTariffMultiplierUpdateDetail": {
+    "placeholders": {
+      "holiday": {},
+      "timeBand": {},
+      "weekday": {}
+    }
+  },
   "auditEntryTitle": "Action {action}",
   "@auditEntryTitle": {
     "placeholders": {

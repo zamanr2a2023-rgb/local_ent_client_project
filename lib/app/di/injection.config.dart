@@ -59,6 +59,7 @@ import '../../features/tariffs/domain/use_cases/fetch_tariff_config.dart';
 import '../../features/tariffs/domain/use_cases/fetch_tariff_multipliers.dart';
 import '../../features/audit/data/repositories/mock_audit_repository.dart';
 import '../../features/audit/domain/repositories/audit_repository.dart';
+import '../../features/audit/domain/use_cases/filter_audit_log.dart';
 import '../../features/audit/domain/use_cases/watch_audit_log.dart';
 import '../../features/admin/data/repositories/mock_admin_repository.dart';
 import '../../features/admin/domain/repositories/admin_repository.dart';
@@ -382,6 +383,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<QueryTripsReportUseCase>(
       () => QueryTripsReportUseCase(get<AdminRepository>()),
+    );
+    registerFactory<FilterAuditLogUseCase>(
+      () => FilterAuditLogUseCase(get<AuditRepository>()),
     );
     registerFactory<WatchAuditLogUseCase>(
       () => WatchAuditLogUseCase(get<AuditRepository>()),

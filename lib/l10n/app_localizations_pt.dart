@@ -1224,6 +1224,68 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emptyAuditMessage => 'Ainda não existem ações registadas.';
 
   @override
+  String get adminAuditFiltersTitle => 'Filtros';
+
+  @override
+  String get adminAuditDateRangeLabel => 'Período';
+
+  @override
+  String adminAuditDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminAuditDateRangeCta => 'Alterar';
+
+  @override
+  String get adminAuditDateRangePickerTitle => 'Selecionar período';
+
+  @override
+  String get adminAuditActionLabel => 'Ação';
+
+  @override
+  String get adminAuditActionAll => 'Todas as ações';
+
+  @override
+  String get adminAuditActionBalance => 'Ajustes de saldo';
+
+  @override
+  String get adminAuditActionTariff => 'Alterações de tarifa';
+
+  @override
+  String get adminAuditBalanceAdjustmentTitle => 'Ajuste de saldo';
+
+  @override
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason) {
+    return 'Montante $amount • Motivo $reason';
+  }
+
+  @override
+  String get adminAuditTariffUpdateTitle => 'Atualização de tarifa';
+
+  @override
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  ) {
+    return 'Base $base • Km $perKm • Min $perMinute';
+  }
+
+  @override
+  String get adminAuditTariffMultiplierUpdateTitle =>
+      'Multiplicadores de tarifa atualizados';
+
+  @override
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  ) {
+    return 'Feriado $holiday× • Faixa horária $timeBand× • Dias úteis $weekday×';
+  }
+
+  @override
   String auditEntryTitle(Object action) {
     return 'Ação $action';
   }
