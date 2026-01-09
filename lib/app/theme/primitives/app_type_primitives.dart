@@ -11,7 +11,7 @@ class AppTypePrimitives {
 
   static const double displayLargeSize = 57;
   static const double displayLargeHeight = 1.12;
-  static const double displayLargeLetterSpacing = -0.25;
+  static const double displayLargeLetterSpacing = -0.2;
 
   static const double displayMediumSize = 45;
   static const double displayMediumHeight = 1.16;
@@ -39,7 +39,7 @@ class AppTypePrimitives {
 
   static const double titleMediumSize = 16;
   static const double titleMediumHeight = 1.5;
-  static const double titleMediumLetterSpacing = 0.15;
+  static const double titleMediumLetterSpacing = 0.1;
 
   static const double titleSmallSize = 14;
   static const double titleSmallHeight = 1.43;
@@ -47,15 +47,15 @@ class AppTypePrimitives {
 
   static const double bodyLargeSize = 16;
   static const double bodyLargeHeight = 1.5;
-  static const double bodyLargeLetterSpacing = 0.5;
+  static const double bodyLargeLetterSpacing = 0.1;
 
   static const double bodyMediumSize = 14;
   static const double bodyMediumHeight = 1.43;
-  static const double bodyMediumLetterSpacing = 0.25;
+  static const double bodyMediumLetterSpacing = 0.1;
 
   static const double bodySmallSize = 12;
   static const double bodySmallHeight = 1.33;
-  static const double bodySmallLetterSpacing = 0.4;
+  static const double bodySmallLetterSpacing = 0.1;
 
   static const double labelLargeSize = 14;
   static const double labelLargeHeight = 1.43;
@@ -63,9 +63,9 @@ class AppTypePrimitives {
 
   static const double labelMediumSize = 12;
   static const double labelMediumHeight = 1.33;
-  static const double labelMediumLetterSpacing = 0.5;
+  static const double labelMediumLetterSpacing = 0.1;
 
   static const double labelSmallSize = 11;
   static const double labelSmallHeight = 1.45;
-  static const double labelSmallLetterSpacing = 0.5;
+  static const double labelSmallLetterSpacing = 0.1;
 }

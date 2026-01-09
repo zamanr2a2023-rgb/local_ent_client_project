@@ -18,7 +18,7 @@ enum AppSurfaceVariant {
 
 enum AppSurfaceBorder { none, subtle, defaultBorder }
 
-enum AppSurfaceElevation { none, card, sheet, floating, overlay }
+enum AppSurfaceElevation { none, card, sheet, floating }
 
 enum AppSurfaceRadius { chip, button, card, sheet }
 
@@ -109,8 +109,6 @@ class AppSurface extends StatelessWidget {
         return AppElevation.sheet;
       case AppSurfaceElevation.floating:
         return AppElevation.floating;
-      case AppSurfaceElevation.overlay:
-        return AppElevation.overlay;
     }
   }
 
