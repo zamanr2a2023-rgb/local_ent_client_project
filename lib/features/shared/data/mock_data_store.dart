@@ -14,9 +14,14 @@ import '../../fleet/domain/entities/vehicle.dart';
 import '../../reservations/domain/entities/reservation.dart';
 
 class MockDataStore {
-  MockDataStore() {
+  MockDataStore({DateTime Function()? nowProvider, DateTime? seedNow})
+      : _nowProvider = nowProvider ?? DateTime.now,
+        _seedNow = seedNow {
     _seedData();
   }
+
+  final DateTime Function() _nowProvider;
+  final DateTime? _seedNow;
 
   final Map<String, UserProfile> _userProfiles = {};
   final Map<String, DriverProfile> _driverProfiles = {};
@@ -204,7 +209,7 @@ class MockDataStore {
   }) {
     final tripId = 'trip-${_tripCounter + 1}';
     _tripCounter += 1;
-    final now = DateTime.now();
+    final now = _nowProvider();
     final trip = Trip(
       id: tripId,
       riderId: riderId,
@@ -484,7 +489,7 @@ class MockDataStore {
       ),
     });
 
-    final now = DateTime.now();
+    final now = _seedNow ?? _nowProvider();
     final seededTrips = [
       Trip(
         id: 'trip-1',
