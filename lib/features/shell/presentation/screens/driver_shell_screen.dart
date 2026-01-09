@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../map/presentation/screens/driver_availability_screen.dart';
 import '../../../map/presentation/screens/driver_trip_screen.dart';
 import '../../../trips/presentation/screens/trips_list_screen.dart';
@@ -33,7 +33,7 @@ class _DriverShellScreenState extends State<DriverShellScreen> {
         children: screens,
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        padding: const EdgeInsets.only(top: AppSpacingSemantics.gap.compact),
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: (index) {

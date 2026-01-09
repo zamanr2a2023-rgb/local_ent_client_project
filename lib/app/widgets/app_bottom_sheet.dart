@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/radius.dart';
-import '../theme/spacing.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
 
 class AppBottomSheet extends StatelessWidget {
   const AppBottomSheet({
@@ -46,10 +46,11 @@ class AppBottomSheet extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
-          top: AppSpacing.lg,
+          left: AppSpacingSemantics.inset.sheet,
+          right: AppSpacingSemantics.inset.sheet,
+          bottom: MediaQuery.of(context).viewInsets.bottom +
+              AppSpacingSemantics.inset.sheet,
+          top: AppSpacingSemantics.inset.sheet,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -57,11 +58,11 @@ class AppBottomSheet extends StatelessWidget {
           children: [
             if (title != null) Text(title!, style: textTheme.titleLarge),
             if (subtitle != null) ...[
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacingSemantics.gap.compact),
               Text(subtitle!, style: textTheme.bodyMedium),
             ],
             if (title != null || subtitle != null)
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacingSemantics.gap.section),
             DecoratedBox(
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,

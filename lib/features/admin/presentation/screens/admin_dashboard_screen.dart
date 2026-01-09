@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -67,11 +67,11 @@ class _AdminDashboardView extends StatelessWidget {
             case AdminDashboardStatus.ready:
               final metrics = state.metrics!;
               return ListView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
                 children: [
                   AppCard(
                     child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -81,14 +81,14 @@ class _AdminDashboardView extends StatelessWidget {
                             ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacingSemantics.gap.inline),
                           Text(
                             l10n.dashboardActiveDriversLabel(
                               metrics.activeDrivers.toString(),
                             ),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
-                          const SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacingSemantics.gap.inline),
                           Text(
                             l10n.dashboardRevenueLabel(
                               (metrics.revenueCents / 100).toStringAsFixed(2),

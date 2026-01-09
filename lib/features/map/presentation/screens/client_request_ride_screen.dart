@@ -7,7 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -346,7 +346,7 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
         );
       case ClientRequestMapStatus.ready:
         return Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,12 +355,12 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
                 l10n.clientRideReadyTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacingSemantics.gap.inline),
               Text(
                 l10n.clientRideReadyMessage,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacingSemantics.gap.stack),
               AppButton(
                 label: l10n.ctaRequestRide,
                 onPressed: state.isRequesting
@@ -1001,7 +1001,7 @@ class _TripTrackingContent extends StatelessWidget {
                   .bodySmall
                   ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppButton(
               label: context.l10n.retryAction,
               onPressed: () =>
@@ -1037,11 +1037,11 @@ class _TripTrackingContent extends StatelessWidget {
   ) {
     final items = <Widget>[];
     if (extensionContent != null) {
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
       items.add(extensionContent);
     }
     if (cancelContent != null) {
-      items.add(const SizedBox(height: AppSpacing.sm));
+      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
       items.add(cancelContent);
     }
     return items;
@@ -1066,7 +1066,7 @@ class _TripTrackingContent extends StatelessWidget {
                 .bodySmall
                 ?.copyWith(color: Theme.of(context).colorScheme.error),
           ),
-        if (state.cancelFailed) const SizedBox(height: AppSpacing.sm),
+        if (state.cancelFailed) const SizedBox(height: AppSpacingSemantics.gap.inline),
         AppButton(
           label: context.l10n.clientCancelTripCta,
           isFullWidth: true,
@@ -1093,7 +1093,7 @@ class _TripTrackingContent extends StatelessWidget {
             l10n.clientCancelTripFeeHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacingSemantics.gap.stack),
           Row(
             children: [
               Expanded(
@@ -1104,7 +1104,7 @@ class _TripTrackingContent extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pop(false),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacingSemantics.gap.inline),
               Expanded(
                 child: AppButton(
                   label: l10n.clientCancelTripConfirmCta,

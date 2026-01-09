@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_card.dart';
 
 class TripTrackingDetail {
@@ -31,20 +31,20 @@ class TripTrackingCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(title, style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacingSemantics.gap.inline),
           _TripTrackingRow(label: statusLabel, value: statusValue),
           if (details.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             ...details
                 .map(
                   (detail) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    padding: const EdgeInsets.only(bottom: AppSpacingSemantics.gap.inline),
                     child: _TripTrackingRow(
                       label: detail.label,
                       value: detail.value,
@@ -54,7 +54,7 @@ class TripTrackingCard extends StatelessWidget {
                 ,
           ],
           if (footer != null) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             footer!,
           ],
         ],

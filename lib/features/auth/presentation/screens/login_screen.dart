@@ -7,7 +7,7 @@ import '../bloc/auth_failure_reason.dart';
 import '../bloc/auth_state.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -55,7 +55,7 @@ class _LoginViewState extends State<_LoginView> {
     return SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(
@@ -65,19 +65,19 @@ class _LoginViewState extends State<_LoginView> {
                   context.l10n.appTitle,
                   style: Theme.of(context).textTheme.displaySmall,
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacingSemantics.gap.stack),
                 Text(
                   context.l10n.loginTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacingSemantics.gap.section),
                 Text(
                   context.l10n.loginSubtitle,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacingSemantics.gap.section),
                 AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -91,7 +91,7 @@ class _LoginViewState extends State<_LoginView> {
                                 _authErrorMessage(context, failureReason);
                             return Padding(
                               padding: const EdgeInsets.only(
-                                bottom: AppSpacing.md,
+                                bottom: AppSpacingSemantics.gap.stack,
                               ),
                               child: AppBanner(
                                 title: context.l10n.authFailureTitle,
@@ -125,7 +125,7 @@ class _LoginViewState extends State<_LoginView> {
                         },
                         onChanged: (_) => _clearErrorIfNeeded(context),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacingSemantics.gap.stack),
                       AppTextField(
                         controller: _passwordController,
                         focusNode: _passwordFocus,
@@ -140,7 +140,7 @@ class _LoginViewState extends State<_LoginView> {
                         onSubmitted: (_) => _submit(context),
                         onChanged: (_) => _clearErrorIfNeeded(context),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacingSemantics.gap.section),
                       BlocBuilder<AuthBloc, AuthState>(
                         builder: (context, state) {
                           final isLoading = state is AuthLoading;

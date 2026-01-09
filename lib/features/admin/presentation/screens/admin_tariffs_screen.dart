@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -131,7 +131,7 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
                 );
               case AdminTariffsStatus.ready:
                 return ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
                   children: [
                     _TariffConfigCard(
                       baseFareController: _baseFareController,
@@ -148,7 +148,7 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
                           AdminTariffsSaveStatus.savingConfig,
                       onSave: () => _saveConfig(context, state.config!),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacingSemantics.gap.section),
                     _TariffMultipliersCard(
                       holidayController: _holidayMultiplierController,
                       timeBandController: _timeBandMultiplierController,
@@ -334,7 +334,7 @@ class _TariffConfigCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -342,7 +342,7 @@ class _TariffConfigCard extends StatelessWidget {
               l10n.tariffConfigTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             AppTextField(
               controller: baseFareController,
               labelText: l10n.adminTariffBaseFareFieldLabel,
@@ -350,7 +350,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: perKmController,
               labelText: l10n.adminTariffPerKmFieldLabel,
@@ -358,7 +358,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: perMinuteController,
               labelText: l10n.adminTariffPerMinuteFieldLabel,
@@ -366,7 +366,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: waitingPerMinuteController,
               labelText: l10n.adminTariffWaitingPerMinuteFieldLabel,
@@ -374,7 +374,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: penaltyController,
               labelText: l10n.adminTariffPenaltyFieldLabel,
@@ -382,7 +382,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: minimumFareController,
               labelText: l10n.adminTariffMinimumFareFieldLabel,
@@ -390,7 +390,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: cancelBeforeController,
               labelText: l10n.adminTariffCancelBeforeFieldLabel,
@@ -398,7 +398,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: cancelAfterController,
               labelText: l10n.adminTariffCancelAfterFieldLabel,
@@ -406,7 +406,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: noShowThresholdController,
               labelText: l10n.adminTariffNoShowThresholdFieldLabel,
@@ -414,7 +414,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: TextInputType.number,
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: noShowFeeController,
               labelText: l10n.adminTariffNoShowFeeFieldLabel,
@@ -422,7 +422,7 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             AppButton(
               label: l10n.adminTariffSaveConfigCta,
               onPressed: isSaving ? null : onSave,
@@ -457,7 +457,7 @@ class _TariffMultipliersCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -465,7 +465,7 @@ class _TariffMultipliersCard extends StatelessWidget {
               l10n.tariffMultipliersTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             AppTextField(
               controller: holidayController,
               labelText: l10n.adminTariffHolidayMultiplierFieldLabel,
@@ -473,7 +473,7 @@ class _TariffMultipliersCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: timeBandController,
               labelText: l10n.adminTariffTimeBandMultiplierFieldLabel,
@@ -481,7 +481,7 @@ class _TariffMultipliersCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacingSemantics.gap.inline),
             AppTextField(
               controller: weekdayController,
               labelText: l10n.adminTariffWeekdayMultiplierFieldLabel,
@@ -489,7 +489,7 @@ class _TariffMultipliersCard extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               enabled: !isSaving,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             AppButton(
               label: l10n.adminTariffSaveMultipliersCta,
               onPressed: isSaving ? null : onSave,

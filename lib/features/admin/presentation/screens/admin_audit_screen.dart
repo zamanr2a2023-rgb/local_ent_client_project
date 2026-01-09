@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -81,10 +81,10 @@ class _AuditContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
       children: [
         _AuditFiltersCard(state: state),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacingSemantics.gap.section),
         if (state.entries.isEmpty)
           AppStateView(
             variant: AppStateViewVariant.empty,
@@ -102,7 +102,7 @@ class _AuditContent extends StatelessWidget {
     for (final entry in entries) {
       tiles.add(_AuditEntryCard(entry: entry));
       if (entry != entries.last) {
-        tiles.add(const SizedBox(height: AppSpacing.md));
+        tiles.add(const SizedBox(height: AppSpacingSemantics.gap.stack));
       }
     }
     return tiles;
@@ -125,7 +125,7 @@ class _AuditFiltersCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -133,7 +133,7 @@ class _AuditFiltersCard extends StatelessWidget {
               l10n.adminAuditFiltersTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -145,7 +145,7 @@ class _AuditFiltersCard extends StatelessWidget {
                         l10n.adminAuditDateRangeLabel,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: AppSpacingSemantics.gap.compact),
                       Text(
                         dateText,
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -153,7 +153,7 @@ class _AuditFiltersCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacingSemantics.gap.stack),
                 AppButton(
                   label: l10n.adminAuditDateRangeCta,
                   onPressed: () => _pickDateRange(context, cubit, state.filter),
@@ -162,7 +162,7 @@ class _AuditFiltersCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
             DropdownButtonFormField<AuditLogActionFilter>(
               initialValue: state.filter.actionFilter,
               decoration: InputDecoration(
@@ -255,7 +255,7 @@ class _AuditEntryCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -263,19 +263,19 @@ class _AuditEntryCard extends StatelessWidget {
               title,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacingSemantics.gap.compact),
             Text(
               l10n.auditEntryMeta(entry.actorId, entry.targetId ?? '-'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (detail != null) ...[
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacingSemantics.gap.compact),
               Text(
                 detail,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacingSemantics.gap.compact),
             Text(
               l10n.auditEntryTimestamp(dateText, timeText),
               style: Theme.of(context).textTheme.bodySmall,

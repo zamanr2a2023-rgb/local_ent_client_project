@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../app/theme/spacing.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../admin/presentation/screens/admin_audit_screen.dart';
 import '../../../admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../../admin/presentation/screens/admin_fleet_screen.dart';
@@ -89,7 +89,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
         children: screens,
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        padding: const EdgeInsets.only(top: AppSpacingSemantics.gap.compact),
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: (index) {
