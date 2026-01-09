@@ -10,6 +10,8 @@ class TariffConfig {
     required this.cancellationFeeCents,
     required this.cancellationFeeBeforeArrivalCents,
     required this.cancellationFeeAfterArrivalCents,
+    required this.noShowWaitingThresholdMinutes,
+    required this.noShowFeeCents,
     required this.currencyCode,
   });
 
@@ -23,6 +25,8 @@ class TariffConfig {
   final int cancellationFeeCents;
   final int cancellationFeeBeforeArrivalCents;
   final int cancellationFeeAfterArrivalCents;
+  final int noShowWaitingThresholdMinutes;
+  final int noShowFeeCents;
   final String currencyCode;
 
   TariffConfig copyWith({
@@ -35,6 +39,8 @@ class TariffConfig {
     int? cancellationFeeCents,
     int? cancellationFeeBeforeArrivalCents,
     int? cancellationFeeAfterArrivalCents,
+    int? noShowWaitingThresholdMinutes,
+    int? noShowFeeCents,
     String? currencyCode,
   }) {
     return TariffConfig(
@@ -50,6 +56,9 @@ class TariffConfig {
           this.cancellationFeeBeforeArrivalCents,
       cancellationFeeAfterArrivalCents:
           cancellationFeeAfterArrivalCents ?? this.cancellationFeeAfterArrivalCents,
+      noShowWaitingThresholdMinutes: noShowWaitingThresholdMinutes ??
+          this.noShowWaitingThresholdMinutes,
+      noShowFeeCents: noShowFeeCents ?? this.noShowFeeCents,
       currencyCode: currencyCode ?? this.currencyCode,
     );
   }

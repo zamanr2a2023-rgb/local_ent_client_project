@@ -39,6 +39,8 @@ class MockDataStore {
     cancellationFeeCents: 250,
     cancellationFeeBeforeArrivalCents: 0,
     cancellationFeeAfterArrivalCents: 250,
+    noShowWaitingThresholdMinutes: 5,
+    noShowFeeCents: 400,
     currencyCode: 'EUR',
   );
 
@@ -146,6 +148,32 @@ class MockDataStore {
 
   List<Vehicle> fetchVehicles() {
     return _vehicles.values.toList(growable: false);
+  }
+
+  DriverProfile assignDriverToVehicle({
+    required String driverId,
+    required String? vehicleId,
+  }) {
+    final driver = _driverProfiles[driverId];
+    if (driver == null) {
+      throw StateError('Driver profile not found for id=$driverId');
+    }
+    if (vehicleId != null && !_vehicles.containsKey(vehicleId)) {
+      throw StateError('Vehicle not found for id=$vehicleId');
+    }
+    for (final entry in _driverProfiles.entries) {
+      final profile = entry.value;
+      if (profile.userId != driverId &&
+          profile.currentVehicleId == vehicleId &&
+          vehicleId != null) {
+        _driverProfiles[entry.key] =
+            profile.copyWith(currentVehicleId: null);
+      }
+    }
+    final updated = driver.copyWith(currentVehicleId: vehicleId);
+    _driverProfiles[driverId] = updated;
+    _driverController.add(_driverProfiles.values.toList(growable: false));
+    return updated;
   }
 
   TariffConfig get tariffConfig => _tariffConfig;

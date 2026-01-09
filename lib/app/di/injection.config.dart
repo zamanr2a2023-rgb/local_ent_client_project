@@ -30,9 +30,11 @@ import '../../features/trips/domain/use_cases/assign_driver.dart';
 import '../../features/trips/domain/use_cases/can_request_extension.dart';
 import '../../features/trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../features/trips/domain/use_cases/cancel_trip_by_driver.dart';
+import '../../features/trips/domain/use_cases/can_mark_no_show.dart';
 import '../../features/trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../features/trips/domain/use_cases/driver_respond_to_trip.dart';
 import '../../features/trips/domain/use_cases/fetch_trips.dart';
+import '../../features/trips/domain/use_cases/mark_trip_no_show.dart';
 import '../../features/trips/domain/use_cases/request_trip_extension.dart';
 import '../../features/trips/domain/use_cases/respond_trip_extension.dart';
 import '../../features/trips/domain/use_cases/update_trip_status.dart';
@@ -60,10 +62,12 @@ import '../../features/audit/domain/repositories/audit_repository.dart';
 import '../../features/audit/domain/use_cases/watch_audit_log.dart';
 import '../../features/admin/data/repositories/mock_admin_repository.dart';
 import '../../features/admin/domain/repositories/admin_repository.dart';
+import '../../features/admin/domain/use_cases/assign_driver_to_vehicle.dart';
 import '../../features/admin/domain/use_cases/fetch_dashboard_metrics.dart';
 import '../../features/admin/domain/use_cases/query_trips_report.dart';
 import '../../features/admin/domain/use_cases/update_client_balance.dart';
 import '../../features/admin/domain/use_cases/update_tariff_config.dart';
+import '../../features/admin/domain/use_cases/update_tariff_multipliers.dart';
 import '../../features/location/data/datasources/device_location_data_source.dart';
 import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
 import '../../features/location/data/datasources/google_place_name_data_source.dart';
@@ -267,6 +271,9 @@ extension GetItInjectableX on GetIt {
     registerFactory<CanRequestExtensionUseCase>(
       () => CanRequestExtensionUseCase(get<Clock>()),
     );
+    registerFactory<CanMarkNoShowUseCase>(
+      () => CanMarkNoShowUseCase(get<TariffRepository>(), get<Clock>()),
+    );
     registerFactory<CancelTripByClientUseCase>(
       () => CancelTripByClientUseCase(
         get<TripsRepository>(),
@@ -279,6 +286,15 @@ extension GetItInjectableX on GetIt {
     registerFactory<CancelTripByDriverUseCase>(
       () => CancelTripByDriverUseCase(
         get<TripsRepository>(),
+        get<AuditRepository>(),
+        get<Clock>(),
+      ),
+    );
+    registerFactory<MarkTripNoShowUseCase>(
+      () => MarkTripNoShowUseCase(
+        get<TripsRepository>(),
+        get<TariffRepository>(),
+        get<BalanceRepository>(),
         get<AuditRepository>(),
         get<Clock>(),
       ),
@@ -338,8 +354,17 @@ extension GetItInjectableX on GetIt {
     registerFactory<UpdateClientBalanceUseCase>(
       () => UpdateClientBalanceUseCase(get<AdminRepository>()),
     );
+    registerFactory<AssignDriverToVehicleUseCase>(
+      () => AssignDriverToVehicleUseCase(
+        get<AdminRepository>(),
+        get<UserRepository>(),
+      ),
+    );
     registerFactory<UpdateTariffConfigUseCase>(
       () => UpdateTariffConfigUseCase(get<AdminRepository>()),
+    );
+    registerFactory<UpdateTariffMultipliersUseCase>(
+      () => UpdateTariffMultipliersUseCase(get<AdminRepository>()),
     );
     registerFactory<FetchDashboardMetricsUseCase>(
       () => FetchDashboardMetricsUseCase(

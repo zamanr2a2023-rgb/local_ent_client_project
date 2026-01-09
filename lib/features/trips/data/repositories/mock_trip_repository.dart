@@ -260,6 +260,27 @@ class MockTripRepository implements TripsRepository {
     return updatedTrip;
   }
 
+  @override
+  Future<Trip> markNoShow({
+    required String tripId,
+    required int feeCents,
+  }) async {
+    log('Marking no-show for tripId=$tripId.', name: 'MockTripRepository');
+    final trip = _store.fetchTrip(tripId);
+    final updatedTrip = _stateMachine.transition(
+      trip: trip.copyWith(actualFareCents: feeCents),
+      nextStatus: TripStatus.noShow,
+      timestamp: _clock.now(),
+    );
+    _store.updateTrip(updatedTrip);
+    _releaseDriver(updatedTrip);
+    _store.updateReservationStatusForTrip(
+      updatedTrip.id,
+      ReservationStatus.failed,
+    );
+    return updatedTrip;
+  }
+
   Future<Trip> _finalizeTrip(Trip trip) async {
     if (trip.actualFareCents != null || trip.status == TripStatus.charged) {
       return trip;

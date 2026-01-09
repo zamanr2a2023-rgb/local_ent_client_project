@@ -108,6 +108,14 @@ class FakeTripsRepository implements TripsRepository {
   Stream<List<Trip>> watchDriverInbox({required String driverId}) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<Trip> markNoShow({
+    required String tripId,
+    required int feeCents,
+  }) async {
+    throw UnimplementedError();
+  }
 }
 
 class FakeTariffRepository implements TariffRepository {
@@ -188,6 +196,8 @@ void main() {
         cancellationFeeCents: 250,
         cancellationFeeBeforeArrivalCents: 100,
         cancellationFeeAfterArrivalCents: 300,
+        noShowWaitingThresholdMinutes: 5,
+        noShowFeeCents: 400,
         currencyCode: 'EUR',
       );
       final tripsRepository = FakeTripsRepository(trip);
@@ -228,6 +238,8 @@ void main() {
         cancellationFeeCents: 250,
         cancellationFeeBeforeArrivalCents: 0,
         cancellationFeeAfterArrivalCents: 250,
+        noShowWaitingThresholdMinutes: 5,
+        noShowFeeCents: 400,
         currencyCode: 'EUR',
       );
       final tripsRepository = FakeTripsRepository(trip);

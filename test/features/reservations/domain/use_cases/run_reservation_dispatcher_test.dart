@@ -114,6 +114,14 @@ class FakeTripsRepository implements TripsRepository {
   }) async {
     throw UnimplementedError();
   }
+
+  @override
+  Future<Trip> markNoShow({
+    required String tripId,
+    required int feeCents,
+  }) async {
+    throw UnimplementedError();
+  }
 }
 
 class FakeReservationsRepository implements ReservationsRepository {
