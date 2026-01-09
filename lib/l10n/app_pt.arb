@@ -500,6 +500,46 @@
   "errorReportsMessage": "Não foi possível carregar relatórios.",
   "emptyReportsTitle": "Sem relatórios",
   "emptyReportsMessage": "Não existem viagens no período selecionado.",
+  "adminReportsFiltersTitle": "Filtros",
+  "adminReportsDateRangeLabel": "Período",
+  "adminReportsDateRangeValue": "{start} - {end}",
+  "@adminReportsDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminReportsDateRangeCta": "Alterar",
+  "adminReportsDateRangePickerTitle": "Selecionar período",
+  "adminReportsGroupingLabel": "Agrupar por",
+  "adminReportsGroupingClient": "Cliente",
+  "adminReportsGroupingDriver": "Motorista",
+  "adminReportsGroupingVehicle": "Veículo",
+  "adminReportsSummaryTitle": "Resumo",
+  "adminReportsMetricTripsLabel": "Viagens",
+  "adminReportsMetricDurationLabel": "Tempo total",
+  "adminReportsMetricDistanceLabel": "Distância",
+  "adminReportsMetricCostLabel": "Custos",
+  "adminReportsMetricDebtLabel": "Dívida",
+  "adminReportsExportCta": "Exportar CSV",
+  "adminReportsExportCopiedMessage": "CSV copiado para a área de transferência.",
+  "adminReportsTableTitle": "Detalhe",
+  "adminReportsRowMetrics": "Viagens {trips} • Tempo {duration} • Distância {distance} • Custos {cost} • Dívida {debt}",
+  "@adminReportsRowMetrics": {
+    "placeholders": {
+      "trips": {},
+      "duration": {},
+      "distance": {},
+      "cost": {},
+      "debt": {}
+    }
+  },
+  "adminReportsUnassignedDriverLabel": "Motorista não atribuído",
+  "adminReportsUnassignedVehicleLabel": "Veículo não atribuído",
+  "adminReportsUnknownClientLabel": "Cliente desconhecido",
+  "adminReportsUnknownDriverLabel": "Motorista desconhecido",
+  "adminReportsUnknownVehicleLabel": "Veículo desconhecido",
+  "adminReportsCsvSummaryLabel": "Resumo",
   "reportTripTitle": "Viagem {id}",
   "@reportTripTitle": {
     "placeholders": {

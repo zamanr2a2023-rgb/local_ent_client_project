@@ -484,6 +484,74 @@ class MockDataStore {
       ),
     });
 
+    final now = DateTime.now();
+    final seededTrips = [
+      Trip(
+        id: 'trip-1',
+        riderId: 'client-1',
+        driverId: 'driver-1',
+        vehicleId: 'vehicle-1',
+        status: TripStatus.finalized,
+        requestedAt: now.subtract(const Duration(days: 2, hours: 3)),
+        updatedAt: now.subtract(const Duration(days: 2, hours: 2, minutes: 30)),
+        pickup: const GeoPoint(latitude: 38.7223, longitude: -9.1393),
+        dropoff: const GeoPoint(latitude: 38.7147, longitude: -9.1404),
+        estimatedFareCents: 950,
+        actualFareCents: 1100,
+        waitingMinutes: 3,
+        tripDurationSeconds: 1800,
+        tripDistanceMeters: 7200,
+      ),
+      Trip(
+        id: 'trip-2',
+        riderId: 'client-2',
+        driverId: 'driver-2',
+        vehicleId: 'vehicle-2',
+        status: TripStatus.finalized,
+        requestedAt: now.subtract(const Duration(days: 1, hours: 4)),
+        updatedAt: now.subtract(const Duration(days: 1, hours: 3, minutes: 20)),
+        pickup: const GeoPoint(latitude: 38.7369, longitude: -9.1427),
+        dropoff: const GeoPoint(latitude: 38.7304, longitude: -9.1450),
+        estimatedFareCents: 780,
+        actualFareCents: 860,
+        waitingMinutes: 2,
+        tripDurationSeconds: 2400,
+        tripDistanceMeters: 9400,
+      ),
+      Trip(
+        id: 'trip-3',
+        riderId: 'client-1',
+        driverId: 'driver-2',
+        vehicleId: 'vehicle-2',
+        status: TripStatus.finalized,
+        requestedAt: now.subtract(const Duration(days: 4, hours: 2)),
+        updatedAt: now.subtract(const Duration(days: 4, hours: 1, minutes: 20)),
+        pickup: const GeoPoint(latitude: 38.7285, longitude: -9.1502),
+        dropoff: const GeoPoint(latitude: 38.7253, longitude: -9.1509),
+        estimatedFareCents: 640,
+        waitingMinutes: 1,
+        tripDurationSeconds: 1900,
+        tripDistanceMeters: 6100,
+      ),
+      Trip(
+        id: 'trip-4',
+        riderId: 'client-2',
+        status: TripStatus.requested,
+        requestedAt: now.subtract(const Duration(days: 3, hours: 1)),
+        updatedAt: now.subtract(const Duration(days: 3, hours: 1)),
+        pickup: const GeoPoint(latitude: 38.7242, longitude: -9.1415),
+        dropoff: const GeoPoint(latitude: 38.7321, longitude: -9.1464),
+        estimatedFareCents: 520,
+        waitingMinutes: 0,
+        tripDurationSeconds: 1200,
+        tripDistanceMeters: 4200,
+      ),
+    ];
+    for (final trip in seededTrips) {
+      _trips[trip.id] = trip;
+    }
+    _tripCounter = seededTrips.length;
+
     seedDriverAvailability();
   }
 }

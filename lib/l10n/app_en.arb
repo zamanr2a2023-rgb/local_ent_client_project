@@ -858,6 +858,46 @@
   "errorReportsMessage": "Unable to load reports.",
   "emptyReportsTitle": "No reports available",
   "emptyReportsMessage": "There are no trips in the selected period.",
+  "adminReportsFiltersTitle": "Filters",
+  "adminReportsDateRangeLabel": "Date range",
+  "adminReportsDateRangeValue": "{start} - {end}",
+  "@adminReportsDateRangeValue": {
+    "placeholders": {
+      "start": {},
+      "end": {}
+    }
+  },
+  "adminReportsDateRangeCta": "Change",
+  "adminReportsDateRangePickerTitle": "Select period",
+  "adminReportsGroupingLabel": "Group by",
+  "adminReportsGroupingClient": "Client",
+  "adminReportsGroupingDriver": "Driver",
+  "adminReportsGroupingVehicle": "Vehicle",
+  "adminReportsSummaryTitle": "Summary",
+  "adminReportsMetricTripsLabel": "Trips",
+  "adminReportsMetricDurationLabel": "Total time",
+  "adminReportsMetricDistanceLabel": "Distance",
+  "adminReportsMetricCostLabel": "Costs",
+  "adminReportsMetricDebtLabel": "Debt",
+  "adminReportsExportCta": "Export CSV",
+  "adminReportsExportCopiedMessage": "CSV copied to clipboard.",
+  "adminReportsTableTitle": "Details",
+  "adminReportsRowMetrics": "Trips {trips} • Time {duration} • Distance {distance} • Costs {cost} • Debt {debt}",
+  "@adminReportsRowMetrics": {
+    "placeholders": {
+      "trips": {},
+      "duration": {},
+      "distance": {},
+      "cost": {},
+      "debt": {}
+    }
+  },
+  "adminReportsUnassignedDriverLabel": "Unassigned driver",
+  "adminReportsUnassignedVehicleLabel": "Unassigned vehicle",
+  "adminReportsUnknownClientLabel": "Unknown client",
+  "adminReportsUnknownDriverLabel": "Unknown driver",
+  "adminReportsUnknownVehicleLabel": "Unknown vehicle",
+  "adminReportsCsvSummaryLabel": "Summary",
   "reportTripTitle": "Trip {id}",
   "@reportTripTitle": {
     "placeholders": {

@@ -6,6 +6,7 @@ import 'package:local_transport/features/profiles/domain/entities/user_profile.d
 import 'package:local_transport/features/profiles/domain/repositories/user_repository.dart';
 import 'package:local_transport/features/trips/domain/entities/trip.dart';
 import 'package:local_transport/features/tariffs/domain/entities/tariff_config.dart';
+import 'package:local_transport/features/tariffs/domain/entities/tariff_multipliers.dart';
 import 'package:local_transport/features/admin/domain/entities/trips_report_query.dart';
 
 class FakeAdminRepository implements AdminRepository {
@@ -34,6 +35,13 @@ class FakeAdminRepository implements AdminRepository {
 
   @override
   Future<void> updateTariffConfig({required TariffConfig tariffConfig}) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updateTariffMultipliers({
+    required TariffMultipliers multipliers,
+  }) async {
     throw UnimplementedError();
   }
 

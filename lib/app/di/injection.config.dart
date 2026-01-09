@@ -63,6 +63,7 @@ import '../../features/audit/domain/use_cases/watch_audit_log.dart';
 import '../../features/admin/data/repositories/mock_admin_repository.dart';
 import '../../features/admin/domain/repositories/admin_repository.dart';
 import '../../features/admin/domain/use_cases/assign_driver_to_vehicle.dart';
+import '../../features/admin/domain/use_cases/build_trips_report.dart';
 import '../../features/admin/domain/use_cases/fetch_dashboard_metrics.dart';
 import '../../features/admin/domain/use_cases/query_trips_report.dart';
 import '../../features/admin/domain/use_cases/update_client_balance.dart';
@@ -370,6 +371,13 @@ extension GetItInjectableX on GetIt {
       () => FetchDashboardMetricsUseCase(
         adminRepository: get<AdminRepository>(),
         userRepository: get<UserRepository>(),
+      ),
+    );
+    registerFactory<BuildTripsReportUseCase>(
+      () => BuildTripsReportUseCase(
+        adminRepository: get<AdminRepository>(),
+        userRepository: get<UserRepository>(),
+        fleetRepository: get<FleetRepository>(),
       ),
     );
     registerFactory<QueryTripsReportUseCase>(
