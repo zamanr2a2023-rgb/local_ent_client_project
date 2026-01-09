@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/primitives/app_size_primitives.dart';
-import '../theme/elevation.dart';
-import '../theme/radius.dart';
 import '../theme/semantic/app_spacing_semantics.dart';
 
 enum AppButtonVariant { primary, secondary, danger }
@@ -34,10 +31,12 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final baseStyle = Theme.of(context).elevatedButtonTheme.style;
 
-    final resolvedStyle = _styleForVariant(colorScheme, textTheme);
-    final resolvedPadding = _paddingForSize();
+    final resolvedStyle = _resolveStyle(
+      colorScheme,
+      baseStyle,
+    );
     final resolvedOnPressed = onPressed == null || isLoading
         ? null
         : () {
@@ -50,88 +49,139 @@ class AppButton extends StatelessWidget {
       child: ElevatedButton(
         style: resolvedStyle,
         onPressed: resolvedOnPressed,
-        child: Padding(
-          padding: resolvedPadding,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading)
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      resolvedStyle.foregroundColor?.resolve({
-                            WidgetState.pressed,
-                          }) ??
-                          colorScheme.onPrimary,
-                    ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isLoading)
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    resolvedStyle.foregroundColor?.resolve({
+                          WidgetState.pressed,
+                        }) ??
+                        colorScheme.onPrimary,
                   ),
-                )
-              else if (leading != null)
-                leading!,
-              if (leading != null || isLoading)
-                SizedBox(width: AppSpacingSemantics.control.inlineGap),
-              Text(label),
-              if (trailing != null)
-                SizedBox(width: AppSpacingSemantics.control.inlineGap),
-              if (trailing != null) trailing!,
-            ],
-          ),
+                ),
+              )
+            else if (leading != null)
+              leading!,
+            if (leading != null || isLoading)
+              SizedBox(width: AppSpacingSemantics.control.inlineGap),
+            Text(label),
+            if (trailing != null)
+              SizedBox(width: AppSpacingSemantics.control.inlineGap),
+            if (trailing != null) trailing!,
+          ],
         ),
       ),
     );
   }
 
-  ButtonStyle _styleForVariant(ColorScheme colorScheme, TextTheme textTheme) {
-    switch (variant) {
-      case AppButtonVariant.primary:
-        return ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          textStyle: textTheme.labelLarge,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          elevation: AppElevation.floating,
-          shadowColor: AppElevation.shadow,
-          surfaceTintColor: AppElevation.surfaceTint,
-          minimumSize: const Size(0, AppSizePrimitives.tapTargetHeight),
+  ButtonStyle _resolveStyle(
+    ColorScheme colorScheme,
+    ButtonStyle? baseStyle,
+  ) {
+    final disabledBackground =
+        baseStyle?.backgroundColor?.resolve({WidgetState.disabled});
+    final disabledForeground =
+        baseStyle?.foregroundColor?.resolve({WidgetState.disabled});
+    final sizeStyle = _styleForSize();
+    final variantStyle = _styleForVariant(
+      colorScheme,
+      disabledBackground,
+      disabledForeground,
+    );
+    final resolvedBase = baseStyle ?? const ButtonStyle();
+    return resolvedBase.merge(sizeStyle).merge(variantStyle);
+  }
+
+  ButtonStyle _styleForSize() {
+    switch (size) {
+      case AppButtonSize.sm:
+        return ButtonStyle(
+          padding: MaterialStateProperty.all(
+            AppSpacingSemantics.control.paddingCompact,
+          ),
         );
-      case AppButtonVariant.secondary:
-        return ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.secondaryContainer,
-          foregroundColor: colorScheme.onSecondaryContainer,
-          textStyle: textTheme.labelLarge,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          elevation: AppElevation.floating,
-          shadowColor: AppElevation.shadow,
-          surfaceTintColor: AppElevation.surfaceTint,
-          side: BorderSide(color: colorScheme.secondary),
-          minimumSize: const Size(0, AppSizePrimitives.tapTargetHeight),
-        );
-      case AppButtonVariant.danger:
-        return ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.error,
-          foregroundColor: colorScheme.onError,
-          textStyle: textTheme.labelLarge,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          elevation: AppElevation.floating,
-          shadowColor: AppElevation.shadow,
-          surfaceTintColor: AppElevation.surfaceTint,
-          minimumSize: const Size(0, AppSizePrimitives.tapTargetHeight),
+      case AppButtonSize.md:
+        return const ButtonStyle();
+      case AppButtonSize.lg:
+        return ButtonStyle(
+          padding: MaterialStateProperty.all(
+            AppSpacingSemantics.control.paddingSpacious,
+          ),
         );
     }
   }
 
-  EdgeInsets _paddingForSize() {
-    switch (size) {
-      case AppButtonSize.sm:
-        return AppSpacingSemantics.control.paddingCompact;
-      case AppButtonSize.md:
-        return AppSpacingSemantics.control.paddingRegular;
-      case AppButtonSize.lg:
-        return AppSpacingSemantics.control.paddingSpacious;
+  ButtonStyle _styleForVariant(
+    ColorScheme colorScheme,
+    Color? disabledBackground,
+    Color? disabledForeground,
+  ) {
+    switch (variant) {
+      case AppButtonVariant.primary:
+        return ButtonStyle(
+          backgroundColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledBackground != null) {
+              return disabledBackground;
+            }
+            return colorScheme.primary;
+          }),
+          foregroundColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledForeground != null) {
+              return disabledForeground;
+            }
+            return colorScheme.onPrimary;
+          }),
+        );
+      case AppButtonVariant.secondary:
+        return ButtonStyle(
+          backgroundColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledBackground != null) {
+              return disabledBackground;
+            }
+            return colorScheme.secondaryContainer;
+          }),
+          foregroundColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledForeground != null) {
+              return disabledForeground;
+            }
+            return colorScheme.onSecondaryContainer;
+          }),
+          side: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledForeground != null) {
+              return BorderSide(color: disabledForeground);
+            }
+            return BorderSide(color: colorScheme.secondary);
+          }),
+        );
+      case AppButtonVariant.danger:
+        return ButtonStyle(
+          backgroundColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledBackground != null) {
+              return disabledBackground;
+            }
+            return colorScheme.error;
+          }),
+          foregroundColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled) &&
+                disabledForeground != null) {
+              return disabledForeground;
+            }
+            return colorScheme.onError;
+          }),
+        );
     }
   }
 }

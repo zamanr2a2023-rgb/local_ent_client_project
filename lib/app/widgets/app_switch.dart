@@ -66,10 +66,6 @@ class AppSwitch extends StatelessWidget {
           Switch.adaptive(
             value: value,
             onChanged: resolvedOnChanged,
-            activeColor: colorScheme.primary,
-            activeTrackColor: colorScheme.primaryContainer,
-            inactiveThumbColor: colorScheme.outline,
-            inactiveTrackColor: colorScheme.outlineVariant,
           ),
         ],
       ),

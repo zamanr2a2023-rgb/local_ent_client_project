@@ -43,9 +43,6 @@ class AppCheckbox extends StatelessWidget {
           Checkbox(
             value: value,
             onChanged: resolvedOnChanged,
-            activeColor: colorScheme.primary,
-            checkColor: colorScheme.onPrimary,
-            side: BorderSide(color: colorScheme.outline),
           ),
           const SizedBox(width: AppSpacingSemantics.gap.inline),
           if (label != null || description != null)

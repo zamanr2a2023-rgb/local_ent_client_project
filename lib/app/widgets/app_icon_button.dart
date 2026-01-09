@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/primitives/app_size_primitives.dart';
-import '../theme/semantic/app_spacing_semantics.dart';
 
 enum AppIconButtonVariant { primary, secondary, danger, neutral }
 
@@ -44,12 +43,6 @@ class AppIconButton extends StatelessWidget {
         semanticLabel: semanticLabel,
       ),
       color: _foregroundColor(colorScheme),
-      disabledColor: colorScheme.onSurface.withOpacity(0.38),
-      padding: const EdgeInsets.all(AppSpacingSemantics.gap.compact),
-      constraints: const BoxConstraints(
-        minWidth: AppSpacingSemantics.control.minHeight,
-        minHeight: AppSpacingSemantics.control.minHeight,
-      ),
     );
   }
 
