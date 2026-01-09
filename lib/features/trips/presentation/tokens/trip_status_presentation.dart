@@ -2,12 +2,10 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/widgets/app_banner.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_status_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/trip_status.dart';
-
-enum TripStatusTone { neutral, info, success, warning, danger }
 
 enum TripStatusEmphasis { subtle, strong }
 
@@ -66,13 +64,6 @@ class TripStatusTimelineItem {
   final TripStatusTimelineState state;
 }
 
-class TripStatusToneColors {
-  const TripStatusToneColors({required this.background, required this.foreground});
-
-  final Color background;
-  final Color foreground;
-}
-
 class TripStatusPresentation {
   const TripStatusPresentation({
     required this.labelKey,
@@ -84,7 +75,7 @@ class TripStatusPresentation {
   });
 
   final TripStatusLabelKey labelKey;
-  final TripStatusTone tone;
+  final Tone tone;
   final TripStatusIcon icon;
   final TripStatusEmphasis emphasis;
   final TripStatusCtaKey? primaryCta;
@@ -140,7 +131,7 @@ class TripStatusPresentationTokens {
   static const TripStatusPresentation _fallbackPresentation =
       TripStatusPresentation(
     labelKey: TripStatusLabelKey.requested,
-    tone: TripStatusTone.neutral,
+    tone: Tone.neutral,
     icon: TripStatusIcon.request,
     emphasis: TripStatusEmphasis.subtle,
   );
@@ -148,57 +139,57 @@ class TripStatusPresentationTokens {
   static const Map<TripStatus, TripStatusPresentation> _presentations = {
     TripStatus.requested: TripStatusPresentation(
       labelKey: TripStatusLabelKey.requested,
-      tone: TripStatusTone.info,
+      tone: Tone.info,
       icon: TripStatusIcon.request,
       emphasis: TripStatusEmphasis.subtle,
     ),
     TripStatus.assigned: TripStatusPresentation(
       labelKey: TripStatusLabelKey.assigned,
-      tone: TripStatusTone.info,
+      tone: Tone.info,
       icon: TripStatusIcon.assign,
       emphasis: TripStatusEmphasis.subtle,
     ),
     TripStatus.accepted: TripStatusPresentation(
       labelKey: TripStatusLabelKey.accepted,
-      tone: TripStatusTone.info,
+      tone: Tone.info,
       icon: TripStatusIcon.accept,
       emphasis: TripStatusEmphasis.subtle,
       primaryCta: TripStatusCtaKey.markEnRoute,
     ),
     TripStatus.declined: TripStatusPresentation(
       labelKey: TripStatusLabelKey.declined,
-      tone: TripStatusTone.danger,
+      tone: Tone.error,
       icon: TripStatusIcon.declined,
       emphasis: TripStatusEmphasis.strong,
     ),
     TripStatus.cancelledByClient: TripStatusPresentation(
       labelKey: TripStatusLabelKey.cancelledByClient,
-      tone: TripStatusTone.danger,
+      tone: Tone.error,
       icon: TripStatusIcon.cancelled,
       emphasis: TripStatusEmphasis.strong,
     ),
     TripStatus.cancelledByDriver: TripStatusPresentation(
       labelKey: TripStatusLabelKey.cancelledByDriver,
-      tone: TripStatusTone.danger,
+      tone: Tone.error,
       icon: TripStatusIcon.cancelled,
       emphasis: TripStatusEmphasis.strong,
     ),
     TripStatus.noShow: TripStatusPresentation(
       labelKey: TripStatusLabelKey.noShow,
-      tone: TripStatusTone.warning,
+      tone: Tone.warning,
       icon: TripStatusIcon.noShow,
       emphasis: TripStatusEmphasis.strong,
     ),
     TripStatus.enRoute: TripStatusPresentation(
       labelKey: TripStatusLabelKey.enRoute,
-      tone: TripStatusTone.info,
+      tone: Tone.info,
       icon: TripStatusIcon.enRoute,
       emphasis: TripStatusEmphasis.subtle,
       primaryCta: TripStatusCtaKey.markArrived,
     ),
     TripStatus.arrived: TripStatusPresentation(
       labelKey: TripStatusLabelKey.arrived,
-      tone: TripStatusTone.info,
+      tone: Tone.info,
       icon: TripStatusIcon.arrived,
       emphasis: TripStatusEmphasis.subtle,
       primaryCta: TripStatusCtaKey.startTrip,
@@ -206,34 +197,34 @@ class TripStatusPresentationTokens {
     ),
     TripStatus.inTrip: TripStatusPresentation(
       labelKey: TripStatusLabelKey.inTrip,
-      tone: TripStatusTone.success,
+      tone: Tone.success,
       icon: TripStatusIcon.inTrip,
       emphasis: TripStatusEmphasis.subtle,
       primaryCta: TripStatusCtaKey.arriveDestination,
     ),
     TripStatus.atDestination: TripStatusPresentation(
       labelKey: TripStatusLabelKey.atDestination,
-      tone: TripStatusTone.success,
+      tone: Tone.success,
       icon: TripStatusIcon.destination,
       emphasis: TripStatusEmphasis.subtle,
       primaryCta: TripStatusCtaKey.startExtensionWindow,
     ),
     TripStatus.extensionWindow: TripStatusPresentation(
       labelKey: TripStatusLabelKey.extensionWindow,
-      tone: TripStatusTone.warning,
+      tone: Tone.warning,
       icon: TripStatusIcon.extension,
       emphasis: TripStatusEmphasis.strong,
       primaryCta: TripStatusCtaKey.finalizeTrip,
     ),
     TripStatus.finalized: TripStatusPresentation(
       labelKey: TripStatusLabelKey.finalized,
-      tone: TripStatusTone.success,
+      tone: Tone.success,
       icon: TripStatusIcon.finalized,
       emphasis: TripStatusEmphasis.strong,
     ),
     TripStatus.charged: TripStatusPresentation(
       labelKey: TripStatusLabelKey.charged,
-      tone: TripStatusTone.success,
+      tone: Tone.success,
       icon: TripStatusIcon.charged,
       emphasis: TripStatusEmphasis.strong,
     ),
@@ -305,67 +296,6 @@ extension TripStatusCtaKeyX on TripStatusCtaKey {
         return l10n.driverStartExtensionWindowCta;
       case TripStatusCtaKey.finalizeTrip:
         return l10n.driverFinalizeTripCta;
-    }
-  }
-}
-
-extension TripStatusToneX on TripStatusTone {
-  AppStatusChipVariant toChipVariant() {
-    switch (this) {
-      case TripStatusTone.neutral:
-        return AppStatusChipVariant.neutral;
-      case TripStatusTone.info:
-        return AppStatusChipVariant.info;
-      case TripStatusTone.success:
-        return AppStatusChipVariant.success;
-      case TripStatusTone.warning:
-        return AppStatusChipVariant.warning;
-      case TripStatusTone.danger:
-        return AppStatusChipVariant.error;
-    }
-  }
-
-  AppBannerVariant toBannerVariant() {
-    switch (this) {
-      case TripStatusTone.neutral:
-      case TripStatusTone.info:
-        return AppBannerVariant.info;
-      case TripStatusTone.success:
-        return AppBannerVariant.info;
-      case TripStatusTone.warning:
-        return AppBannerVariant.warning;
-      case TripStatusTone.danger:
-        return AppBannerVariant.error;
-    }
-  }
-
-  TripStatusToneColors colors(ColorScheme colorScheme) {
-    switch (this) {
-      case TripStatusTone.neutral:
-        return TripStatusToneColors(
-          background: colorScheme.surfaceContainerHigh,
-          foreground: colorScheme.onSurfaceVariant,
-        );
-      case TripStatusTone.info:
-        return TripStatusToneColors(
-          background: colorScheme.primaryContainer,
-          foreground: colorScheme.onPrimaryContainer,
-        );
-      case TripStatusTone.success:
-        return TripStatusToneColors(
-          background: colorScheme.tertiaryContainer,
-          foreground: colorScheme.onTertiaryContainer,
-        );
-      case TripStatusTone.warning:
-        return TripStatusToneColors(
-          background: colorScheme.secondaryContainer,
-          foreground: colorScheme.onSecondaryContainer,
-        );
-      case TripStatusTone.danger:
-        return TripStatusToneColors(
-          background: colorScheme.errorContainer,
-          foreground: colorScheme.onErrorContainer,
-        );
     }
   }
 }

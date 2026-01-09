@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -90,7 +91,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                         state.failureReason ??
                             CreateReservationFailureReason.unknown,
                       ),
-                      variant: AppBannerVariant.error,
+                      tone: Tone.error,
                       action: TextButton(
                         onPressed: () =>
                             context.read<CreateReservationCubit>().clearFailure(),

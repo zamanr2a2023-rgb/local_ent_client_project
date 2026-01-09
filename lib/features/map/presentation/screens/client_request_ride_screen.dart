@@ -974,7 +974,7 @@ class _TripTrackingContent extends StatelessWidget {
         AppBanner(
           title: statusLabel,
           message: l10n.tripStatusLabelValue(statusLabel),
-          variant: statusPresentation.tone.toBannerVariant(),
+          tone: statusPresentation.tone,
         ),
         const SizedBox(height: AppSpacingSemantics.gap.stack),
         TripTrackingCard(

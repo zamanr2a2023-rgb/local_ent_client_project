@@ -147,7 +147,7 @@ class _TripCard extends StatelessWidget {
                 const SizedBox(width: AppSpacingSemantics.gap.compact),
                 AppStatusChip(
                   label: statusPresentation.localizedLabel(l10n),
-                  variant: statusPresentation.tone.toChipVariant(),
+                  tone: statusPresentation.tone,
                   emphasis: statusPresentation.emphasis.toChipEmphasis(),
                 ),
               ],

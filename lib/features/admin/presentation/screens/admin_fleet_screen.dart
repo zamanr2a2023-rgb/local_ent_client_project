@@ -7,9 +7,11 @@ import '../../../../app/di/injection.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_snackbar.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../admin/domain/use_cases/assign_driver_to_vehicle.dart';
 import '../../../auth/domain/entities/user_account.dart';
@@ -205,15 +207,26 @@ class _VehicleCard extends StatelessWidget {
     if (!context.mounted) {
       return;
     }
-    final message = cubit.state.assignmentStatus ==
-            AdminFleetAssignmentStatus.failure
-        ? cubit.state.assignmentFailureReason ==
-                AdminFleetAssignmentFailureReason.driverBusy
+    final isFailure =
+        cubit.state.assignmentStatus == AdminFleetAssignmentStatus.failure;
+    final isBlocked = cubit.state.assignmentFailureReason ==
+        AdminFleetAssignmentFailureReason.driverBusy;
+    final message = isFailure
+        ? isBlocked
             ? l10n.adminFleetAssignDriverBlockedMessage
             : l10n.adminFleetAssignDriverFailedMessage
         : l10n.adminFleetAssignDriverSuccessMessage;
+    final tone = isFailure
+        ? isBlocked
+            ? Tone.warning
+            : Tone.error
+        : Tone.success;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      AppSnackBar(
+        context: context,
+        message: message,
+        tone: tone,
+      ),
     );
     cubit.clearAssignmentStatus();
   }

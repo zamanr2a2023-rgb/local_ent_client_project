@@ -8,8 +8,10 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_snackbar.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../admin/domain/use_cases/update_client_balance.dart';
@@ -374,13 +376,21 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
         }
         if (state.balanceUpdateStatus == AdminBalanceUpdateStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.adminBalanceUpdateSuccessMessage)),
+            AppSnackBar(
+              context: context,
+              message: l10n.adminBalanceUpdateSuccessMessage,
+              tone: Tone.success,
+            ),
           );
           context.read<AdminUsersCubit>().clearBalanceUpdateStatus();
         }
         if (state.balanceUpdateStatus == AdminBalanceUpdateStatus.failure) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.adminBalanceUpdateFailedMessage)),
+            AppSnackBar(
+              context: context,
+              message: l10n.adminBalanceUpdateFailedMessage,
+              tone: Tone.error,
+            ),
           );
           context.read<AdminUsersCubit>().clearBalanceUpdateStatus();
         }

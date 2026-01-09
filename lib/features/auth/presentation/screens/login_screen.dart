@@ -8,6 +8,7 @@ import '../bloc/auth_state.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -96,7 +97,7 @@ class _LoginViewState extends State<_LoginView> {
                               child: AppBanner(
                                 title: context.l10n.authFailureTitle,
                                 message: message,
-                                variant: AppBannerVariant.error,
+                                tone: Tone.error,
                                 action: TextButton(
                                   onPressed: () => _clearErrorIfNeeded(
                                     context,

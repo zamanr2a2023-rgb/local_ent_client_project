@@ -9,8 +9,10 @@ import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_snackbar.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../domain/entities/report_period.dart';
 import '../../domain/entities/trips_report_grouping.dart';
@@ -254,7 +256,11 @@ class _ReportsFiltersCard extends StatelessWidget {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.adminReportsExportCopiedMessage)),
+      AppSnackBar(
+        context: context,
+        message: l10n.adminReportsExportCopiedMessage,
+        tone: Tone.success,
+      ),
     );
   }
 
