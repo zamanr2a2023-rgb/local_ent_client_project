@@ -1782,6 +1782,132 @@ abstract class AppLocalizations {
   /// **'Não existe configuração tarifária para mostrar.'**
   String get emptyTariffsMessage;
 
+  /// No description provided for @adminTariffSaveSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração tarifária atualizada.'**
+  String get adminTariffSaveSuccessMessage;
+
+  /// No description provided for @adminTariffSaveFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a configuração tarifária.'**
+  String get adminTariffSaveFailedMessage;
+
+  /// No description provided for @adminTariffInvalidMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Verifique os valores e tente novamente.'**
+  String get adminTariffInvalidMessage;
+
+  /// No description provided for @adminTariffCurrencyHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: 3,50'**
+  String get adminTariffCurrencyHint;
+
+  /// No description provided for @adminTariffMinutesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: 5'**
+  String get adminTariffMinutesHint;
+
+  /// No description provided for @adminTariffMultiplierHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ex.: 1,25'**
+  String get adminTariffMultiplierHint;
+
+  /// No description provided for @adminTariffBaseFareFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa base (€)'**
+  String get adminTariffBaseFareFieldLabel;
+
+  /// No description provided for @adminTariffPerKmFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por km (€)'**
+  String get adminTariffPerKmFieldLabel;
+
+  /// No description provided for @adminTariffPerMinuteFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por minuto (€)'**
+  String get adminTariffPerMinuteFieldLabel;
+
+  /// No description provided for @adminTariffWaitingPerMinuteFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera por minuto (€)'**
+  String get adminTariffWaitingPerMinuteFieldLabel;
+
+  /// No description provided for @adminTariffPenaltyFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalização (€)'**
+  String get adminTariffPenaltyFieldLabel;
+
+  /// No description provided for @adminTariffMinimumFareFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa mínima (€)'**
+  String get adminTariffMinimumFareFieldLabel;
+
+  /// No description provided for @adminTariffCancelBeforeFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento antes da chegada (€)'**
+  String get adminTariffCancelBeforeFieldLabel;
+
+  /// No description provided for @adminTariffCancelAfterFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento após a chegada (€)'**
+  String get adminTariffCancelAfterFieldLabel;
+
+  /// No description provided for @adminTariffNoShowThresholdFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de não comparência (minutos)'**
+  String get adminTariffNoShowThresholdFieldLabel;
+
+  /// No description provided for @adminTariffNoShowFeeFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de não comparência (€)'**
+  String get adminTariffNoShowFeeFieldLabel;
+
+  /// No description provided for @adminTariffSaveConfigCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar configuração tarifária'**
+  String get adminTariffSaveConfigCta;
+
+  /// No description provided for @adminTariffHolidayMultiplierFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador de feriado'**
+  String get adminTariffHolidayMultiplierFieldLabel;
+
+  /// No description provided for @adminTariffTimeBandMultiplierFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador de faixa horária'**
+  String get adminTariffTimeBandMultiplierFieldLabel;
+
+  /// No description provided for @adminTariffWeekdayMultiplierFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador de dia útil'**
+  String get adminTariffWeekdayMultiplierFieldLabel;
+
+  /// No description provided for @adminTariffSaveMultipliersCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar multiplicadores'**
+  String get adminTariffSaveMultipliersCta;
+
   /// No description provided for @tariffConfigTitle.
   ///
   /// In pt_PT, this message translates to:

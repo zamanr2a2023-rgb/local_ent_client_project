@@ -944,6 +944,77 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não existe configuração tarifária para mostrar.';
 
   @override
+  String get adminTariffSaveSuccessMessage =>
+      'Configuração tarifária atualizada.';
+
+  @override
+  String get adminTariffSaveFailedMessage =>
+      'Não foi possível atualizar a configuração tarifária.';
+
+  @override
+  String get adminTariffInvalidMessage => 'Verifique os valores e tente novamente.';
+
+  @override
+  String get adminTariffCurrencyHint => 'ex.: 3,50';
+
+  @override
+  String get adminTariffMinutesHint => 'ex.: 5';
+
+  @override
+  String get adminTariffMultiplierHint => 'ex.: 1,25';
+
+  @override
+  String get adminTariffBaseFareFieldLabel => 'Tarifa base (€)';
+
+  @override
+  String get adminTariffPerKmFieldLabel => 'Por km (€)';
+
+  @override
+  String get adminTariffPerMinuteFieldLabel => 'Por minuto (€)';
+
+  @override
+  String get adminTariffWaitingPerMinuteFieldLabel => 'Espera por minuto (€)';
+
+  @override
+  String get adminTariffPenaltyFieldLabel => 'Penalização (€)';
+
+  @override
+  String get adminTariffMinimumFareFieldLabel => 'Tarifa mínima (€)';
+
+  @override
+  String get adminTariffCancelBeforeFieldLabel =>
+      'Cancelamento antes da chegada (€)';
+
+  @override
+  String get adminTariffCancelAfterFieldLabel =>
+      'Cancelamento após a chegada (€)';
+
+  @override
+  String get adminTariffNoShowThresholdFieldLabel =>
+      'Limite de não comparência (minutos)';
+
+  @override
+  String get adminTariffNoShowFeeFieldLabel => 'Taxa de não comparência (€)';
+
+  @override
+  String get adminTariffSaveConfigCta => 'Guardar configuração tarifária';
+
+  @override
+  String get adminTariffHolidayMultiplierFieldLabel =>
+      'Multiplicador de feriado';
+
+  @override
+  String get adminTariffTimeBandMultiplierFieldLabel =>
+      'Multiplicador de faixa horária';
+
+  @override
+  String get adminTariffWeekdayMultiplierFieldLabel =>
+      'Multiplicador de dia útil';
+
+  @override
+  String get adminTariffSaveMultipliersCta => 'Guardar multiplicadores';
+
+  @override
   String get tariffConfigTitle => 'Configuração tarifária';
 
   @override
@@ -2659,6 +2730,77 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get emptyTariffsMessage =>
       'Não existe configuração tarifária para mostrar.';
+
+  @override
+  String get adminTariffSaveSuccessMessage =>
+      'Configuração tarifária atualizada.';
+
+  @override
+  String get adminTariffSaveFailedMessage =>
+      'Não foi possível atualizar a configuração tarifária.';
+
+  @override
+  String get adminTariffInvalidMessage => 'Verifique os valores e tente novamente.';
+
+  @override
+  String get adminTariffCurrencyHint => 'ex.: 3,50';
+
+  @override
+  String get adminTariffMinutesHint => 'ex.: 5';
+
+  @override
+  String get adminTariffMultiplierHint => 'ex.: 1,25';
+
+  @override
+  String get adminTariffBaseFareFieldLabel => 'Tarifa base (€)';
+
+  @override
+  String get adminTariffPerKmFieldLabel => 'Por km (€)';
+
+  @override
+  String get adminTariffPerMinuteFieldLabel => 'Por minuto (€)';
+
+  @override
+  String get adminTariffWaitingPerMinuteFieldLabel => 'Espera por minuto (€)';
+
+  @override
+  String get adminTariffPenaltyFieldLabel => 'Penalização (€)';
+
+  @override
+  String get adminTariffMinimumFareFieldLabel => 'Tarifa mínima (€)';
+
+  @override
+  String get adminTariffCancelBeforeFieldLabel =>
+      'Cancelamento antes da chegada (€)';
+
+  @override
+  String get adminTariffCancelAfterFieldLabel =>
+      'Cancelamento após a chegada (€)';
+
+  @override
+  String get adminTariffNoShowThresholdFieldLabel =>
+      'Limite de não comparência (minutos)';
+
+  @override
+  String get adminTariffNoShowFeeFieldLabel => 'Taxa de não comparência (€)';
+
+  @override
+  String get adminTariffSaveConfigCta => 'Guardar configuração tarifária';
+
+  @override
+  String get adminTariffHolidayMultiplierFieldLabel =>
+      'Multiplicador de feriado';
+
+  @override
+  String get adminTariffTimeBandMultiplierFieldLabel =>
+      'Multiplicador de faixa horária';
+
+  @override
+  String get adminTariffWeekdayMultiplierFieldLabel =>
+      'Multiplicador de dia útil';
+
+  @override
+  String get adminTariffSaveMultipliersCta => 'Guardar multiplicadores';
 
   @override
   String get tariffConfigTitle => 'Configuração tarifária';

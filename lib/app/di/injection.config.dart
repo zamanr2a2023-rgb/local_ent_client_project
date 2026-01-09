@@ -67,6 +67,7 @@ import '../../features/admin/domain/use_cases/fetch_dashboard_metrics.dart';
 import '../../features/admin/domain/use_cases/query_trips_report.dart';
 import '../../features/admin/domain/use_cases/update_client_balance.dart';
 import '../../features/admin/domain/use_cases/update_tariff_config.dart';
+import '../../features/admin/domain/use_cases/update_tariff_multipliers.dart';
 import '../../features/location/data/datasources/device_location_data_source.dart';
 import '../../features/location/data/datasources/geolocator_device_location_data_source.dart';
 import '../../features/location/data/datasources/google_place_name_data_source.dart';
@@ -361,6 +362,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<UpdateTariffConfigUseCase>(
       () => UpdateTariffConfigUseCase(get<AdminRepository>()),
+    );
+    registerFactory<UpdateTariffMultipliersUseCase>(
+      () => UpdateTariffMultipliersUseCase(get<AdminRepository>()),
     );
     registerFactory<FetchDashboardMetricsUseCase>(
       () => FetchDashboardMetricsUseCase(

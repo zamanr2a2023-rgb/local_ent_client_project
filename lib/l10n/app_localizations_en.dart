@@ -927,6 +927,75 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is no tariff configuration to display.';
 
   @override
+  String get adminTariffSaveSuccessMessage => 'Tariff settings updated.';
+
+  @override
+  String get adminTariffSaveFailedMessage =>
+      'Unable to update tariff settings.';
+
+  @override
+  String get adminTariffInvalidMessage => 'Check the values and try again.';
+
+  @override
+  String get adminTariffCurrencyHint => 'e.g. 3.50';
+
+  @override
+  String get adminTariffMinutesHint => 'e.g. 5';
+
+  @override
+  String get adminTariffMultiplierHint => 'e.g. 1.25';
+
+  @override
+  String get adminTariffBaseFareFieldLabel => 'Base fare (€)';
+
+  @override
+  String get adminTariffPerKmFieldLabel => 'Per km (€)';
+
+  @override
+  String get adminTariffPerMinuteFieldLabel => 'Per minute (€)';
+
+  @override
+  String get adminTariffWaitingPerMinuteFieldLabel =>
+      'Waiting per minute (€)';
+
+  @override
+  String get adminTariffPenaltyFieldLabel => 'Penalty (€)';
+
+  @override
+  String get adminTariffMinimumFareFieldLabel => 'Minimum fare (€)';
+
+  @override
+  String get adminTariffCancelBeforeFieldLabel =>
+      'Cancellation before arrival (€)';
+
+  @override
+  String get adminTariffCancelAfterFieldLabel =>
+      'Cancellation after arrival (€)';
+
+  @override
+  String get adminTariffNoShowThresholdFieldLabel =>
+      'No-show threshold (minutes)';
+
+  @override
+  String get adminTariffNoShowFeeFieldLabel => 'No-show fee (€)';
+
+  @override
+  String get adminTariffSaveConfigCta => 'Save tariff configuration';
+
+  @override
+  String get adminTariffHolidayMultiplierFieldLabel => 'Holiday multiplier';
+
+  @override
+  String get adminTariffTimeBandMultiplierFieldLabel =>
+      'Time band multiplier';
+
+  @override
+  String get adminTariffWeekdayMultiplierFieldLabel => 'Weekday multiplier';
+
+  @override
+  String get adminTariffSaveMultipliersCta => 'Save multipliers';
+
+  @override
   String get tariffConfigTitle => 'Tariff configuration';
 
   @override

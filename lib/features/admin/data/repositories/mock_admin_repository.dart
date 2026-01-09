@@ -5,6 +5,7 @@ import '../../domain/repositories/admin_repository.dart';
 import '../../../audit/domain/entities/audit_log_entry.dart';
 import '../../../shared/data/mock_data_store.dart';
 import '../../../tariffs/domain/entities/tariff_config.dart';
+import '../../../tariffs/domain/entities/tariff_multipliers.dart';
 import '../../../trips/domain/entities/trip.dart';
 
 class MockAdminRepository implements AdminRepository {
@@ -79,6 +80,34 @@ class MockAdminRepository implements AdminRepository {
         'baseFareCents': tariffConfig.baseFareCents.toString(),
         'perKilometerCents': tariffConfig.perKilometerCents.toString(),
         'perMinuteCents': tariffConfig.perMinuteCents.toString(),
+        'waitingPerMinuteCents': tariffConfig.waitingPerMinuteCents.toString(),
+        'penaltyCents': tariffConfig.penaltyCents.toString(),
+        'minimumFareCents': tariffConfig.minimumFareCents.toString(),
+        'cancellationFeeBeforeArrivalCents':
+            tariffConfig.cancellationFeeBeforeArrivalCents.toString(),
+        'cancellationFeeAfterArrivalCents':
+            tariffConfig.cancellationFeeAfterArrivalCents.toString(),
+        'noShowWaitingThresholdMinutes':
+            tariffConfig.noShowWaitingThresholdMinutes.toString(),
+        'noShowFeeCents': tariffConfig.noShowFeeCents.toString(),
+      },
+    );
+  }
+
+  @override
+  Future<void> updateTariffMultipliers({
+    required TariffMultipliers multipliers,
+  }) async {
+    log('Admin updating tariff multipliers.', name: 'MockAdminRepository');
+    _store.updateTariffMultipliers(multipliers);
+    _appendAudit(
+      action: 'tariff_multiplier_update',
+      actorId: 'admin',
+      targetId: 'tariff-multipliers',
+      metadata: {
+        'holidayMultiplier': multipliers.holidayMultiplier.toString(),
+        'timeBandMultiplier': multipliers.timeBandMultiplier.toString(),
+        'weekdayMultiplier': multipliers.weekdayMultiplier.toString(),
       },
     );
   }
