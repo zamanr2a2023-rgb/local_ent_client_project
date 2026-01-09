@@ -9,6 +9,7 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_text_field.dart';
@@ -32,7 +33,9 @@ import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/update_trip_status.dart';
 import '../../../trips/domain/use_cases/watch_driver_inbox.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
+import '../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../widgets/map_surface.dart';
 
 class DriverTripScreen extends StatelessWidget {
@@ -71,6 +74,8 @@ class _DriverTripViewState extends State<_DriverTripView> {
     target: LatLng(38.7223, -9.1393),
     zoom: 12,
   );
+  static const TripStatusPresentationTokens _tripStatusPresentationTokens =
+      TripStatusPresentationTokens();
 
   @override
   void initState() {
@@ -133,7 +138,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
       case DriverTripStatus.activeTrip:
         return state.activeTrip == null
             ? l10n.loadingTripsMessage
-            : _driverStatusLabel(context, state.activeTrip!.status);
+            : _statusLabel(context, state.activeTrip!.status);
     }
   }
 
@@ -197,22 +202,39 @@ class _DriverTripViewState extends State<_DriverTripView> {
             message: l10n.loadingTripsMessage,
           );
         }
-        return TripTrackingCard(
-          title: l10n.driverNavigateToPickupTitle,
-          statusLabel: l10n.tripStatusLabel,
-          statusValue: _driverStatusLabel(context, activeTrip.status),
-          details: [
-            TripTrackingDetail(
-              label: l10n.pickupLabel,
-              value: _coordinateLabel(context, activeTrip.pickup),
+        final statusPresentation =
+            _tripStatusPresentationTokens.resolve(activeTrip.status);
+        final statusLabel = statusPresentation.localizedLabel(l10n);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppBanner(
+              title: statusLabel,
+              message: l10n.tripStatusLabelValue(statusLabel),
+              variant: statusPresentation.tone.toBannerVariant(),
             ),
-            TripTrackingDetail(
-              label: l10n.destinationLabel,
-              value: _coordinateLabel(context, activeTrip.dropoff),
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            TripTrackingCard(
+              title: l10n.driverNavigateToPickupTitle,
+              statusLabel: l10n.tripStatusLabel,
+              statusValue: statusLabel,
+              timeline: TripStatusTimeline(
+                items: _tripStatusPresentationTokens.timeline(activeTrip.status),
+              ),
+              details: [
+                TripTrackingDetail(
+                  label: l10n.pickupLabel,
+                  value: _coordinateLabel(context, activeTrip.pickup),
+                ),
+                TripTrackingDetail(
+                  label: l10n.destinationLabel,
+                  value: _coordinateLabel(context, activeTrip.dropoff),
+                ),
+                ..._buildMetricDetails(context, activeTrip),
+              ],
+              footer: _buildActiveTripFooter(context, state, activeTrip),
             ),
-            ..._buildMetricDetails(context, activeTrip),
           ],
-          footer: _buildActiveTripFooter(context, state, activeTrip),
         );
     }
   }
@@ -267,38 +289,9 @@ class _DriverTripViewState extends State<_DriverTripView> {
     };
   }
 
-  String _driverStatusLabel(BuildContext context, TripStatus status) {
-    final l10n = context.l10n;
-    switch (status) {
-      case TripStatus.requested:
-        return l10n.tripStatusRequested;
-      case TripStatus.assigned:
-        return l10n.tripStatusAssigned;
-      case TripStatus.accepted:
-        return l10n.tripStatusAccepted;
-      case TripStatus.enRoute:
-        return l10n.tripStatusArriving;
-      case TripStatus.arrived:
-        return l10n.tripStatusArrived;
-      case TripStatus.inTrip:
-        return l10n.tripStatusInProgress;
-      case TripStatus.atDestination:
-        return l10n.tripStatusAtDestination;
-      case TripStatus.extensionWindow:
-        return l10n.tripStatusExtensionWindow;
-      case TripStatus.finalized:
-        return l10n.tripStatusFinalized;
-      case TripStatus.charged:
-        return l10n.tripStatusCharged;
-      case TripStatus.declined:
-        return l10n.tripStatusDeclined;
-      case TripStatus.cancelledByClient:
-        return l10n.tripStatusCancelledClient;
-      case TripStatus.cancelledByDriver:
-        return l10n.tripStatusCancelledDriver;
-      case TripStatus.noShow:
-        return l10n.tripStatusNoShow;
-    }
+  String _statusLabel(BuildContext context, TripStatus status) {
+    final presentation = _tripStatusPresentationTokens.resolve(status);
+    return presentation.localizedLabel(context.l10n);
   }
 
   Widget _buildActiveTripFooter(

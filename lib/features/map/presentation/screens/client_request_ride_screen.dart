@@ -8,6 +8,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -33,7 +34,9 @@ import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
+import '../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../widgets/map_surface.dart';
 
 class ClientRequestRideScreen extends StatelessWidget {
@@ -230,7 +233,7 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     if (trip == null) {
       return context.l10n.tripDataUnavailableMessage;
     }
-    return _clientStatusLabel(context, trip.status);
+    return _statusLabel(context, trip.status);
   }
 
   Widget _overlayContent(
@@ -911,6 +914,8 @@ const GeoPoint _defaultPickup =
     GeoPoint(latitude: 38.7223, longitude: -9.1393);
 const GeoPoint _defaultDestination =
     GeoPoint(latitude: 38.7369, longitude: -9.1427);
+const TripStatusPresentationTokens _tripStatusPresentationTokens =
+    TripStatusPresentationTokens();
 
 String _formatCoordinateLabel(BuildContext context, GeoPoint point) {
   final latitude = formatDecimal(context, point.latitude, 4);
@@ -934,6 +939,9 @@ class _TripTrackingContent extends StatelessWidget {
         message: l10n.tripDataUnavailableMessage,
       );
     }
+    final statusPresentation =
+        _tripStatusPresentationTokens.resolve(trip.status);
+    final statusLabel = statusPresentation.localizedLabel(l10n);
     final details = <TripTrackingDetail>[];
     final driverProfile = state.driverProfile;
     if (driverProfile != null) {
@@ -960,12 +968,26 @@ class _TripTrackingContent extends StatelessWidget {
       _buildMetricDetails(context, trip),
     );
 
-    return TripTrackingCard(
-      title: l10n.tripTrackingTitle,
-      statusLabel: l10n.tripStatusLabel,
-      statusValue: _clientStatusLabel(context, trip.status),
-      details: details,
-      footer: _buildTrackingFooter(context, state),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppBanner(
+          title: statusLabel,
+          message: l10n.tripStatusLabelValue(statusLabel),
+          variant: statusPresentation.tone.toBannerVariant(),
+        ),
+        const SizedBox(height: AppSpacingSemantics.gap.stack),
+        TripTrackingCard(
+          title: l10n.tripTrackingTitle,
+          statusLabel: l10n.tripStatusLabel,
+          statusValue: statusLabel,
+          timeline: TripStatusTimeline(
+            items: _tripStatusPresentationTokens.timeline(trip.status),
+          ),
+          details: details,
+          footer: _buildTrackingFooter(context, state),
+        ),
+      ],
     );
   }
 
@@ -1212,38 +1234,9 @@ List<TripTrackingDetail> _buildMetricDetails(
   ];
 }
 
-String _clientStatusLabel(BuildContext context, TripStatus status) {
-  final l10n = context.l10n;
-  switch (status) {
-    case TripStatus.requested:
-      return l10n.tripStatusRequested;
-    case TripStatus.assigned:
-      return l10n.tripStatusAssigned;
-    case TripStatus.accepted:
-      return l10n.tripStatusAccepted;
-    case TripStatus.enRoute:
-      return l10n.clientDriverOnTheWayStatus;
-    case TripStatus.arrived:
-      return l10n.clientDriverArrivedStatus;
-    case TripStatus.inTrip:
-      return l10n.tripStatusInProgress;
-    case TripStatus.atDestination:
-      return l10n.tripStatusAtDestination;
-    case TripStatus.extensionWindow:
-      return l10n.tripStatusExtensionWindow;
-    case TripStatus.finalized:
-      return l10n.tripStatusFinalized;
-    case TripStatus.charged:
-      return l10n.tripStatusCharged;
-    case TripStatus.declined:
-      return l10n.tripStatusDeclined;
-    case TripStatus.cancelledByClient:
-      return l10n.tripStatusCancelledClient;
-    case TripStatus.cancelledByDriver:
-      return l10n.tripStatusCancelledDriver;
-    case TripStatus.noShow:
-      return l10n.tripStatusNoShow;
-  }
+String _statusLabel(BuildContext context, TripStatus status) {
+  final presentation = _tripStatusPresentationTokens.resolve(status);
+  return presentation.localizedLabel(context.l10n);
 }
 
 String _cancelledMessage(

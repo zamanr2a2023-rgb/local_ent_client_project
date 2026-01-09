@@ -17,6 +17,7 @@ class TripTrackingCard extends StatelessWidget {
     required this.statusLabel,
     required this.statusValue,
     required this.details,
+    this.timeline,
     this.footer,
   });
 
@@ -24,6 +25,7 @@ class TripTrackingCard extends StatelessWidget {
   final String statusLabel;
   final String statusValue;
   final List<TripTrackingDetail> details;
+  final Widget? timeline;
   final Widget? footer;
 
   @override
@@ -39,6 +41,10 @@ class TripTrackingCard extends StatelessWidget {
           Text(title, style: textTheme.titleMedium),
           const SizedBox(height: AppSpacingSemantics.gap.inline),
           _TripTrackingRow(label: statusLabel, value: statusValue),
+          if (timeline != null) ...[
+            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            timeline!,
+          ],
           if (details.isNotEmpty) ...[
             const SizedBox(height: AppSpacingSemantics.gap.stack),
             ...details
