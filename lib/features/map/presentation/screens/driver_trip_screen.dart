@@ -12,6 +12,7 @@ import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_select_field.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
@@ -1020,8 +1021,9 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<DriverCancellationReason>(
-          initialValue: _selectedReason,
+        AppSelectField<DriverCancellationReason>(
+          value: _selectedReason,
+          labelText: l10n.driverCancelTripReasonLabel,
           items: widget.reasons
               .map(
                 (option) => DropdownMenuItem(
@@ -1035,9 +1037,7 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
               _selectedReason = value;
             });
           },
-          decoration: InputDecoration(
-            labelText: l10n.driverCancelTripReasonLabel,
-          ).applyDefaults(Theme.of(context).inputDecorationTheme),
+          debugLabel: 'driverCancelTripReason',
         ),
         const SizedBox(height: AppSpacingSemantics.gap.stack),
         AppTextField(

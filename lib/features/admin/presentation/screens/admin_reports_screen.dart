@@ -12,6 +12,7 @@ import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_select_field.dart';
 import '../../../../app/widgets/app_snackbar.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../domain/entities/report_period.dart';
@@ -167,11 +168,9 @@ class _ReportsFiltersCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacingSemantics.gap.stack),
-            DropdownButtonFormField<TripsReportGrouping>(
-              initialValue: state.grouping,
-              decoration: InputDecoration(
-                labelText: l10n.adminReportsGroupingLabel,
-              ),
+            AppSelectField<TripsReportGrouping>(
+              value: state.grouping,
+              labelText: l10n.adminReportsGroupingLabel,
               items: [
                 DropdownMenuItem(
                   value: TripsReportGrouping.client,
@@ -192,6 +191,7 @@ class _ReportsFiltersCard extends StatelessWidget {
                 }
                 cubit.load(grouping: value);
               },
+              debugLabel: 'adminReportsGrouping',
             ),
             const SizedBox(height: AppSpacingSemantics.gap.stack),
             AppButton(

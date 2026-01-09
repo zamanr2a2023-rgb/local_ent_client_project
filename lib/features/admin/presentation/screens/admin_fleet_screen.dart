@@ -11,6 +11,7 @@ import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_select_field.dart';
 import '../../../../app/widgets/app_snackbar.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../admin/domain/use_cases/assign_driver_to_vehicle.dart';
@@ -482,8 +483,9 @@ class _FleetAssignmentSheetState extends State<_FleetAssignmentSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          DropdownButtonFormField<String?>(
-            initialValue: _selectedDriverId,
+          AppSelectField<String?>(
+            value: _selectedDriverId,
+            labelText: l10n.adminFleetAssignDriverLabel,
             items: [
               DropdownMenuItem<String?>(
                 value: null,
@@ -504,9 +506,7 @@ class _FleetAssignmentSheetState extends State<_FleetAssignmentSheet> {
             onChanged: (value) => setState(() {
               _selectedDriverId = value;
             }),
-            decoration: InputDecoration(
-              labelText: l10n.adminFleetAssignDriverLabel,
-            ),
+            debugLabel: 'adminFleetAssignDriver',
           ),
           const SizedBox(height: AppSpacingSemantics.gap.stack),
           AppButton(

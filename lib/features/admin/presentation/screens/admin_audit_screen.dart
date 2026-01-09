@@ -10,6 +10,7 @@ import '../../../../app/l10n/number_formatters.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
+import '../../../../app/widgets/app_select_field.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../audit/domain/entities/audit_log_action_filter.dart';
@@ -163,11 +164,9 @@ class _AuditFiltersCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacingSemantics.gap.stack),
-            DropdownButtonFormField<AuditLogActionFilter>(
-              initialValue: state.filter.actionFilter,
-              decoration: InputDecoration(
-                labelText: l10n.adminAuditActionLabel,
-              ),
+            AppSelectField<AuditLogActionFilter>(
+              value: state.filter.actionFilter,
+              labelText: l10n.adminAuditActionLabel,
               items: [
                 DropdownMenuItem(
                   value: AuditLogActionFilter.all,
@@ -188,6 +187,7 @@ class _AuditFiltersCard extends StatelessWidget {
                 }
                 cubit.updateFilter(state.filter.copyWith(actionFilter: value));
               },
+              debugLabel: 'adminAuditAction',
             ),
           ],
         ),
