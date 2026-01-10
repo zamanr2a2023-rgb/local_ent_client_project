@@ -175,7 +175,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
         );
       case DriverTripStatus.inbox:
         return Padding(
-          padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+          padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,10 +184,10 @@ class _DriverTripViewState extends State<_DriverTripView> {
                 l10n.driverIncomingTripsTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: AppSpacingSemantics.gap.stack),
+              SizedBox(height: AppSpacingSemantics.gapStack),
               ...state.trips.map(
                 (trip) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacingSemantics.gap.stack),
+                  padding: EdgeInsets.only(bottom: AppSpacingSemantics.gapStack),
                   child: _TripRequestCard(trip: trip),
                 ),
               ),
@@ -214,7 +214,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
               message: l10n.tripStatusLabelValue(statusLabel),
               tone: statusPresentation.tone,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             TripTrackingCard(
               title: l10n.driverNavigateToPickupTitle,
               statusLabel: l10n.tripStatusLabel,
@@ -311,7 +311,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
           ),
         ),
       );
-      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
+      items.add(SizedBox(height: AppSpacingSemantics.gapInline));
     }
     if (state.cancelFailed) {
       items.add(
@@ -322,7 +322,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
           ),
         ),
       );
-      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
+      items.add(SizedBox(height: AppSpacingSemantics.gapInline));
     }
     if (state.noShowFailed) {
       items.add(
@@ -333,12 +333,12 @@ class _DriverTripViewState extends State<_DriverTripView> {
           ),
         ),
       );
-      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
+      items.add(SizedBox(height: AppSpacingSemantics.gapInline));
     }
     final extensionContent = _buildExtensionFooter(context, trip, cubit);
     if (extensionContent != null) {
       items.add(extensionContent);
-      items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
+      items.add(SizedBox(height: AppSpacingSemantics.gapInline));
     }
     final action = _activeTripAction(
       context,
@@ -353,7 +353,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
     final cancelAction = _buildCancelAction(context, state, trip);
     if (cancelAction != null) {
       if (action != null) {
-        items.add(const SizedBox(height: AppSpacingSemantics.gap.inline));
+        items.add(SizedBox(height: AppSpacingSemantics.gapInline));
       }
       items.add(cancelAction);
     }
@@ -458,7 +458,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
                 isFullWidth: true,
               ),
             ),
-            const SizedBox(width: AppSpacingSemantics.gap.inline),
+            SizedBox(width: AppSpacingSemantics.gapInline),
             Expanded(
               child: AppButton(
                 label: l10n.extensionDeclineCta,
@@ -544,7 +544,7 @@ class _DriverTripViewState extends State<_DriverTripView> {
               isFullWidth: true,
             ),
             if (canMarkNoShow) ...[
-              const SizedBox(height: AppSpacingSemantics.gap.inline),
+              SizedBox(height: AppSpacingSemantics.gapInline),
               AppButton(
                 label: l10n.driverMarkNoShowCta,
                 onPressed: () => cubit.markNoShow(),
@@ -593,7 +593,7 @@ class _TripRequestCard extends StatelessWidget {
     final dropoffLongitude = formatDecimal(context, trip.dropoff.longitude, 4);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacingSemantics.gap.stack),
+      padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -605,7 +605,7 @@ class _TripRequestCard extends StatelessWidget {
             l10n.driverTripRequestTitle,
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: AppSpacingSemantics.gap.compact),
+          SizedBox(height: AppSpacingSemantics.gapCompact),
           Text(
             l10n.driverTripRequestRoute(
               pickupLatitude,
@@ -615,7 +615,7 @@ class _TripRequestCard extends StatelessWidget {
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: AppSpacingSemantics.gap.inline),
+          SizedBox(height: AppSpacingSemantics.gapInline),
           Row(
             children: [
               Expanded(
@@ -627,7 +627,7 @@ class _TripRequestCard extends StatelessWidget {
                   isFullWidth: true,
                 ),
               ),
-              const SizedBox(width: AppSpacingSemantics.gap.inline),
+              SizedBox(width: AppSpacingSemantics.gapInline),
               Expanded(
                 child: AppButton(
                   label: l10n.ctaDeclineTrip,
@@ -1039,14 +1039,14 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
           },
           debugLabel: 'driverCancelTripReason',
         ),
-        const SizedBox(height: AppSpacingSemantics.gap.stack),
+        SizedBox(height: AppSpacingSemantics.gapStack),
         AppTextField(
           controller: _noteController,
           labelText: l10n.driverCancelTripNoteLabel,
           hintText: l10n.driverCancelTripNoteHint,
           maxLines: 3,
         ),
-        const SizedBox(height: AppSpacingSemantics.gap.stack),
+        SizedBox(height: AppSpacingSemantics.gapStack),
         Row(
           children: [
             Expanded(
@@ -1057,7 +1057,7 @@ class _DriverCancelSheetState extends State<_DriverCancelSheet> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-            const SizedBox(width: AppSpacingSemantics.gap.inline),
+            SizedBox(width: AppSpacingSemantics.gapInline),
             Expanded(
               child: AppButton(
                 label: l10n.driverCancelTripConfirmCta,

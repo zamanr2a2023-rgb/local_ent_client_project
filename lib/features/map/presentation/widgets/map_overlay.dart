@@ -6,7 +6,7 @@ class MapOverlay extends StatelessWidget {
   const MapOverlay({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacingSemantics.gap.section),
+    this.padding = const EdgeInsets.all(AppSpacingSemantics.gapSection),
   });
 
   final Widget child;

@@ -89,7 +89,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
         children: screens,
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(top: AppSpacingSemantics.gap.compact),
+        padding: EdgeInsets.only(top: AppSpacingSemantics.gapCompact),
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: (index) {

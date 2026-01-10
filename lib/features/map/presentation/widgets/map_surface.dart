@@ -124,7 +124,7 @@ class _MapSurfaceOverlay extends StatelessWidget {
     final actionLabel = isExpanded ? l10n.collapseAction : l10n.expandAction;
 
     return Padding(
-      padding: const EdgeInsets.all(AppSpacingSemantics.gap.stack),
+      padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -142,7 +142,7 @@ class _MapSurfaceOverlay extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacingSemantics.gap.inline),
+          SizedBox(height: AppSpacingSemantics.gapInline),
           AnimatedCrossFade(
             firstChild: Text(
               collapsedMessage,
@@ -177,10 +177,10 @@ class _RoutePreviewSurface extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
+            padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
             child: AppCard(
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,12 +189,12 @@ class _RoutePreviewSurface extends StatelessWidget {
                       l10n.routePreviewTitle,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: AppSpacingSemantics.gap.compact),
+                    SizedBox(height: AppSpacingSemantics.gapCompact),
                     Text(
                       l10n.routePreviewMessage,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: AppSpacingSemantics.gap.section),
+                    SizedBox(height: AppSpacingSemantics.gapSection),
                     SizedBox(
                       height: 160,
                       child: CustomPaint(
@@ -204,17 +204,17 @@ class _RoutePreviewSurface extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacingSemantics.gap.stack),
+                    SizedBox(height: AppSpacingSemantics.gapStack),
                     _RoutePreviewRow(
                       title: preview.pickupTitle,
                       value: preview.pickupValue,
                     ),
-                    const SizedBox(height: AppSpacingSemantics.gap.inline),
+                    SizedBox(height: AppSpacingSemantics.gapInline),
                     _RoutePreviewRow(
                       title: preview.destinationTitle,
                       value: preview.destinationValue,
                     ),
-                    const SizedBox(height: AppSpacingSemantics.gap.inline),
+                    SizedBox(height: AppSpacingSemantics.gapInline),
                     _RoutePreviewRow(
                       title: preview.etaTitle,
                       value: preview.etaValue,

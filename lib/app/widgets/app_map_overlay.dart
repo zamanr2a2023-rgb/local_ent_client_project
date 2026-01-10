@@ -10,7 +10,7 @@ class AppMapOverlay extends StatelessWidget {
     super.key,
     required this.child,
     this.maxHeightFactor = 0.4,
-    this.padding = const EdgeInsets.all(AppSpacingSemantics.inset.sheet),
+    this.padding = const EdgeInsets.all(AppSpacingSemantics.insetSheet),
     this.tone = Tone.neutral,
   });
 

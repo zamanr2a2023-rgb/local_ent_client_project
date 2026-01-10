@@ -50,7 +50,7 @@ class AppAccountSheet extends StatelessWidget {
         ),
         const Divider(height: 1),
         Padding(
-          padding: const EdgeInsets.all(AppSpacingSemantics.gap.inline),
+          padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
           child: Text(
             context.l10n.accountSheetPreferencesHint,
             style: textTheme.bodySmall?.copyWith(

@@ -49,7 +49,7 @@ class AppTimeline extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(
-        bottom: isLast ? 0 : AppSpacingSemantics.gap.stack,
+        bottom: isLast ? 0 : AppSpacingSemantics.gapStack,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,16 +73,16 @@ class AppTimeline extends StatelessWidget {
                 ),
               ),
               if (!isLast) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.compact),
+                SizedBox(height: AppSpacingSemantics.gapCompact),
                 Container(
                   width: 2,
-                  height: AppSpacingSemantics.gap.section,
+                  height: AppSpacingSemantics.gapSection,
                   color: connectorColor,
                 ),
               ],
             ],
           ),
-          const SizedBox(width: AppSpacingSemantics.gap.inline),
+          SizedBox(width: AppSpacingSemantics.gapInline),
           Expanded(
             child: Text(
               label,

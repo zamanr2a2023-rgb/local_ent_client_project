@@ -70,10 +70,10 @@ class AppButton extends StatelessWidget {
             else if (leading != null)
               leading!,
             if (leading != null || isLoading)
-              SizedBox(width: AppSpacingSemantics.control.inlineGap),
+              SizedBox(width: AppSpacingSemantics.controlInlineGap),
             Text(label),
             if (trailing != null)
-              SizedBox(width: AppSpacingSemantics.control.inlineGap),
+              SizedBox(width: AppSpacingSemantics.controlInlineGap),
             if (trailing != null) trailing!,
           ],
         ),
@@ -103,16 +103,16 @@ class AppButton extends StatelessWidget {
     switch (size) {
       case AppButtonSize.sm:
         return ButtonStyle(
-          padding: MaterialStateProperty.all(
-            AppSpacingSemantics.control.paddingCompact,
+          padding: WidgetStateProperty.all(
+            AppSpacingSemantics.controlPaddingCompact,
           ),
         );
       case AppButtonSize.md:
         return const ButtonStyle();
       case AppButtonSize.lg:
         return ButtonStyle(
-          padding: MaterialStateProperty.all(
-            AppSpacingSemantics.control.paddingSpacious,
+          padding: WidgetStateProperty.all(
+            AppSpacingSemantics.controlPaddingSpacious,
           ),
         );
     }
@@ -126,14 +126,14 @@ class AppButton extends StatelessWidget {
     switch (variant) {
       case AppButtonVariant.primary:
         return ButtonStyle(
-          backgroundColor: MaterialStateProperty.resolveWith((states) {
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledBackground != null) {
               return disabledBackground;
             }
             return colorScheme.primary;
           }),
-          foregroundColor: MaterialStateProperty.resolveWith((states) {
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledForeground != null) {
               return disabledForeground;
@@ -143,21 +143,21 @@ class AppButton extends StatelessWidget {
         );
       case AppButtonVariant.secondary:
         return ButtonStyle(
-          backgroundColor: MaterialStateProperty.resolveWith((states) {
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledBackground != null) {
               return disabledBackground;
             }
             return colorScheme.secondaryContainer;
           }),
-          foregroundColor: MaterialStateProperty.resolveWith((states) {
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledForeground != null) {
               return disabledForeground;
             }
             return colorScheme.onSecondaryContainer;
           }),
-          side: MaterialStateProperty.resolveWith((states) {
+          side: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledForeground != null) {
               return BorderSide(color: disabledForeground);
@@ -167,14 +167,14 @@ class AppButton extends StatelessWidget {
         );
       case AppButtonVariant.danger:
         return ButtonStyle(
-          backgroundColor: MaterialStateProperty.resolveWith((states) {
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledBackground != null) {
               return disabledBackground;
             }
             return colorScheme.error;
           }),
-          foregroundColor: MaterialStateProperty.resolveWith((states) {
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled) &&
                 disabledForeground != null) {
               return disabledForeground;

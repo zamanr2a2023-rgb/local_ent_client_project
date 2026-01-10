@@ -7,25 +7,23 @@ import 'semantic/app_typography_semantics.dart';
 class AppTypography {
   const AppTypography._();
 
-  static TextTheme textTheme({
-    AppTypographySemantics semantics = const AppTypographySemantics(),
-  }) {
+  static TextTheme textTheme() {
     return TextTheme(
-      displayLarge: semantics.display.large,
-      displayMedium: semantics.display.medium,
-      displaySmall: semantics.display.small,
-      headlineLarge: semantics.headline.large,
-      headlineMedium: semantics.headline.medium,
-      headlineSmall: semantics.headline.small,
-      titleLarge: semantics.title.large,
-      titleMedium: semantics.title.medium,
-      titleSmall: semantics.title.small,
-      bodyLarge: semantics.body.large,
-      bodyMedium: semantics.body.medium,
-      bodySmall: semantics.body.small,
-      labelLarge: semantics.label.large,
-      labelMedium: semantics.label.medium,
-      labelSmall: semantics.label.small,
+      displayLarge: AppTypographySemantics.display.large,
+      displayMedium: AppTypographySemantics.display.medium,
+      displaySmall: AppTypographySemantics.display.small,
+      headlineLarge: AppTypographySemantics.headline.large,
+      headlineMedium: AppTypographySemantics.headline.medium,
+      headlineSmall: AppTypographySemantics.headline.small,
+      titleLarge: AppTypographySemantics.title.large,
+      titleMedium: AppTypographySemantics.title.medium,
+      titleSmall: AppTypographySemantics.title.small,
+      bodyLarge: AppTypographySemantics.body.large,
+      bodyMedium: AppTypographySemantics.body.medium,
+      bodySmall: AppTypographySemantics.body.small,
+      labelLarge: AppTypographySemantics.label.large,
+      labelMedium: AppTypographySemantics.label.medium,
+      labelSmall: AppTypographySemantics.label.small,
     );
   }
 }

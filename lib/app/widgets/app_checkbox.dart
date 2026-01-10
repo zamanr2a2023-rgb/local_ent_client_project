@@ -35,7 +35,7 @@ class AppCheckbox extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minHeight: AppSpacingSemantics.control.minHeight,
+        minHeight: AppSpacingSemantics.controlMinHeight,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,12 +44,12 @@ class AppCheckbox extends StatelessWidget {
             value: value,
             onChanged: resolvedOnChanged,
           ),
-          const SizedBox(width: AppSpacingSemantics.gap.inline),
+          SizedBox(width: AppSpacingSemantics.gapInline),
           if (label != null || description != null)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(
-                  top: AppSpacingSemantics.gap.compact,
+                  top: AppSpacingSemantics.gapCompact,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +59,7 @@ class AppCheckbox extends StatelessWidget {
                     if (description != null)
                       Padding(
                         padding: const EdgeInsets.only(
-                          top: AppSpacingSemantics.gap.compact,
+                          top: AppSpacingSemantics.gapCompact,
                         ),
                         child: Text(
                           description!,

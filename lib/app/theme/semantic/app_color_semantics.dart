@@ -3,30 +3,15 @@ import 'package:flutter/material.dart';
 import '../app_color_schemes.dart';
 
 class AppColorSemantics {
-  AppColorSemantics._(ColorScheme scheme)
-      : text = AppTextColorSemantics.fromScheme(scheme),
-        surface = AppSurfaceColorSemantics.fromScheme(scheme),
-        border = AppBorderColorSemantics.fromScheme(scheme),
-        accent = AppAccentColorSemantics.fromScheme(scheme),
-        status = AppStatusColorSemantics.fromScheme(scheme),
-        focus = AppFocusColorSemantics.fromScheme(scheme),
-        scrim = scheme.scrim,
-        overlayFill = scheme.scrim;
+  const AppColorSemantics._();
 
-  final AppTextColorSemantics text;
-  final AppSurfaceColorSemantics surface;
-  final AppBorderColorSemantics border;
-  final AppAccentColorSemantics accent;
-  final AppStatusColorSemantics status;
-  final AppFocusColorSemantics focus;
-  final Color scrim;
-  final Color overlayFill;
-
-  static final AppColorSemantics light = AppColorSemantics._(
+  static final AppColorSemanticPalette light =
+      AppColorSemanticPalette.fromScheme(
     AppColorSchemes.light,
   );
 
-  static final AppColorSemantics dark = AppColorSemantics._(
+  static final AppColorSemanticPalette dark =
+      AppColorSemanticPalette.fromScheme(
     AppColorSchemes.dark,
   );
 
@@ -38,6 +23,41 @@ class AppColorSemantics {
   static AppFocusColorSemantics get focus => light.focus;
   static Color get scrim => light.scrim;
   static Color get overlayFill => light.overlayFill;
+}
+
+class AppColorSemanticPalette {
+  AppColorSemanticPalette({
+    required this.text,
+    required this.surface,
+    required this.border,
+    required this.accent,
+    required this.status,
+    required this.focus,
+    required this.scrim,
+    required this.overlayFill,
+  });
+
+  factory AppColorSemanticPalette.fromScheme(ColorScheme scheme) {
+    return AppColorSemanticPalette(
+      text: AppTextColorSemantics.fromScheme(scheme),
+      surface: AppSurfaceColorSemantics.fromScheme(scheme),
+      border: AppBorderColorSemantics.fromScheme(scheme),
+      accent: AppAccentColorSemantics.fromScheme(scheme),
+      status: AppStatusColorSemantics.fromScheme(scheme),
+      focus: AppFocusColorSemantics.fromScheme(scheme),
+      scrim: scheme.scrim,
+      overlayFill: scheme.scrim,
+    );
+  }
+
+  final AppTextColorSemantics text;
+  final AppSurfaceColorSemantics surface;
+  final AppBorderColorSemantics border;
+  final AppAccentColorSemantics accent;
+  final AppStatusColorSemantics status;
+  final AppFocusColorSemantics focus;
+  final Color scrim;
+  final Color overlayFill;
 }
 
 class AppTextColorSemantics {

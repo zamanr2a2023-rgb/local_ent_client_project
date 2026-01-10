@@ -34,8 +34,8 @@ class AppStatusChip extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacingSemantics.gap.inline,
-          vertical: AppSpacingSemantics.gap.compact,
+          horizontal: AppSpacingSemantics.gapInline,
+          vertical: AppSpacingSemantics.gapCompact,
         ),
         child: Text(
           label,

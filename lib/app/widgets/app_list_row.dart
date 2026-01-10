@@ -35,19 +35,19 @@ class AppListRow extends StatelessWidget {
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          minHeight: AppSpacingSemantics.control.minHeight,
+          minHeight: AppSpacingSemantics.controlMinHeight,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacingSemantics.inset.card,
-            vertical: AppSpacingSemantics.gap.inline,
+            horizontal: AppSpacingSemantics.insetCard,
+            vertical: AppSpacingSemantics.gapInline,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (leading != null) ...[
                 leading!,
-                const SizedBox(width: AppSpacingSemantics.gap.inline),
+                SizedBox(width: AppSpacingSemantics.gapInline),
               ],
               Expanded(
                 child: Column(
@@ -58,7 +58,7 @@ class AppListRow extends StatelessWidget {
                       style: AppTextStyle.bodyMedium,
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: AppSpacingSemantics.gap.compact),
+                      SizedBox(height: AppSpacingSemantics.gapCompact),
                       AppText(
                         subtitle!,
                         style: AppTextStyle.bodySmall,
@@ -69,7 +69,7 @@ class AppListRow extends StatelessWidget {
                 ),
               ),
               if (resolvedTrailing != null) ...[
-                const SizedBox(width: AppSpacingSemantics.gap.inline),
+                SizedBox(width: AppSpacingSemantics.gapInline),
                 resolvedTrailing,
               ],
             ],

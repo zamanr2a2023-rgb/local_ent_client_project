@@ -41,7 +41,7 @@ class AppSelectField<T> extends StatelessWidget {
         : null;
 
     return DropdownButtonFormField<T>(
-      value: value,
+      initialValue: value,
       items: items,
       onChanged: resolvedOnChanged,
       isExpanded: isExpanded,
