@@ -39,7 +39,12 @@ import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../../../home/presentation/bloc/trip_ui_state.dart';
+import '../../../home/presentation/bloc/trip_ui_cubit.dart';
 import '../../../home/presentation/mappers/trip_ui_state_mapper.dart';
+import '../../../home/presentation/widgets/sheets/destination_selection_sheet.dart';
+import '../../../home/presentation/widgets/sheets/pickup_selection_sheet.dart';
+import '../../../home/presentation/widgets/sheets/requesting_trip_sheet.dart';
+import '../../../home/presentation/widgets/sheets/trip_preview_sheet.dart';
 import '../../../home/presentation/widgets/trip_sheet_controller.dart';
 import '../widgets/map_surface.dart';
 
@@ -100,8 +105,10 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ClientRequestRideCubit, ClientRequestRideState>(
+    return BlocConsumer<ClientRequestRideCubit, ClientRequestRideState>(
+      listener: _syncTripUiState,
       builder: (context, state) {
+        final tripUiState = context.watch<TripUiCubit>().state;
         final markers = state.drivers
             .map(
               (driver) => Marker(
@@ -113,7 +120,6 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
             .toSet();
         final polylines = _buildPolylines(context, state.activeTrip);
         final routePreview = _buildRoutePreview(context, state.activeTrip);
-        final tripUiState = _resolveTripUiState(state);
 
         return MapSurface(
           cameraPosition: _defaultCamera,
@@ -127,12 +133,7 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
           overlay: TripSheetController(
             tripUiState: tripUiState,
             contentBuilder: (context, uiState, scrollController) {
-              return _TripSheetContent(
-                title: _overlayTitle(context, state),
-                message: _overlayMessage(context, state),
-                content: _overlayContent(context, state),
-                isAlerting: _isAlertingState(uiState),
-              );
+              return _buildTripSheetContent(context, state, uiState);
             },
           ),
           maxOverlayHeightFactor: AppSheetTokens.full,
@@ -141,7 +142,23 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     );
   }
 
-  TripUiState _resolveTripUiState(ClientRequestRideState state) {
+  void _syncTripUiState(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final tripUiCubit = context.read<TripUiCubit>();
+    final nextState = _tripUiStateForRequest(state);
+    if (nextState != null && tripUiCubit.state != nextState) {
+      log(
+        'ClientRequestRideView: syncing TripUiState to ${nextState.name}.',
+        name: 'ClientRequestRideView',
+      );
+      tripUiCubit.transitionTo(nextState);
+      return;
+    }
+  }
+
+  TripUiState? _tripUiStateForRequest(ClientRequestRideState state) {
     switch (state.requestStatus) {
       case ClientRequestStatus.requesting:
         return TripUiState.requestSubmitting;
@@ -159,17 +176,235 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case ClientRequestStatus.noShow:
         return TripUiState.canceled;
       case ClientRequestStatus.accepted:
+        return _tripUiStateMapper.fromStatus(state.activeTrip?.status);
       case ClientRequestStatus.idle:
-        break;
+        return null;
     }
-    return _tripUiStateMapper.fromStatus(state.activeTrip?.status);
   }
 
-  bool _isAlertingState(TripUiState state) {
-    return state == TripUiState.matchFailed ||
-        state == TripUiState.canceled ||
-        state == TripUiState.driverCanceled ||
-        state == TripUiState.recoveryRequired;
+  Widget _buildTripSheetContent(
+    BuildContext context,
+    ClientRequestRideState state,
+    TripUiState tripUiState,
+  ) {
+    switch (tripUiState) {
+      case TripUiState.noActiveTrip:
+      case TripUiState.pickupSelection:
+        return _buildPickupSelectionContent(context, state, tripUiState);
+      case TripUiState.destinationSelection:
+        return _buildDestinationSelectionContent(context, state, tripUiState);
+      case TripUiState.tripPreview:
+        return _buildTripPreviewContent(context, state, tripUiState);
+      case TripUiState.requestSubmitting:
+      case TripUiState.matchingSearching:
+      case TripUiState.matchFailed:
+      case TripUiState.canceled:
+      case TripUiState.driverCanceled:
+      case TripUiState.recoveryRequired:
+        return RequestingTripSheet(
+          tripUiState: tripUiState,
+          onCancelRequest: () => _cancelRequest(context, state),
+          onReset: () => _resetRequest(context),
+          isCancelling: state.isCancelling,
+        );
+      case TripUiState.assignedPending:
+      case TripUiState.driverEnRoute:
+      case TripUiState.arrivedAtPickup:
+      case TripUiState.inTrip:
+      case TripUiState.arrivedDestination:
+      case TripUiState.finalizationWindow:
+      case TripUiState.completedReceipt:
+        return _TripTrackingContent(state: state);
+    }
+  }
+
+  Widget _buildPickupSelectionContent(
+    BuildContext context,
+    ClientRequestRideState state,
+    TripUiState tripUiState,
+  ) {
+    final fallback = _buildMapStatusView(context, state);
+    if (fallback != null) {
+      return fallback;
+    }
+    return PickupSelectionSheet(
+      tripUiState: tripUiState,
+      pickupValue: _formatCoordinateLabel(
+        context,
+        state.activeTrip?.pickup ?? _defaultPickup,
+      ),
+      onConfirmPickup: () => _confirmPickup(context),
+      onCancel: () => _resetSelection(context),
+    );
+  }
+
+  Widget _buildDestinationSelectionContent(
+    BuildContext context,
+    ClientRequestRideState state,
+    TripUiState tripUiState,
+  ) {
+    final fallback = _buildMapStatusView(context, state);
+    if (fallback != null) {
+      return fallback;
+    }
+    return DestinationSelectionSheet(
+      tripUiState: tripUiState,
+      destinationValue: _formatCoordinateLabel(
+        context,
+        state.activeTrip?.dropoff ?? _defaultDestination,
+      ),
+      onConfirmDestination: () => _confirmDestination(context),
+      onBack: () => _backToPickup(context),
+    );
+  }
+
+  Widget _buildTripPreviewContent(
+    BuildContext context,
+    ClientRequestRideState state,
+    TripUiState tripUiState,
+  ) {
+    final fallback = _buildMapStatusView(context, state);
+    if (fallback != null) {
+      return fallback;
+    }
+    return TripPreviewSheet(
+      tripUiState: tripUiState,
+      pickupValue: _formatCoordinateLabel(
+        context,
+        state.activeTrip?.pickup ?? _defaultPickup,
+      ),
+      destinationValue: _formatCoordinateLabel(
+        context,
+        state.activeTrip?.dropoff ?? _defaultDestination,
+      ),
+      onRequestTrip: () => _requestTrip(context, state),
+      onBack: () => _backToDestination(context),
+      isRequesting: state.isRequesting,
+    );
+  }
+
+  Widget? _buildMapStatusView(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    final l10n = context.l10n;
+    switch (state.mapStatus) {
+      case ClientRequestMapStatus.loading:
+        return AppStateView(
+          variant: AppStateViewVariant.loading,
+          title: l10n.loadingMapTitle,
+          message: l10n.loadingMapMessage,
+        );
+      case ClientRequestMapStatus.error:
+        return AppStateView(
+          variant: AppStateViewVariant.error,
+          title: l10n.errorMapTitle,
+          message: _mapErrorMessage(context, state.failureReason),
+          action: AppButton(
+            label: l10n.retryAction,
+            onPressed: () =>
+                context.read<ClientRequestRideCubit>().reloadDrivers(),
+            variant: AppButtonVariant.secondary,
+          ),
+        );
+      case ClientRequestMapStatus.empty:
+        return AppStateView(
+          variant: AppStateViewVariant.empty,
+          title: l10n.emptyDriversTitle,
+          message: l10n.emptyDriversMessage,
+          action: AppButton(
+            label: l10n.retryAction,
+            onPressed: () =>
+                context.read<ClientRequestRideCubit>().reloadDrivers(),
+            variant: AppButtonVariant.secondary,
+          ),
+        );
+      case ClientRequestMapStatus.ready:
+        return null;
+    }
+  }
+
+  void _confirmPickup(BuildContext context) {
+    log(
+      'ClientRequestRideView: confirm pickup selection.',
+      name: 'ClientRequestRideView',
+    );
+    final tripUiCubit = context.read<TripUiCubit>();
+    if (tripUiCubit.state == TripUiState.noActiveTrip) {
+      tripUiCubit.transitionTo(TripUiState.pickupSelection);
+    }
+    tripUiCubit.transitionTo(TripUiState.destinationSelection);
+  }
+
+  void _confirmDestination(BuildContext context) {
+    log(
+      'ClientRequestRideView: confirm destination selection.',
+      name: 'ClientRequestRideView',
+    );
+    context.read<TripUiCubit>().transitionTo(TripUiState.tripPreview);
+  }
+
+  void _backToPickup(BuildContext context) {
+    log(
+      'ClientRequestRideView: back to pickup selection.',
+      name: 'ClientRequestRideView',
+    );
+    context
+        .read<TripUiCubit>()
+        .transitionTo(TripUiState.pickupSelection);
+  }
+
+  void _backToDestination(BuildContext context) {
+    log(
+      'ClientRequestRideView: back to destination selection.',
+      name: 'ClientRequestRideView',
+    );
+    context
+        .read<TripUiCubit>()
+        .transitionTo(TripUiState.destinationSelection);
+  }
+
+  void _requestTrip(BuildContext context, ClientRequestRideState state) {
+    log(
+      'ClientRequestRideView: requesting trip from preview.',
+      name: 'ClientRequestRideView',
+    );
+    context.read<TripUiCubit>().transitionTo(TripUiState.requestSubmitting);
+    context.read<ClientRequestRideCubit>().requestRide();
+  }
+
+  void _resetSelection(BuildContext context) {
+    log(
+      'ClientRequestRideView: resetting pickup selection.',
+      name: 'ClientRequestRideView',
+    );
+    context.read<TripUiCubit>().transitionTo(TripUiState.noActiveTrip);
+  }
+
+  void _cancelRequest(
+    BuildContext context,
+    ClientRequestRideState state,
+  ) {
+    log(
+      'ClientRequestRideView: cancelling request.',
+      name: 'ClientRequestRideView',
+    );
+    if (state.activeTrip == null) {
+      context.read<ClientRequestRideCubit>().resetRequest();
+      context.read<TripUiCubit>().transitionTo(TripUiState.noActiveTrip);
+      return;
+    }
+    context.read<ClientRequestRideCubit>().cancelTrip();
+    context.read<TripUiCubit>().transitionTo(TripUiState.canceled);
+  }
+
+  void _resetRequest(BuildContext context) {
+    log(
+      'ClientRequestRideView: resetting request flow.',
+      name: 'ClientRequestRideView',
+    );
+    context.read<ClientRequestRideCubit>().resetRequest();
+    context.read<TripUiCubit>().transitionTo(TripUiState.noActiveTrip);
   }
 
   Set<Polyline> _buildPolylines(BuildContext context, Trip? trip) {
@@ -501,58 +736,6 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case null:
         return l10n.mapUnavailableMessage;
     }
-  }
-}
-
-class _TripSheetContent extends StatelessWidget {
-  const _TripSheetContent({
-    required this.title,
-    required this.message,
-    required this.content,
-    required this.isAlerting,
-  });
-
-  final String title;
-  final String message;
-  final Widget content;
-  final bool isAlerting;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacingSemantics.gapSection,
-        0,
-        AppSpacingSemantics.gapSection,
-        AppSpacingSemantics.gapSection,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (isAlerting)
-            AppBanner(
-              title: title,
-              message: message,
-              tone: Tone.warning,
-            )
-          else ...[
-            Text(
-              title,
-              style: textTheme.titleLarge,
-            ),
-            SizedBox(height: AppSpacingSemantics.gapCompact),
-            Text(
-              message,
-              style: textTheme.bodyMedium,
-            ),
-          ],
-          SizedBox(height: AppSpacingSemantics.gapSection),
-          content,
-        ],
-      ),
-    );
   }
 }
 
