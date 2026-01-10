@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../../app/theme/typography.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_text_field.dart';
 import '../../bloc/trip_ui_state.dart';
@@ -37,12 +38,12 @@ class DestinationSelectionSheet extends StatelessWidget {
         children: [
           Text(
             l10n.selectDestinationTitle,
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.title,
           ),
           SizedBox(height: AppSpacingSemantics.gapCompact),
           Text(
             l10n.selectDestinationDescription,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.body,
           ),
           SizedBox(height: AppSpacingSemantics.gapSection),
           AppTextField(
@@ -57,7 +58,7 @@ class DestinationSelectionSheet extends StatelessWidget {
           SizedBox(height: AppSpacingSemantics.gapInline),
           Text(
             l10n.clientHomeDragMapHint,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.caption,
           ),
           SizedBox(height: AppSpacingSemantics.gapStack),
           AppButton(

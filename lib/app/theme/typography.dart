@@ -28,6 +28,18 @@ class AppTypography {
   }
 }
 
+extension AppFunctionalTextTheme on TextTheme {
+  TextStyle get title => titleLarge ?? AppTypographySemantics.title.large;
+
+  TextStyle get section => titleMedium ?? AppTypographySemantics.title.medium;
+
+  TextStyle get body => bodyMedium ?? AppTypographySemantics.body.medium;
+
+  TextStyle get label => labelMedium ?? AppTypographySemantics.label.medium;
+
+  TextStyle get caption => bodySmall ?? AppTypographySemantics.caption.standard;
+}
+
 extension AppTextTheme on TextTheme {
   TextStyle get priceLarge => (titleLarge ?? const TextStyle()).copyWith(
         fontWeight: AppTypePrimitives.weightSemiBold,

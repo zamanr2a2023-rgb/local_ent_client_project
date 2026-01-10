@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../../app/theme/typography.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_text_field.dart';
 import '../../bloc/trip_ui_state.dart';
@@ -41,7 +42,7 @@ class TripPreviewSheet extends StatelessWidget {
         children: [
           Text(
             l10n.tripPreviewTitle,
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.title,
           ),
           SizedBox(height: AppSpacingSemantics.gapCompact),
           Text(
@@ -51,7 +52,7 @@ class TripPreviewSheet extends StatelessWidget {
                   ? l10n.destinationLabel
                   : destinationValue,
             ),
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.body,
           ),
           SizedBox(height: AppSpacingSemantics.gapSection),
           AppTextField(

@@ -19,6 +19,7 @@ class AppColorPrimitives {
   static const Color neutralInverseSurface = Color(0xFF2B2E34);
   static const Color neutralOnInverseSurface = Color(0xFFF1F0EB);
   static const Color neutralBlack = Color(0xFF000000);
+  static const Color neutralScrim = Color(0x99000000);
 
   static const Color bluePrimary = Color(0xFF1C2637);
   static const Color bluePrimaryContainer = Color(0xFF364764);

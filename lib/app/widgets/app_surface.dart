@@ -8,6 +8,7 @@ enum AppSurfaceVariant {
   primary,
   dim,
   bright,
+  overlay,
   containerLowest,
   containerLow,
   container,
@@ -18,7 +19,7 @@ enum AppSurfaceVariant {
 
 enum AppSurfaceBorder { none, subtle, defaultBorder }
 
-enum AppSurfaceElevation { none, card, sheet, floating }
+enum AppSurfaceElevation { none, raised }
 
 enum AppSurfaceRadius { chip, button, card, sheet }
 
@@ -73,6 +74,8 @@ class AppSurface extends StatelessWidget {
         return AppColorSemantics.surface.dim;
       case AppSurfaceVariant.bright:
         return AppColorSemantics.surface.bright;
+      case AppSurfaceVariant.overlay:
+        return AppColorSemantics.surface.overlay;
       case AppSurfaceVariant.containerLowest:
         return AppColorSemantics.surface.containerLowest;
       case AppSurfaceVariant.containerLow:
@@ -103,12 +106,8 @@ class AppSurface extends StatelessWidget {
     switch (elevation) {
       case AppSurfaceElevation.none:
         return AppElevation.none;
-      case AppSurfaceElevation.card:
-        return AppElevation.card;
-      case AppSurfaceElevation.sheet:
-        return AppElevation.sheet;
-      case AppSurfaceElevation.floating:
-        return AppElevation.floating;
+      case AppSurfaceElevation.raised:
+        return AppElevation.raised;
     }
   }
 

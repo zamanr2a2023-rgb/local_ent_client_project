@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/elevation.dart';
 import '../theme/radius.dart';
+import '../theme/semantic/app_color_semantics.dart';
 import '../theme/semantic/app_spacing_semantics.dart';
-import '../theme/semantic/app_tones.dart';
 
 class AppMapOverlay extends StatelessWidget {
   const AppMapOverlay({
@@ -11,18 +11,15 @@ class AppMapOverlay extends StatelessWidget {
     required this.child,
     this.maxHeightFactor = 0.4,
     this.padding = const EdgeInsets.all(AppSpacingSemantics.insetSheet),
-    this.tone = Tone.neutral,
   });
 
   final Widget child;
   final double maxHeightFactor;
   final EdgeInsetsGeometry padding;
-  final Tone tone;
 
   @override
   Widget build(BuildContext context) {
     final maxHeight = MediaQuery.of(context).size.height * maxHeightFactor;
-    final colors = tone.colors();
 
     return Align(
       alignment: Alignment.bottomCenter,
@@ -31,10 +28,8 @@ class AppMapOverlay extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: Material(
-            color: colors.background,
-            elevation: AppElevation.sheet,
-            shadowColor: AppElevation.shadow,
-            surfaceTintColor: AppElevation.surfaceTint,
+            color: AppColorSemantics.surface.overlay,
+            elevation: AppElevation.raised,
             shape: RoundedRectangleBorder(borderRadius: AppRadius.sheet),
             child: SafeArea(
               top: false,

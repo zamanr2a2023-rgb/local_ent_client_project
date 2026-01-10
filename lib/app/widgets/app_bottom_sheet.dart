@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/radius.dart';
+import '../theme/semantic/app_color_semantics.dart';
 import '../theme/semantic/app_spacing_semantics.dart';
+import '../theme/typography.dart';
 
 class AppBottomSheet extends StatelessWidget {
   const AppBottomSheet({
@@ -30,6 +32,7 @@ class AppBottomSheet extends StatelessWidget {
       context: context,
       isScrollControlled: isScrollControlled,
       showDragHandle: showDragHandle,
+      barrierColor: AppColorSemantics.surface.scrim,
       builder: (context) => AppBottomSheet(
         title: title,
         subtitle: subtitle,
@@ -56,16 +59,16 @@ class AppBottomSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (title != null) Text(title!, style: textTheme.titleLarge),
+            if (title != null) Text(title!, style: textTheme.title),
             if (subtitle != null) ...[
               SizedBox(height: AppSpacingSemantics.gapCompact),
-              Text(subtitle!, style: textTheme.bodyMedium),
+              Text(subtitle!, style: textTheme.body),
             ],
             if (title != null || subtitle != null)
               SizedBox(height: AppSpacingSemantics.gapSection),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
+                color: AppColorSemantics.surface.overlay,
                 borderRadius: AppRadius.sheet,
               ),
               child: child,
