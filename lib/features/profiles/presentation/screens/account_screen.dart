@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
-import '../../../../app/l10n/app_localizations.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';

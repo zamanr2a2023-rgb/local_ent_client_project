@@ -99,7 +99,6 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   static const TripUiStateMapper _tripUiStateMapper = TripUiStateMapper();
   static const TripMapStateMapper _tripMapStateMapper = TripMapStateMapper();
 
-  bool _showCancelConfirmation = false;
   MapState? _lastMapState;
 
   @override
@@ -917,13 +916,21 @@ String _formatCoordinateLabel(BuildContext context, GeoPoint point) {
   return '$latitude, $longitude';
 }
 
-class _TripTrackingContent extends StatelessWidget {
+class _TripTrackingContent extends StatefulWidget {
   const _TripTrackingContent({required this.state});
 
   final ClientRequestRideState state;
 
   @override
+  State<_TripTrackingContent> createState() => _TripTrackingContentState();
+}
+
+class _TripTrackingContentState extends State<_TripTrackingContent> {
+  bool _showCancelConfirmation = false;
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final trip = state.activeTrip;
     final l10n = context.l10n;
     if (trip == null) {

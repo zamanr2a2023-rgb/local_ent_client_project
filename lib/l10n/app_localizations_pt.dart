@@ -777,46 +777,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Faça a gestão da frota, utilizadores e relatórios na área de administração.';
 
   @override
-  String accountDebtLimitLabel(Object amount) {
-    return 'Limite de dívida $amount €';
-  }
-
-  @override
-  String get accountSuspendedLabel => 'Conta suspensa';
-
-  @override
-  String get accountRoleSectionTitle => 'Função';
-
-  @override
-  String accountRoleSectionSubtitle(Object role) {
-    return 'Função atual: $role';
-  }
-
-  @override
-  String get accountRoleSwitchCta => 'Mudar função';
-
-  @override
-  String get accountRoleSwitchTitle => 'Mudar função';
-
-  @override
-  String get accountRoleSwitchMessage =>
-      'Escolha a experiência que pretende abrir.';
-
-  @override
-  String get accountClientSectionTitle => 'Detalhes do cliente';
-
-  @override
-  String get accountDriverMissingMessage =>
-      'Os detalhes do motorista ainda não estão disponíveis.';
-
-  @override
-  String get accountAdminSectionTitle => 'Visão geral de administração';
-
-  @override
-  String get accountAdminSectionMessage =>
-      'Faça a gestão da frota, utilizadores e relatórios na área de administração.';
-
-  @override
   String get driverProfileTitle => 'Perfil de motorista';
 
   @override

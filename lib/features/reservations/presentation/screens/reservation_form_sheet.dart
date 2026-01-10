@@ -593,6 +593,7 @@ class ReservationFormCubit extends Cubit<ReservationFormState> {
     Reservation? reservation,
   }) async {
     final isEditing = reservation != null;
+    final editingReservation = reservation;
     log(
       'ReservationFormCubit: submitting ${isEditing ? 'edit' : 'create'} for '
       'clientId=$clientId.',
@@ -603,10 +604,10 @@ class ReservationFormCubit extends Cubit<ReservationFormState> {
       failureReason: null,
     ));
     try {
-      final result = isEditing
+      final result = editingReservation != null
           ? await _updateReservationUseCase.execute(
               UpdateReservationRequest(
-                reservation: reservation!,
+                reservation: editingReservation,
                 scheduledAt: scheduledAt,
                 pickup: pickup,
                 destination: destination,
