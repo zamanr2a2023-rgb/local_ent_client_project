@@ -1846,6 +1846,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelRequestCta => 'Cancel request';
 
   @override
+  String get cancelRequestConfirmTitle => 'Cancel request?';
+
+  @override
+  String get cancelRequestConfirmMessage =>
+      'Cancelling removes the request immediately.';
+
+  @override
+  String cancelRequestPolicyWindowMessage(Object duration) =>
+      'Free cancellation for $duration.';
+
+  @override
+  String get cancelRequestPolicyUnavailableMessage =>
+      'Unable to load the cancellation policy right now.';
+
+  @override
+  String get cancelRequestKeepCta => 'Keep request';
+
+  @override
+  String get cancelRequestConfirmCta => 'Confirm cancellation';
+
+  @override
   String get contactDriverCta => 'Contact driver';
 
   @override

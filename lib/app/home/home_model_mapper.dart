@@ -193,7 +193,7 @@ SheetModel _sheetForState(
           SheetActionModel(
             id: 'cancel-request',
             label: l10n.cancelRequestCta,
-            event: const SheetActionTriggered(actionId: 'cancel-request'),
+            event: const CancelRequestPressed(),
             isEnabled: !isCancelling,
           ),
         ],

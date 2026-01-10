@@ -3386,6 +3386,42 @@ abstract class AppLocalizations {
   /// **'Cancelar pedido'**
   String get cancelRequestCta;
 
+  /// No description provided for @cancelRequestConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar pedido?'**
+  String get cancelRequestConfirmTitle;
+
+  /// No description provided for @cancelRequestConfirmMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cancelamento remove o pedido imediatamente.'**
+  String get cancelRequestConfirmMessage;
+
+  /// No description provided for @cancelRequestPolicyWindowMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento gratuito durante {duration}.'**
+  String cancelRequestPolicyWindowMessage(Object duration);
+
+  /// No description provided for @cancelRequestPolicyUnavailableMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível obter a política de cancelamento de momento.'**
+  String get cancelRequestPolicyUnavailableMessage;
+
+  /// No description provided for @cancelRequestKeepCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manter pedido'**
+  String get cancelRequestKeepCta;
+
+  /// No description provided for @cancelRequestConfirmCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar cancelamento'**
+  String get cancelRequestConfirmCta;
+
   /// No description provided for @contactDriverCta.
   ///
   /// In pt_PT, this message translates to:
