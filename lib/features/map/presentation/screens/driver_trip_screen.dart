@@ -12,6 +12,7 @@ import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
+import '../../../../app/widgets/app_map_overlay.dart';
 import '../../../../app/widgets/app_select_field.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -101,9 +102,14 @@ class _DriverTripViewState extends State<_DriverTripView> {
           cameraPosition: _defaultCamera,
           polylines: polylines,
           routePreview: routePreview,
-          overlayTitle: _overlayTitle(context, state),
-          overlayCollapsedMessage: _overlayMessage(context, state),
-          overlayExpandedContent: _overlayContent(context, state),
+          overlay: AppMapOverlay(
+            maxHeightFactor: 0.35,
+            child: _DriverTripOverlay(
+              title: _overlayTitle(context, state),
+              collapsedMessage: _overlayMessage(context, state),
+              expandedContent: _overlayContent(context, state),
+            ),
+          ),
         );
       },
     );
@@ -576,6 +582,80 @@ class _DriverTripViewState extends State<_DriverTripView> {
       default:
         return null;
     }
+  }
+}
+
+class _DriverTripOverlay extends StatefulWidget {
+  const _DriverTripOverlay({
+    required this.title,
+    required this.collapsedMessage,
+    required this.expandedContent,
+  });
+
+  final String title;
+  final String collapsedMessage;
+  final Widget expandedContent;
+
+  @override
+  State<_DriverTripOverlay> createState() => _DriverTripOverlayState();
+}
+
+class _DriverTripOverlayState extends State<_DriverTripOverlay> {
+  bool _isExpanded = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final actionLabel = _isExpanded ? l10n.collapseAction : l10n.expandAction;
+
+    return Padding(
+      padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  debugPrint(
+                    'DriverTripOverlay: toggling overlay to ${_isExpanded ? 'collapsed' : 'expanded'}.',
+                  );
+                  setState(() {
+                    _isExpanded = !_isExpanded;
+                  });
+                },
+                child: Text(actionLabel),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacingSemantics.gapInline),
+          Expanded(
+            child: AnimatedCrossFade(
+              firstChild: Align(
+                alignment: Alignment.topLeft,
+                child: Text(
+                  widget.collapsedMessage,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+              secondChild: SingleChildScrollView(
+                child: widget.expandedContent,
+              ),
+              crossFadeState: _isExpanded
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              duration: const Duration(milliseconds: 200),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
