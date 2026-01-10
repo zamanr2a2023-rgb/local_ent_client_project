@@ -1076,41 +1076,17 @@ abstract class AppLocalizations {
   /// **'Nova reserva'**
   String get createReservationTitle;
 
-  /// No description provided for @editReservationTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar reserva'**
-  String get editReservationTitle;
-
   /// No description provided for @createReservationSubmitCta.
   ///
   /// In pt_PT, this message translates to:
   /// **'Confirmar reserva'**
   String get createReservationSubmitCta;
 
-  /// No description provided for @updateReservationSubmitCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Guardar alterações'**
-  String get updateReservationSubmitCta;
-
-  /// No description provided for @editReservationCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar reserva'**
-  String get editReservationCta;
-
   /// No description provided for @createReservationErrorTitle.
   ///
   /// In pt_PT, this message translates to:
   /// **'Não foi possível criar a reserva'**
   String get createReservationErrorTitle;
-
-  /// No description provided for @updateReservationErrorTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a reserva'**
-  String get updateReservationErrorTitle;
 
   /// No description provided for @reservationDateLabel.
   ///
@@ -1178,12 +1154,6 @@ abstract class AppLocalizations {
   /// **'Longitude da recolha'**
   String get reservationPickupLongitudeLabel;
 
-  /// No description provided for @reservationSelectPickupCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar recolha'**
-  String get reservationSelectPickupCta;
-
   /// No description provided for @reservationDestinationSectionTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -1201,18 +1171,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Longitude do destino'**
   String get reservationDestinationLongitudeLabel;
-
-  /// No description provided for @reservationSelectDestinationCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar destino'**
-  String get reservationSelectDestinationCta;
-
-  /// No description provided for @reservationLocationPlaceholder.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar localização'**
-  String get reservationLocationPlaceholder;
 
   /// No description provided for @reservationPastTimeError.
   ///
@@ -1357,42 +1315,6 @@ abstract class AppLocalizations {
   /// **'Data {date}'**
   String tripDateLabel(Object date);
 
-  /// No description provided for @tripTimelineTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Linha temporal da viagem'**
-  String get tripTimelineTitle;
-
-  /// No description provided for @tripTimelineOverviewTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Resumo da viagem'**
-  String get tripTimelineOverviewTitle;
-
-  /// No description provided for @tripDateFieldLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Data'**
-  String get tripDateFieldLabel;
-
-  /// No description provided for @tripTimeFieldLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Hora'**
-  String get tripTimeFieldLabel;
-
-  /// No description provided for @tripRouteLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Percurso'**
-  String get tripRouteLabel;
-
-  /// No description provided for @tripMapTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Mapa do percurso'**
-  String get tripMapTitle;
-
   /// No description provided for @accountTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -1440,72 +1362,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Saldo {amount} €'**
   String accountBalanceLabel(Object amount);
-
-  /// No description provided for @accountDebtLimitLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Limite de dívida {amount} €'**
-  String accountDebtLimitLabel(Object amount);
-
-  /// No description provided for @accountSuspendedLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta suspensa'**
-  String get accountSuspendedLabel;
-
-  /// No description provided for @accountRoleSectionTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Função'**
-  String get accountRoleSectionTitle;
-
-  /// No description provided for @accountRoleSectionSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Função atual: {role}'**
-  String accountRoleSectionSubtitle(Object role);
-
-  /// No description provided for @accountRoleSwitchCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Mudar função'**
-  String get accountRoleSwitchCta;
-
-  /// No description provided for @accountRoleSwitchTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Mudar função'**
-  String get accountRoleSwitchTitle;
-
-  /// No description provided for @accountRoleSwitchMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Escolha a experiência que pretende abrir.'**
-  String get accountRoleSwitchMessage;
-
-  /// No description provided for @accountClientSectionTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Detalhes do cliente'**
-  String get accountClientSectionTitle;
-
-  /// No description provided for @accountDriverMissingMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Os detalhes do motorista ainda não estão disponíveis.'**
-  String get accountDriverMissingMessage;
-
-  /// No description provided for @accountAdminSectionTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Visão geral de administração'**
-  String get accountAdminSectionTitle;
-
-  /// No description provided for @accountAdminSectionMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Faça a gestão da frota, utilizadores e relatórios na área de administração.'**
-  String get accountAdminSectionMessage;
 
   /// No description provided for @driverProfileTitle.
   ///
@@ -3895,6 +3751,150 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'{count} pedidos pendentes'**
   String driverIncomingTripsCount(Object count);
+
+  /// No description provided for @accountDebtLimitLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de dívida {amount} €'**
+  String accountDebtLimitLabel(Object amount);
+
+  /// No description provided for @accountSuspendedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conta suspensa'**
+  String get accountSuspendedLabel;
+
+  /// No description provided for @accountRoleSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Função'**
+  String get accountRoleSectionTitle;
+
+  /// No description provided for @accountRoleSectionSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Função atual: {role}'**
+  String accountRoleSectionSubtitle(Object role);
+
+  /// No description provided for @accountRoleSwitchCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mudar função'**
+  String get accountRoleSwitchCta;
+
+  /// No description provided for @accountRoleSwitchTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mudar função'**
+  String get accountRoleSwitchTitle;
+
+  /// No description provided for @accountRoleSwitchMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha a experiência que pretende abrir.'**
+  String get accountRoleSwitchMessage;
+
+  /// No description provided for @accountClientSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes do cliente'**
+  String get accountClientSectionTitle;
+
+  /// No description provided for @accountDriverMissingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Os detalhes do motorista ainda não estão disponíveis.'**
+  String get accountDriverMissingMessage;
+
+  /// No description provided for @accountAdminSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Visão geral de administração'**
+  String get accountAdminSectionTitle;
+
+  /// No description provided for @accountAdminSectionMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faça a gestão da frota, utilizadores e relatórios na área de administração.'**
+  String get accountAdminSectionMessage;
+
+  /// No description provided for @tripTimelineTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Linha temporal da viagem'**
+  String get tripTimelineTitle;
+
+  /// No description provided for @tripTimelineOverviewTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo da viagem'**
+  String get tripTimelineOverviewTitle;
+
+  /// No description provided for @tripDateFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data'**
+  String get tripDateFieldLabel;
+
+  /// No description provided for @tripTimeFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora'**
+  String get tripTimeFieldLabel;
+
+  /// No description provided for @tripRouteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Percurso'**
+  String get tripRouteLabel;
+
+  /// No description provided for @tripMapTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa do percurso'**
+  String get tripMapTitle;
+
+  /// No description provided for @reservationSelectPickupCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar recolha'**
+  String get reservationSelectPickupCta;
+
+  /// No description provided for @reservationSelectDestinationCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar destino'**
+  String get reservationSelectDestinationCta;
+
+  /// No description provided for @reservationLocationPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar localização'**
+  String get reservationLocationPlaceholder;
+
+  /// No description provided for @editReservationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar reserva'**
+  String get editReservationTitle;
+
+  /// No description provided for @updateReservationSubmitCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar alterações'**
+  String get updateReservationSubmitCta;
+
+  /// No description provided for @editReservationCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar reserva'**
+  String get editReservationCta;
+
+  /// No description provided for @updateReservationErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a reserva'**
+  String get updateReservationErrorTitle;
 }
 
 class _AppLocalizationsDelegate

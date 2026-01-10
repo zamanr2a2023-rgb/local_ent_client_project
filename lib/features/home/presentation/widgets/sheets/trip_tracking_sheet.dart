@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../app/home/models/ui_event.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
+import '../../../../../app/theme/semantic/app_tones.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_banner.dart';
 import '../../../../../app/widgets/app_button.dart';
@@ -69,8 +70,9 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
         message: l10n.tripDataUnavailableMessage,
       );
     }
-    final statusPresentation =
-        _tripStatusPresentationTokens.resolve(trip.status);
+    final statusPresentation = _tripStatusPresentationTokens.resolve(
+      trip.status,
+    );
     final statusLabel = statusPresentation.localizedLabel(l10n);
     final details = <TripTrackingDetail>[];
     final driverProfile = data.driverProfile;
@@ -94,9 +96,7 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
         ),
       );
     }
-    details.addAll(
-      _buildMetricDetails(context, trip),
-    );
+    details.addAll(_buildMetricDetails(context, trip));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,50 +132,40 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
     }
     switch (data.driverDetailsStatus) {
       case DriverDetailsStatus.loading:
-        return _buildFooterSection(
-          context,
-          [
-            Text(
-              context.l10n.driverDetailsLoadingMessage,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            ..._buildFooterContent(extensionContent, cancelContent),
-          ],
-        );
+        return _buildFooterSection(context, [
+          Text(
+            context.l10n.driverDetailsLoadingMessage,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          ..._buildFooterContent(extensionContent, cancelContent),
+        ]);
       case DriverDetailsStatus.error:
-        return _buildFooterSection(
-          context,
-          [
-            Text(
-              context.l10n.driverDetailsFailedMessage,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+        return _buildFooterSection(context, [
+          Text(
+            context.l10n.driverDetailsFailedMessage,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
-            AppButton(
-              label: context.l10n.retryAction,
-              onPressed: () => widget.onEvent(
-                const SheetActionTriggered(actionId: 'retry-driver-details'),
-              ),
-              variant: AppButtonVariant.secondary,
-              isFullWidth: true,
+          ),
+          SizedBox(height: AppSpacingSemantics.gapInline),
+          AppButton(
+            label: context.l10n.retryAction,
+            onPressed: () => widget.onEvent(
+              const SheetActionTriggered(actionId: 'retry-driver-details'),
             ),
-            ..._buildFooterContent(extensionContent, cancelContent),
-          ],
-        );
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+          ),
+          ..._buildFooterContent(extensionContent, cancelContent),
+        ]);
       case DriverDetailsStatus.idle:
-        return _buildFooterSection(
-          context,
-          [
-            Text(
-              context.l10n.tripDataUnavailableMessage,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            ..._buildFooterContent(extensionContent, cancelContent),
-          ],
-        );
+        return _buildFooterSection(context, [
+          Text(
+            context.l10n.tripDataUnavailableMessage,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          ..._buildFooterContent(extensionContent, cancelContent),
+        ]);
       case DriverDetailsStatus.ready:
         return _buildFooterSection(
           context,
@@ -200,10 +190,7 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
     return items;
   }
 
-  Widget? _buildCancelFooter(
-    BuildContext context,
-    TripTrackingSheetData data,
-  ) {
+  Widget? _buildCancelFooter(BuildContext context, TripTrackingSheetData data) {
     final trip = data.trip;
     if (trip == null || !_canCancelTrip(trip.status)) {
       return null;
@@ -222,13 +209,11 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
         if (data.cancelFailed)
           Text(
             context.l10n.clientCancelTripFailedMessage,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: Theme.of(context).colorScheme.error),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
           ),
-        if (data.cancelFailed)
-          SizedBox(height: AppSpacingSemantics.gapInline),
+        if (data.cancelFailed) SizedBox(height: AppSpacingSemantics.gapInline),
         if (_showCancelConfirmation)
           Row(
             children: [
@@ -247,7 +232,9 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
                   variant: AppButtonVariant.danger,
                   isFullWidth: true,
                   isLoading: data.isCancelling,
-                  onPressed: data.isCancelling ? null : _confirmClientCancellation,
+                  onPressed: data.isCancelling
+                      ? null
+                      : _confirmClientCancellation,
                 ),
               ),
             ],
@@ -337,17 +324,15 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
     }
     return AppButton(
       label: l10n.requestExtraTimeCta,
-      onPressed: () =>
-          widget.onEvent(const SheetActionTriggered(actionId: 'request-extension')),
+      onPressed: () => widget.onEvent(
+        const SheetActionTriggered(actionId: 'request-extension'),
+      ),
       isFullWidth: true,
       variant: AppButtonVariant.secondary,
     );
   }
 
-  Widget _buildFooterSection(
-    BuildContext context,
-    List<Widget> children,
-  ) {
+  Widget _buildFooterSection(BuildContext context, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: children,
@@ -355,10 +340,7 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
   }
 }
 
-List<TripTrackingDetail> _buildMetricDetails(
-  BuildContext context,
-  Trip trip,
-) {
+List<TripTrackingDetail> _buildMetricDetails(BuildContext context, Trip trip) {
   final l10n = context.l10n;
   final durationMinutes = (trip.tripDurationSeconds / 60).floor();
   final distanceKm = trip.tripDistanceMeters / 1000;

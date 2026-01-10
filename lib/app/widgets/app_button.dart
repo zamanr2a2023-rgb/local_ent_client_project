@@ -33,10 +33,7 @@ class AppButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final baseStyle = Theme.of(context).elevatedButtonTheme.style;
 
-    final resolvedStyle = _resolveStyle(
-      colorScheme,
-      baseStyle,
-    );
+    final resolvedStyle = _resolveStyle(colorScheme, baseStyle);
     final resolvedOnPressed = onPressed == null || isLoading
         ? null
         : () {
@@ -71,7 +68,7 @@ class AppButton extends StatelessWidget {
               leading!,
             if (leading != null || isLoading)
               SizedBox(width: AppSpacingSemantics.controlInlineGap),
-            Text(label),
+            Flexible(child: Text(label)),
             if (trailing != null)
               SizedBox(width: AppSpacingSemantics.controlInlineGap),
             if (trailing != null) trailing!,
@@ -81,14 +78,13 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  ButtonStyle _resolveStyle(
-    ColorScheme colorScheme,
-    ButtonStyle? baseStyle,
-  ) {
-    final disabledBackground =
-        baseStyle?.backgroundColor?.resolve({WidgetState.disabled});
-    final disabledForeground =
-        baseStyle?.foregroundColor?.resolve({WidgetState.disabled});
+  ButtonStyle _resolveStyle(ColorScheme colorScheme, ButtonStyle? baseStyle) {
+    final disabledBackground = baseStyle?.backgroundColor?.resolve({
+      WidgetState.disabled,
+    });
+    final disabledForeground = baseStyle?.foregroundColor?.resolve({
+      WidgetState.disabled,
+    });
     final sizeStyle = _styleForSize();
     final variantStyle = _styleForVariant(
       colorScheme,

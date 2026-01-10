@@ -28,11 +28,7 @@ class TripMapStateMapper {
     final markers = <Marker>{
       if (overlay.showDrivers) ..._buildDriverMarkers(drivers),
       if (overlay.showPickupPin)
-        _buildPin(
-          id: 'pickup',
-          position: pickup,
-          label: pickupLabel,
-        ),
+        _buildPin(id: 'pickup', position: pickup, label: pickupLabel),
       if (overlay.showDestinationPin)
         _buildPin(
           id: 'destination',
@@ -42,10 +38,14 @@ class TripMapStateMapper {
     };
     final polylines = overlay.showRoute
         ? _buildRoutePolylines(activeTrip, routeColor)
-        : const {};
+        : <Polyline>{};
     final cameraIntent = overlay.cameraIntent;
-    final cameraPosition =
-        _cameraForIntent(cameraIntent, defaultCamera, pickup, destination);
+    final cameraPosition = _cameraForIntent(
+      cameraIntent,
+      defaultCamera,
+      pickup,
+      destination,
+    );
     final routeIdentity = _routeIdentityFor(activeTrip, polylines);
 
     final mapState = MapState(
@@ -95,12 +95,9 @@ class TripMapStateMapper {
     );
   }
 
-  Set<Polyline> _buildRoutePolylines(
-    Trip? activeTrip,
-    Color routeColor,
-  ) {
+  Set<Polyline> _buildRoutePolylines(Trip? activeTrip, Color routeColor) {
     if (activeTrip == null || activeTrip.routePoints.length < 2) {
-      return const {};
+      return <Polyline>{};
     }
     final points = activeTrip.routePoints
         .map((point) => LatLng(point.latitude, point.longitude))
@@ -137,10 +134,7 @@ class TripMapStateMapper {
     }
   }
 
-  String? _routeIdentityFor(
-    Trip? activeTrip,
-    Set<Polyline> polylines,
-  ) {
+  String? _routeIdentityFor(Trip? activeTrip, Set<Polyline> polylines) {
     if (activeTrip == null || polylines.isEmpty) {
       return null;
     }

@@ -62,13 +62,12 @@ class SheetBodyBuilder {
           secondaryLabel: context.l10n.cancelAction,
           icon: Icons.my_location_outlined,
           isConfirmEnabled:
-              tripUiState is PickupSelectionState || tripUiState is NoActiveTrip,
-          onConfirm: () => onEvent(
-            const PrimaryCtaTriggered(ctaId: 'confirm-pickup'),
-          ),
-          onSecondary: () => onEvent(
-            const SheetActionTriggered(actionId: 'cancel-pickup'),
-          ),
+              tripUiState is PickupSelectionState ||
+              tripUiState is NoActiveTrip,
+          onConfirm: () =>
+              onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
+          onSecondary: () =>
+              onEvent(const SheetActionTriggered(actionId: 'cancel-pickup')),
           suggestions: fields.pickupSuggestions,
           isSuggestionsLoading: fields.isPickupSuggestionsLoading,
           onSuggestionSelected: onEvent,
@@ -86,12 +85,10 @@ class SheetBodyBuilder {
           secondaryLabel: context.l10n.backAction,
           icon: Icons.place_outlined,
           isConfirmEnabled: tripUiState is DestinationSelectionState,
-          onConfirm: () => onEvent(
-            const PrimaryCtaTriggered(ctaId: 'confirm-destination'),
-          ),
-          onSecondary: () => onEvent(
-            const SheetActionTriggered(actionId: 'back-to-pickup'),
-          ),
+          onConfirm: () =>
+              onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-destination')),
+          onSecondary: () =>
+              onEvent(const SheetActionTriggered(actionId: 'back-to-pickup')),
           suggestions: fields.destinationSuggestions,
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
           onSuggestionSelected: onEvent,
@@ -102,9 +99,8 @@ class SheetBodyBuilder {
           tripUiState: tripUiState,
           pickupValue: fields.pickupQuery,
           destinationValue: fields.destinationQuery,
-          onRequestTrip: () => onEvent(
-            const PrimaryCtaTriggered(ctaId: 'request-ride'),
-          ),
+          onRequestTrip: () =>
+              onEvent(const PrimaryCtaTriggered(ctaId: 'request-ride')),
           onBack: () => onEvent(
             const SheetActionTriggered(actionId: 'back-to-destination'),
           ),
@@ -113,9 +109,7 @@ class SheetBodyBuilder {
       case SheetBodyKind.requestingTrip:
         return RequestingTripSheet(
           tripUiState: tripUiState,
-          onCancelRequest: () => onEvent(
-            const CancelRequestPressed(),
-          ),
+          onCancelRequest: () => onEvent(const CancelRequestPressed()),
           onReset: () => onEvent(_requestingResetEvent(tripUiState)),
           isCancelling: fields.isCancelling,
         );
@@ -128,10 +122,7 @@ class SheetBodyBuilder {
             message: context.l10n.tripDataUnavailableMessage,
           );
         }
-        return TripTrackingSheet(
-          data: tripTrackingData,
-          onEvent: onEvent,
-        );
+        return TripTrackingSheet(data: tripTrackingData, onEvent: onEvent);
     }
   }
 }
@@ -156,9 +147,8 @@ class _IdlePromptBody extends StatelessWidget {
       message: context.l10n.selectPickupDescription,
       action: AppButton(
         label: context.l10n.confirmPickupCta,
-        onPressed: () => onEvent(
-          const PrimaryCtaTriggered(ctaId: 'confirm-pickup'),
-        ),
+        onPressed: () =>
+            onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
         isFullWidth: true,
       ),
     );
@@ -219,10 +209,7 @@ class _LocationSelectionBody extends StatelessWidget {
           ),
           if (mapHintText != null) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
-            Text(
-              mapHintText!,
-              style: Theme.of(context).textTheme.caption,
-            ),
+            Text(mapHintText!, style: Theme.of(context).textTheme.bodySmall),
           ],
           if (isSuggestionsLoading) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
@@ -234,8 +221,7 @@ class _LocationSelectionBody extends StatelessWidget {
               (suggestion) => AppListTile(
                 title: suggestion.title,
                 subtitle: suggestion.subtitle,
-                leading:
-                    suggestion.icon == null ? null : Icon(suggestion.icon),
+                leading: suggestion.icon == null ? null : Icon(suggestion.icon),
                 onTap: () => onSuggestionSelected(suggestion.event),
                 size: AppListTileSize.compact,
               ),

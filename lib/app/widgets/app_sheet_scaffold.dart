@@ -25,7 +25,7 @@ class AppSheetScaffold extends StatefulWidget {
     super.key,
     required this.sheet,
     required this.contentBuilder,
-    this.snapPoints = AppSheetTokens.snapPoints,
+    required this.snapPoints,
     this.onSnapChanged,
   });
 
@@ -90,8 +90,13 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     final showsHeader = header != null;
     final scrimColor = _scrimColor();
 
-    return WillPopScope(
-      onWillPop: _handleBackNavigation,
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _handleBackNavigation();
+        }
+      },
       child: Stack(
         children: [
           Positioned.fill(
@@ -149,7 +154,7 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   if (showsHeader) ...[
-                                    header!,
+                                    header,
                                     SizedBox(
                                       height: AppSpacingSemantics.gapSection,
                                     ),
@@ -202,7 +207,7 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     }
   }
 
-  Future<bool> _handleBackNavigation() async {
+  void _handleBackNavigation() {
     final collapseTarget = _collapseTarget();
     if (_currentExtent - collapseTarget > AppSheetTokens.snapTolerance) {
       log(
@@ -212,9 +217,7 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
       );
       FocusManager.instance.primaryFocus?.unfocus();
       _animateToSnap(collapseTarget);
-      return false;
     }
-    return true;
   }
 
   void _handleScrimTap() {
@@ -324,9 +327,9 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     final base = AppColorSemantics.surface.scrim;
     switch (_scrimMode) {
       case _SheetScrimMode.none:
-        return base.withOpacity(0);
+        return base.withValues(alpha: 0);
       case _SheetScrimMode.soft:
-        return base.withOpacity(base.opacity * 0.6);
+        return base.withValues(alpha: base.a * 0.6);
       case _SheetScrimMode.strong:
         return base;
     }

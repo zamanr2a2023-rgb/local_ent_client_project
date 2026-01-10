@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import '../l10n/app_localizations.dart';
+import '../../l10n/app_localizations.dart';
 import '../theme/app_sheet_tokens.dart';
 import 'controller/trip_ui_state.dart';
 import 'models/banner_model.dart';
@@ -12,17 +12,9 @@ import 'models/sheet_action_model.dart';
 import 'models/sheet_model.dart';
 import 'models/ui_event.dart';
 
-enum HomeScrimMode {
-  none,
-  soft,
-  strong,
-}
+enum HomeScrimMode { none, soft, strong }
 
-enum HomeMapIntent {
-  overview,
-  pickupFocus,
-  destinationFocus,
-}
+enum HomeMapIntent { overview, pickupFocus, destinationFocus }
 
 class HomeModel {
   const HomeModel({
@@ -59,7 +51,8 @@ HomeModel deriveHomeModel({
   final initialSnap = _snapForState(state);
   final scrimMode = _scrimModeForSnap(initialSnap);
   final mapIntent = _mapIntentForState(state);
-  final sheet = mapOverlay.sheet ??
+  final sheet =
+      mapOverlay.sheet ??
       _sheetForState(
         state,
         l10n,
@@ -114,12 +107,7 @@ MapOverlayModel deriveMapOverlayModel({
     isCancelling,
   );
   final banner = _bannerForState(state, l10n);
-  return _mapOverlayFor(
-    state,
-    sheet,
-    banner,
-    scrimMode != HomeScrimMode.none,
-  );
+  return _mapOverlayFor(state, sheet, banner, scrimMode != HomeScrimMode.none);
 }
 
 SheetModel _sheetForState(
@@ -173,8 +161,9 @@ SheetModel _sheetForState(
         ],
       );
     case TripPreviewState():
-      final resolvedPickup =
-          pickupLabel.isEmpty ? l10n.pickupLabel : pickupLabel;
+      final resolvedPickup = pickupLabel.isEmpty
+          ? l10n.pickupLabel
+          : pickupLabel;
       final resolvedDestination = destinationLabel.isEmpty
           ? l10n.destinationLabel
           : destinationLabel;
@@ -368,8 +357,7 @@ MapOverlayModel _mapOverlayFor(
 }
 
 SheetPresentation _presentationForSnap(double snap) {
-  if ((snap - AppSheetTokens.collapsed).abs() <=
-      AppSheetTokens.snapTolerance) {
+  if ((snap - AppSheetTokens.collapsed).abs() <= AppSheetTokens.snapTolerance) {
     return SheetPresentation.collapsed;
   }
   if ((snap - AppSheetTokens.peek).abs() <= AppSheetTokens.snapTolerance) {
@@ -386,22 +374,20 @@ double _snapForState(TripUiState state) {
     NoActiveTrip() ||
     PickupSelectionState() ||
     DestinationSelectionState() ||
-    TripPreviewState() =>
-      AppSheetTokens.peek,
-    RequestSubmittingState() || MatchingSearchingState() || AssignedPendingState() =>
-      AppSheetTokens.half,
+    TripPreviewState() => AppSheetTokens.peek,
+    RequestSubmittingState() ||
+    MatchingSearchingState() ||
+    AssignedPendingState() => AppSheetTokens.half,
     DriverEnRouteState() ||
     ArrivedAtPickupState() ||
     InTripState() ||
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
-    CompletedReceiptState() =>
-      AppSheetTokens.full,
+    CompletedReceiptState() => AppSheetTokens.full,
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      AppSheetTokens.peek,
+    RecoveryRequiredState() => AppSheetTokens.peek,
   };
 }
 
@@ -425,18 +411,15 @@ HomeMapIntent _mapIntentForState(TripUiState state) {
     MatchingSearchingState() ||
     AssignedPendingState() ||
     DriverEnRouteState() ||
-    ArrivedAtPickupState() =>
-      HomeMapIntent.pickupFocus,
+    ArrivedAtPickupState() => HomeMapIntent.pickupFocus,
     InTripState() ||
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
-    CompletedReceiptState() =>
-      HomeMapIntent.destinationFocus,
+    CompletedReceiptState() => HomeMapIntent.destinationFocus,
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      HomeMapIntent.overview,
+    RecoveryRequiredState() => HomeMapIntent.overview,
   };
 }
 
@@ -450,18 +433,15 @@ MapCameraIntent _cameraIntentForState(TripUiState state) {
     MatchingSearchingState() ||
     AssignedPendingState() ||
     DriverEnRouteState() ||
-    ArrivedAtPickupState() =>
-      MapCameraIntent.pickupFocus,
+    ArrivedAtPickupState() => MapCameraIntent.pickupFocus,
     InTripState() ||
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
-    CompletedReceiptState() =>
-      MapCameraIntent.destinationFocus,
+    CompletedReceiptState() => MapCameraIntent.destinationFocus,
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      MapCameraIntent.overview,
+    RecoveryRequiredState() => MapCameraIntent.overview,
   };
 }
 
@@ -483,8 +463,7 @@ MapPinEditingMode _pinEditingModeForState(TripUiState state) {
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      MapPinEditingMode.none,
+    RecoveryRequiredState() => MapPinEditingMode.none,
   };
 }
 
@@ -495,8 +474,7 @@ bool _showDriversForState(TripUiState state) {
     DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
-    MatchingSearchingState() =>
-      true,
+    MatchingSearchingState() => true,
     AssignedPendingState() ||
     DriverEnRouteState() ||
     ArrivedAtPickupState() ||
@@ -507,8 +485,7 @@ bool _showDriversForState(TripUiState state) {
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      false,
+    RecoveryRequiredState() => false,
   };
 }
 
@@ -530,8 +507,7 @@ bool _showPickupPinForState(TripUiState state) {
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      true,
+    RecoveryRequiredState() => true,
   };
 }
 
@@ -551,8 +527,7 @@ bool _showDestinationPinForState(TripUiState state) {
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      true,
+    RecoveryRequiredState() => true,
     NoActiveTrip() || PickupSelectionState() => false,
   };
 }
@@ -568,16 +543,14 @@ bool _showRouteForState(TripUiState state) {
     InTripState() ||
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
-    CompletedReceiptState() =>
-      true,
+    CompletedReceiptState() => true,
     NoActiveTrip() ||
     PickupSelectionState() ||
     DestinationSelectionState() ||
     CanceledState() ||
     DriverCanceledState() ||
     MatchFailedState() ||
-    RecoveryRequiredState() =>
-      false,
+    RecoveryRequiredState() => false,
   };
 }
 

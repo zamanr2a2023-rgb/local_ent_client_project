@@ -141,10 +141,7 @@ enum HomeTripBannerKind {
 }
 
 class HomeTripBanner {
-  const HomeTripBanner({
-    required this.id,
-    required this.kind,
-  });
+  const HomeTripBanner({required this.id, required this.kind});
 
   final String id;
   final HomeTripBannerKind kind;
@@ -163,19 +160,14 @@ class HomeTripRoute {
 }
 
 class HomeTripEstimate {
-  const HomeTripEstimate({
-    required this.totalPrice,
-    required this.duration,
-  });
+  const HomeTripEstimate({required this.totalPrice, required this.duration});
 
   final double totalPrice;
   final Duration duration;
 }
 
 class HomeTripCancellationPolicy {
-  const HomeTripCancellationPolicy({
-    required this.freeCancellationWindow,
-  });
+  const HomeTripCancellationPolicy({required this.freeCancellationWindow});
 
   final Duration freeCancellationWindow;
 }
@@ -288,18 +280,18 @@ class HomeTripController {
     required EstimatesService estimatesService,
     required TripService tripService,
     required CancellationPolicyService cancellationPolicyService,
-  })  : _locationService = locationService,
-        _placesService = placesService,
-        _geocodeService = geocodeService,
-        _routingService = routingService,
-        _estimatesService = estimatesService,
-        _tripService = tripService,
-        _cancellationPolicyService = cancellationPolicyService,
-        _state = const HomeTripState(
-          uiState: NoActiveTrip(),
-          locale: 'pt-PT',
-          clientId: '',
-        );
+  }) : _locationService = locationService,
+       _placesService = placesService,
+       _geocodeService = geocodeService,
+       _routingService = routingService,
+       _estimatesService = estimatesService,
+       _tripService = tripService,
+       _cancellationPolicyService = cancellationPolicyService,
+       _state = const HomeTripState(
+         uiState: NoActiveTrip(),
+         locale: 'pt-PT',
+         clientId: '',
+       );
 
   final LocationService _locationService;
   final PlacesService _placesService;
@@ -322,32 +314,21 @@ class HomeTripController {
   Stream<HomeTripState> get stream => _controller.stream;
 
   Future<void> handle(HomeTripEvent event) async {
-    log('HomeTripController: handling ${event.runtimeType}.',
-        name: 'HomeTripController');
+    log(
+      'HomeTripController: handling ${event.runtimeType}.',
+      name: 'HomeTripController',
+    );
     switch (event) {
       case HomeTripStarted(:final locale, :final clientId):
-        _emit(
-          _state.copyWith(
-            locale: locale,
-            clientId: clientId,
-          ),
-        );
+        _emit(_state.copyWith(locale: locale, clientId: clientId));
         _startLocationWatch();
         await _loadCancellationPolicy();
         _transitionTo(const PickupSelectionState());
       case PickupQueryChanged(:final query):
-        _emit(
-          _state.copyWith(
-            pickupQuery: query,
-          ),
-        );
+        _emit(_state.copyWith(pickupQuery: query));
         _debouncePickupSearch(query);
       case DestinationQueryChanged(:final query):
-        _emit(
-          _state.copyWith(
-            destinationQuery: query,
-          ),
-        );
+        _emit(_state.copyWith(destinationQuery: query));
         _debounceDestinationSearch(query);
       case PickupSuggestionSelected(:final suggestion):
         _applyPickupSelection(suggestion);
@@ -440,10 +421,12 @@ class HomeTripController {
           error: error,
           stackTrace: stackTrace,
         );
-        _emitBanner(const HomeTripBanner(
-          id: 'location-unavailable',
-          kind: HomeTripBannerKind.location,
-        ));
+        _emitBanner(
+          const HomeTripBanner(
+            id: 'location-unavailable',
+            kind: HomeTripBannerKind.location,
+          ),
+        );
       },
     );
   }
@@ -463,10 +446,12 @@ class HomeTripController {
         error: error,
         stackTrace: stackTrace,
       );
-      _emitBanner(const HomeTripBanner(
-        id: 'cancellation-policy-failed',
-        kind: HomeTripBannerKind.cancellationPolicy,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'cancellation-policy-failed',
+          kind: HomeTripBannerKind.cancellationPolicy,
+        ),
+      );
     }
   }
 
@@ -477,12 +462,8 @@ class HomeTripController {
       _emit(_state.copyWith(pickupSuggestions: const []));
       return;
     }
-    _pickupSearchDebounce =
-        Timer(const Duration(milliseconds: 350), () async {
-      await _searchPlaces(
-        query: trimmed,
-        isPickup: true,
-      );
+    _pickupSearchDebounce = Timer(const Duration(milliseconds: 350), () async {
+      await _searchPlaces(query: trimmed, isPickup: true);
     });
   }
 
@@ -493,13 +474,12 @@ class HomeTripController {
       _emit(_state.copyWith(destinationSuggestions: const []));
       return;
     }
-    _destinationSearchDebounce =
-        Timer(const Duration(milliseconds: 350), () async {
-      await _searchPlaces(
-        query: trimmed,
-        isPickup: false,
-      );
-    });
+    _destinationSearchDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () async {
+        await _searchPlaces(query: trimmed, isPickup: false);
+      },
+    );
   }
 
   Future<void> _searchPlaces({
@@ -519,8 +499,9 @@ class HomeTripController {
       _emit(
         _state.copyWith(
           pickupSuggestions: isPickup ? results : _state.pickupSuggestions,
-          destinationSuggestions:
-              isPickup ? _state.destinationSuggestions : results,
+          destinationSuggestions: isPickup
+              ? _state.destinationSuggestions
+              : results,
         ),
       );
     } catch (error, stackTrace) {
@@ -530,10 +511,12 @@ class HomeTripController {
         error: error,
         stackTrace: stackTrace,
       );
-      _emitBanner(const HomeTripBanner(
-        id: 'places-search-failed',
-        kind: HomeTripBannerKind.places,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'places-search-failed',
+          kind: HomeTripBannerKind.places,
+        ),
+      );
     }
   }
 
@@ -571,11 +554,7 @@ class HomeTripController {
     GeoPoint point, {
     bool shouldUpdateQuery = true,
   }) async {
-    _emit(
-      _state.copyWith(
-        pickupPoint: point,
-      ),
-    );
+    _emit(_state.copyWith(pickupPoint: point));
     final label = await _reverseGeocode(point);
     if (label != null) {
       _emit(
@@ -592,18 +571,13 @@ class HomeTripController {
     GeoPoint point, {
     bool shouldUpdateQuery = true,
   }) async {
-    _emit(
-      _state.copyWith(
-        destinationPoint: point,
-      ),
-    );
+    _emit(_state.copyWith(destinationPoint: point));
     final label = await _reverseGeocode(point);
     if (label != null) {
       _emit(
         _state.copyWith(
           destinationLabel: label,
-          destinationQuery:
-              shouldUpdateQuery ? label : _state.destinationQuery,
+          destinationQuery: shouldUpdateQuery ? label : _state.destinationQuery,
         ),
       );
     }
@@ -628,10 +602,12 @@ class HomeTripController {
         error: error,
         stackTrace: stackTrace,
       );
-      _emitBanner(const HomeTripBanner(
-        id: 'reverse-geocode-failed',
-        kind: HomeTripBannerKind.geocode,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'reverse-geocode-failed',
+          kind: HomeTripBannerKind.geocode,
+        ),
+      );
       return null;
     }
   }
@@ -673,10 +649,12 @@ class HomeTripController {
         stackTrace: stackTrace,
       );
       _emit(_state.copyWith(isRouting: false));
-      _emitBanner(const HomeTripBanner(
-        id: 'route-update-failed',
-        kind: HomeTripBannerKind.routing,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'route-update-failed',
+          kind: HomeTripBannerKind.routing,
+        ),
+      );
     }
     try {
       final estimate = await _estimatesService.estimate(
@@ -697,10 +675,12 @@ class HomeTripController {
         stackTrace: stackTrace,
       );
       _emit(_state.copyWith(isEstimating: false));
-      _emitBanner(const HomeTripBanner(
-        id: 'estimate-failed',
-        kind: HomeTripBannerKind.estimate,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'estimate-failed',
+          kind: HomeTripBannerKind.estimate,
+        ),
+      );
     }
   }
 
@@ -727,12 +707,7 @@ class HomeTripController {
         'HomeTripController: trip requested id=${trip.id}.',
         name: 'HomeTripController',
       );
-      _emit(
-        _state.copyWith(
-          activeTrip: trip,
-          isRequestingTrip: false,
-        ),
-      );
+      _emit(_state.copyWith(activeTrip: trip, isRequestingTrip: false));
       _transitionTo(const MatchingSearchingState());
       _watchTrip(trip.id);
     } catch (error, stackTrace) {
@@ -744,37 +719,43 @@ class HomeTripController {
       );
       _emit(_state.copyWith(isRequestingTrip: false));
       _transitionTo(const MatchFailedState());
-      _emitBanner(const HomeTripBanner(
-        id: 'trip-request-failed',
-        kind: HomeTripBannerKind.tripRequest,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'trip-request-failed',
+          kind: HomeTripBannerKind.tripRequest,
+        ),
+      );
     }
   }
 
   void _watchTrip(String tripId) {
     _tripSubscription?.cancel();
-    _tripSubscription = _tripService.watchTrip(tripId).listen(
-      (trip) {
-        log(
-          'HomeTripController: trip update status=${trip.status.name}.',
-          name: 'HomeTripController',
+    _tripSubscription = _tripService
+        .watchTrip(tripId)
+        .listen(
+          (trip) {
+            log(
+              'HomeTripController: trip update status=${trip.status.name}.',
+              name: 'HomeTripController',
+            );
+            _emit(_state.copyWith(activeTrip: trip));
+            _transitionTo(_mapTripStatus(trip.status));
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            log(
+              'HomeTripController: trip updates failed.',
+              name: 'HomeTripController',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            _emitBanner(
+              const HomeTripBanner(
+                id: 'trip-updates-failed',
+                kind: HomeTripBannerKind.tripUpdates,
+              ),
+            );
+          },
         );
-        _emit(_state.copyWith(activeTrip: trip));
-        _transitionTo(_mapTripStatus(trip.status));
-      },
-      onError: (Object error, StackTrace stackTrace) {
-        log(
-          'HomeTripController: trip updates failed.',
-          name: 'HomeTripController',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        _emitBanner(const HomeTripBanner(
-          id: 'trip-updates-failed',
-          kind: HomeTripBannerKind.tripUpdates,
-        ));
-      },
-    );
   }
 
   Future<void> _cancelTrip() async {
@@ -799,10 +780,12 @@ class HomeTripController {
         stackTrace: stackTrace,
       );
       _emit(_state.copyWith(isCancellingTrip: false));
-      _emitBanner(const HomeTripBanner(
-        id: 'trip-cancel-failed',
-        kind: HomeTripBannerKind.tripCancellation,
-      ));
+      _emitBanner(
+        const HomeTripBanner(
+          id: 'trip-cancel-failed',
+          kind: HomeTripBannerKind.tripCancellation,
+        ),
+      );
     }
   }
 
@@ -819,8 +802,8 @@ class HomeTripController {
       TripStatus.inTrip => const InTripState(),
       TripStatus.atDestination => const ArrivedDestinationState(),
       TripStatus.extensionWindow => const FinalizationWindowState(),
-      TripStatus.finalized || TripStatus.charged =>
-        const CompletedReceiptState(),
+      TripStatus.finalized ||
+      TripStatus.charged => const CompletedReceiptState(),
       TripStatus.declined => const MatchFailedState(),
       TripStatus.cancelledByClient => const CanceledState(),
       TripStatus.cancelledByDriver => const DriverCanceledState(),
@@ -828,18 +811,10 @@ class HomeTripController {
     };
   }
 
-  static const Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
-    NoActiveTrip(): {
-      PickupSelectionState(),
-    },
-    PickupSelectionState(): {
-      DestinationSelectionState(),
-      NoActiveTrip(),
-    },
-    DestinationSelectionState(): {
-      TripPreviewState(),
-      PickupSelectionState(),
-    },
+  static final Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
+    NoActiveTrip(): {PickupSelectionState()},
+    PickupSelectionState(): {DestinationSelectionState(), NoActiveTrip()},
+    DestinationSelectionState(): {TripPreviewState(), PickupSelectionState()},
     TripPreviewState(): {
       RequestSubmittingState(),
       DestinationSelectionState(),
@@ -871,30 +846,13 @@ class HomeTripController {
       CanceledState(),
       DriverCanceledState(),
     },
-    InTripState(): {
-      ArrivedDestinationState(),
-    },
-    ArrivedDestinationState(): {
-      FinalizationWindowState(),
-    },
-    FinalizationWindowState(): {
-      CompletedReceiptState(),
-    },
-    CompletedReceiptState(): {
-      NoActiveTrip(),
-    },
-    CanceledState(): {
-      NoActiveTrip(),
-    },
-    DriverCanceledState(): {
-      NoActiveTrip(),
-    },
-    MatchFailedState(): {
-      NoActiveTrip(),
-    },
-    RecoveryRequiredState(): {
-      NoActiveTrip(),
-      PickupSelectionState(),
-    },
+    InTripState(): {ArrivedDestinationState()},
+    ArrivedDestinationState(): {FinalizationWindowState()},
+    FinalizationWindowState(): {CompletedReceiptState()},
+    CompletedReceiptState(): {NoActiveTrip()},
+    CanceledState(): {NoActiveTrip()},
+    DriverCanceledState(): {NoActiveTrip()},
+    MatchFailedState(): {NoActiveTrip()},
+    RecoveryRequiredState(): {NoActiveTrip(), PickupSelectionState()},
   };
 }

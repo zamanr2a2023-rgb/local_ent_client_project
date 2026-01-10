@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
-import '../../../../app/home/models/ui_event.dart';
+import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../bloc/client_request_ride_cubit.dart';
@@ -15,38 +15,38 @@ class HomeUiEventController {
     required TripUiCubit tripUiCubit,
     required ClientRequestRideCubit requestRideCubit,
     required CancellationPolicyService cancellationPolicyService,
-  })  : _tripUiCubit = tripUiCubit,
-        _requestRideCubit = requestRideCubit,
-        _cancellationPolicyService = cancellationPolicyService;
+  }) : _tripUiCubit = tripUiCubit,
+       _requestRideCubit = requestRideCubit,
+       _cancellationPolicyService = cancellationPolicyService;
 
   final TripUiCubit _tripUiCubit;
   final ClientRequestRideCubit _requestRideCubit;
   final CancellationPolicyService _cancellationPolicyService;
 
-  Future<void> handle(BuildContext context, UiEvent event) async {
+  Future<void> handle(BuildContext context, ui_event.UiEvent event) async {
     log(
       'HomeUiEventController: handling event ${event.runtimeType}.',
       name: 'HomeUiEventController',
     );
     switch (event) {
-      case PrimaryCtaTriggered(:final ctaId):
+      case ui_event.PrimaryCtaTriggered(:final ctaId):
         _handlePrimaryCta(ctaId);
-      case SheetActionTriggered(:final actionId):
+      case ui_event.SheetActionTriggered(:final actionId):
         await _handleSheetAction(context, actionId);
-      case CancelRequestPressed():
+      case ui_event.CancelRequestPressed():
         await _handleCancelRequestPressed(context);
-      case CancelTripConfirmed():
+      case ui_event.CancelTripConfirmed():
         _handleCancelTripConfirmed();
-      case MapRetryTriggered():
+      case ui_event.MapRetryTriggered():
         _handleMapRetry();
-      case MapPickupMoved(:final point):
+      case ui_event.MapPickupMoved(:final point):
         _handlePickupMoved(point);
-      case MapDestinationMoved(:final point):
+      case ui_event.MapDestinationMoved(:final point):
         _handleDestinationMoved(point);
-      case BannerActionTriggered():
-      case BannerDismissed():
-      case SheetDismissed():
-      case MapOverlayDismissed():
+      case ui_event.BannerActionTriggered():
+      case ui_event.BannerDismissed():
+      case ui_event.SheetDismissed():
+      case ui_event.MapOverlayDismissed():
         log(
           'HomeUiEventController: ignoring unhandled event ${event.runtimeType}.',
           name: 'HomeUiEventController',
@@ -199,7 +199,7 @@ class HomeUiEventController {
         'HomeUiEventController: cancel request confirmed.',
         name: 'HomeUiEventController',
       );
-      await handle(context, const CancelTripConfirmed());
+      await handle(context, const ui_event.CancelTripConfirmed());
     }
   }
 

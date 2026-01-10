@@ -156,8 +156,7 @@ class _HomeMapViewState extends State<_HomeMapView> {
           isCancelling: state.isCancelling,
         );
         final controller = context.read<HomeUiEventController>();
-        final onEvent =
-            (UiEvent event) => unawaited(controller.handle(context, event));
+        void onEvent(UiEvent event) => unawaited(controller.handle(context, event));
         return Stack(
           children: [
             MapLayer(

@@ -536,23 +536,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createReservationTitle => 'Nova reserva';
 
   @override
-  String get editReservationTitle => 'Editar reserva';
-
-  @override
   String get createReservationSubmitCta => 'Confirmar reserva';
 
   @override
-  String get updateReservationSubmitCta => 'Guardar alterações';
-
-  @override
-  String get editReservationCta => 'Editar reserva';
-
-  @override
   String get createReservationErrorTitle => 'Não foi possível criar a reserva';
-
-  @override
-  String get updateReservationErrorTitle =>
-      'Não foi possível atualizar a reserva';
 
   @override
   String get reservationDateLabel => 'Data da reserva';
@@ -588,9 +575,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reservationPickupLongitudeLabel => 'Longitude da recolha';
 
   @override
-  String get reservationSelectPickupCta => 'Selecionar recolha';
-
-  @override
   String get reservationDestinationSectionTitle => 'Destino';
 
   @override
@@ -598,12 +582,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reservationDestinationLongitudeLabel => 'Longitude do destino';
-
-  @override
-  String get reservationSelectDestinationCta => 'Selecionar destino';
-
-  @override
-  String get reservationLocationPlaceholder => 'Selecionar localização';
 
   @override
   String get reservationPastTimeError =>
@@ -693,24 +671,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get tripTimelineTitle => 'Linha temporal da viagem';
-
-  @override
-  String get tripTimelineOverviewTitle => 'Resumo da viagem';
-
-  @override
-  String get tripDateFieldLabel => 'Data';
-
-  @override
-  String get tripTimeFieldLabel => 'Hora';
-
-  @override
-  String get tripRouteLabel => 'Percurso';
-
-  @override
-  String get tripMapTitle => 'Mapa do percurso';
-
-  @override
   String get accountTitle => 'Conta';
 
   @override
@@ -735,46 +695,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String accountBalanceLabel(Object amount) {
     return 'Saldo $amount €';
   }
-
-  @override
-  String accountDebtLimitLabel(Object amount) {
-    return 'Limite de dívida $amount €';
-  }
-
-  @override
-  String get accountSuspendedLabel => 'Conta suspensa';
-
-  @override
-  String get accountRoleSectionTitle => 'Função';
-
-  @override
-  String accountRoleSectionSubtitle(Object role) {
-    return 'Função atual: $role';
-  }
-
-  @override
-  String get accountRoleSwitchCta => 'Mudar função';
-
-  @override
-  String get accountRoleSwitchTitle => 'Mudar função';
-
-  @override
-  String get accountRoleSwitchMessage =>
-      'Escolha a experiência que pretende abrir.';
-
-  @override
-  String get accountClientSectionTitle => 'Detalhes do cliente';
-
-  @override
-  String get accountDriverMissingMessage =>
-      'Os detalhes do motorista ainda não estão disponíveis.';
-
-  @override
-  String get accountAdminSectionTitle => 'Visão geral de administração';
-
-  @override
-  String get accountAdminSectionMessage =>
-      'Faça a gestão da frota, utilizadores e relatórios na área de administração.';
 
   @override
   String get driverProfileTitle => 'Perfil de motorista';
@@ -1889,8 +1809,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'O cancelamento remove o pedido imediatamente.';
 
   @override
-  String cancelRequestPolicyWindowMessage(Object duration) =>
-      'Cancelamento gratuito durante $duration.';
+  String cancelRequestPolicyWindowMessage(Object duration) {
+    return 'Cancelamento gratuito durante $duration.';
+  }
 
   @override
   String get cancelRequestPolicyUnavailableMessage =>
@@ -2175,6 +2096,86 @@ class AppLocalizationsPt extends AppLocalizations {
   String driverIncomingTripsCount(Object count) {
     return '$count pedidos pendentes';
   }
+
+  @override
+  String accountDebtLimitLabel(Object amount) {
+    return 'Limite de dívida $amount €';
+  }
+
+  @override
+  String get accountSuspendedLabel => 'Conta suspensa';
+
+  @override
+  String get accountRoleSectionTitle => 'Função';
+
+  @override
+  String accountRoleSectionSubtitle(Object role) {
+    return 'Função atual: $role';
+  }
+
+  @override
+  String get accountRoleSwitchCta => 'Mudar função';
+
+  @override
+  String get accountRoleSwitchTitle => 'Mudar função';
+
+  @override
+  String get accountRoleSwitchMessage =>
+      'Escolha a experiência que pretende abrir.';
+
+  @override
+  String get accountClientSectionTitle => 'Detalhes do cliente';
+
+  @override
+  String get accountDriverMissingMessage =>
+      'Os detalhes do motorista ainda não estão disponíveis.';
+
+  @override
+  String get accountAdminSectionTitle => 'Visão geral de administração';
+
+  @override
+  String get accountAdminSectionMessage =>
+      'Faça a gestão da frota, utilizadores e relatórios na área de administração.';
+
+  @override
+  String get tripTimelineTitle => 'Linha temporal da viagem';
+
+  @override
+  String get tripTimelineOverviewTitle => 'Resumo da viagem';
+
+  @override
+  String get tripDateFieldLabel => 'Data';
+
+  @override
+  String get tripTimeFieldLabel => 'Hora';
+
+  @override
+  String get tripRouteLabel => 'Percurso';
+
+  @override
+  String get tripMapTitle => 'Mapa do percurso';
+
+  @override
+  String get reservationSelectPickupCta => 'Selecionar recolha';
+
+  @override
+  String get reservationSelectDestinationCta => 'Selecionar destino';
+
+  @override
+  String get reservationLocationPlaceholder => 'Selecionar localização';
+
+  @override
+  String get editReservationTitle => 'Editar reserva';
+
+  @override
+  String get updateReservationSubmitCta => 'Guardar alterações';
+
+  @override
+  String get editReservationCta => 'Editar reserva';
+
+  @override
+  String get updateReservationErrorTitle =>
+      'Não foi possível atualizar a reserva';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2709,23 +2710,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get createReservationTitle => 'Nova reserva';
 
   @override
-  String get editReservationTitle => 'Editar reserva';
-
-  @override
   String get createReservationSubmitCta => 'Confirmar reserva';
 
   @override
-  String get updateReservationSubmitCta => 'Guardar alterações';
-
-  @override
-  String get editReservationCta => 'Editar reserva';
-
-  @override
   String get createReservationErrorTitle => 'Não foi possível criar a reserva';
-
-  @override
-  String get updateReservationErrorTitle =>
-      'Não foi possível atualizar a reserva';
 
   @override
   String get reservationDateLabel => 'Data da reserva';
@@ -2761,9 +2749,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get reservationPickupLongitudeLabel => 'Longitude da recolha';
 
   @override
-  String get reservationSelectPickupCta => 'Selecionar recolha';
-
-  @override
   String get reservationDestinationSectionTitle => 'Destino';
 
   @override
@@ -2771,12 +2756,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get reservationDestinationLongitudeLabel => 'Longitude do destino';
-
-  @override
-  String get reservationSelectDestinationCta => 'Selecionar destino';
-
-  @override
-  String get reservationLocationPlaceholder => 'Selecionar localização';
 
   @override
   String get reservationPastTimeError =>
@@ -2864,24 +2843,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String tripDateLabel(Object date) {
     return 'Data $date';
   }
-
-  @override
-  String get tripTimelineTitle => 'Linha temporal da viagem';
-
-  @override
-  String get tripTimelineOverviewTitle => 'Resumo da viagem';
-
-  @override
-  String get tripDateFieldLabel => 'Data';
-
-  @override
-  String get tripTimeFieldLabel => 'Hora';
-
-  @override
-  String get tripRouteLabel => 'Percurso';
-
-  @override
-  String get tripMapTitle => 'Mapa do percurso';
 
   @override
   String get accountTitle => 'Conta';
@@ -4015,6 +3976,28 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get cancelRequestCta => 'Cancelar pedido';
 
   @override
+  String get cancelRequestConfirmTitle => 'Cancelar pedido?';
+
+  @override
+  String get cancelRequestConfirmMessage =>
+      'O cancelamento remove o pedido imediatamente.';
+
+  @override
+  String cancelRequestPolicyWindowMessage(Object duration) {
+    return 'Cancelamento gratuito durante $duration.';
+  }
+
+  @override
+  String get cancelRequestPolicyUnavailableMessage =>
+      'Não foi possível obter a política de cancelamento de momento.';
+
+  @override
+  String get cancelRequestKeepCta => 'Manter pedido';
+
+  @override
+  String get cancelRequestConfirmCta => 'Confirmar cancelamento';
+
+  @override
   String get contactDriverCta => 'Contactar motorista';
 
   @override
@@ -4287,4 +4270,84 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String driverIncomingTripsCount(Object count) {
     return '$count pedidos pendentes';
   }
+
+  @override
+  String accountDebtLimitLabel(Object amount) {
+    return 'Limite de dívida $amount €';
+  }
+
+  @override
+  String get accountSuspendedLabel => 'Conta suspensa';
+
+  @override
+  String get accountRoleSectionTitle => 'Função';
+
+  @override
+  String accountRoleSectionSubtitle(Object role) {
+    return 'Função atual: $role';
+  }
+
+  @override
+  String get accountRoleSwitchCta => 'Mudar função';
+
+  @override
+  String get accountRoleSwitchTitle => 'Mudar função';
+
+  @override
+  String get accountRoleSwitchMessage =>
+      'Escolha a experiência que pretende abrir.';
+
+  @override
+  String get accountClientSectionTitle => 'Detalhes do cliente';
+
+  @override
+  String get accountDriverMissingMessage =>
+      'Os detalhes do motorista ainda não estão disponíveis.';
+
+  @override
+  String get accountAdminSectionTitle => 'Visão geral de administração';
+
+  @override
+  String get accountAdminSectionMessage =>
+      'Faça a gestão da frota, utilizadores e relatórios na área de administração.';
+
+  @override
+  String get tripTimelineTitle => 'Linha temporal da viagem';
+
+  @override
+  String get tripTimelineOverviewTitle => 'Resumo da viagem';
+
+  @override
+  String get tripDateFieldLabel => 'Data';
+
+  @override
+  String get tripTimeFieldLabel => 'Hora';
+
+  @override
+  String get tripRouteLabel => 'Percurso';
+
+  @override
+  String get tripMapTitle => 'Mapa do percurso';
+
+  @override
+  String get reservationSelectPickupCta => 'Selecionar recolha';
+
+  @override
+  String get reservationSelectDestinationCta => 'Selecionar destino';
+
+  @override
+  String get reservationLocationPlaceholder => 'Selecionar localização';
+
+  @override
+  String get editReservationTitle => 'Editar reserva';
+
+  @override
+  String get updateReservationSubmitCta => 'Guardar alterações';
+
+  @override
+  String get editReservationCta => 'Editar reserva';
+
+  @override
+  String get updateReservationErrorTitle =>
+      'Não foi possível atualizar a reserva';
 }

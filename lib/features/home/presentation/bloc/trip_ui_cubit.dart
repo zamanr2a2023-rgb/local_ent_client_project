@@ -8,8 +8,8 @@ import '../mappers/trip_ui_state_mapper.dart';
 
 class TripUiCubit extends Cubit<TripUiState> {
   TripUiCubit({TripUiStateMapper? mapper})
-      : _mapper = mapper ?? const TripUiStateMapper(),
-        super(const NoActiveTrip());
+    : _mapper = mapper ?? const TripUiStateMapper(),
+      super(const NoActiveTrip());
 
   final TripUiStateMapper _mapper;
 
@@ -77,18 +77,10 @@ class TripUiCubit extends Cubit<TripUiState> {
     emit(next);
   }
 
-  static const Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
-    NoActiveTrip(): {
-      PickupSelectionState(),
-    },
-    PickupSelectionState(): {
-      DestinationSelectionState(),
-      NoActiveTrip(),
-    },
-    DestinationSelectionState(): {
-      TripPreviewState(),
-      PickupSelectionState(),
-    },
+  static final Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
+    NoActiveTrip(): {PickupSelectionState()},
+    PickupSelectionState(): {DestinationSelectionState(), NoActiveTrip()},
+    DestinationSelectionState(): {TripPreviewState(), PickupSelectionState()},
     TripPreviewState(): {
       RequestSubmittingState(),
       DestinationSelectionState(),
@@ -120,30 +112,13 @@ class TripUiCubit extends Cubit<TripUiState> {
       CanceledState(),
       DriverCanceledState(),
     },
-    InTripState(): {
-      ArrivedDestinationState(),
-    },
-    ArrivedDestinationState(): {
-      FinalizationWindowState(),
-    },
-    FinalizationWindowState(): {
-      CompletedReceiptState(),
-    },
-    CompletedReceiptState(): {
-      NoActiveTrip(),
-    },
-    CanceledState(): {
-      NoActiveTrip(),
-    },
-    DriverCanceledState(): {
-      NoActiveTrip(),
-    },
-    MatchFailedState(): {
-      NoActiveTrip(),
-    },
-    RecoveryRequiredState(): {
-      NoActiveTrip(),
-      PickupSelectionState(),
-    },
+    InTripState(): {ArrivedDestinationState()},
+    ArrivedDestinationState(): {FinalizationWindowState()},
+    FinalizationWindowState(): {CompletedReceiptState()},
+    CompletedReceiptState(): {NoActiveTrip()},
+    CanceledState(): {NoActiveTrip()},
+    DriverCanceledState(): {NoActiveTrip()},
+    MatchFailedState(): {NoActiveTrip()},
+    RecoveryRequiredState(): {NoActiveTrip(), PickupSelectionState()},
   };
 }
