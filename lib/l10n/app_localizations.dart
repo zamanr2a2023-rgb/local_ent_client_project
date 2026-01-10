@@ -393,11 +393,11 @@ abstract class AppLocalizations {
   /// **'Início da administração'**
   String get routeAdminHomeTitle;
 
-  /// No description provided for @clientTabRequestRide.
+  /// No description provided for @clientTabHome.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedir viagem'**
-  String get clientTabRequestRide;
+  /// **'Início'**
+  String get clientTabHome;
 
   /// No description provided for @clientTabReservations.
   ///

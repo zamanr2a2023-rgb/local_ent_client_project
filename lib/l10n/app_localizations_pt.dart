@@ -166,7 +166,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routeAdminHomeTitle => 'Início da administração';
 
   @override
-  String get clientTabRequestRide => 'Pedir viagem';
+  String get clientTabHome => 'Início';
 
   @override
   String get clientTabReservations => 'Reservas';
@@ -952,7 +952,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar a configuração tarifária.';
 
   @override
-  String get adminTariffInvalidMessage => 'Verifique os valores e tente novamente.';
+  String get adminTariffInvalidMessage =>
+      'Verifique os valores e tente novamente.';
 
   @override
   String get adminTariffCurrencyHint => 'ex.: 3,50';
@@ -2237,7 +2238,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get routeAdminHomeTitle => 'Início da administração';
 
   @override
-  String get clientTabRequestRide => 'Pedir viagem';
+  String get clientTabHome => 'Início';
 
   @override
   String get clientTabReservations => 'Reservas';
@@ -2355,6 +2356,17 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'O motorista não conseguiu aceitar. Tente novamente.';
 
   @override
+  String get clientNoShowTitle => 'Não comparência registada';
+
+  @override
+  String get clientNoShowMessage => 'O motorista marcou uma não comparência.';
+
+  @override
+  String clientNoShowFeeMessage(Object fee) {
+    return 'O motorista marcou uma não comparência. Taxa aplicada: $fee €.';
+  }
+
+  @override
   String get clientRequestFailedTitle => 'Pedido falhou';
 
   @override
@@ -2433,6 +2445,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverCancelTripFailedMessage =>
       'Não foi possível cancelar a viagem.';
+
+  @override
+  String get driverNoShowFailedMessage =>
+      'Não foi possível marcar a não comparência.';
 
   @override
   String get driverCancelReasonVehicleIssue => 'Problema no veículo';
@@ -2550,6 +2566,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverMarkArrivedCta => 'Cheguei à recolha';
+
+  @override
+  String get driverMarkNoShowCta => 'Marcar não comparência';
 
   @override
   String get driverStartTripCta => 'Iniciar viagem';
@@ -2819,6 +2838,75 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get emptyUsersMessage => 'Não existem utilizadores para mostrar.';
 
   @override
+  String get adminUserDetailsTitle => 'Detalhes do utilizador';
+
+  @override
+  String adminUserBalanceLabel(Object amount) {
+    return 'Saldo $amount';
+  }
+
+  @override
+  String adminUserDebtLimitLabel(Object amount) {
+    return 'Limite de dívida $amount';
+  }
+
+  @override
+  String adminUserAvailabilityLabel(Object status) {
+    return 'Disponibilidade $status';
+  }
+
+  @override
+  String get adminUserAvailabilityOnline => 'Online';
+
+  @override
+  String get adminUserAvailabilityOffline => 'Offline';
+
+  @override
+  String get adminUserAvailabilityBusy => 'Ocupado';
+
+  @override
+  String get adminUserAvailabilityUnknown => 'Indisponível';
+
+  @override
+  String get adminAdjustBalanceTitle => 'Ajustar saldo';
+
+  @override
+  String get adminAdjustBalanceSubtitle =>
+      'Aplique um ajuste positivo ou negativo com uma justificação.';
+
+  @override
+  String get adminBalanceDeltaLabel => 'Montante do ajuste';
+
+  @override
+  String get adminBalanceDeltaHint => 'ex.: -5,00';
+
+  @override
+  String get adminBalanceDeltaHelper =>
+      'Use valores negativos para reduzir o saldo.';
+
+  @override
+  String get adminBalanceReasonLabel => 'Motivo';
+
+  @override
+  String get adminBalanceReasonHint => 'ex.: Correção manual';
+
+  @override
+  String get adminBalanceApplyCta => 'Aplicar ajuste';
+
+  @override
+  String get adminBalanceUpdateSuccessMessage => 'Saldo atualizado.';
+
+  @override
+  String get adminBalanceUpdateFailedMessage =>
+      'Não foi possível atualizar o saldo.';
+
+  @override
+  String get adminBalanceDeltaInvalidMessage => 'Introduza um valor válido.';
+
+  @override
+  String get adminBalanceReasonRequiredMessage => 'O motivo é obrigatório.';
+
+  @override
   String get roleClientLabel => 'Cliente';
 
   @override
@@ -2861,6 +2949,54 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String adminFleetAssignedDriverLabel(Object name) {
+    return 'Motorista $name';
+  }
+
+  @override
+  String adminFleetAvailabilityLabel(Object status) {
+    return 'Disponibilidade $status';
+  }
+
+  @override
+  String get adminFleetDriverUnassignedLabel => 'Sem motorista atribuído';
+
+  @override
+  String get adminFleetAssignDriverCta => 'Atribuir motorista';
+
+  @override
+  String get adminFleetAssignDriverTitle => 'Atribuir motorista';
+
+  @override
+  String get adminFleetAssignDriverSubtitle =>
+      'Escolha um motorista para este veículo.';
+
+  @override
+  String get adminFleetAssignDriverLabel => 'Motorista';
+
+  @override
+  String get adminFleetAssignDriverUnassigned => 'Sem atribuição';
+
+  @override
+  String adminFleetAssignDriverOption(Object name, Object status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get adminFleetAssignDriverConfirmCta => 'Confirmar atribuição';
+
+  @override
+  String get adminFleetAssignDriverSuccessMessage => 'Atribuição atualizada.';
+
+  @override
+  String get adminFleetAssignDriverFailedMessage =>
+      'Não foi possível atualizar a atribuição.';
+
+  @override
+  String get adminFleetAssignDriverBlockedMessage =>
+      'O motorista está numa viagem ativa.';
+
+  @override
   String get loadingTariffsTitle => 'A carregar tarifas';
 
   @override
@@ -2888,7 +3024,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não foi possível atualizar a configuração tarifária.';
 
   @override
-  String get adminTariffInvalidMessage => 'Verifique os valores e tente novamente.';
+  String get adminTariffInvalidMessage =>
+      'Verifique os valores e tente novamente.';
 
   @override
   String get adminTariffCurrencyHint => 'ex.: 3,50';
@@ -3041,6 +3178,92 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não existem viagens no período selecionado.';
 
   @override
+  String get adminReportsFiltersTitle => 'Filtros';
+
+  @override
+  String get adminReportsDateRangeLabel => 'Período';
+
+  @override
+  String adminReportsDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminReportsDateRangeCta => 'Alterar';
+
+  @override
+  String get adminReportsDateRangePickerTitle => 'Selecionar período';
+
+  @override
+  String get adminReportsGroupingLabel => 'Agrupar por';
+
+  @override
+  String get adminReportsGroupingClient => 'Cliente';
+
+  @override
+  String get adminReportsGroupingDriver => 'Motorista';
+
+  @override
+  String get adminReportsGroupingVehicle => 'Veículo';
+
+  @override
+  String get adminReportsSummaryTitle => 'Resumo';
+
+  @override
+  String get adminReportsMetricTripsLabel => 'Viagens';
+
+  @override
+  String get adminReportsMetricDurationLabel => 'Tempo total';
+
+  @override
+  String get adminReportsMetricDistanceLabel => 'Distância';
+
+  @override
+  String get adminReportsMetricCostLabel => 'Custos';
+
+  @override
+  String get adminReportsMetricDebtLabel => 'Dívida';
+
+  @override
+  String get adminReportsExportCta => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportCopiedMessage =>
+      'CSV copiado para a área de transferência.';
+
+  @override
+  String get adminReportsTableTitle => 'Detalhe';
+
+  @override
+  String adminReportsRowMetrics(
+    Object trips,
+    Object duration,
+    Object distance,
+    Object cost,
+    Object debt,
+  ) {
+    return 'Viagens $trips • Tempo $duration • Distância $distance • Custos $cost • Dívida $debt';
+  }
+
+  @override
+  String get adminReportsUnassignedDriverLabel => 'Motorista não atribuído';
+
+  @override
+  String get adminReportsUnassignedVehicleLabel => 'Veículo não atribuído';
+
+  @override
+  String get adminReportsUnknownClientLabel => 'Cliente desconhecido';
+
+  @override
+  String get adminReportsUnknownDriverLabel => 'Motorista desconhecido';
+
+  @override
+  String get adminReportsUnknownVehicleLabel => 'Veículo desconhecido';
+
+  @override
+  String get adminReportsCsvSummaryLabel => 'Resumo';
+
+  @override
   String reportTripTitle(Object id) {
     return 'Viagem $id';
   }
@@ -3072,6 +3295,68 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get emptyAuditMessage => 'Ainda não existem ações registadas.';
+
+  @override
+  String get adminAuditFiltersTitle => 'Filtros';
+
+  @override
+  String get adminAuditDateRangeLabel => 'Período';
+
+  @override
+  String adminAuditDateRangeValue(Object start, Object end) {
+    return '$start - $end';
+  }
+
+  @override
+  String get adminAuditDateRangeCta => 'Alterar';
+
+  @override
+  String get adminAuditDateRangePickerTitle => 'Selecionar período';
+
+  @override
+  String get adminAuditActionLabel => 'Ação';
+
+  @override
+  String get adminAuditActionAll => 'Todas as ações';
+
+  @override
+  String get adminAuditActionBalance => 'Ajustes de saldo';
+
+  @override
+  String get adminAuditActionTariff => 'Alterações de tarifa';
+
+  @override
+  String get adminAuditBalanceAdjustmentTitle => 'Ajuste de saldo';
+
+  @override
+  String adminAuditBalanceAdjustmentDetail(Object amount, Object reason) {
+    return 'Montante $amount • Motivo $reason';
+  }
+
+  @override
+  String get adminAuditTariffUpdateTitle => 'Atualização de tarifa';
+
+  @override
+  String adminAuditTariffUpdateDetail(
+    Object base,
+    Object perKm,
+    Object perMinute,
+  ) {
+    return 'Base $base • Km $perKm • Min $perMinute';
+  }
+
+  @override
+  String get adminAuditTariffMultiplierUpdateTitle =>
+      'Multiplicadores de tarifa atualizados';
+
+  @override
+  String adminAuditTariffMultiplierUpdateDetail(
+    Object holiday,
+    Object timeBand,
+    Object weekday,
+  ) {
+    return 'Feriado $holiday× • Faixa horária $timeBand× • Dias úteis $weekday×';
+  }
 
   @override
   String auditEntryTitle(Object action) {
