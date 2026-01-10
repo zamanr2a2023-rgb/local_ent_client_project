@@ -410,7 +410,7 @@
     }
   },
   "routeAdminHomeTitle": "Admin Home",
-  "clientTabRequestRide": "Request ride",
+  "clientTabHome": "Home",
   "clientTabReservations": "Reservations",
   "clientTabTrips": "Trips",
   "clientTabAccount": "Account",

@@ -162,7 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeAdminHomeTitle => 'Admin Home';
 
   @override
-  String get clientTabRequestRide => 'Request ride';
+  String get clientTabHome => 'Home';
 
   @override
   String get clientTabReservations => 'Reservations';
@@ -955,8 +955,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTariffPerMinuteFieldLabel => 'Per minute (€)';
 
   @override
-  String get adminTariffWaitingPerMinuteFieldLabel =>
-      'Waiting per minute (€)';
+  String get adminTariffWaitingPerMinuteFieldLabel => 'Waiting per minute (€)';
 
   @override
   String get adminTariffPenaltyFieldLabel => 'Penalty (€)';
@@ -986,8 +985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTariffHolidayMultiplierFieldLabel => 'Holiday multiplier';
 
   @override
-  String get adminTariffTimeBandMultiplierFieldLabel =>
-      'Time band multiplier';
+  String get adminTariffTimeBandMultiplierFieldLabel => 'Time band multiplier';
 
   @override
   String get adminTariffWeekdayMultiplierFieldLabel => 'Weekday multiplier';

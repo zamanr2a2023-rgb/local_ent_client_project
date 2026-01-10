@@ -49,7 +49,7 @@
   "authGenericError": "Não foi possível iniciar sessão de momento. Tente novamente.",
   "fieldRequiredError": "Obrigatório",
   "routeAdminHomeTitle": "Início da administração",
-  "clientTabRequestRide": "Pedir viagem",
+  "clientTabHome": "Início",
   "clientTabReservations": "Reservas",
   "clientTabTrips": "Viagens",
   "clientTabAccount": "Conta",
