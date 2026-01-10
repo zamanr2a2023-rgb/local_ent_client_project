@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_color_schemes.dart';
 import 'elevation.dart';
 import 'radius.dart';
+import 'semantic/app_color_semantics.dart';
 import 'semantic/app_spacing_semantics.dart';
 import 'typography.dart';
 
@@ -26,7 +27,7 @@ class AppTheme {
       textTheme: textTheme,
       focusColor: focusOverlay,
       hoverColor: hoverOverlay,
-      scaffoldBackgroundColor: colorScheme.surface,
+      scaffoldBackgroundColor: AppColorSemantics.surface.base,
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
@@ -34,8 +35,8 @@ class AppTheme {
         centerTitle: true,
       ),
       cardTheme: CardThemeData(
-        color: colorScheme.surface,
-        elevation: AppElevation.card,
+        color: AppColorSemantics.surface.raised,
+        elevation: AppElevation.raised,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
         shadowColor: AppElevation.shadow,
         surfaceTintColor: AppElevation.surfaceTint,
@@ -46,7 +47,7 @@ class AppTheme {
         space: 1,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: AppColorSemantics.surface.base,
         selectedColor: colorScheme.surfaceContainerHigh,
         disabledColor: colorScheme.surfaceContainerLow,
         padding: AppSpacingSemantics.controlPaddingCompact,
@@ -61,7 +62,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colorScheme.surface,
+        fillColor: AppColorSemantics.surface.base,
         contentPadding: AppSpacingSemantics.controlPaddingRegular,
         constraints: BoxConstraints(
           minHeight: AppSpacingSemantics.controlMinHeight,
@@ -98,7 +99,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
           textStyle: textTheme.labelLarge,
           padding: AppSpacingSemantics.controlPaddingRegular,
-          elevation: AppElevation.floating,
+          elevation: AppElevation.raised,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
           disabledBackgroundColor: disabledBackground,
@@ -210,10 +211,8 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
-        surfaceTintColor: AppElevation.surfaceTint,
-        elevation: AppElevation.sheet,
-        shadowColor: AppElevation.shadow,
+        backgroundColor: AppColorSemantics.surface.overlay,
+        elevation: AppElevation.raised,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheet),
       ),
     );

@@ -2,8 +2,31 @@ import 'package:flutter/material.dart';
 
 import 'primitives/app_color_primitives.dart';
 
+class AppSurfaceTokens {
+  const AppSurfaceTokens({
+    required this.base,
+    required this.raised,
+    required this.overlay,
+    required this.scrim,
+  });
+
+  final Color base;
+  final Color raised;
+  final Color overlay;
+  final Color scrim;
+}
+
 class AppColorSchemes {
   const AppColorSchemes._();
+
+  static const AppSurfaceTokens surfaceLight = AppSurfaceTokens(
+    base: AppColorPrimitives.neutralSurface,
+    raised: AppColorPrimitives.neutralSurfaceContainerLow,
+    overlay: AppColorPrimitives.neutralSurfaceContainerHighest,
+    scrim: AppColorPrimitives.neutralScrim,
+  );
+
+  static final AppSurfaceTokens surfaceDark = surfaceLight;
 
   static const ColorScheme light = ColorScheme(
     brightness: Brightness.light,
@@ -36,7 +59,7 @@ class AppColorSchemes {
     outline: AppColorPrimitives.neutralOutline,
     outlineVariant: AppColorPrimitives.neutralOutlineVariant,
     shadow: AppColorPrimitives.neutralBlack,
-    scrim: AppColorPrimitives.neutralBlack,
+    scrim: AppColorPrimitives.neutralScrim,
     inverseSurface: AppColorPrimitives.neutralInverseSurface,
     onInverseSurface: AppColorPrimitives.neutralOnInverseSurface,
     inversePrimary: AppColorPrimitives.blueInversePrimary,

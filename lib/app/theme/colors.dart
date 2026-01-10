@@ -32,6 +32,11 @@ class AppColors {
   static const Color onBackground = AppColorPrimitives.neutralInk;
   static const Color surface = AppColorPrimitives.neutralSurface;
   static const Color onSurface = AppColorPrimitives.neutralInk;
+  static const Color surfaceBase = AppColorPrimitives.neutralSurface;
+  static const Color surfaceRaised = AppColorPrimitives.neutralSurfaceContainerLow;
+  static const Color surfaceOverlay =
+      AppColorPrimitives.neutralSurfaceContainerHighest;
+  static const Color surfaceScrim = AppColorPrimitives.neutralScrim;
   static const Color onSurfaceVariant =
       AppColorPrimitives.neutralOnSurfaceVariant;
   static const Color surfaceDim = AppColorPrimitives.neutralSurfaceDim;
@@ -49,7 +54,7 @@ class AppColors {
   static const Color outline = AppColorPrimitives.neutralOutline;
   static const Color outlineVariant = AppColorPrimitives.neutralOutlineVariant;
   static const Color shadow = AppColorPrimitives.neutralBlack;
-  static const Color scrim = AppColorPrimitives.neutralBlack;
+  static const Color scrim = AppColorPrimitives.neutralScrim;
 
   static const Color inverseSurface = AppColorPrimitives.neutralInverseSurface;
   static const Color onInverseSurface =

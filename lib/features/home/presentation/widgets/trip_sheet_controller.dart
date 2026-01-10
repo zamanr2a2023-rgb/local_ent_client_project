@@ -88,8 +88,9 @@ class _TripSheetControllerState extends State<TripSheetController> {
                 vertical: AppSpacingSemantics.gapInline,
               ),
               child: AppSurface(
-                elevation: AppSurfaceElevation.sheet,
+                elevation: AppSurfaceElevation.raised,
                 radius: AppSurfaceRadius.sheet,
+                variant: AppSurfaceVariant.overlay,
                 border: AppSurfaceBorder.subtle,
                 child: Column(
                   children: [

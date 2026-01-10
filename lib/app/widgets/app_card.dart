@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/elevation.dart';
 import '../theme/radius.dart';
+import '../theme/semantic/app_color_semantics.dart';
 import '../theme/semantic/app_spacing_semantics.dart';
 
 class AppCard extends StatelessWidget {
@@ -20,8 +21,6 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final content = Padding(
       padding: padding ?? EdgeInsets.all(AppSpacingSemantics.insetCard),
       child: child,
@@ -29,8 +28,8 @@ class AppCard extends StatelessWidget {
 
     return Card(
       margin: margin ?? EdgeInsets.all(AppSpacingSemantics.gapInline),
-      color: theme.colorScheme.surface,
-      elevation: AppElevation.card,
+      color: AppColorSemantics.surface.raised,
+      elevation: AppElevation.raised,
       shadowColor: AppElevation.shadow,
       surfaceTintColor: AppElevation.surfaceTint,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.card),

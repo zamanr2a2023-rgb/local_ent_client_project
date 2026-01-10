@@ -8,11 +8,13 @@ class AppColorSemantics {
   static final AppColorSemanticPalette light =
       AppColorSemanticPalette.fromScheme(
     AppColorSchemes.light,
+    AppColorSchemes.surfaceLight,
   );
 
   static final AppColorSemanticPalette dark =
       AppColorSemanticPalette.fromScheme(
     AppColorSchemes.dark,
+    AppColorSchemes.surfaceDark,
   );
 
   static AppTextColorSemantics get text => light.text;
@@ -37,16 +39,19 @@ class AppColorSemanticPalette {
     required this.overlayFill,
   });
 
-  factory AppColorSemanticPalette.fromScheme(ColorScheme scheme) {
+  factory AppColorSemanticPalette.fromScheme(
+    ColorScheme scheme,
+    AppSurfaceTokens surfaceTokens,
+  ) {
     return AppColorSemanticPalette(
       text: AppTextColorSemantics.fromScheme(scheme),
-      surface: AppSurfaceColorSemantics.fromScheme(scheme),
+      surface: AppSurfaceColorSemantics.fromScheme(scheme, surfaceTokens),
       border: AppBorderColorSemantics.fromScheme(scheme),
       accent: AppAccentColorSemantics.fromScheme(scheme),
       status: AppStatusColorSemantics.fromScheme(scheme),
       focus: AppFocusColorSemantics.fromScheme(scheme),
-      scrim: scheme.scrim,
-      overlayFill: scheme.scrim,
+      scrim: surfaceTokens.scrim,
+      overlayFill: surfaceTokens.scrim,
     );
   }
 
@@ -85,6 +90,10 @@ class AppTextColorSemantics {
 
 class AppSurfaceColorSemantics {
   const AppSurfaceColorSemantics({
+    required this.base,
+    required this.raised,
+    required this.overlay,
+    required this.scrim,
     required this.primary,
     required this.dim,
     required this.bright,
@@ -96,8 +105,15 @@ class AppSurfaceColorSemantics {
     required this.inverse,
   });
 
-  factory AppSurfaceColorSemantics.fromScheme(ColorScheme scheme) {
+  factory AppSurfaceColorSemantics.fromScheme(
+    ColorScheme scheme,
+    AppSurfaceTokens surfaceTokens,
+  ) {
     return AppSurfaceColorSemantics(
+      base: surfaceTokens.base,
+      raised: surfaceTokens.raised,
+      overlay: surfaceTokens.overlay,
+      scrim: surfaceTokens.scrim,
       primary: scheme.surface,
       dim: scheme.surfaceDim,
       bright: scheme.surfaceBright,
@@ -110,6 +126,10 @@ class AppSurfaceColorSemantics {
     );
   }
 
+  final Color base;
+  final Color raised;
+  final Color overlay;
+  final Color scrim;
   final Color primary;
   final Color dim;
   final Color bright;
