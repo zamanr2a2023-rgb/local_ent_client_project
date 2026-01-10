@@ -7,9 +7,10 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
+import '../../../../app/theme/app_sheet_tokens.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_banner.dart';
-import '../../../../app/widgets/app_bottom_sheet.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
@@ -37,6 +38,9 @@ import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../../../trips/presentation/widgets/trip_status_timeline.dart';
+import '../../../home/presentation/bloc/trip_ui_state.dart';
+import '../../../home/presentation/mappers/trip_ui_state_mapper.dart';
+import '../../../home/presentation/widgets/trip_sheet_controller.dart';
 import '../widgets/map_surface.dart';
 
 class ClientRequestRideScreen extends StatelessWidget {
@@ -79,6 +83,9 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
     target: LatLng(38.7223, -9.1393),
     zoom: 12,
   );
+  static const TripUiStateMapper _tripUiStateMapper = TripUiStateMapper();
+
+  bool _showCancelConfirmation = false;
 
   @override
   void initState() {
@@ -106,6 +113,7 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
             .toSet();
         final polylines = _buildPolylines(context, state.activeTrip);
         final routePreview = _buildRoutePreview(context, state.activeTrip);
+        final tripUiState = _resolveTripUiState(state);
 
         return MapSurface(
           cameraPosition: _defaultCamera,
@@ -116,9 +124,52 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
           overlayTitle: _overlayTitle(context, state),
           overlayCollapsedMessage: _overlayMessage(context, state),
           overlayExpandedContent: _overlayContent(context, state),
+          overlay: TripSheetController(
+            tripUiState: tripUiState,
+            contentBuilder: (context, uiState, scrollController) {
+              return _TripSheetContent(
+                title: _overlayTitle(context, state),
+                message: _overlayMessage(context, state),
+                content: _overlayContent(context, state),
+                isAlerting: _isAlertingState(uiState),
+              );
+            },
+          ),
+          maxOverlayHeightFactor: AppSheetTokens.full,
         );
       },
     );
+  }
+
+  TripUiState _resolveTripUiState(ClientRequestRideState state) {
+    switch (state.requestStatus) {
+      case ClientRequestStatus.requesting:
+        return TripUiState.requestSubmitting;
+      case ClientRequestStatus.searching:
+        return TripUiState.matchingSearching;
+      case ClientRequestStatus.assigned:
+        return TripUiState.assignedPending;
+      case ClientRequestStatus.failed:
+        return TripUiState.matchFailed;
+      case ClientRequestStatus.cancelledByClient:
+        return TripUiState.canceled;
+      case ClientRequestStatus.cancelledByDriver:
+        return TripUiState.driverCanceled;
+      case ClientRequestStatus.notAttended:
+      case ClientRequestStatus.noShow:
+        return TripUiState.canceled;
+      case ClientRequestStatus.accepted:
+      case ClientRequestStatus.idle:
+        break;
+    }
+    return _tripUiStateMapper.fromStatus(state.activeTrip?.status);
+  }
+
+  bool _isAlertingState(TripUiState state) {
+    return state == TripUiState.matchFailed ||
+        state == TripUiState.canceled ||
+        state == TripUiState.driverCanceled ||
+        state == TripUiState.recoveryRequired;
   }
 
   Set<Polyline> _buildPolylines(BuildContext context, Trip? trip) {
@@ -450,6 +501,58 @@ class _ClientRequestRideViewState extends State<_ClientRequestRideView> {
       case null:
         return l10n.mapUnavailableMessage;
     }
+  }
+}
+
+class _TripSheetContent extends StatelessWidget {
+  const _TripSheetContent({
+    required this.title,
+    required this.message,
+    required this.content,
+    required this.isAlerting,
+  });
+
+  final String title;
+  final String message;
+  final Widget content;
+  final bool isAlerting;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacingSemantics.gapSection,
+        0,
+        AppSpacingSemantics.gapSection,
+        AppSpacingSemantics.gapSection,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isAlerting)
+            AppBanner(
+              title: title,
+              message: message,
+              tone: Tone.warning,
+            )
+          else ...[
+            Text(
+              title,
+              style: textTheme.titleLarge,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
+            Text(
+              message,
+              style: textTheme.bodyMedium,
+            ),
+          ],
+          SizedBox(height: AppSpacingSemantics.gapSection),
+          content,
+        ],
+      ),
+    );
   }
 }
 
@@ -1080,6 +1183,14 @@ class _TripTrackingContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_showCancelConfirmation)
+          AppBanner(
+            title: context.l10n.clientCancelTripConfirmTitle,
+            message: context.l10n.clientCancelTripConfirmMessage,
+            tone: Tone.warning,
+          ),
+        if (_showCancelConfirmation)
+          SizedBox(height: AppSpacingSemantics.gapInline),
         if (state.cancelFailed)
           Text(
             context.l10n.clientCancelTripFailedMessage,
@@ -1089,59 +1200,70 @@ class _TripTrackingContent extends StatelessWidget {
                 ?.copyWith(color: Theme.of(context).colorScheme.error),
           ),
         if (state.cancelFailed) SizedBox(height: AppSpacingSemantics.gapInline),
-        AppButton(
-          label: context.l10n.clientCancelTripCta,
-          isFullWidth: true,
-          isLoading: state.isCancelling,
-          variant: AppButtonVariant.danger,
-          onPressed: state.isCancelling
-              ? null
-              : () => _confirmClientCancellation(context),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _confirmClientCancellation(BuildContext context) async {
-    final l10n = context.l10n;
-    final confirm = await AppBottomSheet.show<bool>(
-      context: context,
-      title: l10n.clientCancelTripConfirmTitle,
-      subtitle: l10n.clientCancelTripConfirmMessage,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.clientCancelTripFeeHint,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapStack),
+        if (_showCancelConfirmation)
           Row(
             children: [
               Expanded(
                 child: AppButton(
-                  label: l10n.keepTripCta,
+                  label: context.l10n.keepTripCta,
                   variant: AppButtonVariant.secondary,
                   isFullWidth: true,
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: state.isCancelling
+                      ? null
+                      : () => _dismissCancelConfirmation(),
                 ),
               ),
               SizedBox(width: AppSpacingSemantics.gapInline),
               Expanded(
                 child: AppButton(
-                  label: l10n.clientCancelTripConfirmCta,
+                  label: context.l10n.clientCancelTripConfirmCta,
                   variant: AppButtonVariant.danger,
                   isFullWidth: true,
-                  onPressed: () => Navigator.of(context).pop(true),
+                  isLoading: state.isCancelling,
+                  onPressed: state.isCancelling
+                      ? null
+                      : () => _confirmClientCancellation(),
                 ),
               ),
             ],
+          )
+        else
+          AppButton(
+            label: context.l10n.clientCancelTripCta,
+            isFullWidth: true,
+            isLoading: state.isCancelling,
+            variant: AppButtonVariant.danger,
+            onPressed: state.isCancelling
+                ? null
+                : () => _showCancelPrompt(),
           ),
-        ],
-      ),
+      ],
     );
-    if (!context.mounted || confirm != true) {
+  }
+
+  void _showCancelPrompt() {
+    if (_showCancelConfirmation) {
       return;
+    }
+    setState(() {
+      _showCancelConfirmation = true;
+    });
+  }
+
+  void _dismissCancelConfirmation() {
+    if (!_showCancelConfirmation) {
+      return;
+    }
+    setState(() {
+      _showCancelConfirmation = false;
+    });
+  }
+
+  void _confirmClientCancellation() {
+    if (_showCancelConfirmation) {
+      setState(() {
+        _showCancelConfirmation = false;
+      });
     }
     context.read<ClientRequestRideCubit>().cancelTrip();
   }

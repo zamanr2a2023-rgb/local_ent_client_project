@@ -18,6 +18,7 @@ class MapSurface extends StatefulWidget {
     this.markers = const {},
     this.polylines = const {},
     this.mapAvailable = true,
+    this.overlay,
     this.maxOverlayHeightFactor = 0.35,
   });
 
@@ -29,6 +30,7 @@ class MapSurface extends StatefulWidget {
   final String overlayTitle;
   final String overlayCollapsedMessage;
   final Widget overlayExpandedContent;
+  final Widget? overlay;
   final double maxOverlayHeightFactor;
 
   @override
@@ -62,25 +64,28 @@ class _MapSurfaceState extends State<MapSurface> {
                 )
               : _RoutePreviewSurface(preview: widget.routePreview),
         ),
-        Positioned.fill(
-          child: AppMapOverlay(
-            maxHeightFactor: widget.maxOverlayHeightFactor,
-            child: _MapSurfaceOverlay(
-              title: widget.overlayTitle,
-              collapsedMessage: widget.overlayCollapsedMessage,
-              expandedContent: widget.overlayExpandedContent,
-              isExpanded: _isExpanded,
-              onToggle: () {
-                debugPrint(
-                  'MapSurface: toggling overlay to ${_isExpanded ? 'collapsed' : 'expanded'}.',
-                );
-                setState(() {
-                  _isExpanded = !_isExpanded;
-                });
-              },
+        if (widget.overlay != null)
+          Positioned.fill(child: widget.overlay!)
+        else
+          Positioned.fill(
+            child: AppMapOverlay(
+              maxHeightFactor: widget.maxOverlayHeightFactor,
+              child: _MapSurfaceOverlay(
+                title: widget.overlayTitle,
+                collapsedMessage: widget.overlayCollapsedMessage,
+                expandedContent: widget.overlayExpandedContent,
+                isExpanded: _isExpanded,
+                onToggle: () {
+                  debugPrint(
+                    'MapSurface: toggling overlay to ${_isExpanded ? 'collapsed' : 'expanded'}.',
+                  );
+                  setState(() {
+                    _isExpanded = !_isExpanded;
+                  });
+                },
+              ),
             ),
           ),
-        ),
       ],
     );
   }
