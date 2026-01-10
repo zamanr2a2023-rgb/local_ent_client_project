@@ -116,21 +116,29 @@ class _HomeMapViewState extends State<_HomeMapView> {
       listener: _syncTripUiState,
       builder: (context, state) {
         final tripUiState = context.watch<TripUiCubit>().state;
-        final pickupLabel = formatCoordinateLabel(
-          context,
-          state.activeTrip?.pickup ?? defaultPickup,
-        );
+        final pickupPoint = state.activeTrip?.pickup ?? state.pickupPoint;
+        final destinationPoint =
+            state.activeTrip?.dropoff ?? state.destinationPoint;
+        final pickupLabel = formatCoordinateLabel(context, pickupPoint);
         final destinationLabel = formatCoordinateLabel(
           context,
-          state.activeTrip?.dropoff ?? defaultDestination,
+          destinationPoint,
         );
-        final mapState = _tripMapStateMapper.fromTripUiState(
-          tripUiState: tripUiState,
+        final mapOverlay = deriveMapOverlayModel(
+          state: tripUiState,
+          l10n: context.l10n,
+          pickupLabel: pickupLabel,
+          destinationLabel: destinationLabel,
+          isRequesting: state.isRequesting,
+          isCancelling: state.isCancelling,
+        );
+        final mapState = _tripMapStateMapper.fromOverlay(
+          overlay: mapOverlay,
           drivers: state.drivers,
           activeTrip: state.activeTrip,
           defaultCamera: _defaultCamera,
-          fallbackPickup: defaultPickup,
-          fallbackDestination: defaultDestination,
+          fallbackPickup: pickupPoint,
+          fallbackDestination: destinationPoint,
           routeColor: Theme.of(context).colorScheme.primary,
           pickupLabel: context.l10n.pickupLabel,
           destinationLabel: context.l10n.destinationLabel,
@@ -143,13 +151,19 @@ class _HomeMapViewState extends State<_HomeMapView> {
           destinationLabel: destinationLabel,
           mapState: mapState,
           isMapAvailable: state.mapStatus != ClientRequestMapStatus.error,
+          mapOverlay: mapOverlay,
           isRequesting: state.isRequesting,
           isCancelling: state.isCancelling,
         );
         final controller = context.read<HomeUiEventController>();
+        final onEvent =
+            (UiEvent event) => unawaited(controller.handle(context, event));
         return Stack(
           children: [
-            MapLayer(model: homeModel.map),
+            MapLayer(
+              model: homeModel.map,
+              onEvent: onEvent,
+            ),
             Positioned.fill(
               child: AppSheetScaffold(
                 sheet: homeModel.sheet,
@@ -159,7 +173,7 @@ class _HomeMapViewState extends State<_HomeMapView> {
                     context,
                     state,
                     tripUiState,
-                    (event) => unawaited(controller.handle(context, event)),
+                    onEvent,
                   );
                 },
               ),
@@ -238,11 +252,11 @@ class _HomeMapViewState extends State<_HomeMapView> {
       fields: SheetBodyFields(
         pickupQuery: formatCoordinateLabel(
           context,
-          state.activeTrip?.pickup ?? defaultPickup,
+          state.activeTrip?.pickup ?? state.pickupPoint,
         ),
         destinationQuery: formatCoordinateLabel(
           context,
-          state.activeTrip?.dropoff ?? defaultDestination,
+          state.activeTrip?.dropoff ?? state.destinationPoint,
         ),
         isRequesting: state.isRequesting,
         isCancelling: state.isCancelling,

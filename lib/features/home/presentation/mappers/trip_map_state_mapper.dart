@@ -6,14 +6,14 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../map/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
-import '../../../../app/home/controller/trip_ui_state.dart';
+import '../../../../app/home/models/map_overlay_model.dart';
 import '../../../../app/home/models/map_state.dart';
 
 class TripMapStateMapper {
   const TripMapStateMapper();
 
-  MapState fromTripUiState({
-    required TripUiState tripUiState,
+  MapState fromOverlay({
+    required MapOverlayModel overlay,
     required List<DriverLocation> drivers,
     required Trip? activeTrip,
     required CameraPosition defaultCamera,
@@ -25,37 +25,42 @@ class TripMapStateMapper {
   }) {
     final pickup = activeTrip?.pickup ?? fallbackPickup;
     final destination = activeTrip?.dropoff ?? fallbackDestination;
-    final showDrivers = _showDriversForState(tripUiState);
     final markers = <Marker>{
-      if (showDrivers) ..._buildDriverMarkers(drivers),
-      if (_showPickupPin(tripUiState))
+      if (overlay.showDrivers) ..._buildDriverMarkers(drivers),
+      if (overlay.showPickupPin)
         _buildPin(
           id: 'pickup',
           position: pickup,
           label: pickupLabel,
         ),
-      if (_showDestinationPin(tripUiState))
+      if (overlay.showDestinationPin)
         _buildPin(
           id: 'destination',
           position: destination,
           label: destinationLabel,
         ),
     };
-    final polylines = _buildRoutePolylines(tripUiState, activeTrip, routeColor);
-    final cameraIntent = _cameraIntentForState(tripUiState);
+    final polylines = overlay.showRoute
+        ? _buildRoutePolylines(activeTrip, routeColor)
+        : const {};
+    final cameraIntent = overlay.cameraIntent;
     final cameraPosition =
         _cameraForIntent(cameraIntent, defaultCamera, pickup, destination);
+    final routeIdentity = _routeIdentityFor(activeTrip, polylines);
 
     final mapState = MapState(
       pins: markers,
       routes: polylines,
       cameraPosition: cameraPosition,
       cameraIntent: cameraIntent,
-      showDrivers: showDrivers,
+      showDrivers: overlay.showDrivers,
+      pinEditingMode: overlay.pinEditingMode,
+      isFollowModeEnabled: overlay.isFollowModeEnabled,
+      fitBoundsRouteId: routeIdentity,
     );
 
     log(
-      'TripMapStateMapper: uiState=${tripUiState.name} '
+      'TripMapStateMapper: intent=${overlay.cameraIntent.name} '
       'drivers=${drivers.length} '
       'tripId=${activeTrip?.id ?? 'none'} '
       'status=${activeTrip?.status.name ?? 'none'} '
@@ -64,75 +69,6 @@ class TripMapStateMapper {
     );
 
     return mapState;
-  }
-
-  bool _showDriversForState(TripUiState state) {
-    return switch (state) {
-      NoActiveTrip() ||
-      PickupSelectionState() ||
-      DestinationSelectionState() ||
-      TripPreviewState() ||
-      RequestSubmittingState() ||
-      MatchingSearchingState() =>
-        true,
-      AssignedPendingState() ||
-      DriverEnRouteState() ||
-      ArrivedAtPickupState() ||
-      InTripState() ||
-      ArrivedDestinationState() ||
-      FinalizationWindowState() ||
-      CompletedReceiptState() ||
-      CanceledState() ||
-      DriverCanceledState() ||
-      MatchFailedState() ||
-      RecoveryRequiredState() =>
-        false,
-    };
-  }
-
-  bool _showPickupPin(TripUiState state) {
-    return switch (state) {
-      NoActiveTrip() ||
-      PickupSelectionState() ||
-      DestinationSelectionState() ||
-      TripPreviewState() ||
-      RequestSubmittingState() ||
-      MatchingSearchingState() ||
-      AssignedPendingState() ||
-      DriverEnRouteState() ||
-      ArrivedAtPickupState() ||
-      InTripState() ||
-      ArrivedDestinationState() ||
-      FinalizationWindowState() ||
-      CompletedReceiptState() ||
-      CanceledState() ||
-      DriverCanceledState() ||
-      MatchFailedState() ||
-      RecoveryRequiredState() =>
-        true,
-    };
-  }
-
-  bool _showDestinationPin(TripUiState state) {
-    return switch (state) {
-      DestinationSelectionState() ||
-      TripPreviewState() ||
-      RequestSubmittingState() ||
-      MatchingSearchingState() ||
-      AssignedPendingState() ||
-      DriverEnRouteState() ||
-      ArrivedAtPickupState() ||
-      InTripState() ||
-      ArrivedDestinationState() ||
-      FinalizationWindowState() ||
-      CompletedReceiptState() ||
-      CanceledState() ||
-      DriverCanceledState() ||
-      MatchFailedState() ||
-      RecoveryRequiredState() =>
-        true,
-      NoActiveTrip() || PickupSelectionState() => false,
-    };
   }
 
   Set<Marker> _buildDriverMarkers(List<DriverLocation> drivers) {
@@ -160,13 +96,9 @@ class TripMapStateMapper {
   }
 
   Set<Polyline> _buildRoutePolylines(
-    TripUiState state,
     Trip? activeTrip,
     Color routeColor,
   ) {
-    if (!_showRouteForState(state)) {
-      return const {};
-    }
     if (activeTrip == null || activeTrip.routePoints.length < 2) {
       return const {};
     }
@@ -180,55 +112,6 @@ class TripMapStateMapper {
         width: 4,
         points: points,
       ),
-    };
-  }
-
-  bool _showRouteForState(TripUiState state) {
-    return switch (state) {
-      TripPreviewState() ||
-      RequestSubmittingState() ||
-      MatchingSearchingState() ||
-      AssignedPendingState() ||
-      DriverEnRouteState() ||
-      ArrivedAtPickupState() ||
-      InTripState() ||
-      ArrivedDestinationState() ||
-      FinalizationWindowState() ||
-      CompletedReceiptState() =>
-        true,
-      NoActiveTrip() ||
-      PickupSelectionState() ||
-      DestinationSelectionState() ||
-      CanceledState() ||
-      DriverCanceledState() ||
-      MatchFailedState() ||
-      RecoveryRequiredState() =>
-        false,
-    };
-  }
-
-  MapCameraIntent _cameraIntentForState(TripUiState state) {
-    return switch (state) {
-      NoActiveTrip() => MapCameraIntent.overview,
-      PickupSelectionState() ||
-      DestinationSelectionState() ||
-      TripPreviewState() ||
-      RequestSubmittingState() ||
-      MatchingSearchingState() ||
-      AssignedPendingState() ||
-      DriverEnRouteState() ||
-      ArrivedAtPickupState() =>
-        MapCameraIntent.pickupFocus,
-      InTripState() ||
-      ArrivedDestinationState() ||
-      FinalizationWindowState() ||
-      CompletedReceiptState() =>
-        MapCameraIntent.destinationFocus,
-      CanceledState() ||
-      DriverCanceledState() ||
-      MatchFailedState() ||
-      RecoveryRequiredState() =>
-        MapCameraIntent.overview,
     };
   }
 
@@ -252,5 +135,15 @@ class TripMapStateMapper {
       case MapCameraIntent.overview:
         return defaultCamera;
     }
+  }
+
+  String? _routeIdentityFor(
+    Trip? activeTrip,
+    Set<Polyline> polylines,
+  ) {
+    if (activeTrip == null || polylines.isEmpty) {
+      return null;
+    }
+    return activeTrip.id;
   }
 }

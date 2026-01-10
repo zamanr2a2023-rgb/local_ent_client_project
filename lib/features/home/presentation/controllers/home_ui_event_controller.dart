@@ -6,6 +6,7 @@ import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart';
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
+import '../../../trips/domain/entities/geo_point.dart';
 import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 
@@ -38,6 +39,10 @@ class HomeUiEventController {
         _handleCancelTripConfirmed();
       case MapRetryTriggered():
         _handleMapRetry();
+      case MapPickupMoved(:final point):
+        _handlePickupMoved(point);
+      case MapDestinationMoved(:final point):
+        _handleDestinationMoved(point);
       case BannerActionTriggered():
       case BannerDismissed():
       case SheetDismissed():
@@ -228,5 +233,23 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _requestRideCubit.reloadDrivers();
+  }
+
+  void _handlePickupMoved(GeoPoint point) {
+    log(
+      'HomeUiEventController: pickup pin moved '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'HomeUiEventController',
+    );
+    _requestRideCubit.updatePickupPoint(point);
+  }
+
+  void _handleDestinationMoved(GeoPoint point) {
+    log(
+      'HomeUiEventController: destination pin moved '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'HomeUiEventController',
+    );
+    _requestRideCubit.updateDestinationPoint(point);
   }
 }

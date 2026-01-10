@@ -51,6 +51,7 @@ HomeModel deriveHomeModel({
   required String destinationLabel,
   required MapState mapState,
   required bool isMapAvailable,
+  required MapOverlayModel mapOverlay,
   bool isRequesting = false,
   bool isCancelling = false,
 }) {
@@ -58,20 +59,15 @@ HomeModel deriveHomeModel({
   final initialSnap = _snapForState(state);
   final scrimMode = _scrimModeForSnap(initialSnap);
   final mapIntent = _mapIntentForState(state);
-  final sheet = _sheetForState(
-    state,
-    l10n,
-    pickupLabel,
-    destinationLabel,
-    isRequesting,
-    isCancelling,
-  );
-  final banner = _bannerForState(state, l10n);
-  final mapOverlay = _mapOverlayFor(
-    sheet,
-    banner,
-    scrimMode != HomeScrimMode.none,
-  );
+  final sheet = mapOverlay.sheet ??
+      _sheetForState(
+        state,
+        l10n,
+        pickupLabel,
+        destinationLabel,
+        isRequesting,
+        isCancelling,
+      );
   final map = HomeMapModel(
     state: mapState,
     isAvailable: isMapAvailable,
@@ -96,6 +92,33 @@ HomeModel deriveHomeModel({
     scrimMode: scrimMode,
     mapIntent: mapIntent,
     mapOverlay: mapOverlay,
+  );
+}
+
+MapOverlayModel deriveMapOverlayModel({
+  required TripUiState state,
+  required AppLocalizations l10n,
+  required String pickupLabel,
+  required String destinationLabel,
+  bool isRequesting = false,
+  bool isCancelling = false,
+}) {
+  final initialSnap = _snapForState(state);
+  final scrimMode = _scrimModeForSnap(initialSnap);
+  final sheet = _sheetForState(
+    state,
+    l10n,
+    pickupLabel,
+    destinationLabel,
+    isRequesting,
+    isCancelling,
+  );
+  final banner = _bannerForState(state, l10n);
+  return _mapOverlayFor(
+    state,
+    sheet,
+    banner,
+    scrimMode != HomeScrimMode.none,
   );
 }
 
@@ -317,6 +340,7 @@ BannerModel? _bannerForState(TripUiState state, AppLocalizations l10n) {
 }
 
 MapOverlayModel _mapOverlayFor(
+  TripUiState state,
   SheetModel? sheet,
   BannerModel? banner,
   bool isMapInteractionLocked,
@@ -330,6 +354,13 @@ MapOverlayModel _mapOverlayFor(
 
   return MapOverlayModel(
     mode: mode,
+    cameraIntent: _cameraIntentForState(state),
+    pinEditingMode: _pinEditingModeForState(state),
+    showDrivers: _showDriversForState(state),
+    showPickupPin: _showPickupPinForState(state),
+    showDestinationPin: _showDestinationPinForState(state),
+    showRoute: _showRouteForState(state),
+    isFollowModeEnabled: _followModeForState(state),
     sheet: sheet,
     banner: banner,
     isMapInteractionLocked: isMapInteractionLocked,
@@ -407,4 +438,149 @@ HomeMapIntent _mapIntentForState(TripUiState state) {
     RecoveryRequiredState() =>
       HomeMapIntent.overview,
   };
+}
+
+MapCameraIntent _cameraIntentForState(TripUiState state) {
+  return switch (state) {
+    NoActiveTrip() => MapCameraIntent.overview,
+    PickupSelectionState() ||
+    DestinationSelectionState() ||
+    TripPreviewState() ||
+    RequestSubmittingState() ||
+    MatchingSearchingState() ||
+    AssignedPendingState() ||
+    DriverEnRouteState() ||
+    ArrivedAtPickupState() =>
+      MapCameraIntent.pickupFocus,
+    InTripState() ||
+    ArrivedDestinationState() ||
+    FinalizationWindowState() ||
+    CompletedReceiptState() =>
+      MapCameraIntent.destinationFocus,
+    CanceledState() ||
+    DriverCanceledState() ||
+    MatchFailedState() ||
+    RecoveryRequiredState() =>
+      MapCameraIntent.overview,
+  };
+}
+
+MapPinEditingMode _pinEditingModeForState(TripUiState state) {
+  return switch (state) {
+    PickupSelectionState() => MapPinEditingMode.pickup,
+    DestinationSelectionState() => MapPinEditingMode.destination,
+    NoActiveTrip() ||
+    TripPreviewState() ||
+    RequestSubmittingState() ||
+    MatchingSearchingState() ||
+    AssignedPendingState() ||
+    DriverEnRouteState() ||
+    ArrivedAtPickupState() ||
+    InTripState() ||
+    ArrivedDestinationState() ||
+    FinalizationWindowState() ||
+    CompletedReceiptState() ||
+    CanceledState() ||
+    DriverCanceledState() ||
+    MatchFailedState() ||
+    RecoveryRequiredState() =>
+      MapPinEditingMode.none,
+  };
+}
+
+bool _showDriversForState(TripUiState state) {
+  return switch (state) {
+    NoActiveTrip() ||
+    PickupSelectionState() ||
+    DestinationSelectionState() ||
+    TripPreviewState() ||
+    RequestSubmittingState() ||
+    MatchingSearchingState() =>
+      true,
+    AssignedPendingState() ||
+    DriverEnRouteState() ||
+    ArrivedAtPickupState() ||
+    InTripState() ||
+    ArrivedDestinationState() ||
+    FinalizationWindowState() ||
+    CompletedReceiptState() ||
+    CanceledState() ||
+    DriverCanceledState() ||
+    MatchFailedState() ||
+    RecoveryRequiredState() =>
+      false,
+  };
+}
+
+bool _showPickupPinForState(TripUiState state) {
+  return switch (state) {
+    NoActiveTrip() ||
+    PickupSelectionState() ||
+    DestinationSelectionState() ||
+    TripPreviewState() ||
+    RequestSubmittingState() ||
+    MatchingSearchingState() ||
+    AssignedPendingState() ||
+    DriverEnRouteState() ||
+    ArrivedAtPickupState() ||
+    InTripState() ||
+    ArrivedDestinationState() ||
+    FinalizationWindowState() ||
+    CompletedReceiptState() ||
+    CanceledState() ||
+    DriverCanceledState() ||
+    MatchFailedState() ||
+    RecoveryRequiredState() =>
+      true,
+  };
+}
+
+bool _showDestinationPinForState(TripUiState state) {
+  return switch (state) {
+    DestinationSelectionState() ||
+    TripPreviewState() ||
+    RequestSubmittingState() ||
+    MatchingSearchingState() ||
+    AssignedPendingState() ||
+    DriverEnRouteState() ||
+    ArrivedAtPickupState() ||
+    InTripState() ||
+    ArrivedDestinationState() ||
+    FinalizationWindowState() ||
+    CompletedReceiptState() ||
+    CanceledState() ||
+    DriverCanceledState() ||
+    MatchFailedState() ||
+    RecoveryRequiredState() =>
+      true,
+    NoActiveTrip() || PickupSelectionState() => false,
+  };
+}
+
+bool _showRouteForState(TripUiState state) {
+  return switch (state) {
+    TripPreviewState() ||
+    RequestSubmittingState() ||
+    MatchingSearchingState() ||
+    AssignedPendingState() ||
+    DriverEnRouteState() ||
+    ArrivedAtPickupState() ||
+    InTripState() ||
+    ArrivedDestinationState() ||
+    FinalizationWindowState() ||
+    CompletedReceiptState() =>
+      true,
+    NoActiveTrip() ||
+    PickupSelectionState() ||
+    DestinationSelectionState() ||
+    CanceledState() ||
+    DriverCanceledState() ||
+    MatchFailedState() ||
+    RecoveryRequiredState() =>
+      false,
+  };
+}
+
+bool _followModeForState(TripUiState state) {
+  return state is InTripState;
 }

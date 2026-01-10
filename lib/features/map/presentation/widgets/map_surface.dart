@@ -16,6 +16,10 @@ class MapSurface extends StatefulWidget {
     this.overlay,
     this.maxOverlayHeightFactor = 0.35,
     this.routePreview,
+    this.onMapCreated,
+    this.onCameraMove,
+    this.onCameraMoveStarted,
+    this.onCameraIdle,
   });
 
   final CameraPosition cameraPosition;
@@ -25,6 +29,10 @@ class MapSurface extends StatefulWidget {
   final MapSurfaceRoutePreview? routePreview;
   final Widget? overlay;
   final double maxOverlayHeightFactor;
+  final ValueChanged<GoogleMapController>? onMapCreated;
+  final ValueChanged<CameraPosition>? onCameraMove;
+  final VoidCallback? onCameraMoveStarted;
+  final VoidCallback? onCameraIdle;
 
   @override
   State<MapSurface> createState() => _MapSurfaceState();
@@ -55,6 +63,10 @@ class _MapSurfaceState extends State<MapSurface> {
                   myLocationEnabled: true,
                   padding: mapPadding,
                   disabledPlaceholder: disabledPlaceholder,
+                  onMapCreated: widget.onMapCreated,
+                  onCameraMove: widget.onCameraMove,
+                  onCameraMoveStarted: widget.onCameraMoveStarted,
+                  onCameraIdle: widget.onCameraIdle,
                 )
               : disabledPlaceholder,
         ),
