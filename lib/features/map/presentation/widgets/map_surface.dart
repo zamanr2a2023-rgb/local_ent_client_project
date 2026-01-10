@@ -71,6 +71,9 @@ class _MapSurfaceState extends State<MapSurface> {
               expandedContent: widget.overlayExpandedContent,
               isExpanded: _isExpanded,
               onToggle: () {
+                debugPrint(
+                  'MapSurface: toggling overlay to ${_isExpanded ? 'collapsed' : 'expanded'}.',
+                );
                 setState(() {
                   _isExpanded = !_isExpanded;
                 });
@@ -143,18 +146,23 @@ class _MapSurfaceOverlay extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacingSemantics.gapInline),
-          AnimatedCrossFade(
-            firstChild: Text(
-              collapsedMessage,
-              style: Theme.of(context).textTheme.bodyMedium,
+          Expanded(
+            child: AnimatedCrossFade(
+              firstChild: Align(
+                alignment: Alignment.topLeft,
+                child: Text(
+                  collapsedMessage,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+              secondChild: SingleChildScrollView(
+                child: expandedContent,
+              ),
+              crossFadeState: isExpanded
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              duration: const Duration(milliseconds: 200),
             ),
-            secondChild: SingleChildScrollView(
-              child: expandedContent,
-            ),
-            crossFadeState: isExpanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: const Duration(milliseconds: 200),
           ),
         ],
       ),
