@@ -12,7 +12,7 @@ import '../../../../app/widgets/app_card.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
-import 'create_reservation_screen.dart';
+import 'reservation_form_sheet.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/use_cases/fetch_reservations.dart';
 
@@ -113,6 +113,11 @@ class _ReservationsViewState extends State<_ReservationsView> {
                   }
                   return _ReservationCard(
                     reservation: state.reservations[index - 1],
+                    onEdit: () => _openEditReservation(
+                      context,
+                      state.clientId,
+                      state.reservations[index - 1],
+                    ),
                   );
                 },
                 separatorBuilder: (context, index) =>
@@ -129,12 +134,40 @@ class _ReservationsViewState extends State<_ReservationsView> {
     BuildContext context,
     String clientId,
   ) async {
-    final reservation = await Navigator.of(context).push<Reservation>(
-      MaterialPageRoute(
-        builder: (_) => CreateReservationScreen(clientId: clientId),
-      ),
+    log('ReservationsScreen: opening create sheet.',
+        name: 'ReservationsScreen');
+    final reservation = await showModalBottomSheet<Reservation>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ReservationFormSheet(clientId: clientId),
     );
     if (!context.mounted || reservation == null) {
+      return;
+    }
+    context.read<ReservationsCubit>().loadReservations(clientId);
+  }
+
+  Future<void> _openEditReservation(
+    BuildContext context,
+    String? clientId,
+    Reservation reservation,
+  ) async {
+    if (clientId == null) {
+      return;
+    }
+    log('ReservationsScreen: opening edit sheet for ${reservation.id}.',
+        name: 'ReservationsScreen');
+    final result = await showModalBottomSheet<Reservation>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ReservationFormSheet(
+        clientId: clientId,
+        reservation: reservation,
+      ),
+    );
+    if (!context.mounted || result == null) {
       return;
     }
     context.read<ReservationsCubit>().loadReservations(clientId);
@@ -142,9 +175,13 @@ class _ReservationsViewState extends State<_ReservationsView> {
 }
 
 class _ReservationCard extends StatelessWidget {
-  const _ReservationCard({required this.reservation});
+  const _ReservationCard({
+    required this.reservation,
+    required this.onEdit,
+  });
 
   final Reservation reservation;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +199,8 @@ class _ReservationCard extends StatelessWidget {
     final dropoffLongitude =
         formatDecimal(context, reservation.dropoff.longitude, 4);
     final statusText = _statusLabel(context, reservation.status);
+
+    final isEditable = reservation.status == ReservationStatus.scheduled;
 
     return AppCard(
       child: Padding(
@@ -197,6 +236,14 @@ class _ReservationCard extends StatelessWidget {
                 dropoffLongitude,
               ),
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.editReservationCta,
+              onPressed: isEditable ? onEdit : null,
+              isFullWidth: true,
+              variant: AppButtonVariant.secondary,
+              size: AppButtonSize.sm,
             ),
           ],
         ),

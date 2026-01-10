@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/l10n/app_localizations.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -13,6 +14,8 @@ import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../auth/domain/use_cases/sign_out_session.dart';
 import '../../../auth/domain/entities/user_account.dart';
+import '../../../../app/router/app_role.dart';
+import '../../../../app/router/routes.dart';
 import '../../domain/entities/driver_profile.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/use_cases/fetch_driver_profile.dart';
@@ -93,38 +96,14 @@ class _AccountViewState extends State<_AccountView> {
               return ListView(
                 padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 children: [
-                  AppCard(
-                    child: Padding(
-                      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            profile.displayName,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          if (profile.email != null) ...[
-                            SizedBox(height: AppSpacingSemantics.gapCompact),
-                            Text(
-                              profile.email!,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ],
-                          SizedBox(height: AppSpacingSemantics.gapStack),
-                          Text(
-                            l10n.accountBalanceLabel(
-                              (profile.balanceCents / 100).toStringAsFixed(2),
-                            ),
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
+                  _ProfileCard(profile: profile),
+                  SizedBox(height: AppSpacingSemantics.gapSection),
+                  _RoleSwitcherCard(
+                    roleLabel: _roleLabel(l10n, profile.role),
+                    onSwitchRole: () => _openRoleSwitcher(context, profile.role),
                   ),
-                  if (state.driverProfile != null) ...[
-                    SizedBox(height: AppSpacingSemantics.gapSection),
-                    _DriverProfileCard(profile: state.driverProfile!),
-                  ],
+                  SizedBox(height: AppSpacingSemantics.gapSection),
+                  ..._roleSections(context, state),
                   SizedBox(height: AppSpacingSemantics.gapSection),
                   AppButton(
                     label: l10n.ctaSignOut,
@@ -139,6 +118,206 @@ class _AccountViewState extends State<_AccountView> {
               );
           }
         },
+      ),
+    );
+  }
+
+  List<Widget> _roleSections(BuildContext context, AccountState state) {
+    final profile = state.profile;
+    if (profile == null) {
+      return [];
+    }
+    switch (profile.role) {
+      case UserRole.client:
+        return [
+          _ClientProfileCard(profile: profile),
+        ];
+      case UserRole.driver:
+        if (state.driverProfile == null) {
+          return [
+            _DriverProfileEmptyCard(),
+          ];
+        }
+        return [
+          _DriverProfileCard(profile: state.driverProfile!),
+        ];
+      case UserRole.admin:
+        return [
+          const _AdminProfileCard(),
+        ];
+    }
+  }
+
+  String _roleLabel(AppLocalizations l10n, UserRole role) {
+    switch (role) {
+      case UserRole.client:
+        return l10n.roleClientLabel;
+      case UserRole.driver:
+        return l10n.roleDriverLabel;
+      case UserRole.admin:
+        return l10n.roleAdminLabel;
+    }
+  }
+
+  Future<void> _openRoleSwitcher(
+    BuildContext context,
+    UserRole currentRole,
+  ) async {
+    log('AccountView: opening role switcher.', name: 'AccountView');
+    final selectedRole = await showModalBottomSheet<UserRole>(
+      context: context,
+      useSafeArea: true,
+      builder: (_) => _RoleSwitchSheet(currentRole: currentRole),
+    );
+    if (!context.mounted || selectedRole == null) {
+      return;
+    }
+    _switchRole(context, selectedRole);
+  }
+
+  void _switchRole(BuildContext context, UserRole role) {
+    log('AccountView: switching role to ${role.name}.', name: 'AccountView');
+    final targetRole = switch (role) {
+      UserRole.client => AppRole.client,
+      UserRole.driver => AppRole.driver,
+      UserRole.admin => AppRole.admin,
+    };
+    final targetRoute = switch (role) {
+      UserRole.client => AppRoutes.clientHome,
+      UserRole.driver => AppRoutes.driverHome,
+      UserRole.admin => AppRoutes.adminHome,
+    };
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      targetRoute,
+      (_) => false,
+      arguments: targetRole,
+    );
+  }
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              profile.displayName,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            if (profile.email != null) ...[
+              SizedBox(height: AppSpacingSemantics.gapCompact),
+              Text(
+                profile.email!,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+            if (profile.phoneNumber != null) ...[
+              SizedBox(height: AppSpacingSemantics.gapCompact),
+              Text(
+                profile.phoneNumber!,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+            if (profile.isSuspended) ...[
+              SizedBox(height: AppSpacingSemantics.gapStack),
+              Text(
+                context.l10n.accountSuspendedLabel,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleSwitcherCard extends StatelessWidget {
+  const _RoleSwitcherCard({
+    required this.roleLabel,
+    required this.onSwitchRole,
+  });
+
+  final String roleLabel;
+  final VoidCallback onSwitchRole;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.accountRoleSectionTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              l10n.accountRoleSectionSubtitle(roleLabel),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.accountRoleSwitchCta,
+              onPressed: onSwitchRole,
+              isFullWidth: true,
+              variant: AppButtonVariant.secondary,
+              size: AppButtonSize.sm,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClientProfileCard extends StatelessWidget {
+  const _ClientProfileCard({required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.accountClientSectionTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              l10n.accountBalanceLabel(
+                (profile.balanceCents / 100).toStringAsFixed(2),
+              ),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              l10n.accountDebtLimitLabel(
+                (profile.debtLimitCents / 100).toStringAsFixed(2),
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -184,6 +363,110 @@ class _DriverProfileCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _DriverProfileEmptyCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        child: Text(
+          context.l10n.accountDriverMissingMessage,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+    );
+  }
+}
+
+class _AdminProfileCard extends StatelessWidget {
+  const _AdminProfileCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.accountAdminSectionTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              context.l10n.accountAdminSectionMessage,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleSwitchSheet extends StatelessWidget {
+  const _RoleSwitchSheet({required this.currentRole});
+
+  final UserRole currentRole;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.accountRoleSwitchTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          SizedBox(height: AppSpacingSemantics.gapInline),
+          Text(
+            l10n.accountRoleSwitchMessage,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          SizedBox(height: AppSpacingSemantics.gapSection),
+          ...UserRole.values.map(
+            (role) => Padding(
+              padding: EdgeInsets.only(bottom: AppSpacingSemantics.gapInline),
+              child: AppButton(
+                label: _roleLabelForSwitch(l10n, role),
+                onPressed: role == currentRole
+                    ? null
+                    : () => Navigator.of(context).pop(role),
+                isFullWidth: true,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
+              ),
+            ),
+          ),
+          SizedBox(height: AppSpacingSemantics.gapStack),
+          AppButton(
+            label: l10n.cancelAction,
+            onPressed: () => Navigator.of(context).pop(),
+            isFullWidth: true,
+            variant: AppButtonVariant.secondary,
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _roleLabelForSwitch(AppLocalizations l10n, UserRole role) {
+    switch (role) {
+      case UserRole.client:
+        return l10n.roleClientLabel;
+      case UserRole.driver:
+        return l10n.roleDriverLabel;
+      case UserRole.admin:
+        return l10n.roleAdminLabel;
+    }
   }
 }
 

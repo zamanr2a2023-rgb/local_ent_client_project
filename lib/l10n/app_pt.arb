@@ -1059,5 +1059,39 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "accountDebtLimitLabel": "Limite de dívida {amount} €",
+  "@accountDebtLimitLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "accountSuspendedLabel": "Conta suspensa",
+  "accountRoleSectionTitle": "Função",
+  "accountRoleSectionSubtitle": "Função atual: {role}",
+  "@accountRoleSectionSubtitle": {
+    "placeholders": {
+      "role": {}
+    }
+  },
+  "accountRoleSwitchCta": "Mudar função",
+  "accountRoleSwitchTitle": "Mudar função",
+  "accountRoleSwitchMessage": "Escolha a experiência que pretende abrir.",
+  "accountClientSectionTitle": "Detalhes do cliente",
+  "accountDriverMissingMessage": "Os detalhes do motorista ainda não estão disponíveis.",
+  "accountAdminSectionTitle": "Visão geral de administração",
+  "accountAdminSectionMessage": "Faça a gestão da frota, utilizadores e relatórios na área de administração.",
+  "tripTimelineTitle": "Linha temporal da viagem",
+  "tripTimelineOverviewTitle": "Resumo da viagem",
+  "tripDateFieldLabel": "Data",
+  "tripTimeFieldLabel": "Hora",
+  "tripRouteLabel": "Percurso",
+  "tripMapTitle": "Mapa do percurso",
+  "reservationSelectPickupCta": "Selecionar recolha",
+  "reservationSelectDestinationCta": "Selecionar destino",
+  "reservationLocationPlaceholder": "Selecionar localização",
+  "editReservationTitle": "Editar reserva",
+  "updateReservationSubmitCta": "Guardar alterações",
+  "editReservationCta": "Editar reserva",
+  "updateReservationErrorTitle": "Não foi possível atualizar a reserva"
 }

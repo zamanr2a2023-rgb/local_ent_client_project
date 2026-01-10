@@ -525,10 +525,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createReservationTitle => 'New reservation';
 
   @override
+  String get editReservationTitle => 'Edit reservation';
+
+  @override
   String get createReservationSubmitCta => 'Confirm reservation';
 
   @override
+  String get updateReservationSubmitCta => 'Save changes';
+
+  @override
+  String get editReservationCta => 'Edit reservation';
+
+  @override
   String get createReservationErrorTitle => 'Unable to create reservation';
+
+  @override
+  String get updateReservationErrorTitle => 'Unable to update reservation';
 
   @override
   String get reservationDateLabel => 'Reservation date';
@@ -564,6 +576,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reservationPickupLongitudeLabel => 'Pickup longitude';
 
   @override
+  String get reservationSelectPickupCta => 'Select pickup';
+
+  @override
   String get reservationDestinationSectionTitle => 'Destination';
 
   @override
@@ -571,6 +586,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reservationDestinationLongitudeLabel => 'Destination longitude';
+
+  @override
+  String get reservationSelectDestinationCta => 'Select destination';
+
+  @override
+  String get reservationLocationPlaceholder => 'Select a location';
 
   @override
   String get reservationPastTimeError =>
@@ -657,6 +678,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tripTimelineTitle => 'Trip timeline';
+
+  @override
+  String get tripTimelineOverviewTitle => 'Trip overview';
+
+  @override
+  String get tripDateFieldLabel => 'Date';
+
+  @override
+  String get tripTimeFieldLabel => 'Time';
+
+  @override
+  String get tripRouteLabel => 'Route';
+
+  @override
+  String get tripMapTitle => 'Route map';
+
+  @override
   String get accountTitle => 'Account';
 
   @override
@@ -681,6 +720,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountBalanceLabel(Object amount) {
     return 'Balance $amount €';
   }
+
+  @override
+  String accountDebtLimitLabel(Object amount) {
+    return 'Debt limit $amount €';
+  }
+
+  @override
+  String get accountSuspendedLabel => 'Account suspended';
+
+  @override
+  String get accountRoleSectionTitle => 'Role';
+
+  @override
+  String accountRoleSectionSubtitle(Object role) {
+    return 'Current role: $role';
+  }
+
+  @override
+  String get accountRoleSwitchCta => 'Switch role';
+
+  @override
+  String get accountRoleSwitchTitle => 'Switch role';
+
+  @override
+  String get accountRoleSwitchMessage => 'Choose the experience you want to open.';
+
+  @override
+  String get accountClientSectionTitle => 'Client details';
+
+  @override
+  String get accountDriverMissingMessage => 'Driver details are not available yet.';
+
+  @override
+  String get accountAdminSectionTitle => 'Admin overview';
+
+  @override
+  String get accountAdminSectionMessage =>
+      'Manage fleet, users, and reports from the admin area.';
 
   @override
   String get driverProfileTitle => 'Driver profile';
