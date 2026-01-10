@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -44,13 +46,24 @@ class TripMapStateMapper {
     final cameraPosition =
         _cameraForIntent(cameraIntent, defaultCamera, pickup, destination);
 
-    return MapState(
+    final mapState = MapState(
       pins: markers,
       routes: polylines,
       cameraPosition: cameraPosition,
       cameraIntent: cameraIntent,
       showDrivers: showDrivers,
     );
+
+    log(
+      'TripMapStateMapper: uiState=${tripUiState.name} '
+      'drivers=${drivers.length} '
+      'tripId=${activeTrip?.id ?? 'none'} '
+      'status=${activeTrip?.status.name ?? 'none'} '
+      'mapState=(${mapState.summary()}).',
+      name: 'TripMapStateMapper',
+    );
+
+    return mapState;
   }
 
   bool _showDriversForState(TripUiState state) {
