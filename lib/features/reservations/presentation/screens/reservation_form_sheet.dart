@@ -12,7 +12,7 @@ import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
-import '../../../home/presentation/bloc/trip_ui_state.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../home/presentation/widgets/sheets/destination_selection_sheet.dart';
 import '../../../home/presentation/widgets/sheets/pickup_selection_sheet.dart';
 import '../../../map/presentation/widgets/map_view.dart';
@@ -503,14 +503,14 @@ class _ReservationLocationSelectionSheetState
             ),
             if (widget.type == ReservationLocationType.pickup)
               PickupSelectionSheet(
-                tripUiState: TripUiState.pickupSelection,
+                tripUiState: const PickupSelectionState(),
                 pickupValue: _formatCoordinateLabel(context, _selectedPoint),
                 onConfirmPickup: _confirmSelection,
                 onCancel: () => Navigator.of(context).pop(),
               )
             else
               DestinationSelectionSheet(
-                tripUiState: TripUiState.destinationSelection,
+                tripUiState: const DestinationSelectionState(),
                 destinationValue: _formatCoordinateLabel(context, _selectedPoint),
                 onConfirmDestination: _confirmSelection,
                 onBack: () => Navigator.of(context).pop(),

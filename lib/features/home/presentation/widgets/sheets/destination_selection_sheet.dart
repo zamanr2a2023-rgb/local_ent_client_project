@@ -5,7 +5,7 @@ import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/theme/typography.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_text_field.dart';
-import '../../bloc/trip_ui_state.dart';
+import '../../../../../app/home/controller/trip_ui_state.dart';
 
 class DestinationSelectionSheet extends StatelessWidget {
   const DestinationSelectionSheet({
@@ -24,7 +24,7 @@ class DestinationSelectionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canConfirm = tripUiState == TripUiState.destinationSelection;
+    final canConfirm = tripUiState is DestinationSelectionState;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(

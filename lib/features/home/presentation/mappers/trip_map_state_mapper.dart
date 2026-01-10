@@ -6,7 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../map/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
-import '../bloc/trip_ui_state.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
 import '../models/map_state.dart';
 
 class TripMapStateMapper {
@@ -67,74 +67,72 @@ class TripMapStateMapper {
   }
 
   bool _showDriversForState(TripUiState state) {
-    switch (state) {
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
-      case TripUiState.destinationSelection:
-      case TripUiState.tripPreview:
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-        return true;
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.matchFailed:
-      case TripUiState.recoveryRequired:
-        return false;
-    }
+    return switch (state) {
+      NoActiveTrip() ||
+      PickupSelectionState() ||
+      DestinationSelectionState() ||
+      TripPreviewState() ||
+      RequestSubmittingState() ||
+      MatchingSearchingState() =>
+        true,
+      AssignedPendingState() ||
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() ||
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() ||
+      CanceledState() ||
+      DriverCanceledState() ||
+      MatchFailedState() ||
+      RecoveryRequiredState() =>
+        false,
+    };
   }
 
   bool _showPickupPin(TripUiState state) {
-    switch (state) {
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
-      case TripUiState.destinationSelection:
-      case TripUiState.tripPreview:
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.matchFailed:
-      case TripUiState.recoveryRequired:
-        return true;
-    }
+    return switch (state) {
+      NoActiveTrip() ||
+      PickupSelectionState() ||
+      DestinationSelectionState() ||
+      TripPreviewState() ||
+      RequestSubmittingState() ||
+      MatchingSearchingState() ||
+      AssignedPendingState() ||
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() ||
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() ||
+      CanceledState() ||
+      DriverCanceledState() ||
+      MatchFailedState() ||
+      RecoveryRequiredState() =>
+        true,
+    };
   }
 
   bool _showDestinationPin(TripUiState state) {
-    switch (state) {
-      case TripUiState.destinationSelection:
-      case TripUiState.tripPreview:
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.matchFailed:
-      case TripUiState.recoveryRequired:
-        return true;
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
-        return false;
-    }
+    return switch (state) {
+      DestinationSelectionState() ||
+      TripPreviewState() ||
+      RequestSubmittingState() ||
+      MatchingSearchingState() ||
+      AssignedPendingState() ||
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() ||
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() ||
+      CanceledState() ||
+      DriverCanceledState() ||
+      MatchFailedState() ||
+      RecoveryRequiredState() =>
+        true,
+      NoActiveTrip() || PickupSelectionState() => false,
+    };
   }
 
   Set<Marker> _buildDriverMarkers(List<DriverLocation> drivers) {
@@ -186,53 +184,52 @@ class TripMapStateMapper {
   }
 
   bool _showRouteForState(TripUiState state) {
-    switch (state) {
-      case TripUiState.tripPreview:
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
-        return true;
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
-      case TripUiState.destinationSelection:
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.matchFailed:
-      case TripUiState.recoveryRequired:
-        return false;
-    }
+    return switch (state) {
+      TripPreviewState() ||
+      RequestSubmittingState() ||
+      MatchingSearchingState() ||
+      AssignedPendingState() ||
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() ||
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() =>
+        true,
+      NoActiveTrip() ||
+      PickupSelectionState() ||
+      DestinationSelectionState() ||
+      CanceledState() ||
+      DriverCanceledState() ||
+      MatchFailedState() ||
+      RecoveryRequiredState() =>
+        false,
+    };
   }
 
   MapCameraIntent _cameraIntentForState(TripUiState state) {
-    switch (state) {
-      case TripUiState.noActiveTrip:
-        return MapCameraIntent.overview;
-      case TripUiState.pickupSelection:
-      case TripUiState.destinationSelection:
-      case TripUiState.tripPreview:
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-        return MapCameraIntent.pickupFocus;
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
-        return MapCameraIntent.destinationFocus;
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.matchFailed:
-      case TripUiState.recoveryRequired:
-        return MapCameraIntent.overview;
-    }
+    return switch (state) {
+      NoActiveTrip() => MapCameraIntent.overview,
+      PickupSelectionState() ||
+      DestinationSelectionState() ||
+      TripPreviewState() ||
+      RequestSubmittingState() ||
+      MatchingSearchingState() ||
+      AssignedPendingState() ||
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() =>
+        MapCameraIntent.pickupFocus,
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() =>
+        MapCameraIntent.destinationFocus,
+      CanceledState() ||
+      DriverCanceledState() ||
+      MatchFailedState() ||
+      RecoveryRequiredState() =>
+        MapCameraIntent.overview,
+    };
   }
 
   CameraPosition _cameraForIntent(

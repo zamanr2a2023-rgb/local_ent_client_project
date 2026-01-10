@@ -5,7 +5,7 @@ import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/theme/typography.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_text_field.dart';
-import '../../bloc/trip_ui_state.dart';
+import '../../../../../app/home/controller/trip_ui_state.dart';
 
 class TripPreviewSheet extends StatelessWidget {
   const TripPreviewSheet({
@@ -28,7 +28,7 @@ class TripPreviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canRequest = tripUiState == TripUiState.tripPreview && !isRequesting;
+    final canRequest = tripUiState is TripPreviewState && !isRequesting;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
