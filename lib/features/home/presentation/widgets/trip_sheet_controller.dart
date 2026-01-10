@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_sheet_tokens.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_surface.dart';
-import '../bloc/trip_ui_state.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
 
 typedef TripSheetContentBuilder = Widget Function(
   BuildContext context,
@@ -170,29 +170,29 @@ class _TripSheetControllerState extends State<TripSheetController> {
   }
 
   double _snapForState(TripUiState state) {
-    switch (state) {
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
-      case TripUiState.destinationSelection:
-      case TripUiState.tripPreview:
-        return AppSheetTokens.peek;
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-      case TripUiState.assignedPending:
-        return AppSheetTokens.half;
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
-        return AppSheetTokens.full;
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.matchFailed:
-      case TripUiState.recoveryRequired:
-        return AppSheetTokens.peek;
-    }
+    return switch (state) {
+      NoActiveTrip() ||
+      PickupSelectionState() ||
+      DestinationSelectionState() ||
+      TripPreviewState() =>
+        AppSheetTokens.peek,
+      RequestSubmittingState() ||
+      MatchingSearchingState() ||
+      AssignedPendingState() =>
+        AppSheetTokens.half,
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() ||
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() =>
+        AppSheetTokens.full,
+      CanceledState() ||
+      DriverCanceledState() ||
+      MatchFailedState() ||
+      RecoveryRequiredState() =>
+        AppSheetTokens.peek,
+    };
   }
 }
 

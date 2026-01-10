@@ -4,7 +4,7 @@ import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_state_view.dart';
-import '../../bloc/trip_ui_state.dart';
+import '../../../../../app/home/controller/trip_ui_state.dart';
 
 class RequestingTripSheet extends StatelessWidget {
   const RequestingTripSheet({
@@ -25,13 +25,13 @@ class RequestingTripSheet extends StatelessWidget {
     final l10n = context.l10n;
 
     switch (tripUiState) {
-      case TripUiState.requestSubmitting:
+      case RequestSubmittingState():
         return AppStateView(
           variant: AppStateViewVariant.loading,
           title: l10n.clientRequestingRideTitle,
           message: l10n.clientRequestingRideMessage,
         );
-      case TripUiState.matchingSearching:
+      case MatchingSearchingState():
         return AppStateView(
           variant: AppStateViewVariant.loading,
           title: l10n.clientRequestingRideTitle,
@@ -43,7 +43,7 @@ class RequestingTripSheet extends StatelessWidget {
             isFullWidth: true,
           ),
         );
-      case TripUiState.matchFailed:
+      case MatchFailedState():
         return AppStateView(
           variant: AppStateViewVariant.error,
           title: l10n.clientRequestFailedTitle,
@@ -55,7 +55,7 @@ class RequestingTripSheet extends StatelessWidget {
             isFullWidth: true,
           ),
         );
-      case TripUiState.canceled:
+      case CanceledState():
         return AppStateView(
           variant: AppStateViewVariant.empty,
           title: l10n.clientTripCancelledTitle,
@@ -67,7 +67,7 @@ class RequestingTripSheet extends StatelessWidget {
             isFullWidth: true,
           ),
         );
-      case TripUiState.driverCanceled:
+      case DriverCanceledState():
         return AppStateView(
           variant: AppStateViewVariant.empty,
           title: l10n.clientTripCancelledByDriverTitle,
@@ -79,7 +79,7 @@ class RequestingTripSheet extends StatelessWidget {
             isFullWidth: true,
           ),
         );
-      case TripUiState.recoveryRequired:
+      case RecoveryRequiredState():
         return AppStateView(
           variant: AppStateViewVariant.error,
           title: l10n.tripTrackingTitle,
@@ -91,17 +91,17 @@ class RequestingTripSheet extends StatelessWidget {
             isFullWidth: true,
           ),
         );
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
-      case TripUiState.destinationSelection:
-      case TripUiState.tripPreview:
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
+      case NoActiveTrip():
+      case PickupSelectionState():
+      case DestinationSelectionState():
+      case TripPreviewState():
+      case AssignedPendingState():
+      case DriverEnRouteState():
+      case ArrivedAtPickupState():
+      case InTripState():
+      case ArrivedDestinationState():
+      case FinalizationWindowState():
+      case CompletedReceiptState():
         return Padding(
           padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
           child: AppStateView(

@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import '../../../trips/domain/entities/trip_status.dart';
-import '../bloc/trip_ui_state.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
 
 class TripUiStateMapper {
   const TripUiStateMapper();
@@ -9,39 +9,27 @@ class TripUiStateMapper {
   TripUiState fromStatus(TripStatus? status) {
     if (status == null) {
       log(
-        'TripUiStateMapper: status=<null> -> ${TripUiState.noActiveTrip.name}.',
+        'TripUiStateMapper: status=<null> -> ${const NoActiveTrip().name}.',
         name: 'TripUiStateMapper',
       );
-      return TripUiState.noActiveTrip;
+      return const NoActiveTrip();
     }
 
     final nextState = switch (status) {
-      case TripStatus.requested:
-        TripUiState.matchingSearching;
-      case TripStatus.assigned:
-        TripUiState.assignedPending;
-      case TripStatus.accepted:
-      case TripStatus.enRoute:
-        TripUiState.driverEnRoute;
-      case TripStatus.arrived:
-        TripUiState.arrivedAtPickup;
-      case TripStatus.inTrip:
-        TripUiState.inTrip;
-      case TripStatus.atDestination:
-        TripUiState.arrivedDestination;
-      case TripStatus.extensionWindow:
-        TripUiState.finalizationWindow;
-      case TripStatus.finalized:
-      case TripStatus.charged:
-        TripUiState.completedReceipt;
-      case TripStatus.declined:
-        TripUiState.matchFailed;
-      case TripStatus.cancelledByClient:
-        TripUiState.canceled;
-      case TripStatus.cancelledByDriver:
-        TripUiState.driverCanceled;
-      case TripStatus.noShow:
-        TripUiState.recoveryRequired;
+      TripStatus.requested => const MatchingSearchingState(),
+      TripStatus.assigned => const AssignedPendingState(),
+      TripStatus.accepted || TripStatus.enRoute =>
+        const DriverEnRouteState(),
+      TripStatus.arrived => const ArrivedAtPickupState(),
+      TripStatus.inTrip => const InTripState(),
+      TripStatus.atDestination => const ArrivedDestinationState(),
+      TripStatus.extensionWindow => const FinalizationWindowState(),
+      TripStatus.finalized || TripStatus.charged =>
+        const CompletedReceiptState(),
+      TripStatus.declined => const MatchFailedState(),
+      TripStatus.cancelledByClient => const CanceledState(),
+      TripStatus.cancelledByDriver => const DriverCanceledState(),
+      TripStatus.noShow => const RecoveryRequiredState(),
     };
 
     log(

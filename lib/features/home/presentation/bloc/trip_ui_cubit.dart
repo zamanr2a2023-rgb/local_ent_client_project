@@ -3,13 +3,13 @@ import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../trips/domain/entities/trip_status.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
 import '../mappers/trip_ui_state_mapper.dart';
-import 'trip_ui_state.dart';
 
 class TripUiCubit extends Cubit<TripUiState> {
   TripUiCubit({TripUiStateMapper? mapper})
       : _mapper = mapper ?? const TripUiStateMapper(),
-        super(TripUiState.noActiveTrip);
+        super(const NoActiveTrip());
 
   final TripUiStateMapper _mapper;
 
@@ -32,7 +32,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         'TripUiCubit: invalid transition ${state.name} → ${next.name}, forcing recoveryRequired.',
         name: 'TripUiCubit',
       );
-      emit(TripUiState.recoveryRequired);
+      emit(const RecoveryRequiredState());
       return;
     }
 
@@ -48,7 +48,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       return true;
     }
 
-    if (to == TripUiState.recoveryRequired) {
+    if (to is RecoveryRequiredState) {
       return true;
     }
 
@@ -66,7 +66,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         'TripUiCubit: hydration transition ${state.name} → ${next.name} not allowed, forcing recoveryRequired.',
         name: 'TripUiCubit',
       );
-      emit(TripUiState.recoveryRequired);
+      emit(const RecoveryRequiredState());
       return;
     }
 
@@ -78,72 +78,72 @@ class TripUiCubit extends Cubit<TripUiState> {
   }
 
   static const Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
-    TripUiState.noActiveTrip: {
-      TripUiState.pickupSelection,
+    NoActiveTrip(): {
+      PickupSelectionState(),
     },
-    TripUiState.pickupSelection: {
-      TripUiState.destinationSelection,
-      TripUiState.noActiveTrip,
+    PickupSelectionState(): {
+      DestinationSelectionState(),
+      NoActiveTrip(),
     },
-    TripUiState.destinationSelection: {
-      TripUiState.tripPreview,
-      TripUiState.pickupSelection,
+    DestinationSelectionState(): {
+      TripPreviewState(),
+      PickupSelectionState(),
     },
-    TripUiState.tripPreview: {
-      TripUiState.requestSubmitting,
-      TripUiState.destinationSelection,
-      TripUiState.noActiveTrip,
+    TripPreviewState(): {
+      RequestSubmittingState(),
+      DestinationSelectionState(),
+      NoActiveTrip(),
     },
-    TripUiState.requestSubmitting: {
-      TripUiState.matchingSearching,
-      TripUiState.matchFailed,
-      TripUiState.canceled,
+    RequestSubmittingState(): {
+      MatchingSearchingState(),
+      MatchFailedState(),
+      CanceledState(),
     },
-    TripUiState.matchingSearching: {
-      TripUiState.assignedPending,
-      TripUiState.matchFailed,
-      TripUiState.canceled,
+    MatchingSearchingState(): {
+      AssignedPendingState(),
+      MatchFailedState(),
+      CanceledState(),
     },
-    TripUiState.assignedPending: {
-      TripUiState.driverEnRoute,
-      TripUiState.matchFailed,
-      TripUiState.canceled,
-      TripUiState.driverCanceled,
+    AssignedPendingState(): {
+      DriverEnRouteState(),
+      MatchFailedState(),
+      CanceledState(),
+      DriverCanceledState(),
     },
-    TripUiState.driverEnRoute: {
-      TripUiState.arrivedAtPickup,
-      TripUiState.canceled,
-      TripUiState.driverCanceled,
+    DriverEnRouteState(): {
+      ArrivedAtPickupState(),
+      CanceledState(),
+      DriverCanceledState(),
     },
-    TripUiState.arrivedAtPickup: {
-      TripUiState.inTrip,
-      TripUiState.canceled,
-      TripUiState.driverCanceled,
+    ArrivedAtPickupState(): {
+      InTripState(),
+      CanceledState(),
+      DriverCanceledState(),
     },
-    TripUiState.inTrip: {
-      TripUiState.arrivedDestination,
+    InTripState(): {
+      ArrivedDestinationState(),
     },
-    TripUiState.arrivedDestination: {
-      TripUiState.finalizationWindow,
+    ArrivedDestinationState(): {
+      FinalizationWindowState(),
     },
-    TripUiState.finalizationWindow: {
-      TripUiState.completedReceipt,
+    FinalizationWindowState(): {
+      CompletedReceiptState(),
     },
-    TripUiState.completedReceipt: {
-      TripUiState.noActiveTrip,
+    CompletedReceiptState(): {
+      NoActiveTrip(),
     },
-    TripUiState.canceled: {
-      TripUiState.noActiveTrip,
+    CanceledState(): {
+      NoActiveTrip(),
     },
-    TripUiState.driverCanceled: {
-      TripUiState.noActiveTrip,
+    DriverCanceledState(): {
+      NoActiveTrip(),
     },
-    TripUiState.matchFailed: {
-      TripUiState.noActiveTrip,
+    MatchFailedState(): {
+      NoActiveTrip(),
     },
-    TripUiState.recoveryRequired: {
-      TripUiState.noActiveTrip,
-      TripUiState.pickupSelection,
+    RecoveryRequiredState(): {
+      NoActiveTrip(),
+      PickupSelectionState(),
     },
   };
 }

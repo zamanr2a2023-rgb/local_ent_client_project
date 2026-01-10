@@ -39,8 +39,8 @@ import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../trips/presentation/widgets/trip_tracking_card.dart';
 import '../../../trips/presentation/widgets/trip_status_timeline.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
 import '../bloc/trip_ui_cubit.dart';
-import '../bloc/trip_ui_state.dart';
 import '../mappers/trip_map_state_mapper.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 import '../models/map_state.dart';
@@ -177,20 +177,20 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   TripUiState? _tripUiStateForRequest(ClientRequestRideState state) {
     switch (state.requestStatus) {
       case ClientRequestStatus.requesting:
-        return TripUiState.requestSubmitting;
+        return const RequestSubmittingState();
       case ClientRequestStatus.searching:
-        return TripUiState.matchingSearching;
+        return const MatchingSearchingState();
       case ClientRequestStatus.assigned:
-        return TripUiState.assignedPending;
+        return const AssignedPendingState();
       case ClientRequestStatus.failed:
-        return TripUiState.matchFailed;
+        return const MatchFailedState();
       case ClientRequestStatus.cancelledByClient:
-        return TripUiState.canceled;
+        return const CanceledState();
       case ClientRequestStatus.cancelledByDriver:
-        return TripUiState.driverCanceled;
+        return const DriverCanceledState();
       case ClientRequestStatus.notAttended:
       case ClientRequestStatus.noShow:
-        return TripUiState.canceled;
+        return const CanceledState();
       case ClientRequestStatus.accepted:
         return _tripUiStateMapper.fromStatus(state.activeTrip?.status);
       case ClientRequestStatus.idle:
@@ -204,32 +204,32 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     TripUiState tripUiState,
   ) {
     switch (tripUiState) {
-      case TripUiState.noActiveTrip:
-      case TripUiState.pickupSelection:
+      case NoActiveTrip():
+      case PickupSelectionState():
         return _buildPickupSelectionContent(context, state, tripUiState);
-      case TripUiState.destinationSelection:
+      case DestinationSelectionState():
         return _buildDestinationSelectionContent(context, state, tripUiState);
-      case TripUiState.tripPreview:
+      case TripPreviewState():
         return _buildTripPreviewContent(context, state, tripUiState);
-      case TripUiState.requestSubmitting:
-      case TripUiState.matchingSearching:
-      case TripUiState.matchFailed:
-      case TripUiState.canceled:
-      case TripUiState.driverCanceled:
-      case TripUiState.recoveryRequired:
+      case RequestSubmittingState():
+      case MatchingSearchingState():
+      case MatchFailedState():
+      case CanceledState():
+      case DriverCanceledState():
+      case RecoveryRequiredState():
         return RequestingTripSheet(
           tripUiState: tripUiState,
           onCancelRequest: () => _cancelRequest(context, state),
           onReset: () => _resetRequest(context),
           isCancelling: state.isCancelling,
         );
-      case TripUiState.assignedPending:
-      case TripUiState.driverEnRoute:
-      case TripUiState.arrivedAtPickup:
-      case TripUiState.inTrip:
-      case TripUiState.arrivedDestination:
-      case TripUiState.finalizationWindow:
-      case TripUiState.completedReceipt:
+      case AssignedPendingState():
+      case DriverEnRouteState():
+      case ArrivedAtPickupState():
+      case InTripState():
+      case ArrivedDestinationState():
+      case FinalizationWindowState():
+      case CompletedReceiptState():
         return _TripTrackingContent(state: state);
     }
   }
@@ -346,10 +346,10 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       name: 'ClientHomeView',
     );
     final tripUiCubit = context.read<TripUiCubit>();
-    if (tripUiCubit.state == TripUiState.noActiveTrip) {
-      tripUiCubit.transitionTo(TripUiState.pickupSelection);
+    if (tripUiCubit.state is NoActiveTrip) {
+      tripUiCubit.transitionTo(const PickupSelectionState());
     }
-    tripUiCubit.transitionTo(TripUiState.destinationSelection);
+    tripUiCubit.transitionTo(const DestinationSelectionState());
   }
 
   void _confirmDestination(BuildContext context) {
@@ -357,7 +357,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       'ClientHomeView: confirm destination selection.',
       name: 'ClientHomeView',
     );
-    context.read<TripUiCubit>().transitionTo(TripUiState.tripPreview);
+    context.read<TripUiCubit>().transitionTo(const TripPreviewState());
   }
 
   void _backToPickup(BuildContext context) {
@@ -367,7 +367,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     );
     context
         .read<TripUiCubit>()
-        .transitionTo(TripUiState.pickupSelection);
+        .transitionTo(const PickupSelectionState());
   }
 
   void _backToDestination(BuildContext context) {
@@ -377,7 +377,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     );
     context
         .read<TripUiCubit>()
-        .transitionTo(TripUiState.destinationSelection);
+        .transitionTo(const DestinationSelectionState());
   }
 
   void _requestTrip(BuildContext context, ClientRequestRideState state) {
@@ -385,7 +385,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       'ClientHomeView: requesting trip from preview.',
       name: 'ClientHomeView',
     );
-    context.read<TripUiCubit>().transitionTo(TripUiState.requestSubmitting);
+    context.read<TripUiCubit>().transitionTo(const RequestSubmittingState());
     context.read<ClientRequestRideCubit>().requestRide();
   }
 
@@ -394,7 +394,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       'ClientHomeView: resetting pickup selection.',
       name: 'ClientHomeView',
     );
-    context.read<TripUiCubit>().transitionTo(TripUiState.noActiveTrip);
+    context.read<TripUiCubit>().transitionTo(const NoActiveTrip());
   }
 
   void _cancelRequest(
@@ -407,11 +407,11 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     );
     if (state.activeTrip == null) {
       context.read<ClientRequestRideCubit>().resetRequest();
-      context.read<TripUiCubit>().transitionTo(TripUiState.noActiveTrip);
+      context.read<TripUiCubit>().transitionTo(const NoActiveTrip());
       return;
     }
     context.read<ClientRequestRideCubit>().cancelTrip();
-    context.read<TripUiCubit>().transitionTo(TripUiState.canceled);
+    context.read<TripUiCubit>().transitionTo(const CanceledState());
   }
 
   void _resetRequest(BuildContext context) {
@@ -420,7 +420,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       name: 'ClientHomeView',
     );
     context.read<ClientRequestRideCubit>().resetRequest();
-    context.read<TripUiCubit>().transitionTo(TripUiState.noActiveTrip);
+    context.read<TripUiCubit>().transitionTo(const NoActiveTrip());
   }
 
   String _mapErrorMessage(
