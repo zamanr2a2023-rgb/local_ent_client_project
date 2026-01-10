@@ -2,7 +2,9 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 
+import '../home/models/sheet_behavior_policy.dart';
 import '../home/models/sheet_model.dart';
+import '../home/models/ui_event.dart';
 import '../theme/app_sheet_tokens.dart';
 import '../theme/semantic/app_color_semantics.dart';
 import '../theme/semantic/app_spacing_semantics.dart';
@@ -20,6 +22,8 @@ typedef HomeSheetSnapChanged = void Function(
   double extent,
 );
 
+typedef HomeSheetBackDelegate = void Function(UiEvent event);
+
 class AppSheetScaffold extends StatefulWidget {
   const AppSheetScaffold({
     super.key,
@@ -27,12 +31,14 @@ class AppSheetScaffold extends StatefulWidget {
     required this.contentBuilder,
     required this.snapPoints,
     this.onSnapChanged,
+    this.onBackDelegate,
   });
 
   final SheetModel sheet;
   final HomeSheetContentBuilder contentBuilder;
   final List<double> snapPoints;
   final HomeSheetSnapChanged? onSnapChanged;
+  final HomeSheetBackDelegate? onBackDelegate;
 
   @override
   State<AppSheetScaffold> createState() => _AppSheetScaffoldState();
@@ -43,18 +49,24 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   late double _lastSnapPoint;
   double _currentExtent = AppSheetTokens.collapsed;
   _SheetScrimMode _scrimMode = _SheetScrimMode.none;
+  bool _isKeyboardVisible = false;
 
   @override
   void initState() {
     super.initState();
     _controller = DraggableScrollableController();
-    final initialSnap = _snapForPresentation(widget.sheet.presentation);
+    final initialSnap = widget.sheet.defaultSnap ?? 
+        _snapForPresentation(widget.sheet.presentation);
     _currentExtent = initialSnap;
     _lastSnapPoint = initialSnap;
-    _scrimMode = _scrimModeForExtent(initialSnap);
+    _scrimMode = _computeScrimMode(initialSnap, false);
     FocusManager.instance.addListener(_handleFocusChange);
     log(
-      'AppSheetScaffold: init sheet=${widget.sheet.id} snap=${initialSnap.toStringAsFixed(2)}.',
+      'AppSheetScaffold: init sheet=\${widget.sheet.id} '
+      'snap=\${initialSnap.toStringAsFixed(2)} '
+      'allowsDrag=\${widget.sheet.allowsDragging} '
+      'scrimBehavior=\${widget.sheet.scrimBehavior.name} '
+      'backBehavior=\${widget.sheet.backBehavior.name}.',
       name: 'AppSheetScaffold',
     );
   }
@@ -62,15 +74,36 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   @override
   void didUpdateWidget(covariant AppSheetScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
+    
+    // Handle sheet state change
     if (oldWidget.sheet.id != widget.sheet.id ||
         oldWidget.sheet.presentation != widget.sheet.presentation) {
-      final targetSnap = _snapForPresentation(widget.sheet.presentation);
+      final targetSnap = widget.sheet.defaultSnap ?? 
+          _snapForPresentation(widget.sheet.presentation);
+      
       log(
-        'AppSheetScaffold: sheet change ${oldWidget.sheet.id} → ${widget.sheet.id}, '
-        'snap ${targetSnap.toStringAsFixed(2)}.',
+        'AppSheetScaffold: sheet change \${oldWidget.sheet.id} → \${widget.sheet.id}, '
+        'snap \${targetSnap.toStringAsFixed(2)}.',
         name: 'AppSheetScaffold',
       );
       _animateToSnap(targetSnap);
+    }
+    
+    // Validate current extent against allowed snap points
+    // Requirement A: If state transition makes current extent invalid, snap to nearest allowed
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    final isCurrentExtentAllowed = allowedSnaps.any(
+      (snap) => (_currentExtent - snap).abs() <= AppSheetTokens.snapTolerance,
+    );
+    
+    if (!isCurrentExtentAllowed) {
+      final nearest = _findNearestAllowedSnap(_currentExtent, allowedSnaps);
+      log(
+        'AppSheetScaffold: current extent \${_currentExtent.toStringAsFixed(2)} '
+        'not allowed, snapping to \${nearest.toStringAsFixed(2)}.',
+        name: 'AppSheetScaffold',
+      );
+      _animateToSnap(nearest);
     }
   }
 
@@ -83,12 +116,29 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final snapPoints = _sortedSnapPoints(widget.snapPoints);
+    // Track keyboard visibility for scrim and back button behavior
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final isKeyboardVisible = keyboardHeight > 0;
+    
+    if (isKeyboardVisible != _isKeyboardVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _isKeyboardVisible = isKeyboardVisible;
+            _scrimMode = _computeScrimMode(_currentExtent, isKeyboardVisible);
+          });
+        }
+      });
+    }
+    
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    final snapPoints = _sortedSnapPoints(allowedSnaps);
     final minSnap = snapPoints.first;
     final maxSnap = snapPoints.last;
     final header = _buildHeader(context, widget.sheet);
     final showsHeader = header != null;
     final scrimColor = _scrimColor();
+    final isDraggingEnabled = widget.sheet.allowsDragging;
 
     return PopScope(
       canPop: true,
@@ -122,11 +172,14 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
               controller: _controller,
               minChildSize: minSnap,
               maxChildSize: maxSnap,
-              initialChildSize: _snapForPresentation(widget.sheet.presentation),
-              snap: true,
-              snapSizes: snapPoints,
+              initialChildSize: widget.sheet.defaultSnap ?? 
+                  _snapForPresentation(widget.sheet.presentation),
+              snap: isDraggingEnabled,
+              snapSizes: isDraggingEnabled ? snapPoints : null,
               builder: (context, scrollController) {
-                return SafeArea(
+                return AbsorbPointer(
+                  absorbing: !isDraggingEnabled,
+                  child: SafeArea(
                   top: false,
                   child: Padding(
                     padding: EdgeInsets.symmetric(
@@ -172,6 +225,7 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
                       ),
                     ),
                   ),
+                  ),
                 );
               },
             ),
@@ -183,7 +237,7 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
 
   bool _handleSheetNotification(DraggableScrollableNotification notification) {
     _currentExtent = notification.extent;
-    final scrimMode = _scrimModeForExtent(notification.extent);
+    final scrimMode = _computeScrimMode(notification.extent, _isKeyboardVisible);
     if (scrimMode != _scrimMode) {
       setState(() {
         _scrimMode = scrimMode;
@@ -208,41 +262,125 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   }
 
   void _handleBackNavigation() {
-    final collapseTarget = _collapseTarget();
-    if (_currentExtent - collapseTarget > AppSheetTokens.snapTolerance) {
-      log(
-        'AppSheetScaffold: back press collapsing sheet to '
-        '${collapseTarget.toStringAsFixed(2)}.',
-        name: 'AppSheetScaffold',
-      );
+    // Requirement B: Back priority order (strict)
+    // 1. Dismiss keyboard if visible
+    // 2. Apply state-specific back behavior
+    
+    final backBehavior = widget.sheet.backBehavior;
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    
+    log(
+      'AppSheetScaffold: back press, behavior=\${backBehavior.name} '
+      'keyboard=\${_isKeyboardVisible} extent=\${_currentExtent.toStringAsFixed(2)}.',
+      name: 'AppSheetScaffold',
+    );
+    
+    // Priority 1: Dismiss keyboard if visible
+    if (_isKeyboardVisible) {
+      log('AppSheetScaffold: dismissing keyboard.', name: 'AppSheetScaffold');
       FocusManager.instance.primaryFocus?.unfocus();
-      _animateToSnap(collapseTarget);
+      return;
+    }
+    
+    // Apply state-specific back behavior
+    switch (backBehavior) {
+      case SheetBackBehavior.noop:
+        log('AppSheetScaffold: back button disabled (noop).', name: 'AppSheetScaffold');
+        return;
+        
+      case SheetBackBehavior.collapse:
+        final collapseTarget = _computeCollapseTarget(allowedSnaps);
+        if (_currentExtent - collapseTarget > AppSheetTokens.snapTolerance) {
+          log(
+            'AppSheetScaffold: collapsing to \${collapseTarget.toStringAsFixed(2)}.',
+            name: 'AppSheetScaffold',
+          );
+          _animateToSnap(collapseTarget);
+        }
+        return;
+        
+      case SheetBackBehavior.dismissKeyboard:
+        // Keyboard already dismissed above, now collapse
+        final collapseTarget = _computeCollapseTarget(allowedSnaps);
+        if (_currentExtent - collapseTarget > AppSheetTokens.snapTolerance) {
+          log(
+            'AppSheetScaffold: collapsing to \${collapseTarget.toStringAsFixed(2)}.',
+            name: 'AppSheetScaffold',
+          );
+          _animateToSnap(collapseTarget);
+        }
+        return;
+        
+      case SheetBackBehavior.delegate:
+        log('AppSheetScaffold: delegating back to controller.', name: 'AppSheetScaffold');
+        widget.onBackDelegate?.call(SheetDismissed(sheetId: widget.sheet.id));
+        return;
     }
   }
 
   void _handleScrimTap() {
+    // Requirement C: Scrim tap behavior
+    // 1. Dismiss keyboard if visible
+    // 2. Snap to half if allowed; else peek
+    
     if (_scrimMode == _SheetScrimMode.none) {
       return;
     }
+    
     log(
-      'AppSheetScaffold: scrim tap collapsing sheet ${widget.sheet.id}.',
+      'AppSheetScaffold: scrim tap on sheet \${widget.sheet.id}.',
       name: 'AppSheetScaffold',
     );
+    
+    // Dismiss keyboard first
     FocusManager.instance.primaryFocus?.unfocus();
-    _animateToSnap(_collapseTarget());
+    
+    // Then collapse
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    final target = allowedSnaps.contains(AppSheetTokens.half)
+        ? AppSheetTokens.half
+        : allowedSnaps.contains(AppSheetTokens.peek)
+            ? AppSheetTokens.peek
+            : _sortedSnapPoints(allowedSnaps).first;
+    
+    _animateToSnap(target);
   }
 
   void _handleFocusChange() {
+    // Requirement D: Keyboard rules (strict)
+    // Only expand to full if sheet.expandsOnKeyboard is true
+    
     final focus = FocusManager.instance.primaryFocus;
     if (focus == null || !focus.hasFocus) {
       return;
     }
+    
+    if (!widget.sheet.expandsOnKeyboard) {
+      log(
+        'AppSheetScaffold: focus detected but expandsOnKeyboard=false, ignoring.',
+        name: 'AppSheetScaffold',
+      );
+      return;
+    }
+    
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
     final target = AppSheetTokens.full;
+    
+    // Only expand if full is allowed and we're not already there
+    if (!allowedSnaps.contains(target)) {
+      log(
+        'AppSheetScaffold: full snap not allowed, ignoring focus.',
+        name: 'AppSheetScaffold',
+      );
+      return;
+    }
+    
     if ((_currentExtent - target).abs() <= AppSheetTokens.snapTolerance) {
       return;
     }
+    
     log(
-      'AppSheetScaffold: focus detected, expanding sheet ${widget.sheet.id} to full.',
+      'AppSheetScaffold: search focus detected, expanding to full.',
       name: 'AppSheetScaffold',
     );
     _animateToSnap(target);
@@ -261,13 +399,45 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     });
   }
 
-  double _collapseTarget() {
-    final snapPoints = _sortedSnapPoints(widget.snapPoints);
-    final peekSnap = AppSheetTokens.peek;
-    if (snapPoints.any((snap) => (snap - peekSnap).abs() <= 0.001)) {
-      return peekSnap;
+  double _computeCollapseTarget(List<double> allowedSnaps) {
+    // Requirement B: "if sheet is full and half is allowed → snap to half"
+    // No "full → peek" skipping when half exists
+    final isAtFull = (_currentExtent - AppSheetTokens.full).abs() <= 
+        AppSheetTokens.snapTolerance;
+    
+    if (isAtFull && allowedSnaps.contains(AppSheetTokens.half)) {
+      return AppSheetTokens.half;
     }
-    return snapPoints.first;
+    
+    // Otherwise find the next smaller snap below current
+    final sortedSnaps = _sortedSnapPoints(allowedSnaps);
+    for (final snap in sortedSnaps.reversed) {
+      if (snap < _currentExtent - AppSheetTokens.snapTolerance) {
+        return snap;
+      }
+    }
+    
+    // If nothing below, return smallest
+    return sortedSnaps.first;
+  }
+  
+  double _findNearestAllowedSnap(double currentExtent, List<double> allowedSnaps) {
+    if (allowedSnaps.isEmpty) {
+      return currentExtent;
+    }
+    
+    double nearest = allowedSnaps.first;
+    double minDistance = (currentExtent - nearest).abs();
+    
+    for (final snap in allowedSnaps.skip(1)) {
+      final distance = (currentExtent - snap).abs();
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearest = snap;
+      }
+    }
+    
+    return nearest;
   }
 
   double _snapForPresentation(SheetPresentation presentation) {
@@ -313,14 +483,40 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     return sorted;
   }
 
-  _SheetScrimMode _scrimModeForExtent(double extent) {
-    if (extent >= AppSheetTokens.full - AppSheetTokens.snapTolerance) {
-      return _SheetScrimMode.strong;
+  _SheetScrimMode _computeScrimMode(double extent, bool isKeyboardVisible) {
+    // Requirement C: Scrim rules (strict)
+    // Scrim visibility never derived from extent alone
+    
+    final scrimBehavior = widget.sheet.scrimBehavior;
+    
+    switch (scrimBehavior) {
+      case SheetScrimBehavior.never:
+        return _SheetScrimMode.none;
+        
+      case SheetScrimBehavior.onKeyboard:
+        return isKeyboardVisible ? _SheetScrimMode.soft : _SheetScrimMode.none;
+        
+      case SheetScrimBehavior.onFull:
+        final isAtFull = (extent - AppSheetTokens.full).abs() <= 
+            AppSheetTokens.snapTolerance;
+        if (isKeyboardVisible) {
+          return _SheetScrimMode.soft;
+        }
+        return isAtFull ? _SheetScrimMode.strong : _SheetScrimMode.none;
+        
+      case SheetScrimBehavior.onHalfAndFull:
+        final isAtHalf = (extent - AppSheetTokens.half).abs() <= 
+            AppSheetTokens.snapTolerance;
+        final isAtFull = (extent - AppSheetTokens.full).abs() <= 
+            AppSheetTokens.snapTolerance;
+        if (isKeyboardVisible) {
+          return _SheetScrimMode.soft;
+        }
+        if (isAtFull) {
+          return _SheetScrimMode.strong;
+        }
+        return isAtHalf ? _SheetScrimMode.soft : _SheetScrimMode.none;
     }
-    if (extent >= AppSheetTokens.half - AppSheetTokens.snapTolerance) {
-      return _SheetScrimMode.soft;
-    }
-    return _SheetScrimMode.none;
   }
 
   Color _scrimColor() {

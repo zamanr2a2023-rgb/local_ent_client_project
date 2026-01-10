@@ -9,6 +9,7 @@ import 'models/map_overlay_model.dart';
 import 'models/map_state.dart';
 import 'models/primary_cta_model.dart';
 import 'models/sheet_action_model.dart';
+import 'models/sheet_behavior_policy.dart';
 import 'models/sheet_model.dart';
 import 'models/ui_event.dart';
 
@@ -47,10 +48,12 @@ HomeModel deriveHomeModel({
   bool isRequesting = false,
   bool isCancelling = false,
 }) {
-  final snapPoints = AppSheetTokens.snapPoints;
-  final initialSnap = _snapForState(state);
-  final scrimMode = _scrimModeForSnap(initialSnap);
+  // Use SheetBehaviorPolicy for all snap point derivation
+  final allowedSnapPoints = SheetBehaviorPolicy.allowedSnapPointsFor(state);
+  final defaultSnap = SheetBehaviorPolicy.defaultSnapFor(state);
+  final scrimMode = _scrimModeForSnap(defaultSnap);
   final mapIntent = _mapIntentForState(state);
+
   final sheet =
       mapOverlay.sheet ??
       _sheetForState(
@@ -61,18 +64,19 @@ HomeModel deriveHomeModel({
         isRequesting,
         isCancelling,
       );
+
   final map = HomeMapModel(
     state: mapState,
     isAvailable: isMapAvailable,
-    snapPoints: snapPoints,
+    snapPoints: allowedSnapPoints,
     isInteractionLocked: mapOverlay.isMapInteractionLocked,
   );
 
   log(
     'HomeModelMapper: state=${state.name} '
     'sheet=${sheet.id} '
-    'snaps=${snapPoints.map((snap) => snap.toStringAsFixed(2)).join(',')} '
-    'initial=${initialSnap.toStringAsFixed(2)} '
+    'allowedSnaps=${allowedSnapPoints.map((s) => s.toStringAsFixed(2)).join(',')} '
+    'defaultSnap=${defaultSnap.toStringAsFixed(2)} '
     'mapIntent=${mapIntent.name}.',
     name: 'HomeModelMapper',
   );
@@ -80,8 +84,8 @@ HomeModel deriveHomeModel({
   return HomeModel(
     map: map,
     sheet: sheet,
-    snapPoints: snapPoints,
-    initialSnap: initialSnap,
+    snapPoints: allowedSnapPoints,
+    initialSnap: defaultSnap,
     scrimMode: scrimMode,
     mapIntent: mapIntent,
     mapOverlay: mapOverlay,
@@ -96,8 +100,8 @@ MapOverlayModel deriveMapOverlayModel({
   bool isRequesting = false,
   bool isCancelling = false,
 }) {
-  final initialSnap = _snapForState(state);
-  final scrimMode = _scrimModeForSnap(initialSnap);
+  final defaultSnap = SheetBehaviorPolicy.defaultSnapFor(state);
+  final scrimMode = _scrimModeForSnap(defaultSnap);
   final sheet = _sheetForState(
     state,
     l10n,
@@ -118,7 +122,13 @@ SheetModel _sheetForState(
   bool isRequesting,
   bool isCancelling,
 ) {
-  final presentation = _presentationForSnap(_snapForState(state));
+  final defaultSnap = SheetBehaviorPolicy.defaultSnapFor(state);
+  final presentation = _presentationForSnap(defaultSnap);
+  final allowedSnapPoints = SheetBehaviorPolicy.allowedSnapPointsFor(state);
+  final allowsDragging = SheetBehaviorPolicy.allowsDraggingFor(state);
+  final scrimBehavior = SheetBehaviorPolicy.scrimBehaviorFor(state);
+  final expandsOnKeyboard = SheetBehaviorPolicy.expandsOnKeyboardFor(state);
+  final backBehavior = SheetBehaviorPolicy.backBehaviorFor(state);
 
   switch (state) {
     case NoActiveTrip():
@@ -140,6 +150,12 @@ SheetModel _sheetForState(
             event: const SheetActionTriggered(actionId: 'cancel-pickup'),
           ),
         ],
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case DestinationSelectionState():
       return SheetModel(
@@ -159,6 +175,12 @@ SheetModel _sheetForState(
             event: const SheetActionTriggered(actionId: 'back-to-pickup'),
           ),
         ],
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case TripPreviewState():
       final resolvedPickup = pickupLabel.isEmpty
@@ -187,6 +209,12 @@ SheetModel _sheetForState(
             isEnabled: !isRequesting,
           ),
         ],
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case RequestSubmittingState():
       return SheetModel(
@@ -194,6 +222,12 @@ SheetModel _sheetForState(
         presentation: presentation,
         title: l10n.clientRequestingRideTitle,
         body: l10n.clientRequestingRideMessage,
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case MatchingSearchingState():
       return SheetModel(
@@ -209,6 +243,12 @@ SheetModel _sheetForState(
             isEnabled: !isCancelling,
           ),
         ],
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case AssignedPendingState():
     case DriverEnRouteState():
@@ -221,6 +261,12 @@ SheetModel _sheetForState(
         id: 'trip-tracking',
         presentation: presentation,
         title: l10n.tripTrackingTitle,
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case MatchFailedState():
       return SheetModel(
@@ -234,6 +280,12 @@ SheetModel _sheetForState(
           event: const PrimaryCtaTriggered(ctaId: 'retry-request'),
           emphasis: PrimaryCtaEmphasis.neutral,
         ),
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case CanceledState():
       return SheetModel(
@@ -247,6 +299,12 @@ SheetModel _sheetForState(
           event: const PrimaryCtaTriggered(ctaId: 'reset-request'),
           emphasis: PrimaryCtaEmphasis.neutral,
         ),
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case DriverCanceledState():
       return SheetModel(
@@ -260,6 +318,12 @@ SheetModel _sheetForState(
           event: const PrimaryCtaTriggered(ctaId: 'reset-request'),
           emphasis: PrimaryCtaEmphasis.neutral,
         ),
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
     case RecoveryRequiredState():
       return SheetModel(
@@ -273,6 +337,12 @@ SheetModel _sheetForState(
           event: const PrimaryCtaTriggered(ctaId: 'retry-request'),
           emphasis: PrimaryCtaEmphasis.neutral,
         ),
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
       );
   }
 }
@@ -369,27 +439,8 @@ SheetPresentation _presentationForSnap(double snap) {
   return SheetPresentation.full;
 }
 
-double _snapForState(TripUiState state) {
-  return switch (state) {
-    NoActiveTrip() ||
-    PickupSelectionState() ||
-    DestinationSelectionState() ||
-    TripPreviewState() => AppSheetTokens.peek,
-    RequestSubmittingState() ||
-    MatchingSearchingState() ||
-    AssignedPendingState() => AppSheetTokens.half,
-    DriverEnRouteState() ||
-    ArrivedAtPickupState() ||
-    InTripState() ||
-    ArrivedDestinationState() ||
-    FinalizationWindowState() ||
-    CompletedReceiptState() => AppSheetTokens.full,
-    CanceledState() ||
-    DriverCanceledState() ||
-    MatchFailedState() ||
-    RecoveryRequiredState() => AppSheetTokens.peek,
-  };
-}
+// NOTE: Snap point logic has been consolidated into SheetBehaviorPolicy
+// This function is kept for backward compatibility with scrim mode derivation
 
 HomeScrimMode _scrimModeForSnap(double snap) {
   if ((snap - AppSheetTokens.full).abs() <= AppSheetTokens.snapTolerance) {

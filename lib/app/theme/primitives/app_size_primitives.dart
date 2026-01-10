@@ -9,7 +9,7 @@ class AppSizePrimitives {
 
   static const double sheetCollapsed = 0.12;
   static const double sheetPeek = 0.35;
-  static const double sheetHalf = 0.28;
-  static const double sheetFull = 0.6;
+  static const double sheetHalf = 0.50;
+  static const double sheetFull = 0.85;
   static const double sheetFullScreen = 0.92;
 }

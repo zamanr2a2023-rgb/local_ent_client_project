@@ -32,7 +32,6 @@ import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 import '../controllers/home_ui_event_controller.dart';
 import '../mappers/trip_map_state_mapper.dart';
-import '../mappers/trip_ui_state_mapper.dart';
 import '../models/home_trip_defaults.dart';
 import '../models/sheet_body_kind.dart';
 import '../widgets/map_layer.dart';
@@ -46,7 +45,14 @@ class HomeMapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => TripUiCubit()),
+        BlocProvider(
+          create: (_) => TripUiCubit(
+            createImmediateTripRequestUseCase:
+                serviceLocator<CreateImmediateTripRequestUseCase>(),
+            assignDriverUseCase:
+                serviceLocator<AssignDriverUseCase>(),
+          ),
+        ),
         BlocProvider(
           create: (_) => ClientRequestRideCubit(
             getMapAvailabilityUseCase:
@@ -68,14 +74,19 @@ class HomeMapScreen extends StatelessWidget {
           ),
         ),
       ],
-      child: RepositoryProvider(
-        create: (context) => HomeUiEventController(
-          tripUiCubit: context.read<TripUiCubit>(),
-          requestRideCubit: context.read<ClientRequestRideCubit>(),
-          cancellationPolicyService:
-              serviceLocator<CancellationPolicyService>(),
-        ),
-        child: const _HomeMapView(),
+      child: BlocBuilder<ClientRequestRideCubit, ClientRequestRideState>(
+        builder: (context, requestState) {
+          return RepositoryProvider(
+            create: (context) => HomeUiEventController(
+              tripUiCubit: context.read<TripUiCubit>(),
+              requestRideCubit: context.read<ClientRequestRideCubit>(),
+              cancellationPolicyService:
+                  serviceLocator<CancellationPolicyService>(),
+              clientId: requestState.clientId ?? '',
+            ),
+            child: const _HomeMapView(),
+          );
+        },
       ),
     );
   }
@@ -93,7 +104,6 @@ class _HomeMapViewState extends State<_HomeMapView> {
     target: LatLng(38.7223, -9.1393),
     zoom: 12,
   );
-  static const TripUiStateMapper _tripUiStateMapper = TripUiStateMapper();
   static const TripMapStateMapper _tripMapStateMapper = TripMapStateMapper();
   static const SheetBodyBuilder _sheetBodyBuilder = SheetBodyBuilder();
 
@@ -113,12 +123,22 @@ class _HomeMapViewState extends State<_HomeMapView> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ClientRequestRideCubit, ClientRequestRideState>(
-      listener: _syncTripUiState,
-      builder: (context, state) {
+      listener: (context, state) {
+        // No longer syncing TripUiState from ClientRequestRideCubit
+        // TripUiCubit is now the orchestrator
+      },
+      builder: (context, requestState) {
         final tripUiState = context.watch<TripUiCubit>().state;
-        final pickupPoint = state.activeTrip?.pickup ?? state.pickupPoint;
+        
+        // Pickup/destination now come from TripUiState, not ClientRequestRideState
+        // Use defaults if no location selected yet
+        final pickupPoint = requestState.activeTrip?.pickup ?? 
+            tripUiState.pickupPoint ?? 
+            defaultPickup;
         final destinationPoint =
-            state.activeTrip?.dropoff ?? state.destinationPoint;
+            requestState.activeTrip?.dropoff ?? 
+            tripUiState.destinationPoint ?? 
+            defaultDestination;
         final pickupLabel = formatCoordinateLabel(context, pickupPoint);
         final destinationLabel = formatCoordinateLabel(
           context,
@@ -129,13 +149,13 @@ class _HomeMapViewState extends State<_HomeMapView> {
           l10n: context.l10n,
           pickupLabel: pickupLabel,
           destinationLabel: destinationLabel,
-          isRequesting: state.isRequesting,
-          isCancelling: state.isCancelling,
+          isRequesting: requestState.isRequesting,
+          isCancelling: requestState.isCancelling,
         );
         final mapState = _tripMapStateMapper.fromOverlay(
           overlay: mapOverlay,
-          drivers: state.drivers,
-          activeTrip: state.activeTrip,
+          drivers: requestState.drivers,
+          activeTrip: requestState.activeTrip,
           defaultCamera: _defaultCamera,
           fallbackPickup: pickupPoint,
           fallbackDestination: destinationPoint,
@@ -150,10 +170,10 @@ class _HomeMapViewState extends State<_HomeMapView> {
           pickupLabel: pickupLabel,
           destinationLabel: destinationLabel,
           mapState: mapState,
-          isMapAvailable: state.mapStatus != ClientRequestMapStatus.error,
+          isMapAvailable: requestState.mapStatus != ClientRequestMapStatus.error,
           mapOverlay: mapOverlay,
-          isRequesting: state.isRequesting,
-          isCancelling: state.isCancelling,
+          isRequesting: requestState.isRequesting,
+          isCancelling: requestState.isCancelling,
         );
         final controller = context.read<HomeUiEventController>();
         void onEvent(UiEvent event) => unawaited(controller.handle(context, event));
@@ -167,10 +187,11 @@ class _HomeMapViewState extends State<_HomeMapView> {
               child: AppSheetScaffold(
                 sheet: homeModel.sheet,
                 snapPoints: homeModel.map.snapPoints,
+                onBackDelegate: onEvent,
                 contentBuilder: (context, _, scrollController) {
                   return _buildTripSheetContent(
                     context,
-                    state,
+                    requestState,
                     tripUiState,
                     onEvent,
                   );
@@ -183,21 +204,6 @@ class _HomeMapViewState extends State<_HomeMapView> {
     );
   }
 
-  void _syncTripUiState(
-    BuildContext context,
-    ClientRequestRideState state,
-  ) {
-    final tripUiCubit = context.read<TripUiCubit>();
-    final nextState = _tripUiStateForRequest(state);
-    if (nextState != null && tripUiCubit.state != nextState) {
-      log(
-        'HomeMapView: syncing TripUiState to ${nextState.name}.',
-        name: 'HomeMapView',
-      );
-      tripUiCubit.transitionTo(nextState);
-    }
-  }
-
   void _logMapState(MapState mapState) {
     if (_lastMapState == mapState) {
       return;
@@ -207,30 +213,6 @@ class _HomeMapViewState extends State<_HomeMapView> {
       name: 'HomeMapView',
     );
     _lastMapState = mapState;
-  }
-
-  TripUiState? _tripUiStateForRequest(ClientRequestRideState state) {
-    switch (state.requestStatus) {
-      case ClientRequestStatus.requesting:
-        return const RequestSubmittingState();
-      case ClientRequestStatus.searching:
-        return const MatchingSearchingState();
-      case ClientRequestStatus.assigned:
-        return const AssignedPendingState();
-      case ClientRequestStatus.failed:
-        return const MatchFailedState();
-      case ClientRequestStatus.cancelledByClient:
-        return const CanceledState();
-      case ClientRequestStatus.cancelledByDriver:
-        return const DriverCanceledState();
-      case ClientRequestStatus.notAttended:
-      case ClientRequestStatus.noShow:
-        return const CanceledState();
-      case ClientRequestStatus.accepted:
-        return _tripUiStateMapper.fromStatus(state.activeTrip?.status);
-      case ClientRequestStatus.idle:
-        return null;
-    }
   }
 
   Widget _buildTripSheetContent(

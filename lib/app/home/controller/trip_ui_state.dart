@@ -1,7 +1,15 @@
+import '../../../features/trips/domain/entities/geo_point.dart';
+
 sealed class TripUiState {
   const TripUiState();
 
   String get name;
+
+  /// Pickup location - only populated in states after initial selection
+  GeoPoint? get pickupPoint => null;
+
+  /// Destination location - only populated in states after selection
+  GeoPoint? get destinationPoint => null;
 
   @override
   bool operator ==(Object other) {
@@ -23,31 +31,105 @@ final class NoActiveTrip extends TripUiState {
 }
 
 final class PickupSelectionState extends TripUiState {
-  const PickupSelectionState();
+  const PickupSelectionState({this.selectedPickup});
+
+  final GeoPoint? selectedPickup;
+
+  @override
+  GeoPoint? get pickupPoint => selectedPickup;
 
   @override
   String get name => 'pickupSelection';
+
+  @override
+  bool operator ==(Object other) {
+    return other is PickupSelectionState &&
+        other.selectedPickup == selectedPickup;
+  }
+
+  @override
+  int get hashCode => selectedPickup.hashCode;
 }
 
 final class DestinationSelectionState extends TripUiState {
-  const DestinationSelectionState();
+  const DestinationSelectionState({
+    this.selectedPickup,
+    this.selectedDestination,
+  });
+
+  final GeoPoint? selectedPickup;
+  final GeoPoint? selectedDestination;
+
+  @override
+  GeoPoint? get pickupPoint => selectedPickup;
+
+  @override
+  GeoPoint? get destinationPoint => selectedDestination;
 
   @override
   String get name => 'destinationSelection';
+
+  @override
+  bool operator ==(Object other) {
+    return other is DestinationSelectionState &&
+        other.selectedPickup == selectedPickup &&
+        other.selectedDestination == selectedDestination;
+  }
+
+  @override
+  int get hashCode => Object.hash(selectedPickup, selectedDestination);
 }
 
 final class TripPreviewState extends TripUiState {
-  const TripPreviewState();
+  const TripPreviewState({this.selectedPickup, this.selectedDestination});
+
+  final GeoPoint? selectedPickup;
+  final GeoPoint? selectedDestination;
+
+  @override
+  GeoPoint? get pickupPoint => selectedPickup;
+
+  @override
+  GeoPoint? get destinationPoint => selectedDestination;
 
   @override
   String get name => 'tripPreview';
+
+  @override
+  bool operator ==(Object other) {
+    return other is TripPreviewState &&
+        other.selectedPickup == selectedPickup &&
+        other.selectedDestination == selectedDestination;
+  }
+
+  @override
+  int get hashCode => Object.hash(selectedPickup, selectedDestination);
 }
 
 final class RequestSubmittingState extends TripUiState {
-  const RequestSubmittingState();
+  const RequestSubmittingState({this.selectedPickup, this.selectedDestination});
+
+  final GeoPoint? selectedPickup;
+  final GeoPoint? selectedDestination;
+
+  @override
+  GeoPoint? get pickupPoint => selectedPickup;
+
+  @override
+  GeoPoint? get destinationPoint => selectedDestination;
 
   @override
   String get name => 'requestSubmitting';
+
+  @override
+  bool operator ==(Object other) {
+    return other is RequestSubmittingState &&
+        other.selectedPickup == selectedPickup &&
+        other.selectedDestination == selectedDestination;
+  }
+
+  @override
+  int get hashCode => Object.hash(selectedPickup, selectedDestination);
 }
 
 final class MatchingSearchingState extends TripUiState {

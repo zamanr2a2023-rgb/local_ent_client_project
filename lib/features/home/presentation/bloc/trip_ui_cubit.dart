@@ -2,16 +2,27 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip_status.dart';
+import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
+import '../../../trips/domain/use_cases/assign_driver.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 
 class TripUiCubit extends Cubit<TripUiState> {
-  TripUiCubit({TripUiStateMapper? mapper})
-    : _mapper = mapper ?? const TripUiStateMapper(),
-      super(const NoActiveTrip());
+  TripUiCubit({
+    TripUiStateMapper? mapper,
+    required CreateImmediateTripRequestUseCase
+    createImmediateTripRequestUseCase,
+    required AssignDriverUseCase assignDriverUseCase,
+  }) : _mapper = mapper ?? const TripUiStateMapper(),
+       _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
+       _assignDriverUseCase = assignDriverUseCase,
+       super(const NoActiveTrip());
 
   final TripUiStateMapper _mapper;
+  final CreateImmediateTripRequestUseCase _createImmediateTripRequestUseCase;
+  final AssignDriverUseCase _assignDriverUseCase;
 
   void hydrateFromStatus(TripStatus? status) {
     final mapped = _mapper.fromStatus(status);
@@ -75,6 +86,150 @@ class TripUiCubit extends Cubit<TripUiState> {
       name: 'TripUiCubit',
     );
     emit(next);
+  }
+
+  void updatePickupPoint(GeoPoint point) {
+    log(
+      'TripUiCubit: pickup point updated '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'TripUiCubit',
+    );
+
+    final current = state;
+    if (current is PickupSelectionState) {
+      emit(PickupSelectionState(selectedPickup: point));
+    } else if (current is DestinationSelectionState) {
+      emit(
+        DestinationSelectionState(
+          selectedPickup: point,
+          selectedDestination: current.selectedDestination,
+        ),
+      );
+    } else if (current is TripPreviewState) {
+      emit(
+        TripPreviewState(
+          selectedPickup: point,
+          selectedDestination: current.selectedDestination,
+        ),
+      );
+    }
+  }
+
+  void updateDestinationPoint(GeoPoint point) {
+    log(
+      'TripUiCubit: destination point updated '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'TripUiCubit',
+    );
+
+    final current = state;
+    if (current is DestinationSelectionState) {
+      emit(
+        DestinationSelectionState(
+          selectedPickup: current.selectedPickup,
+          selectedDestination: point,
+        ),
+      );
+    } else if (current is TripPreviewState) {
+      emit(
+        TripPreviewState(
+          selectedPickup: current.selectedPickup,
+          selectedDestination: point,
+        ),
+      );
+    }
+  }
+
+  void confirmPickup(GeoPoint pickupPoint) {
+    log(
+      'TripUiCubit: pickup confirmed, transitioning to destination selection.',
+      name: 'TripUiCubit',
+    );
+    transitionTo(DestinationSelectionState(selectedPickup: pickupPoint));
+  }
+
+  void confirmDestination(GeoPoint destinationPoint) {
+    log(
+      'TripUiCubit: destination confirmed, transitioning to trip preview.',
+      name: 'TripUiCubit',
+    );
+    final current = state;
+    if (current is DestinationSelectionState) {
+      transitionTo(
+        TripPreviewState(
+          selectedPickup: current.selectedPickup,
+          selectedDestination: destinationPoint,
+        ),
+      );
+    }
+  }
+
+  Future<void> requestRide({required String clientId}) async {
+    final current = state;
+    if (current is! TripPreviewState) {
+      log(
+        'TripUiCubit: requestRide called from invalid state ${current.name}, expected tripPreview.',
+        name: 'TripUiCubit',
+      );
+      return;
+    }
+
+    final pickup = current.selectedPickup;
+    final destination = current.selectedDestination;
+
+    if (pickup == null || destination == null) {
+      log(
+        'TripUiCubit: requestRide missing location data.',
+        name: 'TripUiCubit',
+      );
+      return;
+    }
+
+    log(
+      'TripUiCubit: requesting ride for clientId=$clientId.',
+      name: 'TripUiCubit',
+    );
+
+    transitionTo(
+      RequestSubmittingState(
+        selectedPickup: pickup,
+        selectedDestination: destination,
+      ),
+    );
+
+    try {
+      final trip = await _createImmediateTripRequestUseCase.execute(
+        CreateImmediateTripRequest(
+          clientId: clientId,
+          pickup: pickup,
+          destination: destination,
+        ),
+      );
+      log('TripUiCubit: trip created tripId=${trip.id}.', name: 'TripUiCubit');
+
+      final assigned = await _assignDriverUseCase.execute(trip.id);
+      log(
+        'TripUiCubit: driver assigned tripId=${assigned.id}.',
+        name: 'TripUiCubit',
+      );
+
+      // Domain status will trigger hydration via hydrateFromStatus
+      // This transition will be overridden by domain status update
+      transitionTo(const MatchingSearchingState());
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: failed to request ride.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      transitionTo(const MatchFailedState());
+    }
+  }
+
+  Future<void> resetRequest() async {
+    log('TripUiCubit: resetting request state.', name: 'TripUiCubit');
+    transitionTo(const NoActiveTrip());
   }
 
   static final Map<TripUiState, Set<TripUiState>> _allowedTransitions = {

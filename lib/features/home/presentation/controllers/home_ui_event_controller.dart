@@ -15,13 +15,16 @@ class HomeUiEventController {
     required TripUiCubit tripUiCubit,
     required ClientRequestRideCubit requestRideCubit,
     required CancellationPolicyService cancellationPolicyService,
+    required String clientId,
   }) : _tripUiCubit = tripUiCubit,
        _requestRideCubit = requestRideCubit,
-       _cancellationPolicyService = cancellationPolicyService;
+       _cancellationPolicyService = cancellationPolicyService,
+       _clientId = clientId;
 
   final TripUiCubit _tripUiCubit;
   final ClientRequestRideCubit _requestRideCubit;
   final CancellationPolicyService _cancellationPolicyService;
+  final String _clientId;
 
   Future<void> handle(BuildContext context, ui_event.UiEvent event) async {
     log(
@@ -145,8 +148,7 @@ class HomeUiEventController {
       'HomeUiEventController: requesting trip from preview.',
       name: 'HomeUiEventController',
     );
-    _tripUiCubit.transitionTo(const RequestSubmittingState());
-    _requestRideCubit.requestRide();
+    _tripUiCubit.requestRide(clientId: _clientId);
   }
 
   void _resetSelection() {
@@ -223,8 +225,7 @@ class HomeUiEventController {
       'HomeUiEventController: resetting request flow.',
       name: 'HomeUiEventController',
     );
-    _requestRideCubit.resetRequest();
-    _tripUiCubit.transitionTo(const NoActiveTrip());
+    _tripUiCubit.resetRequest();
   }
 
   void _handleMapRetry() {
@@ -241,7 +242,7 @@ class HomeUiEventController {
       'lat=${point.latitude} lng=${point.longitude}.',
       name: 'HomeUiEventController',
     );
-    _requestRideCubit.updatePickupPoint(point);
+    _tripUiCubit.updatePickupPoint(point);
   }
 
   void _handleDestinationMoved(GeoPoint point) {
@@ -250,6 +251,6 @@ class HomeUiEventController {
       'lat=${point.latitude} lng=${point.longitude}.',
       name: 'HomeUiEventController',
     );
-    _requestRideCubit.updateDestinationPoint(point);
+    _tripUiCubit.updateDestinationPoint(point);
   }
 }
