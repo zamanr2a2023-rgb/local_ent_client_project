@@ -9,11 +9,9 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/home/home_model_mapper.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/semantic/app_spacing_semantics.dart';
-import '../../../../app/theme/semantic/app_tones.dart';
-import '../../../../app/widgets/app_banner.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_state_view.dart';
+import '../../../../app/home/models/ui_event.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
@@ -36,19 +34,16 @@ import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
-import '../../../trips/presentation/tokens/trip_status_presentation.dart';
-import '../../../trips/presentation/widgets/trip_tracking_card.dart';
-import '../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../bloc/trip_ui_cubit.dart';
 import '../mappers/trip_map_state_mapper.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 import '../models/map_state.dart';
-import '../widgets/sheets/destination_selection_sheet.dart';
-import '../widgets/sheets/pickup_selection_sheet.dart';
-import '../widgets/sheets/requesting_trip_sheet.dart';
-import '../widgets/sheets/trip_preview_sheet.dart';
 import '../widgets/home_sheet_scaffold.dart';
+import '../widgets/sheet_body_builder.dart';
+import '../models/driver_details_status.dart';
+import '../models/sheet_body_kind.dart';
+import '../widgets/sheets/trip_tracking_sheet.dart';
 
 class ClientHomeScreen extends StatelessWidget {
   const ClientHomeScreen({super.key});
@@ -98,6 +93,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
   );
   static const TripUiStateMapper _tripUiStateMapper = TripUiStateMapper();
   static const TripMapStateMapper _tripMapStateMapper = TripMapStateMapper();
+  static const SheetBodyBuilder _sheetBodyBuilder = SheetBodyBuilder();
 
   MapState? _lastMapState;
 
@@ -157,11 +153,7 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
               : HomeSheetScaffold(
                   sheet: sheet,
                   contentBuilder: (context, activeSheet, scrollController) {
-                    return _buildTripSheetContent(
-                      context,
-                      state,
-                      tripUiState,
-                    );
+                    return _buildTripSheetContent(context, state, tripUiState);
                   },
                 ),
           maxOverlayHeightFactor: homeModel.snapPoints.last,
@@ -226,99 +218,37 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
     ClientRequestRideState state,
     TripUiState tripUiState,
   ) {
-    switch (tripUiState) {
-      case NoActiveTrip():
-      case PickupSelectionState():
-        return _buildPickupSelectionContent(context, state, tripUiState);
-      case DestinationSelectionState():
-        return _buildDestinationSelectionContent(context, state, tripUiState);
-      case TripPreviewState():
-        return _buildTripPreviewContent(context, state, tripUiState);
-      case RequestSubmittingState():
-      case MatchingSearchingState():
-      case MatchFailedState():
-      case CanceledState():
-      case DriverCanceledState():
-      case RecoveryRequiredState():
-        return RequestingTripSheet(
-          tripUiState: tripUiState,
-          onCancelRequest: () => _cancelRequest(context, state),
-          onReset: () => _resetRequest(context),
+    final kind = _sheetBodyKind(tripUiState);
+    final fallback = _buildMapStatusView(context, state);
+    if (fallback != null && _shouldShowMapFallback(kind)) {
+      return fallback;
+    }
+    return _sheetBodyBuilder.build(
+      context: context,
+      kind: kind,
+      tripUiState: tripUiState,
+      fields: SheetBodyFields(
+        pickupQuery: _formatCoordinateLabel(
+          context,
+          state.activeTrip?.pickup ?? _defaultPickup,
+        ),
+        destinationQuery: _formatCoordinateLabel(
+          context,
+          state.activeTrip?.dropoff ?? _defaultDestination,
+        ),
+        isRequesting: state.isRequesting,
+        isCancelling: state.isCancelling,
+        tripTrackingData: TripTrackingSheetData(
+          trip: state.activeTrip,
+          driverProfile: state.driverProfile,
+          vehicle: state.vehicle,
+          driverDetailsStatus: state.driverDetailsStatus,
+          canRequestExtension: state.canRequestExtension,
           isCancelling: state.isCancelling,
-        );
-      case AssignedPendingState():
-      case DriverEnRouteState():
-      case ArrivedAtPickupState():
-      case InTripState():
-      case ArrivedDestinationState():
-      case FinalizationWindowState():
-      case CompletedReceiptState():
-        return _TripTrackingContent(state: state);
-    }
-  }
-
-  Widget _buildPickupSelectionContent(
-    BuildContext context,
-    ClientRequestRideState state,
-    TripUiState tripUiState,
-  ) {
-    final fallback = _buildMapStatusView(context, state);
-    if (fallback != null) {
-      return fallback;
-    }
-    return PickupSelectionSheet(
-      tripUiState: tripUiState,
-      pickupValue: _formatCoordinateLabel(
-        context,
-        state.activeTrip?.pickup ?? _defaultPickup,
+          cancelFailed: state.cancelFailed,
+        ),
       ),
-      onConfirmPickup: () => _confirmPickup(context),
-      onCancel: () => _resetSelection(context),
-    );
-  }
-
-  Widget _buildDestinationSelectionContent(
-    BuildContext context,
-    ClientRequestRideState state,
-    TripUiState tripUiState,
-  ) {
-    final fallback = _buildMapStatusView(context, state);
-    if (fallback != null) {
-      return fallback;
-    }
-    return DestinationSelectionSheet(
-      tripUiState: tripUiState,
-      destinationValue: _formatCoordinateLabel(
-        context,
-        state.activeTrip?.dropoff ?? _defaultDestination,
-      ),
-      onConfirmDestination: () => _confirmDestination(context),
-      onBack: () => _backToPickup(context),
-    );
-  }
-
-  Widget _buildTripPreviewContent(
-    BuildContext context,
-    ClientRequestRideState state,
-    TripUiState tripUiState,
-  ) {
-    final fallback = _buildMapStatusView(context, state);
-    if (fallback != null) {
-      return fallback;
-    }
-    return TripPreviewSheet(
-      tripUiState: tripUiState,
-      pickupValue: _formatCoordinateLabel(
-        context,
-        state.activeTrip?.pickup ?? _defaultPickup,
-      ),
-      destinationValue: _formatCoordinateLabel(
-        context,
-        state.activeTrip?.dropoff ?? _defaultDestination,
-      ),
-      onRequestTrip: () => _requestTrip(context, state),
-      onBack: () => _backToDestination(context),
-      isRequesting: state.isRequesting,
+      onEvent: (event) => _handleUiEvent(context, state, event),
     );
   }
 
@@ -360,6 +290,121 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
         );
       case ClientRequestMapStatus.ready:
         return null;
+    }
+  }
+
+  SheetBodyKind _sheetBodyKind(TripUiState tripUiState) {
+    return switch (tripUiState) {
+      NoActiveTrip() => SheetBodyKind.idlePrompt,
+      PickupSelectionState() => SheetBodyKind.pickupSelection,
+      DestinationSelectionState() => SheetBodyKind.destinationSelection,
+      TripPreviewState() => SheetBodyKind.tripPreview,
+      RequestSubmittingState() ||
+      MatchingSearchingState() ||
+      MatchFailedState() ||
+      CanceledState() ||
+      DriverCanceledState() ||
+      RecoveryRequiredState() =>
+        SheetBodyKind.requestingTrip,
+      AssignedPendingState() ||
+      DriverEnRouteState() ||
+      ArrivedAtPickupState() ||
+      InTripState() ||
+      ArrivedDestinationState() ||
+      FinalizationWindowState() ||
+      CompletedReceiptState() =>
+        SheetBodyKind.activeTrip,
+    };
+  }
+
+  bool _shouldShowMapFallback(SheetBodyKind kind) {
+    return kind == SheetBodyKind.idlePrompt ||
+        kind == SheetBodyKind.pickupSelection ||
+        kind == SheetBodyKind.destinationSelection ||
+        kind == SheetBodyKind.tripPreview;
+  }
+
+  void _handleUiEvent(
+    BuildContext context,
+    ClientRequestRideState state,
+    UiEvent event,
+  ) {
+    log(
+      'ClientHomeView: handling event ${event.runtimeType}.',
+      name: 'ClientHomeView',
+    );
+    switch (event) {
+      case PrimaryCtaTriggered(:final ctaId):
+        _handlePrimaryCta(context, state, ctaId);
+      case SheetActionTriggered(:final actionId):
+        _handleSheetAction(context, state, actionId);
+      case BannerActionTriggered():
+      case BannerDismissed():
+      case SheetDismissed():
+      case MapOverlayDismissed():
+        log(
+          'ClientHomeView: ignoring unhandled event ${event.runtimeType}.',
+          name: 'ClientHomeView',
+        );
+    }
+  }
+
+  void _handlePrimaryCta(
+    BuildContext context,
+    ClientRequestRideState state,
+    String ctaId,
+  ) {
+    log(
+      'ClientHomeView: primary cta triggered id=$ctaId.',
+      name: 'ClientHomeView',
+    );
+    switch (ctaId) {
+      case 'confirm-pickup':
+        _confirmPickup(context);
+      case 'confirm-destination':
+        _confirmDestination(context);
+      case 'request-ride':
+        _requestTrip(context, state);
+      case 'retry-request':
+      case 'reset-request':
+        _resetRequest(context);
+      default:
+        log(
+          'ClientHomeView: unhandled primary cta $ctaId.',
+          name: 'ClientHomeView',
+        );
+    }
+  }
+
+  void _handleSheetAction(
+    BuildContext context,
+    ClientRequestRideState state,
+    String actionId,
+  ) {
+    log(
+      'ClientHomeView: sheet action triggered id=$actionId.',
+      name: 'ClientHomeView',
+    );
+    switch (actionId) {
+      case 'cancel-pickup':
+        _resetSelection(context);
+      case 'back-to-pickup':
+        _backToPickup(context);
+      case 'back-to-destination':
+        _backToDestination(context);
+      case 'cancel-request':
+        _cancelRequest(context, state);
+      case 'confirm-cancel-trip':
+        context.read<ClientRequestRideCubit>().cancelTrip();
+      case 'request-extension':
+        context.read<ClientRequestRideCubit>().requestExtension();
+      case 'retry-driver-details':
+        context.read<ClientRequestRideCubit>().reloadDriverDetails();
+      default:
+        log(
+          'ClientHomeView: unhandled sheet action $actionId.',
+          name: 'ClientHomeView',
+        );
     }
   }
 
@@ -930,349 +975,8 @@ const GeoPoint _defaultPickup =
     GeoPoint(latitude: 38.7223, longitude: -9.1393);
 const GeoPoint _defaultDestination =
     GeoPoint(latitude: 38.7369, longitude: -9.1427);
-const TripStatusPresentationTokens _tripStatusPresentationTokens =
-    TripStatusPresentationTokens();
-
 String _formatCoordinateLabel(BuildContext context, GeoPoint point) {
   final latitude = formatDecimal(context, point.latitude, 4);
   final longitude = formatDecimal(context, point.longitude, 4);
   return '$latitude, $longitude';
-}
-
-class _TripTrackingContent extends StatefulWidget {
-  const _TripTrackingContent({required this.state});
-
-  final ClientRequestRideState state;
-
-  @override
-  State<_TripTrackingContent> createState() => _TripTrackingContentState();
-}
-
-class _TripTrackingContentState extends State<_TripTrackingContent> {
-  bool _showCancelConfirmation = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = widget.state;
-    final trip = state.activeTrip;
-    final l10n = context.l10n;
-    if (trip == null) {
-      return AppStateView(
-        variant: AppStateViewVariant.empty,
-        title: l10n.tripTrackingTitle,
-        message: l10n.tripDataUnavailableMessage,
-      );
-    }
-    final statusPresentation =
-        _tripStatusPresentationTokens.resolve(trip.status);
-    final statusLabel = statusPresentation.localizedLabel(l10n);
-    final details = <TripTrackingDetail>[];
-    final driverProfile = state.driverProfile;
-    if (driverProfile != null) {
-      details.add(
-        TripTrackingDetail(
-          label: l10n.driverNameLabel,
-          value: driverProfile.displayName,
-        ),
-      );
-    }
-    final vehicle = state.vehicle;
-    if (vehicle != null) {
-      details.add(
-        TripTrackingDetail(
-          label: l10n.vehicleInfoLabel,
-          value: l10n.vehicleLabel(
-            '${vehicle.make} ${vehicle.model}',
-            vehicle.licensePlate,
-          ),
-        ),
-      );
-    }
-    details.addAll(
-      _buildMetricDetails(context, trip),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppBanner(
-          title: statusLabel,
-          message: l10n.tripStatusLabelValue(statusLabel),
-          tone: statusPresentation.tone,
-        ),
-        SizedBox(height: AppSpacingSemantics.gapStack),
-        TripTrackingCard(
-          title: l10n.tripTrackingTitle,
-          statusLabel: l10n.tripStatusLabel,
-          statusValue: statusLabel,
-          timeline: TripStatusTimeline(
-            items: _tripStatusPresentationTokens.timeline(trip.status),
-          ),
-          details: details,
-          footer: _buildTrackingFooter(context, state),
-        ),
-      ],
-    );
-  }
-
-  Widget? _buildTrackingFooter(
-    BuildContext context,
-    ClientRequestRideState state,
-  ) {
-    final extensionContent = _buildExtensionFooter(context, state);
-    final cancelContent = _buildCancelFooter(context, state);
-    if (extensionContent == null && cancelContent == null) {
-      return null;
-    }
-    switch (state.driverDetailsStatus) {
-      case DriverDetailsStatus.loading:
-        return _buildFooterSection(
-          context,
-          [
-            Text(
-              context.l10n.driverDetailsLoadingMessage,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            ..._buildFooterContent(extensionContent, cancelContent),
-          ],
-        );
-      case DriverDetailsStatus.error:
-        return _buildFooterSection(
-          context,
-          [
-            Text(
-              context.l10n.driverDetailsFailedMessage,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
-            ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
-            AppButton(
-              label: context.l10n.retryAction,
-              onPressed: () =>
-                  context.read<ClientRequestRideCubit>().reloadDriverDetails(),
-              variant: AppButtonVariant.secondary,
-              isFullWidth: true,
-            ),
-            ..._buildFooterContent(extensionContent, cancelContent),
-          ],
-        );
-      case DriverDetailsStatus.idle:
-        return _buildFooterSection(
-          context,
-          [
-            Text(
-              context.l10n.tripDataUnavailableMessage,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            ..._buildFooterContent(extensionContent, cancelContent),
-          ],
-        );
-      case DriverDetailsStatus.ready:
-        return _buildFooterSection(
-          context,
-          _buildFooterContent(extensionContent, cancelContent),
-        );
-    }
-  }
-
-  List<Widget> _buildFooterContent(
-    Widget? extensionContent,
-    Widget? cancelContent,
-  ) {
-    final items = <Widget>[];
-    if (extensionContent != null) {
-      items.add(SizedBox(height: AppSpacingSemantics.gapInline));
-      items.add(extensionContent);
-    }
-    if (cancelContent != null) {
-      items.add(SizedBox(height: AppSpacingSemantics.gapInline));
-      items.add(cancelContent);
-    }
-    return items;
-  }
-
-  Widget? _buildCancelFooter(
-    BuildContext context,
-    ClientRequestRideState state,
-  ) {
-    final trip = state.activeTrip;
-    if (trip == null || !_canCancelTrip(trip.status)) {
-      return null;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_showCancelConfirmation)
-          AppBanner(
-            title: context.l10n.clientCancelTripConfirmTitle,
-            message: context.l10n.clientCancelTripConfirmMessage,
-            tone: Tone.warning,
-          ),
-        if (_showCancelConfirmation)
-          SizedBox(height: AppSpacingSemantics.gapInline),
-        if (state.cancelFailed)
-          Text(
-            context.l10n.clientCancelTripFailedMessage,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: Theme.of(context).colorScheme.error),
-          ),
-        if (state.cancelFailed) SizedBox(height: AppSpacingSemantics.gapInline),
-        if (_showCancelConfirmation)
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: context.l10n.keepTripCta,
-                  variant: AppButtonVariant.secondary,
-                  isFullWidth: true,
-                  onPressed: state.isCancelling
-                      ? null
-                      : () => _dismissCancelConfirmation(),
-                ),
-              ),
-              SizedBox(width: AppSpacingSemantics.gapInline),
-              Expanded(
-                child: AppButton(
-                  label: context.l10n.clientCancelTripConfirmCta,
-                  variant: AppButtonVariant.danger,
-                  isFullWidth: true,
-                  isLoading: state.isCancelling,
-                  onPressed: state.isCancelling
-                      ? null
-                      : () => _confirmClientCancellation(),
-                ),
-              ),
-            ],
-          )
-        else
-          AppButton(
-            label: context.l10n.clientCancelTripCta,
-            isFullWidth: true,
-            isLoading: state.isCancelling,
-            variant: AppButtonVariant.danger,
-            onPressed: state.isCancelling
-                ? null
-                : () => _showCancelPrompt(),
-          ),
-      ],
-    );
-  }
-
-  void _showCancelPrompt() {
-    if (_showCancelConfirmation) {
-      return;
-    }
-    setState(() {
-      _showCancelConfirmation = true;
-    });
-  }
-
-  void _dismissCancelConfirmation() {
-    if (!_showCancelConfirmation) {
-      return;
-    }
-    setState(() {
-      _showCancelConfirmation = false;
-    });
-  }
-
-  void _confirmClientCancellation() {
-    if (_showCancelConfirmation) {
-      setState(() {
-        _showCancelConfirmation = false;
-      });
-    }
-    context.read<ClientRequestRideCubit>().cancelTrip();
-  }
-
-  bool _canCancelTrip(TripStatus status) {
-    return status == TripStatus.requested ||
-        status == TripStatus.assigned ||
-        status == TripStatus.accepted ||
-        status == TripStatus.enRoute ||
-        status == TripStatus.arrived;
-  }
-
-  Widget? _buildExtensionFooter(
-    BuildContext context,
-    ClientRequestRideState state,
-  ) {
-    final trip = state.activeTrip;
-    if (trip == null) {
-      return null;
-    }
-    final l10n = context.l10n;
-    switch (trip.extensionStatus) {
-      case ExtensionRequestStatus.requested:
-        return Text(
-          l10n.extensionRequestPendingMessage,
-          style: Theme.of(context).textTheme.bodySmall,
-        );
-      case ExtensionRequestStatus.accepted:
-        return Text(
-          l10n.extensionRequestAcceptedMessage,
-          style: Theme.of(context).textTheme.bodySmall,
-        );
-      case ExtensionRequestStatus.declined:
-        return Text(
-          l10n.extensionRequestDeclinedMessage,
-          style: Theme.of(context).textTheme.bodySmall,
-        );
-      case ExtensionRequestStatus.expired:
-        return Text(
-          l10n.extensionRequestExpiredMessage,
-          style: Theme.of(context).textTheme.bodySmall,
-        );
-      case ExtensionRequestStatus.none:
-        break;
-    }
-    if (!state.canRequestExtension) {
-      return null;
-    }
-    return AppButton(
-      label: l10n.requestExtraTimeCta,
-      onPressed: () =>
-          context.read<ClientRequestRideCubit>().requestExtension(),
-      isFullWidth: true,
-      variant: AppButtonVariant.secondary,
-    );
-  }
-
-  Widget _buildFooterSection(
-    BuildContext context,
-    List<Widget> children,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
-    );
-  }
-}
-
-List<TripTrackingDetail> _buildMetricDetails(
-  BuildContext context,
-  Trip trip,
-) {
-  final l10n = context.l10n;
-  final durationMinutes = (trip.tripDurationSeconds / 60).floor();
-  final distanceKm = trip.tripDistanceMeters / 1000;
-  final formattedDistance = formatDecimal(context, distanceKm, 1);
-  return [
-    TripTrackingDetail(
-      label: l10n.tripWaitingLabel,
-      value: l10n.durationMinutesValue(trip.waitingMinutes),
-    ),
-    TripTrackingDetail(
-      label: l10n.tripDurationLabel,
-      value: l10n.durationMinutesValue(durationMinutes),
-    ),
-    TripTrackingDetail(
-      label: l10n.tripDistanceLabel,
-      value: l10n.distanceValue(formattedDistance),
-    ),
-  ];
 }
