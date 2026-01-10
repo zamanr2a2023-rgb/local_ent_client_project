@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_card.dart';
 import 'map_view.dart';
@@ -9,19 +10,19 @@ class MapSurface extends StatefulWidget {
   const MapSurface({
     super.key,
     required this.cameraPosition,
-    required this.routePreview,
     this.markers = const {},
     this.polylines = const {},
     this.mapAvailable = true,
     this.overlay,
     this.maxOverlayHeightFactor = 0.35,
+    this.routePreview,
   });
 
   final CameraPosition cameraPosition;
   final Set<Marker> markers;
   final Set<Polyline> polylines;
   final bool mapAvailable;
-  final MapSurfaceRoutePreview routePreview;
+  final MapSurfaceRoutePreview? routePreview;
   final Widget? overlay;
   final double maxOverlayHeightFactor;
 
@@ -33,11 +34,15 @@ class _MapSurfaceState extends State<MapSurface> {
   @override
   Widget build(BuildContext context) {
     if (!widget.mapAvailable) {
-      debugPrint('MapSurface: map unavailable, showing route preview.');
+      debugPrint('MapSurface: map unavailable, showing placeholder.');
     }
     final mapPadding = EdgeInsets.only(
       bottom: MediaQuery.of(context).size.height * widget.maxOverlayHeightFactor,
     );
+    final preview = widget.routePreview;
+    final disabledPlaceholder = preview == null
+        ? const SizedBox.shrink()
+        : _RoutePreviewSurface(preview: preview);
 
     return Stack(
       children: [
@@ -49,10 +54,9 @@ class _MapSurfaceState extends State<MapSurface> {
                   polylines: widget.polylines,
                   myLocationEnabled: true,
                   padding: mapPadding,
-                  disabledPlaceholder:
-                      _RoutePreviewSurface(preview: widget.routePreview),
+                  disabledPlaceholder: disabledPlaceholder,
                 )
-              : _RoutePreviewSurface(preview: widget.routePreview),
+              : disabledPlaceholder,
         ),
         if (widget.overlay != null)
           Positioned.fill(child: widget.overlay!),
