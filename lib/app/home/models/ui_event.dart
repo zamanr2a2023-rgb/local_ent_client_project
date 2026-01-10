@@ -1,0 +1,37 @@
+sealed class UiEvent {
+  const UiEvent();
+}
+
+class PrimaryCtaTriggered extends UiEvent {
+  const PrimaryCtaTriggered({required this.ctaId});
+
+  final String ctaId;
+}
+
+class SheetActionTriggered extends UiEvent {
+  const SheetActionTriggered({required this.actionId});
+
+  final String actionId;
+}
+
+class BannerActionTriggered extends UiEvent {
+  const BannerActionTriggered({required this.bannerId});
+
+  final String bannerId;
+}
+
+class BannerDismissed extends UiEvent {
+  const BannerDismissed({required this.bannerId});
+
+  final String bannerId;
+}
+
+class SheetDismissed extends UiEvent {
+  const SheetDismissed({required this.sheetId});
+
+  final String sheetId;
+}
+
+class MapOverlayDismissed extends UiEvent {
+  const MapOverlayDismissed();
+}

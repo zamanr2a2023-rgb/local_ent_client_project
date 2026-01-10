@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import '../../../trips/domain/entities/trip_status.dart';
 import '../bloc/trip_ui_state.dart';
 
@@ -6,36 +8,46 @@ class TripUiStateMapper {
 
   TripUiState fromStatus(TripStatus? status) {
     if (status == null) {
+      log(
+        'TripUiStateMapper: status=<null> -> ${TripUiState.noActiveTrip.name}.',
+        name: 'TripUiStateMapper',
+      );
       return TripUiState.noActiveTrip;
     }
 
-    switch (status) {
+    final nextState = switch (status) {
       case TripStatus.requested:
-        return TripUiState.matchingSearching;
+        TripUiState.matchingSearching;
       case TripStatus.assigned:
-        return TripUiState.assignedPending;
+        TripUiState.assignedPending;
       case TripStatus.accepted:
       case TripStatus.enRoute:
-        return TripUiState.driverEnRoute;
+        TripUiState.driverEnRoute;
       case TripStatus.arrived:
-        return TripUiState.arrivedAtPickup;
+        TripUiState.arrivedAtPickup;
       case TripStatus.inTrip:
-        return TripUiState.inTrip;
+        TripUiState.inTrip;
       case TripStatus.atDestination:
-        return TripUiState.arrivedDestination;
+        TripUiState.arrivedDestination;
       case TripStatus.extensionWindow:
-        return TripUiState.finalizationWindow;
+        TripUiState.finalizationWindow;
       case TripStatus.finalized:
       case TripStatus.charged:
-        return TripUiState.completedReceipt;
+        TripUiState.completedReceipt;
       case TripStatus.declined:
-        return TripUiState.matchFailed;
+        TripUiState.matchFailed;
       case TripStatus.cancelledByClient:
-        return TripUiState.canceled;
+        TripUiState.canceled;
       case TripStatus.cancelledByDriver:
-        return TripUiState.driverCanceled;
+        TripUiState.driverCanceled;
       case TripStatus.noShow:
-        return TripUiState.recoveryRequired;
-    }
+        TripUiState.recoveryRequired;
+    };
+
+    log(
+      'TripUiStateMapper: status=${status.name} -> ${nextState.name}.',
+      name: 'TripUiStateMapper',
+    );
+    return nextState;
   }
 }
