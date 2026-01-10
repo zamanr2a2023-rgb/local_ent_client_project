@@ -2,12 +2,12 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/home/models/sheet_model.dart';
-import '../../../../app/theme/app_sheet_tokens.dart';
-import '../../../../app/theme/semantic/app_color_semantics.dart';
-import '../../../../app/theme/semantic/app_spacing_semantics.dart';
-import '../../../../app/theme/typography.dart';
-import '../../../../app/widgets/app_surface.dart';
+import '../home/models/sheet_model.dart';
+import '../theme/app_sheet_tokens.dart';
+import '../theme/semantic/app_color_semantics.dart';
+import '../theme/semantic/app_spacing_semantics.dart';
+import '../theme/typography.dart';
+import 'app_surface.dart';
 
 typedef HomeSheetContentBuilder = Widget Function(
   BuildContext context,
@@ -20,8 +20,8 @@ typedef HomeSheetSnapChanged = void Function(
   double extent,
 );
 
-class HomeSheetScaffold extends StatefulWidget {
-  const HomeSheetScaffold({
+class AppSheetScaffold extends StatefulWidget {
+  const AppSheetScaffold({
     super.key,
     required this.sheet,
     required this.contentBuilder,
@@ -35,10 +35,10 @@ class HomeSheetScaffold extends StatefulWidget {
   final HomeSheetSnapChanged? onSnapChanged;
 
   @override
-  State<HomeSheetScaffold> createState() => _HomeSheetScaffoldState();
+  State<AppSheetScaffold> createState() => _AppSheetScaffoldState();
 }
 
-class _HomeSheetScaffoldState extends State<HomeSheetScaffold> {
+class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   late final DraggableScrollableController _controller;
   late double _lastSnapPoint;
   double _currentExtent = AppSheetTokens.collapsed;
@@ -54,21 +54,21 @@ class _HomeSheetScaffoldState extends State<HomeSheetScaffold> {
     _scrimMode = _scrimModeForExtent(initialSnap);
     FocusManager.instance.addListener(_handleFocusChange);
     log(
-      'HomeSheetScaffold: init sheet=${widget.sheet.id} snap=${initialSnap.toStringAsFixed(2)}.',
-      name: 'HomeSheetScaffold',
+      'AppSheetScaffold: init sheet=${widget.sheet.id} snap=${initialSnap.toStringAsFixed(2)}.',
+      name: 'AppSheetScaffold',
     );
   }
 
   @override
-  void didUpdateWidget(covariant HomeSheetScaffold oldWidget) {
+  void didUpdateWidget(covariant AppSheetScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.sheet.id != widget.sheet.id ||
         oldWidget.sheet.presentation != widget.sheet.presentation) {
       final targetSnap = _snapForPresentation(widget.sheet.presentation);
       log(
-        'HomeSheetScaffold: sheet change ${oldWidget.sheet.id} → ${widget.sheet.id}, '
+        'AppSheetScaffold: sheet change ${oldWidget.sheet.id} → ${widget.sheet.id}, '
         'snap ${targetSnap.toStringAsFixed(2)}.',
-        name: 'HomeSheetScaffold',
+        name: 'AppSheetScaffold',
       );
       _animateToSnap(targetSnap);
     }
@@ -194,9 +194,9 @@ class _HomeSheetScaffoldState extends State<HomeSheetScaffold> {
       _lastSnapPoint = nearest;
       final presentation = _presentationForSnap(nearest);
       log(
-        'HomeSheetScaffold: sheet ${widget.sheet.id} snap '
+        'AppSheetScaffold: sheet ${widget.sheet.id} snap '
         '${presentation.name} (${nearest.toStringAsFixed(2)}).',
-        name: 'HomeSheetScaffold',
+        name: 'AppSheetScaffold',
       );
       widget.onSnapChanged?.call(presentation, nearest);
     }
@@ -206,9 +206,9 @@ class _HomeSheetScaffoldState extends State<HomeSheetScaffold> {
     final collapseTarget = _collapseTarget();
     if (_currentExtent - collapseTarget > AppSheetTokens.snapTolerance) {
       log(
-        'HomeSheetScaffold: back press collapsing sheet to '
+        'AppSheetScaffold: back press collapsing sheet to '
         '${collapseTarget.toStringAsFixed(2)}.',
-        name: 'HomeSheetScaffold',
+        name: 'AppSheetScaffold',
       );
       FocusManager.instance.primaryFocus?.unfocus();
       _animateToSnap(collapseTarget);
@@ -222,8 +222,8 @@ class _HomeSheetScaffoldState extends State<HomeSheetScaffold> {
       return;
     }
     log(
-      'HomeSheetScaffold: scrim tap collapsing sheet ${widget.sheet.id}.',
-      name: 'HomeSheetScaffold',
+      'AppSheetScaffold: scrim tap collapsing sheet ${widget.sheet.id}.',
+      name: 'AppSheetScaffold',
     );
     FocusManager.instance.primaryFocus?.unfocus();
     _animateToSnap(_collapseTarget());
@@ -239,8 +239,8 @@ class _HomeSheetScaffoldState extends State<HomeSheetScaffold> {
       return;
     }
     log(
-      'HomeSheetScaffold: focus detected, expanding sheet ${widget.sheet.id} to full.',
-      name: 'HomeSheetScaffold',
+      'AppSheetScaffold: focus detected, expanding sheet ${widget.sheet.id} to full.',
+      name: 'AppSheetScaffold',
     );
     _animateToSnap(target);
   }

@@ -7,7 +7,7 @@ import '../../../map/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
-import '../models/map_state.dart';
+import '../../../../app/home/models/map_state.dart';
 
 class TripMapStateMapper {
   const TripMapStateMapper();

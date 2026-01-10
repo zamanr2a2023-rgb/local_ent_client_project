@@ -4,7 +4,9 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_sheet_tokens.dart';
 import 'controller/trip_ui_state.dart';
 import 'models/banner_model.dart';
+import 'models/home_map_model.dart';
 import 'models/map_overlay_model.dart';
+import 'models/map_state.dart';
 import 'models/primary_cta_model.dart';
 import 'models/sheet_action_model.dart';
 import 'models/sheet_model.dart';
@@ -24,6 +26,8 @@ enum HomeMapIntent {
 
 class HomeModel {
   const HomeModel({
+    required this.map,
+    required this.sheet,
     required this.snapPoints,
     required this.initialSnap,
     required this.scrimMode,
@@ -31,6 +35,8 @@ class HomeModel {
     required this.mapOverlay,
   });
 
+  final HomeMapModel map;
+  final SheetModel sheet;
   final List<double> snapPoints;
   final double initialSnap;
   final HomeScrimMode scrimMode;
@@ -43,6 +49,8 @@ HomeModel deriveHomeModel({
   required AppLocalizations l10n,
   required String pickupLabel,
   required String destinationLabel,
+  required MapState mapState,
+  required bool isMapAvailable,
   bool isRequesting = false,
   bool isCancelling = false,
 }) {
@@ -59,11 +67,21 @@ HomeModel deriveHomeModel({
     isCancelling,
   );
   final banner = _bannerForState(state, l10n);
-  final mapOverlay = _mapOverlayFor(sheet, banner, scrimMode != HomeScrimMode.none);
+  final mapOverlay = _mapOverlayFor(
+    sheet,
+    banner,
+    scrimMode != HomeScrimMode.none,
+  );
+  final map = HomeMapModel(
+    state: mapState,
+    isAvailable: isMapAvailable,
+    snapPoints: snapPoints,
+    isInteractionLocked: mapOverlay.isMapInteractionLocked,
+  );
 
   log(
     'HomeModelMapper: state=${state.name} '
-    'sheet=${sheet?.id ?? 'none'} '
+    'sheet=${sheet.id} '
     'snaps=${snapPoints.map((snap) => snap.toStringAsFixed(2)).join(',')} '
     'initial=${initialSnap.toStringAsFixed(2)} '
     'mapIntent=${mapIntent.name}.',
@@ -71,6 +89,8 @@ HomeModel deriveHomeModel({
   );
 
   return HomeModel(
+    map: map,
+    sheet: sheet,
     snapPoints: snapPoints,
     initialSnap: initialSnap,
     scrimMode: scrimMode,
@@ -79,7 +99,7 @@ HomeModel deriveHomeModel({
   );
 }
 
-SheetModel? _sheetForState(
+SheetModel _sheetForState(
   TripUiState state,
   AppLocalizations l10n,
   String pickupLabel,

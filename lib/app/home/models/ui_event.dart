@@ -35,3 +35,7 @@ class SheetDismissed extends UiEvent {
 class MapOverlayDismissed extends UiEvent {
   const MapOverlayDismissed();
 }
+
+class MapRetryTriggered extends UiEvent {
+  const MapRetryTriggered();
+}
