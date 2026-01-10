@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_card.dart';
-import '../../../../app/widgets/app_map_overlay.dart';
 import 'map_view.dart';
 
 class MapSurface extends StatefulWidget {
@@ -12,9 +10,6 @@ class MapSurface extends StatefulWidget {
     super.key,
     required this.cameraPosition,
     required this.routePreview,
-    required this.overlayTitle,
-    required this.overlayCollapsedMessage,
-    required this.overlayExpandedContent,
     this.markers = const {},
     this.polylines = const {},
     this.mapAvailable = true,
@@ -27,9 +22,6 @@ class MapSurface extends StatefulWidget {
   final Set<Polyline> polylines;
   final bool mapAvailable;
   final MapSurfaceRoutePreview routePreview;
-  final String overlayTitle;
-  final String overlayCollapsedMessage;
-  final Widget overlayExpandedContent;
   final Widget? overlay;
   final double maxOverlayHeightFactor;
 
@@ -38,8 +30,6 @@ class MapSurface extends StatefulWidget {
 }
 
 class _MapSurfaceState extends State<MapSurface> {
-  bool _isExpanded = true;
-
   @override
   Widget build(BuildContext context) {
     if (!widget.mapAvailable) {
@@ -65,27 +55,7 @@ class _MapSurfaceState extends State<MapSurface> {
               : _RoutePreviewSurface(preview: widget.routePreview),
         ),
         if (widget.overlay != null)
-          Positioned.fill(child: widget.overlay!)
-        else
-          Positioned.fill(
-            child: AppMapOverlay(
-              maxHeightFactor: widget.maxOverlayHeightFactor,
-              child: _MapSurfaceOverlay(
-                title: widget.overlayTitle,
-                collapsedMessage: widget.overlayCollapsedMessage,
-                expandedContent: widget.overlayExpandedContent,
-                isExpanded: _isExpanded,
-                onToggle: () {
-                  debugPrint(
-                    'MapSurface: toggling overlay to ${_isExpanded ? 'collapsed' : 'expanded'}.',
-                  );
-                  setState(() {
-                    _isExpanded = !_isExpanded;
-                  });
-                },
-              ),
-            ),
-          ),
+          Positioned.fill(child: widget.overlay!),
       ],
     );
   }
@@ -109,70 +79,6 @@ class MapSurfaceRoutePreview {
   final String etaTitle;
   final String etaValue;
   final List<Offset> pathPoints;
-}
-
-class _MapSurfaceOverlay extends StatelessWidget {
-  const _MapSurfaceOverlay({
-    required this.title,
-    required this.collapsedMessage,
-    required this.expandedContent,
-    required this.isExpanded,
-    required this.onToggle,
-  });
-
-  final String title;
-  final String collapsedMessage;
-  final Widget expandedContent;
-  final bool isExpanded;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final actionLabel = isExpanded ? l10n.collapseAction : l10n.expandAction;
-
-    return Padding(
-      padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              TextButton(
-                onPressed: onToggle,
-                child: Text(actionLabel),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacingSemantics.gapInline),
-          Expanded(
-            child: AnimatedCrossFade(
-              firstChild: Align(
-                alignment: Alignment.topLeft,
-                child: Text(
-                  collapsedMessage,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-              secondChild: SingleChildScrollView(
-                child: expandedContent,
-              ),
-              crossFadeState: isExpanded
-                  ? CrossFadeState.showSecond
-                  : CrossFadeState.showFirst,
-              duration: const Duration(milliseconds: 200),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _RoutePreviewSurface extends StatelessWidget {
