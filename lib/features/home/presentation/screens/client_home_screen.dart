@@ -6,9 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/home/home_model_mapper.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
-import '../../../../app/theme/app_sheet_tokens.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_banner.dart';
@@ -48,7 +48,7 @@ import '../widgets/sheets/destination_selection_sheet.dart';
 import '../widgets/sheets/pickup_selection_sheet.dart';
 import '../widgets/sheets/requesting_trip_sheet.dart';
 import '../widgets/sheets/trip_preview_sheet.dart';
-import '../widgets/trip_sheet_controller.dart';
+import '../widgets/home_sheet_scaffold.dart';
 
 class ClientHomeScreen extends StatelessWidget {
   const ClientHomeScreen({super.key});
@@ -118,6 +118,23 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
       listener: _syncTripUiState,
       builder: (context, state) {
         final tripUiState = context.watch<TripUiCubit>().state;
+        final pickupLabel = _formatCoordinateLabel(
+          context,
+          state.activeTrip?.pickup ?? _defaultPickup,
+        );
+        final destinationLabel = _formatCoordinateLabel(
+          context,
+          state.activeTrip?.dropoff ?? _defaultDestination,
+        );
+        final homeModel = deriveHomeModel(
+          state: tripUiState,
+          l10n: context.l10n,
+          pickupLabel: pickupLabel,
+          destinationLabel: destinationLabel,
+          isRequesting: state.isRequesting,
+          isCancelling: state.isCancelling,
+        );
+        final sheet = homeModel.mapOverlay.sheet;
         final mapState = _tripMapStateMapper.fromTripUiState(
           tripUiState: tripUiState,
           drivers: state.drivers,
@@ -135,13 +152,19 @@ class _ClientHomeViewState extends State<_ClientHomeView> {
           markers: mapState.pins,
           polylines: mapState.routes,
           mapAvailable: state.mapStatus != ClientRequestMapStatus.error,
-          overlay: TripSheetController(
-            tripUiState: tripUiState,
-            contentBuilder: (context, uiState, scrollController) {
-              return _buildTripSheetContent(context, state, uiState);
-            },
-          ),
-          maxOverlayHeightFactor: AppSheetTokens.full,
+          overlay: sheet == null
+              ? null
+              : HomeSheetScaffold(
+                  sheet: sheet,
+                  contentBuilder: (context, activeSheet, scrollController) {
+                    return _buildTripSheetContent(
+                      context,
+                      state,
+                      tripUiState,
+                    );
+                  },
+                ),
+          maxOverlayHeightFactor: homeModel.snapPoints.last,
         );
       },
     );

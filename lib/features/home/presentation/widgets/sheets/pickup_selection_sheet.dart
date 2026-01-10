@@ -37,16 +37,6 @@ class PickupSelectionSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.selectPickupTitle,
-            style: Theme.of(context).textTheme.title,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapCompact),
-          Text(
-            l10n.selectPickupDescription,
-            style: Theme.of(context).textTheme.body,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapSection),
           AppTextField(
             labelText: l10n.pickupLabel,
             hintText: pickupValue.isEmpty ? l10n.pickupInputHint : pickupValue,

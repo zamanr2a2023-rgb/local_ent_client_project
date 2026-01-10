@@ -28,14 +28,10 @@ class RequestingTripSheet extends StatelessWidget {
       case RequestSubmittingState():
         return AppStateView(
           variant: AppStateViewVariant.loading,
-          title: l10n.clientRequestingRideTitle,
-          message: l10n.clientRequestingRideMessage,
         );
       case MatchingSearchingState():
         return AppStateView(
           variant: AppStateViewVariant.loading,
-          title: l10n.clientRequestingRideTitle,
-          message: l10n.clientRequestingRideMessage,
           action: AppButton(
             label: l10n.cancelRequestCta,
             onPressed: isCancelling ? null : onCancelRequest,
@@ -46,8 +42,6 @@ class RequestingTripSheet extends StatelessWidget {
       case MatchFailedState():
         return AppStateView(
           variant: AppStateViewVariant.error,
-          title: l10n.clientRequestFailedTitle,
-          message: l10n.clientRequestFailedMessage,
           action: AppButton(
             label: l10n.retryAction,
             onPressed: onReset,
@@ -58,8 +52,6 @@ class RequestingTripSheet extends StatelessWidget {
       case CanceledState():
         return AppStateView(
           variant: AppStateViewVariant.empty,
-          title: l10n.clientTripCancelledTitle,
-          message: l10n.clientTripCancelledMessage,
           action: AppButton(
             label: l10n.clientCancelTripResetCta,
             onPressed: onReset,
@@ -70,8 +62,6 @@ class RequestingTripSheet extends StatelessWidget {
       case DriverCanceledState():
         return AppStateView(
           variant: AppStateViewVariant.empty,
-          title: l10n.clientTripCancelledByDriverTitle,
-          message: l10n.clientTripCancelledByDriverMessage,
           action: AppButton(
             label: l10n.clientCancelTripResetCta,
             onPressed: onReset,
@@ -82,8 +72,6 @@ class RequestingTripSheet extends StatelessWidget {
       case RecoveryRequiredState():
         return AppStateView(
           variant: AppStateViewVariant.error,
-          title: l10n.tripTrackingTitle,
-          message: l10n.tripDataUnavailableMessage,
           action: AppButton(
             label: l10n.retryAction,
             onPressed: onReset,
