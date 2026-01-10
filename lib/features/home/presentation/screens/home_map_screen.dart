@@ -49,8 +49,7 @@ class HomeMapScreen extends StatelessWidget {
           create: (_) => TripUiCubit(
             createImmediateTripRequestUseCase:
                 serviceLocator<CreateImmediateTripRequestUseCase>(),
-            assignDriverUseCase:
-                serviceLocator<AssignDriverUseCase>(),
+            assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
           ),
         ),
         BlocProvider(
@@ -107,6 +106,7 @@ class _HomeMapViewState extends State<_HomeMapView> {
   static const TripMapStateMapper _tripMapStateMapper = TripMapStateMapper();
   static const SheetBodyBuilder _sheetBodyBuilder = SheetBodyBuilder();
 
+  final GlobalKey<State<AppSheetScaffold>> _sheetScaffoldKey = GlobalKey();
   MapState? _lastMapState;
 
   @override
@@ -114,9 +114,9 @@ class _HomeMapViewState extends State<_HomeMapView> {
     super.initState();
     final sessionState = context.read<SessionBloc>().state;
     if (sessionState is SessionAuthenticated) {
-      context
-          .read<ClientRequestRideCubit>()
-          .load(clientId: sessionState.profile.id);
+      context.read<ClientRequestRideCubit>().load(
+        clientId: sessionState.profile.id,
+      );
     }
   }
 
@@ -129,15 +129,16 @@ class _HomeMapViewState extends State<_HomeMapView> {
       },
       builder: (context, requestState) {
         final tripUiState = context.watch<TripUiCubit>().state;
-        
+
         // Pickup/destination now come from TripUiState, not ClientRequestRideState
         // Use defaults if no location selected yet
-        final pickupPoint = requestState.activeTrip?.pickup ?? 
-            tripUiState.pickupPoint ?? 
+        final pickupPoint =
+            requestState.activeTrip?.pickup ??
+            tripUiState.pickupPoint ??
             defaultPickup;
         final destinationPoint =
-            requestState.activeTrip?.dropoff ?? 
-            tripUiState.destinationPoint ?? 
+            requestState.activeTrip?.dropoff ??
+            tripUiState.destinationPoint ??
             defaultDestination;
         final pickupLabel = formatCoordinateLabel(context, pickupPoint);
         final destinationLabel = formatCoordinateLabel(
@@ -170,38 +171,77 @@ class _HomeMapViewState extends State<_HomeMapView> {
           pickupLabel: pickupLabel,
           destinationLabel: destinationLabel,
           mapState: mapState,
-          isMapAvailable: requestState.mapStatus != ClientRequestMapStatus.error,
+          isMapAvailable:
+              requestState.mapStatus != ClientRequestMapStatus.error,
           mapOverlay: mapOverlay,
           isRequesting: requestState.isRequesting,
           isCancelling: requestState.isCancelling,
         );
         final controller = context.read<HomeUiEventController>();
-        void onEvent(UiEvent event) => unawaited(controller.handle(context, event));
-        return Stack(
-          children: [
-            MapLayer(
-              model: homeModel.map,
-              onEvent: onEvent,
-            ),
-            Positioned.fill(
-              child: AppSheetScaffold(
-                sheet: homeModel.sheet,
-                snapPoints: homeModel.map.snapPoints,
-                onBackDelegate: onEvent,
-                contentBuilder: (context, _, scrollController) {
-                  return _buildTripSheetContent(
-                    context,
-                    requestState,
-                    tripUiState,
-                    onEvent,
-                  );
-                },
+        void onEvent(UiEvent event) =>
+            unawaited(controller.handle(context, event));
+
+        return PopScope(
+          canPop: true,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) {
+              _handleBackButtonPressed(context, onEvent);
+            }
+          },
+          child: Stack(
+            children: [
+              MapLayer(model: homeModel.map, onEvent: onEvent),
+              Positioned.fill(
+                child: AppSheetScaffold(
+                  key: _sheetScaffoldKey,
+                  sheet: homeModel.sheet,
+                  snapPoints: homeModel.map.snapPoints,
+                  onBackDelegate: onEvent,
+                  onSearchFocus: () {
+                    (_sheetScaffoldKey.currentState as dynamic)
+                        ?.expandToFullOnSearchFocus();
+                  },
+                  contentBuilder: (context, _, scrollController) {
+                    return _buildTripSheetContent(
+                      context,
+                      requestState,
+                      tripUiState,
+                      onEvent,
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
+  }
+
+  /// Handle back button press with strict priority order.
+  ///
+  /// Requirement B: Back priority order (strict)
+  /// 1. Dismiss keyboard if visible
+  /// 2. Delegate to controller (dispatch SheetDismissed event)
+  void _handleBackButtonPressed(
+    BuildContext context,
+    ValueChanged<UiEvent> onEvent,
+  ) {
+    log('HomeMapView: back button pressed', name: 'HomeMapView');
+
+    // Priority 1: Dismiss keyboard if visible
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final isKeyboardVisible = keyboardHeight > 0;
+
+    if (isKeyboardVisible) {
+      log('HomeMapView: keyboard visible, dismissing', name: 'HomeMapView');
+      FocusManager.instance.primaryFocus?.unfocus();
+      return;
+    }
+
+    // Priority 2: Delegate to controller (sheet will decide what to do based on state)
+    log('HomeMapView: delegating back to controller', name: 'HomeMapView');
+    onEvent(SheetDismissed(sheetId: 'home-sheet'));
   }
 
   void _logMapState(MapState mapState) {
@@ -230,6 +270,10 @@ class _HomeMapViewState extends State<_HomeMapView> {
       context: context,
       kind: kind,
       tripUiState: tripUiState,
+      onSearchFocus: () {
+        (_sheetScaffoldKey.currentState as dynamic)
+            ?.expandToFullOnSearchFocus();
+      },
       fields: SheetBodyFields(
         pickupQuery: formatCoordinateLabel(
           context,
@@ -306,16 +350,14 @@ class _HomeMapViewState extends State<_HomeMapView> {
       MatchFailedState() ||
       CanceledState() ||
       DriverCanceledState() ||
-      RecoveryRequiredState() =>
-        SheetBodyKind.requestingTrip,
+      RecoveryRequiredState() => SheetBodyKind.requestingTrip,
       AssignedPendingState() ||
       DriverEnRouteState() ||
       ArrivedAtPickupState() ||
       InTripState() ||
       ArrivedDestinationState() ||
       FinalizationWindowState() ||
-      CompletedReceiptState() =>
-        SheetBodyKind.activeTrip,
+      CompletedReceiptState() => SheetBodyKind.activeTrip,
     };
   }
 
@@ -326,10 +368,7 @@ class _HomeMapViewState extends State<_HomeMapView> {
         kind == SheetBodyKind.tripPreview;
   }
 
-  String _mapErrorMessage(
-    BuildContext context,
-    MapAvailabilityReason? reason,
-  ) {
+  String _mapErrorMessage(BuildContext context, MapAvailabilityReason? reason) {
     final l10n = context.l10n;
     switch (reason) {
       case MapAvailabilityReason.mapsDisabled:

@@ -47,6 +47,7 @@ class SheetBodyBuilder {
     required TripUiState tripUiState,
     required SheetBodyFields fields,
     required ValueChanged<UiEvent> onEvent,
+    VoidCallback? onSearchFocus,
   }) {
     switch (kind) {
       case SheetBodyKind.idlePrompt:
@@ -72,6 +73,7 @@ class SheetBodyBuilder {
           isSuggestionsLoading: fields.isPickupSuggestionsLoading,
           onSuggestionSelected: onEvent,
           textInputAction: TextInputAction.next,
+          onFocus: onSearchFocus,
         );
       case SheetBodyKind.destinationSelection:
         return _LocationSelectionBody(
@@ -93,6 +95,7 @@ class SheetBodyBuilder {
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
           onSuggestionSelected: onEvent,
           textInputAction: TextInputAction.done,
+          onFocus: onSearchFocus,
         );
       case SheetBodyKind.tripPreview:
         return TripPreviewSheet(
@@ -155,7 +158,7 @@ class _IdlePromptBody extends StatelessWidget {
   }
 }
 
-class _LocationSelectionBody extends StatelessWidget {
+class _LocationSelectionBody extends StatefulWidget {
   const _LocationSelectionBody({
     required this.label,
     required this.hintText,
@@ -171,6 +174,7 @@ class _LocationSelectionBody extends StatelessWidget {
     required this.isSuggestionsLoading,
     required this.onSuggestionSelected,
     required this.textInputAction,
+    this.onFocus,
   });
 
   final String label;
@@ -187,6 +191,34 @@ class _LocationSelectionBody extends StatelessWidget {
   final bool isSuggestionsLoading;
   final ValueChanged<UiEvent> onSuggestionSelected;
   final TextInputAction textInputAction;
+  final VoidCallback? onFocus;
+
+  @override
+  State<_LocationSelectionBody> createState() => _LocationSelectionBodyState();
+}
+
+class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (_focusNode.hasFocus && widget.onFocus != null) {
+      widget.onFocus!();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,42 +233,46 @@ class _LocationSelectionBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppTextField(
-            labelText: label,
-            hintText: hintText,
-            helperText: inputHelperText,
-            prefixIcon: Icon(icon),
-            textInputAction: textInputAction,
+            focusNode: _focusNode,
+            labelText: widget.label,
+            hintText: widget.hintText,
+            helperText: widget.inputHelperText,
+            prefixIcon: Icon(widget.icon),
+            textInputAction: widget.textInputAction,
           ),
-          if (mapHintText != null) ...[
+          if (widget.mapHintText != null) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
-            Text(mapHintText!, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              widget.mapHintText!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
-          if (isSuggestionsLoading) ...[
+          if (widget.isSuggestionsLoading) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             const LinearProgressIndicator(),
           ],
-          if (suggestions.isNotEmpty) ...[
+          if (widget.suggestions.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
-            ...suggestions.map(
+            ...widget.suggestions.map(
               (suggestion) => AppListTile(
                 title: suggestion.title,
                 subtitle: suggestion.subtitle,
                 leading: suggestion.icon == null ? null : Icon(suggestion.icon),
-                onTap: () => onSuggestionSelected(suggestion.event),
+                onTap: () => widget.onSuggestionSelected(suggestion.event),
                 size: AppListTileSize.compact,
               ),
             ),
           ],
           SizedBox(height: AppSpacingSemantics.gapStack),
           AppButton(
-            label: confirmLabel,
-            onPressed: isConfirmEnabled ? onConfirm : null,
+            label: widget.confirmLabel,
+            onPressed: widget.isConfirmEnabled ? widget.onConfirm : null,
             isFullWidth: true,
           ),
           SizedBox(height: AppSpacingSemantics.gapInline),
           AppButton(
-            label: secondaryLabel,
-            onPressed: isConfirmEnabled ? onSecondary : null,
+            label: widget.secondaryLabel,
+            onPressed: widget.isConfirmEnabled ? widget.onSecondary : null,
             isFullWidth: true,
             variant: AppButtonVariant.secondary,
           ),

@@ -17,6 +17,12 @@ class AppSheetTokens {
   static List<double> get snapPoints {
     final points = <double>[collapsed, peek, half, full];
     points.sort();
+    // Debug: Validate monotonic token ordering
+    assert(
+      collapsed < peek && peek < half && half < full,
+      'Sheet tokens must be monotonically ordered: '
+      'collapsed($collapsed) < peek($peek) < half($half) < full($full)',
+    );
     return List<double>.unmodifiable(points);
   }
 }
