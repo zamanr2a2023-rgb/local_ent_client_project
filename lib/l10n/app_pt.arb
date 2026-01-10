@@ -915,6 +915,17 @@
   "confirmDestinationCta": "Confirmar destino",
   "confirmRequestCta": "Confirmar pedido",
   "cancelRequestCta": "Cancelar pedido",
+  "cancelRequestConfirmTitle": "Cancelar pedido?",
+  "cancelRequestConfirmMessage": "O cancelamento remove o pedido imediatamente.",
+  "cancelRequestPolicyWindowMessage": "Cancelamento gratuito durante {duration}.",
+  "@cancelRequestPolicyWindowMessage": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "cancelRequestPolicyUnavailableMessage": "Não foi possível obter a política de cancelamento de momento.",
+  "cancelRequestKeepCta": "Manter pedido",
+  "cancelRequestConfirmCta": "Confirmar cancelamento",
   "contactDriverCta": "Contactar motorista",
   "driverRatingLabel": "Avaliação",
   "driverRatingUnavailable": "Sem avaliações",

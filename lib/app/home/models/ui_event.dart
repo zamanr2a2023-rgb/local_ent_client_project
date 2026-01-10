@@ -39,3 +39,11 @@ class MapOverlayDismissed extends UiEvent {
 class MapRetryTriggered extends UiEvent {
   const MapRetryTriggered();
 }
+
+class CancelRequestPressed extends UiEvent {
+  const CancelRequestPressed();
+}
+
+class CancelTripConfirmed extends UiEvent {
+  const CancelTripConfirmed();
+}

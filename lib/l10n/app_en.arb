@@ -264,6 +264,17 @@
   "confirmDestinationCta": "Confirm destination",
   "confirmRequestCta": "Confirm request",
   "cancelRequestCta": "Cancel request",
+  "cancelRequestConfirmTitle": "Cancel request?",
+  "cancelRequestConfirmMessage": "Cancelling removes the request immediately.",
+  "cancelRequestPolicyWindowMessage": "Free cancellation for {duration}.",
+  "@cancelRequestPolicyWindowMessage": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "cancelRequestPolicyUnavailableMessage": "Unable to load the cancellation policy right now.",
+  "cancelRequestKeepCta": "Keep request",
+  "cancelRequestConfirmCta": "Confirm cancellation",
   "contactDriverCta": "Contact driver",
   "driverRatingLabel": "Rating",
   "driverRatingUnavailable": "No ratings yet",

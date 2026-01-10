@@ -1,7 +1,11 @@
 import 'dart:developer';
 
+import 'package:flutter/material.dart';
+
+import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart';
+import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
 import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 
@@ -9,13 +13,16 @@ class HomeUiEventController {
   HomeUiEventController({
     required TripUiCubit tripUiCubit,
     required ClientRequestRideCubit requestRideCubit,
+    required CancellationPolicyService cancellationPolicyService,
   })  : _tripUiCubit = tripUiCubit,
-        _requestRideCubit = requestRideCubit;
+        _requestRideCubit = requestRideCubit,
+        _cancellationPolicyService = cancellationPolicyService;
 
   final TripUiCubit _tripUiCubit;
   final ClientRequestRideCubit _requestRideCubit;
+  final CancellationPolicyService _cancellationPolicyService;
 
-  void handle(UiEvent event) {
+  Future<void> handle(BuildContext context, UiEvent event) async {
     log(
       'HomeUiEventController: handling event ${event.runtimeType}.',
       name: 'HomeUiEventController',
@@ -24,7 +31,11 @@ class HomeUiEventController {
       case PrimaryCtaTriggered(:final ctaId):
         _handlePrimaryCta(ctaId);
       case SheetActionTriggered(:final actionId):
-        _handleSheetAction(actionId);
+        await _handleSheetAction(context, actionId);
+      case CancelRequestPressed():
+        await _handleCancelRequestPressed(context);
+      case CancelTripConfirmed():
+        _handleCancelTripConfirmed();
       case MapRetryTriggered():
         _handleMapRetry();
       case BannerActionTriggered():
@@ -61,7 +72,7 @@ class HomeUiEventController {
     }
   }
 
-  void _handleSheetAction(String actionId) {
+  Future<void> _handleSheetAction(BuildContext context, String actionId) async {
     log(
       'HomeUiEventController: sheet action triggered id=$actionId.',
       name: 'HomeUiEventController',
@@ -74,7 +85,7 @@ class HomeUiEventController {
       case 'back-to-destination':
         _backToDestination();
       case 'cancel-request':
-        _cancelRequest();
+        await _handleCancelRequestPressed(context);
       case 'confirm-cancel-trip':
         _requestRideCubit.cancelTrip();
       case 'request-extension':
@@ -141,9 +152,55 @@ class HomeUiEventController {
     _tripUiCubit.transitionTo(const NoActiveTrip());
   }
 
-  void _cancelRequest() {
+  Future<void> _handleCancelRequestPressed(BuildContext context) async {
     log(
-      'HomeUiEventController: cancelling request.',
+      'HomeUiEventController: cancel request pressed.',
+      name: 'HomeUiEventController',
+    );
+    if (_requestRideCubit.state.isCancelling) {
+      log(
+        'HomeUiEventController: cancel request ignored (already cancelling).',
+        name: 'HomeUiEventController',
+      );
+      return;
+    }
+    HomeTripCancellationPolicy? policy;
+    try {
+      policy = await _cancellationPolicyService.fetchPolicy();
+      log(
+        'HomeUiEventController: cancellation policy resolved.',
+        name: 'HomeUiEventController',
+      );
+    } catch (error, stackTrace) {
+      log(
+        'HomeUiEventController: cancellation policy fetch failed.',
+        name: 'HomeUiEventController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    if (!context.mounted) {
+      return;
+    }
+    final confirmed = await CancelConfirmSheet.show(
+      context: context,
+      policy: policy,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    if (confirmed == true) {
+      log(
+        'HomeUiEventController: cancel request confirmed.',
+        name: 'HomeUiEventController',
+      );
+      await handle(context, const CancelTripConfirmed());
+    }
+  }
+
+  void _handleCancelTripConfirmed() {
+    log(
+      'HomeUiEventController: dispatching CancelTripConfirmed.',
       name: 'HomeUiEventController',
     );
     final state = _requestRideCubit.state;

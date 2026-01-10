@@ -1882,6 +1882,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cancelRequestCta => 'Cancelar pedido';
 
   @override
+  String get cancelRequestConfirmTitle => 'Cancelar pedido?';
+
+  @override
+  String get cancelRequestConfirmMessage =>
+      'O cancelamento remove o pedido imediatamente.';
+
+  @override
+  String cancelRequestPolicyWindowMessage(Object duration) =>
+      'Cancelamento gratuito durante $duration.';
+
+  @override
+  String get cancelRequestPolicyUnavailableMessage =>
+      'Não foi possível obter a política de cancelamento de momento.';
+
+  @override
+  String get cancelRequestKeepCta => 'Manter pedido';
+
+  @override
+  String get cancelRequestConfirmCta => 'Confirmar cancelamento';
+
+  @override
   String get contactDriverCta => 'Contactar motorista';
 
   @override

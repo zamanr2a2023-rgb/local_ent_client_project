@@ -103,6 +103,8 @@ import '../../features/map/domain/repositories/map_availability_repository.dart'
 import '../../features/map/domain/repositories/map_repository.dart';
 import '../../features/map/domain/use_cases/get_map_availability.dart';
 import '../../features/map/domain/use_cases/load_available_drivers.dart';
+import '../home/controller/home_trip_controller.dart';
+import '../home/services/mock_cancellation_policy_service.dart';
 import '../config/app_config.dart';
 import '../config/env.dart';
 import '../../core/network/http_client.dart';
@@ -153,6 +155,9 @@ extension GetItInjectableX on GetIt {
         () => MockBalanceRepository(get<MockDataStore>()),
       );
       registerLazySingleton<PricingRepository>(() => MockPricingRepository());
+      registerLazySingleton<CancellationPolicyService>(
+        () => const MockCancellationPolicyService(),
+      );
     } else {
       log(
         'Firebase repositories are not wired. Falling back to mock data.',
@@ -193,6 +198,9 @@ extension GetItInjectableX on GetIt {
         () => MockBalanceRepository(get<MockDataStore>()),
       );
       registerLazySingleton<PricingRepository>(() => MockPricingRepository());
+      registerLazySingleton<CancellationPolicyService>(
+        () => const MockCancellationPolicyService(),
+      );
     }
     registerLazySingleton<DeviceLocationDataSource>(
       () => GeolocatorDeviceLocationDataSource(),

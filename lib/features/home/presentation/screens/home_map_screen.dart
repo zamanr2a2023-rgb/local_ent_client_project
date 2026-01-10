@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/home_model_mapper.dart';
 import '../../../../app/home/models/map_state.dart';
 import '../../../../app/home/models/ui_event.dart';
@@ -70,6 +72,8 @@ class HomeMapScreen extends StatelessWidget {
         create: (context) => HomeUiEventController(
           tripUiCubit: context.read<TripUiCubit>(),
           requestRideCubit: context.read<ClientRequestRideCubit>(),
+          cancellationPolicyService:
+              serviceLocator<CancellationPolicyService>(),
         ),
         child: const _HomeMapView(),
       ),
@@ -155,7 +159,7 @@ class _HomeMapViewState extends State<_HomeMapView> {
                     context,
                     state,
                     tripUiState,
-                    controller.handle,
+                    (event) => unawaited(controller.handle(context, event)),
                   );
                 },
               ),

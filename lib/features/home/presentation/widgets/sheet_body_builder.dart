@@ -114,7 +114,7 @@ class SheetBodyBuilder {
         return RequestingTripSheet(
           tripUiState: tripUiState,
           onCancelRequest: () => onEvent(
-            const SheetActionTriggered(actionId: 'cancel-request'),
+            const CancelRequestPressed(),
           ),
           onReset: () => onEvent(_requestingResetEvent(tripUiState)),
           isCancelling: fields.isCancelling,
