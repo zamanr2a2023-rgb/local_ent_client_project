@@ -36,16 +36,6 @@ class DestinationSelectionSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.selectDestinationTitle,
-            style: Theme.of(context).textTheme.title,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapCompact),
-          Text(
-            l10n.selectDestinationDescription,
-            style: Theme.of(context).textTheme.body,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapSection),
           AppTextField(
             labelText: l10n.destinationInputLabel,
             hintText: destinationValue.isEmpty
