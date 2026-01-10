@@ -31,12 +31,12 @@ class AppBanner extends StatelessWidget {
         border: Border.all(color: colors.accent),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.inset.card),
+        padding: EdgeInsets.all(AppSpacingSemantics.insetCard),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, color: colors.foreground),
-            const SizedBox(width: AppSpacingSemantics.gap.stack),
+            SizedBox(width: AppSpacingSemantics.gapStack),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,7 +47,7 @@ class AppBanner extends StatelessWidget {
                       color: colors.foreground,
                     ),
                   ),
-                  const SizedBox(height: AppSpacingSemantics.gap.compact),
+                  SizedBox(height: AppSpacingSemantics.gapCompact),
                   Text(
                     message,
                     style: textTheme.bodyMedium?.copyWith(
@@ -58,7 +58,7 @@ class AppBanner extends StatelessWidget {
               ),
             ),
             if (action != null) ...[
-              const SizedBox(width: AppSpacingSemantics.gap.inline),
+              SizedBox(width: AppSpacingSemantics.gapInline),
               action!,
             ],
           ],

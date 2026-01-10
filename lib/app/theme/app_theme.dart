@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'app_color_schemes.dart';
 import 'elevation.dart';
 import 'radius.dart';
-import 'semantic/app_color_semantics.dart';
 import 'semantic/app_spacing_semantics.dart';
-import 'semantic/app_typography_semantics.dart';
 import 'typography.dart';
 
 class AppTheme {
@@ -13,52 +12,20 @@ class AppTheme {
   static ThemeData light() {
     debugPrint('AppTheme: building light theme');
 
-    final colorScheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColorSemantics.accent.primary,
-      onPrimary: AppColorSemantics.accent.onPrimary,
-      primaryContainer: AppColorSemantics.accent.primaryContainer,
-      onPrimaryContainer: AppColorSemantics.accent.onPrimaryContainer,
-      secondary: AppColorSemantics.accent.secondary,
-      onSecondary: AppColorSemantics.accent.onSecondary,
-      secondaryContainer: AppColorSemantics.accent.secondaryContainer,
-      onSecondaryContainer: AppColorSemantics.accent.onSecondaryContainer,
-      tertiary: AppColorSemantics.accent.tertiary,
-      onTertiary: AppColorSemantics.accent.onTertiary,
-      tertiaryContainer: AppColorSemantics.accent.tertiaryContainer,
-      onTertiaryContainer: AppColorSemantics.accent.onTertiaryContainer,
-      error: AppColorSemantics.status.error,
-      onError: AppColorSemantics.status.onError,
-      errorContainer: AppColorSemantics.status.errorContainer,
-      onErrorContainer: AppColorSemantics.status.onErrorContainer,
-      surface: AppColorSemantics.surface.primary,
-      onSurface: AppColorSemantics.text.primary,
-      onSurfaceVariant: AppColorSemantics.text.secondary,
-      surfaceDim: AppColorSemantics.surface.dim,
-      surfaceBright: AppColorSemantics.surface.bright,
-      surfaceContainerLowest: AppColorSemantics.surface.containerLowest,
-      surfaceContainerLow: AppColorSemantics.surface.containerLow,
-      surfaceContainer: AppColorSemantics.surface.container,
-      surfaceContainerHigh: AppColorSemantics.surface.containerHigh,
-      surfaceContainerHighest: AppColorSemantics.surface.containerHighest,
-      outline: AppColorSemantics.border.defaultBorder,
-      outlineVariant: AppColorSemantics.border.subtle,
-      shadow: AppColorSemantics.scrim,
-      scrim: AppColorSemantics.scrim,
-      inverseSurface: AppColorSemantics.surface.inverse,
-      onInverseSurface: AppColorSemantics.text.onInverse,
-      inversePrimary: AppColorSemantics.accent.inversePrimary,
-      surfaceTint: AppColorSemantics.accent.primary,
-    );
+    final colorScheme = AppColorSchemes.light;
+    final disabledForeground = colorScheme.onSurface.withValues(alpha: 0.38);
+    final disabledBackground = colorScheme.onSurface.withValues(alpha: 0.12);
+    final focusOverlay = colorScheme.primary.withValues(alpha: 0.12);
+    final hoverOverlay = colorScheme.primary.withValues(alpha: 0.08);
 
-    final textTheme = AppTypography.textTheme(
-      semantics: const AppTypographySemantics(),
-    );
+    final textTheme = AppTypography.textTheme();
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       textTheme: textTheme,
+      focusColor: focusOverlay,
+      hoverColor: hoverOverlay,
       scaffoldBackgroundColor: colorScheme.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
@@ -82,7 +49,7 @@ class AppTheme {
         backgroundColor: colorScheme.surface,
         selectedColor: colorScheme.surfaceContainerHigh,
         disabledColor: colorScheme.surfaceContainerLow,
-        padding: AppSpacingSemantics.control.paddingCompact,
+        padding: AppSpacingSemantics.controlPaddingCompact,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.chip),
         labelStyle: textTheme.labelLarge?.copyWith(
           color: colorScheme.onSurface,
@@ -95,11 +62,19 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colorScheme.surface,
+        contentPadding: AppSpacingSemantics.controlPaddingRegular,
+        constraints: BoxConstraints(
+          minHeight: AppSpacingSemantics.controlMinHeight,
+        ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.button,
           borderSide: BorderSide(color: colorScheme.outline),
         ),
         enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.button,
+          borderSide: BorderSide(color: colorScheme.outlineVariant),
+        ),
+        disabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.button,
           borderSide: BorderSide(color: colorScheme.outlineVariant),
         ),
@@ -122,9 +97,21 @@ class AppTheme {
           foregroundColor: colorScheme.onPrimary,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
           textStyle: textTheme.labelLarge,
+          padding: AppSpacingSemantics.controlPaddingRegular,
           elevation: AppElevation.floating,
           shadowColor: AppElevation.shadow,
           surfaceTintColor: AppElevation.surfaceTint,
+          disabledBackgroundColor: disabledBackground,
+          disabledForegroundColor: disabledForeground,
+          minimumSize: Size(
+            0,
+            AppSpacingSemantics.controlMinHeight,
+          ),
+        ).copyWith(
+          overlayColor: _buttonOverlayColor(
+            focusOverlay,
+            hoverOverlay,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -133,13 +120,85 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
           side: BorderSide(color: colorScheme.outline),
           textStyle: textTheme.labelLarge,
+          padding: AppSpacingSemantics.controlPaddingRegular,
+          minimumSize: Size(
+            0,
+            AppSpacingSemantics.controlMinHeight,
+          ),
+          disabledForegroundColor: disabledForeground,
+        ).copyWith(
+          overlayColor: _buttonOverlayColor(
+            focusOverlay,
+            hoverOverlay,
+          ),
+          side: _outlinedButtonBorder(colorScheme, disabledForeground),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: colorScheme.primary,
           textStyle: textTheme.labelLarge,
+          padding: AppSpacingSemantics.controlPaddingRegular,
+          minimumSize: Size(
+            0,
+            AppSpacingSemantics.controlMinHeight,
+          ),
+          disabledForegroundColor: disabledForeground,
+        ).copyWith(
+          overlayColor: _buttonOverlayColor(
+            focusOverlay,
+            hoverOverlay,
+          ),
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          padding: EdgeInsets.all(AppSpacingSemantics.gapCompact),
+          minimumSize: Size(
+            AppSpacingSemantics.controlMinHeight,
+            AppSpacingSemantics.controlMinHeight,
+          ),
+          disabledForegroundColor: disabledForeground,
+        ).copyWith(
+          overlayColor: _buttonOverlayColor(
+            focusOverlay,
+            hoverOverlay,
+          ),
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
+        checkColor: WidgetStateProperty.all(colorScheme.onPrimary),
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return disabledBackground;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primary;
+          }
+          return Colors.transparent;
+        }),
+        side: BorderSide(color: colorScheme.outline),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return disabledForeground;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primary;
+          }
+          return colorScheme.outline;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return disabledBackground;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primaryContainer;
+          }
+          return colorScheme.outlineVariant;
+        }),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colorScheme.inverseSurface,
@@ -158,5 +217,35 @@ class AppTheme {
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheet),
       ),
     );
+  }
+
+  static WidgetStateProperty<Color?> _buttonOverlayColor(
+    Color focusOverlay,
+    Color hoverOverlay,
+  ) {
+    return WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.focused)) {
+        return focusOverlay;
+      }
+      if (states.contains(WidgetState.hovered)) {
+        return hoverOverlay;
+      }
+      if (states.contains(WidgetState.pressed)) {
+        return focusOverlay;
+      }
+      return null;
+    });
+  }
+
+  static WidgetStateProperty<BorderSide?> _outlinedButtonBorder(
+    ColorScheme colorScheme,
+    Color disabledForeground,
+  ) {
+    return WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return BorderSide(color: disabledForeground);
+      }
+      return BorderSide(color: colorScheme.outline);
+    });
   }
 }

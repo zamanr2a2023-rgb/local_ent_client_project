@@ -45,13 +45,13 @@ class AppListTile extends StatelessWidget {
     switch (size) {
       case AppListTileSize.compact:
         return const EdgeInsets.symmetric(
-          horizontal: AppSpacingSemantics.gap.stack,
-          vertical: AppSpacingSemantics.gap.compact,
+          horizontal: AppSpacingSemantics.gapStack,
+          vertical: AppSpacingSemantics.gapCompact,
         );
       case AppListTileSize.regular:
         return const EdgeInsets.symmetric(
-          horizontal: AppSpacingSemantics.inset.card,
-          vertical: AppSpacingSemantics.gap.inline,
+          horizontal: AppSpacingSemantics.insetCard,
+          vertical: AppSpacingSemantics.gapInline,
         );
     }
   }

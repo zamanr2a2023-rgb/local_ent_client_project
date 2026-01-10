@@ -65,21 +65,21 @@ class AppSpacer extends StatelessWidget {
   double _resolveSize(AppSpacerSize size) {
     switch (size) {
       case AppSpacerSize.compact:
-        return AppSpacingSemantics.gap.compact;
+        return AppSpacingSemantics.gapCompact;
       case AppSpacerSize.inline:
-        return AppSpacingSemantics.gap.inline;
+        return AppSpacingSemantics.gapInline;
       case AppSpacerSize.stack:
-        return AppSpacingSemantics.gap.stack;
+        return AppSpacingSemantics.gapStack;
       case AppSpacerSize.section:
-        return AppSpacingSemantics.gap.section;
+        return AppSpacingSemantics.gapSection;
       case AppSpacerSize.insetPage:
-        return AppSpacingSemantics.inset.page;
+        return AppSpacingSemantics.insetPage;
       case AppSpacerSize.insetCard:
-        return AppSpacingSemantics.inset.card;
+        return AppSpacingSemantics.insetCard;
       case AppSpacerSize.insetSheet:
-        return AppSpacingSemantics.inset.sheet;
+        return AppSpacingSemantics.insetSheet;
       case AppSpacerSize.controlInlineGap:
-        return AppSpacingSemantics.control.inlineGap;
+        return AppSpacingSemantics.controlInlineGap;
     }
   }
 }

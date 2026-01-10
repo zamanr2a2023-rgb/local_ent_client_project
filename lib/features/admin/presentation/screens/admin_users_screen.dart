@@ -78,11 +78,11 @@ class _AdminUsersView extends StatelessWidget {
               );
             case AdminUsersStatus.ready:
               return ListView.separated(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 itemBuilder: (context, index) =>
                     _UserCard(profile: state.users[index]),
                 separatorBuilder: (context, index) =>
-                    const SizedBox(height: AppSpacingSemantics.gap.stack),
+                    SizedBox(height: AppSpacingSemantics.gapStack),
                 itemCount: state.users.length,
               );
           }
@@ -119,30 +119,30 @@ class _UserCard extends StatelessWidget {
           : null,
       child: AppCard(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+          padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(profile.displayName,
                   style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: AppSpacingSemantics.gap.compact),
+              SizedBox(height: AppSpacingSemantics.gapCompact),
               Text(roleLabel, style: Theme.of(context).textTheme.bodySmall),
               if (profile.email != null) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.compact),
+                SizedBox(height: AppSpacingSemantics.gapCompact),
                 Text(
                   profile.email!,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
               if (profile.role == UserRole.client) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.compact),
+                SizedBox(height: AppSpacingSemantics.gapCompact),
                 Text(
                   l10n.adminUserBalanceLabel(balanceText),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
               if (availabilityLabel != null) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.compact),
+                SizedBox(height: AppSpacingSemantics.gapCompact),
                 Text(
                   l10n.adminUserAvailabilityLabel(availabilityLabel),
                   style: Theme.of(context).textTheme.bodySmall,
@@ -421,11 +421,11 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                 state.balanceUpdateUserId == profile.id;
 
             return ListView(
-              padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+              padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
               children: [
                 AppCard(
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                    padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -433,12 +433,12 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                           profile.displayName,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.compact),
+                        SizedBox(height: AppSpacingSemantics.gapCompact),
                         Text(
                           l10n.adminUserBalanceLabel(balanceText),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.compact),
+                        SizedBox(height: AppSpacingSemantics.gapCompact),
                         Text(
                           l10n.adminUserDebtLimitLabel(debtLimitText),
                           style: Theme.of(context).textTheme.bodySmall,
@@ -447,10 +447,10 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacingSemantics.gap.section),
+                SizedBox(height: AppSpacingSemantics.gapSection),
                 AppCard(
                   child: Padding(
-                    padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                    padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -458,12 +458,12 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                           l10n.adminAdjustBalanceTitle,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.compact),
+                        SizedBox(height: AppSpacingSemantics.gapCompact),
                         Text(
                           l10n.adminAdjustBalanceSubtitle,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.stack),
+                        SizedBox(height: AppSpacingSemantics.gapStack),
                         AppTextField(
                           controller: _deltaController,
                           labelText: l10n.adminBalanceDeltaLabel,
@@ -476,7 +476,7 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                           errorText: _deltaError,
                           enabled: !isSaving,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.inline),
+                        SizedBox(height: AppSpacingSemantics.gapInline),
                         AppTextField(
                           controller: _reasonController,
                           labelText: l10n.adminBalanceReasonLabel,
@@ -484,7 +484,7 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                           errorText: _reasonError,
                           enabled: !isSaving,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.stack),
+                        SizedBox(height: AppSpacingSemantics.gapStack),
                         AppButton(
                           label: l10n.adminBalanceApplyCta,
                           onPressed: isSaving ? null : _submit,

@@ -98,12 +98,12 @@ class _TripsListViewState extends State<_TripsListView> {
               );
             case TripsListStatus.ready:
               return ListView.separated(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 itemBuilder: (context, index) => _TripCard(
                   trip: state.trips[index],
                 ),
                 separatorBuilder: (context, index) =>
-                    const SizedBox(height: AppSpacingSemantics.gap.stack),
+                    SizedBox(height: AppSpacingSemantics.gapStack),
                 itemCount: state.trips.length,
               );
           }
@@ -129,7 +129,7 @@ class _TripCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.stack),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -137,14 +137,14 @@ class _TripCard extends StatelessWidget {
               l10n.tripIdLabel(trip.id),
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Row(
               children: [
                 Text(
                   l10n.tripStatusLabel,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                const SizedBox(width: AppSpacingSemantics.gap.compact),
+                SizedBox(width: AppSpacingSemantics.gapCompact),
                 AppStatusChip(
                   label: statusPresentation.localizedLabel(l10n),
                   tone: statusPresentation.tone,
@@ -152,13 +152,13 @@ class _TripCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               l10n.tripDateLabel(dateText),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (fareCents != null) ...[
-              const SizedBox(height: AppSpacingSemantics.gap.compact),
+              SizedBox(height: AppSpacingSemantics.gapCompact),
               Text(
                 l10n.tripFareValue(
                   (fareCents / 100).toStringAsFixed(2),

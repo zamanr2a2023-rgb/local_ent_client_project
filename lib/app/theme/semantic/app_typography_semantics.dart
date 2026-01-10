@@ -4,7 +4,7 @@ import '../primitives/app_type_primitives.dart';
 import 'app_color_semantics.dart';
 
 class AppTypographySemantics {
-  const AppTypographySemantics._();
+  const AppTypographySemantics();
 
   static const display = AppDisplayTypographySemantics();
   static const headline = AppHeadlineTypographySemantics();

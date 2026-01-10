@@ -130,7 +130,7 @@ class _DriverAvailabilityViewState extends State<_DriverAvailabilityView> {
             : l10n.ctaGoOnline;
         return AppMapOverlay(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+            padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,14 +139,14 @@ class _DriverAvailabilityViewState extends State<_DriverAvailabilityView> {
                   l10n.driverAvailabilityTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: AppSpacingSemantics.gap.inline),
+                SizedBox(height: AppSpacingSemantics.gapInline),
                 Text(
                   isOnline
                       ? l10n.driverAvailabilityOnlineMessage
                       : l10n.driverAvailabilityOfflineMessage,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: AppSpacingSemantics.gap.stack),
+                SizedBox(height: AppSpacingSemantics.gapStack),
                 AppButton(
                   label: ctaLabel,
                   onPressed: state.isUpdating

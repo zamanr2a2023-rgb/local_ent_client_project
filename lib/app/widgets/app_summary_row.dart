@@ -42,7 +42,7 @@ class AppSummaryRow extends StatelessWidget {
             tone: labelTone,
           ),
         ),
-        const SizedBox(width: AppSpacingSemantics.gap.inline),
+        SizedBox(width: AppSpacingSemantics.gapInline),
         Flexible(
           child: AppText(
             value,

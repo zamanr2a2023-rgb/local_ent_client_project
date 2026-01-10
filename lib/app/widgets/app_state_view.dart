@@ -29,7 +29,7 @@ class AppStateView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
+          padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -38,7 +38,7 @@ class AppStateView extends StatelessWidget {
               else
                 Icon(icon, size: AppSizePrimitives.iconLg),
               if (title != null) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.stack),
+                SizedBox(height: AppSpacingSemantics.gapStack),
                 Text(
                   title!,
                   style: textTheme.titleMedium,
@@ -46,7 +46,7 @@ class AppStateView extends StatelessWidget {
                 ),
               ],
               if (message != null) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.compact),
+                SizedBox(height: AppSpacingSemantics.gapCompact),
                 Text(
                   message!,
                   style: textTheme.bodyMedium,
@@ -54,7 +54,7 @@ class AppStateView extends StatelessWidget {
                 ),
               ],
               if (action != null) ...[
-                const SizedBox(height: AppSpacingSemantics.gap.section),
+                SizedBox(height: AppSpacingSemantics.gapSection),
                 action!,
               ],
             ],

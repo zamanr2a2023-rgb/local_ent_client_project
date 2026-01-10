@@ -77,13 +77,13 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
         },
         builder: (context, state) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+            padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (state.failureReason != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacingSemantics.gap.stack),
+                    padding: EdgeInsets.only(bottom: AppSpacingSemantics.gapStack),
                     child: AppBanner(
                       title: l10n.createReservationErrorTitle,
                       message: _errorMessage(
@@ -100,7 +100,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                     ),
                   ),
                 AppCard(
-                  padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                  padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -108,7 +108,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                         l10n.reservationDateLabel,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.inline),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
                       Row(
                         children: [
                           Expanded(
@@ -129,7 +129,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                       ),
                       if (_showFieldErrors && _selectedDate == null)
                         Padding(
-                          padding: const EdgeInsets.only(top: AppSpacingSemantics.gap.compact),
+                          padding: EdgeInsets.only(top: AppSpacingSemantics.gapCompact),
                           child: Text(
                             l10n.reservationDateRequiredError,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -137,12 +137,12 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                                 ),
                           ),
                         ),
-                      const SizedBox(height: AppSpacingSemantics.gap.stack),
+                      SizedBox(height: AppSpacingSemantics.gapStack),
                       Text(
                         l10n.reservationTimeLabel,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.inline),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
                       Row(
                         children: [
                           Expanded(
@@ -163,7 +163,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                       ),
                       if (_showFieldErrors && _selectedTime == null)
                         Padding(
-                          padding: const EdgeInsets.only(top: AppSpacingSemantics.gap.compact),
+                          padding: EdgeInsets.only(top: AppSpacingSemantics.gapCompact),
                           child: Text(
                             l10n.reservationTimeRequiredError,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -174,9 +174,9 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacingSemantics.gap.section),
+                SizedBox(height: AppSpacingSemantics.gapSection),
                 AppCard(
-                  padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                  padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -184,7 +184,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                         l10n.reservationPickupSectionTitle,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.inline),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
                       AppTextField(
                         controller: _pickupLatitudeController,
                         labelText: l10n.reservationPickupLatitudeLabel,
@@ -198,7 +198,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                         ),
                         onChanged: (_) => _clearFailureIfNeeded(context),
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.inline),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
                       AppTextField(
                         controller: _pickupLongitudeController,
                         labelText: l10n.reservationPickupLongitudeLabel,
@@ -215,9 +215,9 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacingSemantics.gap.section),
+                SizedBox(height: AppSpacingSemantics.gapSection),
                 AppCard(
-                  padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                  padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -225,7 +225,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                         l10n.reservationDestinationSectionTitle,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.inline),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
                       AppTextField(
                         controller: _destinationLatitudeController,
                         labelText: l10n.reservationDestinationLatitudeLabel,
@@ -239,7 +239,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                         ),
                         onChanged: (_) => _clearFailureIfNeeded(context),
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.inline),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
                       AppTextField(
                         controller: _destinationLongitudeController,
                         labelText: l10n.reservationDestinationLongitudeLabel,
@@ -256,7 +256,7 @@ class _CreateReservationViewState extends State<_CreateReservationView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacingSemantics.gap.section),
+                SizedBox(height: AppSpacingSemantics.gapSection),
                 AppButton(
                   label: l10n.createReservationSubmitCta,
                   isFullWidth: true,

@@ -9,7 +9,7 @@ class AppSnackBar extends SnackBar {
     required BuildContext context,
     required String message,
     Tone tone = Tone.neutral,
-    SnackBarAction? action,
+    super.action,
     Duration? duration,
   }) : super(
           content: Text(
@@ -19,8 +19,6 @@ class AppSnackBar extends SnackBar {
                 ),
           ),
           backgroundColor: tone.colors().background,
-          action: action,
-          actionTextColor: tone.colors().accent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
           duration: duration ?? const Duration(seconds: 4),

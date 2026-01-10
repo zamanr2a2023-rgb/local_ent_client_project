@@ -38,7 +38,7 @@ class AppMetricTile extends StatelessWidget {
     }());
 
     final content = Padding(
-      padding: const EdgeInsets.all(AppSpacingSemantics.inset.card),
+      padding: EdgeInsets.all(AppSpacingSemantics.insetCard),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -51,7 +51,7 @@ class AppMetricTile extends StatelessWidget {
                   tone: tone,
                   size: AppIconSize.small,
                 ),
-                const SizedBox(width: AppSpacingSemantics.gap.inline),
+                SizedBox(width: AppSpacingSemantics.gapInline),
               ],
               Expanded(
                 child: Text(
@@ -63,7 +63,7 @@ class AppMetricTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacingSemantics.gap.compact),
+          SizedBox(height: AppSpacingSemantics.gapCompact),
           Text(
             value,
             style: AppTypographySemantics.headline.small.copyWith(
@@ -71,7 +71,7 @@ class AppMetricTile extends StatelessWidget {
             ),
           ),
           if (supportingText != null) ...[
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               supportingText!,
               style: AppTypographySemantics.body.small.copyWith(

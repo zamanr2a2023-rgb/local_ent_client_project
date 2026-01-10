@@ -97,7 +97,7 @@ class _ReservationsViewState extends State<_ReservationsView> {
               );
             case ReservationsStatus.ready:
               return ListView.separated(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 itemBuilder: (context, index) {
                   if (index == 0) {
                     return AppButton(
@@ -116,7 +116,7 @@ class _ReservationsViewState extends State<_ReservationsView> {
                   );
                 },
                 separatorBuilder: (context, index) =>
-                    const SizedBox(height: AppSpacingSemantics.gap.stack),
+                    SizedBox(height: AppSpacingSemantics.gapStack),
                 itemCount: state.reservations.length + 1,
               );
           }
@@ -165,7 +165,7 @@ class _ReservationCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.stack),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -173,14 +173,14 @@ class _ReservationCard extends StatelessWidget {
               l10n.reservationScheduledLabel(dateText, timeText),
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               statusText,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (reservation.status == ReservationStatus.failed)
               Padding(
-                padding: const EdgeInsets.only(top: AppSpacingSemantics.gap.compact),
+                padding: EdgeInsets.only(top: AppSpacingSemantics.gapCompact),
                 child: Text(
                   l10n.reservationFailedMessage,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -188,7 +188,7 @@ class _ReservationCard extends StatelessWidget {
                       ),
                 ),
               ),
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               l10n.reservationRouteLabel(
                 pickupLatitude,

@@ -67,11 +67,11 @@ class _AdminDashboardView extends StatelessWidget {
             case AdminDashboardStatus.ready:
               final metrics = state.metrics!;
               return ListView(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 children: [
                   AppCard(
                     child: Padding(
-                      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -81,14 +81,14 @@ class _AdminDashboardView extends StatelessWidget {
                             ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          const SizedBox(height: AppSpacingSemantics.gap.inline),
+                          SizedBox(height: AppSpacingSemantics.gapInline),
                           Text(
                             l10n.dashboardActiveDriversLabel(
                               metrics.activeDrivers.toString(),
                             ),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
-                          const SizedBox(height: AppSpacingSemantics.gap.inline),
+                          SizedBox(height: AppSpacingSemantics.gapInline),
                           Text(
                             l10n.dashboardRevenueLabel(
                               (metrics.revenueCents / 100).toStringAsFixed(2),

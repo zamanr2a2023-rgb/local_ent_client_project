@@ -9,6 +9,30 @@ class AppSpacingSemantics {
   static const inset = AppInsetSpacingSemantics();
   static const gap = AppGapSpacingSemantics();
   static const control = AppControlSpacingSemantics();
+
+  static const double insetPage = AppSpacingPrimitives.xl;
+  static const double insetCard = AppSpacingPrimitives.lg;
+  static const double insetSheet = AppSpacingPrimitives.lg;
+
+  static const double gapCompact = AppSpacingPrimitives.xs;
+  static const double gapInline = AppSpacingPrimitives.sm;
+  static const double gapStack = AppSpacingPrimitives.md;
+  static const double gapSection = AppSpacingPrimitives.lg;
+
+  static const double controlMinHeight = AppSizePrimitives.tapTargetHeight;
+  static const double controlInlineGap = AppSpacingPrimitives.sm;
+  static const EdgeInsets controlPaddingCompact = EdgeInsets.symmetric(
+    vertical: AppSpacingPrimitives.sm,
+    horizontal: AppSpacingPrimitives.md,
+  );
+  static const EdgeInsets controlPaddingRegular = EdgeInsets.symmetric(
+    vertical: AppSpacingPrimitives.md,
+    horizontal: AppSpacingPrimitives.lg,
+  );
+  static const EdgeInsets controlPaddingSpacious = EdgeInsets.symmetric(
+    vertical: AppSpacingPrimitives.lg,
+    horizontal: AppSpacingPrimitives.xl,
+  );
 }
 
 class AppInsetSpacingSemantics {
@@ -33,15 +57,15 @@ class AppControlSpacingSemantics {
 
   final double minHeight = AppSizePrimitives.tapTargetHeight;
   final double inlineGap = AppSpacingPrimitives.sm;
-  final EdgeInsets paddingCompact = EdgeInsets.symmetric(
+  final EdgeInsets paddingCompact = const EdgeInsets.symmetric(
     vertical: AppSpacingPrimitives.sm,
     horizontal: AppSpacingPrimitives.md,
   );
-  final EdgeInsets paddingRegular = EdgeInsets.symmetric(
+  final EdgeInsets paddingRegular = const EdgeInsets.symmetric(
     vertical: AppSpacingPrimitives.md,
     horizontal: AppSpacingPrimitives.lg,
   );
-  final EdgeInsets paddingSpacious = EdgeInsets.symmetric(
+  final EdgeInsets paddingSpacious = const EdgeInsets.symmetric(
     vertical: AppSpacingPrimitives.lg,
     horizontal: AppSpacingPrimitives.xl,
   );

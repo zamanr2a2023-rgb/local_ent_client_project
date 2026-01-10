@@ -23,12 +23,12 @@ class AppCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     final content = Padding(
-      padding: padding ?? const EdgeInsets.all(AppSpacingSemantics.inset.card),
+      padding: padding ?? EdgeInsets.all(AppSpacingSemantics.insetCard),
       child: child,
     );
 
     return Card(
-      margin: margin ?? const EdgeInsets.all(AppSpacingSemantics.gap.inline),
+      margin: margin ?? EdgeInsets.all(AppSpacingSemantics.gapInline),
       color: theme.colorScheme.surface,
       elevation: AppElevation.card,
       shadowColor: AppElevation.shadow,

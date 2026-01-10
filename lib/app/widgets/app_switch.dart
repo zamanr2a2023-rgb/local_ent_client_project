@@ -35,7 +35,7 @@ class AppSwitch extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minHeight: AppSpacingSemantics.control.minHeight,
+        minHeight: AppSpacingSemantics.controlMinHeight,
       ),
       child: Row(
         children: [
@@ -49,7 +49,7 @@ class AppSwitch extends StatelessWidget {
                   if (description != null)
                     Padding(
                       padding: const EdgeInsets.only(
-                        top: AppSpacingSemantics.gap.compact,
+                        top: AppSpacingSemantics.gapCompact,
                       ),
                       child: Text(
                         description!,
@@ -62,14 +62,10 @@ class AppSwitch extends StatelessWidget {
               ),
             ),
           if (label != null || description != null)
-            const SizedBox(width: AppSpacingSemantics.gap.inline),
+            SizedBox(width: AppSpacingSemantics.gapInline),
           Switch.adaptive(
             value: value,
             onChanged: resolvedOnChanged,
-            activeColor: colorScheme.primary,
-            activeTrackColor: colorScheme.primaryContainer,
-            inactiveThumbColor: colorScheme.outline,
-            inactiveTrackColor: colorScheme.outlineVariant,
           ),
         ],
       ),

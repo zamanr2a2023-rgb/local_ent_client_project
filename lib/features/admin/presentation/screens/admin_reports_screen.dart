@@ -94,12 +94,12 @@ class _ReportsContent extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
       children: [
         _ReportsFiltersCard(state: state),
-        const SizedBox(height: AppSpacingSemantics.gap.section),
+        SizedBox(height: AppSpacingSemantics.gapSection),
         _ReportsSummaryCard(summary: report.summary),
-        const SizedBox(height: AppSpacingSemantics.gap.section),
+        SizedBox(height: AppSpacingSemantics.gapSection),
         if (report.rows.isEmpty)
           AppStateView(
             variant: AppStateViewVariant.empty,
@@ -130,7 +130,7 @@ class _ReportsFiltersCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -138,7 +138,7 @@ class _ReportsFiltersCard extends StatelessWidget {
               l10n.adminReportsFiltersTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -150,7 +150,7 @@ class _ReportsFiltersCard extends StatelessWidget {
                         l10n.adminReportsDateRangeLabel,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: AppSpacingSemantics.gap.compact),
+                      SizedBox(height: AppSpacingSemantics.gapCompact),
                       Text(
                         dateText,
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -158,7 +158,7 @@ class _ReportsFiltersCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacingSemantics.gap.stack),
+                SizedBox(width: AppSpacingSemantics.gapStack),
                 AppButton(
                   label: l10n.adminReportsDateRangeCta,
                   onPressed: () => _pickDateRange(context, cubit, state.period),
@@ -167,7 +167,7 @@ class _ReportsFiltersCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             AppSelectField<TripsReportGrouping>(
               value: state.grouping,
               labelText: l10n.adminReportsGroupingLabel,
@@ -193,7 +193,7 @@ class _ReportsFiltersCard extends StatelessWidget {
               },
               debugLabel: 'adminReportsGrouping',
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             AppButton(
               label: l10n.adminReportsExportCta,
               onPressed: report == null || report.rows.isEmpty
@@ -401,7 +401,7 @@ class _ReportsSummaryCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -409,7 +409,7 @@ class _ReportsSummaryCard extends StatelessWidget {
               l10n.adminReportsSummaryTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             ..._buildMetricRows(metrics, context),
           ],
         ),
@@ -430,14 +430,14 @@ class _ReportsSummaryCard extends StatelessWidget {
           children: [
             Expanded(child: _ReportMetricTile(metric: left)),
             if (right != null) ...[
-              const SizedBox(width: AppSpacingSemantics.gap.section),
+              SizedBox(width: AppSpacingSemantics.gapSection),
               Expanded(child: _ReportMetricTile(metric: right)),
             ],
           ],
         ),
       );
       if (index + 2 < metrics.length) {
-        rows.add(const SizedBox(height: AppSpacingSemantics.gap.stack));
+        rows.add(SizedBox(height: AppSpacingSemantics.gapStack));
       }
     }
     return rows;
@@ -465,7 +465,7 @@ class _ReportMetricTile extends StatelessWidget {
           metric.label,
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        const SizedBox(height: AppSpacingSemantics.gap.compact),
+        SizedBox(height: AppSpacingSemantics.gapCompact),
         Text(
           metric.value,
           style: Theme.of(context).textTheme.titleMedium,
@@ -486,7 +486,7 @@ class _ReportsTableCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -494,10 +494,10 @@ class _ReportsTableCard extends StatelessWidget {
               l10n.adminReportsTableTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             for (final row in rows) ...[
               _ReportRowItem(row: row),
-              if (row != rows.last) const Divider(height: AppSpacingSemantics.gap.section),
+              if (row != rows.last) Divider(height: AppSpacingSemantics.gapSection),
             ],
           ],
         ),
@@ -527,7 +527,7 @@ class _ReportRowItem extends StatelessWidget {
     final subtitle = row.secondaryLabel;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacingSemantics.gap.inline),
+      padding: EdgeInsets.symmetric(vertical: AppSpacingSemantics.gapInline),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -536,13 +536,13 @@ class _ReportRowItem extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               subtitle,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-          const SizedBox(height: AppSpacingSemantics.gap.compact),
+          SizedBox(height: AppSpacingSemantics.gapCompact),
           Text(
             l10n.adminReportsRowMetrics(
               metrics.tripsCount,

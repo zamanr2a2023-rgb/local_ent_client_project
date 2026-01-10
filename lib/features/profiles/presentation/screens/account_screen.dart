@@ -91,11 +91,11 @@ class _AccountViewState extends State<_AccountView> {
                 );
               }
               return ListView(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 children: [
                   AppCard(
                     child: Padding(
-                      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -104,13 +104,13 @@ class _AccountViewState extends State<_AccountView> {
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           if (profile.email != null) ...[
-                            const SizedBox(height: AppSpacingSemantics.gap.compact),
+                            SizedBox(height: AppSpacingSemantics.gapCompact),
                             Text(
                               profile.email!,
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
-                          const SizedBox(height: AppSpacingSemantics.gap.stack),
+                          SizedBox(height: AppSpacingSemantics.gapStack),
                           Text(
                             l10n.accountBalanceLabel(
                               (profile.balanceCents / 100).toStringAsFixed(2),
@@ -122,10 +122,10 @@ class _AccountViewState extends State<_AccountView> {
                     ),
                   ),
                   if (state.driverProfile != null) ...[
-                    const SizedBox(height: AppSpacingSemantics.gap.section),
+                    SizedBox(height: AppSpacingSemantics.gapSection),
                     _DriverProfileCard(profile: state.driverProfile!),
                   ],
-                  const SizedBox(height: AppSpacingSemantics.gap.section),
+                  SizedBox(height: AppSpacingSemantics.gapSection),
                   AppButton(
                     label: l10n.ctaSignOut,
                     variant: AppButtonVariant.danger,
@@ -160,7 +160,7 @@ class _DriverProfileCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -168,13 +168,13 @@ class _DriverProfileCard extends StatelessWidget {
               l10n.driverProfileTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.inline),
+            SizedBox(height: AppSpacingSemantics.gapInline),
             Text(
               l10n.driverProfileStatus(status),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (profile.currentVehicleId != null) ...[
-              const SizedBox(height: AppSpacingSemantics.gap.compact),
+              SizedBox(height: AppSpacingSemantics.gapCompact),
               Text(
                 l10n.driverProfileVehicle(profile.currentVehicleId!),
                 style: Theme.of(context).textTheme.bodySmall,

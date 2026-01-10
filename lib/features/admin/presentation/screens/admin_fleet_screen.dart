@@ -77,12 +77,12 @@ class _AdminFleetView extends StatelessWidget {
               );
             case AdminFleetStatus.ready:
               return ListView.separated(
-                padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
                 itemBuilder: (context, index) => _VehicleCard(
                   vehicle: state.vehicles[index],
                 ),
                 separatorBuilder: (context, index) =>
-                    const SizedBox(height: AppSpacingSemantics.gap.stack),
+                    SizedBox(height: AppSpacingSemantics.gapStack),
                 itemCount: state.vehicles.length,
               );
           }
@@ -111,7 +111,7 @@ class _VehicleCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -119,7 +119,7 @@ class _VehicleCard extends StatelessWidget {
               l10n.fleetVehicleTitle(vehicle.licensePlate),
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               l10n.fleetVehicleDetails(
                 vehicle.make,
@@ -129,17 +129,17 @@ class _VehicleCard extends StatelessWidget {
               ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.inline),
+            SizedBox(height: AppSpacingSemantics.gapInline),
             Text(
               l10n.adminFleetAssignedDriverLabel(driverName),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.compact),
+            SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               l10n.adminFleetAvailabilityLabel(availabilityLabel),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: AppSpacingSemantics.gap.stack),
+            SizedBox(height: AppSpacingSemantics.gapStack),
             AppButton(
               label: l10n.adminFleetAssignDriverCta,
               onPressed: () => _showAssignDriverSheet(
@@ -478,7 +478,7 @@ class _FleetAssignmentSheetState extends State<_FleetAssignmentSheet> {
     final sortedDrivers = List<AdminFleetDriver>.from(widget.drivers)
       ..sort((a, b) => a.displayName.compareTo(b.displayName));
     return Padding(
-      padding: const EdgeInsets.all(AppSpacingSemantics.gap.section),
+      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -508,7 +508,7 @@ class _FleetAssignmentSheetState extends State<_FleetAssignmentSheet> {
             }),
             debugLabel: 'adminFleetAssignDriver',
           ),
-          const SizedBox(height: AppSpacingSemantics.gap.stack),
+          SizedBox(height: AppSpacingSemantics.gapStack),
           AppButton(
             label: l10n.adminFleetAssignDriverConfirmCta,
             onPressed: _selectedDriverId == null && widget.initialDriverId == null

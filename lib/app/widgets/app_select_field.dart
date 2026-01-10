@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/semantic/app_spacing_semantics.dart';
-
 class AppSelectField<T> extends StatelessWidget {
   const AppSelectField({
     super.key,
@@ -43,7 +41,7 @@ class AppSelectField<T> extends StatelessWidget {
         : null;
 
     return DropdownButtonFormField<T>(
-      value: value,
+      initialValue: value,
       items: items,
       onChanged: resolvedOnChanged,
       isExpanded: isExpanded,
@@ -53,7 +51,6 @@ class AppSelectField<T> extends StatelessWidget {
         helperText: helperText,
         errorText: errorText,
         prefixIcon: prefixIcon,
-        contentPadding: AppSpacingSemantics.control.paddingRegular,
       ).applyDefaults(theme.inputDecorationTheme),
     );
   }

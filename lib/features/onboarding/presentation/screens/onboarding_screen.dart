@@ -69,12 +69,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
+              padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
               child: Column(
                 children: [
                   const Spacer(),
                   AppCard(
-                    padding: const EdgeInsets.all(AppSpacingSemantics.inset.page),
+                    padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -83,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           backLabel: l10n.onboardingBackAction,
                           onBack: _handleBack,
                         ),
-                        const SizedBox(height: AppSpacingSemantics.gap.section),
+                        SizedBox(height: AppSpacingSemantics.gapSection),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 250),
                           transitionBuilder: (child, animation) {
@@ -196,11 +196,11 @@ class _WelcomeStep extends StatelessWidget {
           color: colorScheme.primary,
           size: AppSizePrimitives.iconMd,
         ),
-        const SizedBox(height: AppSpacingSemantics.gap.inline),
+        SizedBox(height: AppSpacingSemantics.gapInline),
         Text(title, style: textTheme.headlineSmall),
-        const SizedBox(height: AppSpacingSemantics.gap.inline),
+        SizedBox(height: AppSpacingSemantics.gapInline),
         Text(message, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacingSemantics.gap.section),
+        SizedBox(height: AppSpacingSemantics.gapSection),
         AppButton(
           label: primaryLabel,
           onPressed: onPrimary,
@@ -243,17 +243,17 @@ class _LocationRationaleStep extends StatelessWidget {
           color: colorScheme.primary,
           size: AppSizePrimitives.iconMd,
         ),
-        const SizedBox(height: AppSpacingSemantics.gap.inline),
+        SizedBox(height: AppSpacingSemantics.gapInline),
         Text(title, style: textTheme.headlineSmall),
-        const SizedBox(height: AppSpacingSemantics.gap.inline),
+        SizedBox(height: AppSpacingSemantics.gapInline),
         Text(message, style: textTheme.bodyMedium),
-        const SizedBox(height: AppSpacingSemantics.gap.section),
+        SizedBox(height: AppSpacingSemantics.gapSection),
         AppButton(
           label: primaryLabel,
           onPressed: onPrimary,
           isFullWidth: true,
         ),
-        const SizedBox(height: AppSpacingSemantics.gap.inline),
+        SizedBox(height: AppSpacingSemantics.gapInline),
         AppButton(
           label: secondaryLabel,
           onPressed: onSecondary,
@@ -289,7 +289,7 @@ class _OnboardingHeader extends StatelessWidget {
             label: Text(backLabel),
           )
         else
-          const SizedBox(width: AppSpacingSemantics.gap.section),
+          SizedBox(width: AppSpacingSemantics.gapSection),
         const Spacer(),
         _OnboardingProgressIndicator(step: step),
       ],
@@ -315,7 +315,7 @@ class _OnboardingProgressIndicator extends StatelessWidget {
           activeColor: colorScheme.primary,
           inactiveColor: colorScheme.outlineVariant,
         ),
-        const SizedBox(width: AppSpacingSemantics.gap.compact),
+        SizedBox(width: AppSpacingSemantics.gapCompact),
         _ProgressDot(
           isActive: !isWelcome,
           activeColor: colorScheme.primary,
