@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
-import '../../../home/presentation/screens/client_home_screen.dart';
+import '../../../home/presentation/screens/home_map_screen.dart';
 import '../../../reservations/presentation/screens/reservations_screen.dart';
 import '../../../trips/presentation/screens/trips_list_screen.dart';
 import '../../../profiles/presentation/screens/account_screen.dart';
@@ -21,7 +21,7 @@ class _ClientShellScreenState extends State<ClientShellScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final screens = const [
-      ClientHomeScreen(),
+      HomeMapScreen(),
       TripsListScreen(scope: TripsListScope.client),
       ReservationsScreen(),
       AccountScreen(),
