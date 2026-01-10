@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
-import '../../../map/presentation/screens/client_home_screen.dart';
+import '../../../home/presentation/screens/client_home_screen.dart';
 import '../../../reservations/presentation/screens/reservations_screen.dart';
 import '../../../trips/presentation/screens/trips_list_screen.dart';
 import '../../../profiles/presentation/screens/account_screen.dart';
