@@ -14,6 +14,7 @@ import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/use_cases/fetch_trips.dart';
+import 'trip_timeline_screen.dart';
 import '../tokens/trip_status_presentation.dart';
 
 enum TripsListScope { client, driver }
@@ -128,6 +129,7 @@ class _TripCard extends StatelessWidget {
     final fareCents = trip.actualFareCents ?? trip.estimatedFareCents;
 
     return AppCard(
+      onTap: () => _openTimeline(context),
       child: Padding(
         padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
         child: Column(
@@ -166,12 +168,28 @@ class _TripCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.openTripDetailsCta,
+              onPressed: () => _openTimeline(context),
+              variant: AppButtonVariant.secondary,
+              size: AppButtonSize.sm,
+            ),
           ],
         ),
       ),
     );
   }
 
+  void _openTimeline(BuildContext context) {
+    log('TripsListScreen: opening timeline for tripId=${trip.id}.',
+        name: 'TripsListScreen');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TripTimelineScreen(trip: trip),
+      ),
+    );
+  }
 }
 
 enum TripsListStatus { loading, empty, ready, error }

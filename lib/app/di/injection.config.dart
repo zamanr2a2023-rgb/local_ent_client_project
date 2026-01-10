@@ -52,6 +52,7 @@ import '../../features/reservations/domain/use_cases/create_reservation.dart';
 import '../../features/reservations/domain/use_cases/dispatch_due_reservations.dart';
 import '../../features/reservations/domain/use_cases/fetch_reservations.dart';
 import '../../features/reservations/domain/use_cases/run_reservation_dispatcher.dart';
+import '../../features/reservations/domain/use_cases/update_reservation.dart';
 import '../../features/shared/data/mock_data_store.dart';
 import '../../features/tariffs/data/repositories/mock_tariff_repository.dart';
 import '../../features/tariffs/domain/repositories/tariff_repository.dart';
@@ -324,6 +325,12 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<CreateReservationUseCase>(
       () => CreateReservationUseCase(
+        get<ReservationsRepository>(),
+        get<Clock>(),
+      ),
+    );
+    registerFactory<UpdateReservationUseCase>(
+      () => UpdateReservationUseCase(
         get<ReservationsRepository>(),
         get<Clock>(),
       ),

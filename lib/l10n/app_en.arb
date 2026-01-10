@@ -982,5 +982,39 @@
       "date": {},
       "time": {}
     }
-  }
+  },
+  "accountDebtLimitLabel": "Debt limit {amount} €",
+  "@accountDebtLimitLabel": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "accountSuspendedLabel": "Account suspended",
+  "accountRoleSectionTitle": "Role",
+  "accountRoleSectionSubtitle": "Current role: {role}",
+  "@accountRoleSectionSubtitle": {
+    "placeholders": {
+      "role": {}
+    }
+  },
+  "accountRoleSwitchCta": "Switch role",
+  "accountRoleSwitchTitle": "Switch role",
+  "accountRoleSwitchMessage": "Choose the experience you want to open.",
+  "accountClientSectionTitle": "Client details",
+  "accountDriverMissingMessage": "Driver details are not available yet.",
+  "accountAdminSectionTitle": "Admin overview",
+  "accountAdminSectionMessage": "Manage fleet, users, and reports from the admin area.",
+  "tripTimelineTitle": "Trip timeline",
+  "tripTimelineOverviewTitle": "Trip overview",
+  "tripDateFieldLabel": "Date",
+  "tripTimeFieldLabel": "Time",
+  "tripRouteLabel": "Route",
+  "tripMapTitle": "Route map",
+  "reservationSelectPickupCta": "Select pickup",
+  "reservationSelectDestinationCta": "Select destination",
+  "reservationLocationPlaceholder": "Select a location",
+  "editReservationTitle": "Edit reservation",
+  "updateReservationSubmitCta": "Save changes",
+  "editReservationCta": "Edit reservation",
+  "updateReservationErrorTitle": "Unable to update reservation"
 }
