@@ -30,13 +30,11 @@ class TripSheetController extends StatefulWidget {
 class _TripSheetControllerState extends State<TripSheetController> {
   late final DraggableScrollableController _controller;
   double _lastSnapPoint = AppSheetTokens.collapsed;
-  TripUiState? _lastTripUiState;
 
   @override
   void initState() {
     super.initState();
     _controller = DraggableScrollableController();
-    _lastTripUiState = widget.tripUiState;
     _lastSnapPoint = _snapForState(widget.tripUiState);
     log(
       'TripSheetController: init state=${widget.tripUiState.name} snap=${_lastSnapPoint.toStringAsFixed(2)}.',
@@ -52,7 +50,6 @@ class _TripSheetControllerState extends State<TripSheetController> {
         'TripSheetController: state change ${oldWidget.tripUiState.name} → ${widget.tripUiState.name}.',
         name: 'TripSheetController',
       );
-      _lastTripUiState = widget.tripUiState;
       _animateToSnap(_snapForState(widget.tripUiState));
     }
   }
