@@ -6,6 +6,12 @@ enum MapCameraIntent {
   destinationFocus,
 }
 
+enum MapPinEditingMode {
+  none,
+  pickup,
+  destination,
+}
+
 class MapState {
   const MapState({
     required this.pins,
@@ -13,6 +19,9 @@ class MapState {
     required this.cameraPosition,
     required this.cameraIntent,
     required this.showDrivers,
+    required this.pinEditingMode,
+    required this.isFollowModeEnabled,
+    this.fitBoundsRouteId,
   });
 
   final Set<Marker> pins;
@@ -20,9 +29,13 @@ class MapState {
   final CameraPosition cameraPosition;
   final MapCameraIntent cameraIntent;
   final bool showDrivers;
+  final MapPinEditingMode pinEditingMode;
+  final bool isFollowModeEnabled;
+  final String? fitBoundsRouteId;
 
   String summary() {
     return 'intent=${cameraIntent.name} drivers=$showDrivers '
+        'edit=${pinEditingMode.name} follow=$isFollowModeEnabled '
         'pins=${pins.length} routes=${routes.length} '
         'camera=${cameraPosition.target.latitude.toStringAsFixed(4)},'
         '${cameraPosition.target.longitude.toStringAsFixed(4)} '
@@ -39,6 +52,9 @@ class MapState {
     }
     return cameraIntent == other.cameraIntent &&
         showDrivers == other.showDrivers &&
+        pinEditingMode == other.pinEditingMode &&
+        isFollowModeEnabled == other.isFollowModeEnabled &&
+        fitBoundsRouteId == other.fitBoundsRouteId &&
         cameraPosition.target.latitude == other.cameraPosition.target.latitude &&
         cameraPosition.target.longitude == other.cameraPosition.target.longitude &&
         cameraPosition.zoom == other.cameraPosition.zoom &&
@@ -53,6 +69,9 @@ class MapState {
     return Object.hash(
       cameraIntent,
       showDrivers,
+      pinEditingMode,
+      isFollowModeEnabled,
+      fitBoundsRouteId,
       cameraPosition.target.latitude,
       cameraPosition.target.longitude,
       cameraPosition.zoom,

@@ -11,6 +11,7 @@ import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
 import '../../../profiles/domain/entities/user_profile.dart';
 import '../../../profiles/domain/use_cases/fetch_user_profile.dart';
+import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
@@ -39,6 +40,8 @@ class ClientRequestRideState {
     this.canRequestExtension = false,
     this.isCancelling = false,
     this.cancelFailed = false,
+    this.pickupPoint = defaultPickup,
+    this.destinationPoint = defaultDestination,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -55,6 +58,8 @@ class ClientRequestRideState {
   final bool canRequestExtension;
   final bool isCancelling;
   final bool cancelFailed;
+  final GeoPoint pickupPoint;
+  final GeoPoint destinationPoint;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -71,6 +76,8 @@ class ClientRequestRideState {
     bool? canRequestExtension,
     bool? isCancelling,
     bool? cancelFailed,
+    GeoPoint? pickupPoint,
+    GeoPoint? destinationPoint,
   }) {
     return ClientRequestRideState(
       mapStatus: mapStatus ?? this.mapStatus,
@@ -88,6 +95,8 @@ class ClientRequestRideState {
       canRequestExtension: canRequestExtension ?? this.canRequestExtension,
       isCancelling: isCancelling ?? this.isCancelling,
       cancelFailed: cancelFailed ?? this.cancelFailed,
+      pickupPoint: pickupPoint ?? this.pickupPoint,
+      destinationPoint: destinationPoint ?? this.destinationPoint,
     );
   }
 }
@@ -150,6 +159,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         requestFailureReason: ClientRequestFailureReason.none,
         isCancelling: false,
         cancelFailed: false,
+        pickupPoint: defaultPickup,
+        destinationPoint: defaultDestination,
       ),
     );
     await _loadMapAndDrivers();
@@ -224,8 +235,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
       final trip = await _createImmediateTripRequestUseCase.execute(
         CreateImmediateTripRequest(
           clientId: clientId,
-          pickup: defaultPickup,
-          destination: defaultDestination,
+          pickup: state.pickupPoint,
+          destination: state.destinationPoint,
         ),
       );
       log('ClientRequestRideCubit: trip created tripId=${trip.id}.',
@@ -275,6 +286,24 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     }
   }
 
+  void updatePickupPoint(GeoPoint point) {
+    log(
+      'ClientRequestRideCubit: pickup point updated '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'ClientRequestRideCubit',
+    );
+    emit(state.copyWith(pickupPoint: point));
+  }
+
+  void updateDestinationPoint(GeoPoint point) {
+    log(
+      'ClientRequestRideCubit: destination point updated '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'ClientRequestRideCubit',
+    );
+    emit(state.copyWith(destinationPoint: point));
+  }
+
   Future<void> resetRequest() async {
     log('ClientRequestRideCubit: resetting request state.',
         name: 'ClientRequestRideCubit');
@@ -291,6 +320,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         canRequestExtension: false,
         isCancelling: false,
         cancelFailed: false,
+        pickupPoint: defaultPickup,
+        destinationPoint: defaultDestination,
       ),
     );
   }

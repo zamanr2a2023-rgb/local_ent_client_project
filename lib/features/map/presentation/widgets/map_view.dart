@@ -10,6 +10,7 @@ class MapView extends StatelessWidget {
     required this.cameraPosition,
     this.polylines = const {},
     this.onCameraMove,
+    this.onCameraMoveStarted,
     this.onCameraIdle,
     this.myLocationEnabled = false,
     this.onMapCreated,
@@ -22,6 +23,7 @@ class MapView extends StatelessWidget {
   final CameraPosition cameraPosition;
   final Set<Polyline> polylines;
   final ValueChanged<CameraPosition>? onCameraMove;
+  final VoidCallback? onCameraMoveStarted;
   final VoidCallback? onCameraIdle;
   final bool myLocationEnabled;
   final ValueChanged<GoogleMapController>? onMapCreated;
@@ -45,6 +47,7 @@ class MapView extends StatelessWidget {
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,
       rotateGesturesEnabled: false,
+      onCameraMoveStarted: onCameraMoveStarted,
       onCameraMove: onCameraMove,
       onCameraIdle: onCameraIdle,
       padding: padding ?? EdgeInsets.zero,

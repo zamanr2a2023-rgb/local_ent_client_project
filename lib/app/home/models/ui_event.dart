@@ -1,3 +1,5 @@
+import '../../../features/trips/domain/entities/geo_point.dart';
+
 sealed class UiEvent {
   const UiEvent();
 }
@@ -38,6 +40,18 @@ class MapOverlayDismissed extends UiEvent {
 
 class MapRetryTriggered extends UiEvent {
   const MapRetryTriggered();
+}
+
+class MapPickupMoved extends UiEvent {
+  const MapPickupMoved(this.point);
+
+  final GeoPoint point;
+}
+
+class MapDestinationMoved extends UiEvent {
+  const MapDestinationMoved(this.point);
+
+  final GeoPoint point;
 }
 
 class CancelRequestPressed extends UiEvent {
