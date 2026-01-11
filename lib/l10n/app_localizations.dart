@@ -3962,6 +3962,18 @@ abstract class AppLocalizations {
   /// **'Selecionar localização'**
   String get reservationLocationPlaceholder;
 
+  /// No description provided for @editPickupAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar recolha'**
+  String get editPickupAction;
+
+  /// No description provided for @editDestinationAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar destino'**
+  String get editDestinationAction;
+
   /// No description provided for @editReservationTitle.
   ///
   /// In pt_PT, this message translates to:

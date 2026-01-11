@@ -1126,6 +1126,8 @@
   "reservationSelectPickupCta": "Selecionar recolha",
   "reservationSelectDestinationCta": "Selecionar destino",
   "reservationLocationPlaceholder": "Selecionar localização",
+  "editPickupAction": "Editar recolha",
+  "editDestinationAction": "Editar destino",
   "editReservationTitle": "Editar reserva",
   "updateReservationSubmitCta": "Guardar alterações",
   "editReservationCta": "Editar reserva",

@@ -14,6 +14,8 @@ class TripPreviewSheet extends StatelessWidget {
     required this.tripUiState,
     required this.data,
     required this.onRequestTrip,
+    required this.onEditPickup,
+    required this.onEditDestination,
     required this.onBack,
     required this.isRequesting,
   });
@@ -21,6 +23,8 @@ class TripPreviewSheet extends StatelessWidget {
   final TripUiState tripUiState;
   final TripPreviewSheetData? data;
   final VoidCallback onRequestTrip;
+  final VoidCallback onEditPickup;
+  final VoidCallback onEditDestination;
   final VoidCallback onBack;
   final bool isRequesting;
 
@@ -107,6 +111,21 @@ class TripPreviewSheet extends StatelessWidget {
                     icon: Icons.place_outlined,
                     label: l10n.destinationInputLabel,
                     value: data!.destinationLabel,
+                  ),
+                  SizedBox(height: AppSpacingSemantics.gapStack),
+
+                  AppButton(
+                    label: l10n.editPickupAction,
+                    onPressed: isRequesting ? null : onEditPickup,
+                    isFullWidth: true,
+                    variant: AppButtonVariant.secondary,
+                  ),
+                  SizedBox(height: AppSpacingSemantics.gapInline),
+                  AppButton(
+                    label: l10n.editDestinationAction,
+                    onPressed: isRequesting ? null : onEditDestination,
+                    isFullWidth: true,
+                    variant: AppButtonVariant.secondary,
                   ),
                   SizedBox(height: AppSpacingSemantics.gapStack),
 

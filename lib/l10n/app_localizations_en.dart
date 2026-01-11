@@ -2175,6 +2175,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reservationLocationPlaceholder => 'Select a location';
 
   @override
+  String get editPickupAction => 'Edit pickup';
+
+  @override
+  String get editDestinationAction => 'Edit destination';
+
+  @override
   String get editReservationTitle => 'Edit reservation';
 
   @override

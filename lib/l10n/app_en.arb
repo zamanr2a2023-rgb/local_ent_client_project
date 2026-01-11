@@ -1064,6 +1064,8 @@
   "reservationSelectPickupCta": "Select pickup",
   "reservationSelectDestinationCta": "Select destination",
   "reservationLocationPlaceholder": "Select a location",
+  "editPickupAction": "Edit pickup",
+  "editDestinationAction": "Edit destination",
   "editReservationTitle": "Edit reservation",
   "updateReservationSubmitCta": "Save changes",
   "editReservationCta": "Edit reservation",
