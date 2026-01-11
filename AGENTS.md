@@ -48,6 +48,7 @@ When unsure, prefer separation over convenience.
 
 - Use shared design tokens (color, spacing, typography, motion, etc.)
 - Avoid hard-coded values unless unavoidable
+- Avoid creating new components or screens when we have it already. Just refactor it or create new and delete old
 
 ---
 
