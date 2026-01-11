@@ -59,6 +59,7 @@ class HomeMapScreen extends StatelessWidget {
             createImmediateTripRequestUseCase:
                 serviceLocator<CreateImmediateTripRequestUseCase>(),
             assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
+            watchTripUseCase: serviceLocator<WatchTripUseCase>(),
           ),
         ),
         BlocProvider(

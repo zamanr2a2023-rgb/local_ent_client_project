@@ -433,6 +433,7 @@ class HomeUiEventController {
     }
 
     _tripUiCubit.hydrateFromStatus(hydratedTrip.status);
+    _tripUiCubit.startWatchingTrip(hydratedTrip.id);
   }
 
   void _handleCancelTripConfirmed() {

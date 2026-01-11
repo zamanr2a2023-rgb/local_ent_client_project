@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip_status.dart';
+import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
+import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 
@@ -15,14 +18,20 @@ class TripUiCubit extends Cubit<TripUiState> {
     required CreateImmediateTripRequestUseCase
     createImmediateTripRequestUseCase,
     required AssignDriverUseCase assignDriverUseCase,
+    required WatchTripUseCase watchTripUseCase,
   }) : _mapper = mapper ?? const TripUiStateMapper(),
        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
        _assignDriverUseCase = assignDriverUseCase,
+       _watchTripUseCase = watchTripUseCase,
        super(const NoActiveTrip());
 
   final TripUiStateMapper _mapper;
   final CreateImmediateTripRequestUseCase _createImmediateTripRequestUseCase;
   final AssignDriverUseCase _assignDriverUseCase;
+  final WatchTripUseCase _watchTripUseCase;
+
+  StreamSubscription<Trip>? _tripSubscription;
+  String? _currentTripId;
 
   void hydrateFromStatus(TripStatus? status) {
     final mapped = _mapper.fromStatus(status);
@@ -245,8 +254,63 @@ class TripUiCubit extends Cubit<TripUiState> {
     }
   }
 
+  void startWatchingTrip(String tripId) {
+    if (_currentTripId == tripId) {
+      log(
+        'TripUiCubit: already watching trip $tripId, skipping.',
+        name: 'TripUiCubit',
+      );
+      return;
+    }
+
+    log(
+      'TripUiCubit: starting trip watch for tripId=$tripId.',
+      name: 'TripUiCubit',
+    );
+
+    _tripSubscription?.cancel();
+    _currentTripId = tripId;
+
+    _tripSubscription = _watchTripUseCase
+        .execute(tripId)
+        .listen(
+          (trip) {
+            log(
+              'TripUiCubit: received trip update tripId=${trip.id} status=${trip.status.name}.',
+              name: 'TripUiCubit',
+            );
+            hydrateFromStatus(trip.status);
+          },
+          onError: (error, stackTrace) {
+            log(
+              'TripUiCubit: trip watch failed for tripId=$tripId.',
+              name: 'TripUiCubit',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            emit(const RecoveryRequiredState());
+          },
+        );
+  }
+
+  void stopWatchingTrip() {
+    if (_tripSubscription == null) {
+      return;
+    }
+
+    log(
+      'TripUiCubit: stopping trip watch for tripId=$_currentTripId.',
+      name: 'TripUiCubit',
+    );
+
+    _tripSubscription?.cancel();
+    _tripSubscription = null;
+    _currentTripId = null;
+  }
+
   Future<void> resetRequest() async {
     log('TripUiCubit: resetting request state.', name: 'TripUiCubit');
+    stopWatchingTrip();
     transitionTo(const NoActiveTrip());
   }
 
@@ -290,4 +354,10 @@ class TripUiCubit extends Cubit<TripUiState> {
     MatchFailedState: {NoActiveTrip},
     RecoveryRequiredState: {NoActiveTrip, PickupSelectionState},
   };
+
+  @override
+  Future<void> close() {
+    stopWatchingTrip();
+    return super.close();
+  }
 }
