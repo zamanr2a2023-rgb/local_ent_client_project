@@ -157,6 +157,7 @@ class SheetBodyBuilder {
           ),
         );
       case SheetBodyKind.destinationSelection:
+        final hasDestination = tripUiState.destinationPoint != null;
         return _LocationSelectionBody(
           label: context.l10n.destinationInputLabel,
           hintText: fields.destinationQuery.isEmpty
@@ -167,9 +168,7 @@ class SheetBodyBuilder {
           confirmLabel: context.l10n.confirmDestinationCta,
           secondaryLabel: context.l10n.backAction,
           icon: Icons.place_outlined,
-          isConfirmEnabled:
-              tripUiState is DestinationSelectionState &&
-              fields.destinationQuery.isNotEmpty,
+          isConfirmEnabled: hasDestination,
           onConfirm: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-destination')),
           onSecondary: () =>

@@ -9,6 +9,7 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/home_model_mapper.dart';
 import '../../../../app/home/models/map_state.dart';
+import '../../../../app/home/models/sheet_model.dart';
 import '../../../../app/home/models/ui_event.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -348,19 +349,19 @@ class _HomeMapViewState extends State<_HomeMapView>
         pickupQuery: searchState.pickupQuery.isNotEmpty
             ? searchState.pickupQuery
             : (state.activeTrip?.pickup ?? state.pickupPoint) != null
-                ? formatCoordinateLabel(
-                    context,
-                    state.activeTrip?.pickup ?? state.pickupPoint!,
-                  )
-                : '',
+            ? formatCoordinateLabel(
+                context,
+                state.activeTrip?.pickup ?? state.pickupPoint!,
+              )
+            : '',
         destinationQuery: searchState.destinationQuery.isNotEmpty
             ? searchState.destinationQuery
             : (state.activeTrip?.dropoff ?? state.destinationPoint) != null
-                ? formatCoordinateLabel(
-                    context,
-                    state.activeTrip?.dropoff ?? state.destinationPoint!,
-                  )
-                : '',
+            ? formatCoordinateLabel(
+                context,
+                state.activeTrip?.dropoff ?? state.destinationPoint!,
+              )
+            : '',
         pickupSuggestions: _mapSuggestions(
           searchState.pickupSuggestions,
           isPickup: true,
@@ -385,7 +386,31 @@ class _HomeMapViewState extends State<_HomeMapView>
           isCancelling: state.isCancelling,
           cancelFailed: state.cancelFailed,
         ),
-        tripPreviewData: null, // Built separately via TripUiCubit state
+        tripPreviewData: tripUiState is TripPreviewState
+            ? TripPreviewSheetData(
+                pickupLabel:
+                    (state.activeTrip?.pickup ?? state.pickupPoint) != null
+                    ? formatCoordinateLabel(
+                        context,
+                        state.activeTrip?.pickup ?? state.pickupPoint!,
+                      )
+                    : '',
+                destinationLabel:
+                    (state.activeTrip?.dropoff ?? state.destinationPoint) !=
+                        null
+                    ? formatCoordinateLabel(
+                        context,
+                        state.activeTrip?.dropoff ?? state.destinationPoint!,
+                      )
+                    : '',
+                estimate: null,
+                cancellationPolicy: null,
+                availableDriversCount: state.drivers.length,
+                isMockData: false,
+                isEstimating: false,
+                isOnline: state.mapStatus == ClientRequestMapStatus.ready,
+              )
+            : null,
       ),
       onEvent: onEvent,
     );
