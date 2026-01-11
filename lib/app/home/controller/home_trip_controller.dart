@@ -5,6 +5,7 @@ import '../../../core/services/connectivity_service.dart';
 import '../../../features/location/domain/entities/device_location.dart';
 import '../../../features/location/domain/entities/place_search_result.dart';
 import '../../../features/trips/domain/entities/geo_point.dart';
+import '../../../features/home/domain/entities/trip_preview.dart';
 import '../../../features/trips/domain/entities/trip.dart';
 import '../../../features/trips/domain/entities/trip_status.dart';
 import 'trip_ui_state.dart';
@@ -151,31 +152,6 @@ class HomeTripBanner {
 
   final String id;
   final HomeTripBannerKind kind;
-}
-
-class HomeTripRoute {
-  const HomeTripRoute({
-    required this.points,
-    required this.distanceMeters,
-    required this.duration,
-  });
-
-  final List<GeoPoint> points;
-  final double distanceMeters;
-  final Duration duration;
-}
-
-class HomeTripEstimate {
-  const HomeTripEstimate({required this.totalPrice, required this.duration});
-
-  final double totalPrice;
-  final Duration duration;
-}
-
-class HomeTripCancellationPolicy {
-  const HomeTripCancellationPolicy({required this.freeCancellationWindow});
-
-  final Duration freeCancellationWindow;
 }
 
 class HomeTripState {

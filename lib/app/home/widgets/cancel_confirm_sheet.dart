@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 import '../../theme/semantic/app_spacing_semantics.dart';
 import '../../widgets/app_bottom_sheet.dart';
 import '../../widgets/app_button.dart';
-import '../controller/home_trip_controller.dart';
+import '../../../features/home/domain/entities/trip_preview.dart';
 import '../../di/injection.dart' as di;
 
 class CancelConfirmSheet extends StatelessWidget {

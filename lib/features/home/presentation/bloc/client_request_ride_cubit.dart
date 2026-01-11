@@ -3,7 +3,11 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/config/app_config.dart';
+import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
+import '../../domain/entities/trip_preview.dart';
+import '../../domain/use_cases/build_trip_preview.dart';
 import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../map/domain/entities/driver_location.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
@@ -42,6 +46,11 @@ class ClientRequestRideState {
     this.cancelFailed = false,
     this.pickupPoint,
     this.destinationPoint,
+    this.previewRoute,
+    this.previewEstimate,
+    this.previewCancellationPolicy,
+    this.isEstimating = false,
+    this.isMockData = false,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -60,6 +69,11 @@ class ClientRequestRideState {
   final bool cancelFailed;
   final GeoPoint? pickupPoint;
   final GeoPoint? destinationPoint;
+  final HomeTripRoute? previewRoute;
+  final HomeTripEstimate? previewEstimate;
+  final HomeTripCancellationPolicy? previewCancellationPolicy;
+  final bool isEstimating;
+  final bool isMockData;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -78,6 +92,16 @@ class ClientRequestRideState {
     bool? cancelFailed,
     GeoPoint? pickupPoint,
     GeoPoint? destinationPoint,
+    HomeTripRoute? previewRoute,
+    HomeTripEstimate? previewEstimate,
+    HomeTripCancellationPolicy? previewCancellationPolicy,
+    bool? isEstimating,
+    bool? isMockData,
+    bool clearPickupPoint = false,
+    bool clearDestinationPoint = false,
+    bool clearPreviewRoute = false,
+    bool clearPreviewEstimate = false,
+    bool clearPreviewCancellationPolicy = false,
   }) {
     return ClientRequestRideState(
       mapStatus: mapStatus ?? this.mapStatus,
@@ -94,8 +118,21 @@ class ClientRequestRideState {
       canRequestExtension: canRequestExtension ?? this.canRequestExtension,
       isCancelling: isCancelling ?? this.isCancelling,
       cancelFailed: cancelFailed ?? this.cancelFailed,
-      pickupPoint: pickupPoint ?? this.pickupPoint,
-      destinationPoint: destinationPoint ?? this.destinationPoint,
+      pickupPoint: clearPickupPoint ? null : (pickupPoint ?? this.pickupPoint),
+      destinationPoint: clearDestinationPoint
+          ? null
+          : (destinationPoint ?? this.destinationPoint),
+      previewRoute:
+          clearPreviewRoute ? null : (previewRoute ?? this.previewRoute),
+      previewEstimate: clearPreviewEstimate
+          ? null
+          : (previewEstimate ?? this.previewEstimate),
+      previewCancellationPolicy:
+          clearPreviewCancellationPolicy
+              ? null
+              : (previewCancellationPolicy ?? this.previewCancellationPolicy),
+      isEstimating: isEstimating ?? this.isEstimating,
+      isMockData: isMockData ?? this.isMockData,
     );
   }
 }
@@ -114,6 +151,9 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     required CanRequestExtensionUseCase canRequestExtensionUseCase,
     required RequestTripExtensionUseCase requestTripExtensionUseCase,
     required TripsRepository tripsRepository,
+    required BuildTripPreviewUseCase buildTripPreviewUseCase,
+    required CancellationPolicyService cancellationPolicyService,
+    required AppConfig appConfig,
   }) : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
        _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
@@ -125,10 +165,14 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
        _canRequestExtensionUseCase = canRequestExtensionUseCase,
        _requestTripExtensionUseCase = requestTripExtensionUseCase,
        _tripsRepository = tripsRepository,
+       _buildTripPreviewUseCase = buildTripPreviewUseCase,
+       _cancellationPolicyService = cancellationPolicyService,
+       _appConfig = appConfig,
        super(
-         const ClientRequestRideState(
+         ClientRequestRideState(
            mapStatus: ClientRequestMapStatus.loading,
            requestStatus: ClientRequestStatus.idle,
+           isMockData: appConfig.useMockData,
          ),
        );
 
@@ -143,7 +187,12 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   final CanRequestExtensionUseCase _canRequestExtensionUseCase;
   final RequestTripExtensionUseCase _requestTripExtensionUseCase;
   final TripsRepository _tripsRepository;
+  final BuildTripPreviewUseCase _buildTripPreviewUseCase;
+  final CancellationPolicyService _cancellationPolicyService;
+  final AppConfig _appConfig;
   StreamSubscription<Trip>? _tripSubscription;
+  int _previewSequence = 0;
+  bool _isFetchingPolicy = false;
 
   /// Hydrates the cubit from server state if an active trip exists.
   /// Returns the hydrated trip or null if none found.
@@ -220,8 +269,11 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         requestFailureReason: ClientRequestFailureReason.none,
         isCancelling: false,
         cancelFailed: false,
-        pickupPoint: null,
-        destinationPoint: null,
+        clearPickupPoint: true,
+        clearDestinationPoint: true,
+        clearPreviewRoute: true,
+        clearPreviewEstimate: true,
+        isEstimating: false,
       ),
     );
     await _loadMapAndDrivers();
@@ -380,6 +432,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
       name: 'ClientRequestRideCubit',
     );
     emit(state.copyWith(pickupPoint: point));
+    unawaited(_refreshPreviewData());
   }
 
   void updateDestinationPoint(GeoPoint point) {
@@ -389,6 +442,95 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
       name: 'ClientRequestRideCubit',
     );
     emit(state.copyWith(destinationPoint: point));
+    unawaited(_refreshPreviewData());
+  }
+
+  Future<void> _refreshPreviewData() async {
+    final pickup = state.pickupPoint;
+    final destination = state.destinationPoint;
+    if (pickup == null || destination == null) {
+      emit(
+        state.copyWith(
+          clearPreviewRoute: true,
+          clearPreviewEstimate: true,
+          isEstimating: false,
+        ),
+      );
+      return;
+    }
+
+    final sequence = ++_previewSequence;
+    log(
+      'ClientRequestRideCubit: refreshing preview route and estimate '
+      'sequence=$sequence.',
+      name: 'ClientRequestRideCubit',
+    );
+    emit(
+      state.copyWith(
+        isEstimating: true,
+        clearPreviewRoute: true,
+        clearPreviewEstimate: true,
+      ),
+    );
+    unawaited(_loadCancellationPolicyIfNeeded());
+
+    try {
+      final result = await _buildTripPreviewUseCase.execute(
+        BuildTripPreviewRequest(pickup: pickup, destination: destination),
+      );
+      if (sequence != _previewSequence) {
+        log(
+          'ClientRequestRideCubit: dropping stale preview response '
+          'sequence=$sequence current=$_previewSequence.',
+          name: 'ClientRequestRideCubit',
+        );
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          previewRoute: result.route,
+          previewEstimate: result.estimate,
+          isEstimating: false,
+          isMockData: _appConfig.useMockData,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: preview estimate failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (sequence != _previewSequence) {
+        return;
+      }
+      emit(state.copyWith(isEstimating: false));
+    }
+  }
+
+  Future<void> _loadCancellationPolicyIfNeeded() async {
+    if (_isFetchingPolicy || state.previewCancellationPolicy != null) {
+      return;
+    }
+    _isFetchingPolicy = true;
+    try {
+      final policy = await _cancellationPolicyService.fetchPolicy();
+      log(
+        'ClientRequestRideCubit: cancellation policy loaded for preview.',
+        name: 'ClientRequestRideCubit',
+      );
+      emit(state.copyWith(previewCancellationPolicy: policy));
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: cancellation policy load failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isFetchingPolicy = false;
+    }
   }
 
   Future<void> resetRequest() async {
@@ -409,8 +551,27 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         canRequestExtension: false,
         isCancelling: false,
         cancelFailed: false,
-        pickupPoint: null,
-        destinationPoint: null,
+        clearPickupPoint: true,
+        clearDestinationPoint: true,
+        clearPreviewRoute: true,
+        clearPreviewEstimate: true,
+        isEstimating: false,
+      ),
+    );
+  }
+
+  void clearPreviewSelection() {
+    log(
+      'ClientRequestRideCubit: clearing preview selection.',
+      name: 'ClientRequestRideCubit',
+    );
+    emit(
+      state.copyWith(
+        clearPickupPoint: true,
+        clearDestinationPoint: true,
+        clearPreviewRoute: true,
+        clearPreviewEstimate: true,
+        isEstimating: false,
       ),
     );
   }
