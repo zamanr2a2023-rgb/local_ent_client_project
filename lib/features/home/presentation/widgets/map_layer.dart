@@ -11,11 +11,7 @@ import '../../../trips/domain/entities/geo_point.dart';
 import '../../../map/presentation/widgets/map_surface.dart';
 
 class MapLayer extends StatefulWidget {
-  const MapLayer({
-    super.key,
-    required this.model,
-    this.onEvent,
-  });
+  const MapLayer({super.key, required this.model, this.onEvent});
 
   final HomeMapModel model;
   final ValueChanged<UiEvent>? onEvent;
@@ -116,10 +112,7 @@ class _MapLayerState extends State<MapLayer> {
     }
     if (!previous.isFollowModeEnabled && current.isFollowModeEnabled) {
       _isFollowModeActive = true;
-      log(
-        'MapLayer: follow mode enabled.',
-        name: 'MapLayer',
-      );
+      log('MapLayer: follow mode enabled.', name: 'MapLayer');
     }
   }
 
@@ -141,7 +134,8 @@ class _MapLayerState extends State<MapLayer> {
     if (routeId == null || routeId == _consumedRouteIdentity) {
       return false;
     }
-    return state.routes.isNotEmpty;
+    // Trigger bounds fitting if we have either polylines or markers (pins)
+    return state.routes.isNotEmpty || state.pins.isNotEmpty;
   }
 
   bool _shouldMoveCamera(MapState previous, MapState current) {
@@ -159,21 +153,23 @@ class _MapLayerState extends State<MapLayer> {
     if (controller == null) {
       return;
     }
-    final bounds = _boundsForPolylines(state.routes);
+    final bounds = _boundsForPolylines(
+      polylines: state.routes,
+      markers: state.pins,
+    );
     if (bounds == null) {
       return;
     }
     _consumedRouteIdentity = state.fitBoundsRouteId;
-    final padding = MediaQuery.of(context).size.height *
+    final padding =
+        MediaQuery.of(context).size.height *
         widget.model.maxOverlayHeightFactor;
     log(
       'MapLayer: fitting bounds for route=${state.fitBoundsRouteId}.',
       name: 'MapLayer',
     );
     await _runProgrammaticMove(
-      controller.animateCamera(
-        CameraUpdate.newLatLngBounds(bounds, padding),
-      ),
+      controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, padding)),
     );
   }
 
@@ -183,9 +179,7 @@ class _MapLayerState extends State<MapLayer> {
       return;
     }
     await _runProgrammaticMove(
-      controller.animateCamera(
-        CameraUpdate.newCameraPosition(position),
-      ),
+      controller.animateCamera(CameraUpdate.newCameraPosition(position)),
     );
   }
 
@@ -198,26 +192,40 @@ class _MapLayerState extends State<MapLayer> {
     }
   }
 
-  LatLngBounds? _boundsForPolylines(Set<Polyline> polylines) {
-    final points = polylines
+  LatLngBounds? _boundsForPolylines({
+    required Set<Polyline> polylines,
+    required Set<Marker> markers,
+  }) {
+    // Collect all points from polylines first
+    final polylinePoints = polylines
         .expand((polyline) => polyline.points)
         .toList(growable: false);
+
+    // Use polyline points if available, otherwise fallback to marker positions
+    final points = polylinePoints.isNotEmpty
+        ? polylinePoints
+        : markers.map((marker) => marker.position).toList(growable: false);
+
     if (points.isEmpty) {
       return null;
     }
+
     var minLat = points.first.latitude;
     var maxLat = points.first.latitude;
     var minLng = points.first.longitude;
     var maxLng = points.first.longitude;
+
     for (final point in points.skip(1)) {
       minLat = point.latitude < minLat ? point.latitude : minLat;
       maxLat = point.latitude > maxLat ? point.latitude : maxLat;
       minLng = point.longitude < minLng ? point.longitude : minLng;
       maxLng = point.longitude > maxLng ? point.longitude : maxLng;
     }
+
     if (minLat == maxLat && minLng == maxLng) {
       return null;
     }
+
     return LatLngBounds(
       southwest: LatLng(minLat, minLng),
       northeast: LatLng(maxLat, maxLng),

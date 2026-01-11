@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../map/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/models/map_overlay_model.dart';
 import '../../../../app/home/models/map_state.dart';
 
@@ -22,6 +23,7 @@ class TripMapStateMapper {
     required Color routeColor,
     required String pickupLabel,
     required String destinationLabel,
+    HomeTripRoute? previewRoute,
   }) {
     final pickup = activeTrip?.pickup ?? fallbackPickup;
     final destination = activeTrip?.dropoff ?? fallbackDestination;
@@ -37,7 +39,11 @@ class TripMapStateMapper {
         ),
     };
     final polylines = overlay.showRoute
-        ? _buildRoutePolylines(activeTrip, routeColor)
+        ? _buildRoutePolylines(
+            activeTrip: activeTrip,
+            previewRoute: previewRoute,
+            routeColor: routeColor,
+          )
         : <Polyline>{};
     final cameraIntent = overlay.cameraIntent;
     final cameraPosition = _cameraForIntent(
@@ -46,7 +52,13 @@ class TripMapStateMapper {
       pickup,
       destination,
     );
-    final routeIdentity = _routeIdentityFor(activeTrip, polylines);
+    final routeIdentity = _routeIdentityFor(
+      activeTrip: activeTrip,
+      previewRoute: previewRoute,
+      polylines: polylines,
+      pickupPoint: pickup,
+      destinationPoint: destination,
+    );
 
     final mapState = MapState(
       pins: markers,
@@ -95,21 +107,40 @@ class TripMapStateMapper {
     );
   }
 
-  Set<Polyline> _buildRoutePolylines(Trip? activeTrip, Color routeColor) {
-    if (activeTrip == null || activeTrip.routePoints.length < 2) {
-      return <Polyline>{};
+  Set<Polyline> _buildRoutePolylines({
+    required Trip? activeTrip,
+    required HomeTripRoute? previewRoute,
+    required Color routeColor,
+  }) {
+    // Active trip takes priority (more authoritative)
+    if (activeTrip != null && activeTrip.routePoints.length >= 2) {
+      final points = activeTrip.routePoints
+          .map((point) => LatLng(point.latitude, point.longitude))
+          .toList(growable: false);
+      return {
+        Polyline(
+          polylineId: const PolylineId('trip-route'),
+          color: routeColor,
+          width: 4,
+          points: points,
+        ),
+      };
     }
-    final points = activeTrip.routePoints
-        .map((point) => LatLng(point.latitude, point.longitude))
-        .toList(growable: false);
-    return {
-      Polyline(
-        polylineId: const PolylineId('trip-route'),
-        color: routeColor,
-        width: 4,
-        points: points,
-      ),
-    };
+    // Fallback to preview route for TripPreview state
+    if (previewRoute != null && previewRoute.points.length >= 2) {
+      final points = previewRoute.points
+          .map((point) => LatLng(point.latitude, point.longitude))
+          .toList(growable: false);
+      return {
+        Polyline(
+          polylineId: const PolylineId('preview-route'),
+          color: routeColor,
+          width: 4,
+          points: points,
+        ),
+      };
+    }
+    return <Polyline>{};
   }
 
   CameraPosition _cameraForIntent(
@@ -134,10 +165,28 @@ class TripMapStateMapper {
     }
   }
 
-  String? _routeIdentityFor(Trip? activeTrip, Set<Polyline> polylines) {
-    if (activeTrip == null || polylines.isEmpty) {
-      return null;
+  String? _routeIdentityFor({
+    required Trip? activeTrip,
+    required HomeTripRoute? previewRoute,
+    required Set<Polyline> polylines,
+    required GeoPoint pickupPoint,
+    required GeoPoint destinationPoint,
+  }) {
+    // Active trip has highest priority
+    if (activeTrip != null && polylines.isNotEmpty) {
+      return 'trip-${activeTrip.id}';
     }
-    return activeTrip.id;
+    // Preview route gets stable identity for bounds fitting
+    if (previewRoute != null && polylines.isNotEmpty) {
+      // Use deterministic ID based on coordinates to allow bounds fitting
+      return 'preview-${pickupPoint.latitude.toStringAsFixed(4)}-${pickupPoint.longitude.toStringAsFixed(4)}-${destinationPoint.latitude.toStringAsFixed(4)}-${destinationPoint.longitude.toStringAsFixed(4)}';
+    }
+    // If we have both pins selected but no route, still trigger bounds to pins
+    if (polylines.isNotEmpty ||
+        (pickupPoint.latitude != destinationPoint.latitude ||
+            pickupPoint.longitude != destinationPoint.longitude)) {
+      return 'pins-${pickupPoint.latitude.toStringAsFixed(4)}-${pickupPoint.longitude.toStringAsFixed(4)}-${destinationPoint.latitude.toStringAsFixed(4)}-${destinationPoint.longitude.toStringAsFixed(4)}';
+    }
+    return null;
   }
 }
