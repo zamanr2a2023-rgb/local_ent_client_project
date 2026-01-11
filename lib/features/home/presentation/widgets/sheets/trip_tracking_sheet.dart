@@ -211,8 +211,8 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
           onPressed: data.isCancelling
               ? null
               : () => widget.onEvent(
-                    const SheetActionTriggered(actionId: 'show-cancel-modal'),
-                  ),
+                  const SheetActionTriggered(actionId: 'show-cancel-modal'),
+                ),
         ),
       ],
     );

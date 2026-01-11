@@ -31,17 +31,19 @@ class CancelConfirmSheet extends StatelessWidget {
       'CancelConfirmSheet: presenting cancellation confirmation (status: ${tripStatus?.name ?? "none"}).',
       name: 'CancelConfirmSheet',
     );
-    
-    final isActiveTrip = tripStatus != null && tripStatus != TripStatus.requested;
-    
+
+    final isActiveTrip =
+        tripStatus != null && tripStatus != TripStatus.requested;
+
     return AppBottomSheet.show<bool>(
       context: context,
-      title: isActiveTrip ? context.l10n.cancelTripTitle : context.l10n.cancelRequestConfirmTitle,
-      subtitle: isActiveTrip ? context.l10n.cancelTripMessage : context.l10n.cancelRequestConfirmMessage,
-      child: CancelConfirmSheet(
-        policy: policy,
-        tripStatus: tripStatus,
-      ),
+      title: isActiveTrip
+          ? context.l10n.cancelTripTitle
+          : context.l10n.cancelRequestConfirmTitle,
+      subtitle: isActiveTrip
+          ? context.l10n.cancelTripMessage
+          : context.l10n.cancelRequestConfirmMessage,
+      child: CancelConfirmSheet(policy: policy, tripStatus: tripStatus),
     );
   }
 
@@ -49,14 +51,17 @@ class CancelConfirmSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
-    final isActiveTrip = tripStatus != null && tripStatus != TripStatus.requested;
+    final isActiveTrip =
+        tripStatus != null && tripStatus != TripStatus.requested;
 
     return FutureBuilder<String?>(
       future: _buildFeeMessage(context),
       builder: (context, snapshot) {
         final policyMessage = _policyMessage(context);
         final feeMessage = snapshot.hasData ? snapshot.data : null;
-        final isCalculating = snapshot.connectionState == ConnectionState.waiting && tripStatus != null;
+        final isCalculating =
+            snapshot.connectionState == ConnectionState.waiting &&
+            tripStatus != null;
 
         return Padding(
           padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
@@ -65,11 +70,9 @@ class CancelConfirmSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (policyMessage != null)
-                Text(
-                  policyMessage,
-                  style: textTheme.bodySmall,
-                ),
-              if (policyMessage != null && (feeMessage != null || isCalculating))
+                Text(policyMessage, style: textTheme.bodySmall),
+              if (policyMessage != null &&
+                  (feeMessage != null || isCalculating))
                 SizedBox(height: AppSpacingSemantics.gapInline),
               if (isCalculating)
                 Text(
@@ -91,7 +94,9 @@ class CancelConfirmSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: isActiveTrip ? l10n.cancelTripKeepCta : l10n.cancelRequestKeepCta,
+                      label: isActiveTrip
+                          ? l10n.cancelTripKeepCta
+                          : l10n.cancelRequestKeepCta,
                       variant: AppButtonVariant.secondary,
                       isFullWidth: true,
                       onPressed: () => Navigator.of(context).pop(false),
@@ -100,10 +105,14 @@ class CancelConfirmSheet extends StatelessWidget {
                   SizedBox(width: AppSpacingSemantics.gapInline),
                   Expanded(
                     child: AppButton(
-                      label: isActiveTrip ? l10n.cancelTripConfirmCta : l10n.cancelRequestConfirmCta,
+                      label: isActiveTrip
+                          ? l10n.cancelTripConfirmCta
+                          : l10n.cancelRequestConfirmCta,
                       variant: AppButtonVariant.danger,
                       isFullWidth: true,
-                      onPressed: isCalculating ? null : () => Navigator.of(context).pop(true),
+                      onPressed: isCalculating
+                          ? null
+                          : () => Navigator.of(context).pop(true),
                     ),
                   ),
                 ],
@@ -123,18 +132,18 @@ class CancelConfirmSheet extends StatelessWidget {
     try {
       final tariffRepository = di.serviceLocator.get<TariffRepository>();
       final tariffConfig = await tariffRepository.fetchTariffConfig();
-      
+
       final feeCents = _cancellationFeeForStatus(tripStatus!, tariffConfig);
-      
+
       // Capture l10n before async gap
       final l10n = context.l10n;
-      
+
       if (feeCents == 0) {
         return l10n.cancelTripNoFeeMessage;
       }
-      
+
       final feeAmount = formatCurrency(context, feeCents / 100.0);
-      
+
       if (tripStatus == TripStatus.arrived) {
         return l10n.cancelTripAfterArrivalFeeMessage(feeAmount);
       } else {
@@ -153,10 +162,7 @@ class CancelConfirmSheet extends StatelessWidget {
     }
   }
 
-  int _cancellationFeeForStatus(
-    TripStatus status,
-    dynamic tariffConfig,
-  ) {
+  int _cancellationFeeForStatus(TripStatus status, dynamic tariffConfig) {
     if (status == TripStatus.arrived) {
       return tariffConfig.cancellationFeeAfterArrivalCents as int;
     }
