@@ -101,7 +101,8 @@ class _HomeMapView extends StatefulWidget {
   State<_HomeMapView> createState() => _HomeMapViewState();
 }
 
-class _HomeMapViewState extends State<_HomeMapView> with WidgetsBindingObserver {
+class _HomeMapViewState extends State<_HomeMapView>
+    with WidgetsBindingObserver {
   static const CameraPosition _defaultCamera = CameraPosition(
     target: LatLng(38.7223, -9.1393),
     zoom: 12,
