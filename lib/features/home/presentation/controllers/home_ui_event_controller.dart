@@ -5,6 +5,7 @@ import '../../../trips/domain/entities/trip.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../domain/entities/trip_preview.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;

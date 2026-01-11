@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'dart:math';
+import 'dart:math' as math;
 
 import '../../../../core/time/clock.dart';
 import '../../../billing/domain/repositories/pricing_repository.dart';
@@ -105,13 +105,13 @@ class BuildTripPreviewUseCase {
     final deltaLat = _toRadians(end.latitude - start.latitude);
     final deltaLon = _toRadians(end.longitude - start.longitude);
 
-    final a = pow(sin(deltaLat / 2), 2) +
-        cos(lat1) * cos(lat2) * pow(sin(deltaLon / 2), 2);
-    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    final a = math.pow(math.sin(deltaLat / 2), 2) +
+        math.cos(lat1) * math.cos(lat2) * math.pow(math.sin(deltaLon / 2), 2);
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
     return earthRadius * c;
   }
 
-  double _toRadians(double degrees) => degrees * (pi / 180.0);
+  double _toRadians(double degrees) => degrees * (math.pi / 180.0);
 
   List<GeoPoint> _interpolateRoute(GeoPoint start, GeoPoint end) {
     const segments = 8;
