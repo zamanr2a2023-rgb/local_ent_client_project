@@ -543,12 +543,12 @@ MapPinEditingMode _pinEditingModeForState(TripUiState state) {
 
 bool _showDriversForState(TripUiState state) {
   return switch (state) {
-    NoActiveTrip() ||
     PickupSelectionState() ||
     DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
     MatchingSearchingState() => true,
+    NoActiveTrip() => false,
     AssignedPendingState() ||
     DriverEnRouteState() ||
     ArrivedAtPickupState() ||
@@ -565,7 +565,6 @@ bool _showDriversForState(TripUiState state) {
 
 bool _showPickupPinForState(TripUiState state) {
   return switch (state) {
-    NoActiveTrip() ||
     PickupSelectionState() ||
     DestinationSelectionState() ||
     TripPreviewState() ||
@@ -582,6 +581,7 @@ bool _showPickupPinForState(TripUiState state) {
     DriverCanceledState() ||
     MatchFailedState() ||
     RecoveryRequiredState() => true,
+    NoActiveTrip() => false,
   };
 }
 
