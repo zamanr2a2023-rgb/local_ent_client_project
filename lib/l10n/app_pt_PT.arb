@@ -634,6 +634,8 @@
   "clientHomeCompactSearchPlaceholder": "Definir recolha e destino",
   "clientHomeRideOptionsTitle": "Opções de viagem",
   "clientHomeRecentDestinationsTitle": "Destinos recentes",
+  "clientHomeFavoriteLocationsTitle": "Favoritos",
+  "clientHomeFavoriteLocationsEmptyMessage": "Ainda não existem favoritos.",
   "clientHomeSuggestedDestinationsTitle": "Destinos sugeridos",
   "clientHomeMatchedLocationsTitle": "Localizações correspondentes",
   "clientHomeMatchedLocationsEmptyMessage": "Não foram encontradas localizações.",

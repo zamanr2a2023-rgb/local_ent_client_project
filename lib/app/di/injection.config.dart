@@ -78,6 +78,7 @@ import '../../features/location/data/datasources/google_place_search_data_source
 import '../../features/location/data/datasources/local_place_search_data_source.dart';
 import '../../features/location/data/datasources/location_permission_data_source.dart';
 import '../../features/location/data/repositories/device_location_repository_impl.dart';
+import '../../features/location/data/repositories/in_memory_saved_locations_repository.dart';
 import '../../features/location/data/repositories/location_permission_repository_impl.dart';
 import '../../features/location/data/repositories/place_name_repository_impl.dart';
 import '../../features/location/data/repositories/place_search_repository_impl.dart';
@@ -85,6 +86,7 @@ import '../../features/location/domain/repositories/device_location_repository.d
 import '../../features/location/domain/repositories/location_permission_repository.dart';
 import '../../features/location/domain/repositories/place_name_repository.dart';
 import '../../features/location/domain/repositories/place_search_repository.dart';
+import '../../features/location/domain/repositories/saved_locations_repository.dart';
 import '../../features/location/domain/usecases/get_location_permission_status.dart';
 import '../../features/location/domain/usecases/get_place_name.dart';
 import '../../features/location/domain/usecases/open_location_permission_settings.dart';
@@ -244,6 +246,9 @@ extension GetItInjectableX on GetIt {
         localDataSource: get<LocalPlaceSearchDataSource>(),
       ),
     );
+    registerLazySingleton<SavedLocationsRepository>(
+      () => InMemorySavedLocationsRepository(),
+    );
     registerLazySingleton<MapPlatformDataSource>(
       () => MethodChannelMapPlatformDataSource(),
     );
@@ -332,16 +337,12 @@ extension GetItInjectableX on GetIt {
       () => WatchDriverInboxUseCase(get<TripsRepository>()),
     );
     registerFactory<CreateReservationUseCase>(
-      () => CreateReservationUseCase(
-        get<ReservationsRepository>(),
-        get<Clock>(),
-      ),
+      () =>
+          CreateReservationUseCase(get<ReservationsRepository>(), get<Clock>()),
     );
     registerFactory<UpdateReservationUseCase>(
-      () => UpdateReservationUseCase(
-        get<ReservationsRepository>(),
-        get<Clock>(),
-      ),
+      () =>
+          UpdateReservationUseCase(get<ReservationsRepository>(), get<Clock>()),
     );
     registerFactory<DispatchDueReservationsUseCase>(
       () => DispatchDueReservationsUseCase(get<ReservationsRepository>()),

@@ -2408,6 +2408,18 @@ abstract class AppLocalizations {
   /// **'Destinos recentes'**
   String get clientHomeRecentDestinationsTitle;
 
+  /// No description provided for @clientHomeFavoriteLocationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Favoritos'**
+  String get clientHomeFavoriteLocationsTitle;
+
+  /// No description provided for @clientHomeFavoriteLocationsEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem favoritos.'**
+  String get clientHomeFavoriteLocationsEmptyMessage;
+
   /// No description provided for @clientHomeSuggestedDestinationsTitle.
   ///
   /// In pt_PT, this message translates to:

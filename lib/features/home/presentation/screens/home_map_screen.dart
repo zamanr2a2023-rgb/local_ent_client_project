@@ -17,6 +17,8 @@ import '../../../../app/widgets/app_state_view.dart';
 import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
+import '../../../location/domain/entities/saved_location.dart';
+import '../../../location/domain/repositories/saved_locations_repository.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
@@ -112,6 +114,8 @@ class _HomeMapViewState extends State<_HomeMapView>
 
   final GlobalKey<State<AppSheetScaffold>> _sheetScaffoldKey = GlobalKey();
   MapState? _lastMapState;
+  List<SavedLocation> _recentLocations = [];
+  List<SavedLocation> _favoriteLocations = [];
 
   @override
   void initState() {
@@ -122,11 +126,29 @@ class _HomeMapViewState extends State<_HomeMapView>
       context.read<ClientRequestRideCubit>().load(
         clientId: sessionState.profile.id,
       );
+      // Load recents/favorites
+      _loadSavedLocations(sessionState.profile.id);
       // Hydrate presentation after initial load attempt
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final controller = context.read<HomeUiEventController>();
         unawaited(controller.hydratePresentation(context));
       });
+    }
+  }
+
+  Future<void> _loadSavedLocations(String userId) async {
+    final repository = serviceLocator<SavedLocationsRepository>();
+    try {
+      final recents = await repository.fetchRecents(userId: userId);
+      final favorites = await repository.fetchFavorites(userId: userId);
+      if (mounted) {
+        setState(() {
+          _recentLocations = recents;
+          _favoriteLocations = favorites;
+        });
+      }
+    } catch (e) {
+      // Silent failure for stub implementation
     }
   }
 
@@ -325,6 +347,8 @@ class _HomeMapViewState extends State<_HomeMapView>
             : '',
         isRequesting: state.isRequesting,
         isCancelling: state.isCancelling,
+        recentLocations: _recentLocations,
+        favoriteLocations: _favoriteLocations,
         tripTrackingData: TripTrackingSheetData(
           trip: state.activeTrip,
           driverProfile: state.driverProfile,

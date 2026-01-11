@@ -9,6 +9,7 @@ import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_state_view.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
+import '../../../location/domain/entities/saved_location.dart';
 import '../models/sheet_body_kind.dart';
 import '../models/sheet_suggestion.dart';
 import 'sheets/requesting_trip_sheet.dart';
@@ -21,6 +22,8 @@ class SheetBodyFields {
     this.destinationQuery = '',
     this.pickupSuggestions = const [],
     this.destinationSuggestions = const [],
+    this.recentLocations = const [],
+    this.favoriteLocations = const [],
     this.isPickupSuggestionsLoading = false,
     this.isDestinationSuggestionsLoading = false,
     this.isRequesting = false,
@@ -33,6 +36,8 @@ class SheetBodyFields {
   final String destinationQuery;
   final List<SheetSuggestion> pickupSuggestions;
   final List<SheetSuggestion> destinationSuggestions;
+  final List<SavedLocation> recentLocations;
+  final List<SavedLocation> favoriteLocations;
   final bool isPickupSuggestionsLoading;
   final bool isDestinationSuggestionsLoading;
   final bool isRequesting;
@@ -74,7 +79,31 @@ class SheetBodyBuilder {
               onEvent(const SheetActionTriggered(actionId: 'cancel-pickup')),
           suggestions: fields.pickupSuggestions,
           isSuggestionsLoading: fields.isPickupSuggestionsLoading,
+          recentLocations: fields.recentLocations,
+          favoriteLocations: fields.favoriteLocations,
           onSuggestionSelected: onEvent,
+          onRecentSelected: (location) => onEvent(
+            SheetActionTriggered(
+              actionId: 'select-recent-pickup',
+              metadata: {
+                'locationId': location.id,
+                'latitude': location.point.latitude,
+                'longitude': location.point.longitude,
+                'label': location.label,
+              },
+            ),
+          ),
+          onFavoriteSelected: (location) => onEvent(
+            SheetActionTriggered(
+              actionId: 'select-favorite-pickup',
+              metadata: {
+                'locationId': location.id,
+                'latitude': location.point.latitude,
+                'longitude': location.point.longitude,
+                'label': location.label,
+              },
+            ),
+          ),
           textInputAction: TextInputAction.next,
           onFocus: onSearchFocus,
           onChanged: (query) => onEvent(
@@ -104,7 +133,31 @@ class SheetBodyBuilder {
               onEvent(const SheetActionTriggered(actionId: 'back-to-pickup')),
           suggestions: fields.destinationSuggestions,
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
+          recentLocations: fields.recentLocations,
+          favoriteLocations: fields.favoriteLocations,
           onSuggestionSelected: onEvent,
+          onRecentSelected: (location) => onEvent(
+            SheetActionTriggered(
+              actionId: 'select-recent-destination',
+              metadata: {
+                'locationId': location.id,
+                'latitude': location.point.latitude,
+                'longitude': location.point.longitude,
+                'label': location.label,
+              },
+            ),
+          ),
+          onFavoriteSelected: (location) => onEvent(
+            SheetActionTriggered(
+              actionId: 'select-favorite-destination',
+              metadata: {
+                'locationId': location.id,
+                'latitude': location.point.latitude,
+                'longitude': location.point.longitude,
+                'label': location.label,
+              },
+            ),
+          ),
           textInputAction: TextInputAction.done,
           onFocus: onSearchFocus,
           onChanged: (query) => onEvent(
@@ -189,6 +242,10 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.suggestions,
     required this.isSuggestionsLoading,
     required this.onSuggestionSelected,
+    this.recentLocations = const [],
+    this.favoriteLocations = const [],
+    this.onRecentSelected,
+    this.onFavoriteSelected,
     required this.textInputAction,
     this.onFocus,
     this.onChanged,
@@ -207,6 +264,10 @@ class _LocationSelectionBody extends StatefulWidget {
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
   final ValueChanged<UiEvent> onSuggestionSelected;
+  final List<SavedLocation> recentLocations;
+  final List<SavedLocation> favoriteLocations;
+  final ValueChanged<SavedLocation>? onRecentSelected;
+  final ValueChanged<SavedLocation>? onFavoriteSelected;
   final TextInputAction textInputAction;
   final VoidCallback? onFocus;
   final ValueChanged<String>? onChanged;
@@ -278,6 +339,40 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
                 subtitle: suggestion.subtitle,
                 leading: suggestion.icon == null ? null : Icon(suggestion.icon),
                 onTap: () => widget.onSuggestionSelected(suggestion.event),
+                size: AppListTileSize.compact,
+              ),
+            ),
+          ],
+          if (widget.recentLocations.isNotEmpty) ...[
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            Text(
+              context.l10n.clientHomeRecentDestinationsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            ...widget.recentLocations.map(
+              (location) => AppListTile(
+                title: location.label,
+                subtitle: location.address,
+                leading: const Icon(Icons.access_time),
+                onTap: () => widget.onRecentSelected?.call(location),
+                size: AppListTileSize.compact,
+              ),
+            ),
+          ],
+          if (widget.favoriteLocations.isNotEmpty) ...[
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            Text(
+              context.l10n.clientHomeFavoriteLocationsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            ...widget.favoriteLocations.map(
+              (location) => AppListTile(
+                title: location.label,
+                subtitle: location.address,
+                leading: const Icon(Icons.star),
+                onTap: () => widget.onFavoriteSelected?.call(location),
                 size: AppListTileSize.compact,
               ),
             ),

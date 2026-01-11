@@ -61,6 +61,8 @@
   "clientHomeCompactSearchPlaceholder": "Set pickup and destination",
   "clientHomeRideOptionsTitle": "Ride options",
   "clientHomeRecentDestinationsTitle": "Recent destinations",
+  "clientHomeFavoriteLocationsTitle": "Favorites",
+  "clientHomeFavoriteLocationsEmptyMessage": "No favorites yet.",
   "clientHomeSuggestedDestinationsTitle": "Suggested destinations",
   "clientHomeMatchedLocationsTitle": "Matched locations",
   "clientHomeMatchedLocationsEmptyMessage": "No locations found.",

@@ -1305,6 +1305,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeRecentDestinationsTitle => 'Recent destinations';
 
   @override
+  String get clientHomeFavoriteLocationsTitle => 'Favorites';
+
+  @override
+  String get clientHomeFavoriteLocationsEmptyMessage => 'No favorites yet.';
+
+  @override
   String get clientHomeSuggestedDestinationsTitle => 'Suggested destinations';
 
   @override

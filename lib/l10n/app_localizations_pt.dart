@@ -1328,6 +1328,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeRecentDestinationsTitle => 'Destinos recentes';
 
   @override
+  String get clientHomeFavoriteLocationsTitle => 'Favoritos';
+
+  @override
+  String get clientHomeFavoriteLocationsEmptyMessage =>
+      'Ainda não existem favoritos.';
+
+  @override
   String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';
 
   @override
@@ -3564,6 +3571,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeRecentDestinationsTitle => 'Destinos recentes';
+
+  @override
+  String get clientHomeFavoriteLocationsTitle => 'Favoritos';
+
+  @override
+  String get clientHomeFavoriteLocationsEmptyMessage =>
+      'Ainda não existem favoritos.';
 
   @override
   String get clientHomeSuggestedDestinationsTitle => 'Destinos sugeridos';

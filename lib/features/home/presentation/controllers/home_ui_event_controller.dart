@@ -37,8 +37,19 @@ class HomeUiEventController {
     switch (event) {
       case ui_event.PrimaryCtaTriggered(:final ctaId):
         _handlePrimaryCta(context, ctaId);
-      case ui_event.SheetActionTriggered(:final actionId):
-        await _handleSheetAction(context, actionId);
+      case ui_event.SheetActionTriggered(:final actionId, :final metadata):
+        if (metadata != null &&
+            (actionId == 'select-recent-pickup' ||
+                actionId == 'select-recent-destination' ||
+                actionId == 'select-favorite-pickup' ||
+                actionId == 'select-favorite-destination')) {
+          _handleSavedLocationSelection(
+            metadata,
+            isPickup: actionId.contains('pickup'),
+          );
+        } else {
+          await _handleSheetAction(context, actionId);
+        }
       case ui_event.CancelRequestPressed():
         await _handleCancelPressed(context);
       case ui_event.CancelTripConfirmed():
@@ -116,6 +127,32 @@ class HomeUiEventController {
           'HomeUiEventController: unhandled sheet action $actionId.',
           name: 'HomeUiEventController',
         );
+    }
+  }
+
+  void _handleSavedLocationSelection(
+    Map<String, dynamic> metadata, {
+    required bool isPickup,
+  }) {
+    final latitude = metadata['latitude'] as double?;
+    final longitude = metadata['longitude'] as double?;
+    if (latitude == null || longitude == null) {
+      log(
+        'HomeUiEventController: invalid saved location metadata.',
+        name: 'HomeUiEventController',
+      );
+      return;
+    }
+    final point = GeoPoint(latitude: latitude, longitude: longitude);
+    log(
+      'HomeUiEventController: applying saved location selection '
+      'isPickup=$isPickup lat=$latitude lng=$longitude.',
+      name: 'HomeUiEventController',
+    );
+    if (isPickup) {
+      _tripUiCubit.updatePickupPoint(point);
+    } else {
+      _tripUiCubit.updateDestinationPoint(point);
     }
   }
 

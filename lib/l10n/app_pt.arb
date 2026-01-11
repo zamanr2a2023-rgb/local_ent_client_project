@@ -669,6 +669,8 @@
   "clientHomeRecentDestinationsTitle": "Destinos recentes",
   "clientHomeRecentPickupsTitle": "Recolhas recentes",
   "clientHomeRecentLocationsEmptyMessage": "Ainda não existem locais recentes.",
+  "clientHomeFavoriteLocationsTitle": "Favoritos",
+  "clientHomeFavoriteLocationsEmptyMessage": "Ainda não existem favoritos.",
   "clientHomeSetLocationOnMap": "Definir local no mapa",
   "clientHomeSetLocationOnMapSubtitle": "Mova o mapa para ajustar o pino.",
   "clientHomeSavedPlacesCta": "Locais guardados",
