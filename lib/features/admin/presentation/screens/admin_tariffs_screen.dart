@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
+import '../../../../app/theme/semantic/app_density_semantics.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -154,7 +156,8 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
                       cancelAfterController: _cancelAfterController,
                       noShowThresholdController: _noShowThresholdController,
                       noShowFeeController: _noShowFeeController,
-                      isSaving: state.saveStatus ==
+                      isSaving:
+                          state.saveStatus ==
                           AdminTariffsSaveStatus.savingConfig,
                       onSave: () => _saveConfig(context, state.config!),
                     ),
@@ -163,7 +166,8 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
                       holidayController: _holidayMultiplierController,
                       timeBandController: _timeBandMultiplierController,
                       weekdayController: _weekdayMultiplierController,
-                      isSaving: state.saveStatus ==
+                      isSaving:
+                          state.saveStatus ==
                           AdminTariffsSaveStatus.savingMultipliers,
                       onSave: () => _saveMultipliers(context),
                     ),
@@ -184,17 +188,30 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
     if (_baseFareController.text.isNotEmpty) {
       return;
     }
-    _baseFareController.text =
-        _formatCurrencyValue(context, config.baseFareCents);
-    _perKmController.text =
-        _formatCurrencyValue(context, config.perKilometerCents);
-    _perMinuteController.text =
-        _formatCurrencyValue(context, config.perMinuteCents);
-    _waitingPerMinuteController.text =
-        _formatCurrencyValue(context, config.waitingPerMinuteCents);
-    _penaltyController.text = _formatCurrencyValue(context, config.penaltyCents);
-    _minimumFareController.text =
-        _formatCurrencyValue(context, config.minimumFareCents);
+    _baseFareController.text = _formatCurrencyValue(
+      context,
+      config.baseFareCents,
+    );
+    _perKmController.text = _formatCurrencyValue(
+      context,
+      config.perKilometerCents,
+    );
+    _perMinuteController.text = _formatCurrencyValue(
+      context,
+      config.perMinuteCents,
+    );
+    _waitingPerMinuteController.text = _formatCurrencyValue(
+      context,
+      config.waitingPerMinuteCents,
+    );
+    _penaltyController.text = _formatCurrencyValue(
+      context,
+      config.penaltyCents,
+    );
+    _minimumFareController.text = _formatCurrencyValue(
+      context,
+      config.minimumFareCents,
+    );
     _cancelBeforeController.text = _formatCurrencyValue(
       context,
       config.cancellationFeeBeforeArrivalCents,
@@ -203,16 +220,18 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
       context,
       config.cancellationFeeAfterArrivalCents,
     );
-    _noShowThresholdController.text =
-        config.noShowWaitingThresholdMinutes.toString();
-    _noShowFeeController.text =
-        _formatCurrencyValue(context, config.noShowFeeCents);
-    _holidayMultiplierController.text =
-        multipliers.holidayMultiplier.toStringAsFixed(2);
-    _timeBandMultiplierController.text =
-        multipliers.timeBandMultiplier.toStringAsFixed(2);
-    _weekdayMultiplierController.text =
-        multipliers.weekdayMultiplier.toStringAsFixed(2);
+    _noShowThresholdController.text = config.noShowWaitingThresholdMinutes
+        .toString();
+    _noShowFeeController.text = _formatCurrencyValue(
+      context,
+      config.noShowFeeCents,
+    );
+    _holidayMultiplierController.text = multipliers.holidayMultiplier
+        .toStringAsFixed(2);
+    _timeBandMultiplierController.text = multipliers.timeBandMultiplier
+        .toStringAsFixed(2);
+    _weekdayMultiplierController.text = multipliers.weekdayMultiplier
+        .toStringAsFixed(2);
   }
 
   String _formatCurrencyValue(BuildContext context, int cents) {
@@ -221,24 +240,39 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
 
   void _saveConfig(BuildContext context, TariffConfig current) {
     final l10n = context.l10n;
-    final baseFareCents = _parseCurrencyCents(context, _baseFareController.text);
+    final baseFareCents = _parseCurrencyCents(
+      context,
+      _baseFareController.text,
+    );
     final perKmCents = _parseCurrencyCents(context, _perKmController.text);
-    final perMinuteCents =
-        _parseCurrencyCents(context, _perMinuteController.text);
-    final waitingCents =
-        _parseCurrencyCents(context, _waitingPerMinuteController.text);
-    final penaltyCents =
-        _parseCurrencyCents(context, _penaltyController.text);
-    final minimumFareCents =
-        _parseCurrencyCents(context, _minimumFareController.text);
-    final cancelBeforeCents =
-        _parseCurrencyCents(context, _cancelBeforeController.text);
-    final cancelAfterCents =
-        _parseCurrencyCents(context, _cancelAfterController.text);
-    final noShowFeeCents =
-        _parseCurrencyCents(context, _noShowFeeController.text);
-    final noShowThreshold =
-        int.tryParse(_noShowThresholdController.text.trim());
+    final perMinuteCents = _parseCurrencyCents(
+      context,
+      _perMinuteController.text,
+    );
+    final waitingCents = _parseCurrencyCents(
+      context,
+      _waitingPerMinuteController.text,
+    );
+    final penaltyCents = _parseCurrencyCents(context, _penaltyController.text);
+    final minimumFareCents = _parseCurrencyCents(
+      context,
+      _minimumFareController.text,
+    );
+    final cancelBeforeCents = _parseCurrencyCents(
+      context,
+      _cancelBeforeController.text,
+    );
+    final cancelAfterCents = _parseCurrencyCents(
+      context,
+      _cancelAfterController.text,
+    );
+    final noShowFeeCents = _parseCurrencyCents(
+      context,
+      _noShowFeeController.text,
+    );
+    final noShowThreshold = int.tryParse(
+      _noShowThresholdController.text.trim(),
+    );
     if ([
       baseFareCents,
       perKmCents,
@@ -261,19 +295,19 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
       return;
     }
     context.read<AdminTariffsCubit>().saveTariffConfig(
-          current.copyWith(
-            baseFareCents: baseFareCents!,
-            perKilometerCents: perKmCents!,
-            perMinuteCents: perMinuteCents!,
-            waitingPerMinuteCents: waitingCents!,
-            penaltyCents: penaltyCents!,
-            minimumFareCents: minimumFareCents!,
-            cancellationFeeBeforeArrivalCents: cancelBeforeCents!,
-            cancellationFeeAfterArrivalCents: cancelAfterCents!,
-            noShowWaitingThresholdMinutes: noShowThreshold!,
-            noShowFeeCents: noShowFeeCents!,
-          ),
-        );
+      current.copyWith(
+        baseFareCents: baseFareCents!,
+        perKilometerCents: perKmCents!,
+        perMinuteCents: perMinuteCents!,
+        waitingPerMinuteCents: waitingCents!,
+        penaltyCents: penaltyCents!,
+        minimumFareCents: minimumFareCents!,
+        cancellationFeeBeforeArrivalCents: cancelBeforeCents!,
+        cancellationFeeAfterArrivalCents: cancelAfterCents!,
+        noShowWaitingThresholdMinutes: noShowThreshold!,
+        noShowFeeCents: noShowFeeCents!,
+      ),
+    );
   }
 
   void _saveMultipliers(BuildContext context) {
@@ -292,12 +326,12 @@ class _AdminTariffsViewState extends State<_AdminTariffsView> {
       return;
     }
     context.read<AdminTariffsCubit>().saveTariffMultipliers(
-          TariffMultipliers(
-            holidayMultiplier: holiday!,
-            timeBandMultiplier: timeBand!,
-            weekdayMultiplier: weekday!,
-          ),
-        );
+      TariffMultipliers(
+        holidayMultiplier: holiday!,
+        timeBandMultiplier: timeBand!,
+        weekdayMultiplier: weekday!,
+      ),
+    );
   }
 
   int? _parseCurrencyCents(BuildContext context, String text) {
@@ -349,10 +383,12 @@ class _TariffConfigCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final density = context.recommendedDensity;
+    final fieldGap = AppDensitySemantics.fieldGap(density);
 
     return AppCard(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        padding: AppDensitySemantics.cardPadding(density),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -365,66 +401,82 @@ class _TariffConfigCard extends StatelessWidget {
               controller: baseFareController,
               labelText: l10n.adminTariffBaseFareFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: perKmController,
               labelText: l10n.adminTariffPerKmFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: perMinuteController,
               labelText: l10n.adminTariffPerMinuteFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: waitingPerMinuteController,
               labelText: l10n.adminTariffWaitingPerMinuteFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: penaltyController,
               labelText: l10n.adminTariffPenaltyFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: minimumFareController,
               labelText: l10n.adminTariffMinimumFareFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: cancelBeforeController,
               labelText: l10n.adminTariffCancelBeforeFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: cancelAfterController,
               labelText: l10n.adminTariffCancelAfterFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: noShowThresholdController,
               labelText: l10n.adminTariffNoShowThresholdFieldLabel,
@@ -432,12 +484,14 @@ class _TariffConfigCard extends StatelessWidget {
               keyboardType: TextInputType.number,
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: noShowFeeController,
               labelText: l10n.adminTariffNoShowFeeFieldLabel,
               hintText: l10n.adminTariffCurrencyHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
             SizedBox(height: AppSpacingSemantics.gapStack),
@@ -472,10 +526,12 @@ class _TariffMultipliersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final density = context.recommendedDensity;
+    final fieldGap = AppDensitySemantics.fieldGap(density);
 
     return AppCard(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        padding: AppDensitySemantics.cardPadding(density),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -488,23 +544,29 @@ class _TariffMultipliersCard extends StatelessWidget {
               controller: holidayController,
               labelText: l10n.adminTariffHolidayMultiplierFieldLabel,
               hintText: l10n.adminTariffMultiplierHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: timeBandController,
               labelText: l10n.adminTariffTimeBandMultiplierFieldLabel,
               hintText: l10n.adminTariffMultiplierHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
-            SizedBox(height: AppSpacingSemantics.gapInline),
+            SizedBox(height: fieldGap),
             AppTextField(
               controller: weekdayController,
               labelText: l10n.adminTariffWeekdayMultiplierFieldLabel,
               hintText: l10n.adminTariffMultiplierHint,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               enabled: !isSaving,
             ),
             SizedBox(height: AppSpacingSemantics.gapStack),
@@ -565,11 +627,11 @@ class AdminTariffsCubit extends Cubit<AdminTariffsState> {
     required FetchTariffMultipliersUseCase fetchTariffMultipliersUseCase,
     required UpdateTariffConfigUseCase updateTariffConfigUseCase,
     required UpdateTariffMultipliersUseCase updateTariffMultipliersUseCase,
-  })  : _fetchTariffConfigUseCase = fetchTariffConfigUseCase,
-        _fetchTariffMultipliersUseCase = fetchTariffMultipliersUseCase,
-        _updateTariffConfigUseCase = updateTariffConfigUseCase,
-        _updateTariffMultipliersUseCase = updateTariffMultipliersUseCase,
-        super(const AdminTariffsState(status: AdminTariffsStatus.loading));
+  }) : _fetchTariffConfigUseCase = fetchTariffConfigUseCase,
+       _fetchTariffMultipliersUseCase = fetchTariffMultipliersUseCase,
+       _updateTariffConfigUseCase = updateTariffConfigUseCase,
+       _updateTariffMultipliersUseCase = updateTariffMultipliersUseCase,
+       super(const AdminTariffsState(status: AdminTariffsStatus.loading));
 
   final FetchTariffConfigUseCase _fetchTariffConfigUseCase;
   final FetchTariffMultipliersUseCase _fetchTariffMultipliersUseCase;
@@ -587,7 +649,8 @@ class AdminTariffsCubit extends Cubit<AdminTariffsState> {
     try {
       final config = await _fetchTariffConfigUseCase.execute();
       final multipliers = await _fetchTariffMultipliersUseCase.execute();
-      final isEmpty = config.baseFareCents == 0 &&
+      final isEmpty =
+          config.baseFareCents == 0 &&
           config.perKilometerCents == 0 &&
           config.perMinuteCents == 0 &&
           config.minimumFareCents == 0;

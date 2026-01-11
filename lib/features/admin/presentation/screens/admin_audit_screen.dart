@@ -7,6 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
+import '../../../../app/theme/semantic/app_density_semantics.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -27,8 +29,7 @@ class AdminAuditScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => AdminAuditCubit(
         filterAuditLogUseCase: serviceLocator<FilterAuditLogUseCase>(),
-      )
-        ..start(),
+      )..start(),
       child: const _AdminAuditView(),
     );
   }
@@ -81,8 +82,9 @@ class _AuditContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final density = context.recommendedDensity;
     return ListView(
-      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+      padding: AppDensitySemantics.contentPadding(density),
       children: [
         _AuditFiltersCard(state: state),
         SizedBox(height: AppSpacingSemantics.gapSection),
@@ -120,8 +122,12 @@ class _AuditFiltersCard extends StatelessWidget {
     final l10n = context.l10n;
     final cubit = context.read<AdminAuditCubit>();
     final dateText = l10n.adminAuditDateRangeValue(
-      MaterialLocalizations.of(context).formatShortDate(state.filter.period.start),
-      MaterialLocalizations.of(context).formatShortDate(state.filter.period.end),
+      MaterialLocalizations.of(
+        context,
+      ).formatShortDate(state.filter.period.start),
+      MaterialLocalizations.of(
+        context,
+      ).formatShortDate(state.filter.period.end),
     );
 
     return AppCard(
@@ -246,10 +252,12 @@ class _AuditEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dateText = MaterialLocalizations.of(context)
-        .formatShortDate(entry.timestamp);
-    final timeText = MaterialLocalizations.of(context)
-        .formatTimeOfDay(TimeOfDay.fromDateTime(entry.timestamp));
+    final dateText = MaterialLocalizations.of(
+      context,
+    ).formatShortDate(entry.timestamp);
+    final timeText = MaterialLocalizations.of(
+      context,
+    ).formatTimeOfDay(TimeOfDay.fromDateTime(entry.timestamp));
     final title = _actionTitle(l10n, entry);
     final detail = _actionDetail(context, l10n, entry);
 
@@ -259,10 +267,7 @@ class _AuditEntryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
               l10n.auditEntryMeta(entry.actorId, entry.targetId ?? '-'),
@@ -270,10 +275,7 @@ class _AuditEntryCard extends StatelessWidget {
             ),
             if (detail != null) ...[
               SizedBox(height: AppSpacingSemantics.gapCompact),
-              Text(
-                detail,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(detail, style: Theme.of(context).textTheme.bodySmall),
             ],
             SizedBox(height: AppSpacingSemantics.gapCompact),
             Text(
@@ -340,10 +342,18 @@ class _AuditEntryCard extends StatelessWidget {
         }
         return l10n.adminAuditTariffUpdateDetail(base, perKm, perMinute);
       case _tariffMultiplierUpdateAction:
-        final holiday = _formatMultiplier(metadata['holidayMultiplier'], context);
-        final timeBand =
-            _formatMultiplier(metadata['timeBandMultiplier'], context);
-        final weekday = _formatMultiplier(metadata['weekdayMultiplier'], context);
+        final holiday = _formatMultiplier(
+          metadata['holidayMultiplier'],
+          context,
+        );
+        final timeBand = _formatMultiplier(
+          metadata['timeBandMultiplier'],
+          context,
+        );
+        final weekday = _formatMultiplier(
+          metadata['weekdayMultiplier'],
+          context,
+        );
         if (holiday == null || timeBand == null || weekday == null) {
           return null;
         }
@@ -357,10 +367,7 @@ class _AuditEntryCard extends StatelessWidget {
     }
   }
 
-  String? _formatCurrencyFromMetadata(
-    BuildContext context,
-    String? value,
-  ) {
+  String? _formatCurrencyFromMetadata(BuildContext context, String? value) {
     final cents = int.tryParse(value ?? '');
     if (cents == null) {
       return null;
@@ -413,11 +420,13 @@ class AdminAuditState {
 
 class AdminAuditCubit extends Cubit<AdminAuditState> {
   AdminAuditCubit({required FilterAuditLogUseCase filterAuditLogUseCase})
-      : _filterAuditLogUseCase = filterAuditLogUseCase,
-        super(AdminAuditState(
+    : _filterAuditLogUseCase = filterAuditLogUseCase,
+      super(
+        AdminAuditState(
           status: AdminAuditStatus.loading,
           filter: _defaultFilter(),
-        ));
+        ),
+      );
 
   final FilterAuditLogUseCase _filterAuditLogUseCase;
   StreamSubscription<List<AuditLogEntry>>? _subscription;
@@ -426,33 +435,32 @@ class AdminAuditCubit extends Cubit<AdminAuditState> {
     log('AdminAuditCubit: starting audit log.', name: 'AdminAuditCubit');
     emit(state.copyWith(status: AdminAuditStatus.loading));
     await _subscription?.cancel();
-    _subscription = _filterAuditLogUseCase.execute(state.filter).listen(
-      (entries) {
-        if (entries.isEmpty) {
-          emit(state.copyWith(status: AdminAuditStatus.empty, entries: []));
-          return;
-        }
-        emit(
-          state.copyWith(status: AdminAuditStatus.ready, entries: entries),
+    _subscription = _filterAuditLogUseCase
+        .execute(state.filter)
+        .listen(
+          (entries) {
+            if (entries.isEmpty) {
+              emit(state.copyWith(status: AdminAuditStatus.empty, entries: []));
+              return;
+            }
+            emit(
+              state.copyWith(status: AdminAuditStatus.ready, entries: entries),
+            );
+          },
+          onError: (error, stackTrace) {
+            log(
+              'AdminAuditCubit: audit log failed.',
+              name: 'AdminAuditCubit',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            emit(state.copyWith(status: AdminAuditStatus.error));
+          },
         );
-      },
-      onError: (error, stackTrace) {
-        log(
-          'AdminAuditCubit: audit log failed.',
-          name: 'AdminAuditCubit',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        emit(state.copyWith(status: AdminAuditStatus.error));
-      },
-    );
   }
 
   Future<void> updateFilter(AuditLogFilter filter) async {
-    log(
-      'AdminAuditCubit: updating audit filter.',
-      name: 'AdminAuditCubit',
-    );
+    log('AdminAuditCubit: updating audit filter.', name: 'AdminAuditCubit');
     emit(state.copyWith(filter: filter));
     await start();
   }

@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
+import '../../../../app/theme/semantic/app_density_semantics.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_bottom_sheet.dart';
@@ -76,13 +78,13 @@ class _AdminFleetView extends StatelessWidget {
                 message: l10n.emptyFleetMessage,
               );
             case AdminFleetStatus.ready:
+              final density = context.recommendedDensity;
               return ListView.separated(
-                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
-                itemBuilder: (context, index) => _VehicleCard(
-                  vehicle: state.vehicles[index],
-                ),
+                padding: AppDensitySemantics.contentPadding(density),
+                itemBuilder: (context, index) =>
+                    _VehicleCard(vehicle: state.vehicles[index]),
                 separatorBuilder: (context, index) =>
-                    SizedBox(height: AppSpacingSemantics.gapStack),
+                    AppDensitySemantics.listSeparator(density),
                 itemCount: state.vehicles.length,
               );
           }
@@ -106,8 +108,8 @@ class _VehicleCard extends StatelessWidget {
     final availabilityLabel = assignedDriver == null
         ? l10n.adminFleetDriverUnassignedLabel
         : _availabilityLabel(l10n, assignedDriver.availability);
-    final driverName = assignedDriver?.displayName ??
-        l10n.adminFleetAssignDriverUnassigned;
+    final driverName =
+        assignedDriver?.displayName ?? l10n.adminFleetAssignDriverUnassigned;
 
     return AppCard(
       child: Padding(
@@ -210,31 +212,30 @@ class _VehicleCard extends StatelessWidget {
     }
     final isFailure =
         cubit.state.assignmentStatus == AdminFleetAssignmentStatus.failure;
-    final isBlocked = cubit.state.assignmentFailureReason ==
+    final isBlocked =
+        cubit.state.assignmentFailureReason ==
         AdminFleetAssignmentFailureReason.driverBusy;
     final message = isFailure
         ? isBlocked
-            ? l10n.adminFleetAssignDriverBlockedMessage
-            : l10n.adminFleetAssignDriverFailedMessage
+              ? l10n.adminFleetAssignDriverBlockedMessage
+              : l10n.adminFleetAssignDriverFailedMessage
         : l10n.adminFleetAssignDriverSuccessMessage;
     final tone = isFailure
         ? isBlocked
-            ? Tone.warning
-            : Tone.error
+              ? Tone.warning
+              : Tone.error
         : Tone.success;
-    ScaffoldMessenger.of(context).showSnackBar(
-      AppSnackBar(
-        context: context,
-        message: message,
-        tone: tone,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(AppSnackBar(context: context, message: message, tone: tone));
     cubit.clearAssignmentStatus();
   }
 }
 
 enum AdminFleetStatus { loading, empty, ready, error }
+
 enum AdminFleetAssignmentStatus { idle, saving, success, failure }
+
 enum AdminFleetAssignmentFailureReason { none, driverBusy }
 
 class AdminFleetState {
@@ -281,11 +282,11 @@ class AdminFleetCubit extends Cubit<AdminFleetState> {
     required FetchUserProfilesUseCase fetchUserProfilesUseCase,
     required FetchDriverProfileUseCase fetchDriverProfileUseCase,
     required AssignDriverToVehicleUseCase assignDriverToVehicleUseCase,
-  })  : _fetchFleetVehiclesUseCase = fetchFleetVehiclesUseCase,
-        _fetchUserProfilesUseCase = fetchUserProfilesUseCase,
-        _fetchDriverProfileUseCase = fetchDriverProfileUseCase,
-        _assignDriverToVehicleUseCase = assignDriverToVehicleUseCase,
-        super(const AdminFleetState(status: AdminFleetStatus.loading));
+  }) : _fetchFleetVehiclesUseCase = fetchFleetVehiclesUseCase,
+       _fetchUserProfilesUseCase = fetchUserProfilesUseCase,
+       _fetchDriverProfileUseCase = fetchDriverProfileUseCase,
+       _assignDriverToVehicleUseCase = assignDriverToVehicleUseCase,
+       super(const AdminFleetState(status: AdminFleetStatus.loading));
 
   final FetchFleetVehiclesUseCase _fetchFleetVehiclesUseCase;
   final FetchUserProfilesUseCase _fetchUserProfilesUseCase;
@@ -333,10 +334,7 @@ class AdminFleetCubit extends Cubit<AdminFleetState> {
     );
     try {
       await _assignDriverToVehicleUseCase.execute(
-        AssignDriverToVehicleRequest(
-          driverId: driverId,
-          vehicleId: vehicleId,
-        ),
+        AssignDriverToVehicleRequest(driverId: driverId, vehicleId: vehicleId),
       );
       await _refreshAssignments();
       emit(
@@ -389,16 +387,16 @@ class AdminFleetCubit extends Cubit<AdminFleetState> {
 
   Future<List<AdminFleetDriver>> _loadDrivers() async {
     final users = await _fetchUserProfilesUseCase.execute();
-    final driverUsers =
-        users.where((user) => user.role == UserRole.driver).toList();
+    final driverUsers = users
+        .where((user) => user.role == UserRole.driver)
+        .toList();
     if (driverUsers.isEmpty) {
       return [];
     }
     final entries = await Future.wait(
       driverUsers.map((user) async {
         try {
-          final profile =
-              await _fetchDriverProfileUseCase.execute(user.id);
+          final profile = await _fetchDriverProfileUseCase.execute(user.id);
           return AdminFleetDriver(
             id: user.id,
             displayName: user.displayName,
@@ -511,7 +509,8 @@ class _FleetAssignmentSheetState extends State<_FleetAssignmentSheet> {
           SizedBox(height: AppSpacingSemantics.gapStack),
           AppButton(
             label: l10n.adminFleetAssignDriverConfirmCta,
-            onPressed: _selectedDriverId == null && widget.initialDriverId == null
+            onPressed:
+                _selectedDriverId == null && widget.initialDriverId == null
                 ? null
                 : () => Navigator.of(context).pop(_selectedDriverId),
             isFullWidth: true,

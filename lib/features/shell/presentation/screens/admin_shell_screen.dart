@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../admin/presentation/screens/admin_audit_screen.dart';
 import '../../../admin/presentation/screens/admin_dashboard_screen.dart';
@@ -22,7 +23,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isWide = MediaQuery.of(context).size.width >= 900;
+    final isWide = context.isDesktop;
     final screens = const [
       AdminDashboardScreen(),
       AdminUsersScreen(),
@@ -73,10 +74,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
             ),
             const VerticalDivider(width: 1),
             Expanded(
-              child: IndexedStack(
-                index: _selectedIndex,
-                children: screens,
-              ),
+              child: IndexedStack(index: _selectedIndex, children: screens),
             ),
           ],
         ),
@@ -84,10 +82,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
     }
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: screens,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.only(top: AppSpacingSemantics.gapCompact),
         child: BottomNavigationBar(

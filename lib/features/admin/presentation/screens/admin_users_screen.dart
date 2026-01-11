@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
+import '../../../../app/theme/semantic/app_density_semantics.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -34,8 +36,7 @@ class AdminUsersScreen extends StatelessWidget {
         fetchUserProfileUseCase: serviceLocator<FetchUserProfileUseCase>(),
         updateClientBalanceUseCase:
             serviceLocator<UpdateClientBalanceUseCase>(),
-      )
-        ..load(),
+      )..load(),
       child: const _AdminUsersView(),
     );
   }
@@ -77,12 +78,13 @@ class _AdminUsersView extends StatelessWidget {
                 message: l10n.emptyUsersMessage,
               );
             case AdminUsersStatus.ready:
+              final density = context.recommendedDensity;
               return ListView.separated(
-                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+                padding: AppDensitySemantics.contentPadding(density),
                 itemBuilder: (context, index) =>
                     _UserCard(profile: state.users[index]),
                 separatorBuilder: (context, index) =>
-                    SizedBox(height: AppSpacingSemantics.gapStack),
+                    AppDensitySemantics.listSeparator(density),
                 itemCount: state.users.length,
               );
           }
@@ -112,10 +114,10 @@ class _UserCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       onTap: profile.role == UserRole.client
           ? () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => _AdminUserDetailScreen(userId: profile.id),
-                ),
-              )
+              MaterialPageRoute<void>(
+                builder: (_) => _AdminUserDetailScreen(userId: profile.id),
+              ),
+            )
           : null,
       child: AppCard(
         child: Padding(
@@ -123,8 +125,10 @@ class _UserCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(profile.displayName,
-                  style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                profile.displayName,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               SizedBox(height: AppSpacingSemantics.gapCompact),
               Text(roleLabel, style: Theme.of(context).textTheme.bodySmall),
               if (profile.email != null) ...[
@@ -175,6 +179,7 @@ class _UserCard extends StatelessWidget {
 }
 
 enum AdminUsersStatus { loading, empty, ready, error }
+
 enum AdminBalanceUpdateStatus { idle, saving, success, failure }
 
 class AdminUsersState {
@@ -215,11 +220,11 @@ class AdminUsersCubit extends Cubit<AdminUsersState> {
     required FetchDriverProfileUseCase fetchDriverProfileUseCase,
     required FetchUserProfileUseCase fetchUserProfileUseCase,
     required UpdateClientBalanceUseCase updateClientBalanceUseCase,
-  })  : _fetchUserProfilesUseCase = fetchUserProfilesUseCase,
-        _fetchDriverProfileUseCase = fetchDriverProfileUseCase,
-        _fetchUserProfileUseCase = fetchUserProfileUseCase,
-        _updateClientBalanceUseCase = updateClientBalanceUseCase,
-        super(const AdminUsersState(status: AdminUsersStatus.loading));
+  }) : _fetchUserProfilesUseCase = fetchUserProfilesUseCase,
+       _fetchDriverProfileUseCase = fetchDriverProfileUseCase,
+       _fetchUserProfileUseCase = fetchUserProfileUseCase,
+       _updateClientBalanceUseCase = updateClientBalanceUseCase,
+       super(const AdminUsersState(status: AdminUsersStatus.loading));
 
   final FetchUserProfilesUseCase _fetchUserProfilesUseCase;
   final FetchDriverProfileUseCase _fetchDriverProfileUseCase;
@@ -275,9 +280,7 @@ class AdminUsersCubit extends Cubit<AdminUsersState> {
       );
       final updatedProfile = await _fetchUserProfileUseCase.execute(clientId);
       final updatedUsers = state.users
-          .map(
-            (user) => user.id == clientId ? updatedProfile : user,
-          )
+          .map((user) => user.id == clientId ? updatedProfile : user)
           .toList(growable: false);
       emit(
         state.copyWith(
@@ -399,12 +402,10 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
         appBar: AppBar(title: Text(l10n.adminUserDetailsTitle)),
         body: BlocBuilder<AdminUsersCubit, AdminUsersState>(
           builder: (context, state) {
-            final profile = state.users
-                .cast<UserProfile?>()
-                .firstWhere(
-                  (user) => user?.id == widget.userId,
-                  orElse: () => null,
-                );
+            final profile = state.users.cast<UserProfile?>().firstWhere(
+              (user) => user?.id == widget.userId,
+              orElse: () => null,
+            );
             if (profile == null) {
               return AppStateView(
                 variant: AppStateViewVariant.empty,
@@ -412,12 +413,16 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
                 message: l10n.emptyUsersMessage,
               );
             }
-            final balanceText =
-                formatCurrency(context, profile.balanceCents / 100);
-            final debtLimitText =
-                formatCurrency(context, profile.debtLimitCents / 100);
-            final isSaving = state.balanceUpdateStatus ==
-                    AdminBalanceUpdateStatus.saving &&
+            final balanceText = formatCurrency(
+              context,
+              profile.balanceCents / 100,
+            );
+            final debtLimitText = formatCurrency(
+              context,
+              profile.debtLimitCents / 100,
+            );
+            final isSaving =
+                state.balanceUpdateStatus == AdminBalanceUpdateStatus.saving &&
                 state.balanceUpdateUserId == profile.id;
 
             return ListView(
@@ -508,19 +513,21 @@ class _AdminUserDetailScreenState extends State<_AdminUserDetailScreen> {
     final deltaCents = _parseDeltaCents(_deltaController.text);
     final reason = _reasonController.text.trim();
     setState(() {
-      _deltaError =
-          deltaCents == null ? l10n.adminBalanceDeltaInvalidMessage : null;
-      _reasonError =
-          reason.isEmpty ? l10n.adminBalanceReasonRequiredMessage : null;
+      _deltaError = deltaCents == null
+          ? l10n.adminBalanceDeltaInvalidMessage
+          : null;
+      _reasonError = reason.isEmpty
+          ? l10n.adminBalanceReasonRequiredMessage
+          : null;
     });
     if (deltaCents == null || reason.isEmpty) {
       return;
     }
     context.read<AdminUsersCubit>().adjustClientBalance(
-          clientId: widget.userId,
-          deltaCents: deltaCents,
-          reason: reason,
-        );
+      clientId: widget.userId,
+      deltaCents: deltaCents,
+      reason: reason,
+    );
   }
 
   int? _parseDeltaCents(String input) {

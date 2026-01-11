@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
+import '../../../../app/theme/semantic/app_density_semantics.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_card.dart';
@@ -18,11 +20,10 @@ class AdminDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          AdminDashboardCubit(
-            fetchDashboardMetricsUseCase: serviceLocator<FetchDashboardMetricsUseCase>(),
-          )
-            ..load(),
+      create: (_) => AdminDashboardCubit(
+        fetchDashboardMetricsUseCase:
+            serviceLocator<FetchDashboardMetricsUseCase>(),
+      )..load(),
       child: const _AdminDashboardView(),
     );
   }
@@ -53,8 +54,7 @@ class _AdminDashboardView extends StatelessWidget {
                 message: l10n.errorDashboardMessage,
                 action: AppButton(
                   label: l10n.retryAction,
-                  onPressed: () =>
-                      context.read<AdminDashboardCubit>().load(),
+                  onPressed: () => context.read<AdminDashboardCubit>().load(),
                   variant: AppButtonVariant.secondary,
                 ),
               );
@@ -66,8 +66,9 @@ class _AdminDashboardView extends StatelessWidget {
               );
             case AdminDashboardStatus.ready:
               final metrics = state.metrics!;
+              final density = context.recommendedDensity;
               return ListView(
-                padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+                padding: AppDensitySemantics.contentPadding(density),
                 children: [
                   AppCard(
                     child: Padding(
@@ -111,10 +112,7 @@ class _AdminDashboardView extends StatelessWidget {
 enum AdminDashboardStatus { loading, empty, ready, error }
 
 class AdminDashboardState {
-  const AdminDashboardState({
-    required this.status,
-    this.metrics,
-  });
+  const AdminDashboardState({required this.status, this.metrics});
 
   final AdminDashboardStatus status;
   final DashboardMetrics? metrics;
@@ -133,8 +131,8 @@ class AdminDashboardState {
 class AdminDashboardCubit extends Cubit<AdminDashboardState> {
   AdminDashboardCubit({
     required FetchDashboardMetricsUseCase fetchDashboardMetricsUseCase,
-  })  : _fetchDashboardMetricsUseCase = fetchDashboardMetricsUseCase,
-        super(const AdminDashboardState(status: AdminDashboardStatus.loading));
+  }) : _fetchDashboardMetricsUseCase = fetchDashboardMetricsUseCase,
+       super(const AdminDashboardState(status: AdminDashboardStatus.loading));
 
   final FetchDashboardMetricsUseCase _fetchDashboardMetricsUseCase;
 
@@ -143,7 +141,8 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
     emit(const AdminDashboardState(status: AdminDashboardStatus.loading));
     try {
       final metrics = await _fetchDashboardMetricsUseCase.execute();
-      final isEmpty = metrics.ridesToday == 0 &&
+      final isEmpty =
+          metrics.ridesToday == 0 &&
           metrics.activeDrivers == 0 &&
           metrics.revenueCents == 0;
       if (isEmpty) {

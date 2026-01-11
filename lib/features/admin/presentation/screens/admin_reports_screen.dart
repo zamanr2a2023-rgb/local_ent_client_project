@@ -8,6 +8,8 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/l10n/number_formatters.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../app/theme/responsive/app_breakpoints.dart';
+import '../../../../app/theme/semantic/app_density_semantics.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/theme/semantic/app_tones.dart';
 import '../../../../app/widgets/app_button.dart';
@@ -84,6 +86,7 @@ class _ReportsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final density = context.recommendedDensity;
     final report = state.report;
     if (report == null) {
       return AppStateView(
@@ -94,7 +97,7 @@ class _ReportsContent extends StatelessWidget {
     }
 
     return ListView(
-      padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+      padding: AppDensitySemantics.contentPadding(density),
       children: [
         _ReportsFiltersCard(state: state),
         SizedBox(height: AppSpacingSemantics.gapSection),
@@ -306,7 +309,8 @@ class _ReportsFiltersCard extends StatelessWidget {
   }
 
   String _escapeCsv(String value, String delimiter) {
-    final needsQuotes = value.contains(delimiter) ||
+    final needsQuotes =
+        value.contains(delimiter) ||
         value.contains('\n') ||
         value.contains('"');
     if (!needsQuotes) {
@@ -461,15 +465,9 @@ class _ReportMetricTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          metric.label,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(metric.label, style: Theme.of(context).textTheme.bodySmall),
         SizedBox(height: AppSpacingSemantics.gapCompact),
-        Text(
-          metric.value,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Text(metric.value, style: Theme.of(context).textTheme.titleMedium),
       ],
     );
   }
@@ -483,10 +481,12 @@ class _ReportsTableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final density = context.recommendedDensity;
+    final rowGap = AppDensitySemantics.rowGap(density);
 
     return AppCard(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        padding: AppDensitySemantics.cardPadding(density),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -497,7 +497,7 @@ class _ReportsTableCard extends StatelessWidget {
             SizedBox(height: AppSpacingSemantics.gapStack),
             for (final row in rows) ...[
               _ReportRowItem(row: row),
-              if (row != rows.last) Divider(height: AppSpacingSemantics.gapSection),
+              if (row != rows.last) Divider(height: rowGap),
             ],
           ],
         ),
@@ -531,16 +531,10 @@ class _ReportRowItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
           if (subtitle != null) ...[
             SizedBox(height: AppSpacingSemantics.gapCompact),
-            Text(
-              subtitle,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
           ],
           SizedBox(height: AppSpacingSemantics.gapCompact),
           Text(
@@ -618,10 +612,9 @@ class AdminReportsState {
 }
 
 class AdminReportsCubit extends Cubit<AdminReportsState> {
-  AdminReportsCubit({
-    required BuildTripsReportUseCase buildTripsReportUseCase,
-  })  : _buildTripsReportUseCase = buildTripsReportUseCase,
-        super(AdminReportsState.initial());
+  AdminReportsCubit({required BuildTripsReportUseCase buildTripsReportUseCase})
+    : _buildTripsReportUseCase = buildTripsReportUseCase,
+      super(AdminReportsState.initial());
 
   final BuildTripsReportUseCase _buildTripsReportUseCase;
 
