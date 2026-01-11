@@ -275,6 +275,24 @@
   "cancelRequestPolicyUnavailableMessage": "Unable to load the cancellation policy right now.",
   "cancelRequestKeepCta": "Keep request",
   "cancelRequestConfirmCta": "Confirm cancellation",
+  "cancelTripTitle": "Cancel trip?",
+  "cancelTripMessage": "Cancelling ends the trip immediately.",
+  "cancelTripKeepCta": "Keep trip",
+  "cancelTripConfirmCta": "Confirm cancellation",
+  "cancelTripBeforeArrivalFeeMessage": "Cancellation fee before arrival: {amount}",
+  "@cancelTripBeforeArrivalFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "cancelTripAfterArrivalFeeMessage": "Cancellation fee after arrival: {amount}",
+  "@cancelTripAfterArrivalFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "cancelTripNoFeeMessage": "No cancellation fee.",
+  "cancelTripFeeUnavailableMessage": "Unable to calculate cancellation fee.",
   "contactDriverCta": "Contact driver",
   "driverRatingLabel": "Rating",
   "driverRatingUnavailable": "No ratings yet",

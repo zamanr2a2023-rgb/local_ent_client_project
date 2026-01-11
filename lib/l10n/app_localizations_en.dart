@@ -1791,6 +1791,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelRequestConfirmCta => 'Confirm cancellation';
 
   @override
+  String get cancelTripTitle => 'Cancel trip?';
+
+  @override
+  String get cancelTripMessage => 'Cancelling ends the trip immediately.';
+
+  @override
+  String get cancelTripKeepCta => 'Keep trip';
+
+  @override
+  String get cancelTripConfirmCta => 'Confirm cancellation';
+
+  @override
+  String cancelTripBeforeArrivalFeeMessage(Object amount) {
+    return 'Cancellation fee before arrival: $amount';
+  }
+
+  @override
+  String cancelTripAfterArrivalFeeMessage(Object amount) {
+    return 'Cancellation fee after arrival: $amount';
+  }
+
+  @override
+  String get cancelTripNoFeeMessage => 'No cancellation fee.';
+
+  @override
+  String get cancelTripFeeUnavailableMessage =>
+      'Unable to calculate cancellation fee.';
+
+  @override
   String get contactDriverCta => 'Contact driver';
 
   @override

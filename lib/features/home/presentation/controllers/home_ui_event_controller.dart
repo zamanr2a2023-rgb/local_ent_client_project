@@ -37,7 +37,7 @@ class HomeUiEventController {
       case ui_event.SheetActionTriggered(:final actionId):
         await _handleSheetAction(context, actionId);
       case ui_event.CancelRequestPressed():
-        await _handleCancelRequestPressed(context);
+        await _handleCancelPressed(context);
       case ui_event.CancelTripConfirmed():
         _handleCancelTripConfirmed();
       case ui_event.MapRetryTriggered():
@@ -101,9 +101,8 @@ class HomeUiEventController {
       case 'back-to-destination':
         _backToDestination();
       case 'cancel-request':
-        await _handleCancelRequestPressed(context);
-      case 'confirm-cancel-trip':
-        _requestRideCubit.cancelTrip();
+      case 'show-cancel-modal':
+        await _handleCancelPressed(context);
       case 'request-extension':
         _requestRideCubit.requestExtension();
       case 'retry-driver-details':
@@ -184,18 +183,20 @@ class HomeUiEventController {
     _tripUiCubit.transitionTo(const NoActiveTrip());
   }
 
-  Future<void> _handleCancelRequestPressed(BuildContext context) async {
+  Future<void> _handleCancelPressed(BuildContext context) async {
     log(
-      'HomeUiEventController: cancel request pressed.',
+      'HomeUiEventController: cancel pressed.',
       name: 'HomeUiEventController',
     );
     if (_requestRideCubit.state.isCancelling) {
       log(
-        'HomeUiEventController: cancel request ignored (already cancelling).',
+        'HomeUiEventController: cancel ignored (already cancelling).',
         name: 'HomeUiEventController',
       );
       return;
     }
+
+    // Fetch policy for both request and active trip
     HomeTripCancellationPolicy? policy;
     try {
       policy = await _cancellationPolicyService.fetchPolicy();
@@ -211,19 +212,27 @@ class HomeUiEventController {
         stackTrace: stackTrace,
       );
     }
+
     if (!context.mounted) {
       return;
     }
+
+    // Get current trip status to calculate fees
+    final tripStatus = _requestRideCubit.state.activeTrip?.status;
+
     final confirmed = await CancelConfirmSheet.show(
       context: context,
       policy: policy,
+      tripStatus: tripStatus,
     );
+
     if (!context.mounted) {
       return;
     }
+
     if (confirmed == true) {
       log(
-        'HomeUiEventController: cancel request confirmed.',
+        'HomeUiEventController: cancel confirmed (status: ${tripStatus?.name ?? "none"}).',
         name: 'HomeUiEventController',
       );
       await handle(context, const ui_event.CancelTripConfirmed());

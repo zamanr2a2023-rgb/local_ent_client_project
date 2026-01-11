@@ -120,6 +120,24 @@
   "clientTripCancelledByDriverTitle": "Motorista cancelou",
   "clientTripCancelledByDriverMessage": "O motorista cancelou a viagem.",
   "keepTripCta": "Manter viagem",
+  "cancelTripTitle": "Cancelar viagem?",
+  "cancelTripMessage": "O cancelamento termina a viagem imediatamente.",
+  "cancelTripKeepCta": "Manter viagem",
+  "cancelTripConfirmCta": "Confirmar cancelamento",
+  "cancelTripBeforeArrivalFeeMessage": "Taxa de cancelamento antes da chegada: {amount}",
+  "@cancelTripBeforeArrivalFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "cancelTripAfterArrivalFeeMessage": "Taxa de cancelamento após a chegada: {amount}",
+  "@cancelTripAfterArrivalFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "cancelTripNoFeeMessage": "Sem taxa de cancelamento.",
+  "cancelTripFeeUnavailableMessage": "Não foi possível calcular a taxa de cancelamento.",
   "driverCancelTripCta": "Cancelar viagem",
   "driverCancelTripTitle": "Cancelar viagem",
   "driverCancelTripSubtitle": "Selecione um motivo para registo.",

@@ -1824,6 +1824,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cancelRequestConfirmCta => 'Confirmar cancelamento';
 
   @override
+  String get cancelTripTitle => 'Cancelar viagem?';
+
+  @override
+  String get cancelTripMessage =>
+      'O cancelamento termina a viagem imediatamente.';
+
+  @override
+  String get cancelTripKeepCta => 'Manter viagem';
+
+  @override
+  String get cancelTripConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String cancelTripBeforeArrivalFeeMessage(Object amount) {
+    return 'Taxa de cancelamento antes da chegada: $amount';
+  }
+
+  @override
+  String cancelTripAfterArrivalFeeMessage(Object amount) {
+    return 'Taxa de cancelamento após a chegada: $amount';
+  }
+
+  @override
+  String get cancelTripNoFeeMessage => 'Sem taxa de cancelamento.';
+
+  @override
+  String get cancelTripFeeUnavailableMessage =>
+      'Não foi possível calcular a taxa de cancelamento.';
+
+  @override
   String get contactDriverCta => 'Contactar motorista';
 
   @override
@@ -4030,6 +4060,36 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get cancelRequestConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String get cancelTripTitle => 'Cancelar viagem?';
+
+  @override
+  String get cancelTripMessage =>
+      'O cancelamento termina a viagem imediatamente.';
+
+  @override
+  String get cancelTripKeepCta => 'Manter viagem';
+
+  @override
+  String get cancelTripConfirmCta => 'Confirmar cancelamento';
+
+  @override
+  String cancelTripBeforeArrivalFeeMessage(Object amount) {
+    return 'Taxa de cancelamento antes da chegada: $amount';
+  }
+
+  @override
+  String cancelTripAfterArrivalFeeMessage(Object amount) {
+    return 'Taxa de cancelamento após a chegada: $amount';
+  }
+
+  @override
+  String get cancelTripNoFeeMessage => 'Sem taxa de cancelamento.';
+
+  @override
+  String get cancelTripFeeUnavailableMessage =>
+      'Não foi possível calcular a taxa de cancelamento.';
 
   @override
   String get contactDriverCta => 'Contactar motorista';

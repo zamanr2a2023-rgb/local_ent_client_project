@@ -3278,6 +3278,54 @@ abstract class AppLocalizations {
   /// **'Confirmar cancelamento'**
   String get cancelRequestConfirmCta;
 
+  /// No description provided for @cancelTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem?'**
+  String get cancelTripTitle;
+
+  /// No description provided for @cancelTripMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cancelamento termina a viagem imediatamente.'**
+  String get cancelTripMessage;
+
+  /// No description provided for @cancelTripKeepCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manter viagem'**
+  String get cancelTripKeepCta;
+
+  /// No description provided for @cancelTripConfirmCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar cancelamento'**
+  String get cancelTripConfirmCta;
+
+  /// No description provided for @cancelTripBeforeArrivalFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de cancelamento antes da chegada: {amount}'**
+  String cancelTripBeforeArrivalFeeMessage(Object amount);
+
+  /// No description provided for @cancelTripAfterArrivalFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de cancelamento após a chegada: {amount}'**
+  String cancelTripAfterArrivalFeeMessage(Object amount);
+
+  /// No description provided for @cancelTripNoFeeMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem taxa de cancelamento.'**
+  String get cancelTripNoFeeMessage;
+
+  /// No description provided for @cancelTripFeeUnavailableMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível calcular a taxa de cancelamento.'**
+  String get cancelTripFeeUnavailableMessage;
+
   /// No description provided for @contactDriverCta.
   ///
   /// In pt_PT, this message translates to:

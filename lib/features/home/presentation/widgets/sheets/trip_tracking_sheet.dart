@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../../app/home/models/ui_event.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
-import '../../../../../app/theme/semantic/app_tones.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_banner.dart';
 import '../../../../../app/widgets/app_button.dart';
@@ -55,8 +54,6 @@ class TripTrackingSheet extends StatefulWidget {
 class _TripTrackingSheetState extends State<TripTrackingSheet> {
   static const TripStatusPresentationTokens _tripStatusPresentationTokens =
       TripStatusPresentationTokens();
-
-  bool _showCancelConfirmation = false;
 
   @override
   Widget build(BuildContext context) {
@@ -198,14 +195,6 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_showCancelConfirmation)
-          AppBanner(
-            title: context.l10n.clientCancelTripConfirmTitle,
-            message: context.l10n.clientCancelTripConfirmMessage,
-            tone: Tone.warning,
-          ),
-        if (_showCancelConfirmation)
-          SizedBox(height: AppSpacingSemantics.gapInline),
         if (data.cancelFailed)
           Text(
             context.l10n.clientCancelTripFailedMessage,
@@ -214,68 +203,19 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
             ),
           ),
         if (data.cancelFailed) SizedBox(height: AppSpacingSemantics.gapInline),
-        if (_showCancelConfirmation)
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: context.l10n.keepTripCta,
-                  variant: AppButtonVariant.secondary,
-                  isFullWidth: true,
-                  onPressed: data.isCancelling ? null : _dismissCancelPrompt,
-                ),
-              ),
-              SizedBox(width: AppSpacingSemantics.gapInline),
-              Expanded(
-                child: AppButton(
-                  label: context.l10n.clientCancelTripConfirmCta,
-                  variant: AppButtonVariant.danger,
-                  isFullWidth: true,
-                  isLoading: data.isCancelling,
-                  onPressed: data.isCancelling
-                      ? null
-                      : _confirmClientCancellation,
-                ),
-              ),
-            ],
-          )
-        else
-          AppButton(
-            label: context.l10n.clientCancelTripCta,
-            isFullWidth: true,
-            isLoading: data.isCancelling,
-            variant: AppButtonVariant.danger,
-            onPressed: data.isCancelling ? null : _showCancelPrompt,
-          ),
+        AppButton(
+          label: context.l10n.clientCancelTripCta,
+          isFullWidth: true,
+          isLoading: data.isCancelling,
+          variant: AppButtonVariant.danger,
+          onPressed: data.isCancelling
+              ? null
+              : () => widget.onEvent(
+                    const SheetActionTriggered(actionId: 'show-cancel-modal'),
+                  ),
+        ),
       ],
     );
-  }
-
-  void _showCancelPrompt() {
-    if (_showCancelConfirmation) {
-      return;
-    }
-    setState(() {
-      _showCancelConfirmation = true;
-    });
-  }
-
-  void _dismissCancelPrompt() {
-    if (!_showCancelConfirmation) {
-      return;
-    }
-    setState(() {
-      _showCancelConfirmation = false;
-    });
-  }
-
-  void _confirmClientCancellation() {
-    if (_showCancelConfirmation) {
-      setState(() {
-        _showCancelConfirmation = false;
-      });
-    }
-    widget.onEvent(const SheetActionTriggered(actionId: 'confirm-cancel-trip'));
   }
 
   bool _canCancelTrip(TripStatus status) {

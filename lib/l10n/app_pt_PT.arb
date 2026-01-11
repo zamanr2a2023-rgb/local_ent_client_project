@@ -849,6 +849,24 @@
   "cancelRequestPolicyUnavailableMessage": "Não foi possível obter a política de cancelamento de momento.",
   "cancelRequestKeepCta": "Manter pedido",
   "cancelRequestConfirmCta": "Confirmar cancelamento",
+  "cancelTripTitle": "Cancelar viagem?",
+  "cancelTripMessage": "O cancelamento termina a viagem imediatamente.",
+  "cancelTripKeepCta": "Manter viagem",
+  "cancelTripConfirmCta": "Confirmar cancelamento",
+  "cancelTripBeforeArrivalFeeMessage": "Taxa de cancelamento antes da chegada: {amount}",
+  "@cancelTripBeforeArrivalFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "cancelTripAfterArrivalFeeMessage": "Taxa de cancelamento após a chegada: {amount}",
+  "@cancelTripAfterArrivalFeeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "cancelTripNoFeeMessage": "Sem taxa de cancelamento.",
+  "cancelTripFeeUnavailableMessage": "Não foi possível calcular a taxa de cancelamento.",
   "contactDriverCta": "Contactar motorista",
   "driverRatingLabel": "Avaliação",
   "driverRatingUnavailable": "Sem avaliações",
