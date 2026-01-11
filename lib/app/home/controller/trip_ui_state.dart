@@ -31,12 +31,16 @@ final class NoActiveTrip extends TripUiState {
 }
 
 final class PickupSelectionState extends TripUiState {
-  const PickupSelectionState({this.selectedPickup});
+  const PickupSelectionState({this.selectedPickup, this.selectedDestination});
 
   final GeoPoint? selectedPickup;
+  final GeoPoint? selectedDestination;
 
   @override
   GeoPoint? get pickupPoint => selectedPickup;
+
+  @override
+  GeoPoint? get destinationPoint => selectedDestination;
 
   @override
   String get name => 'pickupSelection';
@@ -44,11 +48,12 @@ final class PickupSelectionState extends TripUiState {
   @override
   bool operator ==(Object other) {
     return other is PickupSelectionState &&
-        other.selectedPickup == selectedPickup;
+        other.selectedPickup == selectedPickup &&
+        other.selectedDestination == selectedDestination;
   }
 
   @override
-  int get hashCode => selectedPickup.hashCode;
+  int get hashCode => Object.hash(selectedPickup, selectedDestination);
 }
 
 final class DestinationSelectionState extends TripUiState {

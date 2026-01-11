@@ -18,11 +18,13 @@ import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../location/domain/entities/saved_location.dart';
+import '../../../location/domain/entities/place_search_result.dart';
 import '../../../location/domain/repositories/saved_locations_repository.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
 import '../../../profiles/domain/use_cases/fetch_user_profile.dart';
+import '../../../location/domain/usecases/search_places.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
 import '../../../trips/domain/use_cases/can_request_extension.dart';
 import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
@@ -33,11 +35,13 @@ import '../../../trips/domain/repositories/trips_repository.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../bloc/client_request_ride_cubit.dart';
+import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 import '../controllers/home_ui_event_controller.dart';
 import '../mappers/trip_map_state_mapper.dart';
 import '../models/home_trip_defaults.dart';
 import '../models/sheet_body_kind.dart';
+import '../models/sheet_suggestion.dart';
 import '../widgets/map_layer.dart';
 import '../widgets/sheet_body_builder.dart';
 import '../widgets/sheets/trip_tracking_sheet.dart';
@@ -77,6 +81,11 @@ class HomeMapScreen extends StatelessWidget {
             tripsRepository: serviceLocator<TripsRepository>(),
           ),
         ),
+        BlocProvider(
+          create: (_) => HomeSearchCubit(
+            searchPlacesUseCase: serviceLocator<SearchPlacesUseCase>(),
+          ),
+        ),
       ],
       child: BlocBuilder<ClientRequestRideCubit, ClientRequestRideState>(
         builder: (context, requestState) {
@@ -87,6 +96,7 @@ class HomeMapScreen extends StatelessWidget {
               cancellationPolicyService:
                   serviceLocator<CancellationPolicyService>(),
               clientId: requestState.clientId ?? '',
+              searchCubit: context.read<HomeSearchCubit>(),
             ),
             child: const _HomeMapView(),
           );
@@ -176,6 +186,7 @@ class _HomeMapViewState extends State<_HomeMapView>
       },
       builder: (context, requestState) {
         final tripUiState = context.watch<TripUiCubit>().state;
+        final searchState = context.watch<HomeSearchCubit>().state;
 
         // Pickup/destination now come from TripUiState, not ClientRequestRideState
         // No defaults - user must explicitly select locations
@@ -263,6 +274,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                       context,
                       requestState,
                       tripUiState,
+                      searchState,
                       onEvent,
                     );
                   },
@@ -316,6 +328,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     BuildContext context,
     ClientRequestRideState state,
     TripUiState tripUiState,
+    HomeSearchState searchState,
     ValueChanged<UiEvent> onEvent,
   ) {
     final kind = _sheetBodyKind(tripUiState);
@@ -332,19 +345,33 @@ class _HomeMapViewState extends State<_HomeMapView>
             ?.expandToFullOnSearchFocus();
       },
       fields: SheetBodyFields(
-        pickupQuery: (state.activeTrip?.pickup ?? state.pickupPoint) != null
-            ? formatCoordinateLabel(
-                context,
-                state.activeTrip?.pickup ?? state.pickupPoint!,
-              )
-            : '',
-        destinationQuery:
-            (state.activeTrip?.dropoff ?? state.destinationPoint) != null
-            ? formatCoordinateLabel(
-                context,
-                state.activeTrip?.dropoff ?? state.destinationPoint!,
-              )
-            : '',
+        pickupQuery: searchState.pickupQuery.isNotEmpty
+            ? searchState.pickupQuery
+            : (state.activeTrip?.pickup ?? state.pickupPoint) != null
+                ? formatCoordinateLabel(
+                    context,
+                    state.activeTrip?.pickup ?? state.pickupPoint!,
+                  )
+                : '',
+        destinationQuery: searchState.destinationQuery.isNotEmpty
+            ? searchState.destinationQuery
+            : (state.activeTrip?.dropoff ?? state.destinationPoint) != null
+                ? formatCoordinateLabel(
+                    context,
+                    state.activeTrip?.dropoff ?? state.destinationPoint!,
+                  )
+                : '',
+        pickupSuggestions: _mapSuggestions(
+          searchState.pickupSuggestions,
+          isPickup: true,
+        ),
+        destinationSuggestions: _mapSuggestions(
+          searchState.destinationSuggestions,
+          isPickup: false,
+        ),
+        isPickupSuggestionsLoading: searchState.isPickupSuggestionsLoading,
+        isDestinationSuggestionsLoading:
+            searchState.isDestinationSuggestionsLoading,
         isRequesting: state.isRequesting,
         isCancelling: state.isCancelling,
         recentLocations: _recentLocations,
@@ -362,6 +389,30 @@ class _HomeMapViewState extends State<_HomeMapView>
       ),
       onEvent: onEvent,
     );
+  }
+
+  List<SheetSuggestion> _mapSuggestions(
+    List<PlaceSearchResult> results, {
+    required bool isPickup,
+  }) {
+    return results
+        .map(
+          (result) => SheetSuggestion(
+            title: result.label,
+            event: SheetActionTriggered(
+              actionId: isPickup
+                  ? 'select-pickup-suggestion'
+                  : 'select-destination-suggestion',
+              metadata: {
+                'id': result.id,
+                'label': result.label,
+                'latitude': result.latitude,
+                'longitude': result.longitude,
+              },
+            ),
+          ),
+        )
+        .toList();
   }
 
   Widget? _buildMapStatusView(

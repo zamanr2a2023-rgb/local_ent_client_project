@@ -1,0 +1,215 @@
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../location/domain/entities/place_search_result.dart';
+import '../../../location/domain/usecases/search_places.dart';
+
+class HomeSearchState {
+  const HomeSearchState({
+    this.pickupQuery = '',
+    this.destinationQuery = '',
+    this.pickupSuggestions = const [],
+    this.destinationSuggestions = const [],
+    this.isPickupSuggestionsLoading = false,
+    this.isDestinationSuggestionsLoading = false,
+  });
+
+  final String pickupQuery;
+  final String destinationQuery;
+  final List<PlaceSearchResult> pickupSuggestions;
+  final List<PlaceSearchResult> destinationSuggestions;
+  final bool isPickupSuggestionsLoading;
+  final bool isDestinationSuggestionsLoading;
+
+  HomeSearchState copyWith({
+    String? pickupQuery,
+    String? destinationQuery,
+    List<PlaceSearchResult>? pickupSuggestions,
+    List<PlaceSearchResult>? destinationSuggestions,
+    bool? isPickupSuggestionsLoading,
+    bool? isDestinationSuggestionsLoading,
+  }) {
+    return HomeSearchState(
+      pickupQuery: pickupQuery ?? this.pickupQuery,
+      destinationQuery: destinationQuery ?? this.destinationQuery,
+      pickupSuggestions: pickupSuggestions ?? this.pickupSuggestions,
+      destinationSuggestions:
+          destinationSuggestions ?? this.destinationSuggestions,
+      isPickupSuggestionsLoading:
+          isPickupSuggestionsLoading ?? this.isPickupSuggestionsLoading,
+      isDestinationSuggestionsLoading:
+          isDestinationSuggestionsLoading ??
+          this.isDestinationSuggestionsLoading,
+    );
+  }
+}
+
+class HomeSearchCubit extends Cubit<HomeSearchState> {
+  HomeSearchCubit({required SearchPlacesUseCase searchPlacesUseCase})
+      : _searchPlacesUseCase = searchPlacesUseCase,
+        super(const HomeSearchState());
+
+  static const Duration _debounceDuration = Duration(milliseconds: 200);
+
+  final SearchPlacesUseCase _searchPlacesUseCase;
+  Timer? _pickupDebounce;
+  Timer? _destinationDebounce;
+
+  void updatePickupQuery({required String query, required String locale}) {
+    final trimmed = query.trim();
+    _pickupDebounce?.cancel();
+    emit(
+      state.copyWith(
+        pickupQuery: query,
+        isPickupSuggestionsLoading: trimmed.isNotEmpty,
+        pickupSuggestions: const [],
+      ),
+    );
+
+    if (trimmed.isEmpty) {
+      emit(
+        state.copyWith(
+          pickupSuggestions: const [],
+          isPickupSuggestionsLoading: false,
+        ),
+      );
+      return;
+    }
+
+    _pickupDebounce = Timer(_debounceDuration, () async {
+      await _searchSuggestions(
+        query: trimmed,
+        locale: locale,
+        isPickup: true,
+      );
+    });
+  }
+
+  void updateDestinationQuery({required String query, required String locale}) {
+    final trimmed = query.trim();
+    _destinationDebounce?.cancel();
+    emit(
+      state.copyWith(
+        destinationQuery: query,
+        isDestinationSuggestionsLoading: trimmed.isNotEmpty,
+        destinationSuggestions: const [],
+      ),
+    );
+
+    if (trimmed.isEmpty) {
+      emit(
+        state.copyWith(
+          destinationSuggestions: const [],
+          isDestinationSuggestionsLoading: false,
+        ),
+      );
+      return;
+    }
+
+    _destinationDebounce = Timer(_debounceDuration, () async {
+      await _searchSuggestions(
+        query: trimmed,
+        locale: locale,
+        isPickup: false,
+      );
+    });
+  }
+
+  void applyPickupSelection(PlaceSearchResult suggestion) {
+    emit(
+      state.copyWith(
+        pickupQuery: suggestion.label,
+        pickupSuggestions: const [],
+        isPickupSuggestionsLoading: false,
+      ),
+    );
+  }
+
+  void applyDestinationSelection(PlaceSearchResult suggestion) {
+    emit(
+      state.copyWith(
+        destinationQuery: suggestion.label,
+        destinationSuggestions: const [],
+        isDestinationSuggestionsLoading: false,
+      ),
+    );
+  }
+
+  void setPickupQuery(String query) {
+    emit(
+      state.copyWith(
+        pickupQuery: query,
+        pickupSuggestions: const [],
+        isPickupSuggestionsLoading: false,
+      ),
+    );
+  }
+
+  void setDestinationQuery(String query) {
+    emit(
+      state.copyWith(
+        destinationQuery: query,
+        destinationSuggestions: const [],
+        isDestinationSuggestionsLoading: false,
+      ),
+    );
+  }
+
+  Future<void> _searchSuggestions({
+    required String query,
+    required String locale,
+    required bool isPickup,
+  }) async {
+    try {
+      log(
+        'HomeSearchCubit: searching ${isPickup ? 'pickup' : 'destination'} '
+        'query="$query".',
+        name: 'HomeSearchCubit',
+      );
+      final results = await _searchPlacesUseCase.execute(
+        query: query,
+        locale: locale,
+      );
+      emit(
+        state.copyWith(
+          pickupSuggestions: isPickup ? results : state.pickupSuggestions,
+          destinationSuggestions:
+              isPickup ? state.destinationSuggestions : results,
+          isPickupSuggestionsLoading:
+              isPickup ? false : state.isPickupSuggestionsLoading,
+          isDestinationSuggestionsLoading:
+              isPickup ? state.isDestinationSuggestionsLoading : false,
+        ),
+      );
+      log(
+        'HomeSearchCubit: ${isPickup ? 'pickup' : 'destination'} suggestions '
+        'count=${results.length}.',
+        name: 'HomeSearchCubit',
+      );
+    } catch (error, stackTrace) {
+      log(
+        'HomeSearchCubit: search failed.',
+        name: 'HomeSearchCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(
+        state.copyWith(
+          isPickupSuggestionsLoading:
+              isPickup ? false : state.isPickupSuggestionsLoading,
+          isDestinationSuggestionsLoading:
+              isPickup ? state.isDestinationSuggestionsLoading : false,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _pickupDebounce?.cancel();
+    _destinationDebounce?.cancel();
+    return super.close();
+  }
+}

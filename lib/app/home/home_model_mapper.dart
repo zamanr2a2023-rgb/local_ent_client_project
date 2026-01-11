@@ -132,6 +132,18 @@ SheetModel _sheetForState(
 
   switch (state) {
     case NoActiveTrip():
+      return SheetModel(
+        id: 'idle-destination',
+        presentation: presentation,
+        title: l10n.destinationInputTitle,
+        subtitle: l10n.destinationInputHint,
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
+      );
     case PickupSelectionState():
       return SheetModel(
         id: 'pickup-selection',
@@ -564,6 +576,7 @@ bool _showPickupPinForState(TripUiState state) {
 
 bool _showDestinationPinForState(TripUiState state) {
   return switch (state) {
+    PickupSelectionState() => state.destinationPoint != null,
     DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
@@ -579,7 +592,7 @@ bool _showDestinationPinForState(TripUiState state) {
     DriverCanceledState() ||
     MatchFailedState() ||
     RecoveryRequiredState() => true,
-    NoActiveTrip() || PickupSelectionState() => false,
+    NoActiveTrip() => false,
   };
 }
 
