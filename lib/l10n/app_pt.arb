@@ -1129,5 +1129,6 @@
   "offlineSearchCachedMessage": "Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.",
   "offlineEstimatesMessage": "As estimativas não estão disponíveis offline. Ligue-se para ver preços.",
   "offlineRecoveryTitle": "Sincronização em progresso",
-  "offlineRecoveryMessage": "Sincronizando dados da sua localização..."
+  "offlineRecoveryMessage": "Sincronizando dados da sua localização...",
+  "useCurrentLocationLabel": "Usar localização atual"
 }

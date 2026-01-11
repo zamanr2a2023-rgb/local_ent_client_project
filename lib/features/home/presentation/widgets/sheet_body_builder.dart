@@ -101,6 +101,7 @@ class SheetBodyBuilder {
           onFocus: onSearchFocus,
         );
       case SheetBodyKind.pickupSelection:
+        final hasPickup = tripUiState.pickupPoint != null;
         return _LocationSelectionBody(
           label: context.l10n.pickupLabel,
           hintText: fields.pickupQuery.isEmpty
@@ -110,9 +111,11 @@ class SheetBodyBuilder {
           confirmLabel: context.l10n.confirmPickupCta,
           secondaryLabel: context.l10n.cancelAction,
           icon: Icons.my_location_outlined,
-          isConfirmEnabled:
-              tripUiState is PickupSelectionState ||
-              tripUiState is NoActiveTrip,
+          isConfirmEnabled: hasPickup,
+          showUseCurrentLocation: !hasPickup,
+          onUseCurrentLocation: () => onEvent(
+            const SheetActionTriggered(actionId: 'use-current-location'),
+          ),
           onConfirm: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
           onSecondary: () =>
@@ -442,6 +445,8 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.textInputAction,
     this.onFocus,
     this.onChanged,
+    this.showUseCurrentLocation = false,
+    this.onUseCurrentLocation,
   });
 
   final String label;
@@ -464,6 +469,8 @@ class _LocationSelectionBody extends StatefulWidget {
   final TextInputAction textInputAction;
   final VoidCallback? onFocus;
   final ValueChanged<String>? onChanged;
+  final bool showUseCurrentLocation;
+  final VoidCallback? onUseCurrentLocation;
 
   @override
   State<_LocationSelectionBody> createState() => _LocationSelectionBodyState();
@@ -504,6 +511,16 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (widget.showUseCurrentLocation &&
+              widget.onUseCurrentLocation != null) ...[
+            AppListTile(
+              title: context.l10n.useCurrentLocationLabel,
+              leading: const Icon(Icons.gps_fixed),
+              onTap: widget.onUseCurrentLocation,
+              size: AppListTileSize.regular,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+          ],
           AppTextField(
             focusNode: _focusNode,
             labelText: widget.label,

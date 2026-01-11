@@ -127,6 +127,8 @@ class HomeUiEventController {
         _handleSuggestionSelection(metadata, isPickup: false);
       case 'cancel-pickup':
         _resetSelection();
+      case 'use-current-location':
+        _handleUseCurrentLocation();
       case 'back-to-pickup':
         _backToPickup();
       case 'back-to-destination':
@@ -321,6 +323,23 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.transitionTo(const NoActiveTrip());
+  }
+
+  void _handleUseCurrentLocation() {
+    log(
+      'HomeUiEventController: use current location triggered.',
+      name: 'HomeUiEventController',
+    );
+    // The TripUiCubit already watches device location via LocationService
+    // and auto-updates pickup when it changes. This action simply triggers
+    // an immediate location update by updating to current state, which will
+    // cause the location watch to pick up the latest GPS coordinates.
+    // The user will see their current location set as pickup automatically.
+    final current = _tripUiCubit.state;
+    if (current is PickupSelectionState || current is NoActiveTrip) {
+      // Transitioning to the same state triggers location update
+      _tripUiCubit.transitionTo(const PickupSelectionState());
+    }
   }
 
   Future<void> _handleCancelPressed(BuildContext context) async {

@@ -2247,6 +2247,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unavailableMessage => 'Indisponível';
+
+  @override
+  String get offlineModeTitle => 'Modo offline';
+
+  @override
+  String get offlineSearchCachedMessage =>
+      'Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.';
+
+  @override
+  String get offlineEstimatesMessage =>
+      'As estimativas não estão disponíveis offline. Ligue-se para ver preços.';
+
+  @override
+  String get offlineRecoveryTitle => 'Sincronização em progresso';
+
+  @override
+  String get offlineRecoveryMessage =>
+      'Sincronizando dados da sua localização...';
+
+  @override
+  String get useCurrentLocationLabel => 'Usar localização atual';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -4492,4 +4513,25 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get unavailableMessage => 'Indisponível';
+
+  @override
+  String get offlineModeTitle => 'Modo offline';
+
+  @override
+  String get offlineSearchCachedMessage =>
+      'Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.';
+
+  @override
+  String get offlineEstimatesMessage =>
+      'As estimativas não estão disponíveis offline. Ligue-se para ver preços.';
+
+  @override
+  String get offlineRecoveryTitle => 'Sincronização em progresso';
+
+  @override
+  String get offlineRecoveryMessage =>
+      'Sincronizando dados da sua localização...';
+
+  @override
+  String get useCurrentLocationLabel => 'Usar localização atual';
 }

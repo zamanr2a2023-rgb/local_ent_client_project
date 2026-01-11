@@ -2204,4 +2204,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unavailableMessage => 'Unavailable';
+
+  @override
+  String get offlineModeTitle => 'Offline mode';
+
+  @override
+  String get offlineSearchCachedMessage =>
+      'Showing recently searched locations. Connect to search new locations.';
+
+  @override
+  String get offlineEstimatesMessage =>
+      'Estimates are not available offline. Connect to see pricing.';
+
+  @override
+  String get offlineRecoveryTitle => 'Syncing';
+
+  @override
+  String get offlineRecoveryMessage => 'Synchronizing your location data...';
+
+  @override
+  String get useCurrentLocationLabel => 'Use current location';
 }

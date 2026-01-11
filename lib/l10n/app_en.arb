@@ -1067,5 +1067,6 @@
   "offlineSearchCachedMessage": "Showing recently searched locations. Connect to search new locations.",
   "offlineEstimatesMessage": "Estimates are not available offline. Connect to see pricing.",
   "offlineRecoveryTitle": "Syncing",
-  "offlineRecoveryMessage": "Synchronizing your location data..."
+  "offlineRecoveryMessage": "Synchronizing your location data...",
+  "useCurrentLocationLabel": "Use current location"
 }

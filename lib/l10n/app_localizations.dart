@@ -4015,6 +4015,42 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Indisponível'**
   String get unavailableMessage;
+
+  /// No description provided for @offlineModeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Modo offline'**
+  String get offlineModeTitle;
+
+  /// No description provided for @offlineSearchCachedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.'**
+  String get offlineSearchCachedMessage;
+
+  /// No description provided for @offlineEstimatesMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As estimativas não estão disponíveis offline. Ligue-se para ver preços.'**
+  String get offlineEstimatesMessage;
+
+  /// No description provided for @offlineRecoveryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sincronização em progresso'**
+  String get offlineRecoveryTitle;
+
+  /// No description provided for @offlineRecoveryMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sincronizando dados da sua localização...'**
+  String get offlineRecoveryMessage;
+
+  /// No description provided for @useCurrentLocationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Usar localização atual'**
+  String get useCurrentLocationLabel;
 }
 
 class _AppLocalizationsDelegate
