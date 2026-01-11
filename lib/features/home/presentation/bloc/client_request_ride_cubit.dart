@@ -155,10 +155,16 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
 
     try {
       final trips = await _tripsRepository.fetchTrips();
-      final active = trips.where((trip) => !_isTerminalStatus(trip.status));
+      final active = trips
+          .where(
+            (trip) =>
+                trip.riderId == clientId && !_isTerminalStatus(trip.status),
+          )
+          .toList();
       if (active.isEmpty) {
         return null;
       }
+      active.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       final trip = active.first;
 
       emit(
