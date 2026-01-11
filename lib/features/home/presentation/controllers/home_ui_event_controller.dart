@@ -136,6 +136,10 @@ class HomeUiEventController {
         _backToPickup();
       case 'back-to-destination':
         _backToDestination();
+      case 'edit-pickup':
+        _editPickup();
+      case 'edit-destination':
+        _editDestination();
       case 'cancel-request':
       case 'show-cancel-modal':
         await _handleCancelPressed(context);
@@ -315,6 +319,40 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.transitionTo(const DestinationSelectionState());
+  }
+
+  void _editPickup() {
+    final current = _tripUiCubit.state;
+    final pickup = current.pickupPoint;
+    final destination = current.destinationPoint;
+    log(
+      'HomeUiEventController: edit pickup triggered '
+      'pickup=$pickup destination=$destination.',
+      name: 'HomeUiEventController',
+    );
+    _tripUiCubit.transitionTo(
+      PickupSelectionState(
+        selectedPickup: pickup,
+        selectedDestination: destination,
+      ),
+    );
+  }
+
+  void _editDestination() {
+    final current = _tripUiCubit.state;
+    final pickup = current.pickupPoint;
+    final destination = current.destinationPoint;
+    log(
+      'HomeUiEventController: edit destination triggered '
+      'pickup=$pickup destination=$destination.',
+      name: 'HomeUiEventController',
+    );
+    _tripUiCubit.transitionTo(
+      DestinationSelectionState(
+        selectedPickup: pickup,
+        selectedDestination: destination,
+      ),
+    );
   }
 
   void _requestTrip() {

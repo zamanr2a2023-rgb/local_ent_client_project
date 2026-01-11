@@ -2217,6 +2217,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reservationLocationPlaceholder => 'Selecionar localização';
 
   @override
+  String get editPickupAction => 'Editar recolha';
+
+  @override
+  String get editDestinationAction => 'Editar destino';
+
+  @override
   String get editReservationTitle => 'Editar reserva';
 
   @override
@@ -4496,6 +4502,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get reservationLocationPlaceholder => 'Selecionar localização';
+
+  @override
+  String get editPickupAction => 'Editar recolha';
+
+  @override
+  String get editDestinationAction => 'Editar destino';
 
   @override
   String get editReservationTitle => 'Editar reserva';

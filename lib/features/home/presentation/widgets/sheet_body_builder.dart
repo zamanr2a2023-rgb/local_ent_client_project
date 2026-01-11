@@ -216,6 +216,12 @@ class SheetBodyBuilder {
           data: fields.tripPreviewData,
           onRequestTrip: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'request-ride')),
+          onEditPickup: () => onEvent(
+            const SheetActionTriggered(actionId: 'edit-pickup'),
+          ),
+          onEditDestination: () => onEvent(
+            const SheetActionTriggered(actionId: 'edit-destination'),
+          ),
           onBack: () => onEvent(
             const SheetActionTriggered(actionId: 'back-to-destination'),
           ),
