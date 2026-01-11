@@ -2135,4 +2135,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateReservationErrorTitle => 'Unable to update reservation';
+
+  @override
+  String get tripPreviewEstimatedFareLabel => 'Estimated fare';
+
+  @override
+  String get tripPreviewEstimatedEtaLabel => 'ETA to pickup';
+
+  @override
+  String get tripPreviewDriversAvailableLabel => 'Drivers available';
+
+  @override
+  String get tripPreviewCancellationPolicyLabel => 'Cancellation policy';
+
+  @override
+  String tripPreviewCancellationPolicySummary(Object minutes) {
+    return 'Free cancellation within $minutes minutes';
+  }
+
+  @override
+  String get tripPreviewCancellationPolicyDetails =>
+      'After the free cancellation window, standard cancellation fees apply.';
+
+  @override
+  String get tripPreviewMockDataDisclaimer =>
+      'Estimates are calculated based on current data and may vary upon request confirmation.';
+
+  @override
+  String get tripPreviewLearnMoreCta => 'Learn more';
+
+  @override
+  String get estimatingMessage => 'Calculating estimate...';
+
+  @override
+  String get unavailableMessage => 'Unavailable';
 }

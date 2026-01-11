@@ -3895,6 +3895,66 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível atualizar a reserva'**
   String get updateReservationErrorTitle;
+
+  /// No description provided for @tripPreviewEstimatedFareLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa estimada'**
+  String get tripPreviewEstimatedFareLabel;
+
+  /// No description provided for @tripPreviewEstimatedEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ETA para recolha'**
+  String get tripPreviewEstimatedEtaLabel;
+
+  /// No description provided for @tripPreviewDriversAvailableLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motoristas disponíveis'**
+  String get tripPreviewDriversAvailableLabel;
+
+  /// No description provided for @tripPreviewCancellationPolicyLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Política de cancelamento'**
+  String get tripPreviewCancellationPolicyLabel;
+
+  /// No description provided for @tripPreviewCancellationPolicySummary.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento gratuito até {minutes} minutos'**
+  String tripPreviewCancellationPolicySummary(Object minutes);
+
+  /// No description provided for @tripPreviewCancellationPolicyDetails.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Após a janela de cancelamento gratuito, aplicam-se taxas de cancelamento padrão.'**
+  String get tripPreviewCancellationPolicyDetails;
+
+  /// No description provided for @tripPreviewMockDataDisclaimer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As estimativas são calculadas com base nos dados atuais e podem variar após a confirmação do pedido.'**
+  String get tripPreviewMockDataDisclaimer;
+
+  /// No description provided for @tripPreviewLearnMoreCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saber mais'**
+  String get tripPreviewLearnMoreCta;
+
+  /// No description provided for @estimatingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Calculando estimativa...'**
+  String get estimatingMessage;
+
+  /// No description provided for @unavailableMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get unavailableMessage;
 }
 
 class _AppLocalizationsDelegate

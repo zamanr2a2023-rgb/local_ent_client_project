@@ -387,6 +387,21 @@
   },
   "selectRequestMessage": "Select a request to see details.",
   "tripPreviewTitle": "Trip preview",
+  "tripPreviewEstimatedFareLabel": "Estimated fare",
+  "tripPreviewEstimatedEtaLabel": "ETA to pickup",
+  "tripPreviewDriversAvailableLabel": "Drivers available",
+  "tripPreviewCancellationPolicyLabel": "Cancellation policy",
+  "tripPreviewCancellationPolicySummary": "Free cancellation within {minutes} minutes",
+  "@tripPreviewCancellationPolicySummary": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "tripPreviewCancellationPolicyDetails": "After the free cancellation window, standard cancellation fees apply.",
+  "tripPreviewMockDataDisclaimer": "Estimates are calculated based on current data and may vary upon request confirmation.",
+  "tripPreviewLearnMoreCta": "Learn more",
+  "estimatingMessage": "Calculating estimate...",
+  "unavailableMessage": "Unavailable",
   "estimatedFareValue": "Estimated fare: {price}",
   "@estimatedFareValue": {
     "placeholders": {

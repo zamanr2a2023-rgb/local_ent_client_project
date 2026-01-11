@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/home/models/sheet_model.dart';
 import '../../../../app/home/models/ui_event.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
@@ -25,6 +26,7 @@ class SheetBodyFields {
     this.isRequesting = false,
     this.isCancelling = false,
     this.tripTrackingData,
+    this.tripPreviewData,
   });
 
   final String pickupQuery;
@@ -36,6 +38,7 @@ class SheetBodyFields {
   final bool isRequesting;
   final bool isCancelling;
   final TripTrackingSheetData? tripTrackingData;
+  final TripPreviewSheetData? tripPreviewData;
 }
 
 class SheetBodyBuilder {
@@ -74,6 +77,12 @@ class SheetBodyBuilder {
           onSuggestionSelected: onEvent,
           textInputAction: TextInputAction.next,
           onFocus: onSearchFocus,
+          onChanged: (query) => onEvent(
+            SheetActionTriggered(
+              actionId: 'pickup-query-changed',
+              metadata: {'query': query},
+            ),
+          ),
         );
       case SheetBodyKind.destinationSelection:
         return _LocationSelectionBody(
@@ -86,7 +95,9 @@ class SheetBodyBuilder {
           confirmLabel: context.l10n.confirmDestinationCta,
           secondaryLabel: context.l10n.backAction,
           icon: Icons.place_outlined,
-          isConfirmEnabled: tripUiState is DestinationSelectionState,
+          isConfirmEnabled:
+              tripUiState is DestinationSelectionState &&
+              fields.destinationQuery.isNotEmpty,
           onConfirm: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-destination')),
           onSecondary: () =>
@@ -96,12 +107,17 @@ class SheetBodyBuilder {
           onSuggestionSelected: onEvent,
           textInputAction: TextInputAction.done,
           onFocus: onSearchFocus,
+          onChanged: (query) => onEvent(
+            SheetActionTriggered(
+              actionId: 'destination-query-changed',
+              metadata: {'query': query},
+            ),
+          ),
         );
       case SheetBodyKind.tripPreview:
         return TripPreviewSheet(
           tripUiState: tripUiState,
-          pickupValue: fields.pickupQuery,
-          destinationValue: fields.destinationQuery,
+          data: fields.tripPreviewData,
           onRequestTrip: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'request-ride')),
           onBack: () => onEvent(
@@ -175,6 +191,7 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.onSuggestionSelected,
     required this.textInputAction,
     this.onFocus,
+    this.onChanged,
   });
 
   final String label;
@@ -192,6 +209,7 @@ class _LocationSelectionBody extends StatefulWidget {
   final ValueChanged<UiEvent> onSuggestionSelected;
   final TextInputAction textInputAction;
   final VoidCallback? onFocus;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<_LocationSelectionBody> createState() => _LocationSelectionBodyState();
@@ -239,6 +257,7 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
             helperText: widget.inputHelperText,
             prefixIcon: Icon(widget.icon),
             textInputAction: widget.textInputAction,
+            onChanged: widget.onChanged,
           ),
           if (widget.mapHintText != null) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),

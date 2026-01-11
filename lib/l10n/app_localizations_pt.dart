@@ -2176,6 +2176,40 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get updateReservationErrorTitle =>
       'Não foi possível atualizar a reserva';
+
+  @override
+  String get tripPreviewEstimatedFareLabel => 'Tarifa estimada';
+
+  @override
+  String get tripPreviewEstimatedEtaLabel => 'ETA para recolha';
+
+  @override
+  String get tripPreviewDriversAvailableLabel => 'Motoristas disponíveis';
+
+  @override
+  String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
+
+  @override
+  String tripPreviewCancellationPolicySummary(Object minutes) {
+    return 'Cancelamento gratuito até $minutes minutos';
+  }
+
+  @override
+  String get tripPreviewCancellationPolicyDetails =>
+      'Após a janela de cancelamento gratuito, aplicam-se taxas de cancelamento padrão.';
+
+  @override
+  String get tripPreviewMockDataDisclaimer =>
+      'As estimativas são calculadas com base nos dados atuais e podem variar após a confirmação do pedido.';
+
+  @override
+  String get tripPreviewLearnMoreCta => 'Saber mais';
+
+  @override
+  String get estimatingMessage => 'Calculando estimativa...';
+
+  @override
+  String get unavailableMessage => 'Indisponível';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -4350,4 +4384,38 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get updateReservationErrorTitle =>
       'Não foi possível atualizar a reserva';
+
+  @override
+  String get tripPreviewEstimatedFareLabel => 'Tarifa estimada';
+
+  @override
+  String get tripPreviewEstimatedEtaLabel => 'ETA para recolha';
+
+  @override
+  String get tripPreviewDriversAvailableLabel => 'Motoristas disponíveis';
+
+  @override
+  String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
+
+  @override
+  String tripPreviewCancellationPolicySummary(Object minutes) {
+    return 'Cancelamento gratuito até $minutes minutos';
+  }
+
+  @override
+  String get tripPreviewCancellationPolicyDetails =>
+      'Após a janela de cancelamento gratuito, aplicam-se taxas de cancelamento padrão.';
+
+  @override
+  String get tripPreviewMockDataDisclaimer =>
+      'As estimativas são calculadas com base nos dados atuais e podem variar após a confirmação do pedido.';
+
+  @override
+  String get tripPreviewLearnMoreCta => 'Saber mais';
+
+  @override
+  String get estimatingMessage => 'Calculando estimativa...';
+
+  @override
+  String get unavailableMessage => 'Indisponível';
 }

@@ -341,7 +341,16 @@ class HomeTripController {
       case ConfirmPickupPressed():
         _transitionTo(const DestinationSelectionState());
       case ConfirmDestinationPressed():
-        _transitionTo(const TripPreviewState());
+        final pickup = _state.pickupPoint;
+        final destination = _state.destinationPoint;
+        if (pickup != null && destination != null) {
+          _transitionTo(
+            TripPreviewState(
+              selectedPickup: pickup,
+              selectedDestination: destination,
+            ),
+          );
+        }
       case RequestTripPressed():
         await _requestTrip();
       case CancelTripPressed():
@@ -391,14 +400,14 @@ class HomeTripController {
   }
 
   bool _canTransition(TripUiState from, TripUiState to) {
-    if (from == to) {
+    if (from.runtimeType == to.runtimeType) {
       return true;
     }
     if (to is RecoveryRequiredState) {
       return true;
     }
-    final allowed = _allowedTransitions[from];
-    return allowed != null && allowed.contains(to);
+    final allowed = _allowedTransitions[from.runtimeType];
+    return allowed != null && allowed.contains(to.runtimeType);
   }
 
   void _startLocationWatch() {
@@ -688,13 +697,22 @@ class HomeTripController {
     final pickup = _state.pickupPoint;
     final destination = _state.destinationPoint;
     if (pickup == null || destination == null) {
+      log(
+        'HomeTripController: cannot request trip - missing locations.',
+        name: 'HomeTripController',
+      );
       return;
     }
     if (_state.isRequestingTrip) {
       return;
     }
     _emit(_state.copyWith(isRequestingTrip: true));
-    _transitionTo(const RequestSubmittingState());
+    _transitionTo(
+      RequestSubmittingState(
+        selectedPickup: pickup,
+        selectedDestination: destination,
+      ),
+    );
     try {
       final trip = await _tripService.requestTrip(
         clientId: _state.clientId,
@@ -811,48 +829,44 @@ class HomeTripController {
     };
   }
 
-  static final Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
-    NoActiveTrip(): {PickupSelectionState()},
-    PickupSelectionState(): {DestinationSelectionState(), NoActiveTrip()},
-    DestinationSelectionState(): {TripPreviewState(), PickupSelectionState()},
-    TripPreviewState(): {
-      RequestSubmittingState(),
-      DestinationSelectionState(),
-      NoActiveTrip(),
+  static final Map<Type, Set<Type>> _allowedTransitions = {
+    NoActiveTrip: {PickupSelectionState},
+    PickupSelectionState: {DestinationSelectionState, NoActiveTrip},
+    DestinationSelectionState: {TripPreviewState, PickupSelectionState},
+    TripPreviewState: {
+      RequestSubmittingState,
+      DestinationSelectionState,
+      NoActiveTrip,
     },
-    RequestSubmittingState(): {
-      MatchingSearchingState(),
-      MatchFailedState(),
-      CanceledState(),
+    RequestSubmittingState: {
+      MatchingSearchingState,
+      MatchFailedState,
+      CanceledState,
     },
-    MatchingSearchingState(): {
-      AssignedPendingState(),
-      MatchFailedState(),
-      CanceledState(),
+    MatchingSearchingState: {
+      AssignedPendingState,
+      MatchFailedState,
+      CanceledState,
     },
-    AssignedPendingState(): {
-      DriverEnRouteState(),
-      MatchFailedState(),
-      CanceledState(),
-      DriverCanceledState(),
+    AssignedPendingState: {
+      DriverEnRouteState,
+      MatchFailedState,
+      CanceledState,
+      DriverCanceledState,
     },
-    DriverEnRouteState(): {
-      ArrivedAtPickupState(),
-      CanceledState(),
-      DriverCanceledState(),
+    DriverEnRouteState: {
+      ArrivedAtPickupState,
+      CanceledState,
+      DriverCanceledState,
     },
-    ArrivedAtPickupState(): {
-      InTripState(),
-      CanceledState(),
-      DriverCanceledState(),
-    },
-    InTripState(): {ArrivedDestinationState()},
-    ArrivedDestinationState(): {FinalizationWindowState()},
-    FinalizationWindowState(): {CompletedReceiptState()},
-    CompletedReceiptState(): {NoActiveTrip()},
-    CanceledState(): {NoActiveTrip()},
-    DriverCanceledState(): {NoActiveTrip()},
-    MatchFailedState(): {NoActiveTrip()},
-    RecoveryRequiredState(): {NoActiveTrip(), PickupSelectionState()},
+    ArrivedAtPickupState: {InTripState, CanceledState, DriverCanceledState},
+    InTripState: {ArrivedDestinationState},
+    ArrivedDestinationState: {FinalizationWindowState},
+    FinalizationWindowState: {CompletedReceiptState},
+    CompletedReceiptState: {NoActiveTrip},
+    CanceledState: {NoActiveTrip},
+    DriverCanceledState: {NoActiveTrip},
+    MatchFailedState: {NoActiveTrip},
+    RecoveryRequiredState: {NoActiveTrip, PickupSelectionState},
   };
 }

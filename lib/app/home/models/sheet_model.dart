@@ -2,6 +2,7 @@ import 'banner_model.dart';
 import 'primary_cta_model.dart';
 import 'sheet_action_model.dart';
 import 'sheet_behavior_policy.dart';
+import '../../home/controller/home_trip_controller.dart';
 
 class SheetModel {
   SheetModel({
@@ -93,3 +94,24 @@ class SheetModel {
 }
 
 enum SheetPresentation { collapsed, peek, half, full }
+
+/// Data specific to trip preview sheet display
+class TripPreviewSheetData {
+  const TripPreviewSheetData({
+    required this.pickupLabel,
+    required this.destinationLabel,
+    this.estimate,
+    this.cancellationPolicy,
+    this.availableDriversCount = 0,
+    this.isMockData = false,
+    this.isEstimating = false,
+  });
+
+  final String pickupLabel;
+  final String destinationLabel;
+  final HomeTripEstimate? estimate;
+  final HomeTripCancellationPolicy? cancellationPolicy;
+  final int availableDriversCount;
+  final bool isMockData;
+  final bool isEstimating;
+}

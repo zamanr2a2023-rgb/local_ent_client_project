@@ -22,7 +22,6 @@ import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../models/driver_details_status.dart';
-import '../models/home_trip_defaults.dart';
 
 class ClientRequestRideState {
   const ClientRequestRideState({
@@ -40,8 +39,8 @@ class ClientRequestRideState {
     this.canRequestExtension = false,
     this.isCancelling = false,
     this.cancelFailed = false,
-    this.pickupPoint = defaultPickup,
-    this.destinationPoint = defaultDestination,
+    this.pickupPoint,
+    this.destinationPoint,
   });
 
   final ClientRequestMapStatus mapStatus;
@@ -58,8 +57,8 @@ class ClientRequestRideState {
   final bool canRequestExtension;
   final bool isCancelling;
   final bool cancelFailed;
-  final GeoPoint pickupPoint;
-  final GeoPoint destinationPoint;
+  final GeoPoint? pickupPoint;
+  final GeoPoint? destinationPoint;
 
   ClientRequestRideState copyWith({
     ClientRequestMapStatus? mapStatus,
@@ -90,8 +89,7 @@ class ClientRequestRideState {
       driverProfile: driverProfile ?? this.driverProfile,
       vehicle: vehicle ?? this.vehicle,
       driverDetailsStatus: driverDetailsStatus ?? this.driverDetailsStatus,
-      requestFailureReason:
-          requestFailureReason ?? this.requestFailureReason,
+      requestFailureReason: requestFailureReason ?? this.requestFailureReason,
       canRequestExtension: canRequestExtension ?? this.canRequestExtension,
       isCancelling: isCancelling ?? this.isCancelling,
       cancelFailed: cancelFailed ?? this.cancelFailed,
@@ -105,7 +103,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   ClientRequestRideCubit({
     required GetMapAvailabilityUseCase getMapAvailabilityUseCase,
     required LoadAvailableDriversUseCase loadAvailableDriversUseCase,
-    required CreateImmediateTripRequestUseCase createImmediateTripRequestUseCase,
+    required CreateImmediateTripRequestUseCase
+    createImmediateTripRequestUseCase,
     required AssignDriverUseCase assignDriverUseCase,
     required CancelTripByClientUseCase cancelTripByClientUseCase,
     required WatchTripUseCase watchTripUseCase,
@@ -113,22 +112,22 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     required FetchVehicleUseCase fetchVehicleUseCase,
     required CanRequestExtensionUseCase canRequestExtensionUseCase,
     required RequestTripExtensionUseCase requestTripExtensionUseCase,
-  })  : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
-        _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
-        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
-        _assignDriverUseCase = assignDriverUseCase,
-        _cancelTripByClientUseCase = cancelTripByClientUseCase,
-        _watchTripUseCase = watchTripUseCase,
-        _fetchUserProfileUseCase = fetchUserProfileUseCase,
-        _fetchVehicleUseCase = fetchVehicleUseCase,
-        _canRequestExtensionUseCase = canRequestExtensionUseCase,
-        _requestTripExtensionUseCase = requestTripExtensionUseCase,
-        super(
-          const ClientRequestRideState(
-            mapStatus: ClientRequestMapStatus.loading,
-            requestStatus: ClientRequestStatus.idle,
-          ),
-        );
+  }) : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
+       _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
+       _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
+       _assignDriverUseCase = assignDriverUseCase,
+       _cancelTripByClientUseCase = cancelTripByClientUseCase,
+       _watchTripUseCase = watchTripUseCase,
+       _fetchUserProfileUseCase = fetchUserProfileUseCase,
+       _fetchVehicleUseCase = fetchVehicleUseCase,
+       _canRequestExtensionUseCase = canRequestExtensionUseCase,
+       _requestTripExtensionUseCase = requestTripExtensionUseCase,
+       super(
+         const ClientRequestRideState(
+           mapStatus: ClientRequestMapStatus.loading,
+           requestStatus: ClientRequestStatus.idle,
+         ),
+       );
 
   final GetMapAvailabilityUseCase _getMapAvailabilityUseCase;
   final LoadAvailableDriversUseCase _loadAvailableDriversUseCase;
@@ -143,8 +142,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   StreamSubscription<Trip>? _tripSubscription;
 
   Future<void> load({required String clientId}) async {
-    log('ClientRequestRideCubit: loading map state.',
-        name: 'ClientRequestRideCubit');
+    log(
+      'ClientRequestRideCubit: loading map state.',
+      name: 'ClientRequestRideCubit',
+    );
     emit(
       state.copyWith(
         mapStatus: ClientRequestMapStatus.loading,
@@ -159,16 +160,18 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         requestFailureReason: ClientRequestFailureReason.none,
         isCancelling: false,
         cancelFailed: false,
-        pickupPoint: defaultPickup,
-        destinationPoint: defaultDestination,
+        pickupPoint: null,
+        destinationPoint: null,
       ),
     );
     await _loadMapAndDrivers();
   }
 
   Future<void> reloadDrivers() async {
-    log('ClientRequestRideCubit: reloading drivers.',
-        name: 'ClientRequestRideCubit');
+    log(
+      'ClientRequestRideCubit: reloading drivers.',
+      name: 'ClientRequestRideCubit',
+    );
     emit(state.copyWith(mapStatus: ClientRequestMapStatus.loading));
     await _loadMapAndDrivers();
   }
@@ -177,8 +180,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     try {
       final availability = await _getMapAvailabilityUseCase.call();
       if (!availability.isAvailable) {
-        log('ClientRequestRideCubit: map unavailable.',
-            name: 'ClientRequestRideCubit');
+        log(
+          'ClientRequestRideCubit: map unavailable.',
+          name: 'ClientRequestRideCubit',
+        );
         emit(
           state.copyWith(
             mapStatus: ClientRequestMapStatus.error,
@@ -189,8 +194,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
       }
       final drivers = await _loadAvailableDriversUseCase.call();
       if (drivers.isEmpty) {
-        log('ClientRequestRideCubit: no drivers available.',
-            name: 'ClientRequestRideCubit');
+        log(
+          'ClientRequestRideCubit: no drivers available.',
+          name: 'ClientRequestRideCubit',
+        );
         emit(
           state.copyWith(
             mapStatus: ClientRequestMapStatus.empty,
@@ -212,9 +219,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         error: error,
         stackTrace: stackTrace,
       );
-      emit(
-        state.copyWith(mapStatus: ClientRequestMapStatus.error),
-      );
+      emit(state.copyWith(mapStatus: ClientRequestMapStatus.error));
     }
   }
 
@@ -223,8 +228,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     if (clientId == null || state.isRequesting) {
       return;
     }
-    log('ClientRequestRideCubit: requesting ride for clientId=$clientId.',
-        name: 'ClientRequestRideCubit');
+    log(
+      'ClientRequestRideCubit: requesting ride for clientId=$clientId.',
+      name: 'ClientRequestRideCubit',
+    );
     emit(
       state.copyWith(
         isRequesting: true,
@@ -232,15 +239,33 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
       ),
     );
     try {
+      final pickup = state.pickupPoint;
+      final destination = state.destinationPoint;
+      if (pickup == null || destination == null) {
+        log(
+          'ClientRequestRideCubit: cannot request trip - missing locations.',
+          name: 'ClientRequestRideCubit',
+        );
+        emit(
+          state.copyWith(
+            isRequesting: false,
+            requestStatus: ClientRequestStatus.idle,
+            requestFailureReason: ClientRequestFailureReason.unknown,
+          ),
+        );
+        return;
+      }
       final trip = await _createImmediateTripRequestUseCase.execute(
         CreateImmediateTripRequest(
           clientId: clientId,
-          pickup: state.pickupPoint,
-          destination: state.destinationPoint,
+          pickup: pickup,
+          destination: destination,
         ),
       );
-      log('ClientRequestRideCubit: trip created tripId=${trip.id}.',
-          name: 'ClientRequestRideCubit');
+      log(
+        'ClientRequestRideCubit: trip created tripId=${trip.id}.',
+        name: 'ClientRequestRideCubit',
+      );
       emit(
         state.copyWith(
           activeTrip: trip,
@@ -249,8 +274,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         ),
       );
       final assigned = await _assignDriverUseCase.execute(trip.id);
-      log('ClientRequestRideCubit: driver assigned tripId=${assigned.id}.',
-          name: 'ClientRequestRideCubit');
+      log(
+        'ClientRequestRideCubit: driver assigned tripId=${assigned.id}.',
+        name: 'ClientRequestRideCubit',
+      );
       emit(
         state.copyWith(
           activeTrip: assigned,
@@ -305,8 +332,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   }
 
   Future<void> resetRequest() async {
-    log('ClientRequestRideCubit: resetting request state.',
-        name: 'ClientRequestRideCubit');
+    log(
+      'ClientRequestRideCubit: resetting request state.',
+      name: 'ClientRequestRideCubit',
+    );
     await _tripSubscription?.cancel();
     emit(
       state.copyWith(
@@ -320,8 +349,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         canRequestExtension: false,
         isCancelling: false,
         cancelFailed: false,
-        pickupPoint: defaultPickup,
-        destinationPoint: defaultDestination,
+        pickupPoint: null,
+        destinationPoint: null,
       ),
     );
   }
@@ -331,8 +360,10 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     if (trip == null || !state.canRequestExtension) {
       return;
     }
-    log('ClientRequestRideCubit: requesting extension tripId=${trip.id}.',
-        name: 'ClientRequestRideCubit');
+    log(
+      'ClientRequestRideCubit: requesting extension tripId=${trip.id}.',
+      name: 'ClientRequestRideCubit',
+    );
     try {
       await _requestTripExtensionUseCase.execute(trip.id);
     } catch (error, stackTrace) {
@@ -433,30 +464,32 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
 
   Future<void> _watchTrip(String tripId) async {
     await _tripSubscription?.cancel();
-    _tripSubscription = _watchTripUseCase.execute(tripId).listen(
-      (trip) {
-        final nextStatus = _statusForTrip(trip.status);
-        emit(
-          state.copyWith(
-            activeTrip: trip,
-            requestStatus: nextStatus,
-            canRequestExtension: _canRequestExtensionUseCase.execute(trip),
-            cancelFailed: false,
-            isCancelling: false,
-          ),
+    _tripSubscription = _watchTripUseCase
+        .execute(tripId)
+        .listen(
+          (trip) {
+            final nextStatus = _statusForTrip(trip.status);
+            emit(
+              state.copyWith(
+                activeTrip: trip,
+                requestStatus: nextStatus,
+                canRequestExtension: _canRequestExtensionUseCase.execute(trip),
+                cancelFailed: false,
+                isCancelling: false,
+              ),
+            );
+            _loadDriverDetails(trip);
+          },
+          onError: (error, stackTrace) {
+            log(
+              'ClientRequestRideCubit: trip watch failed.',
+              name: 'ClientRequestRideCubit',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            emit(state.copyWith(requestStatus: ClientRequestStatus.failed));
+          },
         );
-        _loadDriverDetails(trip);
-      },
-      onError: (error, stackTrace) {
-        log(
-          'ClientRequestRideCubit: trip watch failed.',
-          name: 'ClientRequestRideCubit',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        emit(state.copyWith(requestStatus: ClientRequestStatus.failed));
-      },
-    );
   }
 
   ClientRequestStatus _statusForTrip(TripStatus status) {

@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/home/controller/home_trip_controller.dart';
+import '../../../../../app/home/models/sheet_model.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../../app/l10n/number_formatters.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_button.dart';
-import '../../../../../app/widgets/app_text_field.dart';
 import '../../../../../app/home/controller/trip_ui_state.dart';
 
 class TripPreviewSheet extends StatelessWidget {
   const TripPreviewSheet({
     super.key,
     required this.tripUiState,
-    required this.pickupValue,
-    required this.destinationValue,
+    required this.data,
     required this.onRequestTrip,
     required this.onBack,
     required this.isRequesting,
   });
 
   final TripUiState tripUiState;
-  final String pickupValue;
-  final String destinationValue;
+  final TripPreviewSheetData? data;
   final VoidCallback onRequestTrip;
   final VoidCallback onBack;
   final bool isRequesting;
@@ -27,7 +27,26 @@ class TripPreviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canRequest = tripUiState is TripPreviewState && !isRequesting;
+    final canRequest =
+        tripUiState is TripPreviewState && !isRequesting && data != null;
+
+    if (data == null) {
+      return Padding(
+        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
+        child: Column(
+          children: [
+            Text(l10n.tripDataUnavailableMessage),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.backAction,
+              onPressed: onBack,
+              isFullWidth: true,
+              variant: AppButtonVariant.secondary,
+            ),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -36,40 +55,279 @@ class TripPreviewSheet extends StatelessWidget {
         AppSpacingSemantics.gapSection,
         AppSpacingSemantics.gapSection,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Mock data disclaimer banner
+            if (data!.isMockData)
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.tripPreviewMockDataDisclaimer,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            if (data!.isMockData)
+              SizedBox(height: AppSpacingSemantics.gapStack),
+
+            // Loading state when estimating
+            if (data!.isEstimating)
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
+                  child: Column(
+                    children: [
+                      const CircularProgressIndicator(),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
+                      Text(l10n.estimatingMessage),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Pickup location
+                  _LocationBlock(
+                    icon: Icons.my_location_outlined,
+                    label: l10n.pickupLabel,
+                    value: data!.pickupLabel,
+                  ),
+                  SizedBox(height: AppSpacingSemantics.gapInline),
+
+                  // Destination location
+                  _LocationBlock(
+                    icon: Icons.place_outlined,
+                    label: l10n.destinationInputLabel,
+                    value: data!.destinationLabel,
+                  ),
+                  SizedBox(height: AppSpacingSemantics.gapStack),
+
+                  // Fare estimate
+                  if (data!.estimate != null)
+                    _PreviewDetailRow(
+                      label: l10n.tripPreviewEstimatedFareLabel,
+                      value: formatCurrency(
+                        context,
+                        data!.estimate!.totalPrice,
+                      ),
+                    )
+                  else
+                    _PreviewDetailRow(
+                      label: l10n.tripPreviewEstimatedFareLabel,
+                      value: l10n.unavailableMessage,
+                    ),
+                  SizedBox(height: AppSpacingSemantics.gapInline),
+
+                  // ETA to pickup
+                  if (data!.estimate != null)
+                    _PreviewDetailRow(
+                      label: l10n.tripPreviewEstimatedEtaLabel,
+                      value: _formatDuration(data!.estimate!.duration),
+                    )
+                  else
+                    _PreviewDetailRow(
+                      label: l10n.tripPreviewEstimatedEtaLabel,
+                      value: l10n.unavailableMessage,
+                    ),
+                  SizedBox(height: AppSpacingSemantics.gapInline),
+
+                  // Available drivers
+                  _PreviewDetailRow(
+                    label: l10n.tripPreviewDriversAvailableLabel,
+                    value: '${data!.availableDriversCount}',
+                  ),
+                  SizedBox(height: AppSpacingSemantics.gapStack),
+
+                  // Cancellation policy disclosure
+                  if (data!.cancellationPolicy != null)
+                    _CancellationPolicyDisclosure(
+                      policy: data!.cancellationPolicy!,
+                    )
+                  else
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: AppSpacingSemantics.gapInline,
+                      ),
+                      child: Text(
+                        l10n.tripPreviewCancellationPolicyLabel,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                  SizedBox(height: AppSpacingSemantics.gapStack),
+                ],
+              ),
+
+            // Request button
+            AppButton(
+              label: l10n.ctaRequestRide,
+              onPressed: canRequest ? onRequestTrip : null,
+              isLoading: isRequesting,
+              isFullWidth: true,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+
+            // Back button
+            AppButton(
+              label: l10n.backAction,
+              onPressed: isRequesting ? null : onBack,
+              isFullWidth: true,
+              variant: AppButtonVariant.secondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds % 60;
+    if (minutes > 0) {
+      return '${minutes}m';
+    }
+    return '${seconds}s';
+  }
+}
+
+/// Display a location (pickup or destination) with icon and address
+class _LocationBlock extends StatelessWidget {
+  const _LocationBlock({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Row(
         children: [
-          AppTextField(
-            labelText: l10n.pickupLabel,
-            hintText: pickupValue.isEmpty ? l10n.pickupInputHint : pickupValue,
-            prefixIcon: const Icon(Icons.my_location_outlined),
-            enabled: false,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapInline),
-          AppTextField(
-            labelText: l10n.destinationInputLabel,
-            hintText: destinationValue.isEmpty
-                ? l10n.destinationInputHint
-                : destinationValue,
-            prefixIcon: const Icon(Icons.place_outlined),
-            enabled: false,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapStack),
-          AppButton(
-            label: l10n.ctaRequestRide,
-            onPressed: canRequest ? onRequestTrip : null,
-            isLoading: isRequesting,
-            isFullWidth: true,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapInline),
-          AppButton(
-            label: l10n.backAction,
-            onPressed: isRequesting ? null : onBack,
-            isFullWidth: true,
-            variant: AppButtonVariant.secondary,
+          Icon(icon, size: 20),
+          SizedBox(width: AppSpacingSemantics.gapInline),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: Theme.of(context).textTheme.labelSmall),
+                SizedBox(height: 2),
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Display a single detail row (fare, ETA, etc.)
+class _PreviewDetailRow extends StatelessWidget {
+  const _PreviewDetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        Text(value, style: Theme.of(context).textTheme.titleSmall),
+      ],
+    );
+  }
+}
+
+/// Expandable cancellation policy disclosure
+class _CancellationPolicyDisclosure extends StatefulWidget {
+  const _CancellationPolicyDisclosure({required this.policy});
+
+  final HomeTripCancellationPolicy policy;
+
+  @override
+  State<_CancellationPolicyDisclosure> createState() =>
+      _CancellationPolicyDisclosureState();
+}
+
+class _CancellationPolicyDisclosureState
+    extends State<_CancellationPolicyDisclosure> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final minutes = widget.policy.freeCancellationWindow.inMinutes;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => setState(() => _isExpanded = !_isExpanded),
+          child: Container(
+            padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.tripPreviewCancellationPolicyLabel,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        l10n.tripPreviewCancellationPolicySummary(minutes),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
+              ],
+            ),
+          ),
+        ),
+        if (_isExpanded)
+          Padding(
+            padding: EdgeInsets.only(top: AppSpacingSemantics.gapInline),
+            child: Text(
+              l10n.tripPreviewCancellationPolicyDetails,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+      ],
     );
   }
 }

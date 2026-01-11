@@ -55,7 +55,7 @@ class TripUiCubit extends Cubit<TripUiState> {
   }
 
   bool canTransition(TripUiState from, TripUiState to) {
-    if (from == to) {
+    if (from.runtimeType == to.runtimeType) {
       return true;
     }
 
@@ -63,8 +63,8 @@ class TripUiCubit extends Cubit<TripUiState> {
       return true;
     }
 
-    final allowed = _allowedTransitions[from];
-    return allowed != null && allowed.contains(to);
+    final allowed = _allowedTransitions[from.runtimeType];
+    return allowed != null && allowed.contains(to.runtimeType);
   }
 
   void _emitHydration(TripUiState next) {
@@ -155,12 +155,20 @@ class TripUiCubit extends Cubit<TripUiState> {
     );
     final current = state;
     if (current is DestinationSelectionState) {
-      transitionTo(
-        TripPreviewState(
-          selectedPickup: current.selectedPickup,
-          selectedDestination: destinationPoint,
-        ),
-      );
+      final pickup = current.selectedPickup;
+      if (pickup != null) {
+        transitionTo(
+          TripPreviewState(
+            selectedPickup: pickup,
+            selectedDestination: destinationPoint,
+          ),
+        );
+      } else {
+        log(
+          'TripUiCubit: cannot confirm destination - pickup not selected.',
+          name: 'TripUiCubit',
+        );
+      }
     }
   }
 
@@ -174,17 +182,6 @@ class TripUiCubit extends Cubit<TripUiState> {
       return;
     }
 
-    final pickup = current.selectedPickup;
-    final destination = current.selectedDestination;
-
-    if (pickup == null || destination == null) {
-      log(
-        'TripUiCubit: requestRide missing location data.',
-        name: 'TripUiCubit',
-      );
-      return;
-    }
-
     log(
       'TripUiCubit: requesting ride for clientId=$clientId.',
       name: 'TripUiCubit',
@@ -192,8 +189,8 @@ class TripUiCubit extends Cubit<TripUiState> {
 
     transitionTo(
       RequestSubmittingState(
-        selectedPickup: pickup,
-        selectedDestination: destination,
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
       ),
     );
 
@@ -201,8 +198,8 @@ class TripUiCubit extends Cubit<TripUiState> {
       final trip = await _createImmediateTripRequestUseCase.execute(
         CreateImmediateTripRequest(
           clientId: clientId,
-          pickup: pickup,
-          destination: destination,
+          pickup: current.selectedPickup,
+          destination: current.selectedDestination,
         ),
       );
       log('TripUiCubit: trip created tripId=${trip.id}.', name: 'TripUiCubit');
@@ -232,48 +229,44 @@ class TripUiCubit extends Cubit<TripUiState> {
     transitionTo(const NoActiveTrip());
   }
 
-  static final Map<TripUiState, Set<TripUiState>> _allowedTransitions = {
-    NoActiveTrip(): {PickupSelectionState()},
-    PickupSelectionState(): {DestinationSelectionState(), NoActiveTrip()},
-    DestinationSelectionState(): {TripPreviewState(), PickupSelectionState()},
-    TripPreviewState(): {
-      RequestSubmittingState(),
-      DestinationSelectionState(),
-      NoActiveTrip(),
+  static final Map<Type, Set<Type>> _allowedTransitions = {
+    NoActiveTrip: {PickupSelectionState},
+    PickupSelectionState: {DestinationSelectionState, NoActiveTrip},
+    DestinationSelectionState: {TripPreviewState, PickupSelectionState},
+    TripPreviewState: {
+      RequestSubmittingState,
+      DestinationSelectionState,
+      NoActiveTrip,
     },
-    RequestSubmittingState(): {
-      MatchingSearchingState(),
-      MatchFailedState(),
-      CanceledState(),
+    RequestSubmittingState: {
+      MatchingSearchingState,
+      MatchFailedState,
+      CanceledState,
     },
-    MatchingSearchingState(): {
-      AssignedPendingState(),
-      MatchFailedState(),
-      CanceledState(),
+    MatchingSearchingState: {
+      AssignedPendingState,
+      MatchFailedState,
+      CanceledState,
     },
-    AssignedPendingState(): {
-      DriverEnRouteState(),
-      MatchFailedState(),
-      CanceledState(),
-      DriverCanceledState(),
+    AssignedPendingState: {
+      DriverEnRouteState,
+      MatchFailedState,
+      CanceledState,
+      DriverCanceledState,
     },
-    DriverEnRouteState(): {
-      ArrivedAtPickupState(),
-      CanceledState(),
-      DriverCanceledState(),
+    DriverEnRouteState: {
+      ArrivedAtPickupState,
+      CanceledState,
+      DriverCanceledState,
     },
-    ArrivedAtPickupState(): {
-      InTripState(),
-      CanceledState(),
-      DriverCanceledState(),
-    },
-    InTripState(): {ArrivedDestinationState()},
-    ArrivedDestinationState(): {FinalizationWindowState()},
-    FinalizationWindowState(): {CompletedReceiptState()},
-    CompletedReceiptState(): {NoActiveTrip()},
-    CanceledState(): {NoActiveTrip()},
-    DriverCanceledState(): {NoActiveTrip()},
-    MatchFailedState(): {NoActiveTrip()},
-    RecoveryRequiredState(): {NoActiveTrip(), PickupSelectionState()},
+    ArrivedAtPickupState: {InTripState, CanceledState, DriverCanceledState},
+    InTripState: {ArrivedDestinationState},
+    ArrivedDestinationState: {FinalizationWindowState},
+    FinalizationWindowState: {CompletedReceiptState},
+    CompletedReceiptState: {NoActiveTrip},
+    CanceledState: {NoActiveTrip},
+    DriverCanceledState: {NoActiveTrip},
+    MatchFailedState: {NoActiveTrip},
+    RecoveryRequiredState: {NoActiveTrip, PickupSelectionState},
   };
 }

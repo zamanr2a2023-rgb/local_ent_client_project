@@ -86,6 +86,14 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     switch (actionId) {
+      case 'pickup-query-changed':
+        // Query change handled by HomeTripController via event dispatch
+        // This is a no-op at UI level
+        break;
+      case 'destination-query-changed':
+        // Query change handled by HomeTripController via event dispatch
+        // This is a no-op at UI level
+        break;
       case 'cancel-pickup':
         _resetSelection();
       case 'back-to-pickup':
@@ -124,7 +132,24 @@ class HomeUiEventController {
       'HomeUiEventController: confirm destination selection.',
       name: 'HomeUiEventController',
     );
-    _tripUiCubit.transitionTo(const TripPreviewState());
+    final current = _tripUiCubit.state;
+    if (current is DestinationSelectionState) {
+      final pickup = current.selectedPickup;
+      final destination = current.selectedDestination;
+      if (pickup != null && destination != null) {
+        _tripUiCubit.transitionTo(
+          TripPreviewState(
+            selectedPickup: pickup,
+            selectedDestination: destination,
+          ),
+        );
+      } else {
+        log(
+          'HomeUiEventController: cannot confirm destination - missing locations.',
+          name: 'HomeUiEventController',
+        );
+      }
+    }
   }
 
   void _backToPickup() {

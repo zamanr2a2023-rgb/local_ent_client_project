@@ -1027,5 +1027,20 @@
   "editReservationTitle": "Editar reserva",
   "updateReservationSubmitCta": "Guardar alterações",
   "editReservationCta": "Editar reserva",
-  "updateReservationErrorTitle": "Não foi possível atualizar a reserva"
+  "updateReservationErrorTitle": "Não foi possível atualizar a reserva",
+  "tripPreviewEstimatedFareLabel": "Tarifa estimada",
+  "tripPreviewEstimatedEtaLabel": "ETA para recolha",
+  "tripPreviewDriversAvailableLabel": "Motoristas disponíveis",
+  "tripPreviewCancellationPolicyLabel": "Política de cancelamento",
+  "tripPreviewCancellationPolicySummary": "Cancelamento gratuito até {minutes} minutos",
+  "@tripPreviewCancellationPolicySummary": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "tripPreviewCancellationPolicyDetails": "Após a janela de cancelamento gratuito, aplicam-se taxas de cancelamento padrão.",
+  "tripPreviewMockDataDisclaimer": "As estimativas são calculadas com base nos dados atuais e podem variar após a confirmação do pedido.",
+  "tripPreviewLearnMoreCta": "Saber mais",
+  "estimatingMessage": "Calculando estimativa...",
+  "unavailableMessage": "Indisponível"
 }

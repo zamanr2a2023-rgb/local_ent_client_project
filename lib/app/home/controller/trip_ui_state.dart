@@ -81,16 +81,19 @@ final class DestinationSelectionState extends TripUiState {
 }
 
 final class TripPreviewState extends TripUiState {
-  const TripPreviewState({this.selectedPickup, this.selectedDestination});
+  const TripPreviewState({
+    required this.selectedPickup,
+    required this.selectedDestination,
+  });
 
-  final GeoPoint? selectedPickup;
-  final GeoPoint? selectedDestination;
+  final GeoPoint selectedPickup;
+  final GeoPoint selectedDestination;
 
   @override
-  GeoPoint? get pickupPoint => selectedPickup;
+  GeoPoint get pickupPoint => selectedPickup;
 
   @override
-  GeoPoint? get destinationPoint => selectedDestination;
+  GeoPoint get destinationPoint => selectedDestination;
 
   @override
   String get name => 'tripPreview';
@@ -107,16 +110,19 @@ final class TripPreviewState extends TripUiState {
 }
 
 final class RequestSubmittingState extends TripUiState {
-  const RequestSubmittingState({this.selectedPickup, this.selectedDestination});
+  const RequestSubmittingState({
+    required this.selectedPickup,
+    required this.selectedDestination,
+  });
 
-  final GeoPoint? selectedPickup;
-  final GeoPoint? selectedDestination;
+  final GeoPoint selectedPickup;
+  final GeoPoint selectedDestination;
 
   @override
-  GeoPoint? get pickupPoint => selectedPickup;
+  GeoPoint get pickupPoint => selectedPickup;
 
   @override
-  GeoPoint? get destinationPoint => selectedDestination;
+  GeoPoint get destinationPoint => selectedDestination;
 
   @override
   String get name => 'requestSubmitting';

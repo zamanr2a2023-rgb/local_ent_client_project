@@ -11,9 +11,10 @@ class PrimaryCtaTriggered extends UiEvent {
 }
 
 class SheetActionTriggered extends UiEvent {
-  const SheetActionTriggered({required this.actionId});
+  const SheetActionTriggered({required this.actionId, this.metadata});
 
   final String actionId;
+  final Map<String, dynamic>? metadata;
 }
 
 class BannerActionTriggered extends UiEvent {

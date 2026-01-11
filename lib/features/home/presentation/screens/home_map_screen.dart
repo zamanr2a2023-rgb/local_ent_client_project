@@ -27,6 +27,7 @@ import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/domain/entities/geo_point.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
@@ -131,20 +132,20 @@ class _HomeMapViewState extends State<_HomeMapView> {
         final tripUiState = context.watch<TripUiCubit>().state;
 
         // Pickup/destination now come from TripUiState, not ClientRequestRideState
-        // Use defaults if no location selected yet
+        // No defaults - user must explicitly select locations
         final pickupPoint =
-            requestState.activeTrip?.pickup ??
-            tripUiState.pickupPoint ??
-            defaultPickup;
+            requestState.activeTrip?.pickup ?? tripUiState.pickupPoint;
         final destinationPoint =
-            requestState.activeTrip?.dropoff ??
-            tripUiState.destinationPoint ??
-            defaultDestination;
-        final pickupLabel = formatCoordinateLabel(context, pickupPoint);
-        final destinationLabel = formatCoordinateLabel(
-          context,
-          destinationPoint,
-        );
+            requestState.activeTrip?.dropoff ?? tripUiState.destinationPoint;
+
+        // Format labels with fallback to "Not selected"
+        final pickupLabel = pickupPoint != null
+            ? formatCoordinateLabel(context, pickupPoint)
+            : context.l10n.selectPickupTitle;
+        final destinationLabel = destinationPoint != null
+            ? formatCoordinateLabel(context, destinationPoint)
+            : context.l10n.selectDestinationTitle;
+
         final mapOverlay = deriveMapOverlayModel(
           state: tripUiState,
           l10n: context.l10n,
@@ -158,8 +159,18 @@ class _HomeMapViewState extends State<_HomeMapView> {
           drivers: requestState.drivers,
           activeTrip: requestState.activeTrip,
           defaultCamera: _defaultCamera,
-          fallbackPickup: pickupPoint,
-          fallbackDestination: destinationPoint,
+          fallbackPickup:
+              pickupPoint ??
+              GeoPoint(
+                latitude: _defaultCamera.target.latitude,
+                longitude: _defaultCamera.target.longitude,
+              ),
+          fallbackDestination:
+              destinationPoint ??
+              GeoPoint(
+                latitude: _defaultCamera.target.latitude,
+                longitude: _defaultCamera.target.longitude,
+              ),
           routeColor: Theme.of(context).colorScheme.primary,
           pickupLabel: context.l10n.pickupLabel,
           destinationLabel: context.l10n.destinationLabel,
@@ -275,14 +286,19 @@ class _HomeMapViewState extends State<_HomeMapView> {
             ?.expandToFullOnSearchFocus();
       },
       fields: SheetBodyFields(
-        pickupQuery: formatCoordinateLabel(
-          context,
-          state.activeTrip?.pickup ?? state.pickupPoint,
-        ),
-        destinationQuery: formatCoordinateLabel(
-          context,
-          state.activeTrip?.dropoff ?? state.destinationPoint,
-        ),
+        pickupQuery: (state.activeTrip?.pickup ?? state.pickupPoint) != null
+            ? formatCoordinateLabel(
+                context,
+                state.activeTrip?.pickup ?? state.pickupPoint!,
+              )
+            : '',
+        destinationQuery:
+            (state.activeTrip?.dropoff ?? state.destinationPoint) != null
+            ? formatCoordinateLabel(
+                context,
+                state.activeTrip?.dropoff ?? state.destinationPoint!,
+              )
+            : '',
         isRequesting: state.isRequesting,
         isCancelling: state.isCancelling,
         tripTrackingData: TripTrackingSheetData(
@@ -294,6 +310,8 @@ class _HomeMapViewState extends State<_HomeMapView> {
           isCancelling: state.isCancelling,
           cancelFailed: state.cancelFailed,
         ),
+        // tripPreviewData will be null - built separately from HomeTripState context
+        tripPreviewData: null,
       ),
       onEvent: onEvent,
     );
