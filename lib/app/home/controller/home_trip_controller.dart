@@ -366,7 +366,19 @@ class HomeTripController {
       case DestinationPinUpdated(:final point):
         await _updateDestinationPoint(point);
       case ConfirmPickupPressed():
-        _transitionTo(const DestinationSelectionState());
+        final current = _state.uiState;
+        if (current is NoActiveTrip) {
+          _transitionTo(const PickupSelectionState());
+          return;
+        }
+        if (current is PickupSelectionState) {
+          _transitionTo(
+            DestinationSelectionState(
+              selectedPickup: _state.pickupPoint,
+              selectedDestination: _state.destinationPoint,
+            ),
+          );
+        }
       case ConfirmDestinationPressed():
         final pickup = _state.pickupPoint;
         final destination = _state.destinationPoint;

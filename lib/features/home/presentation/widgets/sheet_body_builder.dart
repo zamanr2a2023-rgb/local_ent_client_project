@@ -7,6 +7,7 @@ import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_list_tile.dart';
 import '../../../../app/widgets/app_state_view.dart';
+import '../../../../app/widgets/app_search_field.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../location/domain/entities/saved_location.dart';
@@ -59,7 +60,46 @@ class SheetBodyBuilder {
   }) {
     switch (kind) {
       case SheetBodyKind.idlePrompt:
-        return _IdlePromptBody(onEvent: onEvent);
+        return _IdlePromptBody(
+          label: context.l10n.destinationInputLabel,
+          hintText: fields.destinationQuery.isEmpty
+              ? context.l10n.destinationInputHint
+              : fields.destinationQuery,
+          suggestions: fields.destinationSuggestions,
+          isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
+          recentLocations: fields.recentLocations,
+          favoriteLocations: fields.favoriteLocations,
+          onSuggestionSelected: onEvent,
+          onRecentSelected: (location) => onEvent(
+            SheetActionTriggered(
+              actionId: 'select-recent-destination',
+              metadata: {
+                'locationId': location.id,
+                'latitude': location.point.latitude,
+                'longitude': location.point.longitude,
+                'label': location.label,
+              },
+            ),
+          ),
+          onFavoriteSelected: (location) => onEvent(
+            SheetActionTriggered(
+              actionId: 'select-favorite-destination',
+              metadata: {
+                'locationId': location.id,
+                'latitude': location.point.latitude,
+                'longitude': location.point.longitude,
+                'label': location.label,
+              },
+            ),
+          ),
+          onChanged: (query) => onEvent(
+            SheetActionTriggered(
+              actionId: 'destination-query-changed',
+              metadata: {'query': query},
+            ),
+          ),
+          onFocus: onSearchFocus,
+        );
       case SheetBodyKind.pickupSelection:
         return _LocationSelectionBody(
           label: context.l10n.pickupLabel,
@@ -207,21 +247,174 @@ UiEvent _requestingResetEvent(TripUiState tripUiState) {
 }
 
 class _IdlePromptBody extends StatelessWidget {
-  const _IdlePromptBody({required this.onEvent});
+  const _IdlePromptBody({
+    required this.label,
+    required this.hintText,
+    required this.suggestions,
+    required this.isSuggestionsLoading,
+    required this.recentLocations,
+    required this.favoriteLocations,
+    required this.onSuggestionSelected,
+    required this.onRecentSelected,
+    required this.onFavoriteSelected,
+    required this.onChanged,
+    this.onFocus,
+  });
 
-  final ValueChanged<UiEvent> onEvent;
+  final String label;
+  final String hintText;
+  final List<SheetSuggestion> suggestions;
+  final bool isSuggestionsLoading;
+  final List<SavedLocation> recentLocations;
+  final List<SavedLocation> favoriteLocations;
+  final ValueChanged<UiEvent> onSuggestionSelected;
+  final ValueChanged<SavedLocation> onRecentSelected;
+  final ValueChanged<SavedLocation> onFavoriteSelected;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onFocus;
 
   @override
   Widget build(BuildContext context) {
-    return AppStateView(
-      variant: AppStateViewVariant.empty,
-      title: context.l10n.selectPickupTitle,
-      message: context.l10n.selectPickupDescription,
-      action: AppButton(
-        label: context.l10n.confirmPickupCta,
-        onPressed: () =>
-            onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
-        isFullWidth: true,
+    return _IdleSearchBody(
+      label: label,
+      hintText: hintText,
+      suggestions: suggestions,
+      isSuggestionsLoading: isSuggestionsLoading,
+      recentLocations: recentLocations,
+      favoriteLocations: favoriteLocations,
+      onSuggestionSelected: onSuggestionSelected,
+      onRecentSelected: onRecentSelected,
+      onFavoriteSelected: onFavoriteSelected,
+      onChanged: onChanged,
+      onFocus: onFocus,
+    );
+  }
+}
+
+class _IdleSearchBody extends StatefulWidget {
+  const _IdleSearchBody({
+    required this.label,
+    required this.hintText,
+    required this.suggestions,
+    required this.isSuggestionsLoading,
+    required this.recentLocations,
+    required this.favoriteLocations,
+    required this.onSuggestionSelected,
+    required this.onRecentSelected,
+    required this.onFavoriteSelected,
+    required this.onChanged,
+    this.onFocus,
+  });
+
+  final String label;
+  final String hintText;
+  final List<SheetSuggestion> suggestions;
+  final bool isSuggestionsLoading;
+  final List<SavedLocation> recentLocations;
+  final List<SavedLocation> favoriteLocations;
+  final ValueChanged<UiEvent> onSuggestionSelected;
+  final ValueChanged<SavedLocation> onRecentSelected;
+  final ValueChanged<SavedLocation> onFavoriteSelected;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onFocus;
+
+  @override
+  State<_IdleSearchBody> createState() => _IdleSearchBodyState();
+}
+
+class _IdleSearchBodyState extends State<_IdleSearchBody> {
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (_focusNode.hasFocus && widget.onFocus != null) {
+      widget.onFocus!();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacingSemantics.gapSection,
+        0,
+        AppSpacingSemantics.gapSection,
+        AppSpacingSemantics.gapSection,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSearchField(
+            focusNode: _focusNode,
+            labelText: widget.label,
+            hintText: widget.hintText,
+            textInputAction: TextInputAction.search,
+            onChanged: widget.onChanged,
+          ),
+          if (widget.isSuggestionsLoading) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            const LinearProgressIndicator(),
+          ],
+          if (widget.suggestions.isNotEmpty) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            ...widget.suggestions.map(
+              (suggestion) => AppListTile(
+                title: suggestion.title,
+                subtitle: suggestion.subtitle,
+                leading: suggestion.icon == null ? null : Icon(suggestion.icon),
+                onTap: () => widget.onSuggestionSelected(suggestion.event),
+                size: AppListTileSize.compact,
+              ),
+            ),
+          ],
+          if (widget.recentLocations.isNotEmpty) ...[
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            Text(
+              context.l10n.clientHomeRecentDestinationsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            ...widget.recentLocations.map(
+              (location) => AppListTile(
+                title: location.label,
+                subtitle: location.address,
+                leading: const Icon(Icons.access_time),
+                onTap: () => widget.onRecentSelected(location),
+                size: AppListTileSize.compact,
+              ),
+            ),
+          ],
+          if (widget.favoriteLocations.isNotEmpty) ...[
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            Text(
+              context.l10n.clientHomeFavoriteLocationsTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            ...widget.favoriteLocations.map(
+              (location) => AppListTile(
+                title: location.label,
+                subtitle: location.address,
+                leading: const Icon(Icons.star),
+                onTap: () => widget.onFavoriteSelected(location),
+                size: AppListTileSize.compact,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
