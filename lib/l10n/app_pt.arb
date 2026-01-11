@@ -1124,5 +1124,10 @@
   "editReservationTitle": "Editar reserva",
   "updateReservationSubmitCta": "Guardar alterações",
   "editReservationCta": "Editar reserva",
-  "updateReservationErrorTitle": "Não foi possível atualizar a reserva"
+  "updateReservationErrorTitle": "Não foi possível atualizar a reserva",
+  "offlineModeTitle": "Modo offline",
+  "offlineSearchCachedMessage": "Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.",
+  "offlineEstimatesMessage": "As estimativas não estão disponíveis offline. Ligue-se para ver preços.",
+  "offlineRecoveryTitle": "Sincronização em progresso",
+  "offlineRecoveryMessage": "Sincronizando dados da sua localização..."
 }

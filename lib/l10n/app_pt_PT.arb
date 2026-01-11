@@ -1062,5 +1062,11 @@
   "tripPreviewMockDataDisclaimer": "As estimativas são calculadas com base nos dados atuais e podem variar após a confirmação do pedido.",
   "tripPreviewLearnMoreCta": "Saber mais",
   "estimatingMessage": "Calculando estimativa...",
-  "unavailableMessage": "Indisponível"
+  "unavailableMessage": "Indisponível",
+  "offlineModeTitle": "Modo offline",
+  "offlineSearchCachedMessage": "Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.",
+  "offlineEstimatesMessage": "As estimativas não estão disponíveis offline. Ligue-se para ver preços.",
+  "offlineRecoveryTitle": "Sincronização em progresso",
+  "offlineRecoveryMessage": "Sincronizando dados da sua localização..."
 }
+```

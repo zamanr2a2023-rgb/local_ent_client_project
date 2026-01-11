@@ -358,8 +358,7 @@ class _HomeMapViewState extends State<_HomeMapView>
           isCancelling: state.isCancelling,
           cancelFailed: state.cancelFailed,
         ),
-        // tripPreviewData will be null - built separately from HomeTripState context
-        tripPreviewData: null,
+        tripPreviewData: null, // Built separately via TripUiCubit state
       ),
       onEvent: onEvent,
     );

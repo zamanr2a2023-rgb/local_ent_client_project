@@ -119,6 +119,11 @@ class TripPreviewSheet extends StatelessWidget {
                         data!.estimate!.totalPrice,
                       ),
                     )
+                  else if (!data!.isOnline)
+                    _PreviewDetailRow(
+                      label: l10n.tripPreviewEstimatedFareLabel,
+                      value: '—',
+                    )
                   else
                     _PreviewDetailRow(
                       label: l10n.tripPreviewEstimatedFareLabel,
@@ -131,6 +136,11 @@ class TripPreviewSheet extends StatelessWidget {
                     _PreviewDetailRow(
                       label: l10n.tripPreviewEstimatedEtaLabel,
                       value: _formatDuration(data!.estimate!.duration),
+                    )
+                  else if (!data!.isOnline)
+                    _PreviewDetailRow(
+                      label: l10n.tripPreviewEstimatedEtaLabel,
+                      value: '—',
                     )
                   else
                     _PreviewDetailRow(

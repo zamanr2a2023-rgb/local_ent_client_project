@@ -1062,5 +1062,10 @@
   "editReservationTitle": "Edit reservation",
   "updateReservationSubmitCta": "Save changes",
   "editReservationCta": "Edit reservation",
-  "updateReservationErrorTitle": "Unable to update reservation"
+  "updateReservationErrorTitle": "Unable to update reservation",
+  "offlineModeTitle": "Offline mode",
+  "offlineSearchCachedMessage": "Showing recently searched locations. Connect to search new locations.",
+  "offlineEstimatesMessage": "Estimates are not available offline. Connect to see pricing.",
+  "offlineRecoveryTitle": "Syncing",
+  "offlineRecoveryMessage": "Synchronizing your location data..."
 }

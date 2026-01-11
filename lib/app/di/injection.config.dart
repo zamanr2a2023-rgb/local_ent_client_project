@@ -87,6 +87,8 @@ import '../../features/location/domain/repositories/location_permission_reposito
 import '../../features/location/domain/repositories/place_name_repository.dart';
 import '../../features/location/domain/repositories/place_search_repository.dart';
 import '../../features/location/domain/repositories/saved_locations_repository.dart';
+import '../../core/services/connectivity_service.dart';
+import '../services/connectivity_service_impl.dart';
 import '../../features/location/domain/usecases/get_location_permission_status.dart';
 import '../../features/location/domain/usecases/get_place_name.dart';
 import '../../features/location/domain/usecases/open_location_permission_settings.dart';
@@ -249,6 +251,7 @@ extension GetItInjectableX on GetIt {
     registerLazySingleton<SavedLocationsRepository>(
       () => InMemorySavedLocationsRepository(),
     );
+    registerLazySingleton<ConnectivityService>(() => ConnectivityServiceImpl());
     registerLazySingleton<MapPlatformDataSource>(
       () => MethodChannelMapPlatformDataSource(),
     );

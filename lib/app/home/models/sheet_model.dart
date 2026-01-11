@@ -105,6 +105,7 @@ class TripPreviewSheetData {
     this.availableDriversCount = 0,
     this.isMockData = false,
     this.isEstimating = false,
+    this.isOnline = true,
   });
 
   final String pickupLabel;
@@ -114,4 +115,5 @@ class TripPreviewSheetData {
   final int availableDriversCount;
   final bool isMockData;
   final bool isEstimating;
+  final bool isOnline;
 }

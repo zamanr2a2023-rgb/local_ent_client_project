@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import '../../../core/services/connectivity_service.dart';
 import '../../../features/location/domain/entities/device_location.dart';
 import '../../../features/location/domain/entities/place_search_result.dart';
 import '../../../features/trips/domain/entities/geo_point.dart';
@@ -17,6 +18,9 @@ abstract class PlacesService {
     required String query,
     required String locale,
   });
+
+  /// Get cached search results for a query, or null if not cached.
+  List<PlaceSearchResult>? getCachedResults(String query);
 }
 
 abstract class GeocodeService {
@@ -138,6 +142,8 @@ enum HomeTripBannerKind {
   tripCancellation,
   cancellationPolicy,
   tripUpdates,
+  offline,
+  recovery,
 }
 
 class HomeTripBanner {
@@ -194,6 +200,7 @@ class HomeTripState {
     this.isEstimating = false,
     this.isRequestingTrip = false,
     this.isCancellingTrip = false,
+    this.isOnline = true,
   });
 
   final TripUiState uiState;
@@ -216,6 +223,7 @@ class HomeTripState {
   final bool isEstimating;
   final bool isRequestingTrip;
   final bool isCancellingTrip;
+  final bool isOnline;
 
   HomeTripState copyWith({
     TripUiState? uiState,
@@ -239,6 +247,7 @@ class HomeTripState {
     bool? isEstimating,
     bool? isRequestingTrip,
     bool? isCancellingTrip,
+    bool? isOnline,
   }) {
     final resolvedBanner = clearBanner ? null : (banner ?? this.banner);
     return HomeTripState(
@@ -263,6 +272,7 @@ class HomeTripState {
       isEstimating: isEstimating ?? this.isEstimating,
       isRequestingTrip: isRequestingTrip ?? this.isRequestingTrip,
       isCancellingTrip: isCancellingTrip ?? this.isCancellingTrip,
+      isOnline: isOnline ?? this.isOnline,
     );
   }
 
@@ -280,6 +290,7 @@ class HomeTripController {
     required EstimatesService estimatesService,
     required TripService tripService,
     required CancellationPolicyService cancellationPolicyService,
+    required ConnectivityService connectivityService,
   }) : _locationService = locationService,
        _placesService = placesService,
        _geocodeService = geocodeService,
@@ -287,6 +298,7 @@ class HomeTripController {
        _estimatesService = estimatesService,
        _tripService = tripService,
        _cancellationPolicyService = cancellationPolicyService,
+       _connectivityService = connectivityService,
        _state = const HomeTripState(
          uiState: NoActiveTrip(),
          locale: 'pt-PT',
@@ -300,6 +312,7 @@ class HomeTripController {
   final EstimatesService _estimatesService;
   final TripService _tripService;
   final CancellationPolicyService _cancellationPolicyService;
+  final ConnectivityService _connectivityService;
 
   final StreamController<HomeTripState> _controller =
       StreamController<HomeTripState>.broadcast();
@@ -309,6 +322,13 @@ class HomeTripController {
   Timer? _pickupSearchDebounce;
   Timer? _destinationSearchDebounce;
   Timer? _routeDebounce;
+
+  // Sequence tokens for Latest Wins concurrency pattern
+  int _pickupSearchSequence = 0;
+  int _destinationSearchSequence = 0;
+  int _geocodeSequence = 0;
+  int _routeSequence = 0;
+  int _estimateSequence = 0;
 
   HomeTripState get state => _state;
   Stream<HomeTripState> get stream => _controller.stream;
@@ -320,8 +340,15 @@ class HomeTripController {
     );
     switch (event) {
       case HomeTripStarted(:final locale, :final clientId):
-        _emit(_state.copyWith(locale: locale, clientId: clientId));
+        _emit(
+          _state.copyWith(
+            locale: locale,
+            clientId: clientId,
+            isOnline: _connectivityService.isOnline,
+          ),
+        );
         _startLocationWatch();
+        _startConnectivityWatch();
         await _loadCancellationPolicy();
         _transitionTo(const PickupSelectionState());
       case PickupQueryChanged(:final query):
@@ -440,6 +467,45 @@ class HomeTripController {
     );
   }
 
+  void _startConnectivityWatch() {
+    _connectivityService.onConnectivityChanged.listen(
+      (isOnline) {
+        log(
+          'HomeTripController: connectivity changed isOnline=$isOnline.',
+          name: 'HomeTripController',
+        );
+        _emit(_state.copyWith(isOnline: isOnline));
+
+        if (isOnline) {
+          // Online restored: trigger sync of estimates if location pair is set
+          if (_state.pickupPoint != null && _state.destinationPoint != null) {
+            log(
+              'HomeTripController: reconnected, syncing estimates.',
+              name: 'HomeTripController',
+            );
+            _scheduleRouteUpdate();
+          }
+        } else {
+          // Offline: show offline banner
+          _emitBanner(
+            const HomeTripBanner(
+              id: 'offline-mode',
+              kind: HomeTripBannerKind.offline,
+            ),
+          );
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        log(
+          'HomeTripController: connectivity stream failed.',
+          name: 'HomeTripController',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      },
+    );
+  }
+
   Future<void> _loadCancellationPolicy() async {
     try {
       final policy = await _cancellationPolicyService.fetchPolicy();
@@ -471,8 +537,9 @@ class HomeTripController {
       _emit(_state.copyWith(pickupSuggestions: const []));
       return;
     }
+    final sequence = ++_pickupSearchSequence;
     _pickupSearchDebounce = Timer(const Duration(milliseconds: 350), () async {
-      await _searchPlaces(query: trimmed, isPickup: true);
+      await _searchPlaces(query: trimmed, isPickup: true, sequence: sequence);
     });
   }
 
@@ -483,10 +550,15 @@ class HomeTripController {
       _emit(_state.copyWith(destinationSuggestions: const []));
       return;
     }
+    final sequence = ++_destinationSearchSequence;
     _destinationSearchDebounce = Timer(
       const Duration(milliseconds: 350),
       () async {
-        await _searchPlaces(query: trimmed, isPickup: false);
+        await _searchPlaces(
+          query: trimmed,
+          isPickup: false,
+          sequence: sequence,
+        );
       },
     );
   }
@@ -494,12 +566,25 @@ class HomeTripController {
   Future<void> _searchPlaces({
     required String query,
     required bool isPickup,
+    required int sequence,
   }) async {
     try {
       final results = await _placesService.searchPlaces(
         query: query,
         locale: _state.locale,
       );
+      // Latest Wins: drop stale responses
+      final currentSequence = isPickup
+          ? _pickupSearchSequence
+          : _destinationSearchSequence;
+      if (sequence != currentSequence) {
+        log(
+          'HomeTripController: dropping stale search response '
+          '${isPickup ? 'pickup' : 'destination'} sequence=$sequence current=$currentSequence.',
+          name: 'HomeTripController',
+        );
+        return;
+      }
       log(
         'HomeTripController: search ${isPickup ? 'pickup' : 'destination'} '
         'query="$query" results=${results.length}.',
@@ -515,15 +600,49 @@ class HomeTripController {
       );
     } catch (error, stackTrace) {
       log(
-        'HomeTripController: search failed.',
+        'HomeTripController: search failed, checking cache.',
         name: 'HomeTripController',
         error: error,
         stackTrace: stackTrace,
       );
+
+      // Offline: try to return cached results
+      final cachedResults = _placesService.getCachedResults(query);
+      if (cachedResults != null && cachedResults.isNotEmpty) {
+        log(
+          'HomeTripController: returning ${cachedResults.length} cached results for "$query".',
+          name: 'HomeTripController',
+        );
+        _emit(
+          _state.copyWith(
+            pickupSuggestions: isPickup
+                ? cachedResults
+                : _state.pickupSuggestions,
+            destinationSuggestions: isPickup
+                ? _state.destinationSuggestions
+                : cachedResults,
+          ),
+        );
+        // Show offline banner
+        if (!_state.isOnline) {
+          _emitBanner(
+            const HomeTripBanner(
+              id: 'search-offline-cached',
+              kind: HomeTripBannerKind.offline,
+            ),
+          );
+        }
+        return;
+      }
+
+      // No cache, no connection: show offline message
+      final bannerKind = !_state.isOnline
+          ? HomeTripBannerKind.offline
+          : HomeTripBannerKind.places;
       _emitBanner(
-        const HomeTripBanner(
-          id: 'places-search-failed',
-          kind: HomeTripBannerKind.places,
+        HomeTripBanner(
+          id: !_state.isOnline ? 'search-offline' : 'places-search-failed',
+          kind: bannerKind,
         ),
       );
     }
@@ -564,7 +683,8 @@ class HomeTripController {
     bool shouldUpdateQuery = true,
   }) async {
     _emit(_state.copyWith(pickupPoint: point));
-    final label = await _reverseGeocode(point);
+    final sequence = ++_geocodeSequence;
+    final label = await _reverseGeocode(point, sequence: sequence);
     if (label != null) {
       _emit(
         _state.copyWith(
@@ -581,7 +701,8 @@ class HomeTripController {
     bool shouldUpdateQuery = true,
   }) async {
     _emit(_state.copyWith(destinationPoint: point));
-    final label = await _reverseGeocode(point);
+    final sequence = ++_geocodeSequence;
+    final label = await _reverseGeocode(point, sequence: sequence);
     if (label != null) {
       _emit(
         _state.copyWith(
@@ -593,12 +714,23 @@ class HomeTripController {
     _scheduleRouteUpdate();
   }
 
-  Future<String?> _reverseGeocode(GeoPoint point) async {
+  Future<String?> _reverseGeocode(
+    GeoPoint point, {
+    required int sequence,
+  }) async {
     try {
       final label = await _geocodeService.reverseGeocode(
         point: point,
         locale: _state.locale,
       );
+      // Latest Wins: drop stale responses
+      if (sequence != _geocodeSequence) {
+        log(
+          'HomeTripController: dropping stale geocode response sequence=$sequence current=$_geocodeSequence.',
+          name: 'HomeTripController',
+        );
+        return null;
+      }
       log(
         'HomeTripController: reverse geocode resolved=${label != null}.',
         name: 'HomeTripController',
@@ -627,12 +759,20 @@ class HomeTripController {
       return;
     }
     _emit(_state.copyWith(isRouting: true, isEstimating: true));
+    final routeSequence = ++_routeSequence;
+    final estimateSequence = ++_estimateSequence;
     _routeDebounce = Timer(const Duration(milliseconds: 400), () async {
-      await _updateRouteAndEstimate();
+      await _updateRouteAndEstimate(
+        routeSequence: routeSequence,
+        estimateSequence: estimateSequence,
+      );
     });
   }
 
-  Future<void> _updateRouteAndEstimate() async {
+  Future<void> _updateRouteAndEstimate({
+    required int routeSequence,
+    required int estimateSequence,
+  }) async {
     final pickup = _state.pickupPoint;
     final destination = _state.destinationPoint;
     if (pickup == null || destination == null) {
@@ -645,6 +785,15 @@ class HomeTripController {
         pickup: pickup,
         destination: destination,
       );
+      // Latest Wins: drop stale route responses
+      if (routeSequence != _routeSequence) {
+        log(
+          'HomeTripController: dropping stale route response sequence=$routeSequence current=$_routeSequence.',
+          name: 'HomeTripController',
+        );
+        _emit(_state.copyWith(isRouting: false));
+        return;
+      }
       log(
         'HomeTripController: route built distance=${route.distanceMeters}.',
         name: 'HomeTripController',
@@ -671,6 +820,15 @@ class HomeTripController {
         destination: destination,
         route: route,
       );
+      // Latest Wins: drop stale estimate responses
+      if (estimateSequence != _estimateSequence) {
+        log(
+          'HomeTripController: dropping stale estimate response sequence=$estimateSequence current=$_estimateSequence.',
+          name: 'HomeTripController',
+        );
+        _emit(_state.copyWith(isEstimating: false));
+        return;
+      }
       log(
         'HomeTripController: estimate updated price=${estimate.totalPrice}.',
         name: 'HomeTripController',
