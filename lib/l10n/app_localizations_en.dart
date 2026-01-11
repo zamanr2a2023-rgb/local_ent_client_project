@@ -2017,6 +2017,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tripIdTitle => 'Trip ID';
+
+  @override
+  String get tripReceiptTitle => 'Trip receipt';
+
+  @override
+  String get totalFareLabel => 'Total fare';
+
+  @override
+  String get fareMultiplierLabel => 'Fare multiplier';
+
+  @override
+  String get doneCta => 'Done';
+
+  @override
   String tripRouteSummary(Object pickup, Object destination) {
     return 'Pickup $pickup → $destination';
   }

@@ -91,6 +91,8 @@ class HomeUiEventController {
         unawaited(hydratePresentation(context, allowResetOnEmpty: true));
       case 'reset-request':
         _resetRequest();
+      case 'receipt-done':
+        _resetRequest();
       default:
         log(
           'HomeUiEventController: unhandled primary cta $ctaId.',
@@ -456,6 +458,7 @@ class HomeUiEventController {
       'HomeUiEventController: resetting request flow.',
       name: 'HomeUiEventController',
     );
+    unawaited(_requestRideCubit.resetRequest());
     _tripUiCubit.resetRequest();
   }
 

@@ -268,11 +268,22 @@ SheetModel _sheetForState(
     case InTripState():
     case ArrivedDestinationState():
     case FinalizationWindowState():
-    case CompletedReceiptState():
       return SheetModel(
         id: 'trip-tracking',
         presentation: presentation,
         title: l10n.tripTrackingTitle,
+        allowedSnapPoints: allowedSnapPoints,
+        defaultSnap: defaultSnap,
+        allowsDragging: allowsDragging,
+        scrimBehavior: scrimBehavior,
+        expandsOnKeyboard: expandsOnKeyboard,
+        backBehavior: backBehavior,
+      );
+    case CompletedReceiptState():
+      return SheetModel(
+        id: 'trip-receipt',
+        presentation: presentation,
+        title: l10n.tripReceiptTitle,
         allowedSnapPoints: allowedSnapPoints,
         defaultSnap: defaultSnap,
         allowsDragging: allowsDragging,

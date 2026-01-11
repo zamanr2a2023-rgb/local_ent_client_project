@@ -13,6 +13,7 @@ import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../location/domain/entities/saved_location.dart';
 import '../models/sheet_body_kind.dart';
 import '../models/sheet_suggestion.dart';
+import 'sheets/receipt_sheet.dart';
 import 'sheets/requesting_trip_sheet.dart';
 import 'sheets/trip_preview_sheet.dart';
 import 'sheets/trip_tracking_sheet.dart';
@@ -237,6 +238,20 @@ class SheetBodyBuilder {
           );
         }
         return TripTrackingSheet(data: tripTrackingData, onEvent: onEvent);
+      case SheetBodyKind.receipt:
+        final tripTrackingData = fields.tripTrackingData;
+        if (tripTrackingData == null) {
+          return AppStateView(
+            variant: AppStateViewVariant.empty,
+            title: context.l10n.tripReceiptTitle,
+            message: context.l10n.tripDataUnavailableMessage,
+          );
+        }
+        return ReceiptSheet(
+          data: tripTrackingData,
+          onDone: () =>
+              onEvent(const PrimaryCtaTriggered(ctaId: 'receipt-done')),
+        );
     }
   }
 }

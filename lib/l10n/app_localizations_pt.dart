@@ -2057,6 +2057,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get tripIdTitle => 'ID da viagem';
+
+  @override
+  String get tripReceiptTitle => 'Recibo da viagem';
+
+  @override
+  String get totalFareLabel => 'Valor total';
+
+  @override
+  String get fareMultiplierLabel => 'Multiplicador da tarifa';
+
+  @override
+  String get doneCta => 'Concluir';
+
+  @override
   String tripRouteSummary(Object pickup, Object destination) {
     return 'Recolha $pickup → $destination';
   }
@@ -4321,6 +4336,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String tripIdLabel(Object id) {
     return 'Viagem $id';
   }
+
+  @override
+  String get tripIdTitle => 'ID da viagem';
+
+  @override
+  String get tripReceiptTitle => 'Recibo da viagem';
+
+  @override
+  String get totalFareLabel => 'Valor total';
+
+  @override
+  String get fareMultiplierLabel => 'Multiplicador da tarifa';
+
+  @override
+  String get doneCta => 'Concluir';
 
   @override
   String tripRouteSummary(Object pickup, Object destination) {

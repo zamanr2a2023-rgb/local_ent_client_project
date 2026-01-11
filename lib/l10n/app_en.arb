@@ -391,6 +391,11 @@
       "id": {}
     }
   },
+  "tripIdTitle": "Trip ID",
+  "tripReceiptTitle": "Trip receipt",
+  "totalFareLabel": "Total fare",
+  "fareMultiplierLabel": "Fare multiplier",
+  "doneCta": "Done",
   "tripRouteSummary": "Pickup {pickup} → {destination}",
   "@tripRouteSummary": {
     "placeholders": {

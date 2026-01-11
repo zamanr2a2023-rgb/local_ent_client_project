@@ -499,7 +499,7 @@ class _HomeMapViewState extends State<_HomeMapView>
       InTripState() ||
       ArrivedDestinationState() ||
       FinalizationWindowState() ||
-      CompletedReceiptState() => SheetBodyKind.activeTrip,
+      CompletedReceiptState() => SheetBodyKind.receipt,
     };
   }
 

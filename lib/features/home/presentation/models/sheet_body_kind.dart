@@ -5,4 +5,5 @@ enum SheetBodyKind {
   tripPreview,
   requestingTrip,
   activeTrip,
+  receipt,
 }

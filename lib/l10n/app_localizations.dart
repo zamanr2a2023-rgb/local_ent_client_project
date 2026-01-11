@@ -3680,6 +3680,36 @@ abstract class AppLocalizations {
   /// **'Viagem {id}'**
   String tripIdLabel(Object id);
 
+  /// No description provided for @tripIdTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ID da viagem'**
+  String get tripIdTitle;
+
+  /// No description provided for @tripReceiptTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recibo da viagem'**
+  String get tripReceiptTitle;
+
+  /// No description provided for @totalFareLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor total'**
+  String get totalFareLabel;
+
+  /// No description provided for @fareMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador da tarifa'**
+  String get fareMultiplierLabel;
+
+  /// No description provided for @doneCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluir'**
+  String get doneCta;
+
   /// No description provided for @tripRouteSummary.
   ///
   /// In pt_PT, this message translates to:

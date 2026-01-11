@@ -1042,6 +1042,11 @@
       "id": {}
     }
   },
+  "tripIdTitle": "ID da viagem",
+  "tripReceiptTitle": "Recibo da viagem",
+  "totalFareLabel": "Valor total",
+  "fareMultiplierLabel": "Multiplicador da tarifa",
+  "doneCta": "Concluir",
   "tripRouteSummary": "Recolha {pickup} → {destination}",
   "@tripRouteSummary": {
     "placeholders": {
