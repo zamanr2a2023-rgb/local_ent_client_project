@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import 'app_text_field.dart';
+
+class AppSearchField extends StatelessWidget {
+  const AppSearchField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.labelText,
+    this.hintText,
+    this.textInputAction,
+    this.onChanged,
+    this.onSubmitted,
+    this.enabled = true,
+  });
+
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? labelText;
+  final String? hintText;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTextField(
+      controller: controller,
+      focusNode: focusNode,
+      labelText: labelText,
+      hintText: hintText,
+      prefixIcon: const Icon(Icons.search),
+      textInputAction: textInputAction,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      enabled: enabled,
+    );
+  }
+}

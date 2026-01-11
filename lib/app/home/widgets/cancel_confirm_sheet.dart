@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../features/tariffs/domain/repositories/tariff_repository.dart';
 import '../../../features/trips/domain/entities/trip_status.dart';
 import '../../l10n/app_localizations_ext.dart';
-import '../../l10n/number_formatters.dart';
+import 'package:intl/intl.dart';
 import '../../theme/semantic/app_spacing_semantics.dart';
 import '../../widgets/app_bottom_sheet.dart';
 import '../../widgets/app_button.dart';
@@ -129,20 +129,20 @@ class CancelConfirmSheet extends StatelessWidget {
       return null;
     }
 
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+
     try {
       final tariffRepository = di.serviceLocator.get<TariffRepository>();
       final tariffConfig = await tariffRepository.fetchTariffConfig();
 
       final feeCents = _cancellationFeeForStatus(tripStatus!, tariffConfig);
 
-      // Capture l10n before async gap
-      final l10n = context.l10n;
-
       if (feeCents == 0) {
         return l10n.cancelTripNoFeeMessage;
       }
 
-      final feeAmount = formatCurrency(context, feeCents / 100.0);
+      final feeAmount = _formatCurrency(locale, feeCents / 100.0);
 
       if (tripStatus == TripStatus.arrived) {
         return l10n.cancelTripAfterArrivalFeeMessage(feeAmount);
@@ -156,8 +156,6 @@ class CancelConfirmSheet extends StatelessWidget {
         error: error,
         stackTrace: stackTrace,
       );
-      // Capture l10n before returning
-      final l10n = context.l10n;
       return l10n.cancelTripFeeUnavailableMessage;
     }
   }
@@ -176,5 +174,14 @@ class CancelConfirmSheet extends StatelessWidget {
     final minutes = policy!.freeCancellationWindow.inMinutes;
     final durationLabel = context.l10n.durationMinutesValue(minutes);
     return context.l10n.cancelRequestPolicyWindowMessage(durationLabel);
+  }
+
+  String _formatCurrency(String locale, double value) {
+    final formatter = NumberFormat.currency(
+      locale: locale,
+      symbol: '€',
+      decimalDigits: 2,
+    );
+    return formatter.format(value);
   }
 }

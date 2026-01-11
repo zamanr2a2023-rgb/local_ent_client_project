@@ -11,6 +11,7 @@ import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../bloc/client_request_ride_cubit.dart';
+import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 
 class HomeUiEventController {
@@ -19,15 +20,18 @@ class HomeUiEventController {
     required ClientRequestRideCubit requestRideCubit,
     required CancellationPolicyService cancellationPolicyService,
     required String clientId,
+    required HomeSearchCubit searchCubit,
   }) : _tripUiCubit = tripUiCubit,
        _requestRideCubit = requestRideCubit,
        _cancellationPolicyService = cancellationPolicyService,
-       _clientId = clientId;
+       _clientId = clientId,
+       _searchCubit = searchCubit;
 
   final TripUiCubit _tripUiCubit;
   final ClientRequestRideCubit _requestRideCubit;
   final CancellationPolicyService _cancellationPolicyService;
   final String _clientId;
+  final HomeSearchCubit _searchCubit;
 
   Future<void> handle(BuildContext context, ui_event.UiEvent event) async {
     log(
@@ -48,7 +52,7 @@ class HomeUiEventController {
             isPickup: actionId.contains('pickup'),
           );
         } else {
-          await _handleSheetAction(context, actionId);
+          await _handleSheetAction(context, actionId, metadata);
         }
       case ui_event.CancelRequestPressed():
         await _handleCancelPressed(context);
@@ -95,20 +99,32 @@ class HomeUiEventController {
     }
   }
 
-  Future<void> _handleSheetAction(BuildContext context, String actionId) async {
+  Future<void> _handleSheetAction(
+    BuildContext context,
+    String actionId,
+    Map<String, dynamic>? metadata,
+  ) async {
     log(
       'HomeUiEventController: sheet action triggered id=$actionId.',
       name: 'HomeUiEventController',
     );
     switch (actionId) {
       case 'pickup-query-changed':
-        // Query change handled by HomeTripController via event dispatch
-        // This is a no-op at UI level
-        break;
+        _handleQueryChanged(
+          context,
+          query: _queryFromMetadata(metadata),
+          isPickup: true,
+        );
       case 'destination-query-changed':
-        // Query change handled by HomeTripController via event dispatch
-        // This is a no-op at UI level
-        break;
+        _handleQueryChanged(
+          context,
+          query: _queryFromMetadata(metadata),
+          isPickup: false,
+        );
+      case 'select-pickup-suggestion':
+        _handleSuggestionSelection(metadata, isPickup: true);
+      case 'select-destination-suggestion':
+        _handleSuggestionSelection(metadata, isPickup: false);
       case 'cancel-pickup':
         _resetSelection();
       case 'back-to-pickup':
@@ -136,6 +152,7 @@ class HomeUiEventController {
   }) {
     final latitude = metadata['latitude'] as double?;
     final longitude = metadata['longitude'] as double?;
+    final label = metadata['label'] as String? ?? '';
     if (latitude == null || longitude == null) {
       log(
         'HomeUiEventController: invalid saved location metadata.',
@@ -150,10 +167,82 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     if (isPickup) {
+      _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
     } else {
+      _searchCubit.setDestinationQuery(label);
       _tripUiCubit.updateDestinationPoint(point);
     }
+  }
+
+  void _handleQueryChanged(
+    BuildContext context, {
+    required String query,
+    required bool isPickup,
+  }) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    log(
+      'HomeUiEventController: query changed '
+      'isPickup=$isPickup locale=$locale.',
+      name: 'HomeUiEventController',
+    );
+    if (isPickup) {
+      _searchCubit.updatePickupQuery(query: query, locale: locale);
+    } else {
+      _searchCubit.updateDestinationQuery(query: query, locale: locale);
+    }
+  }
+
+  String _queryFromMetadata(Map<String, dynamic>? metadata) {
+    final query = metadata?['query'];
+    if (query is String) {
+      return query;
+    }
+    return '';
+  }
+
+  void _handleSuggestionSelection(
+    Map<String, dynamic>? metadata, {
+    required bool isPickup,
+  }) {
+    if (metadata == null) {
+      log(
+        'HomeUiEventController: suggestion metadata missing.',
+        name: 'HomeUiEventController',
+      );
+      return;
+    }
+    final label = metadata['label'];
+    final latitude = metadata['latitude'];
+    final longitude = metadata['longitude'];
+    if (label is! String || latitude is! double || longitude is! double) {
+      log(
+        'HomeUiEventController: invalid suggestion metadata.',
+        name: 'HomeUiEventController',
+      );
+      return;
+    }
+    final point = GeoPoint(latitude: latitude, longitude: longitude);
+    log(
+      'HomeUiEventController: suggestion selected '
+      'isPickup=$isPickup label=$label.',
+      name: 'HomeUiEventController',
+    );
+    if (isPickup) {
+      _searchCubit.setPickupQuery(label);
+      _tripUiCubit.updatePickupPoint(point);
+      return;
+    }
+
+    _searchCubit.setDestinationQuery(label);
+    final current = _tripUiCubit.state;
+    if (current is NoActiveTrip) {
+      _tripUiCubit.transitionTo(
+        PickupSelectionState(selectedDestination: point),
+      );
+      return;
+    }
+    _tripUiCubit.updateDestinationPoint(point);
   }
 
   void _confirmPickup() {
@@ -161,10 +250,20 @@ class HomeUiEventController {
       'HomeUiEventController: confirm pickup selection.',
       name: 'HomeUiEventController',
     );
-    if (_tripUiCubit.state is NoActiveTrip) {
+    final current = _tripUiCubit.state;
+    if (current is NoActiveTrip) {
       _tripUiCubit.transitionTo(const PickupSelectionState());
+      return;
     }
-    _tripUiCubit.transitionTo(const DestinationSelectionState());
+    if (current is PickupSelectionState) {
+      _tripUiCubit.transitionTo(
+        DestinationSelectionState(
+          selectedPickup: current.selectedPickup,
+          selectedDestination: current.selectedDestination,
+        ),
+      );
+      return;
+    }
   }
 
   void _confirmDestination() {

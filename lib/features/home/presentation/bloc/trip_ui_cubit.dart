@@ -97,7 +97,12 @@ class TripUiCubit extends Cubit<TripUiState> {
 
     final current = state;
     if (current is PickupSelectionState) {
-      emit(PickupSelectionState(selectedPickup: point));
+      emit(
+        PickupSelectionState(
+          selectedPickup: point,
+          selectedDestination: current.selectedDestination,
+        ),
+      );
     } else if (current is DestinationSelectionState) {
       emit(
         DestinationSelectionState(
@@ -123,7 +128,14 @@ class TripUiCubit extends Cubit<TripUiState> {
     );
 
     final current = state;
-    if (current is DestinationSelectionState) {
+    if (current is PickupSelectionState) {
+      emit(
+        PickupSelectionState(
+          selectedPickup: current.selectedPickup,
+          selectedDestination: point,
+        ),
+      );
+    } else if (current is DestinationSelectionState) {
       emit(
         DestinationSelectionState(
           selectedPickup: current.selectedPickup,
@@ -145,7 +157,16 @@ class TripUiCubit extends Cubit<TripUiState> {
       'TripUiCubit: pickup confirmed, transitioning to destination selection.',
       name: 'TripUiCubit',
     );
-    transitionTo(DestinationSelectionState(selectedPickup: pickupPoint));
+    final current = state;
+    final selectedDestination = current is PickupSelectionState
+        ? current.selectedDestination
+        : null;
+    transitionTo(
+      DestinationSelectionState(
+        selectedPickup: pickupPoint,
+        selectedDestination: selectedDestination,
+      ),
+    );
   }
 
   void confirmDestination(GeoPoint destinationPoint) {
