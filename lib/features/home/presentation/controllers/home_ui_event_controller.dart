@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:developer';
+
+import '../../../trips/domain/entities/trip.dart';
 
 import 'package:flutter/material.dart';
 
@@ -33,7 +36,7 @@ class HomeUiEventController {
     );
     switch (event) {
       case ui_event.PrimaryCtaTriggered(:final ctaId):
-        _handlePrimaryCta(ctaId);
+        _handlePrimaryCta(context, ctaId);
       case ui_event.SheetActionTriggered(:final actionId):
         await _handleSheetAction(context, actionId);
       case ui_event.CancelRequestPressed():
@@ -57,7 +60,7 @@ class HomeUiEventController {
     }
   }
 
-  void _handlePrimaryCta(String ctaId) {
+  void _handlePrimaryCta(BuildContext context, String ctaId) {
     log(
       'HomeUiEventController: primary cta triggered id=$ctaId.',
       name: 'HomeUiEventController',
@@ -70,6 +73,7 @@ class HomeUiEventController {
       case 'request-ride':
         _requestTrip();
       case 'retry-request':
+        unawaited(hydratePresentation(context, allowResetOnEmpty: true));
       case 'reset-request':
         _resetRequest();
       default:
@@ -237,6 +241,43 @@ class HomeUiEventController {
       );
       await handle(context, const ui_event.CancelTripConfirmed());
     }
+  }
+
+  Future<void> hydratePresentation(
+    BuildContext context, {
+    bool allowResetOnEmpty = false,
+  }) async {
+    log(
+      'HomeUiEventController: hydrate presentation started.',
+      name: 'HomeUiEventController',
+    );
+
+    Trip? hydratedTrip;
+    try {
+      hydratedTrip = await _requestRideCubit.hydrateActiveTrip();
+    } catch (error, stackTrace) {
+      log(
+        'HomeUiEventController: hydration failed.',
+        name: 'HomeUiEventController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _tripUiCubit.transitionTo(const RecoveryRequiredState());
+      return;
+    }
+
+    if (hydratedTrip == null) {
+      log(
+        'HomeUiEventController: no active trip found during hydration.',
+        name: 'HomeUiEventController',
+      );
+      if (allowResetOnEmpty) {
+        _tripUiCubit.transitionTo(const NoActiveTrip());
+      }
+      return;
+    }
+
+    _tripUiCubit.hydrateFromStatus(hydratedTrip.status);
   }
 
   void _handleCancelTripConfirmed() {

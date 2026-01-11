@@ -21,6 +21,7 @@ import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/domain/repositories/trips_repository.dart';
 import '../models/driver_details_status.dart';
 
 class ClientRequestRideState {
@@ -112,6 +113,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     required FetchVehicleUseCase fetchVehicleUseCase,
     required CanRequestExtensionUseCase canRequestExtensionUseCase,
     required RequestTripExtensionUseCase requestTripExtensionUseCase,
+    required TripsRepository tripsRepository,
   }) : _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
        _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
@@ -122,6 +124,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
        _fetchVehicleUseCase = fetchVehicleUseCase,
        _canRequestExtensionUseCase = canRequestExtensionUseCase,
        _requestTripExtensionUseCase = requestTripExtensionUseCase,
+       _tripsRepository = tripsRepository,
        super(
          const ClientRequestRideState(
            mapStatus: ClientRequestMapStatus.loading,
@@ -139,7 +142,58 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   final FetchVehicleUseCase _fetchVehicleUseCase;
   final CanRequestExtensionUseCase _canRequestExtensionUseCase;
   final RequestTripExtensionUseCase _requestTripExtensionUseCase;
+  final TripsRepository _tripsRepository;
   StreamSubscription<Trip>? _tripSubscription;
+
+  /// Hydrates the cubit from server state if an active trip exists.
+  /// Returns the hydrated trip or null if none found.
+  Future<Trip?> hydrateActiveTrip() async {
+    final clientId = state.clientId;
+    if (clientId == null) {
+      return null;
+    }
+
+    try {
+      final trips = await _tripsRepository.fetchTrips();
+      final active = trips.where((trip) => !_isTerminalStatus(trip.status));
+      if (active.isEmpty) {
+        return null;
+      }
+      final trip = active.first;
+
+      emit(
+        state.copyWith(
+          activeTrip: trip,
+          requestStatus: _statusForTrip(trip.status),
+          isRequesting: false,
+          isCancelling: false,
+          cancelFailed: false,
+          driverDetailsStatus: DriverDetailsStatus.loading,
+        ),
+      );
+
+      await _watchTrip(trip.id);
+      _loadDriverDetails(trip);
+      return trip;
+    } catch (error, stackTrace) {
+      log(
+        'ClientRequestRideCubit: hydrateActiveTrip failed.',
+        name: 'ClientRequestRideCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  bool _isTerminalStatus(TripStatus status) {
+    return status == TripStatus.finalized ||
+        status == TripStatus.charged ||
+        status == TripStatus.cancelledByClient ||
+        status == TripStatus.cancelledByDriver ||
+        status == TripStatus.noShow ||
+        status == TripStatus.declined;
+  }
 
   Future<void> load({required String clientId}) async {
     log(

@@ -27,6 +27,7 @@ import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
+import '../../../trips/domain/repositories/trips_repository.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../bloc/client_request_ride_cubit.dart';
@@ -71,6 +72,7 @@ class HomeMapScreen extends StatelessWidget {
                 serviceLocator<CanRequestExtensionUseCase>(),
             requestTripExtensionUseCase:
                 serviceLocator<RequestTripExtensionUseCase>(),
+            tripsRepository: serviceLocator<TripsRepository>(),
           ),
         ),
       ],
@@ -99,7 +101,7 @@ class _HomeMapView extends StatefulWidget {
   State<_HomeMapView> createState() => _HomeMapViewState();
 }
 
-class _HomeMapViewState extends State<_HomeMapView> {
+class _HomeMapViewState extends State<_HomeMapView> with WidgetsBindingObserver {
   static const CameraPosition _defaultCamera = CameraPosition(
     target: LatLng(38.7223, -9.1393),
     zoom: 12,
@@ -113,12 +115,33 @@ class _HomeMapViewState extends State<_HomeMapView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final sessionState = context.read<SessionBloc>().state;
     if (sessionState is SessionAuthenticated) {
       context.read<ClientRequestRideCubit>().load(
         clientId: sessionState.profile.id,
       );
+      // Hydrate presentation after initial load attempt
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = context.read<HomeUiEventController>();
+        unawaited(controller.hydratePresentation(context));
+      });
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed) {
+      final controller = context.read<HomeUiEventController>();
+      unawaited(controller.hydratePresentation(context));
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
