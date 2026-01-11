@@ -2,7 +2,7 @@ import 'banner_model.dart';
 import 'primary_cta_model.dart';
 import 'sheet_action_model.dart';
 import 'sheet_behavior_policy.dart';
-import '../../home/controller/home_trip_controller.dart';
+import '../../../features/home/domain/entities/trip_preview.dart';
 
 class SheetModel {
   SheetModel({

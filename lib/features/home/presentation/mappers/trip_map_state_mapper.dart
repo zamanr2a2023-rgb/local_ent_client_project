@@ -6,7 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../map/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
-import '../../../../app/home/controller/home_trip_controller.dart';
+import '../../domain/entities/trip_preview.dart';
 import '../../../../app/home/models/map_overlay_model.dart';
 import '../../../../app/home/models/map_state.dart';
 

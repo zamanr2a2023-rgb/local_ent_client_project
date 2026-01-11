@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import '../../../features/home/domain/entities/trip_preview.dart';
 import '../controller/home_trip_controller.dart';
 
 class MockCancellationPolicyService implements CancellationPolicyService {

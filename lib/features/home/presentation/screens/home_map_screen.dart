@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../app/config/app_config.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/home_model_mapper.dart';
@@ -40,6 +41,7 @@ import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 import '../controllers/home_ui_event_controller.dart';
 import '../mappers/trip_map_state_mapper.dart';
+import '../../domain/use_cases/build_trip_preview.dart';
 import '../models/home_trip_defaults.dart';
 import '../models/sheet_body_kind.dart';
 import '../models/sheet_suggestion.dart';
@@ -81,6 +83,10 @@ class HomeMapScreen extends StatelessWidget {
             requestTripExtensionUseCase:
                 serviceLocator<RequestTripExtensionUseCase>(),
             tripsRepository: serviceLocator<TripsRepository>(),
+            buildTripPreviewUseCase: serviceLocator<BuildTripPreviewUseCase>(),
+            cancellationPolicyService:
+                serviceLocator<CancellationPolicyService>(),
+            appConfig: serviceLocator<AppConfig>(),
           ),
         ),
         BlocProvider(
@@ -233,6 +239,7 @@ class _HomeMapViewState extends State<_HomeMapView>
           routeColor: Theme.of(context).colorScheme.primary,
           pickupLabel: context.l10n.pickupLabel,
           destinationLabel: context.l10n.destinationLabel,
+          previewRoute: requestState.previewRoute,
         );
         _logMapState(mapState);
         final homeModel = deriveHomeModel(
@@ -404,11 +411,11 @@ class _HomeMapViewState extends State<_HomeMapView>
                         state.activeTrip?.dropoff ?? state.destinationPoint!,
                       )
                     : '',
-                estimate: null,
-                cancellationPolicy: null,
+                estimate: state.previewEstimate,
+                cancellationPolicy: state.previewCancellationPolicy,
                 availableDriversCount: state.drivers.length,
-                isMockData: false,
-                isEstimating: false,
+                isMockData: state.isMockData,
+                isEstimating: state.isEstimating,
                 isOnline: state.mapStatus == ClientRequestMapStatus.ready,
               )
             : null,

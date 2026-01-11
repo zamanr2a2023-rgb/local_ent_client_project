@@ -6,6 +6,7 @@ import '../../../trips/domain/entities/trip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/home/controller/home_trip_controller.dart';
+import '../../domain/entities/trip_preview.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
@@ -173,9 +174,11 @@ class HomeUiEventController {
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
+      _requestRideCubit.updatePickupPoint(point);
     } else {
       _searchCubit.setDestinationQuery(label);
       _tripUiCubit.updateDestinationPoint(point);
+      _requestRideCubit.updateDestinationPoint(point);
     }
   }
 
@@ -235,6 +238,7 @@ class HomeUiEventController {
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
+      _requestRideCubit.updatePickupPoint(point);
       return;
     }
 
@@ -244,9 +248,11 @@ class HomeUiEventController {
       _tripUiCubit.transitionTo(
         PickupSelectionState(selectedDestination: point),
       );
+      _requestRideCubit.updateDestinationPoint(point);
       return;
     }
     _tripUiCubit.updateDestinationPoint(point);
+    _requestRideCubit.updateDestinationPoint(point);
   }
 
   void _confirmPickup() {
@@ -325,6 +331,7 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.transitionTo(const NoActiveTrip());
+    _requestRideCubit.clearPreviewSelection();
   }
 
   void _handleUseCurrentLocation() {
@@ -477,6 +484,7 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.updatePickupPoint(point);
+    _requestRideCubit.updatePickupPoint(point);
   }
 
   void _handleDestinationMoved(GeoPoint point) {
@@ -486,5 +494,6 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.updateDestinationPoint(point);
+    _requestRideCubit.updateDestinationPoint(point);
   }
 }

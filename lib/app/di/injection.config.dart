@@ -24,6 +24,7 @@ import '../../features/fleet/data/repositories/mock_fleet_repository.dart';
 import '../../features/fleet/domain/repositories/fleet_repository.dart';
 import '../../features/fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../features/fleet/domain/use_cases/fetch_fleet_vehicles.dart';
+import '../../features/home/domain/use_cases/build_trip_preview.dart';
 import '../../features/trips/data/repositories/mock_trip_repository.dart';
 import '../../features/trips/domain/repositories/trips_repository.dart';
 import '../../features/trips/domain/use_cases/assign_driver.dart';
@@ -362,6 +363,13 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<ComputeFareUseCase>(
       () => ComputeFareUseCase(get<PricingRepository>()),
+    );
+    registerFactory<BuildTripPreviewUseCase>(
+      () => BuildTripPreviewUseCase(
+        pricingRepository: get<PricingRepository>(),
+        tariffRepository: get<TariffRepository>(),
+        clock: get<Clock>(),
+      ),
     );
     registerFactory<ApplyChargeUseCase>(
       () => ApplyChargeUseCase(get<BalanceRepository>()),

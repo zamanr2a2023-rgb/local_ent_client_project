@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/home/controller/home_trip_controller.dart';
+import '../../../domain/entities/trip_preview.dart';
 import '../../../../../app/home/models/sheet_model.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
