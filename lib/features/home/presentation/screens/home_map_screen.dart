@@ -14,6 +14,7 @@ import '../../../../app/home/models/sheet_behavior_policy.dart';
 import '../../../../app/home/models/sheet_model.dart';
 import '../../../../app/home/models/ui_event.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/app_sheet_tokens.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/widgets/app_sheet_scaffold.dart';
 import '../../../../app/widgets/app_state_view.dart';
@@ -254,7 +255,11 @@ class _HomeMapViewState extends State<_HomeMapView>
           canPop: true,
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) {
-              _handleBackButtonPressed(context, homeModel.sheet, onEvent);
+              _handleBackButtonPressed(
+                context,
+                tripUiState,
+                onEvent,
+              );
             }
           },
           child: Stack(
@@ -292,15 +297,20 @@ class _HomeMapViewState extends State<_HomeMapView>
   ///
   /// Requirement B: Back priority order (strict)
   /// 1. Dismiss modal (if any)
-  /// 2. Respect sheet back behavior (noop/delegate/keyboard)
-  /// 3. Delegate to AppSheetScaffold
-  /// 4. Delegate to controller (dispatch SheetDismissed event)
+  /// 2. Enforce policy precedence (noop → collapse → delegate)
+  /// 3. Collapse via AppSheetScaffold when allowed
+  /// 4. Delegate to controller when policy requires it
   void _handleBackButtonPressed(
     BuildContext context,
-    SheetModel sheet,
+    TripUiState tripUiState,
     ValueChanged<UiEvent> onEvent,
   ) {
-    log('HomeMapView: back button pressed', name: 'HomeMapView');
+    final policy = SheetBehaviorPolicy.backBehaviorFor(tripUiState);
+    log(
+      'HomeMapView: back button pressed state=${tripUiState.name} '
+      'policy=${policy.name}',
+      name: 'HomeMapView',
+    );
 
     // Priority 1: Dismiss modal if visible
     final rootNavigator = Navigator.of(context, rootNavigator: true);
@@ -310,13 +320,21 @@ class _HomeMapViewState extends State<_HomeMapView>
         (currentRoute == null || !currentRoute.isCurrent);
 
     if (isModalVisible) {
-      log('HomeMapView: modal visible, dismissing', name: 'HomeMapView');
+      _logBackAction(
+        tripUiState: tripUiState,
+        policy: policy,
+        action: 'modal-dismiss',
+      );
       rootNavigator.pop();
       return;
     }
 
-    if (sheet.backBehavior == SheetBackBehavior.noop) {
-      log('HomeMapView: back behavior noop, ignoring', name: 'HomeMapView');
+    if (policy == SheetBackBehavior.noop) {
+      _logBackAction(
+        tripUiState: tripUiState,
+        policy: policy,
+        action: 'noop',
+      );
       return;
     }
 
@@ -324,26 +342,81 @@ class _HomeMapViewState extends State<_HomeMapView>
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final isKeyboardVisible = keyboardHeight > 0;
 
-    if (sheet.backBehavior == SheetBackBehavior.dismissKeyboard &&
+    if (policy == SheetBackBehavior.dismissKeyboard &&
         isKeyboardVisible) {
-      log('HomeMapView: keyboard visible, dismissing', name: 'HomeMapView');
+      _logBackAction(
+        tripUiState: tripUiState,
+        policy: policy,
+        action: 'keyboard-dismiss',
+      );
       FocusManager.instance.primaryFocus?.unfocus();
       return;
     }
 
-    if (sheet.backBehavior != SheetBackBehavior.delegate) {
-      // Priority 3: Delegate to sheet scaffold (state-specific snap points enforced inside)
-      final sheetState = _sheetScaffoldKey.currentState as dynamic;
-      final handledBySheet = sheetState?.handleBackPress() == true;
-      if (handledBySheet) {
-        log('HomeMapView: sheet handled back press', name: 'HomeMapView');
-        return;
-      }
+    if (policy == SheetBackBehavior.delegate) {
+      _logBackAction(
+        tripUiState: tripUiState,
+        policy: policy,
+        action: 'delegate-controller',
+      );
+      onEvent(SheetDismissed(sheetId: 'home-sheet'));
+      return;
     }
 
-    // Priority 4: Delegate to controller (sheet will decide what to do based on state)
-    log('HomeMapView: delegating back to controller', name: 'HomeMapView');
+    // Priority 3: Collapse based on policy (state-specific snap points enforced inside)
+    final sheetState = _sheetScaffoldKey.currentState as dynamic;
+    final currentExtent = sheetState?.currentExtent as double?;
+    if (currentExtent != null) {
+      final target = SheetBehaviorPolicy.collapseTargetFor(
+        tripUiState,
+        currentExtent,
+      );
+      final handledBySheet = sheetState?.collapseTo(target) == true;
+      if (handledBySheet) {
+        final isFullToHalf =
+            target == AppSheetTokens.half &&
+            (currentExtent - AppSheetTokens.full).abs() <=
+                AppSheetTokens.snapTolerance;
+        _logBackAction(
+          tripUiState: tripUiState,
+          policy: policy,
+          action:
+              isFullToHalf
+                  ? 'collapse-full-to-half'
+                  : target == AppSheetTokens.half
+                  ? 'collapse-to-half'
+                  : target == AppSheetTokens.peek
+                  ? 'collapse-to-peek'
+                  : 'collapse-to-target',
+        );
+      } else {
+        _logBackAction(
+          tripUiState: tripUiState,
+          policy: policy,
+          action: 'collapse-noop',
+        );
+      }
+      return;
+    }
+
+    _logBackAction(
+      tripUiState: tripUiState,
+      policy: policy,
+      action: 'collapse-unavailable-delegate-controller',
+    );
     onEvent(SheetDismissed(sheetId: 'home-sheet'));
+  }
+
+  void _logBackAction({
+    required TripUiState tripUiState,
+    required SheetBackBehavior policy,
+    required String action,
+  }) {
+    log(
+      'HomeMapView: back action state=${tripUiState.name} '
+      'policy=${policy.name} action=$action',
+      name: 'HomeMapView',
+    );
   }
 
   void _logMapState(MapState mapState) {

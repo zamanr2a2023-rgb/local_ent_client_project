@@ -10,6 +10,6 @@ class GetLatestDeviceLocationUseCase {
 
   Future<DeviceLocation> execute() async {
     log('Fetching latest device location.', name: 'GetLatestDeviceLocationUseCase');
-    return _repository.watchLocation().first;
+    return _repository.getCurrentLocation();
   }
 }

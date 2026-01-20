@@ -67,6 +67,8 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   _SheetScrimMode _scrimMode = _SheetScrimMode.none;
   bool _isKeyboardVisible = false;
 
+  double get currentExtent => _currentExtent;
+
   @override
   void initState() {
     super.initState();
@@ -328,6 +330,51 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     return false;
   }
 
+  bool collapseTo(double target) {
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    final isTargetAllowed = allowedSnaps.contains(target);
+    final isAtTarget =
+        (_currentExtent - target).abs() <= AppSheetTokens.snapTolerance;
+
+    if (!isTargetAllowed) {
+      log(
+        'AppSheetScaffold: [DENIED] collapse target '
+        '${target.toStringAsFixed(2)} not in allowed snaps '
+        '[${allowedSnaps.map((snap) => snap.toStringAsFixed(2)).join(", ")}].',
+        name: 'AppSheetScaffold',
+      );
+      return false;
+    }
+
+    if (isAtTarget) {
+      log(
+        'AppSheetScaffold: collapse target already reached '
+        '(${target.toStringAsFixed(2)}).',
+        name: 'AppSheetScaffold',
+      );
+      return true;
+    }
+
+    if (_currentExtent < target - AppSheetTokens.snapTolerance) {
+      log(
+        'AppSheetScaffold: collapse target '
+        '${target.toStringAsFixed(2)} ignored (current extent '
+        '${_currentExtent.toStringAsFixed(2)} is below target).',
+        name: 'AppSheetScaffold',
+      );
+      return false;
+    }
+
+    log(
+      'AppSheetScaffold: collapsing to '
+      '${target.toStringAsFixed(2)} from '
+      '${_currentExtent.toStringAsFixed(2)}.',
+      name: 'AppSheetScaffold',
+    );
+    _animateToSnap(target);
+    return true;
+  }
+
   bool _handleSheetNotification(DraggableScrollableNotification notification) {
     _currentExtent = notification.extent;
 
@@ -582,29 +629,50 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     bool isKeyboardVisible,
   ) {
     final scrimBehavior = widget.sheet.scrimBehavior;
+    final isAtFull =
+        (currentSnap - AppSheetTokens.full).abs() <=
+        AppSheetTokens.snapTolerance;
+    final isAtHalf =
+        (currentSnap - AppSheetTokens.half).abs() <=
+        AppSheetTokens.snapTolerance;
+    final _SheetScrimMode mode;
 
     switch (scrimBehavior) {
       case SheetScrimBehavior.never:
-        return _SheetScrimMode.none;
+        mode = _SheetScrimMode.none;
+        break;
 
       case SheetScrimBehavior.onKeyboard:
-        return isKeyboardVisible ? _SheetScrimMode.soft : _SheetScrimMode.none;
+        mode = isKeyboardVisible ? _SheetScrimMode.soft : _SheetScrimMode.none;
+        break;
 
       case SheetScrimBehavior.onFull:
-        return currentSnap == AppSheetTokens.full
-            ? _SheetScrimMode.strong
-            : _SheetScrimMode.none;
+        mode = isAtFull ? _SheetScrimMode.strong : _SheetScrimMode.none;
+        break;
 
       case SheetScrimBehavior.onHalfAndFull:
         // Show strong scrim at full, soft at half
-        if (currentSnap == AppSheetTokens.full) {
-          return _SheetScrimMode.strong;
+        if (isAtFull) {
+          mode = _SheetScrimMode.strong;
+          break;
         }
-        if (currentSnap == AppSheetTokens.half) {
-          return _SheetScrimMode.soft;
+        if (isAtHalf) {
+          mode = _SheetScrimMode.soft;
+          break;
         }
-        return _SheetScrimMode.none;
+        mode = _SheetScrimMode.none;
+        break;
     }
+
+    log(
+      'AppSheetScaffold: scrim compute sheet=${widget.sheet.id} '
+      'state=${widget.sheet.presentation.name} '
+      'keyboardVisible=$isKeyboardVisible '
+      'snap=${currentSnap.toStringAsFixed(2)} '
+      'visible=${mode != _SheetScrimMode.none}.',
+      name: 'AppSheetScaffold',
+    );
+    return mode;
   }
 
   Color _scrimColor() {
