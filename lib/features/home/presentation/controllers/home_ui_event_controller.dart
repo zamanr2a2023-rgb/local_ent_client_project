@@ -61,7 +61,7 @@ class HomeUiEventController {
       case ui_event.MapRetryTriggered():
         _handleMapRetry();
       case ui_event.MapPickupMoved(:final point):
-        _handlePickupMoved(point);
+        _handlePickupMoved(context, point);
       case ui_event.MapDestinationMoved(:final point):
         _handleDestinationMoved(point);
       case ui_event.MapFollowModeRequested():
@@ -563,13 +563,15 @@ class HomeUiEventController {
     _requestRideCubit.reloadDrivers();
   }
 
-  void _handlePickupMoved(GeoPoint point) {
+  void _handlePickupMoved(BuildContext context, GeoPoint point) {
     log(
       'HomeUiEventController: pickup pin moved '
       'lat=${point.latitude} lng=${point.longitude}.',
       name: 'HomeUiEventController',
     );
     _tripUiCubit.updatePickupPoint(point);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    _searchCubit.resolvePickupLabelFromPoint(point: point, locale: locale);
   }
 
   void _handleDestinationMoved(GeoPoint point) {

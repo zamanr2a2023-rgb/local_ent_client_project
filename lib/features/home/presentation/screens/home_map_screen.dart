@@ -22,6 +22,7 @@ import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../location/domain/entities/saved_location.dart';
 import '../../../location/domain/entities/place_search_result.dart';
 import '../../../location/domain/repositories/saved_locations_repository.dart';
+import '../../../location/domain/usecases/get_place_name.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
@@ -89,6 +90,7 @@ class HomeMapScreen extends StatelessWidget {
         BlocProvider(
           create: (_) => HomeSearchCubit(
             searchPlacesUseCase: serviceLocator<SearchPlacesUseCase>(),
+            getPlaceNameUseCase: serviceLocator<GetPlaceNameUseCase>(),
           ),
         ),
       ],
