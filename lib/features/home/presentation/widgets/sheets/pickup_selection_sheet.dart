@@ -42,6 +42,8 @@ class PickupSelectionSheet extends StatelessWidget {
             hintText: pickupValue.isEmpty ? l10n.pickupInputHint : pickupValue,
             prefixIcon: const Icon(Icons.my_location_outlined),
             textInputAction: TextInputAction.next,
+            readOnly: true,
+            enableInteractiveSelection: false,
           ),
           SizedBox(height: AppSpacingSemantics.gapInline),
           Text(
