@@ -1342,6 +1342,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomePlanRideTitle => 'Plan your ride';
 
   @override
+  String dashboardGreeting(Object name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String get dashboardGuestName => 'Guest';
+
+  @override
+  String get dashboardSubtitle => 'Ready when you are.';
+
+  @override
+  String get dashboardWhereToPlaceholder => 'Where to?';
+
+  @override
+  String get dashboardQuickActionsTitle => 'Quick actions';
+
+  @override
+  String get dashboardQuickHomeTitle => 'Home';
+
+  @override
+  String get dashboardQuickHomeSubtitle => 'Rua da Liberdade 210';
+
+  @override
+  String get dashboardQuickWorkTitle => 'Work';
+
+  @override
+  String get dashboardQuickWorkSubtitle => 'Avenida do Comércio 45';
+
+  @override
+  String get dashboardQuickSavedTitle => 'Saved places';
+
+  @override
+  String get dashboardQuickSavedSubtitle => 'Your favorites list';
+
+  @override
+  String get dashboardQuickRecentTitle => 'Recent';
+
+  @override
+  String get dashboardQuickRecentSubtitle => 'Last visited spot';
+
+  @override
+  String get dashboardRecentDestinationOneTitle => 'Mercado Central';
+
+  @override
+  String get dashboardRecentDestinationOneSubtitle => 'Praça do Município 12';
+
+  @override
+  String get dashboardRecentDestinationTwoTitle => 'Estação do Oriente';
+
+  @override
+  String get dashboardRecentDestinationTwoSubtitle => 'Av. Dom João II';
+
+  @override
+  String get dashboardRecentDestinationThreeTitle => 'Parque da Cidade';
+
+  @override
+  String get dashboardRecentDestinationThreeSubtitle => 'Rua do Lago 8';
+
+  @override
   String get pickupInputHint => 'Current location';
 
   @override

@@ -54,7 +54,9 @@ import '../widgets/sheet_body_builder.dart';
 import '../widgets/sheets/trip_tracking_sheet.dart';
 
 class HomeMapScreen extends StatelessWidget {
-  const HomeMapScreen({super.key});
+  const HomeMapScreen({super.key, this.initialDestination});
+
+  final SavedLocation? initialDestination;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +109,7 @@ class HomeMapScreen extends StatelessWidget {
               clientId: clientId,
               searchCubit: context.read<HomeSearchCubit>(),
             ),
-            child: const _HomeMapView(),
+            child: _HomeMapView(initialDestination: initialDestination),
           );
         },
       ),
@@ -116,7 +118,9 @@ class HomeMapScreen extends StatelessWidget {
 }
 
 class _HomeMapView extends StatefulWidget {
-  const _HomeMapView();
+  const _HomeMapView({this.initialDestination});
+
+  final SavedLocation? initialDestination;
 
   @override
   State<_HomeMapView> createState() => _HomeMapViewState();
@@ -145,6 +149,11 @@ class _HomeMapViewState extends State<_HomeMapView>
       context.read<TripUiCubit>().load(clientId: sessionState.profile.id);
       // Load recents/favorites
       _loadSavedLocations(sessionState.profile.id);
+      if (widget.initialDestination != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _applyInitialDestination(widget.initialDestination!);
+        });
+      }
       // Hydrate presentation after initial load attempt
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final controller = context.read<HomeUiEventController>();
@@ -167,6 +176,27 @@ class _HomeMapViewState extends State<_HomeMapView>
     } catch (e) {
       // Silent failure for stub implementation
     }
+  }
+
+  void _applyInitialDestination(SavedLocation destination) {
+    log(
+      'HomeMapView: applying initial destination ${destination.label}.',
+      name: 'HomeMapView',
+    );
+    final controller = context.read<HomeUiEventController>();
+    unawaited(
+      controller.handle(
+        context,
+        SheetActionTriggered(
+          actionId: 'select-recent-destination',
+          metadata: {
+            'latitude': destination.point.latitude,
+            'longitude': destination.point.longitude,
+            'label': destination.label,
+          },
+        ),
+      ),
+    );
   }
 
   @override

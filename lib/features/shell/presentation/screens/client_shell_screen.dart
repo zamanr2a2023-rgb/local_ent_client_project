@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
-import '../../../home/presentation/screens/home_map_screen.dart';
+import '../../../home/presentation/screens/dashboard_screen.dart';
 import '../../../reservations/presentation/screens/reservations_screen.dart';
 import '../../../trips/presentation/screens/trips_list_screen.dart';
 import '../../../profiles/presentation/screens/account_screen.dart';
@@ -21,7 +21,7 @@ class _ClientShellScreenState extends State<ClientShellScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final screens = const [
-      HomeMapScreen(),
+      DashboardScreen(),
       TripsListScreen(scope: TripsListScope.client),
       ReservationsScreen(),
       AccountScreen(),
@@ -41,7 +41,7 @@ class _ClientShellScreenState extends State<ClientShellScreen> {
           type: BottomNavigationBarType.fixed,
           items: [
             BottomNavigationBarItem(
-              icon: const Icon(Icons.map_outlined),
+              icon: const Icon(Icons.home_outlined),
               label: l10n.clientTabHome,
             ),
             BottomNavigationBarItem(

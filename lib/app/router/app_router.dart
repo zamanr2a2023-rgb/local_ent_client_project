@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/home/presentation/screens/client_map_flow_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/location/domain/entities/saved_location.dart';
 import '../../features/shell/presentation/screens/admin_shell_screen.dart';
 import '../../features/shell/presentation/screens/client_shell_screen.dart';
 import '../../features/shell/presentation/screens/driver_shell_screen.dart';
@@ -52,18 +54,33 @@ class AppRouter {
           name: AppRoutes.clientHome,
           titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientShellScreen(),
+          showAppBar: false,
+        );
+      case AppRoutes.clientMap:
+        final initialDestination = settings.arguments is SavedLocation
+            ? settings.arguments as SavedLocation
+            : null;
+        return _buildRoute(
+          name: AppRoutes.clientMap,
+          titleBuilder: (context) => context.l10n.routeClientHomeTitle,
+          body: ClientMapFlowScreen(
+            initialDestination: initialDestination,
+          ),
+          showAppBar: false,
         );
       case AppRoutes.driverHome:
         return _buildRoute(
           name: AppRoutes.driverHome,
           titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
           body: const DriverShellScreen(),
+          showAppBar: false,
         );
       case AppRoutes.adminHome:
         return _buildRoute(
           name: AppRoutes.adminHome,
           titleBuilder: (context) => context.l10n.routeAdminHomeTitle,
           body: const AdminShellScreen(),
+          showAppBar: false,
         );
     }
 
@@ -86,6 +103,7 @@ class AppRouter {
 
     final allowedRoles = switch (routeName) {
       AppRoutes.clientHome => const <AppRole>{AppRole.client},
+      AppRoutes.clientMap => const <AppRole>{AppRole.client},
       AppRoutes.driverHome => const <AppRole>{AppRole.driver},
       AppRoutes.adminHome => const <AppRole>{AppRole.admin},
       _ => const <AppRole>{},
@@ -133,18 +151,28 @@ class AppRouter {
           name: AppRoutes.clientHome,
           titleBuilder: (context) => context.l10n.routeClientHomeTitle,
           body: const ClientShellScreen(),
+          showAppBar: false,
+        );
+      case AppRoutes.clientMap:
+        return _buildRoute(
+          name: AppRoutes.clientMap,
+          titleBuilder: (context) => context.l10n.routeClientHomeTitle,
+          body: const ClientMapFlowScreen(),
+          showAppBar: false,
         );
       case AppRoutes.driverHome:
         return _buildRoute(
           name: AppRoutes.driverHome,
           titleBuilder: (context) => context.l10n.routeDriverHomeTitle,
           body: const DriverShellScreen(),
+          showAppBar: false,
         );
       case AppRoutes.adminHome:
         return _buildRoute(
           name: AppRoutes.adminHome,
           titleBuilder: (context) => context.l10n.routeAdminHomeTitle,
           body: const AdminShellScreen(),
+          showAppBar: false,
         );
     }
 
