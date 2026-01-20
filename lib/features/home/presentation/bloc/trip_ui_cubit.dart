@@ -7,6 +7,7 @@ import '../../../../app/config/app_config.dart';
 import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../home/domain/entities/trip_preview.dart';
 import '../../../home/domain/use_cases/build_trip_preview.dart';
+import '../../../location/domain/usecases/get_latest_device_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -25,6 +26,7 @@ class TripUiCubit extends Cubit<TripUiState> {
     required WatchTripUseCase watchTripUseCase,
     required BuildTripPreviewUseCase buildTripPreviewUseCase,
     required CancellationPolicyService cancellationPolicyService,
+    required GetLatestDeviceLocationUseCase getLatestDeviceLocationUseCase,
     required AppConfig appConfig,
   }) : _mapper = mapper ?? const TripUiStateMapper(),
        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
@@ -32,6 +34,7 @@ class TripUiCubit extends Cubit<TripUiState> {
        _watchTripUseCase = watchTripUseCase,
        _buildTripPreviewUseCase = buildTripPreviewUseCase,
        _cancellationPolicyService = cancellationPolicyService,
+       _getLatestDeviceLocationUseCase = getLatestDeviceLocationUseCase,
        _appConfig = appConfig,
        super(const NoActiveTrip());
 
@@ -41,6 +44,7 @@ class TripUiCubit extends Cubit<TripUiState> {
   final WatchTripUseCase _watchTripUseCase;
   final BuildTripPreviewUseCase _buildTripPreviewUseCase;
   final CancellationPolicyService _cancellationPolicyService;
+  final GetLatestDeviceLocationUseCase _getLatestDeviceLocationUseCase;
   final AppConfig _appConfig;
 
   StreamSubscription<Trip>? _tripSubscription;
@@ -161,6 +165,33 @@ class TripUiCubit extends Cubit<TripUiState> {
       );
     }
     unawaited(_refreshPreviewData());
+  }
+
+  Future<GeoPoint?> fetchLatestPickupPoint() async {
+    log(
+      'TripUiCubit: fetching latest device location.',
+      name: 'TripUiCubit',
+    );
+    try {
+      final location = await _getLatestDeviceLocationUseCase.execute();
+      log(
+        'TripUiCubit: latest device location resolved '
+        'lat=${location.latitude} lng=${location.longitude}.',
+        name: 'TripUiCubit',
+      );
+      return GeoPoint(
+        latitude: location.latitude,
+        longitude: location.longitude,
+      );
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: latest device location fetch failed.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 
   void updateDestinationPoint(GeoPoint point) {
