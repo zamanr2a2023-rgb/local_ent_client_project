@@ -6,7 +6,6 @@ import '../../../trips/domain/entities/trip.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/home/controller/home_trip_controller.dart';
-import '../../domain/entities/trip_preview.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
@@ -180,11 +179,9 @@ class HomeUiEventController {
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
-      _requestRideCubit.updatePickupPoint(point);
     } else {
       _searchCubit.setDestinationQuery(label);
       _tripUiCubit.updateDestinationPoint(point);
-      _requestRideCubit.updateDestinationPoint(point);
     }
   }
 
@@ -244,7 +241,6 @@ class HomeUiEventController {
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
-      _requestRideCubit.updatePickupPoint(point);
       return;
     }
 
@@ -254,11 +250,9 @@ class HomeUiEventController {
       _tripUiCubit.transitionTo(
         PickupSelectionState(selectedDestination: point),
       );
-      _requestRideCubit.updateDestinationPoint(point);
       return;
     }
     _tripUiCubit.updateDestinationPoint(point);
-    _requestRideCubit.updateDestinationPoint(point);
   }
 
   void _confirmPickup() {
@@ -276,6 +270,11 @@ class HomeUiEventController {
         DestinationSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: current.selectedDestination,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
         ),
       );
       return;
@@ -292,13 +291,18 @@ class HomeUiEventController {
       final pickup = current.selectedPickup;
       final destination = current.selectedDestination;
       if (pickup != null && destination != null) {
-        _requestRideCubit.prepareTripPreview();
         _tripUiCubit.transitionTo(
           TripPreviewState(
             selectedPickup: pickup,
             selectedDestination: destination,
+            previewRoute: current.previewRoute,
+            previewEstimate: current.previewEstimate,
+            previewCancellationPolicy: current.previewCancellationPolicy,
+            isEstimating: current.isEstimating,
+            isMockData: current.isMockData,
           ),
         );
+        _tripUiCubit.prepareTripPreview();
       } else {
         log(
           'HomeUiEventController: cannot confirm destination - missing locations.',
@@ -313,7 +317,18 @@ class HomeUiEventController {
       'HomeUiEventController: back to pickup selection.',
       name: 'HomeUiEventController',
     );
-    _tripUiCubit.transitionTo(const PickupSelectionState());
+    final current = _tripUiCubit.state;
+    _tripUiCubit.transitionTo(
+      PickupSelectionState(
+        selectedPickup: current.pickupPoint,
+        selectedDestination: current.destinationPoint,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+      ),
+    );
   }
 
   void _backToDestination() {
@@ -321,7 +336,18 @@ class HomeUiEventController {
       'HomeUiEventController: back to destination selection.',
       name: 'HomeUiEventController',
     );
-    _tripUiCubit.transitionTo(const DestinationSelectionState());
+    final current = _tripUiCubit.state;
+    _tripUiCubit.transitionTo(
+      DestinationSelectionState(
+        selectedPickup: current.pickupPoint,
+        selectedDestination: current.destinationPoint,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+      ),
+    );
   }
 
   void _editPickup() {
@@ -337,6 +363,11 @@ class HomeUiEventController {
       PickupSelectionState(
         selectedPickup: pickup,
         selectedDestination: destination,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
       ),
     );
   }
@@ -354,6 +385,11 @@ class HomeUiEventController {
       DestinationSelectionState(
         selectedPickup: pickup,
         selectedDestination: destination,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
       ),
     );
   }
@@ -372,7 +408,6 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.transitionTo(const NoActiveTrip());
-    _requestRideCubit.clearPreviewSelection();
   }
 
   void _handleUseCurrentLocation() {
@@ -388,7 +423,17 @@ class HomeUiEventController {
     final current = _tripUiCubit.state;
     if (current is PickupSelectionState || current is NoActiveTrip) {
       // Transitioning to the same state triggers location update
-      _tripUiCubit.transitionTo(const PickupSelectionState());
+      _tripUiCubit.transitionTo(
+        PickupSelectionState(
+          selectedPickup: current.pickupPoint,
+          selectedDestination: current.destinationPoint,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
+        ),
+      );
     }
   }
 
@@ -525,7 +570,6 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.updatePickupPoint(point);
-    _requestRideCubit.updatePickupPoint(point);
   }
 
   void _handleDestinationMoved(GeoPoint point) {
@@ -535,7 +579,6 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.updateDestinationPoint(point);
-    _requestRideCubit.updateDestinationPoint(point);
   }
 
   void _handleFollowModeRequested() {

@@ -3,6 +3,10 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/config/app_config.dart';
+import '../../../../app/home/controller/home_trip_controller.dart';
+import '../../../home/domain/entities/trip_preview.dart';
+import '../../../home/domain/use_cases/build_trip_preview.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -19,19 +23,30 @@ class TripUiCubit extends Cubit<TripUiState> {
     createImmediateTripRequestUseCase,
     required AssignDriverUseCase assignDriverUseCase,
     required WatchTripUseCase watchTripUseCase,
+    required BuildTripPreviewUseCase buildTripPreviewUseCase,
+    required CancellationPolicyService cancellationPolicyService,
+    required AppConfig appConfig,
   }) : _mapper = mapper ?? const TripUiStateMapper(),
        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
        _assignDriverUseCase = assignDriverUseCase,
        _watchTripUseCase = watchTripUseCase,
+       _buildTripPreviewUseCase = buildTripPreviewUseCase,
+       _cancellationPolicyService = cancellationPolicyService,
+       _appConfig = appConfig,
        super(const NoActiveTrip());
 
   final TripUiStateMapper _mapper;
   final CreateImmediateTripRequestUseCase _createImmediateTripRequestUseCase;
   final AssignDriverUseCase _assignDriverUseCase;
   final WatchTripUseCase _watchTripUseCase;
+  final BuildTripPreviewUseCase _buildTripPreviewUseCase;
+  final CancellationPolicyService _cancellationPolicyService;
+  final AppConfig _appConfig;
 
   StreamSubscription<Trip>? _tripSubscription;
   String? _currentTripId;
+  int _previewSequence = 0;
+  Future<HomeTripCancellationPolicy?>? _policyLoadFuture;
 
   void hydrateFromStatus(TripStatus? status) {
     final mapped = _mapper.fromStatus(status);
@@ -110,6 +125,11 @@ class TripUiCubit extends Cubit<TripUiState> {
         PickupSelectionState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
           followModeRevision: current.followModeRevision,
         ),
       );
@@ -118,6 +138,11 @@ class TripUiCubit extends Cubit<TripUiState> {
         DestinationSelectionState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
           followModeRevision: current.followModeRevision,
         ),
       );
@@ -126,10 +151,16 @@ class TripUiCubit extends Cubit<TripUiState> {
         TripPreviewState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
           followModeRevision: current.followModeRevision,
         ),
       );
     }
+    unawaited(_refreshPreviewData());
   }
 
   void updateDestinationPoint(GeoPoint point) {
@@ -145,6 +176,11 @@ class TripUiCubit extends Cubit<TripUiState> {
         PickupSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
           followModeRevision: current.followModeRevision,
         ),
       );
@@ -153,6 +189,11 @@ class TripUiCubit extends Cubit<TripUiState> {
         DestinationSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
           followModeRevision: current.followModeRevision,
         ),
       );
@@ -161,10 +202,16 @@ class TripUiCubit extends Cubit<TripUiState> {
         TripPreviewState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          previewRoute: current.previewRoute,
+          previewEstimate: current.previewEstimate,
+          previewCancellationPolicy: current.previewCancellationPolicy,
+          isEstimating: current.isEstimating,
+          isMockData: current.isMockData,
           followModeRevision: current.followModeRevision,
         ),
       );
     }
+    unawaited(_refreshPreviewData());
   }
 
   void confirmPickup(GeoPoint pickupPoint) {
@@ -180,6 +227,11 @@ class TripUiCubit extends Cubit<TripUiState> {
       DestinationSelectionState(
         selectedPickup: pickupPoint,
         selectedDestination: selectedDestination,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
     );
@@ -198,6 +250,11 @@ class TripUiCubit extends Cubit<TripUiState> {
           TripPreviewState(
             selectedPickup: pickup,
             selectedDestination: destinationPoint,
+            previewRoute: current.previewRoute,
+            previewEstimate: current.previewEstimate,
+            previewCancellationPolicy: current.previewCancellationPolicy,
+            isEstimating: current.isEstimating,
+            isMockData: current.isMockData,
             followModeRevision: current.followModeRevision,
           ),
         );
@@ -244,6 +301,11 @@ class TripUiCubit extends Cubit<TripUiState> {
       RequestSubmittingState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
     );
@@ -276,6 +338,14 @@ class TripUiCubit extends Cubit<TripUiState> {
       );
       transitionTo(const MatchFailedState());
     }
+  }
+
+  void prepareTripPreview() {
+    if (state.isEstimating) {
+      return;
+    }
+    log('TripUiCubit: preparing trip preview.', name: 'TripUiCubit');
+    unawaited(_refreshPreviewData());
   }
 
   void startWatchingTrip(String tripId) {
@@ -336,6 +406,201 @@ class TripUiCubit extends Cubit<TripUiState> {
     log('TripUiCubit: resetting request state.', name: 'TripUiCubit');
     stopWatchingTrip();
     transitionTo(const NoActiveTrip());
+  }
+
+  Future<void> _refreshPreviewData() async {
+    final current = state;
+    if (current is! PickupSelectionState &&
+        current is! DestinationSelectionState &&
+        current is! TripPreviewState) {
+      return;
+    }
+
+    final pickup = current.pickupPoint;
+    final destination = current.destinationPoint;
+    if (pickup == null || destination == null) {
+      if (current.previewRoute != null ||
+          current.previewEstimate != null ||
+          current.isEstimating) {
+        emit(
+          _withPreviewData(
+            current,
+            clearPreviewRoute: true,
+            clearPreviewEstimate: true,
+            isEstimating: false,
+          ),
+        );
+      }
+      return;
+    }
+
+    final sequence = ++_previewSequence;
+    log(
+      'TripUiCubit: refreshing preview data sequence=$sequence.',
+      name: 'TripUiCubit',
+    );
+
+    emit(
+      _withPreviewData(
+        current,
+        clearPreviewRoute: true,
+        clearPreviewEstimate: true,
+        isEstimating: true,
+        isMockData: _appConfig.useMockData,
+      ),
+    );
+
+    final policyFuture = _loadCancellationPolicyIfNeeded(current);
+
+    try {
+      final result = await _buildTripPreviewUseCase.execute(
+        BuildTripPreviewRequest(pickup: pickup, destination: destination),
+      );
+      if (sequence != _previewSequence) {
+        log(
+          'TripUiCubit: dropping stale preview response sequence=$sequence current=$_previewSequence.',
+          name: 'TripUiCubit',
+        );
+        return;
+      }
+
+      await policyFuture;
+
+      final latest = state;
+      if (latest.pickupPoint != pickup ||
+          latest.destinationPoint != destination) {
+        return;
+      }
+
+      emit(
+        _withPreviewData(
+          latest,
+          previewRoute: result.route,
+          previewEstimate: result.estimate,
+          isEstimating: false,
+          isMockData: _appConfig.useMockData,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: preview estimate failed.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      await policyFuture;
+      if (sequence != _previewSequence) {
+        return;
+      }
+      emit(_withPreviewData(state, isEstimating: false));
+    }
+  }
+
+  Future<HomeTripCancellationPolicy?> _loadCancellationPolicyIfNeeded(
+    TripUiState current,
+  ) async {
+    if (current.previewCancellationPolicy != null) {
+      return current.previewCancellationPolicy;
+    }
+    final existing = _policyLoadFuture;
+    if (existing != null) {
+      return existing;
+    }
+    _policyLoadFuture = _cancellationPolicyService
+        .fetchPolicy()
+        .then((policy) {
+          log(
+            'TripUiCubit: cancellation policy loaded for preview.',
+            name: 'TripUiCubit',
+          );
+          emit(
+            _withPreviewData(
+              state,
+              previewCancellationPolicy: policy,
+            ),
+          );
+          return policy;
+        })
+        .catchError((error, stackTrace) {
+          log(
+            'TripUiCubit: cancellation policy load failed.',
+            name: 'TripUiCubit',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          return null;
+        })
+        .whenComplete(() {
+          _policyLoadFuture = null;
+        });
+    return _policyLoadFuture!;
+  }
+
+  TripUiState _withPreviewData(
+    TripUiState current, {
+    HomeTripRoute? previewRoute,
+    HomeTripEstimate? previewEstimate,
+    HomeTripCancellationPolicy? previewCancellationPolicy,
+    bool? isEstimating,
+    bool? isMockData,
+    bool clearPreviewRoute = false,
+    bool clearPreviewEstimate = false,
+    bool clearPreviewCancellationPolicy = false,
+  }) {
+    final resolvedPreviewRoute =
+        clearPreviewRoute ? null : (previewRoute ?? current.previewRoute);
+    final resolvedPreviewEstimate = clearPreviewEstimate
+        ? null
+        : (previewEstimate ?? current.previewEstimate);
+    final resolvedCancellationPolicy = clearPreviewCancellationPolicy
+        ? null
+        : (previewCancellationPolicy ?? current.previewCancellationPolicy);
+    final resolvedIsEstimating = isEstimating ?? current.isEstimating;
+    final resolvedIsMockData = isMockData ?? current.isMockData;
+
+    return switch (current) {
+      PickupSelectionState() => PickupSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        previewRoute: resolvedPreviewRoute,
+        previewEstimate: resolvedPreviewEstimate,
+        previewCancellationPolicy: resolvedCancellationPolicy,
+        isEstimating: resolvedIsEstimating,
+        isMockData: resolvedIsMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      DestinationSelectionState() => DestinationSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        previewRoute: resolvedPreviewRoute,
+        previewEstimate: resolvedPreviewEstimate,
+        previewCancellationPolicy: resolvedCancellationPolicy,
+        isEstimating: resolvedIsEstimating,
+        isMockData: resolvedIsMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      TripPreviewState() => TripPreviewState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        previewRoute: resolvedPreviewRoute,
+        previewEstimate: resolvedPreviewEstimate,
+        previewCancellationPolicy: resolvedCancellationPolicy,
+        isEstimating: resolvedIsEstimating,
+        isMockData: resolvedIsMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      RequestSubmittingState() => RequestSubmittingState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        previewRoute: resolvedPreviewRoute,
+        previewEstimate: resolvedPreviewEstimate,
+        previewCancellationPolicy: resolvedCancellationPolicy,
+        isEstimating: resolvedIsEstimating,
+        isMockData: resolvedIsMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      _ => current,
+    };
   }
 
   static final Map<Type, Set<Type>> _allowedTransitions = {

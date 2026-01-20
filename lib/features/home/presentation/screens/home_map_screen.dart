@@ -62,6 +62,10 @@ class HomeMapScreen extends StatelessWidget {
                 serviceLocator<CreateImmediateTripRequestUseCase>(),
             assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
             watchTripUseCase: serviceLocator<WatchTripUseCase>(),
+            buildTripPreviewUseCase: serviceLocator<BuildTripPreviewUseCase>(),
+            cancellationPolicyService:
+                serviceLocator<CancellationPolicyService>(),
+            appConfig: serviceLocator<AppConfig>(),
           ),
         ),
         BlocProvider(
@@ -70,9 +74,6 @@ class HomeMapScreen extends StatelessWidget {
                 serviceLocator<GetMapAvailabilityUseCase>(),
             loadAvailableDriversUseCase:
                 serviceLocator<LoadAvailableDriversUseCase>(),
-            createImmediateTripRequestUseCase:
-                serviceLocator<CreateImmediateTripRequestUseCase>(),
-            assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
             cancelTripByClientUseCase:
                 serviceLocator<CancelTripByClientUseCase>(),
             watchTripUseCase: serviceLocator<WatchTripUseCase>(),
@@ -83,10 +84,6 @@ class HomeMapScreen extends StatelessWidget {
             requestTripExtensionUseCase:
                 serviceLocator<RequestTripExtensionUseCase>(),
             tripsRepository: serviceLocator<TripsRepository>(),
-            buildTripPreviewUseCase: serviceLocator<BuildTripPreviewUseCase>(),
-            cancellationPolicyService:
-                serviceLocator<CancellationPolicyService>(),
-            appConfig: serviceLocator<AppConfig>(),
           ),
         ),
         BlocProvider(
@@ -239,7 +236,7 @@ class _HomeMapViewState extends State<_HomeMapView>
           routeColor: Theme.of(context).colorScheme.primary,
           pickupLabel: context.l10n.pickupLabel,
           destinationLabel: context.l10n.destinationLabel,
-          previewRoute: requestState.previewRoute,
+          previewRoute: tripUiState.previewRoute,
         );
         _logMapState(mapState);
         final homeModel = deriveHomeModel(
@@ -379,18 +376,19 @@ class _HomeMapViewState extends State<_HomeMapView>
       fields: SheetBodyFields(
         pickupQuery: searchState.pickupQuery.isNotEmpty
             ? searchState.pickupQuery
-            : (state.activeTrip?.pickup ?? state.pickupPoint) != null
+            : (state.activeTrip?.pickup ?? tripUiState.pickupPoint) != null
             ? formatCoordinateLabel(
                 context,
-                state.activeTrip?.pickup ?? state.pickupPoint!,
+                state.activeTrip?.pickup ?? tripUiState.pickupPoint!,
               )
             : '',
         destinationQuery: searchState.destinationQuery.isNotEmpty
             ? searchState.destinationQuery
-            : (state.activeTrip?.dropoff ?? state.destinationPoint) != null
+            : (state.activeTrip?.dropoff ?? tripUiState.destinationPoint) !=
+                null
             ? formatCoordinateLabel(
                 context,
-                state.activeTrip?.dropoff ?? state.destinationPoint!,
+                state.activeTrip?.dropoff ?? tripUiState.destinationPoint!,
               )
             : '',
         pickupSuggestions: _mapSuggestions(
@@ -420,25 +418,28 @@ class _HomeMapViewState extends State<_HomeMapView>
         tripPreviewData: tripUiState is TripPreviewState
             ? TripPreviewSheetData(
                 pickupLabel:
-                    (state.activeTrip?.pickup ?? state.pickupPoint) != null
-                    ? formatCoordinateLabel(
-                        context,
-                        state.activeTrip?.pickup ?? state.pickupPoint!,
-                      )
-                    : '',
-                destinationLabel:
-                    (state.activeTrip?.dropoff ?? state.destinationPoint) !=
+                    (state.activeTrip?.pickup ?? tripUiState.pickupPoint) !=
                         null
                     ? formatCoordinateLabel(
                         context,
-                        state.activeTrip?.dropoff ?? state.destinationPoint!,
+                        state.activeTrip?.pickup ?? tripUiState.pickupPoint!,
                       )
                     : '',
-                estimate: state.previewEstimate,
-                cancellationPolicy: state.previewCancellationPolicy,
+                destinationLabel:
+                    (state.activeTrip?.dropoff ??
+                            tripUiState.destinationPoint) !=
+                        null
+                    ? formatCoordinateLabel(
+                        context,
+                        state.activeTrip?.dropoff ??
+                            tripUiState.destinationPoint!,
+                      )
+                    : '',
+                estimate: tripUiState.previewEstimate,
+                cancellationPolicy: tripUiState.previewCancellationPolicy,
                 availableDriversCount: state.drivers.length,
-                isMockData: state.isMockData,
-                isEstimating: state.isEstimating,
+                isMockData: tripUiState.isMockData,
+                isEstimating: tripUiState.isEstimating,
                 isOnline: state.mapStatus == ClientRequestMapStatus.ready,
               )
             : null,
