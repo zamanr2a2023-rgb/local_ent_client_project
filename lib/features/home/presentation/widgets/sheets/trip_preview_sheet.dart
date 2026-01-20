@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/entities/trip_preview.dart';
@@ -31,24 +32,26 @@ class TripPreviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canRequest =
-        tripUiState is TripPreviewState && !isRequesting && data != null;
+    final canRequest = tripUiState is TripPreviewState && !isRequesting;
+    final previewData = data ??
+        TripPreviewSheetData(
+          pickupLabel: tripUiState.pickupLabel.isNotEmpty
+              ? tripUiState.pickupLabel
+              : l10n.unavailableMessage,
+          destinationLabel: tripUiState.destinationLabel.isNotEmpty
+              ? tripUiState.destinationLabel
+              : l10n.unavailableMessage,
+          estimate: tripUiState.previewEstimate,
+          cancellationPolicy: tripUiState.previewCancellationPolicy,
+          availableDriversCount: tripUiState.drivers.length,
+          isMockData: tripUiState.isMockData,
+          isEstimating: tripUiState.isEstimating,
+          isOnline: tripUiState.mapStatus == TripUiMapStatus.ready,
+        );
 
     if (data == null) {
-      return Padding(
-        padding: EdgeInsets.all(AppSpacingSemantics.gapSection),
-        child: Column(
-          children: [
-            Text(l10n.tripDataUnavailableMessage),
-            SizedBox(height: AppSpacingSemantics.gapStack),
-            AppButton(
-              label: l10n.backAction,
-              onPressed: onBack,
-              isFullWidth: true,
-              variant: AppButtonVariant.secondary,
-            ),
-          ],
-        ),
+      debugPrint(
+        'TripPreviewSheet: preview data missing; rendering fallback values.',
       );
     }
 
@@ -64,7 +67,7 @@ class TripPreviewSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Mock data disclaimer banner
-            if (data!.isMockData)
+            if (previewData.isMockData)
               Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
@@ -77,11 +80,11 @@ class TripPreviewSheet extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            if (data!.isMockData)
+            if (previewData.isMockData)
               SizedBox(height: AppSpacingSemantics.gapStack),
 
             // Loading state when estimating
-            if (data!.isEstimating)
+            if (previewData.isEstimating)
               Center(
                 child: Padding(
                   padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
@@ -102,7 +105,7 @@ class TripPreviewSheet extends StatelessWidget {
                   _LocationBlock(
                     icon: Icons.my_location_outlined,
                     label: l10n.pickupLabel,
-                    value: data!.pickupLabel,
+                    value: previewData.pickupLabel,
                   ),
                   SizedBox(height: AppSpacingSemantics.gapInline),
 
@@ -110,7 +113,7 @@ class TripPreviewSheet extends StatelessWidget {
                   _LocationBlock(
                     icon: Icons.place_outlined,
                     label: l10n.destinationInputLabel,
-                    value: data!.destinationLabel,
+                    value: previewData.destinationLabel,
                   ),
                   SizedBox(height: AppSpacingSemantics.gapStack),
 
@@ -130,15 +133,15 @@ class TripPreviewSheet extends StatelessWidget {
                   SizedBox(height: AppSpacingSemantics.gapStack),
 
                   // Fare estimate
-                  if (data!.estimate != null)
+                  if (previewData.estimate != null)
                     _PreviewDetailRow(
                       label: l10n.tripPreviewEstimatedFareLabel,
                       value: formatCurrency(
                         context,
-                        data!.estimate!.totalPrice,
+                        previewData.estimate!.totalPrice,
                       ),
                     )
-                  else if (!data!.isOnline)
+                  else if (!previewData.isOnline)
                     _PreviewDetailRow(
                       label: l10n.tripPreviewEstimatedFareLabel,
                       value: '—',
@@ -151,12 +154,12 @@ class TripPreviewSheet extends StatelessWidget {
                   SizedBox(height: AppSpacingSemantics.gapInline),
 
                   // ETA to pickup
-                  if (data!.estimate != null)
+                  if (previewData.estimate != null)
                     _PreviewDetailRow(
                       label: l10n.tripPreviewEstimatedEtaLabel,
-                      value: _formatDuration(data!.estimate!.duration),
+                      value: _formatDuration(previewData.estimate!.duration),
                     )
-                  else if (!data!.isOnline)
+                  else if (!previewData.isOnline)
                     _PreviewDetailRow(
                       label: l10n.tripPreviewEstimatedEtaLabel,
                       value: '—',
@@ -171,14 +174,14 @@ class TripPreviewSheet extends StatelessWidget {
                   // Available drivers
                   _PreviewDetailRow(
                     label: l10n.tripPreviewDriversAvailableLabel,
-                    value: '${data!.availableDriversCount}',
+                    value: '${previewData.availableDriversCount}',
                   ),
                   SizedBox(height: AppSpacingSemantics.gapStack),
 
                   // Cancellation policy disclosure
-                  if (data!.cancellationPolicy != null)
+                  if (previewData.cancellationPolicy != null)
                     _CancellationPolicyDisclosure(
-                      policy: data!.cancellationPolicy!,
+                      policy: previewData.cancellationPolicy!,
                     )
                   else
                     Padding(
