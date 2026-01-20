@@ -557,8 +557,8 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   /// Scrim behavior depends on the configured [SheetScrimBehavior]:
   /// - [SheetScrimBehavior.never]: No scrim
   /// - [SheetScrimBehavior.onKeyboard]: Soft scrim when keyboard visible
-  /// - [SheetScrimBehavior.onFull]: Strong scrim at full, soft scrim on keyboard
-  /// - [SheetScrimBehavior.onHalfAndFull]: Strong scrim at full, soft at half or keyboard
+  /// - [SheetScrimBehavior.onFull]: Strong scrim only when settled at full
+  /// - [SheetScrimBehavior.onHalfAndFull]: Strong scrim at full, soft at half
   _SheetScrimMode _computeScrimMode(
     double currentSnap,
     bool isKeyboardVisible,
@@ -573,20 +573,16 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
         return isKeyboardVisible ? _SheetScrimMode.soft : _SheetScrimMode.none;
 
       case SheetScrimBehavior.onFull:
-        // Show soft scrim for keyboard, strong scrim when settled at full
-        if (isKeyboardVisible) {
-          return _SheetScrimMode.soft;
-        }
         return currentSnap == AppSheetTokens.full
             ? _SheetScrimMode.strong
             : _SheetScrimMode.none;
 
       case SheetScrimBehavior.onHalfAndFull:
-        // Show strong scrim at full, soft at half or keyboard
+        // Show strong scrim at full, soft at half
         if (currentSnap == AppSheetTokens.full) {
           return _SheetScrimMode.strong;
         }
-        if (isKeyboardVisible || currentSnap == AppSheetTokens.half) {
+        if (currentSnap == AppSheetTokens.half) {
           return _SheetScrimMode.soft;
         }
         return _SheetScrimMode.none;
