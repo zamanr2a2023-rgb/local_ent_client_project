@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/entities/trip_preview.dart';
@@ -33,7 +32,8 @@ class TripPreviewSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final canRequest = tripUiState is TripPreviewState && !isRequesting;
-    final previewData = data ??
+    final previewData =
+        data ??
         TripPreviewSheetData(
           pickupLabel: tripUiState.pickupLabel.isNotEmpty
               ? tripUiState.pickupLabel

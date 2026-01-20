@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/l10n/app_localizations.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/router/routes.dart';
 import '../../../../app/theme/radius.dart';
@@ -34,20 +34,14 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 _DashboardHeader(name: displayName),
                 SizedBox(height: AppSpacingSemantics.gapSection),
-                _WhereToCard(
-                  onTap: () => _openMap(context),
-                ),
+                _WhereToCard(onTap: () => _openMap(context)),
                 SizedBox(height: AppSpacingSemantics.gapSection),
-                _DashboardSectionTitle(
-                  title: l10n.dashboardQuickActionsTitle,
-                ),
+                _DashboardSectionTitle(title: l10n.dashboardQuickActionsTitle),
                 SizedBox(height: AppSpacingSemantics.gapStack),
                 _QuickActionsRow(
                   actions: _buildQuickActions(l10n),
-                  onSelected: (destination) => _openMap(
-                    context,
-                    destination: destination,
-                  ),
+                  onSelected: (destination) =>
+                      _openMap(context, destination: destination),
                 ),
                 SizedBox(height: AppSpacingSemantics.gapSection),
                 _DashboardSectionTitle(
@@ -56,10 +50,8 @@ class DashboardScreen extends StatelessWidget {
                 SizedBox(height: AppSpacingSemantics.gapStack),
                 _RecentDestinationsList(
                   destinations: _buildRecentDestinations(l10n),
-                  onSelected: (destination) => _openMap(
-                    context,
-                    destination: destination,
-                  ),
+                  onSelected: (destination) =>
+                      _openMap(context, destination: destination),
                 ),
               ],
             ),
@@ -75,10 +67,9 @@ class DashboardScreen extends StatelessWidget {
       'destination=${destination?.label ?? "none"}.',
       name: 'DashboardScreen',
     );
-    Navigator.of(context).pushNamed(
-      AppRoutes.clientMap,
-      arguments: destination,
-    );
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.clientMap, arguments: destination);
   }
 
   List<_DashboardQuickAction> _buildQuickActions(AppLocalizations l10n) {
@@ -213,10 +204,7 @@ class _WhereToCard extends StatelessWidget {
               padding: AppSpacingSemantics.controlPaddingRegular,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.search,
-                    color: AppColorSemantics.text.secondary,
-                  ),
+                  Icon(Icons.search, color: AppColorSemantics.text.secondary),
                   SizedBox(width: AppSpacingSemantics.gapInline),
                   Expanded(
                     child: Text(
@@ -241,18 +229,12 @@ class _DashboardSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: AppTypographySemantics.title.medium,
-    );
+    return Text(title, style: AppTypographySemantics.title.medium);
   }
 }
 
 class _QuickActionsRow extends StatelessWidget {
-  const _QuickActionsRow({
-    required this.actions,
-    required this.onSelected,
-  });
+  const _QuickActionsRow({required this.actions, required this.onSelected});
 
   final List<_DashboardQuickAction> actions;
   final ValueChanged<SavedLocation> onSelected;
@@ -264,7 +246,7 @@ class _QuickActionsRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: actions.length,
-        separatorBuilder: (_, __) =>
+        separatorBuilder: (_, _) =>
             SizedBox(width: AppSpacingSemantics.gapInline),
         itemBuilder: (context, index) {
           final action = actions[index];
@@ -279,10 +261,7 @@ class _QuickActionsRow extends StatelessWidget {
                 children: [
                   Icon(action.icon, color: AppColorSemantics.accent.primary),
                   SizedBox(height: AppSpacingSemantics.gapInline),
-                  Text(
-                    action.label,
-                    style: AppTypographySemantics.title.small,
-                  ),
+                  Text(action.label, style: AppTypographySemantics.title.small),
                   SizedBox(height: AppSpacingSemantics.gapCompact),
                   Text(
                     action.subtitle,
@@ -318,9 +297,7 @@ class _RecentDestinationsList extends StatelessWidget {
                 horizontal: AppSpacingSemantics.insetCard,
                 vertical: AppSpacingSemantics.gapStack,
               ),
-              margin: EdgeInsets.only(
-                bottom: AppSpacingSemantics.gapInline,
-              ),
+              margin: EdgeInsets.only(bottom: AppSpacingSemantics.gapInline),
               child: Row(
                 children: [
                   Icon(
