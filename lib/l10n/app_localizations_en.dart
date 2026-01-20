@@ -712,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPickupCta => 'Confirm pickup';
 
   @override
-  String get confirmDestinationCta => 'Confirm destination';
+  String get confirmDestinationCta => 'Continue';
 
   @override
   String get confirmRequestCta => 'Confirm request';
@@ -793,14 +793,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get estimatedFareTitle => 'Estimated fare';
 
   @override
-  String get selectPickupTitle => 'Select pickup';
+  String get selectPickupTitle => 'Confirm pickup';
 
   @override
   String get selectPickupDescription =>
       'Move the map to the pickup point and confirm.';
 
   @override
-  String get selectDestinationTitle => 'Select destination';
+  String get selectDestinationTitle => 'Where to?';
 
   @override
   String get selectDestinationDescription =>

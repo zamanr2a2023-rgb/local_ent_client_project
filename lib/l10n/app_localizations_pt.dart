@@ -727,7 +727,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmPickupCta => 'Confirmar recolha';
 
   @override
-  String get confirmDestinationCta => 'Confirmar destino';
+  String get confirmDestinationCta => 'Continuar';
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
@@ -809,14 +809,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get estimatedFareTitle => 'Estimativa da viagem';
 
   @override
-  String get selectPickupTitle => 'Selecionar local de recolha';
+  String get selectPickupTitle => 'Confirmar recolha';
 
   @override
   String get selectPickupDescription =>
       'Desloque o mapa até ao ponto de recolha e confirme.';
 
   @override
-  String get selectDestinationTitle => 'Selecionar destino';
+  String get selectDestinationTitle => 'Para onde?';
 
   @override
   String get selectDestinationDescription =>
@@ -3083,7 +3083,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get confirmPickupCta => 'Confirmar recolha';
 
   @override
-  String get confirmDestinationCta => 'Confirmar destino';
+  String get confirmDestinationCta => 'Continuar';
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
@@ -3165,14 +3165,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get estimatedFareTitle => 'Estimativa da viagem';
 
   @override
-  String get selectPickupTitle => 'Selecionar local de recolha';
+  String get selectPickupTitle => 'Confirmar recolha';
 
   @override
   String get selectPickupDescription =>
       'Desloque o mapa até ao ponto de recolha e confirme.';
 
   @override
-  String get selectDestinationTitle => 'Selecionar destino';
+  String get selectDestinationTitle => 'Para onde?';
 
   @override
   String get selectDestinationDescription =>
