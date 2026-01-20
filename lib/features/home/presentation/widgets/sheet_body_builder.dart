@@ -32,6 +32,7 @@ class SheetBodyFields {
     this.isDestinationSuggestionsLoading = false,
     this.isPickupLabelResolving = false,
     this.isDestinationLabelResolving = false,
+    this.locationPermissionMessage,
     this.isRequesting = false,
     this.isCancelling = false,
     this.tripTrackingData,
@@ -48,6 +49,7 @@ class SheetBodyFields {
   final bool isDestinationSuggestionsLoading;
   final bool isPickupLabelResolving;
   final bool isDestinationLabelResolving;
+  final String? locationPermissionMessage;
   final bool isRequesting;
   final bool isCancelling;
   final TripTrackingSheetData? tripTrackingData;
@@ -71,6 +73,7 @@ class SheetBodyBuilder {
       case SheetBodyKind.idlePrompt:
         return _IdlePromptBody(
           presentation: presentation,
+          title: context.l10n.destinationInputTitle,
           label: context.l10n.destinationInputLabel,
           query: fields.destinationQuery,
           hintText: fields.destinationQuery.isEmpty
@@ -80,6 +83,7 @@ class SheetBodyBuilder {
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
           recentLocations: fields.recentLocations,
           favoriteLocations: fields.favoriteLocations,
+          locationPermissionMessage: fields.locationPermissionMessage,
           onSuggestionSelected: onEvent,
           onRecentSelected: (location) => onEvent(
             SheetActionTriggered(
@@ -299,6 +303,7 @@ UiEvent _requestingResetEvent(TripUiState tripUiState) {
 class _IdlePromptBody extends StatelessWidget {
   const _IdlePromptBody({
     required this.presentation,
+    required this.title,
     required this.label,
     required this.query,
     required this.hintText,
@@ -306,6 +311,7 @@ class _IdlePromptBody extends StatelessWidget {
     required this.isSuggestionsLoading,
     required this.recentLocations,
     required this.favoriteLocations,
+    this.locationPermissionMessage,
     required this.onSuggestionSelected,
     required this.onRecentSelected,
     required this.onFavoriteSelected,
@@ -315,6 +321,7 @@ class _IdlePromptBody extends StatelessWidget {
   });
 
   final SheetPresentation presentation;
+  final String title;
   final String label;
   final String query;
   final String hintText;
@@ -322,6 +329,7 @@ class _IdlePromptBody extends StatelessWidget {
   final bool isSuggestionsLoading;
   final List<SavedLocation> recentLocations;
   final List<SavedLocation> favoriteLocations;
+  final String? locationPermissionMessage;
   final ValueChanged<UiEvent> onSuggestionSelected;
   final ValueChanged<SavedLocation> onRecentSelected;
   final ValueChanged<SavedLocation> onFavoriteSelected;
@@ -335,6 +343,8 @@ class _IdlePromptBody extends StatelessWidget {
       return _IdleCompactSearchAffordance(onTap: onCompactSearchTap);
     }
     return _IdleSearchBody(
+      presentation: presentation,
+      title: title,
       label: label,
       query: query,
       hintText: hintText,
@@ -342,6 +352,7 @@ class _IdlePromptBody extends StatelessWidget {
       isSuggestionsLoading: isSuggestionsLoading,
       recentLocations: recentLocations,
       favoriteLocations: favoriteLocations,
+      locationPermissionMessage: locationPermissionMessage,
       onSuggestionSelected: onSuggestionSelected,
       onRecentSelected: onRecentSelected,
       onFavoriteSelected: onFavoriteSelected,
@@ -353,6 +364,8 @@ class _IdlePromptBody extends StatelessWidget {
 
 class _IdleSearchBody extends StatefulWidget {
   const _IdleSearchBody({
+    required this.presentation,
+    required this.title,
     required this.label,
     required this.query,
     required this.hintText,
@@ -360,6 +373,7 @@ class _IdleSearchBody extends StatefulWidget {
     required this.isSuggestionsLoading,
     required this.recentLocations,
     required this.favoriteLocations,
+    this.locationPermissionMessage,
     required this.onSuggestionSelected,
     required this.onRecentSelected,
     required this.onFavoriteSelected,
@@ -367,6 +381,8 @@ class _IdleSearchBody extends StatefulWidget {
     this.onFocus,
   });
 
+  final SheetPresentation presentation;
+  final String title;
   final String label;
   final String query;
   final String hintText;
@@ -374,6 +390,7 @@ class _IdleSearchBody extends StatefulWidget {
   final bool isSuggestionsLoading;
   final List<SavedLocation> recentLocations;
   final List<SavedLocation> favoriteLocations;
+  final String? locationPermissionMessage;
   final ValueChanged<UiEvent> onSuggestionSelected;
   final ValueChanged<SavedLocation> onRecentSelected;
   final ValueChanged<SavedLocation> onFavoriteSelected;
@@ -393,6 +410,16 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
     super.initState();
     _focusNode = FocusNode();
     _focusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant _IdleSearchBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.presentation != widget.presentation &&
+        widget.presentation == SheetPresentation.full &&
+        !_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
   }
 
   @override
@@ -416,6 +443,18 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final showQuickLists =
+        widget.presentation == SheetPresentation.half ||
+        (widget.presentation == SheetPresentation.full &&
+            widget.suggestions.isEmpty);
+    final showStartTypingHint =
+        widget.presentation == SheetPresentation.full &&
+        _hasFocus &&
+        widget.query.isEmpty &&
+        widget.suggestions.isEmpty &&
+        !widget.isSuggestionsLoading;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacingSemantics.gapSection,
@@ -426,6 +465,8 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(widget.title, style: theme.textTheme.titleLarge),
+          SizedBox(height: AppSpacingSemantics.gapCompact),
           AppSearchField(
             focusNode: _focusNode,
             labelText: widget.label,
@@ -434,14 +475,20 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
             onChanged: widget.onChanged,
             enableInteractiveSelection: false,
           ),
-          if (_hasFocus &&
-              widget.query.isEmpty &&
-              widget.suggestions.isEmpty &&
-              !widget.isSuggestionsLoading) ...[
+          if (widget.locationPermissionMessage != null) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              widget.locationPermissionMessage!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          if (showStartTypingHint) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             Text(
               context.l10n.clientHomeStartTypingMessage,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: theme.textTheme.bodySmall,
             ),
           ],
           if (widget.isSuggestionsLoading) ...[
@@ -460,11 +507,11 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
               ),
             ),
           ],
-          if (widget.recentLocations.isNotEmpty) ...[
+          if (showQuickLists && widget.recentLocations.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapStack),
             Text(
               context.l10n.clientHomeRecentDestinationsTitle,
-              style: Theme.of(context).textTheme.titleSmall,
+              style: theme.textTheme.titleSmall,
             ),
             SizedBox(height: AppSpacingSemantics.gapInline),
             ...widget.recentLocations.map(
@@ -477,11 +524,11 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
               ),
             ),
           ],
-          if (widget.favoriteLocations.isNotEmpty) ...[
+          if (showQuickLists && widget.favoriteLocations.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapStack),
             Text(
               context.l10n.clientHomeFavoriteLocationsTitle,
-              style: Theme.of(context).textTheme.titleSmall,
+              style: theme.textTheme.titleSmall,
             ),
             SizedBox(height: AppSpacingSemantics.gapInline),
             ...widget.favoriteLocations.map(
@@ -514,11 +561,14 @@ class _IdleCompactSearchAffordance extends StatelessWidget {
         AppSpacingSemantics.gapSection,
         AppSpacingSemantics.gapSection,
       ),
-      child: AppListTile(
-        title: context.l10n.clientHomeSearchDestinationCta,
-        leading: const Icon(Icons.search),
+      child: GestureDetector(
         onTap: onTap,
-        size: AppListTileSize.regular,
+        child: AbsorbPointer(
+          child: AppSearchField(
+            hintText: context.l10n.destinationInputTitle,
+            enableInteractiveSelection: false,
+          ),
+        ),
       ),
     );
   }

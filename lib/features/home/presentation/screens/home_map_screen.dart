@@ -22,8 +22,10 @@ import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../location/domain/entities/saved_location.dart';
+import '../../../location/domain/entities/location_permission_status.dart';
 import '../../../location/domain/entities/place_search_result.dart';
 import '../../../location/domain/repositories/saved_locations_repository.dart';
+import '../../../location/domain/usecases/get_location_permission_status.dart';
 import '../../../location/domain/usecases/get_latest_device_location.dart';
 import '../../../location/domain/usecases/get_place_name.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
@@ -139,11 +141,14 @@ class _HomeMapViewState extends State<_HomeMapView>
   List<SavedLocation> _recentLocations = [];
   List<SavedLocation> _favoriteLocations = [];
   double? _sheetExtent;
+  LocationPermissionStatus? _locationPermissionStatus;
+  bool _locationPermissionCheckFailed = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadLocationPermissionStatus();
     final sessionState = context.read<SessionBloc>().state;
     if (sessionState is SessionAuthenticated) {
       context.read<TripUiCubit>().load(clientId: sessionState.profile.id);
@@ -199,10 +204,41 @@ class _HomeMapViewState extends State<_HomeMapView>
     );
   }
 
+  Future<void> _loadLocationPermissionStatus() async {
+    final useCase = serviceLocator<GetLocationPermissionStatusUseCase>();
+    try {
+      final status = await useCase();
+      log(
+        'HomeMapView: location permission status '
+        'granted=${status.isGranted} permanentlyDenied=${status.isPermanentlyDenied}.',
+        name: 'HomeMapView',
+      );
+      if (mounted) {
+        setState(() {
+          _locationPermissionStatus = status;
+          _locationPermissionCheckFailed = false;
+        });
+      }
+    } catch (error, stackTrace) {
+      log(
+        'HomeMapView: location permission status check failed.',
+        name: 'HomeMapView',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        setState(() {
+          _locationPermissionCheckFailed = true;
+        });
+      }
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
+      _loadLocationPermissionStatus();
       final controller = context.read<HomeUiEventController>();
       unawaited(controller.hydratePresentation(context));
     }
@@ -462,7 +498,9 @@ class _HomeMapViewState extends State<_HomeMapView>
       context: context,
       kind: kind,
       tripUiState: tripUiState,
-      presentation: sheet.presentation,
+      presentation: _presentationForExtent(
+        _sheetExtent ?? homeModel.initialSnap,
+      ),
       onSearchFocus: () {
         (_sheetScaffoldKey.currentState as dynamic)
             ?.expandToFullOnSearchFocus();
@@ -495,6 +533,10 @@ class _HomeMapViewState extends State<_HomeMapView>
             searchState.isDestinationSuggestionsLoading,
         isPickupLabelResolving: searchState.isPickupLabelResolving,
         isDestinationLabelResolving: searchState.isDestinationLabelResolving,
+        locationPermissionMessage:
+            kind == SheetBodyKind.idlePrompt
+                ? _locationPermissionPromptMessage(context)
+                : null,
         isRequesting: tripUiState.isRequesting,
         isCancelling: tripUiState.isCancelling,
         recentLocations: _recentLocations,
@@ -534,6 +576,33 @@ class _HomeMapViewState extends State<_HomeMapView>
       return '';
     }
     return context.l10n.clientHomePinnedLocationLabel;
+  }
+
+  String? _locationPermissionPromptMessage(BuildContext context) {
+    if (_locationPermissionCheckFailed) {
+      return context.l10n.locationPermissionCheckFailed;
+    }
+    final status = _locationPermissionStatus;
+    if (status == null || status.isGranted) {
+      return null;
+    }
+    if (status.isPermanentlyDenied) {
+      return context.l10n.locationBlockedMessage;
+    }
+    return context.l10n.locationAccessNeededMessage;
+  }
+
+  SheetPresentation _presentationForExtent(double extent) {
+    if ((extent - AppSheetTokens.full).abs() <= AppSheetTokens.snapTolerance) {
+      return SheetPresentation.full;
+    }
+    if ((extent - AppSheetTokens.half).abs() <= AppSheetTokens.snapTolerance) {
+      return SheetPresentation.half;
+    }
+    if ((extent - AppSheetTokens.peek).abs() <= AppSheetTokens.snapTolerance) {
+      return SheetPresentation.peek;
+    }
+    return SheetPresentation.collapsed;
   }
 
   List<SheetSuggestion> _mapSuggestions(

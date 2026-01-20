@@ -131,8 +131,6 @@ SheetModel _sheetForState(
       return SheetModel(
         id: 'idle-destination',
         presentation: presentation,
-        title: l10n.destinationInputTitle,
-        subtitle: l10n.destinationInputHint,
         allowedSnapPoints: allowedSnapPoints,
         defaultSnap: defaultSnap,
         allowsDragging: allowsDragging,
