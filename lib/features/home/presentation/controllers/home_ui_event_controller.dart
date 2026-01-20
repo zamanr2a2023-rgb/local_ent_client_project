@@ -180,6 +180,11 @@ class HomeUiEventController {
       'isPickup=$isPickup lat=$latitude lng=$longitude.',
       name: 'HomeUiEventController',
     );
+    FocusManager.instance.primaryFocus?.unfocus();
+    log(
+      'HomeUiEventController: keyboard dismissed after saved location selection.',
+      name: 'HomeUiEventController',
+    );
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
