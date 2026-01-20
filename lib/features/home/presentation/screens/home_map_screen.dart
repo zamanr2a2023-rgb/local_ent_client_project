@@ -299,15 +299,30 @@ class _HomeMapViewState extends State<_HomeMapView>
   /// Handle back button press with strict priority order.
   ///
   /// Requirement B: Back priority order (strict)
-  /// 1. Dismiss keyboard if visible
-  /// 2. Delegate to controller (dispatch SheetDismissed event)
+  /// 1. Dismiss modal (if any)
+  /// 2. Dismiss keyboard if visible
+  /// 3. Delegate to AppSheetScaffold
+  /// 4. Delegate to controller (dispatch SheetDismissed event)
   void _handleBackButtonPressed(
     BuildContext context,
     ValueChanged<UiEvent> onEvent,
   ) {
     log('HomeMapView: back button pressed', name: 'HomeMapView');
 
-    // Priority 1: Dismiss keyboard if visible
+    // Priority 1: Dismiss modal if visible
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    final currentRoute = ModalRoute.of(context);
+    final isModalVisible =
+        rootNavigator.canPop() &&
+        (currentRoute == null || !currentRoute.isCurrent);
+
+    if (isModalVisible) {
+      log('HomeMapView: modal visible, dismissing', name: 'HomeMapView');
+      rootNavigator.pop();
+      return;
+    }
+
+    // Priority 2: Dismiss keyboard if visible
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final isKeyboardVisible = keyboardHeight > 0;
 
@@ -317,7 +332,15 @@ class _HomeMapViewState extends State<_HomeMapView>
       return;
     }
 
-    // Priority 2: Delegate to controller (sheet will decide what to do based on state)
+    // Priority 3: Delegate to sheet scaffold (state-specific snap points enforced inside)
+    final sheetState = _sheetScaffoldKey.currentState as dynamic;
+    final handledBySheet = sheetState?.handleBackPress() == true;
+    if (handledBySheet) {
+      log('HomeMapView: sheet handled back press', name: 'HomeMapView');
+      return;
+    }
+
+    // Priority 4: Delegate to controller (sheet will decide what to do based on state)
     log('HomeMapView: delegating back to controller', name: 'HomeMapView');
     onEvent(SheetDismissed(sheetId: 'home-sheet'));
   }
