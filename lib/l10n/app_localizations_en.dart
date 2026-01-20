@@ -210,6 +210,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeDragMapHint => 'Drag map to move pin';
 
   @override
+  String get clientHomeStartTypingMessage =>
+      'Start typing to see suggestions.';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Search destination';
 
   @override
@@ -217,6 +221,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientHomeSelectedLocationLabel => 'Selected location';
+
+  @override
+  String get clientHomePinnedLocationLabel => 'Pinned location';
 
   @override
   String get clientHomePlanRideTitle => 'Plan your ride';

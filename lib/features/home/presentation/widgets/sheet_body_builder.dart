@@ -57,14 +57,18 @@ class SheetBodyBuilder {
     required BuildContext context,
     required SheetBodyKind kind,
     required TripUiState tripUiState,
+    required SheetPresentation presentation,
     required SheetBodyFields fields,
     required ValueChanged<UiEvent> onEvent,
     VoidCallback? onSearchFocus,
+    VoidCallback? onCompactSearchTap,
   }) {
     switch (kind) {
       case SheetBodyKind.idlePrompt:
         return _IdlePromptBody(
+          presentation: presentation,
           label: context.l10n.destinationInputLabel,
+          query: fields.destinationQuery,
           hintText: fields.destinationQuery.isEmpty
               ? context.l10n.destinationInputHint
               : fields.destinationQuery,
@@ -102,6 +106,7 @@ class SheetBodyBuilder {
             ),
           ),
           onFocus: onSearchFocus,
+          onCompactSearchTap: onCompactSearchTap,
         );
       case SheetBodyKind.pickupSelection:
         final hasPickup = tripUiState.pickupPoint != null;
@@ -273,7 +278,9 @@ UiEvent _requestingResetEvent(TripUiState tripUiState) {
 
 class _IdlePromptBody extends StatelessWidget {
   const _IdlePromptBody({
+    required this.presentation,
     required this.label,
+    required this.query,
     required this.hintText,
     required this.suggestions,
     required this.isSuggestionsLoading,
@@ -284,9 +291,12 @@ class _IdlePromptBody extends StatelessWidget {
     required this.onFavoriteSelected,
     required this.onChanged,
     this.onFocus,
+    this.onCompactSearchTap,
   });
 
+  final SheetPresentation presentation;
   final String label;
+  final String query;
   final String hintText;
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
@@ -297,11 +307,16 @@ class _IdlePromptBody extends StatelessWidget {
   final ValueChanged<SavedLocation> onFavoriteSelected;
   final ValueChanged<String> onChanged;
   final VoidCallback? onFocus;
+  final VoidCallback? onCompactSearchTap;
 
   @override
   Widget build(BuildContext context) {
+    if (presentation == SheetPresentation.peek) {
+      return _IdleCompactSearchAffordance(onTap: onCompactSearchTap);
+    }
     return _IdleSearchBody(
       label: label,
+      query: query,
       hintText: hintText,
       suggestions: suggestions,
       isSuggestionsLoading: isSuggestionsLoading,
@@ -319,6 +334,7 @@ class _IdlePromptBody extends StatelessWidget {
 class _IdleSearchBody extends StatefulWidget {
   const _IdleSearchBody({
     required this.label,
+    required this.query,
     required this.hintText,
     required this.suggestions,
     required this.isSuggestionsLoading,
@@ -332,6 +348,7 @@ class _IdleSearchBody extends StatefulWidget {
   });
 
   final String label;
+  final String query;
   final String hintText;
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
@@ -349,6 +366,7 @@ class _IdleSearchBody extends StatefulWidget {
 
 class _IdleSearchBodyState extends State<_IdleSearchBody> {
   late final FocusNode _focusNode;
+  bool _hasFocus = false;
 
   @override
   void initState() {
@@ -365,6 +383,11 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
   }
 
   void _handleFocusChange() {
+    if (_hasFocus != _focusNode.hasFocus) {
+      setState(() {
+        _hasFocus = _focusNode.hasFocus;
+      });
+    }
     if (_focusNode.hasFocus && widget.onFocus != null) {
       log('SheetBody: destination search focused.', name: 'SheetBody');
       widget.onFocus!();
@@ -391,6 +414,16 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
             onChanged: widget.onChanged,
             enableInteractiveSelection: false,
           ),
+          if (_hasFocus &&
+              widget.query.isEmpty &&
+              widget.suggestions.isEmpty &&
+              !widget.isSuggestionsLoading) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              context.l10n.clientHomeStartTypingMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (widget.isSuggestionsLoading) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             const LinearProgressIndicator(),
@@ -442,6 +475,30 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _IdleCompactSearchAffordance extends StatelessWidget {
+  const _IdleCompactSearchAffordance({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacingSemantics.gapSection,
+        0,
+        AppSpacingSemantics.gapSection,
+        AppSpacingSemantics.gapSection,
+      ),
+      child: AppListTile(
+        title: context.l10n.clientHomeSearchDestinationCta,
+        leading: const Icon(Icons.search),
+        onTap: onTap,
+        size: AppListTileSize.regular,
       ),
     );
   }

@@ -46,7 +46,6 @@ import '../bloc/trip_ui_cubit.dart';
 import '../controllers/home_ui_event_controller.dart';
 import '../mappers/trip_map_state_mapper.dart';
 import '../../domain/use_cases/build_trip_preview.dart';
-import '../models/home_trip_defaults.dart';
 import '../models/sheet_body_kind.dart';
 import '../models/sheet_suggestion.dart';
 import '../widgets/map_layer.dart';
@@ -232,12 +231,12 @@ class _HomeMapViewState extends State<_HomeMapView>
         final pickupLabel = tripUiState.pickupLabel.isNotEmpty
             ? tripUiState.pickupLabel
             : pickupPoint != null
-            ? formatCoordinateLabel(context, pickupPoint)
+            ? _fallbackLocationLabel(context, pickupPoint)
             : context.l10n.selectPickupTitle;
         final destinationLabel = tripUiState.destinationLabel.isNotEmpty
             ? tripUiState.destinationLabel
             : destinationPoint != null
-            ? formatCoordinateLabel(context, destinationPoint)
+            ? _fallbackLocationLabel(context, destinationPoint)
             : context.l10n.selectDestinationTitle;
 
         final mapOverlay = deriveMapOverlayModel(
@@ -316,13 +315,14 @@ class _HomeMapViewState extends State<_HomeMapView>
                       (_sheetScaffoldKey.currentState as dynamic)
                           ?.expandToFullOnSearchFocus();
                     },
-                    contentBuilder: (context, _, scrollController) {
+                    contentBuilder: (context, sheet, scrollController) {
                       return _buildTripSheetContent(
                         context,
                         tripUiState,
                         activeTrip,
                         searchState,
                         onEvent,
+                        sheet,
                       );
                     },
                   ),
@@ -347,10 +347,10 @@ class _HomeMapViewState extends State<_HomeMapView>
     TripUiState tripUiState,
     ValueChanged<UiEvent> onEvent,
   ) {
-    final policy = SheetBehaviorPolicy.backBehaviorFor(tripUiState);
+    final allowedSnaps = SheetBehaviorPolicy.allowedSnapPointsFor(tripUiState);
     log(
       'HomeMapView: back button pressed state=${tripUiState.name} '
-      'policy=${policy.name}',
+      'allowedSnaps=${allowedSnaps.map((snap) => snap.toStringAsFixed(2)).join(",")}',
       name: 'HomeMapView',
     );
 
@@ -362,95 +362,50 @@ class _HomeMapViewState extends State<_HomeMapView>
         (currentRoute == null || !currentRoute.isCurrent);
 
     if (isModalVisible) {
-      _logBackAction(
-        tripUiState: tripUiState,
-        policy: policy,
-        action: 'modal-dismiss',
-      );
+      _logBackAction(tripUiState: tripUiState, action: 'modal-dismiss');
       rootNavigator.pop();
       return;
     }
 
-    if (policy == SheetBackBehavior.noop) {
-      _logBackAction(tripUiState: tripUiState, policy: policy, action: 'noop');
-      return;
-    }
-
-    // Priority 2: Dismiss keyboard if visible (when configured)
+    // Priority 2: Dismiss keyboard if visible
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final isKeyboardVisible = keyboardHeight > 0;
 
-    if (policy == SheetBackBehavior.dismissKeyboard && isKeyboardVisible) {
-      _logBackAction(
-        tripUiState: tripUiState,
-        policy: policy,
-        action: 'keyboard-dismiss',
-      );
+    if (isKeyboardVisible) {
+      _logBackAction(tripUiState: tripUiState, action: 'keyboard-dismiss');
       FocusManager.instance.primaryFocus?.unfocus();
       return;
     }
 
-    if (policy == SheetBackBehavior.delegate) {
-      _logBackAction(
-        tripUiState: tripUiState,
-        policy: policy,
-        action: 'delegate-controller',
-      );
-      onEvent(SheetDismissed(sheetId: 'home-sheet'));
-      return;
-    }
-
-    // Priority 3: Collapse based on policy (state-specific snap points enforced inside)
+    // Priority 3: Collapse full → half if allowed
     final sheetState = _sheetScaffoldKey.currentState as dynamic;
     final currentExtent = sheetState?.currentExtent as double?;
     if (currentExtent != null) {
-      final target = SheetBehaviorPolicy.collapseTargetFor(
-        tripUiState,
-        currentExtent,
-      );
-      final handledBySheet = sheetState?.collapseTo(target) == true;
-      if (handledBySheet) {
-        final isFullToHalf =
-            target == AppSheetTokens.half &&
-            (currentExtent - AppSheetTokens.full).abs() <=
-                AppSheetTokens.snapTolerance;
-        _logBackAction(
-          tripUiState: tripUiState,
-          policy: policy,
-          action: isFullToHalf
-              ? 'collapse-full-to-half'
-              : target == AppSheetTokens.half
-              ? 'collapse-to-half'
-              : target == AppSheetTokens.peek
-              ? 'collapse-to-peek'
-              : 'collapse-to-target',
-        );
-      } else {
-        _logBackAction(
-          tripUiState: tripUiState,
-          policy: policy,
-          action: 'collapse-noop',
-        );
+      final isAtFull =
+          (currentExtent - AppSheetTokens.full).abs() <=
+          AppSheetTokens.snapTolerance;
+      if (isAtFull && allowedSnaps.contains(AppSheetTokens.half)) {
+        final handledBySheet = sheetState?.collapseTo(AppSheetTokens.half);
+        if (handledBySheet == true) {
+          _logBackAction(
+            tripUiState: tripUiState,
+            action: 'collapse-full-to-half',
+          );
+          return;
+        }
       }
-      return;
     }
 
     _logBackAction(
       tripUiState: tripUiState,
-      policy: policy,
-      action: 'collapse-unavailable-delegate-controller',
+      action: 'delegate-controller',
     );
     onEvent(SheetDismissed(sheetId: 'home-sheet'));
   }
 
-  void _logBackAction({
-    required TripUiState tripUiState,
-    required SheetBackBehavior policy,
-    required String action,
-  }) {
+  void _logBackAction({required TripUiState tripUiState, required String action}) {
     log(
-      'HomeMapView: back action state=${tripUiState.name} '
-      'policy=${policy.name} action=$action',
+      'HomeMapView: back action state=${tripUiState.name} action=$action',
       name: 'HomeMapView',
     );
   }
@@ -472,6 +427,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     Trip? activeTrip,
     HomeSearchState searchState,
     ValueChanged<UiEvent> onEvent,
+    SheetModel sheet,
   ) {
     final kind = _sheetBodyKind(tripUiState);
     final fallback = _buildMapStatusView(
@@ -483,35 +439,38 @@ class _HomeMapViewState extends State<_HomeMapView>
     if (fallback != null && _shouldShowMapFallback(kind)) {
       return fallback;
     }
+    final pickupFallbackLabel = _fallbackLocationLabel(
+      context,
+      activeTrip?.pickup ?? tripUiState.pickupPoint,
+    );
+    final destinationFallbackLabel = _fallbackLocationLabel(
+      context,
+      activeTrip?.dropoff ?? tripUiState.destinationPoint,
+    );
     return _sheetBodyBuilder.build(
       context: context,
       kind: kind,
       tripUiState: tripUiState,
+      presentation: sheet.presentation,
       onSearchFocus: () {
         (_sheetScaffoldKey.currentState as dynamic)
             ?.expandToFullOnSearchFocus();
+      },
+      onCompactSearchTap: () {
+        (_sheetScaffoldKey.currentState as dynamic)
+            ?.expandToNextAllowedSnap();
       },
       fields: SheetBodyFields(
         pickupQuery: searchState.pickupQuery.isNotEmpty
             ? searchState.pickupQuery
             : tripUiState.pickupLabel.isNotEmpty
             ? tripUiState.pickupLabel
-            : (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
-            ? formatCoordinateLabel(
-                context,
-                activeTrip?.pickup ?? tripUiState.pickupPoint!,
-              )
-            : '',
+            : pickupFallbackLabel,
         destinationQuery: searchState.destinationQuery.isNotEmpty
             ? searchState.destinationQuery
             : tripUiState.destinationLabel.isNotEmpty
             ? tripUiState.destinationLabel
-            : (activeTrip?.dropoff ?? tripUiState.destinationPoint) != null
-            ? formatCoordinateLabel(
-                context,
-                activeTrip?.dropoff ?? tripUiState.destinationPoint!,
-              )
-            : '',
+            : destinationFallbackLabel,
         pickupSuggestions: _mapSuggestions(
           searchState.pickupSuggestions,
           isPickup: true,
@@ -540,16 +499,10 @@ class _HomeMapViewState extends State<_HomeMapView>
             ? TripPreviewSheetData(
                 pickupLabel: tripUiState.pickupLabel.isNotEmpty
                     ? tripUiState.pickupLabel
-                    : formatCoordinateLabel(
-                        context,
-                        activeTrip?.pickup ?? tripUiState.pickupPoint,
-                      ),
+                    : pickupFallbackLabel,
                 destinationLabel: tripUiState.destinationLabel.isNotEmpty
                     ? tripUiState.destinationLabel
-                    : formatCoordinateLabel(
-                        context,
-                        activeTrip?.dropoff ?? tripUiState.destinationPoint,
-                      ),
+                    : destinationFallbackLabel,
                 estimate: tripUiState.previewEstimate,
                 cancellationPolicy: tripUiState.previewCancellationPolicy,
                 availableDriversCount: tripUiState.drivers.length,
@@ -561,6 +514,13 @@ class _HomeMapViewState extends State<_HomeMapView>
       ),
       onEvent: onEvent,
     );
+  }
+
+  String _fallbackLocationLabel(BuildContext context, GeoPoint? point) {
+    if (point == null) {
+      return '';
+    }
+    return context.l10n.clientHomePinnedLocationLabel;
   }
 
   List<SheetSuggestion> _mapSuggestions(

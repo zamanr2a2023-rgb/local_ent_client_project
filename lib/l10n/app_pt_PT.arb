@@ -642,9 +642,11 @@
   "clientHomeMatchedLocationsLoadFailedMessage": "Não foi possível carregar as localizações correspondentes.",
   "clientHomeSetDestinationTitle": "Defina o seu destino",
   "clientHomeDragMapHint": "Arraste o mapa para mover o pino",
+  "clientHomeStartTypingMessage": "Comece a escrever para ver sugestões.",
   "clientHomeRecenterAction": "Centrar mapa",
   "clientHomeSelectedLocationLabel": "Local selecionado",
   "clientHomeSearchDestinationCta": "Pesquisar destino",
+  "clientHomePinnedLocationLabel": "Local fixado",
   "clientHomePlanRideTitle": "Planear a viagem",
   "dashboardGreeting": "Boa tarde, {name}",
   "@dashboardGreeting": {

@@ -117,6 +117,7 @@ class SheetBehaviorPolicy {
   /// Satisfies requirement: C. Scrim rules (strict)
   static SheetScrimBehavior scrimBehaviorFor(TripUiState state) {
     return switch (state) {
+      NoActiveTrip() => SheetScrimBehavior.onKeyboard,
       // Search states show scrim on keyboard for better focus
       PickupSelectionState() => SheetScrimBehavior.onKeyboard,
       DestinationSelectionState() => SheetScrimBehavior.onKeyboard,
@@ -141,6 +142,7 @@ class SheetBehaviorPolicy {
   /// Satisfies requirement: D. Keyboard rules (strict) - focus-to-full for search
   static bool expandsOnKeyboardFor(TripUiState state) {
     return switch (state) {
+      NoActiveTrip() => true,
       PickupSelectionState() => true,
       DestinationSelectionState() => true,
       _ => false,

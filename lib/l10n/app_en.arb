@@ -69,9 +69,11 @@
   "clientHomeMatchedLocationsLoadFailedMessage": "Unable to load matched locations.",
   "clientHomeSetDestinationTitle": "Set your destination",
   "clientHomeDragMapHint": "Drag map to move pin",
+  "clientHomeStartTypingMessage": "Start typing to see suggestions.",
   "clientHomeSearchDestinationCta": "Search destination",
   "clientHomeRecenterAction": "Center map",
   "clientHomeSelectedLocationLabel": "Selected location",
+  "clientHomePinnedLocationLabel": "Pinned location",
   "clientHomePlanRideTitle": "Plan your ride",
   "dashboardGreeting": "Good afternoon, {name}",
   "@dashboardGreeting": {

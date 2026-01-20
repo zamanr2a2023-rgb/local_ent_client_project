@@ -483,6 +483,12 @@ abstract class AppLocalizations {
   /// **'Drag map to move pin'**
   String get clientHomeDragMapHint;
 
+  /// No description provided for @clientHomeStartTypingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing to see suggestions.'**
+  String get clientHomeStartTypingMessage;
+
   /// No description provided for @clientHomeSearchDestinationCta.
   ///
   /// In en, this message translates to:
@@ -500,6 +506,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected location'**
   String get clientHomeSelectedLocationLabel;
+
+  /// No description provided for @clientHomePinnedLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned location'**
+  String get clientHomePinnedLocationLabel;
 
   /// No description provided for @clientHomePlanRideTitle.
   ///

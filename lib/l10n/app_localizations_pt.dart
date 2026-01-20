@@ -216,6 +216,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
 
   @override
+  String get clientHomeStartTypingMessage =>
+      'Comece a escrever para ver sugestões.';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
 
   @override
@@ -223,6 +227,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientHomeSelectedLocationLabel => 'Local selecionado';
+
+  @override
+  String get clientHomePinnedLocationLabel => 'Local fixado';
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';
@@ -2562,6 +2569,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
 
   @override
+  String get clientHomeStartTypingMessage =>
+      'Comece a escrever para ver sugestões.';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
 
   @override
@@ -2569,6 +2580,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeSelectedLocationLabel => 'Local selecionado';
+
+  @override
+  String get clientHomePinnedLocationLabel => 'Local fixado';
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';
