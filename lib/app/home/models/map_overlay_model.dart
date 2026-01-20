@@ -12,6 +12,7 @@ class MapOverlayModel {
     required this.showDestinationPin,
     required this.showRoute,
     required this.isFollowModeEnabled,
+    required this.followModeRevision,
     this.sheet,
     this.banner,
     this.isMapInteractionLocked = false,
@@ -25,6 +26,7 @@ class MapOverlayModel {
   final bool showDestinationPin;
   final bool showRoute;
   final bool isFollowModeEnabled;
+  final int followModeRevision;
   final SheetModel? sheet;
   final BannerModel? banner;
   final bool isMapInteractionLocked;

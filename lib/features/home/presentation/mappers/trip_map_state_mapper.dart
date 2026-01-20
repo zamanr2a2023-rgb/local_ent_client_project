@@ -78,6 +78,7 @@ class TripMapStateMapper {
       showDrivers: overlay.showDrivers,
       pinEditingMode: overlay.pinEditingMode,
       isFollowModeEnabled: overlay.isFollowModeEnabled,
+      followModeRevision: overlay.followModeRevision,
       fitBoundsRouteId: routeIdentity,
     );
 

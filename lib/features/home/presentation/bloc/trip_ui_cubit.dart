@@ -110,6 +110,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         PickupSelectionState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          followModeRevision: current.followModeRevision,
         ),
       );
     } else if (current is DestinationSelectionState) {
@@ -117,6 +118,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         DestinationSelectionState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          followModeRevision: current.followModeRevision,
         ),
       );
     } else if (current is TripPreviewState) {
@@ -124,6 +126,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         TripPreviewState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          followModeRevision: current.followModeRevision,
         ),
       );
     }
@@ -142,6 +145,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         PickupSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          followModeRevision: current.followModeRevision,
         ),
       );
     } else if (current is DestinationSelectionState) {
@@ -149,6 +153,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         DestinationSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          followModeRevision: current.followModeRevision,
         ),
       );
     } else if (current is TripPreviewState) {
@@ -156,6 +161,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         TripPreviewState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          followModeRevision: current.followModeRevision,
         ),
       );
     }
@@ -174,6 +180,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       DestinationSelectionState(
         selectedPickup: pickupPoint,
         selectedDestination: selectedDestination,
+        followModeRevision: current.followModeRevision,
       ),
     );
   }
@@ -191,6 +198,7 @@ class TripUiCubit extends Cubit<TripUiState> {
           TripPreviewState(
             selectedPickup: pickup,
             selectedDestination: destinationPoint,
+            followModeRevision: current.followModeRevision,
           ),
         );
       } else {
@@ -200,6 +208,21 @@ class TripUiCubit extends Cubit<TripUiState> {
         );
       }
     }
+  }
+
+  void restoreFollowMode() {
+    final current = state;
+    if (current is! InTripState) {
+      log(
+        'TripUiCubit: restoreFollowMode ignored for state ${current.name}.',
+        name: 'TripUiCubit',
+      );
+      return;
+    }
+    log('TripUiCubit: restoring follow mode.', name: 'TripUiCubit');
+    transitionTo(
+      InTripState(followModeRevision: current.followModeRevision + 1),
+    );
   }
 
   Future<void> requestRide({required String clientId}) async {
@@ -221,6 +244,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       RequestSubmittingState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        followModeRevision: current.followModeRevision,
       ),
     );
 

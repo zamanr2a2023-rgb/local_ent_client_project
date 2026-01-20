@@ -21,6 +21,7 @@ class MapState {
     required this.showDrivers,
     required this.pinEditingMode,
     required this.isFollowModeEnabled,
+    required this.followModeRevision,
     this.fitBoundsRouteId,
   });
 
@@ -31,11 +32,13 @@ class MapState {
   final bool showDrivers;
   final MapPinEditingMode pinEditingMode;
   final bool isFollowModeEnabled;
+  final int followModeRevision;
   final String? fitBoundsRouteId;
 
   String summary() {
     return 'intent=${cameraIntent.name} drivers=$showDrivers '
         'edit=${pinEditingMode.name} follow=$isFollowModeEnabled '
+        'followRev=$followModeRevision '
         'pins=${pins.length} routes=${routes.length} '
         'camera=${cameraPosition.target.latitude.toStringAsFixed(4)},'
         '${cameraPosition.target.longitude.toStringAsFixed(4)} '
@@ -54,6 +57,7 @@ class MapState {
         showDrivers == other.showDrivers &&
         pinEditingMode == other.pinEditingMode &&
         isFollowModeEnabled == other.isFollowModeEnabled &&
+        followModeRevision == other.followModeRevision &&
         fitBoundsRouteId == other.fitBoundsRouteId &&
         cameraPosition.target.latitude == other.cameraPosition.target.latitude &&
         cameraPosition.target.longitude == other.cameraPosition.target.longitude &&
@@ -71,6 +75,7 @@ class MapState {
       showDrivers,
       pinEditingMode,
       isFollowModeEnabled,
+      followModeRevision,
       fitBoundsRouteId,
       cameraPosition.target.latitude,
       cameraPosition.target.longitude,

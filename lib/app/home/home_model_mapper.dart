@@ -443,6 +443,7 @@ MapOverlayModel _mapOverlayFor(
     showDestinationPin: _showDestinationPinForState(state),
     showRoute: _showRouteForState(state),
     isFollowModeEnabled: _followModeForState(state),
+    followModeRevision: state.followModeRevision,
     sheet: sheet,
     banner: banner,
     isMapInteractionLocked: isMapInteractionLocked,
