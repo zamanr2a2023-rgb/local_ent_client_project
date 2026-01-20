@@ -4,7 +4,9 @@ import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../location/domain/entities/place_search_result.dart';
+import '../../../location/domain/usecases/get_place_name.dart';
 import '../../../location/domain/usecases/search_places.dart';
+import '../../../trips/domain/entities/geo_point.dart';
 
 class HomeSearchState {
   const HomeSearchState({
@@ -47,15 +49,23 @@ class HomeSearchState {
 }
 
 class HomeSearchCubit extends Cubit<HomeSearchState> {
-  HomeSearchCubit({required SearchPlacesUseCase searchPlacesUseCase})
-      : _searchPlacesUseCase = searchPlacesUseCase,
+  HomeSearchCubit({
+    required SearchPlacesUseCase searchPlacesUseCase,
+    required GetPlaceNameUseCase getPlaceNameUseCase,
+  }) : _searchPlacesUseCase = searchPlacesUseCase,
+       _getPlaceNameUseCase = getPlaceNameUseCase,
         super(const HomeSearchState());
 
   static const Duration _debounceDuration = Duration(milliseconds: 200);
+  static const Duration _reverseGeocodeDebounce = Duration(milliseconds: 250);
 
   final SearchPlacesUseCase _searchPlacesUseCase;
+  final GetPlaceNameUseCase _getPlaceNameUseCase;
   Timer? _pickupDebounce;
   Timer? _destinationDebounce;
+  Timer? _pickupReverseGeocodeDebounce;
+  GeoPoint? _pendingPickupPoint;
+  GeoPoint? _lastResolvedPickupPoint;
 
   void updatePickupQuery({required String query, required String locale}) {
     final trimmed = query.trim();
@@ -157,6 +167,80 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
     );
   }
 
+  void resolvePickupLabelFromPoint({
+    required GeoPoint point,
+    required String locale,
+  }) {
+    log(
+      'HomeSearchCubit: scheduling pickup reverse geocode '
+      'lat=${point.latitude} lng=${point.longitude} locale=$locale.',
+      name: 'HomeSearchCubit',
+    );
+    _pendingPickupPoint = point;
+    _pickupReverseGeocodeDebounce?.cancel();
+    emit(
+      state.copyWith(
+        pickupQuery: '',
+        pickupSuggestions: const [],
+        isPickupSuggestionsLoading: false,
+      ),
+    );
+
+    _pickupReverseGeocodeDebounce = Timer(_reverseGeocodeDebounce, () async {
+      final pendingPoint = _pendingPickupPoint;
+      if (pendingPoint == null) {
+        return;
+      }
+      if (_isSamePoint(_lastResolvedPickupPoint, pendingPoint) &&
+          state.pickupQuery.isNotEmpty) {
+        return;
+      }
+      try {
+        log(
+          'HomeSearchCubit: resolving pickup label '
+          'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
+          name: 'HomeSearchCubit',
+        );
+        final label = await _getPlaceNameUseCase.execute(
+          latitude: pendingPoint.latitude,
+          longitude: pendingPoint.longitude,
+          locale: locale,
+        );
+        if (label == null || label.trim().isEmpty) {
+          log(
+            'HomeSearchCubit: pickup label unavailable for '
+            'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
+            name: 'HomeSearchCubit',
+          );
+          emit(state.copyWith(pickupQuery: ''));
+          return;
+        }
+        emit(state.copyWith(pickupQuery: label));
+        _lastResolvedPickupPoint = pendingPoint;
+        log(
+          'HomeSearchCubit: pickup label resolved "$label".',
+          name: 'HomeSearchCubit',
+        );
+      } catch (error, stackTrace) {
+        log(
+          'HomeSearchCubit: pickup label resolution failed.',
+          name: 'HomeSearchCubit',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        emit(state.copyWith(pickupQuery: ''));
+      }
+    });
+  }
+
+  bool _isSamePoint(GeoPoint? first, GeoPoint? second) {
+    if (first == null || second == null) {
+      return false;
+    }
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude;
+  }
+
   Future<void> _searchSuggestions({
     required String query,
     required String locale,
@@ -210,6 +294,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
   Future<void> close() {
     _pickupDebounce?.cancel();
     _destinationDebounce?.cancel();
+    _pickupReverseGeocodeDebounce?.cancel();
     return super.close();
   }
 }
