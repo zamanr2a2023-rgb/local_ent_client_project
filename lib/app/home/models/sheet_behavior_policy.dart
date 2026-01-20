@@ -133,6 +133,9 @@ class SheetBehaviorPolicy {
       // States that need focus without scrim distraction
       InTripState() => SheetScrimBehavior.never,
 
+      RequestSubmittingState() => SheetScrimBehavior.never,
+      MatchingSearchingState() => SheetScrimBehavior.never,
+
       // Default: show scrim at full extent
       _ => SheetScrimBehavior.onFull,
     };

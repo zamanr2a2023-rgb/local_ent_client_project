@@ -1197,6 +1197,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientRequestingRideMessage => 'Finding a driver nearby.';
 
   @override
+  String get clientRequestSubmittingTitle => 'Requesting…';
+
+  @override
+  String get clientRequestSubmittingMessage => 'Submitting your request.';
+
+  @override
+  String get clientSearchingDriverTitle => 'Searching for a driver…';
+
+  @override
+  String get clientSearchingDriverMessage => 'Looking for nearby availability.';
+
+  @override
   String get clientDriverAssignedTitle => 'Driver assigned';
 
   @override

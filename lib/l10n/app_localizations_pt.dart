@@ -1221,6 +1221,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientRequestingRideMessage => 'A procurar um motorista próximo.';
 
   @override
+  String get clientRequestSubmittingTitle => 'A pedir…';
+
+  @override
+  String get clientRequestSubmittingMessage => 'A enviar o seu pedido.';
+
+  @override
+  String get clientSearchingDriverTitle => 'À procura de motorista…';
+
+  @override
+  String get clientSearchingDriverMessage =>
+      'A procurar disponibilidade próxima.';
+
+  @override
   String get clientDriverAssignedTitle => 'Motorista atribuído';
 
   @override
@@ -3590,6 +3603,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientRequestingRideMessage => 'A procurar um motorista próximo.';
+
+  @override
+  String get clientRequestSubmittingTitle => 'A pedir…';
+
+  @override
+  String get clientRequestSubmittingMessage => 'A enviar o seu pedido.';
+
+  @override
+  String get clientSearchingDriverTitle => 'À procura de motorista…';
+
+  @override
+  String get clientSearchingDriverMessage =>
+      'A procurar disponibilidade próxima.';
 
   @override
   String get clientDriverAssignedTitle => 'Motorista atribuído';

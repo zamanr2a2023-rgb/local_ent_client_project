@@ -28,10 +28,14 @@ class RequestingTripSheet extends StatelessWidget {
       case RequestSubmittingState():
         return AppStateView(
           variant: AppStateViewVariant.loading,
+          title: l10n.clientRequestSubmittingTitle,
+          message: l10n.clientRequestSubmittingMessage,
         );
       case MatchingSearchingState():
         return AppStateView(
           variant: AppStateViewVariant.loading,
+          title: l10n.clientSearchingDriverTitle,
+          message: l10n.clientSearchingDriverMessage,
           action: AppButton(
             label: l10n.cancelRequestCta,
             onPressed: isCancelling ? null : onCancelRequest,

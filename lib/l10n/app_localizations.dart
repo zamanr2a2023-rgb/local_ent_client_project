@@ -2271,6 +2271,30 @@ abstract class AppLocalizations {
   /// **'Finding a driver nearby.'**
   String get clientRequestingRideMessage;
 
+  /// No description provided for @clientRequestSubmittingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting…'**
+  String get clientRequestSubmittingTitle;
+
+  /// No description provided for @clientRequestSubmittingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting your request.'**
+  String get clientRequestSubmittingMessage;
+
+  /// No description provided for @clientSearchingDriverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for a driver…'**
+  String get clientSearchingDriverTitle;
+
+  /// No description provided for @clientSearchingDriverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for nearby availability.'**
+  String get clientSearchingDriverMessage;
+
   /// No description provided for @clientDriverAssignedTitle.
   ///
   /// In en, this message translates to:
