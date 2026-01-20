@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/trip_preview.dart';
 import '../../../../../app/home/models/sheet_model.dart';
-import '../../../../../app/l10n/app_localizations.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
@@ -226,10 +226,7 @@ class TripPreviewSheet extends StatelessWidget {
     return l10n.unavailableMessage;
   }
 
-  String _availabilityValue(
-    AppLocalizations l10n,
-    TripPreviewSheetData data,
-  ) {
+  String _availabilityValue(AppLocalizations l10n, TripPreviewSheetData data) {
     final count = data.availableDriversCount;
     if (count <= 0) {
       return l10n.tripPreviewAvailabilityNone;

@@ -8,6 +8,7 @@ import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_state_view.dart';
 import '../../../../../app/widgets/app_surface.dart';
 import '../../../../trips/domain/entities/trip.dart';
+import 'trip_tracking_sheet.dart';
 
 class ReceiptSheet extends StatelessWidget {
   const ReceiptSheet({super.key, required this.data, required this.onDone});
@@ -43,10 +44,7 @@ class ReceiptSheet extends StatelessWidget {
               l10n.tripIdTitle,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            Text(
-              trip.id,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(trip.id, style: Theme.of(context).textTheme.bodyMedium),
             SizedBox(height: AppSpacingSemantics.gapSection),
             _ReceiptSummaryCard(trip: trip),
             SizedBox(height: AppSpacingSemantics.gapSection),

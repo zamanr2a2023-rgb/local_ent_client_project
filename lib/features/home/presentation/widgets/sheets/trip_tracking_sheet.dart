@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/semantic/app_tones.dart';
+import '../../../../../app/home/models/driver_details_status.dart';
 import '../../../../../app/home/models/ui_event.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
@@ -7,15 +9,17 @@ import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_banner.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/widgets/app_state_view.dart';
-import '../../../../profiles/domain/entities/user_profile.dart';
 import '../../../../fleet/domain/entities/vehicle.dart';
+import '../../../../profiles/domain/entities/user_profile.dart';
 import '../../../../trips/domain/entities/extension_request_status.dart';
 import '../../../../trips/domain/entities/trip.dart';
 import '../../../../trips/domain/entities/trip_status.dart';
 import '../../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../../../../trips/presentation/widgets/trip_tracking_card.dart';
-import '../../../../../app/home/models/driver_details_status.dart';
+
+const TripStatusPresentationTokens _tripStatusPresentationTokens =
+    TripStatusPresentationTokens();
 
 class TripTrackingSheetData {
   const TripTrackingSheetData({
@@ -52,9 +56,6 @@ class TripTrackingSheet extends StatefulWidget {
 }
 
 class _TripTrackingSheetState extends State<TripTrackingSheet> {
-  static const TripStatusPresentationTokens _tripStatusPresentationTokens =
-      TripStatusPresentationTokens();
-
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
@@ -334,7 +335,7 @@ class _InTripTrackingView extends StatelessWidget {
         AppBanner(
           title: l10n.tripInTripTitle,
           message: l10n.tripStatusLabelValue(l10n.tripInTripTitle),
-          tone: BannerTone.neutral,
+          tone: Tone.info,
         ),
         SizedBox(height: AppSpacingSemantics.gapStack),
         TripTrackingCard(
@@ -345,10 +346,7 @@ class _InTripTrackingView extends StatelessWidget {
             items: _tripStatusPresentationTokens.timeline(trip.status),
           ),
           details: [
-            TripTrackingDetail(
-              label: l10n.tripInTripEtaLabel,
-              value: etaValue,
-            ),
+            TripTrackingDetail(label: l10n.tripInTripEtaLabel, value: etaValue),
             TripTrackingDetail(
               label: l10n.tripInTripDistanceLabel,
               value: distanceValue,
@@ -367,9 +365,8 @@ class _InTripTrackingView extends StatelessWidget {
         isFullWidth: true,
         isLoading: isCancelling,
         variant: AppButtonVariant.danger,
-        onPressed: () => onEvent(
-          const SheetActionTriggered(actionId: 'show-cancel-modal'),
-        ),
+        onPressed: () =>
+            onEvent(const SheetActionTriggered(actionId: 'show-cancel-modal')),
       );
     }
     final children = <Widget>[];

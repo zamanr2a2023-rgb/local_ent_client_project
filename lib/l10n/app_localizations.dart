@@ -1392,7 +1392,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmDestinationCta.
   ///
   /// In en, this message translates to:
-  /// **'Confirm destination'**
+  /// **'Continue'**
   String get confirmDestinationCta;
 
   /// No description provided for @confirmRequestCta.
@@ -1536,7 +1536,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectPickupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select pickup'**
+  /// **'Confirm pickup'**
   String get selectPickupTitle;
 
   /// No description provided for @selectPickupDescription.
@@ -1548,7 +1548,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectDestinationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select destination'**
+  /// **'Where to?'**
   String get selectDestinationTitle;
 
   /// No description provided for @selectDestinationDescription.
@@ -2208,7 +2208,7 @@ abstract class AppLocalizations {
   /// No description provided for @ctaRequestRide.
   ///
   /// In en, this message translates to:
-  /// **'Request ride'**
+  /// **'Confirm & request'**
   String get ctaRequestRide;
 
   /// No description provided for @ctaGoOnline.

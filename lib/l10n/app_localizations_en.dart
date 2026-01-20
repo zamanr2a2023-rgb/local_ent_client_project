@@ -213,8 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeUpdatingLocationLabel => 'Updating location…';
 
   @override
-  String get clientHomeStartTypingMessage =>
-      'Start typing to see suggestions.';
+  String get clientHomeStartTypingMessage => 'Start typing to see suggestions.';
 
   @override
   String get clientHomeSearchDestinationCta => 'Search destination';
