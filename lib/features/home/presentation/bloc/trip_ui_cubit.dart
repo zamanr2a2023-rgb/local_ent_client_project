@@ -7,6 +7,7 @@ import '../../../../app/config/app_config.dart';
 import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/driver_details_status.dart';
+import '../../../../app/home/models/sheet_behavior_policy.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../home/domain/entities/trip_preview.dart';
@@ -289,6 +290,18 @@ class TripUiCubit extends Cubit<TripUiState> {
       'TripUiCubit: transition ${state.name} → ${resolvedNext.name}.',
       name: 'TripUiCubit',
     );
+    if (resolvedNext is MatchingSearchingState) {
+      final allowedSnaps = SheetBehaviorPolicy.allowedSnapPointsFor(
+        resolvedNext,
+      );
+      final currentSnap = SheetBehaviorPolicy.defaultSnapFor(resolvedNext);
+      log(
+        'TripUiCubit: MatchingSearchingState entered '
+        'allowedSnaps=[${allowedSnaps.map((snap) => snap.toStringAsFixed(2)).join(', ')}] '
+        'currentSnap=${currentSnap.toStringAsFixed(2)}.',
+        name: 'TripUiCubit',
+      );
+    }
     emit(resolvedNext);
   }
 
