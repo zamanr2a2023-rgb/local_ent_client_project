@@ -40,7 +40,6 @@ import '../../../trips/domain/repositories/trips_repository.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
-import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 import '../controllers/home_ui_event_controller.dart';
@@ -62,9 +61,22 @@ class HomeMapScreen extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (_) => TripUiCubit(
+            getMapAvailabilityUseCase:
+                serviceLocator<GetMapAvailabilityUseCase>(),
+            loadAvailableDriversUseCase:
+                serviceLocator<LoadAvailableDriversUseCase>(),
             createImmediateTripRequestUseCase:
                 serviceLocator<CreateImmediateTripRequestUseCase>(),
             assignDriverUseCase: serviceLocator<AssignDriverUseCase>(),
+            cancelTripByClientUseCase:
+                serviceLocator<CancelTripByClientUseCase>(),
+            fetchUserProfileUseCase: serviceLocator<FetchUserProfileUseCase>(),
+            fetchVehicleUseCase: serviceLocator<FetchVehicleUseCase>(),
+            canRequestExtensionUseCase:
+                serviceLocator<CanRequestExtensionUseCase>(),
+            requestTripExtensionUseCase:
+                serviceLocator<RequestTripExtensionUseCase>(),
+            tripsRepository: serviceLocator<TripsRepository>(),
             watchTripUseCase: serviceLocator<WatchTripUseCase>(),
             buildTripPreviewUseCase: serviceLocator<BuildTripPreviewUseCase>(),
             cancellationPolicyService:
@@ -75,39 +87,23 @@ class HomeMapScreen extends StatelessWidget {
           ),
         ),
         BlocProvider(
-          create: (_) => ClientRequestRideCubit(
-            getMapAvailabilityUseCase:
-                serviceLocator<GetMapAvailabilityUseCase>(),
-            loadAvailableDriversUseCase:
-                serviceLocator<LoadAvailableDriversUseCase>(),
-            cancelTripByClientUseCase:
-                serviceLocator<CancelTripByClientUseCase>(),
-            watchTripUseCase: serviceLocator<WatchTripUseCase>(),
-            fetchUserProfileUseCase: serviceLocator<FetchUserProfileUseCase>(),
-            fetchVehicleUseCase: serviceLocator<FetchVehicleUseCase>(),
-            canRequestExtensionUseCase:
-                serviceLocator<CanRequestExtensionUseCase>(),
-            requestTripExtensionUseCase:
-                serviceLocator<RequestTripExtensionUseCase>(),
-            tripsRepository: serviceLocator<TripsRepository>(),
-          ),
-        ),
-        BlocProvider(
           create: (_) => HomeSearchCubit(
             searchPlacesUseCase: serviceLocator<SearchPlacesUseCase>(),
             getPlaceNameUseCase: serviceLocator<GetPlaceNameUseCase>(),
           ),
         ),
       ],
-      child: BlocBuilder<ClientRequestRideCubit, ClientRequestRideState>(
-        builder: (context, requestState) {
+      child: BlocBuilder<SessionBloc, SessionState>(
+        builder: (context, sessionState) {
+          final clientId = sessionState is SessionAuthenticated
+              ? sessionState.profile.id
+              : '';
           return RepositoryProvider(
             create: (context) => HomeUiEventController(
               tripUiCubit: context.read<TripUiCubit>(),
-              requestRideCubit: context.read<ClientRequestRideCubit>(),
               cancellationPolicyService:
                   serviceLocator<CancellationPolicyService>(),
-              clientId: requestState.clientId ?? '',
+              clientId: clientId,
               searchCubit: context.read<HomeSearchCubit>(),
             ),
             child: const _HomeMapView(),
@@ -145,9 +141,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     WidgetsBinding.instance.addObserver(this);
     final sessionState = context.read<SessionBloc>().state;
     if (sessionState is SessionAuthenticated) {
-      context.read<ClientRequestRideCubit>().load(
-        clientId: sessionState.profile.id,
-      );
+      context.read<TripUiCubit>().load(clientId: sessionState.profile.id);
       // Load recents/favorites
       _loadSavedLocations(sessionState.profile.id);
       // Hydrate presentation after initial load attempt
@@ -191,16 +185,11 @@ class _HomeMapViewState extends State<_HomeMapView>
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ClientRequestRideCubit, ClientRequestRideState>(
-      listener: (context, state) {
-        // No longer syncing TripUiState from ClientRequestRideCubit
-        // TripUiCubit is now the orchestrator
-      },
-      builder: (context, requestState) {
-        final tripUiState = context.watch<TripUiCubit>().state;
+    return BlocBuilder<TripUiCubit, TripUiState>(
+      builder: (context, tripUiState) {
         final searchState = context.watch<HomeSearchCubit>().state;
 
-        // Pickup/destination now come from TripUiState, not ClientRequestRideState
+        // Pickup/destination now come from TripUiState
         // No defaults - user must explicitly select locations
         final activeTrip = tripUiState.activeTrip;
         final pickupPoint = activeTrip?.pickup ?? tripUiState.pickupPoint;
@@ -220,12 +209,10 @@ class _HomeMapViewState extends State<_HomeMapView>
           l10n: context.l10n,
           pickupLabel: pickupLabel,
           destinationLabel: destinationLabel,
-          isRequesting: requestState.isRequesting,
-          isCancelling: requestState.isCancelling,
         );
         final mapState = _tripMapStateMapper.fromOverlay(
           overlay: mapOverlay,
-          drivers: requestState.drivers,
+          drivers: tripUiState.drivers,
           activeTrip: activeTrip,
           defaultCamera: _defaultCamera,
           fallbackPickup:
@@ -252,11 +239,8 @@ class _HomeMapViewState extends State<_HomeMapView>
           pickupLabel: pickupLabel,
           destinationLabel: destinationLabel,
           mapState: mapState,
-          isMapAvailable:
-              requestState.mapStatus != ClientRequestMapStatus.error,
+          isMapAvailable: tripUiState.mapStatus != TripUiMapStatus.error,
           mapOverlay: mapOverlay,
-          isRequesting: requestState.isRequesting,
-          isCancelling: requestState.isCancelling,
         );
         final controller = context.read<HomeUiEventController>();
         void onEvent(UiEvent event) =>
@@ -285,7 +269,6 @@ class _HomeMapViewState extends State<_HomeMapView>
                   contentBuilder: (context, _, scrollController) {
                     return _buildTripSheetContent(
                       context,
-                      requestState,
                       tripUiState,
                       activeTrip,
                       searchState,
@@ -372,14 +355,18 @@ class _HomeMapViewState extends State<_HomeMapView>
 
   Widget _buildTripSheetContent(
     BuildContext context,
-    ClientRequestRideState state,
     TripUiState tripUiState,
     Trip? activeTrip,
     HomeSearchState searchState,
     ValueChanged<UiEvent> onEvent,
   ) {
     final kind = _sheetBodyKind(tripUiState);
-    final fallback = _buildMapStatusView(context, state, onEvent);
+    final fallback = _buildMapStatusView(
+      context,
+      tripUiState.mapStatus,
+      tripUiState.mapFailureReason,
+      onEvent,
+    );
     if (fallback != null && _shouldShowMapFallback(kind)) {
       return fallback;
     }
@@ -419,18 +406,18 @@ class _HomeMapViewState extends State<_HomeMapView>
         isPickupSuggestionsLoading: searchState.isPickupSuggestionsLoading,
         isDestinationSuggestionsLoading:
             searchState.isDestinationSuggestionsLoading,
-        isRequesting: state.isRequesting,
-        isCancelling: state.isCancelling,
+        isRequesting: tripUiState.isRequesting,
+        isCancelling: tripUiState.isCancelling,
         recentLocations: _recentLocations,
         favoriteLocations: _favoriteLocations,
         tripTrackingData: TripTrackingSheetData(
           trip: activeTrip,
-          driverProfile: state.driverProfile,
-          vehicle: state.vehicle,
-          driverDetailsStatus: state.driverDetailsStatus,
-          canRequestExtension: state.canRequestExtension,
-          isCancelling: state.isCancelling,
-          cancelFailed: state.cancelFailed,
+          driverProfile: tripUiState.driverProfile,
+          vehicle: tripUiState.vehicle,
+          driverDetailsStatus: tripUiState.driverDetailsStatus,
+          canRequestExtension: tripUiState.canRequestExtension,
+          isCancelling: tripUiState.isCancelling,
+          cancelFailed: tripUiState.cancelFailed,
         ),
         tripPreviewData: tripUiState is TripPreviewState
             ? TripPreviewSheetData(
@@ -451,10 +438,10 @@ class _HomeMapViewState extends State<_HomeMapView>
                     : '',
                 estimate: tripUiState.previewEstimate,
                 cancellationPolicy: tripUiState.previewCancellationPolicy,
-                availableDriversCount: state.drivers.length,
+                availableDriversCount: tripUiState.drivers.length,
                 isMockData: tripUiState.isMockData,
                 isEstimating: tripUiState.isEstimating,
-                isOnline: state.mapStatus == ClientRequestMapStatus.ready,
+                isOnline: tripUiState.mapStatus == TripUiMapStatus.ready,
               )
             : null,
       ),
@@ -488,29 +475,30 @@ class _HomeMapViewState extends State<_HomeMapView>
 
   Widget? _buildMapStatusView(
     BuildContext context,
-    ClientRequestRideState state,
+    TripUiMapStatus mapStatus,
+    MapAvailabilityReason? failureReason,
     ValueChanged<UiEvent> onEvent,
   ) {
     final l10n = context.l10n;
-    switch (state.mapStatus) {
-      case ClientRequestMapStatus.loading:
+    switch (mapStatus) {
+      case TripUiMapStatus.loading:
         return AppStateView(
           variant: AppStateViewVariant.loading,
           title: l10n.loadingMapTitle,
           message: l10n.loadingMapMessage,
         );
-      case ClientRequestMapStatus.error:
+      case TripUiMapStatus.error:
         return AppStateView(
           variant: AppStateViewVariant.error,
           title: l10n.errorMapTitle,
-          message: _mapErrorMessage(context, state.failureReason),
+          message: _mapErrorMessage(context, failureReason),
           action: AppButton(
             label: l10n.retryAction,
             onPressed: () => onEvent(const MapRetryTriggered()),
             variant: AppButtonVariant.secondary,
           ),
         );
-      case ClientRequestMapStatus.empty:
+      case TripUiMapStatus.empty:
         return AppStateView(
           variant: AppStateViewVariant.empty,
           title: l10n.emptyDriversTitle,
@@ -521,7 +509,7 @@ class _HomeMapViewState extends State<_HomeMapView>
             variant: AppButtonVariant.secondary,
           ),
         );
-      case ClientRequestMapStatus.ready:
+      case TripUiMapStatus.ready:
         return null;
     }
   }

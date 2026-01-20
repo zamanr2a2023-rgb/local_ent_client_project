@@ -45,8 +45,6 @@ HomeModel deriveHomeModel({
   required MapState mapState,
   required bool isMapAvailable,
   required MapOverlayModel mapOverlay,
-  bool isRequesting = false,
-  bool isCancelling = false,
 }) {
   // Use SheetBehaviorPolicy for all snap point derivation
   final allowedSnapPoints = SheetBehaviorPolicy.allowedSnapPointsFor(state);
@@ -61,8 +59,8 @@ HomeModel deriveHomeModel({
         l10n,
         pickupLabel,
         destinationLabel,
-        isRequesting,
-        isCancelling,
+        state.isRequesting,
+        state.isCancelling,
       );
 
   final map = HomeMapModel(
@@ -97,8 +95,6 @@ MapOverlayModel deriveMapOverlayModel({
   required AppLocalizations l10n,
   required String pickupLabel,
   required String destinationLabel,
-  bool isRequesting = false,
-  bool isCancelling = false,
 }) {
   final defaultSnap = SheetBehaviorPolicy.defaultSnapFor(state);
   final scrimMode = _scrimModeForSnap(defaultSnap);
@@ -107,8 +103,8 @@ MapOverlayModel deriveMapOverlayModel({
     l10n,
     pickupLabel,
     destinationLabel,
-    isRequesting,
-    isCancelling,
+    state.isRequesting,
+    state.isCancelling,
   );
   final banner = _bannerForState(state, l10n);
   return _mapOverlayFor(state, sheet, banner, scrimMode != HomeScrimMode.none);
