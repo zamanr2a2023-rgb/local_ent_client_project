@@ -431,21 +431,16 @@ class _HomeMapViewState extends State<_HomeMapView>
             ? TripPreviewSheetData(
                 pickupLabel: tripUiState.pickupLabel.isNotEmpty
                     ? tripUiState.pickupLabel
-                    : (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
-                    ? formatCoordinateLabel(
+                    : formatCoordinateLabel(
                         context,
-                        activeTrip?.pickup ?? tripUiState.pickupPoint!,
-                      )
-                    : '',
+                        activeTrip?.pickup ?? tripUiState.pickupPoint,
+                      ),
                 destinationLabel: tripUiState.destinationLabel.isNotEmpty
                     ? tripUiState.destinationLabel
-                    : (activeTrip?.dropoff ?? tripUiState.destinationPoint) !=
-                        null
-                    ? formatCoordinateLabel(
+                    : formatCoordinateLabel(
                         context,
-                        activeTrip?.dropoff ?? tripUiState.destinationPoint!,
-                      )
-                    : '',
+                        activeTrip?.dropoff ?? tripUiState.destinationPoint,
+                      ),
                 estimate: tripUiState.previewEstimate,
                 cancellationPolicy: tripUiState.previewCancellationPolicy,
                 availableDriversCount: tripUiState.drivers.length,

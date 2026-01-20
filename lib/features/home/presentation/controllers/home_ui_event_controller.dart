@@ -9,6 +9,7 @@ import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
+import '../../../home/domain/entities/trip_preview.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
@@ -433,6 +434,9 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     final point = await _tripUiCubit.fetchLatestPickupPoint();
+    if (!context.mounted) {
+      return;
+    }
     if (point == null) {
       log(
         'HomeUiEventController: current location unavailable.',

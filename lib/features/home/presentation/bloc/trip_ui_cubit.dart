@@ -28,6 +28,7 @@ import '../../../trips/domain/use_cases/can_request_extension.dart';
 import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
+import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 
@@ -1043,7 +1044,7 @@ class TripUiCubit extends Cubit<TripUiState> {
     }
     _policyLoadFuture = _cancellationPolicyService
         .fetchPolicy()
-        .then((policy) {
+        .then<HomeTripCancellationPolicy?>((policy) {
           log(
             'TripUiCubit: cancellation policy loaded for preview.',
             name: 'TripUiCubit',
@@ -1066,8 +1067,8 @@ class TripUiCubit extends Cubit<TripUiState> {
           return null;
         })
         .whenComplete(() {
-    _policyLoadFuture = null;
-  });
+          _policyLoadFuture = null;
+        });
     return _policyLoadFuture!;
   }
 
