@@ -30,6 +30,8 @@ class SheetBodyFields {
     this.favoriteLocations = const [],
     this.isPickupSuggestionsLoading = false,
     this.isDestinationSuggestionsLoading = false,
+    this.isPickupLabelResolving = false,
+    this.isDestinationLabelResolving = false,
     this.isRequesting = false,
     this.isCancelling = false,
     this.tripTrackingData,
@@ -44,6 +46,8 @@ class SheetBodyFields {
   final List<SavedLocation> favoriteLocations;
   final bool isPickupSuggestionsLoading;
   final bool isDestinationSuggestionsLoading;
+  final bool isPickupLabelResolving;
+  final bool isDestinationLabelResolving;
   final bool isRequesting;
   final bool isCancelling;
   final TripTrackingSheetData? tripTrackingData;
@@ -115,11 +119,15 @@ class SheetBodyBuilder {
           hintText: fields.pickupQuery.isEmpty
               ? context.l10n.pickupInputHint
               : fields.pickupQuery,
+          inputHelperText: fields.isPickupLabelResolving
+              ? context.l10n.clientHomeUpdatingLocationLabel
+              : null,
           mapHintText: context.l10n.clientHomeDragMapHint,
           confirmLabel: context.l10n.confirmPickupCta,
           secondaryLabel: context.l10n.cancelAction,
           icon: Icons.my_location_outlined,
           isConfirmEnabled: hasPickup,
+          isLabelResolving: fields.isPickupLabelResolving,
           showUseCurrentLocation: !hasPickup,
           onUseCurrentLocation: () => onEvent(
             const SheetActionTriggered(actionId: 'use-current-location'),
@@ -171,12 +179,15 @@ class SheetBodyBuilder {
           hintText: fields.destinationQuery.isEmpty
               ? context.l10n.destinationInputHint
               : fields.destinationQuery,
-          inputHelperText: context.l10n.destinationInputHelper,
+          inputHelperText: fields.isDestinationLabelResolving
+              ? context.l10n.clientHomeUpdatingLocationLabel
+              : context.l10n.destinationInputHelper,
           mapHintText: context.l10n.clientHomeDragMapHint,
           confirmLabel: context.l10n.confirmDestinationCta,
           secondaryLabel: context.l10n.backAction,
           icon: Icons.place_outlined,
           isConfirmEnabled: hasDestination,
+          isLabelResolving: fields.isDestinationLabelResolving,
           onConfirm: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-destination')),
           onSecondary: () =>
@@ -516,6 +527,7 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.onConfirm,
     required this.onSecondary,
     required this.isConfirmEnabled,
+    required this.isLabelResolving,
     required this.suggestions,
     required this.isSuggestionsLoading,
     required this.onSuggestionSelected,
@@ -540,6 +552,7 @@ class _LocationSelectionBody extends StatefulWidget {
   final VoidCallback onConfirm;
   final VoidCallback onSecondary;
   final bool isConfirmEnabled;
+  final bool isLabelResolving;
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
   final ValueChanged<UiEvent> onSuggestionSelected;
@@ -609,6 +622,17 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
             hintText: widget.hintText,
             helperText: widget.inputHelperText,
             prefixIcon: Icon(widget.icon),
+            suffixIcon:
+                widget.isLabelResolving
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      )
+                    : null,
             textInputAction: widget.textInputAction,
             onChanged: widget.onChanged,
           ),

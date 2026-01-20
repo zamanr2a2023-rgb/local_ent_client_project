@@ -483,6 +483,12 @@ abstract class AppLocalizations {
   /// **'Drag map to move pin'**
   String get clientHomeDragMapHint;
 
+  /// No description provided for @clientHomeUpdatingLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating location…'**
+  String get clientHomeUpdatingLocationLabel;
+
   /// No description provided for @clientHomeStartTypingMessage.
   ///
   /// In en, this message translates to:

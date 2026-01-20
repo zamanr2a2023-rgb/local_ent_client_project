@@ -216,6 +216,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
 
   @override
+  String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+
+  @override
   String get clientHomeStartTypingMessage =>
       'Comece a escrever para ver sugestões.';
 
@@ -2567,6 +2570,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
+
+  @override
+  String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
 
   @override
   String get clientHomeStartTypingMessage =>

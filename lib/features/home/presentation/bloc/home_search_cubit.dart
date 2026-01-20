@@ -16,6 +16,8 @@ class HomeSearchState {
     this.destinationSuggestions = const [],
     this.isPickupSuggestionsLoading = false,
     this.isDestinationSuggestionsLoading = false,
+    this.isPickupLabelResolving = false,
+    this.isDestinationLabelResolving = false,
   });
 
   final String pickupQuery;
@@ -24,6 +26,8 @@ class HomeSearchState {
   final List<PlaceSearchResult> destinationSuggestions;
   final bool isPickupSuggestionsLoading;
   final bool isDestinationSuggestionsLoading;
+  final bool isPickupLabelResolving;
+  final bool isDestinationLabelResolving;
 
   HomeSearchState copyWith({
     String? pickupQuery,
@@ -32,6 +36,8 @@ class HomeSearchState {
     List<PlaceSearchResult>? destinationSuggestions,
     bool? isPickupSuggestionsLoading,
     bool? isDestinationSuggestionsLoading,
+    bool? isPickupLabelResolving,
+    bool? isDestinationLabelResolving,
   }) {
     return HomeSearchState(
       pickupQuery: pickupQuery ?? this.pickupQuery,
@@ -44,6 +50,10 @@ class HomeSearchState {
       isDestinationSuggestionsLoading:
           isDestinationSuggestionsLoading ??
           this.isDestinationSuggestionsLoading,
+      isPickupLabelResolving:
+          isPickupLabelResolving ?? this.isPickupLabelResolving,
+      isDestinationLabelResolving:
+          isDestinationLabelResolving ?? this.isDestinationLabelResolving,
     );
   }
 }
@@ -83,6 +93,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         pickupQuery: query,
         isPickupSuggestionsLoading: trimmed.isNotEmpty,
         pickupSuggestions: const [],
+        isPickupLabelResolving: false,
       ),
     );
 
@@ -115,6 +126,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         destinationQuery: query,
         isDestinationSuggestionsLoading: trimmed.isNotEmpty,
         destinationSuggestions: const [],
+        isDestinationLabelResolving: false,
       ),
     );
 
@@ -144,6 +156,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         pickupQuery: suggestion.label,
         pickupSuggestions: const [],
         isPickupSuggestionsLoading: false,
+        isPickupLabelResolving: false,
       ),
     );
   }
@@ -154,6 +167,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         destinationQuery: suggestion.label,
         destinationSuggestions: const [],
         isDestinationSuggestionsLoading: false,
+        isDestinationLabelResolving: false,
       ),
     );
   }
@@ -164,6 +178,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         pickupQuery: query,
         pickupSuggestions: const [],
         isPickupSuggestionsLoading: false,
+        isPickupLabelResolving: false,
       ),
     );
   }
@@ -174,6 +189,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         destinationQuery: query,
         destinationSuggestions: const [],
         isDestinationSuggestionsLoading: false,
+        isDestinationLabelResolving: false,
       ),
     );
   }
@@ -196,6 +212,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         pickupQuery: '',
         pickupSuggestions: const [],
         isPickupSuggestionsLoading: false,
+        isPickupLabelResolving: true,
       ),
     );
 
@@ -213,6 +230,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
       }
       if (_isSamePoint(_lastResolvedPickupPoint, pendingPoint) &&
           state.pickupQuery.isNotEmpty) {
+        emit(state.copyWith(isPickupLabelResolving: false));
         return;
       }
       try {
@@ -251,11 +269,18 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
             'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
             name: 'HomeSearchCubit',
           );
-          emit(state.copyWith(pickupQuery: ''));
+          emit(
+            state.copyWith(pickupQuery: '', isPickupLabelResolving: false),
+          );
           onResolved?.call('');
           return;
         }
-        emit(state.copyWith(pickupQuery: resolvedLabel));
+        emit(
+          state.copyWith(
+            pickupQuery: resolvedLabel,
+            isPickupLabelResolving: false,
+          ),
+        );
         _lastResolvedPickupPoint = pendingPoint;
         onResolved?.call(resolvedLabel);
         log(
@@ -269,7 +294,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
           error: error,
           stackTrace: stackTrace,
         );
-        emit(state.copyWith(pickupQuery: ''));
+        emit(state.copyWith(pickupQuery: '', isPickupLabelResolving: false));
         onResolved?.call('');
       }
     });
@@ -293,6 +318,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         destinationQuery: '',
         destinationSuggestions: const [],
         isDestinationSuggestionsLoading: false,
+        isDestinationLabelResolving: true,
       ),
     );
 
@@ -313,6 +339,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         }
         if (_isSamePoint(_lastResolvedDestinationPoint, pendingPoint) &&
             state.destinationQuery.isNotEmpty) {
+          emit(state.copyWith(isDestinationLabelResolving: false));
           return;
         }
         try {
@@ -351,11 +378,21 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
               'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
               name: 'HomeSearchCubit',
             );
-            emit(state.copyWith(destinationQuery: ''));
+            emit(
+              state.copyWith(
+                destinationQuery: '',
+                isDestinationLabelResolving: false,
+              ),
+            );
             onResolved?.call('');
             return;
           }
-          emit(state.copyWith(destinationQuery: resolvedLabel));
+          emit(
+            state.copyWith(
+              destinationQuery: resolvedLabel,
+              isDestinationLabelResolving: false,
+            ),
+          );
           _lastResolvedDestinationPoint = pendingPoint;
           onResolved?.call(resolvedLabel);
           log(
@@ -369,7 +406,12 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
             error: error,
             stackTrace: stackTrace,
           );
-          emit(state.copyWith(destinationQuery: ''));
+          emit(
+            state.copyWith(
+              destinationQuery: '',
+              isDestinationLabelResolving: false,
+            ),
+          );
           onResolved?.call('');
         }
       },

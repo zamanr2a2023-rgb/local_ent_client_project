@@ -69,6 +69,7 @@
   "clientHomeMatchedLocationsLoadFailedMessage": "Unable to load matched locations.",
   "clientHomeSetDestinationTitle": "Set your destination",
   "clientHomeDragMapHint": "Drag map to move pin",
+  "clientHomeUpdatingLocationLabel": "Updating location…",
   "clientHomeStartTypingMessage": "Start typing to see suggestions.",
   "clientHomeSearchDestinationCta": "Search destination",
   "clientHomeRecenterAction": "Center map",

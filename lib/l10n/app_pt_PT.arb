@@ -642,6 +642,7 @@
   "clientHomeMatchedLocationsLoadFailedMessage": "Não foi possível carregar as localizações correspondentes.",
   "clientHomeSetDestinationTitle": "Defina o seu destino",
   "clientHomeDragMapHint": "Arraste o mapa para mover o pino",
+  "clientHomeUpdatingLocationLabel": "A atualizar localização…",
   "clientHomeStartTypingMessage": "Comece a escrever para ver sugestões.",
   "clientHomeRecenterAction": "Centrar mapa",
   "clientHomeSelectedLocationLabel": "Local selecionado",

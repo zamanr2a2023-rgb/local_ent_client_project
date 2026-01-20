@@ -210,6 +210,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeDragMapHint => 'Drag map to move pin';
 
   @override
+  String get clientHomeUpdatingLocationLabel => 'Updating location…';
+
+  @override
   String get clientHomeStartTypingMessage =>
       'Start typing to see suggestions.';
 

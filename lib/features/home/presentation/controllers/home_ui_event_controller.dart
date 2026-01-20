@@ -66,6 +66,7 @@ class HomeUiEventController {
       case ui_event.BannerActionTriggered():
       case ui_event.BannerDismissed():
       case ui_event.SheetDismissed():
+        _handleSheetDismissed();
       case ui_event.MapOverlayDismissed():
         log(
           'HomeUiEventController: ignoring unhandled event ${event.runtimeType}.',
@@ -666,5 +667,40 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.restoreFollowMode();
+  }
+
+  void _handleSheetDismissed() {
+    final current = _tripUiCubit.state;
+    log(
+      'HomeUiEventController: sheet dismissed state=${current.name}.',
+      name: 'HomeUiEventController',
+    );
+    switch (current) {
+      case PickupSelectionState():
+        _resetSelection();
+      case DestinationSelectionState():
+        _backToPickup();
+      case TripPreviewState():
+        _backToDestination();
+      case MatchingSearchingState():
+      case MatchFailedState():
+      case CanceledState():
+      case DriverCanceledState():
+      case RecoveryRequiredState():
+        _resetRequest();
+      case NoActiveTrip():
+      case RequestSubmittingState():
+      case AssignedPendingState():
+      case DriverEnRouteState():
+      case ArrivedAtPickupState():
+      case InTripState():
+      case ArrivedDestinationState():
+      case FinalizationWindowState():
+      case CompletedReceiptState():
+        log(
+          'HomeUiEventController: sheet dismissed ignored for state=${current.name}.',
+          name: 'HomeUiEventController',
+        );
+    }
   }
 }

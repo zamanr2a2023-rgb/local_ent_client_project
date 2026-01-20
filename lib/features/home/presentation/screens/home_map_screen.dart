@@ -482,6 +482,8 @@ class _HomeMapViewState extends State<_HomeMapView>
         isPickupSuggestionsLoading: searchState.isPickupSuggestionsLoading,
         isDestinationSuggestionsLoading:
             searchState.isDestinationSuggestionsLoading,
+        isPickupLabelResolving: searchState.isPickupLabelResolving,
+        isDestinationLabelResolving: searchState.isDestinationLabelResolving,
         isRequesting: tripUiState.isRequesting,
         isCancelling: tripUiState.isCancelling,
         recentLocations: _recentLocations,
