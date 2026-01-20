@@ -341,6 +341,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                     model: homeModel.map,
                     onEvent: onEvent,
                     sheetExtentForPadding: sheetExtentForPadding,
+                    onMapTap: () => _handleMapTap(context),
                   ),
                 ),
                 Positioned.fill(
@@ -467,6 +468,22 @@ class _HomeMapViewState extends State<_HomeMapView>
       action: 'delegate-controller',
     );
     onEvent(SheetDismissed(sheetId: 'home-sheet'));
+  }
+
+  void _handleMapTap(BuildContext context) {
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    if (keyboardHeight <= 0) {
+      log('HomeMapView: map tap ignored (keyboard not visible).',
+          name: 'HomeMapView');
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    final sheetState = _sheetScaffoldKey.currentState as dynamic;
+    final handled = sheetState?.collapseTo(AppSheetTokens.half);
+    log(
+      'HomeMapView: map tap dismissed keyboard, collapseToHalf=$handled.',
+      name: 'HomeMapView',
+    );
   }
 
   void _logBackAction({required TripUiState tripUiState, required String action}) {

@@ -17,6 +17,7 @@ class MapView extends StatelessWidget {
     this.disabledPlaceholder,
     this.mapStyle,
     this.padding,
+    this.onTap,
   });
 
   final Set<Marker> markers;
@@ -30,6 +31,7 @@ class MapView extends StatelessWidget {
   final Widget? disabledPlaceholder;
   final String? mapStyle;
   final EdgeInsets? padding;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class MapView extends StatelessWidget {
       onCameraMoveStarted: onCameraMoveStarted,
       onCameraMove: onCameraMove,
       onCameraIdle: onCameraIdle,
+      onTap: onTap == null ? null : (_) => onTap?.call(),
       padding: padding ?? EdgeInsets.zero,
       onMapCreated: (controller) {
         debugPrint('MapView: Google Map ready.');

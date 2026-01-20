@@ -20,11 +20,13 @@ class MapLayer extends StatefulWidget {
     required this.model,
     this.onEvent,
     this.sheetExtentForPadding,
+    this.onMapTap,
   });
 
   final HomeMapModel model;
   final ValueChanged<UiEvent>? onEvent;
   final double? sheetExtentForPadding;
+  final VoidCallback? onMapTap;
 
   @override
   State<MapLayer> createState() => _MapLayerState();
@@ -64,6 +66,7 @@ class _MapLayerState extends State<MapLayer> {
               onCameraMoveStarted: _handleCameraMoveStarted,
               onCameraMove: _handleCameraMove,
               onCameraIdle: _handleCameraIdle,
+              onTap: widget.onMapTap,
             ),
           ),
         ),
