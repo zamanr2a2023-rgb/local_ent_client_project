@@ -209,8 +209,7 @@ class _MapLayerState extends State<MapLayer> {
     _consumedRouteIdentity = state.fitBoundsRouteId;
     final overlayHeightFactor =
         (widget.sheetExtentForPadding ?? widget.model.maxOverlayHeightFactor)
-                .clamp(0.0, 1.0)
-            as double;
+            .clamp(0.0, 1.0);
     final padding = MediaQuery.of(context).size.height * overlayHeightFactor;
     log(
       'MapLayer: fitting bounds for route=${state.fitBoundsRouteId}.',
