@@ -669,6 +669,36 @@ abstract class AppLocalizations {
   /// **'You can fine-tune the destination on the map later.'**
   String get destinationInputHelper;
 
+  /// No description provided for @locationEnableHintMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location for faster pickup.'**
+  String get locationEnableHintMessage;
+
+  /// No description provided for @locationEnableHintAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get locationEnableHintAction;
+
+  /// No description provided for @searchOfflineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — choose from recents or favorites.'**
+  String get searchOfflineMessage;
+
+  /// No description provided for @searchNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results.'**
+  String get searchNoResultsTitle;
+
+  /// No description provided for @searchNoResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a more specific address.'**
+  String get searchNoResultsHint;
+
   /// No description provided for @rideOptionsLoadFailedMessage.
   ///
   /// In en, this message translates to:

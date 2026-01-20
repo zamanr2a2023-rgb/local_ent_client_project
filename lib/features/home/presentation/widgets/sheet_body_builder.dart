@@ -33,6 +33,9 @@ class SheetBodyFields {
     this.isPickupLabelResolving = false,
     this.isDestinationLabelResolving = false,
     this.locationPermissionMessage,
+    this.showLocationPermissionAction = false,
+    this.locationPermissionOpensSettings = false,
+    this.isDestinationSearchOffline = false,
     this.isRequesting = false,
     this.isCancelling = false,
     this.tripTrackingData,
@@ -50,6 +53,9 @@ class SheetBodyFields {
   final bool isPickupLabelResolving;
   final bool isDestinationLabelResolving;
   final String? locationPermissionMessage;
+  final bool showLocationPermissionAction;
+  final bool locationPermissionOpensSettings;
+  final bool isDestinationSearchOffline;
   final bool isRequesting;
   final bool isCancelling;
   final TripTrackingSheetData? tripTrackingData;
@@ -84,6 +90,9 @@ class SheetBodyBuilder {
           recentLocations: fields.recentLocations,
           favoriteLocations: fields.favoriteLocations,
           locationPermissionMessage: fields.locationPermissionMessage,
+          showLocationPermissionAction: fields.showLocationPermissionAction,
+          locationPermissionOpensSettings: fields.locationPermissionOpensSettings,
+          isSearchOffline: fields.isDestinationSearchOffline,
           onSuggestionSelected: onEvent,
           onRecentSelected: (location) => onEvent(
             SheetActionTriggered(
@@ -111,6 +120,15 @@ class SheetBodyBuilder {
             SheetActionTriggered(
               actionId: 'destination-query-changed',
               metadata: {'query': query},
+            ),
+          ),
+          onRetrySearch: () => onEvent(
+            const SheetActionTriggered(actionId: 'retry-destination-search'),
+          ),
+          onLocationPermissionAction: () => onEvent(
+            SheetActionTriggered(
+              actionId: 'enable-location-permission',
+              metadata: {'openSettings': fields.locationPermissionOpensSettings},
             ),
           ),
           onFocus: onSearchFocus,
@@ -320,10 +338,15 @@ class _IdlePromptBody extends StatelessWidget {
     required this.recentLocations,
     required this.favoriteLocations,
     this.locationPermissionMessage,
+    this.showLocationPermissionAction = false,
+    this.locationPermissionOpensSettings = false,
+    this.isSearchOffline = false,
     required this.onSuggestionSelected,
     required this.onRecentSelected,
     required this.onFavoriteSelected,
     required this.onChanged,
+    this.onRetrySearch,
+    this.onLocationPermissionAction,
     this.onFocus,
     this.onCompactSearchTap,
   });
@@ -338,10 +361,15 @@ class _IdlePromptBody extends StatelessWidget {
   final List<SavedLocation> recentLocations;
   final List<SavedLocation> favoriteLocations;
   final String? locationPermissionMessage;
+  final bool showLocationPermissionAction;
+  final bool locationPermissionOpensSettings;
+  final bool isSearchOffline;
   final ValueChanged<UiEvent> onSuggestionSelected;
   final ValueChanged<SavedLocation> onRecentSelected;
   final ValueChanged<SavedLocation> onFavoriteSelected;
   final ValueChanged<String> onChanged;
+  final VoidCallback? onRetrySearch;
+  final VoidCallback? onLocationPermissionAction;
   final VoidCallback? onFocus;
   final VoidCallback? onCompactSearchTap;
 
@@ -382,10 +410,14 @@ class _IdleSearchBody extends StatefulWidget {
     required this.recentLocations,
     required this.favoriteLocations,
     this.locationPermissionMessage,
+    this.showLocationPermissionAction = false,
+    this.isSearchOffline = false,
     required this.onSuggestionSelected,
     required this.onRecentSelected,
     required this.onFavoriteSelected,
     required this.onChanged,
+    this.onRetrySearch,
+    this.onLocationPermissionAction,
     this.onFocus,
   });
 
@@ -399,10 +431,14 @@ class _IdleSearchBody extends StatefulWidget {
   final List<SavedLocation> recentLocations;
   final List<SavedLocation> favoriteLocations;
   final String? locationPermissionMessage;
+  final bool showLocationPermissionAction;
+  final bool isSearchOffline;
   final ValueChanged<UiEvent> onSuggestionSelected;
   final ValueChanged<SavedLocation> onRecentSelected;
   final ValueChanged<SavedLocation> onFavoriteSelected;
   final ValueChanged<String> onChanged;
+  final VoidCallback? onRetrySearch;
+  final VoidCallback? onLocationPermissionAction;
   final VoidCallback? onFocus;
 
   @override
@@ -442,6 +478,8 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final trimmedQuery = widget.query.trim();
+    final hasQuery = trimmedQuery.isNotEmpty;
     final showQuickLists =
         widget.presentation == SheetPresentation.half ||
         (widget.presentation == SheetPresentation.full &&
@@ -455,6 +493,13 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
         widget.suggestions.isEmpty &&
         !widget.isSuggestionsLoading &&
         !hasQuickLists;
+    final showOfflineState =
+        hasQuery && widget.isSearchOffline && widget.presentation != SheetPresentation.peek;
+    final showNoResultsState =
+        hasQuery &&
+        !widget.isSearchOffline &&
+        !widget.isSuggestionsLoading &&
+        widget.suggestions.isEmpty;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -476,19 +521,42 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
             onChanged: widget.onChanged,
             enableInteractiveSelection: false,
           ),
-          if (widget.locationPermissionMessage != null) ...[
+          if (showOfflineState) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             Text(
-              widget.locationPermissionMessage!,
+              context.l10n.searchOfflineMessage,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            if (!hasQuickLists && widget.onRetrySearch != null) ...[
+              SizedBox(height: AppSpacingSemantics.gapInline),
+              AppButton(
+                label: context.l10n.retryAction,
+                onPressed: widget.onRetrySearch,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
+              ),
+            ],
           ],
           if (showStartTypingHint) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             Text(
               context.l10n.clientHomeStartTypingMessage,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          if (showNoResultsState) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              context.l10n.searchNoResultsTitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              context.l10n.searchNoResultsHint,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -541,6 +609,25 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
                 size: AppListTileSize.compact,
               ),
             ),
+          ],
+          if (widget.locationPermissionMessage != null) ...[
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            Text(
+              widget.locationPermissionMessage!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (widget.showLocationPermissionAction &&
+                widget.onLocationPermissionAction != null) ...[
+              SizedBox(height: AppSpacingSemantics.gapInline),
+              AppButton(
+                label: context.l10n.locationEnableHintAction,
+                onPressed: widget.onLocationPermissionAction,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
+              ),
+            ],
           ],
         ],
       ),

@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import '../../domain/entities/place_search_result.dart';
+import '../../domain/entities/place_search_response.dart';
 import '../../domain/repositories/place_search_repository.dart';
 import '../datasources/google_place_search_data_source.dart';
 import '../datasources/local_place_search_data_source.dart';
@@ -16,22 +16,36 @@ class PlaceSearchRepositoryImpl implements PlaceSearchRepository {
   final LocalPlaceSearchDataSource _localDataSource;
 
   @override
-  Future<List<PlaceSearchResult>> searchPlaces({
+  Future<PlaceSearchResponse> searchPlaces({
     required String query,
     required String locale,
   }) async {
-    final remoteResults = await _remoteDataSource.searchPlaces(
-      query: query,
-      locale: locale,
-    );
-    if (remoteResults.isNotEmpty) {
-      return remoteResults;
+    try {
+      final remoteResults = await _remoteDataSource.searchPlaces(
+        query: query,
+        locale: locale,
+      );
+      if (remoteResults.isNotEmpty) {
+        return PlaceSearchResponse(results: remoteResults);
+      }
+    } catch (error, stackTrace) {
+      log(
+        'Remote place search failed, treating as offline.',
+        name: 'PlaceSearchRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const PlaceSearchResponse(results: [], isOffline: true);
     }
 
     log(
       'Falling back to local place search for query="$query".',
       name: 'PlaceSearchRepositoryImpl',
     );
-    return _localDataSource.searchPlaces(query: query, locale: locale);
+    final localResults = _localDataSource.searchPlaces(
+      query: query,
+      locale: locale,
+    );
+    return PlaceSearchResponse(results: localResults);
   }
 }

@@ -28,6 +28,8 @@ import '../../../location/domain/repositories/saved_locations_repository.dart';
 import '../../../location/domain/usecases/get_location_permission_status.dart';
 import '../../../location/domain/usecases/get_latest_device_location.dart';
 import '../../../location/domain/usecases/get_place_name.dart';
+import '../../../location/domain/usecases/open_location_permission_settings.dart';
+import '../../../location/domain/usecases/request_location_permission.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
@@ -109,6 +111,10 @@ class HomeMapScreen extends StatelessWidget {
                   serviceLocator<CancellationPolicyService>(),
               clientId: clientId,
               searchCubit: context.read<HomeSearchCubit>(),
+              requestLocationPermissionUseCase:
+                  serviceLocator<RequestLocationPermissionUseCase>(),
+              openLocationPermissionSettingsUseCase:
+                  serviceLocator<OpenLocationPermissionSettingsUseCase>(),
             ),
             child: _HomeMapView(initialDestination: initialDestination),
           );
@@ -572,6 +578,13 @@ class _HomeMapViewState extends State<_HomeMapView>
             kind == SheetBodyKind.idlePrompt
                 ? _locationPermissionPromptMessage(context)
                 : null,
+        showLocationPermissionAction:
+            kind == SheetBodyKind.idlePrompt &&
+            _shouldShowLocationPermissionAction(),
+        locationPermissionOpensSettings:
+            kind == SheetBodyKind.idlePrompt &&
+            _locationPermissionOpensSettings(),
+        isDestinationSearchOffline: searchState.isDestinationSearchOffline,
         isRequesting: tripUiState.isRequesting,
         isCancelling: tripUiState.isCancelling,
         recentLocations: _recentLocations,
@@ -621,10 +634,19 @@ class _HomeMapViewState extends State<_HomeMapView>
     if (status == null || status.isGranted) {
       return null;
     }
-    if (status.isPermanentlyDenied) {
-      return context.l10n.locationBlockedMessage;
+    return context.l10n.locationEnableHintMessage;
+  }
+
+  bool _shouldShowLocationPermissionAction() {
+    final status = _locationPermissionStatus;
+    if (_locationPermissionCheckFailed) {
+      return false;
     }
-    return context.l10n.locationAccessNeededMessage;
+    return status != null && !status.isGranted;
+  }
+
+  bool _locationPermissionOpensSettings() {
+    return _locationPermissionStatus?.isPermanentlyDenied ?? false;
   }
 
   SheetPresentation _presentationForExtent(double extent) {

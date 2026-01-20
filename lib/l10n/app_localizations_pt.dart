@@ -313,6 +313,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pode ajustar o destino no mapa mais tarde.';
 
   @override
+  String get locationEnableHintMessage =>
+      'Ative a localização para recolha mais rápida.';
+
+  @override
+  String get locationEnableHintAction => 'Ativar';
+
+  @override
+  String get searchOfflineMessage =>
+      'Sem ligação — escolha entre recentes ou favoritos.';
+
+  @override
+  String get searchNoResultsTitle => 'Sem resultados.';
+
+  @override
+  String get searchNoResultsHint => 'Experimente uma morada mais específica.';
+
+  @override
   String get rideOptionsLoadFailedMessage =>
       'Não foi possível carregar as opções de viagem.';
 
@@ -2722,6 +2739,23 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get destinationInputHelper =>
       'Pode ajustar o destino no mapa mais tarde.';
+
+  @override
+  String get locationEnableHintMessage =>
+      'Ative a localização para recolha mais rápida.';
+
+  @override
+  String get locationEnableHintAction => 'Ativar';
+
+  @override
+  String get searchOfflineMessage =>
+      'Sem ligação — escolha entre recentes ou favoritos.';
+
+  @override
+  String get searchNoResultsTitle => 'Sem resultados.';
+
+  @override
+  String get searchNoResultsHint => 'Experimente uma morada mais específica.';
 
   @override
   String get rideOptionsLoadFailedMessage =>

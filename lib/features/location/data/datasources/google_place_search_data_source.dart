@@ -58,7 +58,7 @@ class GooglePlaceSearchDataSource {
           'Failed to fetch place matches. status=${response.statusCode}',
           name: 'GooglePlaceSearchDataSource',
         );
-        return [];
+        throw const PlaceSearchRemoteException('Non-200 response');
       }
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -80,7 +80,7 @@ class GooglePlaceSearchDataSource {
         error: error,
         stackTrace: stackTrace,
       );
-      return [];
+      throw PlaceSearchRemoteException(error.toString());
     }
   }
 
@@ -153,4 +153,13 @@ class _AddressParts {
 
   final String primary;
   final String? secondary;
+}
+
+class PlaceSearchRemoteException implements Exception {
+  const PlaceSearchRemoteException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'PlaceSearchRemoteException($message)';
 }

@@ -18,6 +18,8 @@ class HomeSearchState {
     this.isDestinationSuggestionsLoading = false,
     this.isPickupLabelResolving = false,
     this.isDestinationLabelResolving = false,
+    this.isPickupSearchOffline = false,
+    this.isDestinationSearchOffline = false,
   });
 
   final String pickupQuery;
@@ -28,6 +30,8 @@ class HomeSearchState {
   final bool isDestinationSuggestionsLoading;
   final bool isPickupLabelResolving;
   final bool isDestinationLabelResolving;
+  final bool isPickupSearchOffline;
+  final bool isDestinationSearchOffline;
 
   HomeSearchState copyWith({
     String? pickupQuery,
@@ -38,6 +42,8 @@ class HomeSearchState {
     bool? isDestinationSuggestionsLoading,
     bool? isPickupLabelResolving,
     bool? isDestinationLabelResolving,
+    bool? isPickupSearchOffline,
+    bool? isDestinationSearchOffline,
   }) {
     return HomeSearchState(
       pickupQuery: pickupQuery ?? this.pickupQuery,
@@ -54,6 +60,10 @@ class HomeSearchState {
           isPickupLabelResolving ?? this.isPickupLabelResolving,
       isDestinationLabelResolving:
           isDestinationLabelResolving ?? this.isDestinationLabelResolving,
+      isPickupSearchOffline:
+          isPickupSearchOffline ?? this.isPickupSearchOffline,
+      isDestinationSearchOffline:
+          isDestinationSearchOffline ?? this.isDestinationSearchOffline,
     );
   }
 }
@@ -94,6 +104,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         isPickupSuggestionsLoading: trimmed.isNotEmpty,
         pickupSuggestions: const [],
         isPickupLabelResolving: false,
+        isPickupSearchOffline: false,
       ),
     );
 
@@ -127,6 +138,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         isDestinationSuggestionsLoading: trimmed.isNotEmpty,
         destinationSuggestions: const [],
         isDestinationLabelResolving: false,
+        isDestinationSearchOffline: false,
       ),
     );
 
@@ -438,10 +450,11 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         'query="$query".',
         name: 'HomeSearchCubit',
       );
-      final results = await _searchPlacesUseCase.execute(
+      final response = await _searchPlacesUseCase.execute(
         query: query,
         locale: locale,
       );
+      final results = response.results;
       final currentSequence =
           isPickup ? _pickupSearchSequence : _destinationSearchSequence;
       if (sequence != currentSequence) {
@@ -462,6 +475,10 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
               isPickup ? false : state.isPickupSuggestionsLoading,
           isDestinationSuggestionsLoading:
               isPickup ? state.isDestinationSuggestionsLoading : false,
+          isPickupSearchOffline:
+              isPickup ? response.isOffline : state.isPickupSearchOffline,
+          isDestinationSearchOffline:
+              isPickup ? state.isDestinationSearchOffline : response.isOffline,
         ),
       );
       log(
@@ -482,9 +499,24 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
               isPickup ? false : state.isPickupSuggestionsLoading,
           isDestinationSuggestionsLoading:
               isPickup ? state.isDestinationSuggestionsLoading : false,
+          isPickupSearchOffline: isPickup ? true : state.isPickupSearchOffline,
+          isDestinationSearchOffline:
+              isPickup ? state.isDestinationSearchOffline : true,
         ),
       );
     }
+  }
+
+  void retryDestinationSearch({required String locale}) {
+    final trimmed = state.destinationQuery.trim();
+    if (trimmed.isEmpty) {
+      return;
+    }
+    log(
+      'HomeSearchCubit: retrying destination search for "$trimmed".',
+      name: 'HomeSearchCubit',
+    );
+    updateDestinationQuery(query: trimmed, locale: locale);
   }
 
   @override
