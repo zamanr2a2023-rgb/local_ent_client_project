@@ -132,7 +132,7 @@ class HomeUiEventController {
       case 'cancel-pickup':
         _resetSelection();
       case 'use-current-location':
-        _handleUseCurrentLocation();
+        await _handleUseCurrentLocation(context);
       case 'back-to-pickup':
         _backToPickup();
       case 'back-to-destination':
@@ -410,22 +410,25 @@ class HomeUiEventController {
     _tripUiCubit.transitionTo(const NoActiveTrip());
   }
 
-  void _handleUseCurrentLocation() {
+  Future<void> _handleUseCurrentLocation(BuildContext context) async {
     log(
       'HomeUiEventController: use current location triggered.',
       name: 'HomeUiEventController',
     );
-    // The TripUiCubit already watches device location via LocationService
-    // and auto-updates pickup when it changes. This action simply triggers
-    // an immediate location update by updating to current state, which will
-    // cause the location watch to pick up the latest GPS coordinates.
-    // The user will see their current location set as pickup automatically.
+    final point = await _tripUiCubit.fetchLatestPickupPoint();
+    if (point == null) {
+      log(
+        'HomeUiEventController: current location unavailable.',
+        name: 'HomeUiEventController',
+      );
+      return;
+    }
+
     final current = _tripUiCubit.state;
-    if (current is PickupSelectionState || current is NoActiveTrip) {
-      // Transitioning to the same state triggers location update
+    if (current is NoActiveTrip) {
       _tripUiCubit.transitionTo(
         PickupSelectionState(
-          selectedPickup: current.pickupPoint,
+          selectedPickup: point,
           selectedDestination: current.destinationPoint,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
@@ -434,7 +437,12 @@ class HomeUiEventController {
           isMockData: current.isMockData,
         ),
       );
+    } else {
+      _tripUiCubit.updatePickupPoint(point);
     }
+
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    _searchCubit.resolvePickupLabelFromPoint(point: point, locale: locale);
   }
 
   Future<void> _handleCancelPressed(BuildContext context) async {

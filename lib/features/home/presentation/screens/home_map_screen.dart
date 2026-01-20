@@ -23,6 +23,7 @@ import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../location/domain/entities/saved_location.dart';
 import '../../../location/domain/entities/place_search_result.dart';
 import '../../../location/domain/repositories/saved_locations_repository.dart';
+import '../../../location/domain/usecases/get_latest_device_location.dart';
 import '../../../location/domain/usecases/get_place_name.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
@@ -67,6 +68,8 @@ class HomeMapScreen extends StatelessWidget {
             buildTripPreviewUseCase: serviceLocator<BuildTripPreviewUseCase>(),
             cancellationPolicyService:
                 serviceLocator<CancellationPolicyService>(),
+            getLatestDeviceLocationUseCase:
+                serviceLocator<GetLatestDeviceLocationUseCase>(),
             appConfig: serviceLocator<AppConfig>(),
           ),
         ),

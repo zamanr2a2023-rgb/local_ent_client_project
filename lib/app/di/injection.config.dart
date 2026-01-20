@@ -90,6 +90,7 @@ import '../../features/location/domain/repositories/place_search_repository.dart
 import '../../features/location/domain/repositories/saved_locations_repository.dart';
 import '../../core/services/connectivity_service.dart';
 import '../services/connectivity_service_impl.dart';
+import '../../features/location/domain/usecases/get_latest_device_location.dart';
 import '../../features/location/domain/usecases/get_location_permission_status.dart';
 import '../../features/location/domain/usecases/get_place_name.dart';
 import '../../features/location/domain/usecases/open_location_permission_settings.dart';
@@ -452,6 +453,9 @@ extension GetItInjectableX on GetIt {
     );
     registerFactory<SearchPlacesUseCase>(
       () => SearchPlacesUseCase(get<PlaceSearchRepository>()),
+    );
+    registerFactory<GetLatestDeviceLocationUseCase>(
+      () => GetLatestDeviceLocationUseCase(get<DeviceLocationRepository>()),
     );
     registerFactory<WatchDeviceLocationUseCase>(
       () => WatchDeviceLocationUseCase(get<DeviceLocationRepository>()),
