@@ -1367,6 +1367,65 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomePlanRideTitle => 'Planear a viagem';
 
   @override
+  String dashboardGreeting(Object name) {
+    return 'Boa tarde, $name';
+  }
+
+  @override
+  String get dashboardGuestName => 'Convidado';
+
+  @override
+  String get dashboardSubtitle => 'Pronto quando estiver.';
+
+  @override
+  String get dashboardWhereToPlaceholder => 'Para onde?';
+
+  @override
+  String get dashboardQuickActionsTitle => 'Ações rápidas';
+
+  @override
+  String get dashboardQuickHomeTitle => 'Casa';
+
+  @override
+  String get dashboardQuickHomeSubtitle => 'Rua da Liberdade 210';
+
+  @override
+  String get dashboardQuickWorkTitle => 'Trabalho';
+
+  @override
+  String get dashboardQuickWorkSubtitle => 'Avenida do Comércio 45';
+
+  @override
+  String get dashboardQuickSavedTitle => 'Locais guardados';
+
+  @override
+  String get dashboardQuickSavedSubtitle => 'A sua lista de favoritos';
+
+  @override
+  String get dashboardQuickRecentTitle => 'Recente';
+
+  @override
+  String get dashboardQuickRecentSubtitle => 'Último local visitado';
+
+  @override
+  String get dashboardRecentDestinationOneTitle => 'Mercado Central';
+
+  @override
+  String get dashboardRecentDestinationOneSubtitle => 'Praça do Município 12';
+
+  @override
+  String get dashboardRecentDestinationTwoTitle => 'Estação do Oriente';
+
+  @override
+  String get dashboardRecentDestinationTwoSubtitle => 'Av. Dom João II';
+
+  @override
+  String get dashboardRecentDestinationThreeTitle => 'Parque da Cidade';
+
+  @override
+  String get dashboardRecentDestinationThreeSubtitle => 'Rua do Lago 8';
+
+  @override
   String get pickupInputHint => 'Localização atual';
 
   @override
@@ -3652,6 +3711,65 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';
+
+  @override
+  String dashboardGreeting(Object name) {
+    return 'Boa tarde, $name';
+  }
+
+  @override
+  String get dashboardGuestName => 'Convidado';
+
+  @override
+  String get dashboardSubtitle => 'Pronto quando estiver.';
+
+  @override
+  String get dashboardWhereToPlaceholder => 'Para onde?';
+
+  @override
+  String get dashboardQuickActionsTitle => 'Ações rápidas';
+
+  @override
+  String get dashboardQuickHomeTitle => 'Casa';
+
+  @override
+  String get dashboardQuickHomeSubtitle => 'Rua da Liberdade 210';
+
+  @override
+  String get dashboardQuickWorkTitle => 'Trabalho';
+
+  @override
+  String get dashboardQuickWorkSubtitle => 'Avenida do Comércio 45';
+
+  @override
+  String get dashboardQuickSavedTitle => 'Locais guardados';
+
+  @override
+  String get dashboardQuickSavedSubtitle => 'A sua lista de favoritos';
+
+  @override
+  String get dashboardQuickRecentTitle => 'Recente';
+
+  @override
+  String get dashboardQuickRecentSubtitle => 'Último local visitado';
+
+  @override
+  String get dashboardRecentDestinationOneTitle => 'Mercado Central';
+
+  @override
+  String get dashboardRecentDestinationOneSubtitle => 'Praça do Município 12';
+
+  @override
+  String get dashboardRecentDestinationTwoTitle => 'Estação do Oriente';
+
+  @override
+  String get dashboardRecentDestinationTwoSubtitle => 'Av. Dom João II';
+
+  @override
+  String get dashboardRecentDestinationThreeTitle => 'Parque da Cidade';
+
+  @override
+  String get dashboardRecentDestinationThreeSubtitle => 'Rua do Lago 8';
 
   @override
   String get pickupInputHint => 'Localização atual';

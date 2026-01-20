@@ -2480,6 +2480,120 @@ abstract class AppLocalizations {
   /// **'Planear a viagem'**
   String get clientHomePlanRideTitle;
 
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Boa tarde, {name}'**
+  String dashboardGreeting(Object name);
+
+  /// No description provided for @dashboardGuestName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Convidado'**
+  String get dashboardGuestName;
+
+  /// No description provided for @dashboardSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pronto quando estiver.'**
+  String get dashboardSubtitle;
+
+  /// No description provided for @dashboardWhereToPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Para onde?'**
+  String get dashboardWhereToPlaceholder;
+
+  /// No description provided for @dashboardQuickActionsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ações rápidas'**
+  String get dashboardQuickActionsTitle;
+
+  /// No description provided for @dashboardQuickHomeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Casa'**
+  String get dashboardQuickHomeTitle;
+
+  /// No description provided for @dashboardQuickHomeSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rua da Liberdade 210'**
+  String get dashboardQuickHomeSubtitle;
+
+  /// No description provided for @dashboardQuickWorkTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Trabalho'**
+  String get dashboardQuickWorkTitle;
+
+  /// No description provided for @dashboardQuickWorkSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avenida do Comércio 45'**
+  String get dashboardQuickWorkSubtitle;
+
+  /// No description provided for @dashboardQuickSavedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Locais guardados'**
+  String get dashboardQuickSavedTitle;
+
+  /// No description provided for @dashboardQuickSavedSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sua lista de favoritos'**
+  String get dashboardQuickSavedSubtitle;
+
+  /// No description provided for @dashboardQuickRecentTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recente'**
+  String get dashboardQuickRecentTitle;
+
+  /// No description provided for @dashboardQuickRecentSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Último local visitado'**
+  String get dashboardQuickRecentSubtitle;
+
+  /// No description provided for @dashboardRecentDestinationOneTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mercado Central'**
+  String get dashboardRecentDestinationOneTitle;
+
+  /// No description provided for @dashboardRecentDestinationOneSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Praça do Município 12'**
+  String get dashboardRecentDestinationOneSubtitle;
+
+  /// No description provided for @dashboardRecentDestinationTwoTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estação do Oriente'**
+  String get dashboardRecentDestinationTwoTitle;
+
+  /// No description provided for @dashboardRecentDestinationTwoSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Av. Dom João II'**
+  String get dashboardRecentDestinationTwoSubtitle;
+
+  /// No description provided for @dashboardRecentDestinationThreeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Parque da Cidade'**
+  String get dashboardRecentDestinationThreeTitle;
+
+  /// No description provided for @dashboardRecentDestinationThreeSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rua do Lago 8'**
+  String get dashboardRecentDestinationThreeSubtitle;
+
   /// No description provided for @pickupInputHint.
   ///
   /// In pt_PT, this message translates to:
