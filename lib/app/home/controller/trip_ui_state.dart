@@ -1,6 +1,13 @@
+import '../../home/models/driver_details_status.dart';
+import '../../../features/fleet/domain/entities/vehicle.dart';
 import '../../../features/home/domain/entities/trip_preview.dart';
+import '../../../features/map/domain/entities/driver_location.dart';
+import '../../../features/map/domain/entities/map_availability_reason.dart';
+import '../../../features/profiles/domain/entities/user_profile.dart';
 import '../../../features/trips/domain/entities/geo_point.dart';
 import '../../../features/trips/domain/entities/trip.dart';
+
+enum TripUiMapStatus { loading, error, empty, ready }
 
 sealed class TripUiState {
   const TripUiState({
@@ -11,6 +18,15 @@ sealed class TripUiState {
     this.previewCancellationPolicy,
     this.isEstimating = false,
     this.isMockData = false,
+    this.mapStatus = TripUiMapStatus.loading,
+    this.mapFailureReason,
+    this.drivers = const [],
+    this.driverProfile,
+    this.vehicle,
+    this.driverDetailsStatus = DriverDetailsStatus.idle,
+    this.canRequestExtension = false,
+    this.isCancelling = false,
+    this.cancelFailed = false,
   });
 
   String get name;
@@ -23,6 +39,33 @@ sealed class TripUiState {
 
   /// Active trip data from domain updates, when available.
   final Trip? activeTrip;
+
+  /// Current map availability status.
+  final TripUiMapStatus mapStatus;
+
+  /// Reason for map unavailability when status is error.
+  final MapAvailabilityReason? mapFailureReason;
+
+  /// Available nearby drivers (used for map overlays).
+  final List<DriverLocation> drivers;
+
+  /// Active trip driver profile details.
+  final UserProfile? driverProfile;
+
+  /// Active trip vehicle details.
+  final Vehicle? vehicle;
+
+  /// Driver details loading state.
+  final DriverDetailsStatus driverDetailsStatus;
+
+  /// Whether the active trip can request an extension.
+  final bool canRequestExtension;
+
+  /// Whether a cancellation request is in progress.
+  final bool isCancelling;
+
+  /// Whether the last cancellation attempt failed.
+  final bool cancelFailed;
 
   /// Preview route data - only populated when preview is available
   final HomeTripRoute? previewRoute;
@@ -41,12 +84,23 @@ sealed class TripUiState {
 
   final int followModeRevision;
 
+  bool get isRequesting => this is RequestSubmittingState;
+
   @override
   bool operator ==(Object other) {
     return other is TripUiState &&
         other.runtimeType == runtimeType &&
         other.activeTrip == activeTrip &&
         other.followModeRevision == followModeRevision &&
+        other.mapStatus == mapStatus &&
+        other.mapFailureReason == mapFailureReason &&
+        other.drivers == drivers &&
+        other.driverProfile == driverProfile &&
+        other.vehicle == vehicle &&
+        other.driverDetailsStatus == driverDetailsStatus &&
+        other.canRequestExtension == canRequestExtension &&
+        other.isCancelling == isCancelling &&
+        other.cancelFailed == cancelFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -59,6 +113,15 @@ sealed class TripUiState {
     runtimeType,
     activeTrip,
     followModeRevision,
+    mapStatus,
+    mapFailureReason,
+    drivers,
+    driverProfile,
+    vehicle,
+    driverDetailsStatus,
+    canRequestExtension,
+    isCancelling,
+    cancelFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -71,7 +134,19 @@ sealed class TripUiState {
 }
 
 final class NoActiveTrip extends TripUiState {
-  const NoActiveTrip({super.activeTrip, super.followModeRevision});
+  const NoActiveTrip({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'noActiveTrip';
@@ -82,6 +157,15 @@ final class PickupSelectionState extends TripUiState {
     this.selectedPickup,
     this.selectedDestination,
     super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -108,6 +192,15 @@ final class PickupSelectionState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.mapStatus == mapStatus &&
+        other.mapFailureReason == mapFailureReason &&
+        other.drivers == drivers &&
+        other.driverProfile == driverProfile &&
+        other.vehicle == vehicle &&
+        other.driverDetailsStatus == driverDetailsStatus &&
+        other.canRequestExtension == canRequestExtension &&
+        other.isCancelling == isCancelling &&
+        other.cancelFailed == cancelFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -121,6 +214,15 @@ final class PickupSelectionState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    mapStatus,
+    mapFailureReason,
+    drivers,
+    driverProfile,
+    vehicle,
+    driverDetailsStatus,
+    canRequestExtension,
+    isCancelling,
+    cancelFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -135,6 +237,15 @@ final class DestinationSelectionState extends TripUiState {
     this.selectedPickup,
     this.selectedDestination,
     super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -161,6 +272,15 @@ final class DestinationSelectionState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.mapStatus == mapStatus &&
+        other.mapFailureReason == mapFailureReason &&
+        other.drivers == drivers &&
+        other.driverProfile == driverProfile &&
+        other.vehicle == vehicle &&
+        other.driverDetailsStatus == driverDetailsStatus &&
+        other.canRequestExtension == canRequestExtension &&
+        other.isCancelling == isCancelling &&
+        other.cancelFailed == cancelFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -174,6 +294,15 @@ final class DestinationSelectionState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    mapStatus,
+    mapFailureReason,
+    drivers,
+    driverProfile,
+    vehicle,
+    driverDetailsStatus,
+    canRequestExtension,
+    isCancelling,
+    cancelFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -188,6 +317,15 @@ final class TripPreviewState extends TripUiState {
     required this.selectedPickup,
     required this.selectedDestination,
     super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -214,6 +352,15 @@ final class TripPreviewState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.mapStatus == mapStatus &&
+        other.mapFailureReason == mapFailureReason &&
+        other.drivers == drivers &&
+        other.driverProfile == driverProfile &&
+        other.vehicle == vehicle &&
+        other.driverDetailsStatus == driverDetailsStatus &&
+        other.canRequestExtension == canRequestExtension &&
+        other.isCancelling == isCancelling &&
+        other.cancelFailed == cancelFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -227,6 +374,15 @@ final class TripPreviewState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    mapStatus,
+    mapFailureReason,
+    drivers,
+    driverProfile,
+    vehicle,
+    driverDetailsStatus,
+    canRequestExtension,
+    isCancelling,
+    cancelFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -241,6 +397,15 @@ final class RequestSubmittingState extends TripUiState {
     required this.selectedPickup,
     required this.selectedDestination,
     super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -267,6 +432,15 @@ final class RequestSubmittingState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.mapStatus == mapStatus &&
+        other.mapFailureReason == mapFailureReason &&
+        other.drivers == drivers &&
+        other.driverProfile == driverProfile &&
+        other.vehicle == vehicle &&
+        other.driverDetailsStatus == driverDetailsStatus &&
+        other.canRequestExtension == canRequestExtension &&
+        other.isCancelling == isCancelling &&
+        other.cancelFailed == cancelFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -280,6 +454,15 @@ final class RequestSubmittingState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    mapStatus,
+    mapFailureReason,
+    drivers,
+    driverProfile,
+    vehicle,
+    driverDetailsStatus,
+    canRequestExtension,
+    isCancelling,
+    cancelFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -290,42 +473,114 @@ final class RequestSubmittingState extends TripUiState {
 }
 
 final class MatchingSearchingState extends TripUiState {
-  const MatchingSearchingState({super.activeTrip, super.followModeRevision});
+  const MatchingSearchingState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'matchingSearching';
 }
 
 final class AssignedPendingState extends TripUiState {
-  const AssignedPendingState({super.activeTrip, super.followModeRevision});
+  const AssignedPendingState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'assignedPending';
 }
 
 final class DriverEnRouteState extends TripUiState {
-  const DriverEnRouteState({super.activeTrip, super.followModeRevision});
+  const DriverEnRouteState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'driverEnRoute';
 }
 
 final class ArrivedAtPickupState extends TripUiState {
-  const ArrivedAtPickupState({super.activeTrip, super.followModeRevision});
+  const ArrivedAtPickupState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'arrivedAtPickup';
 }
 
 final class InTripState extends TripUiState {
-  const InTripState({super.activeTrip, super.followModeRevision});
+  const InTripState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'inTrip';
 }
 
 final class ArrivedDestinationState extends TripUiState {
-  const ArrivedDestinationState({super.activeTrip, super.followModeRevision});
+  const ArrivedDestinationState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'arrivedDestination';
@@ -334,6 +589,15 @@ final class ArrivedDestinationState extends TripUiState {
 final class FinalizationWindowState extends TripUiState {
   const FinalizationWindowState({
     super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
     super.followModeRevision,
   });
 
@@ -342,35 +606,95 @@ final class FinalizationWindowState extends TripUiState {
 }
 
 final class CompletedReceiptState extends TripUiState {
-  const CompletedReceiptState({super.activeTrip, super.followModeRevision});
+  const CompletedReceiptState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'completedReceipt';
 }
 
 final class CanceledState extends TripUiState {
-  const CanceledState({super.activeTrip, super.followModeRevision});
+  const CanceledState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'canceled';
 }
 
 final class DriverCanceledState extends TripUiState {
-  const DriverCanceledState({super.activeTrip, super.followModeRevision});
+  const DriverCanceledState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'driverCanceled';
 }
 
 final class MatchFailedState extends TripUiState {
-  const MatchFailedState({super.activeTrip, super.followModeRevision});
+  const MatchFailedState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'matchFailed';
 }
 
 final class RecoveryRequiredState extends TripUiState {
-  const RecoveryRequiredState({super.activeTrip, super.followModeRevision});
+  const RecoveryRequiredState({
+    super.activeTrip,
+    super.mapStatus,
+    super.mapFailureReason,
+    super.drivers,
+    super.driverProfile,
+    super.vehicle,
+    super.driverDetailsStatus,
+    super.canRequestExtension,
+    super.isCancelling,
+    super.cancelFailed,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'recoveryRequired';

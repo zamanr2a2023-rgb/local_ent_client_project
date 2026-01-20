@@ -10,25 +10,21 @@ import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
 import '../../../trips/domain/entities/geo_point.dart';
-import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
 
 class HomeUiEventController {
   HomeUiEventController({
     required TripUiCubit tripUiCubit,
-    required ClientRequestRideCubit requestRideCubit,
     required CancellationPolicyService cancellationPolicyService,
     required String clientId,
     required HomeSearchCubit searchCubit,
   }) : _tripUiCubit = tripUiCubit,
-       _requestRideCubit = requestRideCubit,
        _cancellationPolicyService = cancellationPolicyService,
        _clientId = clientId,
        _searchCubit = searchCubit;
 
   final TripUiCubit _tripUiCubit;
-  final ClientRequestRideCubit _requestRideCubit;
   final CancellationPolicyService _cancellationPolicyService;
   final String _clientId;
   final HomeSearchCubit _searchCubit;
@@ -145,9 +141,9 @@ class HomeUiEventController {
       case 'show-cancel-modal':
         await _handleCancelPressed(context);
       case 'request-extension':
-        _requestRideCubit.requestExtension();
+        _tripUiCubit.requestExtension();
       case 'retry-driver-details':
-        _requestRideCubit.reloadDriverDetails();
+        _tripUiCubit.reloadDriverDetails();
       default:
         log(
           'HomeUiEventController: unhandled sheet action $actionId.',
@@ -450,7 +446,7 @@ class HomeUiEventController {
       'HomeUiEventController: cancel pressed.',
       name: 'HomeUiEventController',
     );
-    if (_requestRideCubit.state.isCancelling) {
+    if (_tripUiCubit.state.isCancelling) {
       log(
         'HomeUiEventController: cancel ignored (already cancelling).',
         name: 'HomeUiEventController',
@@ -480,7 +476,7 @@ class HomeUiEventController {
     }
 
     // Get current trip status to calculate fees
-    final tripStatus = _requestRideCubit.state.activeTrip?.status;
+    final tripStatus = _tripUiCubit.state.activeTrip?.status;
 
     final confirmed = await CancelConfirmSheet.show(
       context: context,
@@ -512,7 +508,7 @@ class HomeUiEventController {
 
     Trip? hydratedTrip;
     try {
-      hydratedTrip = await _requestRideCubit.hydrateActiveTrip();
+      hydratedTrip = await _tripUiCubit.hydrateActiveTrip();
     } catch (error, stackTrace) {
       log(
         'HomeUiEventController: hydration failed.',
@@ -534,9 +530,6 @@ class HomeUiEventController {
       }
       return;
     }
-
-    _tripUiCubit.hydrateFromTrip(hydratedTrip);
-    _tripUiCubit.startWatchingTrip(hydratedTrip.id);
   }
 
   void _handleCancelTripConfirmed() {
@@ -544,13 +537,12 @@ class HomeUiEventController {
       'HomeUiEventController: dispatching CancelTripConfirmed.',
       name: 'HomeUiEventController',
     );
-    final state = _requestRideCubit.state;
+    final state = _tripUiCubit.state;
     if (state.activeTrip == null) {
-      _requestRideCubit.resetRequest();
-      _tripUiCubit.transitionTo(const NoActiveTrip());
+      unawaited(_tripUiCubit.resetRequest());
       return;
     }
-    _requestRideCubit.cancelTrip();
+    unawaited(_tripUiCubit.cancelTrip());
     _tripUiCubit.transitionTo(const CanceledState());
   }
 
@@ -559,8 +551,7 @@ class HomeUiEventController {
       'HomeUiEventController: resetting request flow.',
       name: 'HomeUiEventController',
     );
-    unawaited(_requestRideCubit.resetRequest());
-    _tripUiCubit.resetRequest();
+    unawaited(_tripUiCubit.resetRequest());
   }
 
   void _handleMapRetry() {
@@ -568,7 +559,7 @@ class HomeUiEventController {
       'HomeUiEventController: retrying map load.',
       name: 'HomeUiEventController',
     );
-    _requestRideCubit.reloadDrivers();
+    _tripUiCubit.reloadDrivers();
   }
 
   void _handlePickupMoved(BuildContext context, GeoPoint point) {

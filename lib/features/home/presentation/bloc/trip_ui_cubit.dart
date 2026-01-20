@@ -5,32 +5,61 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/config/app_config.dart';
 import '../../../../app/home/controller/home_trip_controller.dart';
+import '../../../../app/home/controller/trip_ui_state.dart';
+import '../../../../app/home/models/driver_details_status.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
+import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../home/domain/entities/trip_preview.dart';
 import '../../../home/domain/use_cases/build_trip_preview.dart';
 import '../../../location/domain/usecases/get_latest_device_location.dart';
+import '../../../map/domain/entities/driver_location.dart';
+import '../../../map/domain/entities/map_availability_reason.dart';
+import '../../../map/domain/use_cases/get_map_availability.dart';
+import '../../../map/domain/use_cases/load_available_drivers.dart';
+import '../../../profiles/domain/entities/user_profile.dart';
+import '../../../profiles/domain/use_cases/fetch_user_profile.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip_status.dart';
 import '../../../trips/domain/entities/trip.dart';
-import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
+import '../../../trips/domain/repositories/trips_repository.dart';
 import '../../../trips/domain/use_cases/assign_driver.dart';
+import '../../../trips/domain/use_cases/can_request_extension.dart';
+import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
+import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
+import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
-import '../../../../app/home/controller/trip_ui_state.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 
 class TripUiCubit extends Cubit<TripUiState> {
   TripUiCubit({
     TripUiStateMapper? mapper,
+    required GetMapAvailabilityUseCase getMapAvailabilityUseCase,
+    required LoadAvailableDriversUseCase loadAvailableDriversUseCase,
     required CreateImmediateTripRequestUseCase
     createImmediateTripRequestUseCase,
     required AssignDriverUseCase assignDriverUseCase,
+    required CancelTripByClientUseCase cancelTripByClientUseCase,
+    required FetchUserProfileUseCase fetchUserProfileUseCase,
+    required FetchVehicleUseCase fetchVehicleUseCase,
+    required CanRequestExtensionUseCase canRequestExtensionUseCase,
+    required RequestTripExtensionUseCase requestTripExtensionUseCase,
+    required TripsRepository tripsRepository,
     required WatchTripUseCase watchTripUseCase,
     required BuildTripPreviewUseCase buildTripPreviewUseCase,
     required CancellationPolicyService cancellationPolicyService,
     required GetLatestDeviceLocationUseCase getLatestDeviceLocationUseCase,
     required AppConfig appConfig,
   }) : _mapper = mapper ?? const TripUiStateMapper(),
+       _getMapAvailabilityUseCase = getMapAvailabilityUseCase,
+       _loadAvailableDriversUseCase = loadAvailableDriversUseCase,
        _createImmediateTripRequestUseCase = createImmediateTripRequestUseCase,
        _assignDriverUseCase = assignDriverUseCase,
+       _cancelTripByClientUseCase = cancelTripByClientUseCase,
+       _fetchUserProfileUseCase = fetchUserProfileUseCase,
+       _fetchVehicleUseCase = fetchVehicleUseCase,
+       _canRequestExtensionUseCase = canRequestExtensionUseCase,
+       _requestTripExtensionUseCase = requestTripExtensionUseCase,
+       _tripsRepository = tripsRepository,
        _watchTripUseCase = watchTripUseCase,
        _buildTripPreviewUseCase = buildTripPreviewUseCase,
        _cancellationPolicyService = cancellationPolicyService,
@@ -39,8 +68,16 @@ class TripUiCubit extends Cubit<TripUiState> {
        super(const NoActiveTrip());
 
   final TripUiStateMapper _mapper;
+  final GetMapAvailabilityUseCase _getMapAvailabilityUseCase;
+  final LoadAvailableDriversUseCase _loadAvailableDriversUseCase;
   final CreateImmediateTripRequestUseCase _createImmediateTripRequestUseCase;
   final AssignDriverUseCase _assignDriverUseCase;
+  final CancelTripByClientUseCase _cancelTripByClientUseCase;
+  final FetchUserProfileUseCase _fetchUserProfileUseCase;
+  final FetchVehicleUseCase _fetchVehicleUseCase;
+  final CanRequestExtensionUseCase _canRequestExtensionUseCase;
+  final RequestTripExtensionUseCase _requestTripExtensionUseCase;
+  final TripsRepository _tripsRepository;
   final WatchTripUseCase _watchTripUseCase;
   final BuildTripPreviewUseCase _buildTripPreviewUseCase;
   final CancellationPolicyService _cancellationPolicyService;
@@ -51,6 +88,143 @@ class TripUiCubit extends Cubit<TripUiState> {
   String? _currentTripId;
   int _previewSequence = 0;
   Future<HomeTripCancellationPolicy?>? _policyLoadFuture;
+  String? _clientId;
+
+  Future<void> load({required String clientId}) async {
+    _clientId = clientId;
+    log('TripUiCubit: loading map state.', name: 'TripUiCubit');
+    emit(
+      _withRequestData(
+        state,
+        mapStatus: TripUiMapStatus.loading,
+        mapFailureReason: null,
+        drivers: const [],
+        driverProfile: null,
+        vehicle: null,
+        driverDetailsStatus: DriverDetailsStatus.idle,
+        canRequestExtension: false,
+        isCancelling: false,
+        cancelFailed: false,
+      ),
+    );
+    await _loadMapAndDrivers();
+  }
+
+  Future<void> reloadDrivers() async {
+    log('TripUiCubit: reloading drivers.', name: 'TripUiCubit');
+    emit(
+      _withRequestData(
+        state,
+        mapStatus: TripUiMapStatus.loading,
+        mapFailureReason: null,
+      ),
+    );
+    await _loadMapAndDrivers();
+  }
+
+  Future<void> _loadMapAndDrivers() async {
+    try {
+      final availability = await _getMapAvailabilityUseCase.call();
+      if (!availability.isAvailable) {
+        log('TripUiCubit: map unavailable.', name: 'TripUiCubit');
+        emit(
+          _withRequestData(
+            state,
+            mapStatus: TripUiMapStatus.error,
+            mapFailureReason: availability.reason,
+          ),
+        );
+        return;
+      }
+      final drivers = await _loadAvailableDriversUseCase.call();
+      if (drivers.isEmpty) {
+        log('TripUiCubit: no drivers available.', name: 'TripUiCubit');
+        emit(
+          _withRequestData(
+            state,
+            mapStatus: TripUiMapStatus.empty,
+            drivers: const [],
+            mapFailureReason: null,
+          ),
+        );
+        return;
+      }
+      emit(
+        _withRequestData(
+          state,
+          mapStatus: TripUiMapStatus.ready,
+          drivers: drivers,
+          mapFailureReason: null,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: failed to load map data.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(_withRequestData(state, mapStatus: TripUiMapStatus.error));
+    }
+  }
+
+  Future<Trip?> hydrateActiveTrip() async {
+    final clientId = _clientId;
+    if (clientId == null) {
+      return null;
+    }
+
+    try {
+      final trips = await _tripsRepository.fetchTrips();
+      final active = trips
+          .where(
+            (trip) =>
+                trip.riderId == clientId && !_isTerminalStatus(trip.status),
+          )
+          .toList();
+      if (active.isEmpty) {
+        return null;
+      }
+      active.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      final trip = active.first;
+
+      log(
+        'TripUiCubit: hydrating from active trip tripId=${trip.id}.',
+        name: 'TripUiCubit',
+      );
+      hydrateFromTrip(trip);
+      emit(
+        _withRequestData(
+          state,
+          driverDetailsStatus: DriverDetailsStatus.loading,
+          canRequestExtension: _canRequestExtensionUseCase.execute(trip),
+          isCancelling: false,
+          cancelFailed: false,
+        ),
+      );
+
+      startWatchingTrip(trip.id);
+      unawaited(_loadDriverDetails(trip));
+      return trip;
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: hydrateActiveTrip failed.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  bool _isTerminalStatus(TripStatus status) {
+    return status == TripStatus.finalized ||
+        status == TripStatus.charged ||
+        status == TripStatus.cancelledByClient ||
+        status == TripStatus.cancelledByDriver ||
+        status == TripStatus.noShow ||
+        status == TripStatus.declined;
+  }
 
   void hydrateFromStatus(TripStatus? status) {
     final mapped = _mapper.fromStatus(status);
@@ -71,7 +245,15 @@ class TripUiCubit extends Cubit<TripUiState> {
       'TripUiCubit: hydrating from trip tripId=${trip.id} status=${trip.status.name}.',
       name: 'TripUiCubit',
     );
-    _emitHydration(_withActiveTrip(mapped, trip));
+    final hydrated = _withActiveTrip(mapped, trip);
+    final enriched = _withRequestData(
+      hydrated,
+      canRequestExtension: _canRequestExtensionUseCase.execute(trip),
+      isCancelling: false,
+      cancelFailed: false,
+    );
+    _emitHydration(enriched);
+    unawaited(_loadDriverDetails(trip));
   }
 
   void transitionTo(TripUiState next) {
@@ -134,54 +316,83 @@ class TripUiCubit extends Cubit<TripUiState> {
   }
 
   void updatePickupPoint(GeoPoint point) {
-    log(
-      'TripUiCubit: pickup point updated '
-      'lat=${point.latitude} lng=${point.longitude}.',
-      name: 'TripUiCubit',
-    );
-
     final current = state;
+    TripUiState? next;
     if (current is PickupSelectionState) {
-      emit(
-        PickupSelectionState(
-          selectedPickup: point,
-          selectedDestination: current.selectedDestination,
-          activeTrip: current.activeTrip,
-          previewRoute: current.previewRoute,
-          previewEstimate: current.previewEstimate,
-          previewCancellationPolicy: current.previewCancellationPolicy,
-          isEstimating: current.isEstimating,
-          isMockData: current.isMockData,
-          followModeRevision: current.followModeRevision,
-        ),
+      next = PickupSelectionState(
+        selectedPickup: point,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
       );
     } else if (current is DestinationSelectionState) {
-      emit(
-        DestinationSelectionState(
-          selectedPickup: point,
-          selectedDestination: current.selectedDestination,
-          activeTrip: current.activeTrip,
-          previewRoute: current.previewRoute,
-          previewEstimate: current.previewEstimate,
-          previewCancellationPolicy: current.previewCancellationPolicy,
-          isEstimating: current.isEstimating,
-          isMockData: current.isMockData,
-          followModeRevision: current.followModeRevision,
-        ),
+      next = DestinationSelectionState(
+        selectedPickup: point,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
       );
     } else if (current is TripPreviewState) {
-      emit(
-        TripPreviewState(
-          selectedPickup: point,
-          selectedDestination: current.selectedDestination,
-          activeTrip: current.activeTrip,
-          previewRoute: current.previewRoute,
-          previewEstimate: current.previewEstimate,
-          previewCancellationPolicy: current.previewCancellationPolicy,
-          isEstimating: current.isEstimating,
-          isMockData: current.isMockData,
-          followModeRevision: current.followModeRevision,
-        ),
+      next = TripPreviewState(
+        selectedPickup: point,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      );
+    }
+
+    log(
+      'TripUiCubit: pickup point draft update '
+      'state=${current.name} lat=${point.latitude} lng=${point.longitude}.',
+      name: 'TripUiCubit',
+    );
+    if (next != null) {
+      emit(next);
+      log(
+        'TripUiCubit: pickup point applied state=${next.name}.',
+        name: 'TripUiCubit',
       );
     }
     unawaited(_refreshPreviewData());
@@ -215,57 +426,137 @@ class TripUiCubit extends Cubit<TripUiState> {
   }
 
   void updateDestinationPoint(GeoPoint point) {
-    log(
-      'TripUiCubit: destination point updated '
-      'lat=${point.latitude} lng=${point.longitude}.',
-      name: 'TripUiCubit',
-    );
-
     final current = state;
+    TripUiState? next;
     if (current is PickupSelectionState) {
-      emit(
-        PickupSelectionState(
-          selectedPickup: current.selectedPickup,
-          selectedDestination: point,
-          activeTrip: current.activeTrip,
-          previewRoute: current.previewRoute,
-          previewEstimate: current.previewEstimate,
-          previewCancellationPolicy: current.previewCancellationPolicy,
-          isEstimating: current.isEstimating,
-          isMockData: current.isMockData,
-          followModeRevision: current.followModeRevision,
-        ),
+      next = PickupSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: point,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
       );
     } else if (current is DestinationSelectionState) {
-      emit(
-        DestinationSelectionState(
-          selectedPickup: current.selectedPickup,
-          selectedDestination: point,
-          activeTrip: current.activeTrip,
-          previewRoute: current.previewRoute,
-          previewEstimate: current.previewEstimate,
-          previewCancellationPolicy: current.previewCancellationPolicy,
-          isEstimating: current.isEstimating,
-          isMockData: current.isMockData,
-          followModeRevision: current.followModeRevision,
-        ),
+      next = DestinationSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: point,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
       );
     } else if (current is TripPreviewState) {
-      emit(
-        TripPreviewState(
-          selectedPickup: current.selectedPickup,
-          selectedDestination: point,
-          activeTrip: current.activeTrip,
-          previewRoute: current.previewRoute,
-          previewEstimate: current.previewEstimate,
-          previewCancellationPolicy: current.previewCancellationPolicy,
-          isEstimating: current.isEstimating,
-          isMockData: current.isMockData,
-          followModeRevision: current.followModeRevision,
-        ),
+      next = TripPreviewState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: point,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      );
+    }
+
+    log(
+      'TripUiCubit: destination point draft update '
+      'state=${current.name} lat=${point.latitude} lng=${point.longitude}.',
+      name: 'TripUiCubit',
+    );
+    if (next != null) {
+      emit(next);
+      log(
+        'TripUiCubit: destination point applied state=${next.name}.',
+        name: 'TripUiCubit',
       );
     }
     unawaited(_refreshPreviewData());
+  }
+
+  Future<void> requestExtension() async {
+    final trip = state.activeTrip;
+    if (trip == null || !state.canRequestExtension) {
+      return;
+    }
+    log(
+      'TripUiCubit: requesting extension tripId=${trip.id}.',
+      name: 'TripUiCubit',
+    );
+    try {
+      await _requestTripExtensionUseCase.execute(trip.id);
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: extension request failed.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<void> cancelTrip() async {
+    final trip = state.activeTrip;
+    if (trip == null || state.isCancelling) {
+      return;
+    }
+    emit(_withRequestData(state, isCancelling: true, cancelFailed: false));
+    try {
+      await _cancelTripByClientUseCase.execute(trip.id);
+      emit(_withRequestData(state, isCancelling: false, cancelFailed: false));
+    } on TripCancellationNotAllowedException {
+      emit(_withRequestData(state, isCancelling: false, cancelFailed: true));
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: cancellation failed.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(_withRequestData(state, isCancelling: false, cancelFailed: true));
+    }
+  }
+
+  Future<void> reloadDriverDetails() async {
+    final trip = state.activeTrip;
+    if (trip == null) {
+      return;
+    }
+    await _loadDriverDetails(trip, forceRefresh: true);
   }
 
   void confirmPickup(GeoPoint pickupPoint) {
@@ -361,6 +652,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -446,6 +746,70 @@ class TripUiCubit extends Cubit<TripUiState> {
         );
   }
 
+  Future<void> _loadDriverDetails(
+    Trip trip, {
+    bool forceRefresh = false,
+  }) async {
+    final driverId = trip.driverId;
+    if (driverId == null) {
+      emit(
+        _withRequestData(
+          state,
+          driverProfile: null,
+          vehicle: null,
+          driverDetailsStatus: DriverDetailsStatus.idle,
+        ),
+      );
+      return;
+    }
+    if (!forceRefresh &&
+        state.driverDetailsStatus == DriverDetailsStatus.ready &&
+        state.driverProfile?.id == driverId &&
+        state.vehicle?.id == trip.vehicleId) {
+      return;
+    }
+    log(
+      'TripUiCubit: loading driver details for tripId=${trip.id}.',
+      name: 'TripUiCubit',
+    );
+    emit(
+      _withRequestData(
+        state,
+        driverDetailsStatus: DriverDetailsStatus.loading,
+        driverProfile: null,
+        vehicle: null,
+      ),
+    );
+    try {
+      final driverProfile = await _fetchUserProfileUseCase.execute(driverId);
+      Vehicle? vehicle;
+      if (trip.vehicleId != null) {
+        vehicle = await _fetchVehicleUseCase.execute(trip.vehicleId!);
+      }
+      emit(
+        _withRequestData(
+          state,
+          driverProfile: driverProfile,
+          vehicle: vehicle,
+          driverDetailsStatus: DriverDetailsStatus.ready,
+        ),
+      );
+    } catch (error, stackTrace) {
+      log(
+        'TripUiCubit: driver details load failed.',
+        name: 'TripUiCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      emit(
+        _withRequestData(
+          state,
+          driverDetailsStatus: DriverDetailsStatus.error,
+        ),
+      );
+    }
+  }
+
   void stopWatchingTrip() {
     if (_tripSubscription == null) {
       return;
@@ -464,6 +828,17 @@ class TripUiCubit extends Cubit<TripUiState> {
   Future<void> resetRequest() async {
     log('TripUiCubit: resetting request state.', name: 'TripUiCubit');
     stopWatchingTrip();
+    emit(
+      _withRequestData(
+        state,
+        driverProfile: null,
+        vehicle: null,
+        driverDetailsStatus: DriverDetailsStatus.idle,
+        canRequestExtension: false,
+        isCancelling: false,
+        cancelFailed: false,
+      ),
+    );
     transitionTo(const NoActiveTrip());
   }
 
@@ -481,6 +856,11 @@ class TripUiCubit extends Cubit<TripUiState> {
       if (current.previewRoute != null ||
           current.previewEstimate != null ||
           current.isEstimating) {
+        log(
+          'TripUiCubit: clearing preview data '
+          'pickup=${pickup != null} destination=${destination != null}.',
+          name: 'TripUiCubit',
+        );
         emit(
           _withPreviewData(
             current,
@@ -499,6 +879,12 @@ class TripUiCubit extends Cubit<TripUiState> {
       name: 'TripUiCubit',
     );
 
+    log(
+      'TripUiCubit: preview estimation started '
+      'pickup=${pickup.latitude},${pickup.longitude} '
+      'destination=${destination.latitude},${destination.longitude}.',
+      name: 'TripUiCubit',
+    );
     emit(
       _withPreviewData(
         current,
@@ -539,6 +925,10 @@ class TripUiCubit extends Cubit<TripUiState> {
           isEstimating: false,
           isMockData: _appConfig.useMockData,
         ),
+      );
+      log(
+        'TripUiCubit: preview data applied sequence=$sequence.',
+        name: 'TripUiCubit',
       );
     } catch (error, stackTrace) {
       log(
@@ -590,9 +980,286 @@ class TripUiCubit extends Cubit<TripUiState> {
           return null;
         })
         .whenComplete(() {
-          _policyLoadFuture = null;
-        });
+    _policyLoadFuture = null;
+  });
     return _policyLoadFuture!;
+  }
+
+  TripUiState _withRequestData(
+    TripUiState current, {
+    TripUiMapStatus? mapStatus,
+    MapAvailabilityReason? mapFailureReason,
+    List<DriverLocation>? drivers,
+    UserProfile? driverProfile,
+    Vehicle? vehicle,
+    DriverDetailsStatus? driverDetailsStatus,
+    bool? canRequestExtension,
+    bool? isCancelling,
+    bool? cancelFailed,
+  }) {
+    final resolvedMapStatus = mapStatus ?? current.mapStatus;
+    final resolvedFailureReason = mapFailureReason ?? current.mapFailureReason;
+    final resolvedDrivers = drivers ?? current.drivers;
+    final resolvedDriverProfile = driverProfile ?? current.driverProfile;
+    final resolvedVehicle = vehicle ?? current.vehicle;
+    final resolvedDriverDetailsStatus =
+        driverDetailsStatus ?? current.driverDetailsStatus;
+    final resolvedCanRequestExtension =
+        canRequestExtension ?? current.canRequestExtension;
+    final resolvedIsCancelling = isCancelling ?? current.isCancelling;
+    final resolvedCancelFailed = cancelFailed ?? current.cancelFailed;
+
+    return switch (current) {
+      PickupSelectionState() => PickupSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      DestinationSelectionState() => DestinationSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      TripPreviewState() => TripPreviewState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      RequestSubmittingState() => RequestSubmittingState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      MatchingSearchingState() => MatchingSearchingState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      AssignedPendingState() => AssignedPendingState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      DriverEnRouteState() => DriverEnRouteState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      ArrivedAtPickupState() => ArrivedAtPickupState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      InTripState() => InTripState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      ArrivedDestinationState() => ArrivedDestinationState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      FinalizationWindowState() => FinalizationWindowState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      CompletedReceiptState() => CompletedReceiptState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      CanceledState() => CanceledState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      DriverCanceledState() => DriverCanceledState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      MatchFailedState() => MatchFailedState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      RecoveryRequiredState() => RecoveryRequiredState(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+      NoActiveTrip() => NoActiveTrip(
+        activeTrip: current.activeTrip,
+        mapStatus: resolvedMapStatus,
+        mapFailureReason: resolvedFailureReason,
+        drivers: resolvedDrivers,
+        driverProfile: resolvedDriverProfile,
+        vehicle: resolvedVehicle,
+        driverDetailsStatus: resolvedDriverDetailsStatus,
+        canRequestExtension: resolvedCanRequestExtension,
+        isCancelling: resolvedIsCancelling,
+        cancelFailed: resolvedCancelFailed,
+        followModeRevision: current.followModeRevision,
+      ),
+    };
   }
 
   TripUiState _withPreviewData(
@@ -622,6 +1289,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -633,6 +1309,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -644,6 +1329,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -655,6 +1349,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -672,6 +1375,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -683,6 +1395,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -694,6 +1415,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -705,6 +1435,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -714,67 +1453,195 @@ class TripUiCubit extends Cubit<TripUiState> {
       ),
       MatchingSearchingState() => MatchingSearchingState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       AssignedPendingState() => AssignedPendingState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       DriverEnRouteState() => DriverEnRouteState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       ArrivedAtPickupState() => ArrivedAtPickupState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       InTripState() => InTripState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       ArrivedDestinationState() => ArrivedDestinationState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       FinalizationWindowState() => FinalizationWindowState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       CompletedReceiptState() => CompletedReceiptState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       CanceledState() => CanceledState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       DriverCanceledState() => DriverCanceledState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       MatchFailedState() => MatchFailedState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       RecoveryRequiredState() => RecoveryRequiredState(
         activeTrip: activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
       NoActiveTrip() => NoActiveTrip(
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
         followModeRevision: current.followModeRevision,
       ),
     };
   }
 
   TripUiState _resolveTransitionState(TripUiState next) {
-    if (next.activeTrip != null || next is NoActiveTrip) {
-      return next;
-    }
-    final currentActiveTrip = state.activeTrip;
-    if (currentActiveTrip == null) {
-      return next;
-    }
-    return _withActiveTrip(next, currentActiveTrip);
+    final resolved = next.activeTrip != null || next is NoActiveTrip
+        ? next
+        : _withActiveTrip(next, state.activeTrip);
+    return _inheritSharedFields(resolved, state);
+  }
+
+  TripUiState _inheritSharedFields(TripUiState target, TripUiState source) {
+    return _withRequestData(
+      target,
+      mapStatus: source.mapStatus,
+      mapFailureReason: source.mapFailureReason,
+      drivers: source.drivers,
+      driverProfile: source.driverProfile,
+      vehicle: source.vehicle,
+      driverDetailsStatus: source.driverDetailsStatus,
+      canRequestExtension: target.canRequestExtension,
+      isCancelling: target.isCancelling,
+      cancelFailed: target.cancelFailed,
+    );
   }
 
   static final Map<Type, Set<Type>> _allowedTransitions = {

@@ -15,7 +15,7 @@ import '../../../../trips/domain/entities/trip_status.dart';
 import '../../../../trips/presentation/tokens/trip_status_presentation.dart';
 import '../../../../trips/presentation/widgets/trip_status_timeline.dart';
 import '../../../../trips/presentation/widgets/trip_tracking_card.dart';
-import '../../models/driver_details_status.dart';
+import '../../../../../app/home/models/driver_details_status.dart';
 
 class TripTrackingSheetData {
   const TripTrackingSheetData({
