@@ -24,11 +24,32 @@ class GooglePlaceSearchDataSource {
       return [];
     }
 
-    final uri = Uri.https('maps.googleapis.com', '/maps/api/geocode/json', {
+    final regionCode = _regionCodeForLocale(locale);
+    final bounds = _serviceAreaBoundsForRegion(regionCode);
+    final queryParameters = <String, String>{
       'address': query,
       'language': locale,
       'key': _apiKey,
-    });
+    };
+    if (regionCode != null && regionCode.isNotEmpty) {
+      queryParameters['region'] = regionCode.toLowerCase();
+      queryParameters['components'] = 'country:$regionCode';
+    }
+    if (bounds != null) {
+      queryParameters['bounds'] = bounds;
+    }
+
+    final uri = Uri.https(
+      'maps.googleapis.com',
+      '/maps/api/geocode/json',
+      queryParameters,
+    );
+
+    log(
+      'Searching places with region=${regionCode ?? "none"} '
+      'bounds=${bounds ?? "none"}.',
+      name: 'GooglePlaceSearchDataSource',
+    );
 
     try {
       final response = await _httpClient.get(uri);
@@ -37,7 +58,7 @@ class GooglePlaceSearchDataSource {
           'Failed to fetch place matches. status=${response.statusCode}',
           name: 'GooglePlaceSearchDataSource',
         );
-        return [];
+        throw const PlaceSearchRemoteException('Non-200 response');
       }
 
       final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -59,7 +80,7 @@ class GooglePlaceSearchDataSource {
         error: error,
         stackTrace: stackTrace,
       );
-      return [];
+      throw PlaceSearchRemoteException(error.toString());
     }
   }
 
@@ -79,11 +100,66 @@ class GooglePlaceSearchDataSource {
       return null;
     }
 
+    final splitAddress = _splitAddress(formattedAddress);
+
     return PlaceSearchResult(
       id: placeId,
       label: formattedAddress,
+      primaryText: splitAddress.primary,
+      secondaryText: splitAddress.secondary,
       latitude: latitude.toDouble(),
       longitude: longitude.toDouble(),
     );
   }
+
+  String? _regionCodeForLocale(String locale) {
+    if (locale.isEmpty) {
+      return null;
+    }
+    final separator = locale.contains('-') ? '-' : '_';
+    final parts = locale.split(separator);
+    if (parts.length < 2) {
+      return null;
+    }
+    return parts[1].toUpperCase();
+  }
+
+  String? _serviceAreaBoundsForRegion(String? regionCode) {
+    if (regionCode == null) {
+      return null;
+    }
+    switch (regionCode.toUpperCase()) {
+      case 'PT':
+        return '38.5100,-9.3050|38.9000,-9.0200';
+      default:
+        return null;
+    }
+  }
+
+  _AddressParts _splitAddress(String formattedAddress) {
+    final parts =
+        formattedAddress.split(',').map((part) => part.trim()).toList();
+    if (parts.isEmpty) {
+      return _AddressParts(primary: formattedAddress, secondary: null);
+    }
+    final primary = parts.first;
+    final secondary = parts.length > 1 ? parts.sublist(1).join(', ') : null;
+    return _AddressParts(primary: primary, secondary: secondary);
+  }
+}
+
+class _AddressParts {
+  const _AddressParts({required this.primary, this.secondary});
+
+  final String primary;
+  final String? secondary;
+}
+
+class PlaceSearchRemoteException implements Exception {
+  const PlaceSearchRemoteException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'PlaceSearchRemoteException($message)';
 }

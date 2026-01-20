@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import '../entities/place_search_result.dart';
+import '../entities/place_search_response.dart';
 import '../repositories/place_search_repository.dart';
 
 class SearchPlacesUseCase {
@@ -8,7 +8,7 @@ class SearchPlacesUseCase {
 
   final PlaceSearchRepository _repository;
 
-  Future<List<PlaceSearchResult>> execute({
+  Future<PlaceSearchResponse> execute({
     required String query,
     required String locale,
   }) {

@@ -1,7 +1,7 @@
-import '../entities/place_search_result.dart';
+import '../entities/place_search_response.dart';
 
 abstract class PlaceSearchRepository {
-  Future<List<PlaceSearchResult>> searchPlaces({
+  Future<PlaceSearchResponse> searchPlaces({
     required String query,
     required String locale,
   });
