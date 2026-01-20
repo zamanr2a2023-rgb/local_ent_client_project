@@ -30,16 +30,33 @@ class DashboardScreen extends StatelessWidget {
         return Scaffold(
           body: SafeArea(
             child: ListView(
-              padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
+              padding: EdgeInsets.symmetric(
+                vertical: AppSpacingSemantics.insetPage,
+              ),
               children: [
-                _DashboardHeader(name: displayName),
-                SizedBox(height: AppSpacingSemantics.gapSection),
-                _WhereToCard(
-                  onTap: () => _openMap(context),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacingSemantics.insetPage,
+                  ),
+                  child: _DashboardHeader(name: displayName),
                 ),
                 SizedBox(height: AppSpacingSemantics.gapSection),
-                _DashboardSectionTitle(
-                  title: l10n.dashboardQuickActionsTitle,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacingSemantics.insetPage,
+                  ),
+                  child: _WhereToCard(
+                    onTap: () => _openMap(context),
+                  ),
+                ),
+                SizedBox(height: AppSpacingSemantics.gapSection),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacingSemantics.insetPage,
+                  ),
+                  child: _DashboardSectionTitle(
+                    title: l10n.dashboardQuickActionsTitle,
+                  ),
                 ),
                 SizedBox(height: AppSpacingSemantics.gapStack),
                 _QuickActionsRow(
@@ -50,15 +67,25 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: AppSpacingSemantics.gapSection),
-                _DashboardSectionTitle(
-                  title: l10n.clientHomeRecentDestinationsTitle,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacingSemantics.insetPage,
+                  ),
+                  child: _DashboardSectionTitle(
+                    title: l10n.clientHomeRecentDestinationsTitle,
+                  ),
                 ),
                 SizedBox(height: AppSpacingSemantics.gapStack),
-                _RecentDestinationsList(
-                  destinations: _buildRecentDestinations(l10n),
-                  onSelected: (destination) => _openMap(
-                    context,
-                    destination: destination,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacingSemantics.insetPage,
+                  ),
+                  child: _RecentDestinationsList(
+                    destinations: _buildRecentDestinations(l10n),
+                    onSelected: (destination) => _openMap(
+                      context,
+                      destination: destination,
+                    ),
                   ),
                 ),
               ],
@@ -262,6 +289,9 @@ class _QuickActionsRow extends StatelessWidget {
     return SizedBox(
       height: 160,
       child: ListView.separated(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacingSemantics.insetPage,
+        ),
         scrollDirection: Axis.horizontal,
         itemCount: actions.length,
         separatorBuilder: (_, __) =>
