@@ -318,6 +318,9 @@ class _HomeMapViewState extends State<_HomeMapView>
           homeModel.snapPoints,
           _sheetExtent ?? homeModel.initialSnap,
         );
+        final presentation = _presentationForExtent(
+          _sheetExtent ?? homeModel.initialSnap,
+        );
         final controller = context.read<HomeUiEventController>();
         void onEvent(UiEvent event) =>
             unawaited(controller.handle(context, event));
@@ -359,6 +362,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                         searchState,
                         onEvent,
                         sheet,
+                        presentation,
                       );
                     },
                   ),
@@ -435,6 +439,21 @@ class _HomeMapViewState extends State<_HomeMapView>
           return;
         }
       }
+      final isAtHalf =
+          (currentExtent - AppSheetTokens.half).abs() <=
+          AppSheetTokens.snapTolerance;
+      if (tripUiState is NoActiveTrip &&
+          isAtHalf &&
+          allowedSnaps.contains(AppSheetTokens.peek)) {
+        final handledBySheet = sheetState?.collapseTo(AppSheetTokens.peek);
+        if (handledBySheet == true) {
+          _logBackAction(
+            tripUiState: tripUiState,
+            action: 'collapse-half-to-peek',
+          );
+          return;
+        }
+      }
     }
 
     if (tripUiState is MatchingSearchingState) {
@@ -475,6 +494,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     HomeSearchState searchState,
     ValueChanged<UiEvent> onEvent,
     SheetModel sheet,
+    SheetPresentation presentation,
   ) {
     final kind = _sheetBodyKind(tripUiState);
     final fallback = _buildMapStatusView(
@@ -498,9 +518,7 @@ class _HomeMapViewState extends State<_HomeMapView>
       context: context,
       kind: kind,
       tripUiState: tripUiState,
-      presentation: _presentationForExtent(
-        _sheetExtent ?? homeModel.initialSnap,
-      ),
+      presentation: presentation,
       onSearchFocus: () {
         (_sheetScaffoldKey.currentState as dynamic)
             ?.expandToFullOnSearchFocus();

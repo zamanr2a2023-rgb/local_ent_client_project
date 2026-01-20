@@ -565,7 +565,8 @@ class _IdleCompactSearchAffordance extends StatelessWidget {
         onTap: onTap,
         child: AbsorbPointer(
           child: AppSearchField(
-            hintText: context.l10n.destinationInputTitle,
+            labelText: context.l10n.destinationInputTitle,
+            hintText: context.l10n.destinationInputHint,
             enableInteractiveSelection: false,
           ),
         ),
