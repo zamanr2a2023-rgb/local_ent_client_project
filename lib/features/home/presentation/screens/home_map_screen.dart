@@ -10,6 +10,7 @@ import '../../../../app/di/injection.dart';
 import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/home_model_mapper.dart';
 import '../../../../app/home/models/map_state.dart';
+import '../../../../app/home/models/sheet_behavior_policy.dart';
 import '../../../../app/home/models/sheet_model.dart';
 import '../../../../app/home/models/ui_event.dart';
 import '../../../../app/l10n/app_localizations_ext.dart';
@@ -259,7 +260,7 @@ class _HomeMapViewState extends State<_HomeMapView>
           canPop: true,
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) {
-              _handleBackButtonPressed(context, onEvent);
+              _handleBackButtonPressed(context, homeModel.sheet, onEvent);
             }
           },
           child: Stack(
@@ -297,11 +298,12 @@ class _HomeMapViewState extends State<_HomeMapView>
   ///
   /// Requirement B: Back priority order (strict)
   /// 1. Dismiss modal (if any)
-  /// 2. Dismiss keyboard if visible
+  /// 2. Respect sheet back behavior (noop/delegate/keyboard)
   /// 3. Delegate to AppSheetScaffold
   /// 4. Delegate to controller (dispatch SheetDismissed event)
   void _handleBackButtonPressed(
     BuildContext context,
+    SheetModel sheet,
     ValueChanged<UiEvent> onEvent,
   ) {
     log('HomeMapView: back button pressed', name: 'HomeMapView');
@@ -319,22 +321,30 @@ class _HomeMapViewState extends State<_HomeMapView>
       return;
     }
 
-    // Priority 2: Dismiss keyboard if visible
+    if (sheet.backBehavior == SheetBackBehavior.noop) {
+      log('HomeMapView: back behavior noop, ignoring', name: 'HomeMapView');
+      return;
+    }
+
+    // Priority 2: Dismiss keyboard if visible (when configured)
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final isKeyboardVisible = keyboardHeight > 0;
 
-    if (isKeyboardVisible) {
+    if (sheet.backBehavior == SheetBackBehavior.dismissKeyboard &&
+        isKeyboardVisible) {
       log('HomeMapView: keyboard visible, dismissing', name: 'HomeMapView');
       FocusManager.instance.primaryFocus?.unfocus();
       return;
     }
 
-    // Priority 3: Delegate to sheet scaffold (state-specific snap points enforced inside)
-    final sheetState = _sheetScaffoldKey.currentState as dynamic;
-    final handledBySheet = sheetState?.handleBackPress() == true;
-    if (handledBySheet) {
-      log('HomeMapView: sheet handled back press', name: 'HomeMapView');
-      return;
+    if (sheet.backBehavior != SheetBackBehavior.delegate) {
+      // Priority 3: Delegate to sheet scaffold (state-specific snap points enforced inside)
+      final sheetState = _sheetScaffoldKey.currentState as dynamic;
+      final handledBySheet = sheetState?.handleBackPress() == true;
+      if (handledBySheet) {
+        log('HomeMapView: sheet handled back press', name: 'HomeMapView');
+        return;
+      }
     }
 
     // Priority 4: Delegate to controller (sheet will decide what to do based on state)
