@@ -438,12 +438,15 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
         widget.presentation == SheetPresentation.half ||
         (widget.presentation == SheetPresentation.full &&
             widget.suggestions.isEmpty);
+    final hasQuickLists =
+        widget.recentLocations.isNotEmpty || widget.favoriteLocations.isNotEmpty;
     final showStartTypingHint =
         widget.presentation == SheetPresentation.full &&
         _hasFocus &&
         widget.query.isEmpty &&
         widget.suggestions.isEmpty &&
-        !widget.isSuggestionsLoading;
+        !widget.isSuggestionsLoading &&
+        !hasQuickLists;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
