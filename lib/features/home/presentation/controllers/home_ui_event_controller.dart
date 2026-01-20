@@ -142,6 +142,12 @@ class HomeUiEventController {
       case 'cancel-request':
       case 'show-cancel-modal':
         await _handleCancelPressed(context);
+      case 'back-to-home':
+        _handleBackToHome();
+      case 'request-again':
+        _handleRequestAgain();
+      case 'close-request':
+        _handleCloseRequest();
       case 'request-extension':
         _tripUiCubit.requestExtension();
       case 'retry-driver-details':
@@ -617,6 +623,30 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     unawaited(_tripUiCubit.resetRequest());
+  }
+
+  void _handleBackToHome() {
+    log(
+      'HomeUiEventController: back to home requested.',
+      name: 'HomeUiEventController',
+    );
+    _resetRequest();
+  }
+
+  void _handleRequestAgain() {
+    log(
+      'HomeUiEventController: request again requested.',
+      name: 'HomeUiEventController',
+    );
+    _resetRequest();
+  }
+
+  void _handleCloseRequest() {
+    log(
+      'HomeUiEventController: close request requested.',
+      name: 'HomeUiEventController',
+    );
+    _resetRequest();
   }
 
   void _handleMapRetry() {

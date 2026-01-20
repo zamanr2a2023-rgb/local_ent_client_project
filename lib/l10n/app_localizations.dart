@@ -2397,6 +2397,36 @@ abstract class AppLocalizations {
   /// **'Unable to request a ride right now.'**
   String get clientRequestFailedMessage;
 
+  /// No description provided for @clientBackToHomeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get clientBackToHomeCta;
+
+  /// No description provided for @clientRequestAgainCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Request again'**
+  String get clientRequestAgainCta;
+
+  /// No description provided for @clientCloseCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get clientCloseCta;
+
+  /// No description provided for @recoveryRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t restore your trip'**
+  String get recoveryRequiredTitle;
+
+  /// No description provided for @recoveryRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry or return home to start again.'**
+  String get recoveryRequiredMessage;
+
   /// No description provided for @clientCancelTripCta.
   ///
   /// In en, this message translates to:

@@ -1290,6 +1290,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível pedir a viagem agora.';
 
   @override
+  String get clientBackToHomeCta => 'Voltar ao início';
+
+  @override
+  String get clientRequestAgainCta => 'Pedir novamente';
+
+  @override
+  String get clientCloseCta => 'Fechar';
+
+  @override
+  String get recoveryRequiredTitle => 'Não foi possível recuperar a sua viagem';
+
+  @override
+  String get recoveryRequiredMessage => 'Tente novamente ou volte ao início.';
+
+  @override
   String get clientCancelTripCta => 'Cancelar viagem';
 
   @override
@@ -3684,6 +3699,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientRequestFailedMessage =>
       'Não foi possível pedir a viagem agora.';
+
+  @override
+  String get clientBackToHomeCta => 'Voltar ao início';
+
+  @override
+  String get clientRequestAgainCta => 'Pedir novamente';
+
+  @override
+  String get clientCloseCta => 'Fechar';
+
+  @override
+  String get recoveryRequiredTitle => 'Não foi possível recuperar a sua viagem';
+
+  @override
+  String get recoveryRequiredMessage => 'Tente novamente ou volte ao início.';
 
   @override
   String get clientCancelTripCta => 'Cancelar viagem';

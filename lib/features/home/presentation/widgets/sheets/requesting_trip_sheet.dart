@@ -11,13 +11,19 @@ class RequestingTripSheet extends StatelessWidget {
     super.key,
     required this.tripUiState,
     required this.onCancelRequest,
-    required this.onReset,
+    required this.onRetry,
+    required this.onBackToHome,
+    required this.onRequestAgain,
+    required this.onClose,
     required this.isCancelling,
   });
 
   final TripUiState tripUiState;
   final VoidCallback onCancelRequest;
-  final VoidCallback onReset;
+  final VoidCallback onRetry;
+  final VoidCallback onBackToHome;
+  final VoidCallback onRequestAgain;
+  final VoidCallback onClose;
   final bool isCancelling;
 
   @override
@@ -44,44 +50,86 @@ class RequestingTripSheet extends StatelessWidget {
           ),
         );
       case MatchFailedState():
-        return AppStateView(
-          variant: AppStateViewVariant.error,
-          action: AppButton(
-            label: l10n.retryAction,
-            onPressed: onReset,
-            variant: AppButtonVariant.secondary,
-            isFullWidth: true,
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppStateView(
+              variant: AppStateViewVariant.error,
+              title: l10n.clientRequestFailedTitle,
+              message: l10n.clientRequestFailedMessage,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.retryAction,
+              onPressed: onRetry,
+              isFullWidth: true,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            AppButton(
+              label: l10n.clientBackToHomeCta,
+              onPressed: onBackToHome,
+              variant: AppButtonVariant.secondary,
+              isFullWidth: true,
+            ),
+          ],
         );
       case CanceledState():
         return AppStateView(
           variant: AppStateViewVariant.empty,
           action: AppButton(
             label: l10n.clientCancelTripResetCta,
-            onPressed: onReset,
+            onPressed: onBackToHome,
             variant: AppButtonVariant.secondary,
             isFullWidth: true,
           ),
         );
       case DriverCanceledState():
-        return AppStateView(
-          variant: AppStateViewVariant.empty,
-          action: AppButton(
-            label: l10n.clientCancelTripResetCta,
-            onPressed: onReset,
-            variant: AppButtonVariant.secondary,
-            isFullWidth: true,
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppStateView(
+              variant: AppStateViewVariant.empty,
+              title: l10n.clientTripCancelledByDriverTitle,
+              message: l10n.clientTripCancelledByDriverMessage,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.clientRequestAgainCta,
+              onPressed: onRequestAgain,
+              isFullWidth: true,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            AppButton(
+              label: l10n.clientCloseCta,
+              onPressed: onClose,
+              variant: AppButtonVariant.secondary,
+              isFullWidth: true,
+            ),
+          ],
         );
       case RecoveryRequiredState():
-        return AppStateView(
-          variant: AppStateViewVariant.error,
-          action: AppButton(
-            label: l10n.retryAction,
-            onPressed: onReset,
-            variant: AppButtonVariant.secondary,
-            isFullWidth: true,
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppStateView(
+              variant: AppStateViewVariant.error,
+              title: l10n.recoveryRequiredTitle,
+              message: l10n.recoveryRequiredMessage,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+            AppButton(
+              label: l10n.retryAction,
+              onPressed: onRetry,
+              isFullWidth: true,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            AppButton(
+              label: l10n.clientBackToHomeCta,
+              onPressed: onBackToHome,
+              variant: AppButtonVariant.secondary,
+              isFullWidth: true,
+            ),
+          ],
         );
       case NoActiveTrip():
       case PickupSelectionState():

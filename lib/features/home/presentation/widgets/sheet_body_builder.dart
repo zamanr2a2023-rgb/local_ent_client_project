@@ -249,7 +249,16 @@ class SheetBodyBuilder {
         return RequestingTripSheet(
           tripUiState: tripUiState,
           onCancelRequest: () => onEvent(const CancelRequestPressed()),
-          onReset: () => onEvent(_requestingResetEvent(tripUiState)),
+          onRetry: () => onEvent(_requestingResetEvent(tripUiState)),
+          onBackToHome: () => onEvent(
+            const SheetActionTriggered(actionId: 'back-to-home'),
+          ),
+          onRequestAgain: () => onEvent(
+            const SheetActionTriggered(actionId: 'request-again'),
+          ),
+          onClose: () => onEvent(
+            const SheetActionTriggered(actionId: 'close-request'),
+          ),
           isCancelling: fields.isCancelling,
         );
       case SheetBodyKind.activeTrip:

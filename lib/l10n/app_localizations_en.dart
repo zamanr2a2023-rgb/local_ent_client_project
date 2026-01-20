@@ -1265,6 +1265,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to request a ride right now.';
 
   @override
+  String get clientBackToHomeCta => 'Back to home';
+
+  @override
+  String get clientRequestAgainCta => 'Request again';
+
+  @override
+  String get clientCloseCta => 'Close';
+
+  @override
+  String get recoveryRequiredTitle => 'We couldn’t restore your trip';
+
+  @override
+  String get recoveryRequiredMessage => 'Retry or return home to start again.';
+
+  @override
   String get clientCancelTripCta => 'Cancel ride';
 
   @override
