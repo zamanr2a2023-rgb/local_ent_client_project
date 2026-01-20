@@ -292,6 +292,7 @@ class HomeUiEventController {
       final pickup = current.selectedPickup;
       final destination = current.selectedDestination;
       if (pickup != null && destination != null) {
+        _requestRideCubit.prepareTripPreview();
         _tripUiCubit.transitionTo(
           TripPreviewState(
             selectedPickup: pickup,

@@ -192,7 +192,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
   final AppConfig _appConfig;
   StreamSubscription<Trip>? _tripSubscription;
   int _previewSequence = 0;
-  bool _isFetchingPolicy = false;
+  Future<HomeTripCancellationPolicy?>? _policyLoadFuture;
 
   /// Hydrates the cubit from server state if an active trip exists.
   /// Returns the hydrated trip or null if none found.
@@ -445,6 +445,17 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     unawaited(_refreshPreviewData());
   }
 
+  void prepareTripPreview() {
+    if (state.isEstimating) {
+      return;
+    }
+    log(
+      'ClientRequestRideCubit: preparing trip preview data.',
+      name: 'ClientRequestRideCubit',
+    );
+    unawaited(_refreshPreviewData());
+  }
+
   Future<void> _refreshPreviewData() async {
     final pickup = state.pickupPoint;
     final destination = state.destinationPoint;
@@ -472,7 +483,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         clearPreviewEstimate: true,
       ),
     );
-    unawaited(_loadCancellationPolicyIfNeeded());
+    final policyFuture = _loadCancellationPolicyIfNeeded();
 
     try {
       final result = await _buildTripPreviewUseCase.execute(
@@ -486,6 +497,8 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         );
         return;
       }
+
+      await policyFuture;
 
       emit(
         state.copyWith(
@@ -502,6 +515,7 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
         error: error,
         stackTrace: stackTrace,
       );
+      await policyFuture;
       if (sequence != _previewSequence) {
         return;
       }
@@ -509,28 +523,37 @@ class ClientRequestRideCubit extends Cubit<ClientRequestRideState> {
     }
   }
 
-  Future<void> _loadCancellationPolicyIfNeeded() async {
-    if (_isFetchingPolicy || state.previewCancellationPolicy != null) {
-      return;
+  Future<HomeTripCancellationPolicy?> _loadCancellationPolicyIfNeeded() async {
+    if (state.previewCancellationPolicy != null) {
+      return state.previewCancellationPolicy;
     }
-    _isFetchingPolicy = true;
-    try {
-      final policy = await _cancellationPolicyService.fetchPolicy();
-      log(
-        'ClientRequestRideCubit: cancellation policy loaded for preview.',
-        name: 'ClientRequestRideCubit',
-      );
-      emit(state.copyWith(previewCancellationPolicy: policy));
-    } catch (error, stackTrace) {
-      log(
-        'ClientRequestRideCubit: cancellation policy load failed.',
-        name: 'ClientRequestRideCubit',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _isFetchingPolicy = false;
+    final existing = _policyLoadFuture;
+    if (existing != null) {
+      return existing;
     }
+    _policyLoadFuture = _cancellationPolicyService
+        .fetchPolicy()
+        .then((policy) {
+          log(
+            'ClientRequestRideCubit: cancellation policy loaded for preview.',
+            name: 'ClientRequestRideCubit',
+          );
+          emit(state.copyWith(previewCancellationPolicy: policy));
+          return policy;
+        })
+        .catchError((error, stackTrace) {
+          log(
+            'ClientRequestRideCubit: cancellation policy load failed.',
+            name: 'ClientRequestRideCubit',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          return null;
+        })
+        .whenComplete(() {
+          _policyLoadFuture = null;
+        });
+    return _policyLoadFuture!;
   }
 
   Future<void> resetRequest() async {
