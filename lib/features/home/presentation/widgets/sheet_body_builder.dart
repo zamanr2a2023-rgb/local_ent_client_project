@@ -413,16 +413,6 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
   }
 
   @override
-  void didUpdateWidget(covariant _IdleSearchBody oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.presentation != widget.presentation &&
-        widget.presentation == SheetPresentation.full &&
-        !_focusNode.hasFocus) {
-      _focusNode.requestFocus();
-    }
-  }
-
-  @override
   void dispose() {
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
