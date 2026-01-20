@@ -4,6 +4,10 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../app/l10n/app_localizations_ext.dart';
+import '../../../../app/theme/motion.dart';
+import '../../../../app/theme/semantic/app_spacing_semantics.dart';
+import '../../../../app/widgets/app_button.dart';
 import '../../../../app/home/models/home_map_model.dart';
 import '../../../../app/home/models/map_state.dart';
 import '../../../../app/home/models/ui_event.dart';
@@ -29,22 +33,51 @@ class _MapLayerState extends State<MapLayer> {
   CameraPosition? _lastCameraPosition;
 
   @override
+  void initState() {
+    super.initState();
+    _isFollowModeActive = widget.model.state.isFollowModeEnabled;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final mapState = widget.model.state;
+    final shouldShowFollowModeControl = _shouldShowFollowModeControl(mapState);
 
-    return IgnorePointer(
-      ignoring: widget.model.isInteractionLocked,
-      child: MapSurface(
-        cameraPosition: mapState.cameraPosition,
-        markers: mapState.pins,
-        polylines: mapState.routes,
-        mapAvailable: widget.model.isAvailable,
-        maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
-        onMapCreated: _handleMapCreated,
-        onCameraMoveStarted: _handleCameraMoveStarted,
-        onCameraMove: _handleCameraMove,
-        onCameraIdle: _handleCameraIdle,
-      ),
+    return Stack(
+      children: [
+        IgnorePointer(
+          ignoring: widget.model.isInteractionLocked,
+          child: MapSurface(
+            cameraPosition: mapState.cameraPosition,
+            markers: mapState.pins,
+            polylines: mapState.routes,
+            mapAvailable: widget.model.isAvailable,
+            maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
+            onMapCreated: _handleMapCreated,
+            onCameraMoveStarted: _handleCameraMoveStarted,
+            onCameraMove: _handleCameraMove,
+            onCameraIdle: _handleCameraIdle,
+          ),
+        ),
+        Positioned(
+          top: AppSpacingSemantics.gapSection,
+          right: AppSpacingSemantics.gapSection,
+          child: SafeArea(
+            child: AnimatedOpacity(
+              opacity: shouldShowFollowModeControl ? 1 : 0,
+              duration: AppMotion.base,
+              curve: AppMotion.standard,
+              child: IgnorePointer(
+                ignoring: !shouldShowFollowModeControl,
+                child: _FollowModeControl(
+                  label: context.l10n.clientHomeRecenterAction,
+                  onPressed: _handleFollowModeRestore,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -113,6 +146,11 @@ class _MapLayerState extends State<MapLayer> {
     if (!previous.isFollowModeEnabled && current.isFollowModeEnabled) {
       _isFollowModeActive = true;
       log('MapLayer: follow mode enabled.', name: 'MapLayer');
+      return;
+    }
+    if (previous.followModeRevision != current.followModeRevision) {
+      _isFollowModeActive = true;
+      log('MapLayer: follow mode restored by user.', name: 'MapLayer');
     }
   }
 
@@ -229,6 +267,35 @@ class _MapLayerState extends State<MapLayer> {
     return LatLngBounds(
       southwest: LatLng(minLat, minLng),
       northeast: LatLng(maxLat, maxLng),
+    );
+  }
+
+  void _handleFollowModeRestore() {
+    log('MapLayer: follow mode restore tapped.', name: 'MapLayer');
+    widget.onEvent?.call(const MapFollowModeRequested());
+  }
+
+  bool _shouldShowFollowModeControl(MapState mapState) {
+    return widget.model.isAvailable &&
+        mapState.isFollowModeEnabled &&
+        !_isFollowModeActive;
+  }
+}
+
+class _FollowModeControl extends StatelessWidget {
+  const _FollowModeControl({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: label,
+      onPressed: onPressed,
+      size: AppButtonSize.sm,
+      variant: AppButtonVariant.secondary,
+      leading: const Icon(Icons.my_location_rounded, size: 18),
     );
   }
 }

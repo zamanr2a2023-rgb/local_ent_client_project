@@ -65,6 +65,8 @@ class HomeUiEventController {
         _handlePickupMoved(point);
       case ui_event.MapDestinationMoved(:final point):
         _handleDestinationMoved(point);
+      case ui_event.MapFollowModeRequested():
+        _handleFollowModeRequested();
       case ui_event.BannerActionTriggered():
       case ui_event.BannerDismissed():
       case ui_event.SheetDismissed():
@@ -533,5 +535,13 @@ class HomeUiEventController {
     );
     _tripUiCubit.updateDestinationPoint(point);
     _requestRideCubit.updateDestinationPoint(point);
+  }
+
+  void _handleFollowModeRequested() {
+    log(
+      'HomeUiEventController: follow mode restore requested.',
+      name: 'HomeUiEventController',
+    );
+    _tripUiCubit.restoreFollowMode();
   }
 }

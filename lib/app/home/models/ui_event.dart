@@ -55,6 +55,10 @@ class MapDestinationMoved extends UiEvent {
   final GeoPoint point;
 }
 
+class MapFollowModeRequested extends UiEvent {
+  const MapFollowModeRequested();
+}
+
 class CancelRequestPressed extends UiEvent {
   const CancelRequestPressed();
 }
