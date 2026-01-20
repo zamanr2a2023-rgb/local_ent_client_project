@@ -630,7 +630,9 @@ class _HomeMapViewState extends State<_HomeMapView>
     return results
         .map(
           (result) => SheetSuggestion(
-            title: result.label,
+            title: result.primaryText ?? result.label,
+            subtitle: result.secondaryText,
+            icon: Icons.place_outlined,
             event: SheetActionTriggered(
               actionId: isPickup
                   ? 'select-pickup-suggestion'
