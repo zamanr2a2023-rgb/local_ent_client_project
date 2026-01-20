@@ -1003,6 +1003,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPreviewDriversAvailableLabel => 'Drivers available';
 
   @override
+  String get tripPreviewAvailabilityLabel => 'Availability';
+
+  @override
+  String get tripPreviewAvailabilityHigh => 'High availability';
+
+  @override
+  String get tripPreviewAvailabilityLimited => 'Limited availability';
+
+  @override
+  String get tripPreviewAvailabilityNone => 'No availability';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Cancellation policy';
 
   @override
@@ -1020,6 +1032,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripPreviewLearnMoreCta => 'Learn more';
+
+  @override
+  String get tripPreviewCalculatingMessage => 'Calculating…';
 
   @override
   String get estimatingMessage => 'Calculating estimate...';
@@ -1136,7 +1151,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryAction => 'Retry';
 
   @override
-  String get ctaRequestRide => 'Request ride';
+  String get ctaRequestRide => 'Confirm & request';
 
   @override
   String get ctaGoOnline => 'Go online';

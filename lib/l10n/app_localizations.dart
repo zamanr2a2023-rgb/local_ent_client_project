@@ -1905,6 +1905,30 @@ abstract class AppLocalizations {
   /// **'Drivers available'**
   String get tripPreviewDriversAvailableLabel;
 
+  /// No description provided for @tripPreviewAvailabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get tripPreviewAvailabilityLabel;
+
+  /// No description provided for @tripPreviewAvailabilityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High availability'**
+  String get tripPreviewAvailabilityHigh;
+
+  /// No description provided for @tripPreviewAvailabilityLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited availability'**
+  String get tripPreviewAvailabilityLimited;
+
+  /// No description provided for @tripPreviewAvailabilityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No availability'**
+  String get tripPreviewAvailabilityNone;
+
   /// No description provided for @tripPreviewCancellationPolicyLabel.
   ///
   /// In en, this message translates to:
@@ -1934,6 +1958,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn more'**
   String get tripPreviewLearnMoreCta;
+
+  /// No description provided for @tripPreviewCalculatingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get tripPreviewCalculatingMessage;
 
   /// No description provided for @estimatingMessage.
   ///

@@ -1025,6 +1025,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripPreviewDriversAvailableLabel => 'Motoristas disponíveis';
 
   @override
+  String get tripPreviewAvailabilityLabel => 'Disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityHigh => 'Alta disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityLimited => 'Disponibilidade limitada';
+
+  @override
+  String get tripPreviewAvailabilityNone => 'Sem disponibilidade';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
 
   @override
@@ -1042,6 +1054,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripPreviewLearnMoreCta => 'Saiba mais';
+
+  @override
+  String get tripPreviewCalculatingMessage => 'A calcular…';
 
   @override
   String get estimatingMessage => 'Calculando estimativa...';
@@ -1159,7 +1174,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get retryAction => 'Tentar novamente';
 
   @override
-  String get ctaRequestRide => 'Pedir viagem';
+  String get ctaRequestRide => 'Confirmar e pedir';
 
   @override
   String get ctaGoOnline => 'Ficar online';
@@ -3381,6 +3396,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get tripPreviewDriversAvailableLabel => 'Motoristas disponíveis';
 
   @override
+  String get tripPreviewAvailabilityLabel => 'Disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityHigh => 'Alta disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityLimited => 'Disponibilidade limitada';
+
+  @override
+  String get tripPreviewAvailabilityNone => 'Sem disponibilidade';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
 
   @override
@@ -3398,6 +3425,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripPreviewLearnMoreCta => 'Saber mais';
+
+  @override
+  String get tripPreviewCalculatingMessage => 'A calcular…';
 
   @override
   String get estimatingMessage => 'Calculando estimativa...';
@@ -3515,7 +3545,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get retryAction => 'Tentar novamente';
 
   @override
-  String get ctaRequestRide => 'Pedir viagem';
+  String get ctaRequestRide => 'Confirmar e pedir';
 
   @override
   String get ctaGoOnline => 'Ficar online';
