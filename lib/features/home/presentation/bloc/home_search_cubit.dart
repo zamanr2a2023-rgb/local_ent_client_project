@@ -69,11 +69,14 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
   GeoPoint? _lastResolvedPickupPoint;
   GeoPoint? _pendingDestinationPoint;
   GeoPoint? _lastResolvedDestinationPoint;
+  int _pickupSearchSequence = 0;
+  int _destinationSearchSequence = 0;
   int _pickupReverseGeocodeSequence = 0;
   int _destinationReverseGeocodeSequence = 0;
 
   void updatePickupQuery({required String query, required String locale}) {
     final trimmed = query.trim();
+    final sequence = ++_pickupSearchSequence;
     _pickupDebounce?.cancel();
     emit(
       state.copyWith(
@@ -98,12 +101,14 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         query: trimmed,
         locale: locale,
         isPickup: true,
+        sequence: sequence,
       );
     });
   }
 
   void updateDestinationQuery({required String query, required String locale}) {
     final trimmed = query.trim();
+    final sequence = ++_destinationSearchSequence;
     _destinationDebounce?.cancel();
     emit(
       state.copyWith(
@@ -128,6 +133,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         query: trimmed,
         locale: locale,
         isPickup: false,
+        sequence: sequence,
       );
     });
   }
@@ -382,6 +388,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
     required String query,
     required String locale,
     required bool isPickup,
+    required int sequence,
   }) async {
     try {
       log(
@@ -393,6 +400,17 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         query: query,
         locale: locale,
       );
+      final currentSequence =
+          isPickup ? _pickupSearchSequence : _destinationSearchSequence;
+      if (sequence != currentSequence) {
+        log(
+          'HomeSearchCubit: dropping stale '
+          '${isPickup ? 'pickup' : 'destination'} search response '
+          'sequence=$sequence current=$currentSequence.',
+          name: 'HomeSearchCubit',
+        );
+        return;
+      }
       emit(
         state.copyWith(
           pickupSuggestions: isPickup ? results : state.pickupSuggestions,
