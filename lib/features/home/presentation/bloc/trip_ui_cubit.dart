@@ -256,6 +256,19 @@ class TripUiCubit extends Cubit<TripUiState> {
     unawaited(_loadDriverDetails(trip));
   }
 
+  void applyTripUpdate(Trip trip) {
+    final mapped = _mapper.fromStatus(trip.status);
+    final updated = _withActiveTrip(mapped, trip);
+    final enriched = _withRequestData(
+      updated,
+      canRequestExtension: _canRequestExtensionUseCase.execute(trip),
+      isCancelling: false,
+      cancelFailed: false,
+    );
+    transitionTo(enriched);
+    unawaited(_loadDriverDetails(trip));
+  }
+
   void transitionTo(TripUiState next) {
     final resolvedNext = _resolveTransitionState(next);
     if (state == resolvedNext) {
@@ -678,16 +691,19 @@ class TripUiCubit extends Cubit<TripUiState> {
           destination: current.selectedDestination,
         ),
       );
-      log('TripUiCubit: trip created tripId=${trip.id}.', name: 'TripUiCubit');
+      log(
+        'TripUiCubit: requestRide succeeded tripId=${trip.id}.',
+        name: 'TripUiCubit',
+      );
       startWatchingTrip(trip.id);
-      hydrateFromTrip(trip);
+      applyTripUpdate(trip);
 
       final assigned = await _assignDriverUseCase.execute(trip.id);
       log(
         'TripUiCubit: driver assigned tripId=${assigned.id}.',
         name: 'TripUiCubit',
       );
-      hydrateFromTrip(assigned);
+      applyTripUpdate(assigned);
     } catch (error, stackTrace) {
       log(
         'TripUiCubit: failed to request ride.',
@@ -732,7 +748,7 @@ class TripUiCubit extends Cubit<TripUiState> {
               'TripUiCubit: received trip update tripId=${trip.id} status=${trip.status.name}.',
               name: 'TripUiCubit',
             );
-            hydrateFromTrip(trip);
+            applyTripUpdate(trip);
           },
           onError: (error, stackTrace) {
             log(
@@ -744,6 +760,10 @@ class TripUiCubit extends Cubit<TripUiState> {
             emit(const RecoveryRequiredState());
           },
         );
+    log(
+      'TripUiCubit: trip watch subscription started for tripId=$tripId.',
+      name: 'TripUiCubit',
+    );
   }
 
   Future<void> _loadDriverDetails(
