@@ -69,6 +69,8 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
   GeoPoint? _lastResolvedPickupPoint;
   GeoPoint? _pendingDestinationPoint;
   GeoPoint? _lastResolvedDestinationPoint;
+  int _pickupReverseGeocodeSequence = 0;
+  int _destinationReverseGeocodeSequence = 0;
 
   void updatePickupQuery({required String query, required String locale}) {
     final trimmed = query.trim();
@@ -173,6 +175,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
   void resolvePickupLabelFromPoint({
     required GeoPoint point,
     required String locale,
+    void Function(String?)? onResolved,
   }) {
     log(
       'HomeSearchCubit: scheduling pickup reverse geocode '
@@ -180,6 +183,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
       name: 'HomeSearchCubit',
     );
     _pendingPickupPoint = point;
+    final sequence = ++_pickupReverseGeocodeSequence;
     _pickupReverseGeocodeDebounce?.cancel();
     emit(
       state.copyWith(
@@ -194,11 +198,23 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
       if (pendingPoint == null) {
         return;
       }
+      if (sequence != _pickupReverseGeocodeSequence) {
+        log(
+          'HomeSearchCubit: dropping stale pickup debounce sequence=$sequence current=$_pickupReverseGeocodeSequence.',
+          name: 'HomeSearchCubit',
+        );
+        return;
+      }
       if (_isSamePoint(_lastResolvedPickupPoint, pendingPoint) &&
           state.pickupQuery.isNotEmpty) {
         return;
       }
       try {
+        log(
+          'HomeSearchCubit: pickup reverse geocode debounce fired '
+          'sequence=$sequence lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
+          name: 'HomeSearchCubit',
+        );
         log(
           'HomeSearchCubit: resolving pickup label '
           'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
@@ -209,19 +225,35 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
           longitude: pendingPoint.longitude,
           locale: locale,
         );
-        if (label == null || label.trim().isEmpty) {
+        if (sequence != _pickupReverseGeocodeSequence) {
+          log(
+            'HomeSearchCubit: dropping stale pickup geocode response '
+            'sequence=$sequence current=$_pickupReverseGeocodeSequence.',
+            name: 'HomeSearchCubit',
+          );
+          return;
+        }
+        final resolvedLabel = label?.trim() ?? '';
+        log(
+          'HomeSearchCubit: pickup reverse geocode result '
+          'sequence=$sequence label="$resolvedLabel".',
+          name: 'HomeSearchCubit',
+        );
+        if (resolvedLabel.isEmpty) {
           log(
             'HomeSearchCubit: pickup label unavailable for '
             'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
             name: 'HomeSearchCubit',
           );
           emit(state.copyWith(pickupQuery: ''));
+          onResolved?.call('');
           return;
         }
-        emit(state.copyWith(pickupQuery: label));
+        emit(state.copyWith(pickupQuery: resolvedLabel));
         _lastResolvedPickupPoint = pendingPoint;
+        onResolved?.call(resolvedLabel);
         log(
-          'HomeSearchCubit: pickup label resolved "$label".',
+          'HomeSearchCubit: pickup label resolved "$resolvedLabel".',
           name: 'HomeSearchCubit',
         );
       } catch (error, stackTrace) {
@@ -232,6 +264,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
           stackTrace: stackTrace,
         );
         emit(state.copyWith(pickupQuery: ''));
+        onResolved?.call('');
       }
     });
   }
@@ -239,6 +272,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
   void resolveDestinationLabelFromPoint({
     required GeoPoint point,
     required String locale,
+    void Function(String?)? onResolved,
   }) {
     log(
       'HomeSearchCubit: scheduling destination reverse geocode '
@@ -246,6 +280,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
       name: 'HomeSearchCubit',
     );
     _pendingDestinationPoint = point;
+    final sequence = ++_destinationReverseGeocodeSequence;
     _destinationReverseGeocodeDebounce?.cancel();
     emit(
       state.copyWith(
@@ -262,11 +297,24 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
         if (pendingPoint == null) {
           return;
         }
+        if (sequence != _destinationReverseGeocodeSequence) {
+          log(
+            'HomeSearchCubit: dropping stale destination debounce '
+            'sequence=$sequence current=$_destinationReverseGeocodeSequence.',
+            name: 'HomeSearchCubit',
+          );
+          return;
+        }
         if (_isSamePoint(_lastResolvedDestinationPoint, pendingPoint) &&
             state.destinationQuery.isNotEmpty) {
           return;
         }
         try {
+          log(
+            'HomeSearchCubit: destination reverse geocode debounce fired '
+            'sequence=$sequence lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
+            name: 'HomeSearchCubit',
+          );
           log(
             'HomeSearchCubit: resolving destination label '
             'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
@@ -277,19 +325,35 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
             longitude: pendingPoint.longitude,
             locale: locale,
           );
-          if (label == null || label.trim().isEmpty) {
+          if (sequence != _destinationReverseGeocodeSequence) {
+            log(
+              'HomeSearchCubit: dropping stale destination geocode response '
+              'sequence=$sequence current=$_destinationReverseGeocodeSequence.',
+              name: 'HomeSearchCubit',
+            );
+            return;
+          }
+          final resolvedLabel = label?.trim() ?? '';
+          log(
+            'HomeSearchCubit: destination reverse geocode result '
+            'sequence=$sequence label="$resolvedLabel".',
+            name: 'HomeSearchCubit',
+          );
+          if (resolvedLabel.isEmpty) {
             log(
               'HomeSearchCubit: destination label unavailable for '
               'lat=${pendingPoint.latitude} lng=${pendingPoint.longitude}.',
               name: 'HomeSearchCubit',
             );
             emit(state.copyWith(destinationQuery: ''));
+            onResolved?.call('');
             return;
           }
-          emit(state.copyWith(destinationQuery: label));
+          emit(state.copyWith(destinationQuery: resolvedLabel));
           _lastResolvedDestinationPoint = pendingPoint;
+          onResolved?.call(resolvedLabel);
           log(
-            'HomeSearchCubit: destination label resolved "$label".',
+            'HomeSearchCubit: destination label resolved "$resolvedLabel".',
             name: 'HomeSearchCubit',
           );
         } catch (error, stackTrace) {
@@ -300,6 +364,7 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
             stackTrace: stackTrace,
           );
           emit(state.copyWith(destinationQuery: ''));
+          onResolved?.call('');
         }
       },
     );

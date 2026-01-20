@@ -197,10 +197,14 @@ class _HomeMapViewState extends State<_HomeMapView>
             activeTrip?.dropoff ?? tripUiState.destinationPoint;
 
         // Format labels with fallback to "Not selected"
-        final pickupLabel = pickupPoint != null
+        final pickupLabel = tripUiState.pickupLabel.isNotEmpty
+            ? tripUiState.pickupLabel
+            : pickupPoint != null
             ? formatCoordinateLabel(context, pickupPoint)
             : context.l10n.selectPickupTitle;
-        final destinationLabel = destinationPoint != null
+        final destinationLabel = tripUiState.destinationLabel.isNotEmpty
+            ? tripUiState.destinationLabel
+            : destinationPoint != null
             ? formatCoordinateLabel(context, destinationPoint)
             : context.l10n.selectDestinationTitle;
 
@@ -381,6 +385,8 @@ class _HomeMapViewState extends State<_HomeMapView>
       fields: SheetBodyFields(
         pickupQuery: searchState.pickupQuery.isNotEmpty
             ? searchState.pickupQuery
+            : tripUiState.pickupLabel.isNotEmpty
+            ? tripUiState.pickupLabel
             : (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
             ? formatCoordinateLabel(
                 context,
@@ -389,6 +395,8 @@ class _HomeMapViewState extends State<_HomeMapView>
             : '',
         destinationQuery: searchState.destinationQuery.isNotEmpty
             ? searchState.destinationQuery
+            : tripUiState.destinationLabel.isNotEmpty
+            ? tripUiState.destinationLabel
             : (activeTrip?.dropoff ?? tripUiState.destinationPoint) != null
             ? formatCoordinateLabel(
                 context,
@@ -421,15 +429,17 @@ class _HomeMapViewState extends State<_HomeMapView>
         ),
         tripPreviewData: tripUiState is TripPreviewState
             ? TripPreviewSheetData(
-                pickupLabel:
-                    (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
+                pickupLabel: tripUiState.pickupLabel.isNotEmpty
+                    ? tripUiState.pickupLabel
+                    : (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
                     ? formatCoordinateLabel(
                         context,
                         activeTrip?.pickup ?? tripUiState.pickupPoint!,
                       )
                     : '',
-                destinationLabel:
-                    (activeTrip?.dropoff ?? tripUiState.destinationPoint) !=
+                destinationLabel: tripUiState.destinationLabel.isNotEmpty
+                    ? tripUiState.destinationLabel
+                    : (activeTrip?.dropoff ?? tripUiState.destinationPoint) !=
                         null
                     ? formatCoordinateLabel(
                         context,
