@@ -63,7 +63,7 @@ class HomeUiEventController {
       case ui_event.MapPickupMoved(:final point):
         _handlePickupMoved(context, point);
       case ui_event.MapDestinationMoved(:final point):
-        _handleDestinationMoved(point);
+        _handleDestinationMoved(context, point);
       case ui_event.MapFollowModeRequested():
         _handleFollowModeRequested();
       case ui_event.BannerActionTriggered():
@@ -582,13 +582,15 @@ class HomeUiEventController {
     _searchCubit.resolvePickupLabelFromPoint(point: point, locale: locale);
   }
 
-  void _handleDestinationMoved(GeoPoint point) {
+  void _handleDestinationMoved(BuildContext context, GeoPoint point) {
     log(
       'HomeUiEventController: destination pin moved '
       'lat=${point.latitude} lng=${point.longitude}.',
       name: 'HomeUiEventController',
     );
     _tripUiCubit.updateDestinationPoint(point);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    _searchCubit.resolveDestinationLabelFromPoint(point: point, locale: locale);
   }
 
   void _handleFollowModeRequested() {
