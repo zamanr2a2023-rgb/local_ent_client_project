@@ -67,6 +67,14 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
         message: l10n.tripDataUnavailableMessage,
       );
     }
+    if (trip.status == TripStatus.inTrip) {
+      return _InTripTrackingView(
+        trip: trip,
+        isCancelling: data.isCancelling,
+        cancelFailed: data.cancelFailed,
+        onEvent: widget.onEvent,
+      );
+    }
     final statusPresentation = _tripStatusPresentationTokens.resolve(
       trip.status,
     );
@@ -223,7 +231,8 @@ class _TripTrackingSheetState extends State<TripTrackingSheet> {
         status == TripStatus.assigned ||
         status == TripStatus.accepted ||
         status == TripStatus.enRoute ||
-        status == TripStatus.arrived;
+        status == TripStatus.arrived ||
+        status == TripStatus.inTrip;
   }
 
   Widget? _buildExtensionFooter(
@@ -299,4 +308,115 @@ List<TripTrackingDetail> _buildMetricDetails(BuildContext context, Trip trip) {
       value: l10n.distanceValue(formattedDistance),
     ),
   ];
+}
+
+class _InTripTrackingView extends StatelessWidget {
+  const _InTripTrackingView({
+    required this.trip,
+    required this.isCancelling,
+    required this.cancelFailed,
+    required this.onEvent,
+  });
+
+  final Trip trip;
+  final bool isCancelling;
+  final bool cancelFailed;
+  final ValueChanged<UiEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final etaValue = _etaValue(context, trip);
+    final distanceValue = _distanceValue(context, trip);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppBanner(
+          title: l10n.tripInTripTitle,
+          message: l10n.tripStatusLabelValue(l10n.tripInTripTitle),
+          tone: BannerTone.neutral,
+        ),
+        SizedBox(height: AppSpacingSemantics.gapStack),
+        TripTrackingCard(
+          title: l10n.tripInTripTitle,
+          statusLabel: l10n.tripStatusLabel,
+          statusValue: l10n.tripInTripTitle,
+          timeline: TripStatusTimeline(
+            items: _tripStatusPresentationTokens.timeline(trip.status),
+          ),
+          details: [
+            TripTrackingDetail(
+              label: l10n.tripInTripEtaLabel,
+              value: etaValue,
+            ),
+            TripTrackingDetail(
+              label: l10n.tripInTripDistanceLabel,
+              value: distanceValue,
+            ),
+          ],
+          footer: _buildInTripFooter(context),
+        ),
+      ],
+    );
+  }
+
+  Widget? _buildInTripFooter(BuildContext context) {
+    if (!cancelFailed && !isCancelling) {
+      return AppButton(
+        label: context.l10n.clientCancelTripCta,
+        isFullWidth: true,
+        isLoading: isCancelling,
+        variant: AppButtonVariant.danger,
+        onPressed: () => onEvent(
+          const SheetActionTriggered(actionId: 'show-cancel-modal'),
+        ),
+      );
+    }
+    final children = <Widget>[];
+    if (cancelFailed) {
+      children.add(
+        Text(
+          context.l10n.clientCancelTripFailedMessage,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
+      );
+      children.add(SizedBox(height: AppSpacingSemantics.gapInline));
+    }
+    children.add(
+      AppButton(
+        label: context.l10n.clientCancelTripCta,
+        isFullWidth: true,
+        isLoading: isCancelling,
+        variant: AppButtonVariant.danger,
+        onPressed: isCancelling
+            ? null
+            : () => onEvent(
+                const SheetActionTriggered(actionId: 'show-cancel-modal'),
+              ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  String _etaValue(BuildContext context, Trip trip) {
+    final minutes = (trip.tripDurationSeconds / 60).floor();
+    if (minutes <= 0) {
+      return '—';
+    }
+    return context.l10n.durationMinutesValue(minutes);
+  }
+
+  String _distanceValue(BuildContext context, Trip trip) {
+    final distanceKm = trip.tripDistanceMeters / 1000;
+    if (distanceKm <= 0) {
+      return '—';
+    }
+    final formattedDistance = formatDecimal(context, distanceKm, 1);
+    return context.l10n.distanceValue(formattedDistance);
+  }
 }

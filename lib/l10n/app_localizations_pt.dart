@@ -840,6 +840,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripWatchFailedMessage => 'Não foi possível acompanhar a viagem.';
 
   @override
+  String get tripInTripTitle => 'Viagem em curso';
+
+  @override
+  String get tripInTripEtaLabel => 'ETA até ao destino';
+
+  @override
+  String get tripInTripDistanceLabel => 'Distância restante';
+
+  @override
   String get tripUpdateFailedMessage => 'Não foi possível atualizar a viagem.';
 
   @override
@@ -3222,6 +3231,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripWatchFailedMessage => 'Não foi possível acompanhar a viagem.';
+
+  @override
+  String get tripInTripTitle => 'Viagem em curso';
+
+  @override
+  String get tripInTripEtaLabel => 'ETA até ao destino';
+
+  @override
+  String get tripInTripDistanceLabel => 'Distância restante';
 
   @override
   String get tripUpdateFailedMessage => 'Não foi possível atualizar a viagem.';

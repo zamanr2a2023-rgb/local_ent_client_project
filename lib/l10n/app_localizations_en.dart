@@ -823,6 +823,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripWatchFailedMessage => 'Unable to watch the trip.';
 
   @override
+  String get tripInTripTitle => 'Trip in progress';
+
+  @override
+  String get tripInTripEtaLabel => 'ETA to destination';
+
+  @override
+  String get tripInTripDistanceLabel => 'Distance remaining';
+
+  @override
   String get tripUpdateFailedMessage => 'Unable to update the trip.';
 
   @override

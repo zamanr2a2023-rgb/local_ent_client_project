@@ -1587,6 +1587,24 @@ abstract class AppLocalizations {
   /// **'Unable to watch the trip.'**
   String get tripWatchFailedMessage;
 
+  /// No description provided for @tripInTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip in progress'**
+  String get tripInTripTitle;
+
+  /// No description provided for @tripInTripEtaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA to destination'**
+  String get tripInTripEtaLabel;
+
+  /// No description provided for @tripInTripDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance remaining'**
+  String get tripInTripDistanceLabel;
+
   /// No description provided for @tripUpdateFailedMessage.
   ///
   /// In en, this message translates to:
