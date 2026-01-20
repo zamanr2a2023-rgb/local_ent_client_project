@@ -411,6 +411,10 @@ class HomeUiEventController {
       'HomeUiEventController: use current location triggered.',
       name: 'HomeUiEventController',
     );
+    log(
+      'HomeUiEventController: requesting device location from data layer.',
+      name: 'HomeUiEventController',
+    );
     final point = await _tripUiCubit.fetchLatestPickupPoint();
     if (point == null) {
       log(
@@ -419,6 +423,11 @@ class HomeUiEventController {
       );
       return;
     }
+    log(
+      'HomeUiEventController: device location resolved '
+      'lat=${point.latitude} lng=${point.longitude}.',
+      name: 'HomeUiEventController',
+    );
 
     final current = _tripUiCubit.state;
     if (current is NoActiveTrip) {
@@ -433,12 +442,31 @@ class HomeUiEventController {
           isMockData: current.isMockData,
         ),
       );
+      log(
+        'HomeUiEventController: pickup draft set with new location '
+        'state=${_tripUiCubit.state.name}.',
+        name: 'HomeUiEventController',
+      );
     } else {
       _tripUiCubit.updatePickupPoint(point);
+      log(
+        'HomeUiEventController: pickup draft updated '
+        'state=${_tripUiCubit.state.name}.',
+        name: 'HomeUiEventController',
+      );
     }
 
     final locale = Localizations.localeOf(context).toLanguageTag();
+    log(
+      'HomeUiEventController: resolving pickup address label '
+      'locale=$locale.',
+      name: 'HomeUiEventController',
+    );
     _searchCubit.resolvePickupLabelFromPoint(point: point, locale: locale);
+    log(
+      'HomeUiEventController: map focus intent refreshed for pickup.',
+      name: 'HomeUiEventController',
+    );
   }
 
   Future<void> _handleCancelPressed(BuildContext context) async {

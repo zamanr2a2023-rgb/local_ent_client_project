@@ -8,6 +8,11 @@ class DeviceLocationRepositoryImpl implements DeviceLocationRepository {
   final DeviceLocationDataSource _dataSource;
 
   @override
+  Future<DeviceLocation> getCurrentLocation() {
+    return _dataSource.getCurrentLocation();
+  }
+
+  @override
   Stream<DeviceLocation> watchLocation() {
     return _dataSource.watchLocation();
   }
