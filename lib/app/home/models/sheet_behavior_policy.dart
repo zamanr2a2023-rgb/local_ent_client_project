@@ -56,7 +56,7 @@ class SheetBehaviorPolicy {
       DestinationSelectionState() => [AppSheetSizes.half, AppSheetSizes.full],
       TripPreviewState() => [AppSheetSizes.half, AppSheetSizes.full],
       RequestSubmittingState() => [AppSheetSizes.half],
-      MatchingSearchingState() => [AppSheetSizes.half],
+      MatchingSearchingState() => [AppSheetSizes.peek, AppSheetSizes.half],
       AssignedPendingState() => [
         AppSheetSizes.peek,
         AppSheetSizes.half,
@@ -108,7 +108,7 @@ class SheetBehaviorPolicy {
   static bool allowsDraggingFor(TripUiState state) {
     return switch (state) {
       RequestSubmittingState() => false,
-      MatchingSearchingState() => false,
+      MatchingSearchingState() => true,
       _ => true,
     };
   }
