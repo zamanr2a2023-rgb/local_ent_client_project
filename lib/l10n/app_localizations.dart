@@ -101,878 +101,2534 @@ abstract class AppLocalizations {
 
   /// No description provided for @appTitle.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Local Transport'**
   String get appTitle;
 
   /// No description provided for @routeLoginTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Iniciar sessão'**
+  /// In en, this message translates to:
+  /// **'Login'**
   String get routeLoginTitle;
 
   /// No description provided for @routeClientHomeTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Início do cliente'**
+  /// In en, this message translates to:
+  /// **'Client Home'**
   String get routeClientHomeTitle;
 
   /// No description provided for @routeDriverHomeTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Início do motorista'**
+  /// In en, this message translates to:
+  /// **'Driver Home'**
   String get routeDriverHomeTitle;
 
   /// No description provided for @routeDriverRequestsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedidos pendentes'**
+  /// In en, this message translates to:
+  /// **'Incoming Requests'**
   String get routeDriverRequestsTitle;
 
   /// No description provided for @routeTripTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagem'**
+  /// In en, this message translates to:
+  /// **'Trip'**
   String get routeTripTitle;
 
   /// No description provided for @routeChatTitle.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Chat'**
   String get routeChatTitle;
 
   /// No description provided for @routePaymentSummaryTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pagamento'**
+  /// In en, this message translates to:
+  /// **'Payment'**
   String get routePaymentSummaryTitle;
 
   /// No description provided for @routeTripRatingTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Avaliar viagem'**
+  /// In en, this message translates to:
+  /// **'Rate trip'**
   String get routeTripRatingTitle;
 
   /// No description provided for @routeOnboardingTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Bem-vindo'**
+  /// In en, this message translates to:
+  /// **'Welcome'**
   String get routeOnboardingTitle;
 
   /// No description provided for @routeNotFoundTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não encontrado'**
+  /// In en, this message translates to:
+  /// **'Not Found'**
   String get routeNotFoundTitle;
 
   /// No description provided for @routeNotFoundMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A página solicitada não foi encontrada.'**
+  /// In en, this message translates to:
+  /// **'The requested page was not found.'**
   String get routeNotFoundMessage;
 
   /// No description provided for @chatMissingTripMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O chat não está disponível sem uma viagem ativa.'**
+  /// In en, this message translates to:
+  /// **'Chat is unavailable without an active trip.'**
   String get chatMissingTripMessage;
 
   /// No description provided for @onboardingWelcomeTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Bem-vindo ao Local Transport'**
+  /// In en, this message translates to:
+  /// **'Welcome to Local Transport'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Veja motoristas e viagens próximos no mapa após iniciar sessão.'**
+  /// In en, this message translates to:
+  /// **'See nearby drivers and trips on the map after you sign in.'**
   String get onboardingWelcomeMessage;
 
   /// No description provided for @onboardingStartAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Começar'**
+  /// In en, this message translates to:
+  /// **'Get started'**
   String get onboardingStartAction;
 
   /// No description provided for @onboardingBackAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Voltar'**
+  /// In en, this message translates to:
+  /// **'Back'**
   String get onboardingBackAction;
 
   /// No description provided for @backAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Voltar'**
+  /// In en, this message translates to:
+  /// **'Back'**
   String get backAction;
 
   /// No description provided for @onboardingLocationTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A localização ajuda'**
+  /// In en, this message translates to:
+  /// **'Location helps'**
   String get onboardingLocationTitle;
 
   /// No description provided for @onboardingLocationMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A sua localização permite mostrar motoristas próximos e melhorar a precisão das recolhas.'**
+  /// In en, this message translates to:
+  /// **'Your location helps us show nearby drivers and improve pickup accuracy.'**
   String get onboardingLocationMessage;
 
   /// No description provided for @onboardingLocationAllowAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Permitir localização'**
+  /// In en, this message translates to:
+  /// **'Allow location'**
   String get onboardingLocationAllowAction;
 
   /// No description provided for @onboardingLocationSkipAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Agora não'**
+  /// In en, this message translates to:
+  /// **'Not now'**
   String get onboardingLocationSkipAction;
 
   /// No description provided for @loginTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Iniciar sessão'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza as suas credenciais de trabalho para aceder ao Local Transport.'**
+  /// In en, this message translates to:
+  /// **'Enter your work credentials to access Local Transport.'**
   String get loginSubtitle;
 
   /// No description provided for @authFailureTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível iniciar sessão'**
+  /// In en, this message translates to:
+  /// **'Unable to sign in'**
   String get authFailureTitle;
 
   /// No description provided for @dismissAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Fechar'**
+  /// In en, this message translates to:
+  /// **'Dismiss'**
   String get dismissAction;
 
   /// No description provided for @skipAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ignorar'**
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get skipAction;
 
   /// No description provided for @cancelAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get cancelAction;
 
   /// No description provided for @accountAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get accountAction;
 
   /// No description provided for @accountSheetTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A sua conta'**
+  /// In en, this message translates to:
+  /// **'Your account'**
   String get accountSheetTitle;
 
   /// No description provided for @accountSheetSubtitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Gerir sessão e preferências'**
+  /// In en, this message translates to:
+  /// **'Manage your session and preferences'**
   String get accountSheetSubtitle;
 
   /// No description provided for @accountSheetSignedInLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sessão iniciada'**
+  /// In en, this message translates to:
+  /// **'Signed in'**
   String get accountSheetSignedInLabel;
 
   /// No description provided for @accountSheetPreferencesHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'As preferências ficam disponíveis em breve.'**
+  /// In en, this message translates to:
+  /// **'Preferences will be available soon.'**
   String get accountSheetPreferencesHint;
 
   /// No description provided for @logoutAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Terminar sessão'**
+  /// In en, this message translates to:
+  /// **'Sign out'**
   String get logoutAction;
 
   /// No description provided for @logoutConfirmTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Terminar sessão?'**
+  /// In en, this message translates to:
+  /// **'Sign out?'**
   String get logoutConfirmTitle;
 
   /// No description provided for @logoutConfirmMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tem a certeza de que pretende terminar a sessão?'**
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?'**
   String get logoutConfirmMessage;
 
   /// No description provided for @logoutFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível terminar a sessão. Tente novamente.'**
+  /// In en, this message translates to:
+  /// **'Unable to sign out. Please try again.'**
   String get logoutFailedMessage;
 
   /// No description provided for @emailLabel.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Email'**
   String get emailLabel;
 
   /// No description provided for @emailHint.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'client@localtransport.com'**
   String get emailHint;
 
   /// No description provided for @passwordLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Palavra-passe'**
+  /// In en, this message translates to:
+  /// **'Password'**
   String get passwordLabel;
 
   /// No description provided for @passwordHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza a sua palavra-passe'**
+  /// In en, this message translates to:
+  /// **'Enter your password'**
   String get passwordHint;
 
   /// No description provided for @loginCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Entrar'**
+  /// In en, this message translates to:
+  /// **'Login'**
   String get loginCta;
 
   /// No description provided for @authMissingCredentials.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O email e a palavra-passe são obrigatórios.'**
+  /// In en, this message translates to:
+  /// **'Email and password are required.'**
   String get authMissingCredentials;
 
   /// No description provided for @authInvalidEmail.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O endereço de email não é válido.'**
+  /// In en, this message translates to:
+  /// **'The email address is invalid.'**
   String get authInvalidEmail;
 
   /// No description provided for @authInvalidCredentials.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O email ou a palavra-passe estão incorretos.'**
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
   String get authInvalidCredentials;
 
   /// No description provided for @authUnsupportedRole.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A conta não tem um perfil suportado.'**
+  /// In en, this message translates to:
+  /// **'The account role is not supported.'**
   String get authUnsupportedRole;
 
   /// No description provided for @authGenericError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível iniciar sessão de momento. Tente novamente.'**
+  /// In en, this message translates to:
+  /// **'Unable to sign in right now. Please try again.'**
   String get authGenericError;
 
   /// No description provided for @fieldRequiredError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Obrigatório'**
+  /// In en, this message translates to:
+  /// **'Required'**
   String get fieldRequiredError;
+
+  /// No description provided for @clientHomeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String clientHomeGreeting(Object name);
+
+  /// No description provided for @clientHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your next ride with comfort.'**
+  String get clientHomeSubtitle;
+
+  /// No description provided for @clientHomeServiceArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Cabo Verde'**
+  String get clientHomeServiceArea;
+
+  /// No description provided for @clientHomeSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby rides'**
+  String get clientHomeSheetTitle;
+
+  /// No description provided for @clientHomeRequestSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a ride'**
+  String get clientHomeRequestSheetTitle;
+
+  /// No description provided for @clientHomeCompactSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Set pickup and destination'**
+  String get clientHomeCompactSearchPlaceholder;
+
+  /// No description provided for @clientHomeRideOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride options'**
+  String get clientHomeRideOptionsTitle;
+
+  /// No description provided for @clientHomeRecentDestinationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent destinations'**
+  String get clientHomeRecentDestinationsTitle;
+
+  /// No description provided for @clientHomeFavoriteLocationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get clientHomeFavoriteLocationsTitle;
+
+  /// No description provided for @clientHomeFavoriteLocationsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet.'**
+  String get clientHomeFavoriteLocationsEmptyMessage;
+
+  /// No description provided for @clientHomeSuggestedDestinationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested destinations'**
+  String get clientHomeSuggestedDestinationsTitle;
+
+  /// No description provided for @clientHomeMatchedLocationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched locations'**
+  String get clientHomeMatchedLocationsTitle;
+
+  /// No description provided for @clientHomeMatchedLocationsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No locations found.'**
+  String get clientHomeMatchedLocationsEmptyMessage;
+
+  /// No description provided for @clientHomeMatchedLocationsLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load matched locations.'**
+  String get clientHomeMatchedLocationsLoadFailedMessage;
+
+  /// No description provided for @clientHomeSetDestinationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your destination'**
+  String get clientHomeSetDestinationTitle;
+
+  /// No description provided for @clientHomeDragMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag map to move pin'**
+  String get clientHomeDragMapHint;
+
+  /// No description provided for @clientHomeSearchDestinationCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Search destination'**
+  String get clientHomeSearchDestinationCta;
+
+  /// No description provided for @clientHomeRecenterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Center map'**
+  String get clientHomeRecenterAction;
+
+  /// No description provided for @clientHomeSelectedLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected location'**
+  String get clientHomeSelectedLocationLabel;
+
+  /// No description provided for @clientHomePlanRideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your ride'**
+  String get clientHomePlanRideTitle;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String dashboardGreeting(Object name);
+
+  /// No description provided for @dashboardGuestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get dashboardGuestName;
+
+  /// No description provided for @dashboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready when you are.'**
+  String get dashboardSubtitle;
+
+  /// No description provided for @dashboardWhereToPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to?'**
+  String get dashboardWhereToPlaceholder;
+
+  /// No description provided for @dashboardQuickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get dashboardQuickActionsTitle;
+
+  /// No description provided for @dashboardQuickHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get dashboardQuickHomeTitle;
+
+  /// No description provided for @dashboardQuickHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rua da Liberdade 210'**
+  String get dashboardQuickHomeSubtitle;
+
+  /// No description provided for @dashboardQuickWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get dashboardQuickWorkTitle;
+
+  /// No description provided for @dashboardQuickWorkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Avenida do Comércio 45'**
+  String get dashboardQuickWorkSubtitle;
+
+  /// No description provided for @dashboardQuickSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved places'**
+  String get dashboardQuickSavedTitle;
+
+  /// No description provided for @dashboardQuickSavedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites list'**
+  String get dashboardQuickSavedSubtitle;
+
+  /// No description provided for @dashboardQuickRecentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get dashboardQuickRecentTitle;
+
+  /// No description provided for @dashboardQuickRecentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visited spot'**
+  String get dashboardQuickRecentSubtitle;
+
+  /// No description provided for @dashboardRecentDestinationOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mercado Central'**
+  String get dashboardRecentDestinationOneTitle;
+
+  /// No description provided for @dashboardRecentDestinationOneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Praça do Município 12'**
+  String get dashboardRecentDestinationOneSubtitle;
+
+  /// No description provided for @dashboardRecentDestinationTwoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Estação do Oriente'**
+  String get dashboardRecentDestinationTwoTitle;
+
+  /// No description provided for @dashboardRecentDestinationTwoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Av. Dom João II'**
+  String get dashboardRecentDestinationTwoSubtitle;
+
+  /// No description provided for @dashboardRecentDestinationThreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parque da Cidade'**
+  String get dashboardRecentDestinationThreeTitle;
+
+  /// No description provided for @dashboardRecentDestinationThreeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rua do Lago 8'**
+  String get dashboardRecentDestinationThreeSubtitle;
+
+  /// No description provided for @pickupInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get pickupInputHint;
+
+  /// No description provided for @destinationInputTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to?'**
+  String get destinationInputTitle;
+
+  /// No description provided for @destinationInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destinationInputLabel;
+
+  /// No description provided for @destinationInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address or place'**
+  String get destinationInputHint;
+
+  /// No description provided for @destinationInputHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'You can fine-tune the destination on the map later.'**
+  String get destinationInputHelper;
+
+  /// No description provided for @rideOptionsLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load ride options.'**
+  String get rideOptionsLoadFailedMessage;
+
+  /// No description provided for @destinationSuggestionsLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load destination suggestions.'**
+  String get destinationSuggestionsLoadFailedMessage;
+
+  /// No description provided for @rideOptionBasicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get rideOptionBasicLabel;
+
+  /// No description provided for @rideOptionBasicDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday comfort'**
+  String get rideOptionBasicDescription;
+
+  /// No description provided for @rideOptionPremiumLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get rideOptionPremiumLabel;
+
+  /// No description provided for @rideOptionPremiumDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra space and quiet'**
+  String get rideOptionPremiumDescription;
+
+  /// No description provided for @rideOptionSharedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get rideOptionSharedLabel;
+
+  /// No description provided for @rideOptionSharedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower fare with stops'**
+  String get rideOptionSharedDescription;
+
+  /// No description provided for @rideOptionEtaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA {eta}'**
+  String rideOptionEtaLabel(Object eta);
+
+  /// No description provided for @destinationSuggestionHomeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get destinationSuggestionHomeLabel;
+
+  /// No description provided for @destinationSuggestionHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved address'**
+  String get destinationSuggestionHomeSubtitle;
+
+  /// No description provided for @destinationSuggestionWorkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get destinationSuggestionWorkLabel;
+
+  /// No description provided for @destinationSuggestionWorkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequent destination'**
+  String get destinationSuggestionWorkSubtitle;
+
+  /// No description provided for @destinationSuggestionAirportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport'**
+  String get destinationSuggestionAirportLabel;
+
+  /// No description provided for @destinationSuggestionAirportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Main terminal'**
+  String get destinationSuggestionAirportSubtitle;
+
+  /// No description provided for @destinationSuggestionCityCenterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City center'**
+  String get destinationSuggestionCityCenterLabel;
+
+  /// No description provided for @destinationSuggestionCityCenterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Central district'**
+  String get destinationSuggestionCityCenterSubtitle;
+
+  /// No description provided for @destinationSuggestionTrainStationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Train station'**
+  String get destinationSuggestionTrainStationLabel;
+
+  /// No description provided for @destinationSuggestionTrainStationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Main platform'**
+  String get destinationSuggestionTrainStationSubtitle;
+
+  /// No description provided for @driverHomeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String driverHomeGreeting(Object name);
+
+  /// No description provided for @driverHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay ready to accept new trips.'**
+  String get driverHomeSubtitle;
+
+  /// No description provided for @availableDriversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available drivers'**
+  String get availableDriversTitle;
+
+  /// No description provided for @driverAvailabilityLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load driver availability.'**
+  String get driverAvailabilityLoadFailed;
+
+  /// No description provided for @noDriversAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No drivers are currently available.'**
+  String get noDriversAvailable;
+
+  /// No description provided for @driverStatusOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get driverStatusOnline;
+
+  /// No description provided for @driverStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get driverStatusOffline;
+
+  /// No description provided for @mapUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map unavailable'**
+  String get mapUnavailableTitle;
+
+  /// No description provided for @mapDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps is disabled for this build.'**
+  String get mapDisabledMessage;
+
+  /// No description provided for @mapUnavailableWebMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps is not available on web.'**
+  String get mapUnavailableWebMessage;
+
+  /// No description provided for @mapMissingApiKeyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps API key is missing.'**
+  String get mapMissingApiKeyMessage;
+
+  /// No description provided for @mapPlatformUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Maps platform integration is unavailable.'**
+  String get mapPlatformUnavailableMessage;
+
+  /// No description provided for @mapPlatformErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to verify Google Maps availability.'**
+  String get mapPlatformErrorMessage;
+
+  /// No description provided for @mapUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps is unavailable.'**
+  String get mapUnavailableMessage;
+
+  /// No description provided for @mapDisabledTrackingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps is disabled for this build. Track trips on mobile instead.'**
+  String get mapDisabledTrackingMessage;
+
+  /// No description provided for @mapDisabledNavigationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps is disabled for this build. Use the mobile app for navigation.'**
+  String get mapDisabledNavigationMessage;
+
+  /// No description provided for @defaultClientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get defaultClientName;
+
+  /// No description provided for @defaultDriverName.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get defaultDriverName;
+
+  /// No description provided for @locationAccessNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access needed'**
+  String get locationAccessNeededTitle;
+
+  /// No description provided for @locationAccessNeededMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location to show your position on the map.'**
+  String get locationAccessNeededMessage;
+
+  /// No description provided for @locationBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location blocked'**
+  String get locationBlockedTitle;
+
+  /// No description provided for @locationBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings to allow location for Local Transport.'**
+  String get locationBlockedMessage;
+
+  /// No description provided for @locationUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unavailable'**
+  String get locationUnavailableTitle;
+
+  /// No description provided for @locationPermissionCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to check location permission.'**
+  String get locationPermissionCheckFailed;
+
+  /// No description provided for @locationPermissionRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to request location permission.'**
+  String get locationPermissionRequestFailed;
+
+  /// No description provided for @locationPermissionOpenSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open settings right now.'**
+  String get locationPermissionOpenSettingsFailed;
+
+  /// No description provided for @allowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allowAction;
+
+  /// No description provided for @openSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettingsAction;
+
+  /// No description provided for @locationBroadcastNeededMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location to broadcast your position to riders.'**
+  String get locationBroadcastNeededMessage;
+
+  /// No description provided for @locationBlockedSettingsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings to enable location permissions.'**
+  String get locationBlockedSettingsMessage;
+
+  /// No description provided for @driversUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers unavailable'**
+  String get driversUnavailableTitle;
+
+  /// No description provided for @driversLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load drivers right now.'**
+  String get driversLoadFailedMessage;
+
+  /// No description provided for @requestTripCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Request trip'**
+  String get requestTripCta;
+
+  /// No description provided for @selectDriverToContinueHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a driver to continue'**
+  String get selectDriverToContinueHelper;
+
+  /// No description provided for @driverSelectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver selected'**
+  String get driverSelectedLabel;
+
+  /// No description provided for @continueWithDriverCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {driverName}'**
+  String continueWithDriverCta(Object driverName);
+
+  /// No description provided for @welcomeDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeDriver(Object name);
+
+  /// No description provided for @driverOnlineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'You are online'**
+  String get driverOnlineStatus;
+
+  /// No description provided for @driverOfflineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get driverOfflineStatus;
+
+  /// No description provided for @driverAvailabilityWatchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load availability.'**
+  String get driverAvailabilityWatchFailed;
+
+  /// No description provided for @driverAvailabilityUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update availability.'**
+  String get driverAvailabilityUpdateFailed;
+
+  /// No description provided for @noActiveTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active trip'**
+  String get noActiveTripTitle;
+
+  /// No description provided for @noActiveTripMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check incoming requests to accept your next ride.'**
+  String get noActiveTripMessage;
+
+  /// No description provided for @viewIncomingRequestsCta.
+  ///
+  /// In en, this message translates to:
+  /// **'View incoming requests'**
+  String get viewIncomingRequestsCta;
+
+  /// No description provided for @currentTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current trip'**
+  String get currentTripTitle;
+
+  /// No description provided for @tripClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Client: {client}'**
+  String tripClientLabel(Object client);
+
+  /// No description provided for @tripPickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup: {location}'**
+  String tripPickupLabel(Object location);
+
+  /// No description provided for @tripDestinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination: {location}'**
+  String tripDestinationLabel(Object location);
+
+  /// No description provided for @tripStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get tripStatusLabel;
+
+  /// No description provided for @tripFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare'**
+  String get tripFareLabel;
+
+  /// No description provided for @tripDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get tripDistanceLabel;
+
+  /// No description provided for @tripWaitingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting time'**
+  String get tripWaitingLabel;
+
+  /// No description provided for @tripDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip duration'**
+  String get tripDurationLabel;
+
+  /// No description provided for @tripEtaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA'**
+  String get tripEtaLabel;
+
+  /// No description provided for @paymentSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment summary'**
+  String get paymentSummaryTitle;
+
+  /// No description provided for @paymentSummarySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the trip breakdown and confirm how you want to pay.'**
+  String get paymentSummarySubtitle;
+
+  /// No description provided for @paymentSummaryFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details unavailable'**
+  String get paymentSummaryFailedTitle;
+
+  /// No description provided for @paymentDetailsLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the payment details right now.'**
+  String get paymentDetailsLoadFailedMessage;
+
+  /// No description provided for @paymentMethodUpdateFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the payment method right now.'**
+  String get paymentMethodUpdateFailedMessage;
+
+  /// No description provided for @paymentBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip breakdown'**
+  String get paymentBreakdownTitle;
+
+  /// No description provided for @paymentDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get paymentDistanceLabel;
+
+  /// No description provided for @paymentDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get paymentDurationLabel;
+
+  /// No description provided for @paymentTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total fare'**
+  String get paymentTotalLabel;
+
+  /// No description provided for @paymentMethodSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get paymentMethodSectionTitle;
+
+  /// No description provided for @paymentMethodCardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Card •••• {lastFour}'**
+  String paymentMethodCardLabel(Object lastFour);
+
+  /// No description provided for @paymentMethodCashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentMethodCashLabel;
+
+  /// No description provided for @paymentMethodWalletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get paymentMethodWalletLabel;
+
+  /// No description provided for @paymentContinueCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to rating'**
+  String get paymentContinueCta;
+
+  /// No description provided for @tripRatingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your trip'**
+  String get tripRatingTitle;
+
+  /// No description provided for @tripRatingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share feedback to help us improve the experience.'**
+  String get tripRatingSubtitle;
+
+  /// No description provided for @tripRatingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was the ride?'**
+  String get tripRatingPrompt;
+
+  /// No description provided for @tripRatingFeedbackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional feedback (optional)'**
+  String get tripRatingFeedbackLabel;
+
+  /// No description provided for @tripRatingFeedbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anything we should know'**
+  String get tripRatingFeedbackHint;
+
+  /// No description provided for @tripRatingSubmitCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit rating'**
+  String get tripRatingSubmitCta;
+
+  /// No description provided for @tripRatingFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating not submitted'**
+  String get tripRatingFailedTitle;
+
+  /// No description provided for @tripRatingSubmitFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to submit your rating right now.'**
+  String get tripRatingSubmitFailedMessage;
+
+  /// No description provided for @priceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}'**
+  String priceValue(Object price);
+
+  /// No description provided for @distanceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km'**
+  String distanceValue(Object distance);
+
+  /// No description provided for @durationMinutesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutesValue(Object minutes);
+
+  /// No description provided for @openTripDetailsCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open trip details'**
+  String get openTripDetailsCta;
+
+  /// No description provided for @tripStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get tripStatusRequested;
+
+  /// No description provided for @tripStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get tripStatusAccepted;
+
+  /// No description provided for @tripStatusArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get tripStatusArrived;
+
+  /// No description provided for @tripStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get tripStatusInProgress;
+
+  /// No description provided for @tripStatusAtDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at destination'**
+  String get tripStatusAtDestination;
+
+  /// No description provided for @tripStatusExtensionWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Extension window (1 min)'**
+  String get tripStatusExtensionWindow;
+
+  /// No description provided for @tripStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tripStatusCompleted;
+
+  /// No description provided for @tripStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tripStatusCancelled;
+
+  /// No description provided for @acceptTripCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept trip'**
+  String get acceptTripCta;
+
+  /// No description provided for @markArrivalCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark arrival'**
+  String get markArrivalCta;
+
+  /// No description provided for @startTripCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Start trip'**
+  String get startTripCta;
+
+  /// No description provided for @endTripCta.
+  ///
+  /// In en, this message translates to:
+  /// **'End trip'**
+  String get endTripCta;
+
+  /// No description provided for @tripStatusLabelValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String tripStatusLabelValue(Object status);
+
+  /// No description provided for @tripFareValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare: {price}'**
+  String tripFareValue(Object price);
+
+  /// No description provided for @requestTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request trip'**
+  String get requestTripTitle;
+
+  /// No description provided for @pickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupLabel;
+
+  /// No description provided for @destinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destinationLabel;
+
+  /// No description provided for @locationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation'**
+  String get locationPending;
+
+  /// No description provided for @locationConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Location confirmed'**
+  String get locationConfirmed;
+
+  /// No description provided for @tripUpdateFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip update failed'**
+  String get tripUpdateFailedTitle;
+
+  /// No description provided for @confirmPickupCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm pickup'**
+  String get confirmPickupCta;
+
+  /// No description provided for @confirmDestinationCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm destination'**
+  String get confirmDestinationCta;
+
+  /// No description provided for @confirmRequestCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm request'**
+  String get confirmRequestCta;
+
+  /// No description provided for @cancelRequestCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequestCta;
+
+  /// No description provided for @cancelRequestConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request?'**
+  String get cancelRequestConfirmTitle;
+
+  /// No description provided for @cancelRequestConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling removes the request immediately.'**
+  String get cancelRequestConfirmMessage;
+
+  /// No description provided for @cancelRequestPolicyWindowMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation for {duration}.'**
+  String cancelRequestPolicyWindowMessage(Object duration);
+
+  /// No description provided for @cancelRequestPolicyUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the cancellation policy right now.'**
+  String get cancelRequestPolicyUnavailableMessage;
+
+  /// No description provided for @cancelRequestKeepCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request'**
+  String get cancelRequestKeepCta;
+
+  /// No description provided for @cancelRequestConfirmCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm cancellation'**
+  String get cancelRequestConfirmCta;
+
+  /// No description provided for @cancelTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel trip?'**
+  String get cancelTripTitle;
+
+  /// No description provided for @cancelTripMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling ends the trip immediately.'**
+  String get cancelTripMessage;
+
+  /// No description provided for @cancelTripKeepCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep trip'**
+  String get cancelTripKeepCta;
+
+  /// No description provided for @cancelTripConfirmCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm cancellation'**
+  String get cancelTripConfirmCta;
+
+  /// No description provided for @cancelTripBeforeArrivalFeeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee before arrival: {amount}'**
+  String cancelTripBeforeArrivalFeeMessage(Object amount);
+
+  /// No description provided for @cancelTripAfterArrivalFeeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee after arrival: {amount}'**
+  String cancelTripAfterArrivalFeeMessage(Object amount);
+
+  /// No description provided for @cancelTripNoFeeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No cancellation fee.'**
+  String get cancelTripNoFeeMessage;
+
+  /// No description provided for @cancelTripFeeUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to calculate cancellation fee.'**
+  String get cancelTripFeeUnavailableMessage;
+
+  /// No description provided for @contactDriverCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact driver'**
+  String get contactDriverCta;
+
+  /// No description provided for @driverRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get driverRatingLabel;
+
+  /// No description provided for @driverRatingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get driverRatingUnavailable;
+
+  /// No description provided for @reviewConfirmationCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver & estimate'**
+  String get reviewConfirmationCardTitle;
+
+  /// No description provided for @valueUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get valueUnavailable;
+
+  /// No description provided for @clearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearAction;
+
+  /// No description provided for @estimatedFareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated fare'**
+  String get estimatedFareTitle;
+
+  /// No description provided for @selectPickupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select pickup'**
+  String get selectPickupTitle;
+
+  /// No description provided for @selectPickupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to the pickup point and confirm.'**
+  String get selectPickupDescription;
+
+  /// No description provided for @selectDestinationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select destination'**
+  String get selectDestinationTitle;
+
+  /// No description provided for @selectDestinationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to the destination and confirm.'**
+  String get selectDestinationDescription;
+
+  /// No description provided for @reviewConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & confirm'**
+  String get reviewConfirmTitle;
+
+  /// No description provided for @reviewConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the estimate and confirm the request.'**
+  String get reviewConfirmDescription;
+
+  /// No description provided for @tripEstimateFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to estimate the trip.'**
+  String get tripEstimateFailedMessage;
+
+  /// No description provided for @tripRequestFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to request the trip.'**
+  String get tripRequestFailedMessage;
+
+  /// No description provided for @tripWatchFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to watch the trip.'**
+  String get tripWatchFailedMessage;
+
+  /// No description provided for @tripUpdateFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the trip.'**
+  String get tripUpdateFailedMessage;
+
+  /// No description provided for @tripTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip tracking'**
+  String get tripTrackingTitle;
+
+  /// No description provided for @tripDataUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip data is not available yet.'**
+  String get tripDataUnavailableMessage;
+
+  /// No description provided for @waitingForTripDetailsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for trip details...'**
+  String get waitingForTripDetailsMessage;
+
+  /// No description provided for @etaCountdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated arrival'**
+  String get etaCountdownLabel;
+
+  /// No description provided for @etaCountdownValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String etaCountdownValue(Object minutes, Object seconds);
+
+  /// No description provided for @driverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver: {name}'**
+  String driverLabel(Object name);
+
+  /// No description provided for @driverNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get driverNameLabel;
+
+  /// No description provided for @vehicleInfoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get vehicleInfoLabel;
+
+  /// No description provided for @vehicleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle: {model} • {plate}'**
+  String vehicleLabel(Object model, Object plate);
+
+  /// No description provided for @shareEtaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ETA'**
+  String get shareEtaTitle;
+
+  /// No description provided for @shareEtaSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ETA'**
+  String get shareEtaSubject;
+
+  /// No description provided for @shareEtaDriverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver:'**
+  String get shareEtaDriverLabel;
+
+  /// No description provided for @shareEtaClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Client:'**
+  String get shareEtaClientLabel;
+
+  /// No description provided for @shareEtaEtaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated arrival:'**
+  String get shareEtaEtaLabel;
+
+  /// No description provided for @shareEtaFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent via'**
+  String get shareEtaFooterLabel;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatTitle;
+
+  /// No description provided for @shareEtaCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Share ETA'**
+  String get shareEtaCta;
+
+  /// No description provided for @safetyEmergencyCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety/Emergency'**
+  String get safetyEmergencyCta;
+
+  /// No description provided for @openInGoogleMapsCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get openInGoogleMapsCta;
+
+  /// No description provided for @cancelTripCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel trip'**
+  String get cancelTripCta;
+
+  /// No description provided for @safetySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need help?'**
+  String get safetySheetTitle;
+
+  /// No description provided for @safetySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact emergency services or support for immediate assistance.'**
+  String get safetySheetSubtitle;
+
+  /// No description provided for @safetyEmergencyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'112'**
+  String get safetyEmergencyNumber;
+
+  /// No description provided for @safetySupportNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'800123456'**
+  String get safetySupportNumber;
+
+  /// No description provided for @safetyEmergencyCallCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Call emergency services ({number})'**
+  String safetyEmergencyCallCta(Object number);
+
+  /// No description provided for @safetySupportCallCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Call support ({number})'**
+  String safetySupportCallCta(Object number);
+
+  /// No description provided for @activeTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active trip'**
+  String get activeTripTitle;
+
+  /// No description provided for @routeUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Route update'**
+  String get routeUpdateTitle;
+
+  /// No description provided for @routeUpdateFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the route.'**
+  String get routeUpdateFailedMessage;
+
+  /// No description provided for @noActiveTripAssignedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No active trip assigned yet.'**
+  String get noActiveTripAssignedMessage;
+
+  /// No description provided for @noActiveTripIncomingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to incoming requests to accept a ride.'**
+  String get noActiveTripIncomingMessage;
+
+  /// No description provided for @driverTripWatchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the active trip.'**
+  String get driverTripWatchFailed;
+
+  /// No description provided for @driverTripUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the trip.'**
+  String get driverTripUpdateFailed;
+
+  /// No description provided for @incomingRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming requests'**
+  String get incomingRequestsTitle;
+
+  /// No description provided for @incomingRequestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, review and respond to assigned requests.'**
+  String incomingRequestsSubtitle(Object name);
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get requestsTitle;
+
+  /// No description provided for @requestsUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests unavailable'**
+  String get requestsUnavailableTitle;
+
+  /// No description provided for @requestsLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load trip requests right now.'**
+  String get requestsLoadFailedMessage;
+
+  /// No description provided for @noIncomingRequestsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No incoming requests right now.'**
+  String get noIncomingRequestsMessage;
+
+  /// No description provided for @tripIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip {id}'**
+  String tripIdLabel(Object id);
+
+  /// No description provided for @tripIdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip ID'**
+  String get tripIdTitle;
+
+  /// No description provided for @tripReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip receipt'**
+  String get tripReceiptTitle;
+
+  /// No description provided for @totalFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total fare'**
+  String get totalFareLabel;
+
+  /// No description provided for @fareMultiplierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare multiplier'**
+  String get fareMultiplierLabel;
+
+  /// No description provided for @doneCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneCta;
+
+  /// No description provided for @tripRouteSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup {pickup} → {destination}'**
+  String tripRouteSummary(Object pickup, Object destination);
+
+  /// No description provided for @tripRouteLabelsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{pickup} → {destination}'**
+  String tripRouteLabelsSummary(Object pickup, Object destination);
+
+  /// No description provided for @selectRequestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a request to see details.'**
+  String get selectRequestMessage;
+
+  /// No description provided for @tripPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip preview'**
+  String get tripPreviewTitle;
+
+  /// No description provided for @tripPreviewEstimatedFareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated fare'**
+  String get tripPreviewEstimatedFareLabel;
+
+  /// No description provided for @tripPreviewEstimatedEtaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA to pickup'**
+  String get tripPreviewEstimatedEtaLabel;
+
+  /// No description provided for @tripPreviewDriversAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers available'**
+  String get tripPreviewDriversAvailableLabel;
+
+  /// No description provided for @tripPreviewCancellationPolicyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation policy'**
+  String get tripPreviewCancellationPolicyLabel;
+
+  /// No description provided for @tripPreviewCancellationPolicySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cancellation within {minutes} minutes'**
+  String tripPreviewCancellationPolicySummary(Object minutes);
+
+  /// No description provided for @tripPreviewCancellationPolicyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'After the free cancellation window, standard cancellation fees apply.'**
+  String get tripPreviewCancellationPolicyDetails;
+
+  /// No description provided for @tripPreviewMockDataDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates are calculated based on current data and may vary upon request confirmation.'**
+  String get tripPreviewMockDataDisclaimer;
+
+  /// No description provided for @tripPreviewLearnMoreCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get tripPreviewLearnMoreCta;
+
+  /// No description provided for @estimatingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating estimate...'**
+  String get estimatingMessage;
+
+  /// No description provided for @unavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get unavailableMessage;
+
+  /// No description provided for @estimatedFareValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated fare: {price}'**
+  String estimatedFareValue(Object price);
+
+  /// No description provided for @requestUpdateFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the request.'**
+  String get requestUpdateFailedMessage;
+
+  /// No description provided for @rejectTripCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get rejectTripCta;
+
+  /// No description provided for @chatUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat unavailable'**
+  String get chatUnavailableTitle;
+
+  /// No description provided for @chatMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message the driver'**
+  String get chatMessageHint;
+
+  /// No description provided for @chatSenderClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get chatSenderClientLabel;
+
+  /// No description provided for @chatSenderDriverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get chatSenderDriverLabel;
+
+  /// No description provided for @chatSenderAdminLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get chatSenderAdminLabel;
+
+  /// No description provided for @sendMessageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendMessageAction;
+
+  /// No description provided for @chatEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet.'**
+  String get chatEmptyMessage;
+
+  /// No description provided for @chatWatchFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load chat updates right now.'**
+  String get chatWatchFailedMessage;
+
+  /// No description provided for @chatSendFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send message right now.'**
+  String get chatSendFailedMessage;
+
+  /// No description provided for @routePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Route preview'**
+  String get routePreviewTitle;
+
+  /// No description provided for @routePreviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing a simplified route overview.'**
+  String get routePreviewMessage;
+
+  /// No description provided for @expandAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get expandAction;
+
+  /// No description provided for @collapseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get collapseAction;
+
+  /// No description provided for @clientDriversAvailableCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drivers nearby'**
+  String clientDriversAvailableCount(Object count);
+
+  /// No description provided for @driverIncomingTripsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} requests waiting'**
+  String driverIncomingTripsCount(Object count);
 
   /// No description provided for @routeAdminHomeTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Início da administração'**
+  /// In en, this message translates to:
+  /// **'Admin Home'**
   String get routeAdminHomeTitle;
 
   /// No description provided for @clientTabHome.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Início'**
+  /// In en, this message translates to:
+  /// **'Home'**
   String get clientTabHome;
 
   /// No description provided for @clientTabReservations.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Reservas'**
+  /// In en, this message translates to:
+  /// **'Reservations'**
   String get clientTabReservations;
 
   /// No description provided for @clientTabTrips.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens'**
+  /// In en, this message translates to:
+  /// **'Trips'**
   String get clientTabTrips;
 
   /// No description provided for @clientTabAccount.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get clientTabAccount;
 
   /// No description provided for @driverTabAvailability.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Disponibilidade'**
+  /// In en, this message translates to:
+  /// **'Availability'**
   String get driverTabAvailability;
 
   /// No description provided for @driverTabTrips.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedidos'**
+  /// In en, this message translates to:
+  /// **'Incoming'**
   String get driverTabTrips;
 
   /// No description provided for @driverTabHistory.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens'**
+  /// In en, this message translates to:
+  /// **'Trips'**
   String get driverTabHistory;
 
   /// No description provided for @driverTabAccount.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get driverTabAccount;
 
   /// No description provided for @adminTabDashboard.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Painel'**
+  /// In en, this message translates to:
+  /// **'Dashboard'**
   String get adminTabDashboard;
 
   /// No description provided for @adminTabUsers.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Utilizadores'**
+  /// In en, this message translates to:
+  /// **'Users'**
   String get adminTabUsers;
 
   /// No description provided for @adminTabFleet.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Frota'**
+  /// In en, this message translates to:
+  /// **'Fleet'**
   String get adminTabFleet;
 
   /// No description provided for @adminTabTariffs.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifas'**
+  /// In en, this message translates to:
+  /// **'Tariffs'**
   String get adminTabTariffs;
 
   /// No description provided for @adminTabReports.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Relatórios'**
+  /// In en, this message translates to:
+  /// **'Reports'**
   String get adminTabReports;
 
   /// No description provided for @adminTabAudit.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Auditoria'**
+  /// In en, this message translates to:
+  /// **'Audit'**
   String get adminTabAudit;
 
   /// No description provided for @retryAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tentar novamente'**
+  /// In en, this message translates to:
+  /// **'Retry'**
   String get retryAction;
 
   /// No description provided for @ctaRequestRide.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedir viagem'**
+  /// In en, this message translates to:
+  /// **'Request ride'**
   String get ctaRequestRide;
 
   /// No description provided for @ctaGoOnline.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ficar online'**
+  /// In en, this message translates to:
+  /// **'Go online'**
   String get ctaGoOnline;
 
   /// No description provided for @ctaGoOffline.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ficar offline'**
+  /// In en, this message translates to:
+  /// **'Go offline'**
   String get ctaGoOffline;
 
   /// No description provided for @ctaAcceptTrip.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Aceitar viagem'**
+  /// In en, this message translates to:
+  /// **'Accept trip'**
   String get ctaAcceptTrip;
 
   /// No description provided for @ctaDeclineTrip.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Recusar'**
+  /// In en, this message translates to:
+  /// **'Decline'**
   String get ctaDeclineTrip;
 
   /// No description provided for @ctaSignOut.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Terminar sessão'**
+  /// In en, this message translates to:
+  /// **'Sign out'**
   String get ctaSignOut;
 
   /// No description provided for @loadingMapTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar mapa'**
+  /// In en, this message translates to:
+  /// **'Loading map'**
   String get loadingMapTitle;
 
   /// No description provided for @loadingMapMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A preparar o mapa.'**
+  /// In en, this message translates to:
+  /// **'Getting the map ready.'**
   String get loadingMapMessage;
 
   /// No description provided for @errorMapTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Mapa indisponível'**
+  /// In en, this message translates to:
+  /// **'Map unavailable'**
   String get errorMapTitle;
 
   /// No description provided for @emptyDriversTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem motoristas disponíveis'**
+  /// In en, this message translates to:
+  /// **'No drivers available'**
   String get emptyDriversTitle;
 
   /// No description provided for @emptyDriversMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não existem motoristas próximos de momento.'**
+  /// In en, this message translates to:
+  /// **'No drivers are nearby right now.'**
   String get emptyDriversMessage;
 
   /// No description provided for @clientRideReadyTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pronto para pedir'**
+  /// In en, this message translates to:
+  /// **'Ready to request'**
   String get clientRideReadyTitle;
 
   /// No description provided for @clientRideReadyMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Defina recolha e destino para continuar.'**
+  /// In en, this message translates to:
+  /// **'Select pickup and destination to continue.'**
   String get clientRideReadyMessage;
 
   /// No description provided for @clientRequestingRideTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A pedir viagem'**
+  /// In en, this message translates to:
+  /// **'Requesting ride'**
   String get clientRequestingRideTitle;
 
   /// No description provided for @clientRequestingRideMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A procurar um motorista próximo.'**
+  /// In en, this message translates to:
+  /// **'Finding a driver nearby.'**
   String get clientRequestingRideMessage;
 
   /// No description provided for @clientDriverAssignedTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista atribuído'**
+  /// In en, this message translates to:
+  /// **'Driver assigned'**
   String get clientDriverAssignedTitle;
 
   /// No description provided for @clientDriverAssignedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista está a rever o pedido.'**
+  /// In en, this message translates to:
+  /// **'Your driver is reviewing the request.'**
   String get clientDriverAssignedMessage;
 
   /// No description provided for @clientDriverAcceptedTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista confirmado'**
+  /// In en, this message translates to:
+  /// **'Driver confirmed'**
   String get clientDriverAcceptedTitle;
 
   /// No description provided for @clientDriverAcceptedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista aceitou a viagem.'**
+  /// In en, this message translates to:
+  /// **'Your driver accepted the trip.'**
   String get clientDriverAcceptedMessage;
 
   /// No description provided for @clientDriverOnTheWayStatus.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista a caminho'**
+  /// In en, this message translates to:
+  /// **'Driver on the way'**
   String get clientDriverOnTheWayStatus;
 
   /// No description provided for @clientDriverArrivedStatus.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista chegou à recolha'**
+  /// In en, this message translates to:
+  /// **'Driver arrived at pickup'**
   String get clientDriverArrivedStatus;
 
   /// No description provided for @clientNotAttendedTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista indisponível'**
+  /// In en, this message translates to:
+  /// **'Driver unavailable'**
   String get clientNotAttendedTitle;
 
   /// No description provided for @clientNotAttendedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista não conseguiu aceitar. Tente novamente.'**
+  /// In en, this message translates to:
+  /// **'The driver could not take the trip. Try again.'**
   String get clientNotAttendedMessage;
 
   /// No description provided for @clientNoShowTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não comparência registada'**
+  /// In en, this message translates to:
+  /// **'No-show recorded'**
   String get clientNoShowTitle;
 
   /// No description provided for @clientNoShowMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista marcou uma não comparência.'**
+  /// In en, this message translates to:
+  /// **'The driver marked a no-show.'**
   String get clientNoShowMessage;
 
   /// No description provided for @clientNoShowFeeMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista marcou uma não comparência. Taxa aplicada: {fee} €.'**
+  /// In en, this message translates to:
+  /// **'The driver marked a no-show. Fee applied: €{fee}.'**
   String clientNoShowFeeMessage(Object fee);
 
   /// No description provided for @clientRequestFailedTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedido falhou'**
+  /// In en, this message translates to:
+  /// **'Request failed'**
   String get clientRequestFailedTitle;
 
   /// No description provided for @clientRequestFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível pedir a viagem agora.'**
+  /// In en, this message translates to:
+  /// **'Unable to request a ride right now.'**
   String get clientRequestFailedMessage;
 
   /// No description provided for @clientCancelTripCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar viagem'**
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
   String get clientCancelTripCta;
 
   /// No description provided for @clientCancelTripConfirmTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar viagem?'**
+  /// In en, this message translates to:
+  /// **'Cancel ride?'**
   String get clientCancelTripConfirmTitle;
 
   /// No description provided for @clientCancelTripConfirmMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O cancelamento termina a viagem imediatamente.'**
+  /// In en, this message translates to:
+  /// **'Cancelling ends the ride immediately.'**
   String get clientCancelTripConfirmMessage;
 
   /// No description provided for @clientCancelTripConfirmCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar cancelamento'**
+  /// In en, this message translates to:
+  /// **'Confirm cancellation'**
   String get clientCancelTripConfirmCta;
 
   /// No description provided for @clientCancelTripFeeHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Poderá ser aplicada uma taxa de cancelamento dependendo do estado atual.'**
+  /// In en, this message translates to:
+  /// **'A cancellation fee may apply depending on the current status.'**
   String get clientCancelTripFeeHint;
 
   /// No description provided for @clientCancelTripFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível cancelar a viagem.'**
+  /// In en, this message translates to:
+  /// **'Unable to cancel the ride.'**
   String get clientCancelTripFailedMessage;
 
   /// No description provided for @clientCancelTripNoFeeMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelamento sem custos.'**
+  /// In en, this message translates to:
+  /// **'Cancellation without fees.'**
   String get clientCancelTripNoFeeMessage;
 
   /// No description provided for @clientCancelTripFeeMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Taxa de cancelamento aplicada: {amount} €.'**
+  /// In en, this message translates to:
+  /// **'Cancellation fee applied: €{amount}.'**
   String clientCancelTripFeeMessage(Object amount);
 
   /// No description provided for @clientCancelTripResetCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedir nova viagem'**
+  /// In en, this message translates to:
+  /// **'Request a new ride'**
   String get clientCancelTripResetCta;
 
   /// No description provided for @clientTripCancelledTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagem cancelada'**
+  /// In en, this message translates to:
+  /// **'Trip cancelled'**
   String get clientTripCancelledTitle;
 
   /// No description provided for @clientTripCancelledMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A viagem foi cancelada.'**
+  /// In en, this message translates to:
+  /// **'The trip was cancelled.'**
   String get clientTripCancelledMessage;
 
   /// No description provided for @clientTripCancelledByDriverTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista cancelou'**
+  /// In en, this message translates to:
+  /// **'Driver cancelled'**
   String get clientTripCancelledByDriverTitle;
 
   /// No description provided for @clientTripCancelledByDriverMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista cancelou a viagem.'**
+  /// In en, this message translates to:
+  /// **'The driver cancelled the trip.'**
   String get clientTripCancelledByDriverMessage;
 
   /// No description provided for @keepTripCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Manter viagem'**
+  /// In en, this message translates to:
+  /// **'Keep trip'**
   String get keepTripCta;
 
   /// No description provided for @driverCancelTripCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar viagem'**
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
   String get driverCancelTripCta;
 
   /// No description provided for @driverCancelTripTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar viagem'**
+  /// In en, this message translates to:
+  /// **'Cancel ride'**
   String get driverCancelTripTitle;
 
   /// No description provided for @driverCancelTripSubtitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione um motivo para registo.'**
+  /// In en, this message translates to:
+  /// **'Select a reason to log.'**
   String get driverCancelTripSubtitle;
 
   /// No description provided for @driverCancelTripReasonLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motivo'**
+  /// In en, this message translates to:
+  /// **'Reason'**
   String get driverCancelTripReasonLabel;
 
   /// No description provided for @driverCancelTripNoteLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Nota adicional (opcional)'**
+  /// In en, this message translates to:
+  /// **'Additional note (optional)'**
   String get driverCancelTripNoteLabel;
 
   /// No description provided for @driverCancelTripNoteHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Escreva um detalhe, se necessário.'**
+  /// In en, this message translates to:
+  /// **'Add a detail if needed.'**
   String get driverCancelTripNoteHint;
 
   /// No description provided for @driverCancelTripConfirmCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar cancelamento'**
+  /// In en, this message translates to:
+  /// **'Confirm cancellation'**
   String get driverCancelTripConfirmCta;
 
   /// No description provided for @driverCancelTripFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível cancelar a viagem.'**
+  /// In en, this message translates to:
+  /// **'Unable to cancel the trip.'**
   String get driverCancelTripFailedMessage;
 
   /// No description provided for @driverNoShowFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível marcar a não comparência.'**
+  /// In en, this message translates to:
+  /// **'Unable to mark the no-show.'**
   String get driverNoShowFailedMessage;
 
   /// No description provided for @driverCancelReasonVehicleIssue.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Problema no veículo'**
+  /// In en, this message translates to:
+  /// **'Vehicle issue'**
   String get driverCancelReasonVehicleIssue;
 
   /// No description provided for @driverCancelReasonUnsafeConditions.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Condições inseguras'**
+  /// In en, this message translates to:
+  /// **'Unsafe conditions'**
   String get driverCancelReasonUnsafeConditions;
 
   /// No description provided for @driverCancelReasonDelayedTooLong.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Atraso demasiado longo'**
+  /// In en, this message translates to:
+  /// **'Delay is too long'**
   String get driverCancelReasonDelayedTooLong;
 
   /// No description provided for @driverCancelReasonOther.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Outro motivo'**
+  /// In en, this message translates to:
+  /// **'Other reason'**
   String get driverCancelReasonOther;
 
   /// No description provided for @requestExtraTimeCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedir tempo extra'**
+  /// In en, this message translates to:
+  /// **'Request extra time'**
   String get requestExtraTimeCta;
 
   /// No description provided for @extensionAcceptCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Aceitar tempo extra'**
+  /// In en, this message translates to:
+  /// **'Accept extra time'**
   String get extensionAcceptCta;
 
   /// No description provided for @extensionDeclineCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Recusar tempo extra'**
+  /// In en, this message translates to:
+  /// **'Decline extra time'**
   String get extensionDeclineCta;
 
   /// No description provided for @extensionRequestPendingMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedido de tempo extra enviado.'**
+  /// In en, this message translates to:
+  /// **'Extra time request sent.'**
   String get extensionRequestPendingMessage;
 
   /// No description provided for @extensionRequestAcceptedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tempo extra aprovado.'**
+  /// In en, this message translates to:
+  /// **'Extra time approved.'**
   String get extensionRequestAcceptedMessage;
 
   /// No description provided for @extensionRequestDeclinedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tempo extra recusado.'**
+  /// In en, this message translates to:
+  /// **'Extra time declined.'**
   String get extensionRequestDeclinedMessage;
 
   /// No description provided for @extensionRequestExpiredMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Janela de tempo extra terminou.'**
+  /// In en, this message translates to:
+  /// **'Extra time window expired.'**
   String get extensionRequestExpiredMessage;
 
   /// No description provided for @clientDebtLimitTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível pedir a viagem'**
+  /// In en, this message translates to:
+  /// **'Unable to request trip'**
   String get clientDebtLimitTitle;
 
   /// No description provided for @clientDebtLimitMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O seu saldo atingiu o limite de dívida. Recarregue para pedir uma nova viagem.'**
+  /// In en, this message translates to:
+  /// **'Your balance reached the debt limit. Please top up to request a new trip.'**
   String get clientDebtLimitMessage;
 
   /// No description provided for @driverDetailsLoadingMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar os detalhes do motorista.'**
+  /// In en, this message translates to:
+  /// **'Loading driver details.'**
   String get driverDetailsLoadingMessage;
 
   /// No description provided for @driverDetailsFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os detalhes do motorista.'**
+  /// In en, this message translates to:
+  /// **'Unable to load driver details.'**
   String get driverDetailsFailedMessage;
 
   /// No description provided for @loadingAvailabilityTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A verificar disponibilidade'**
+  /// In en, this message translates to:
+  /// **'Checking availability'**
   String get loadingAvailabilityTitle;
 
   /// No description provided for @loadingAvailabilityMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter o seu estado atual.'**
+  /// In en, this message translates to:
+  /// **'Fetching your current status.'**
   String get loadingAvailabilityMessage;
 
   /// No description provided for @errorAvailabilityTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Disponibilidade indisponível'**
+  /// In en, this message translates to:
+  /// **'Availability unavailable'**
   String get errorAvailabilityTitle;
 
   /// No description provided for @emptyDriverProfileTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Perfil em falta'**
+  /// In en, this message translates to:
+  /// **'Profile missing'**
   String get emptyDriverProfileTitle;
 
   /// No description provided for @emptyDriverProfileMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar o seu perfil de motorista.'**
+  /// In en, this message translates to:
+  /// **'We could not load your driver profile.'**
   String get emptyDriverProfileMessage;
+
+  /// No description provided for @driverAvailabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get driverAvailabilityTitle;
 
   /// No description provided for @driverAvailabilityOnlineMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Está visível para clientes e pode receber viagens.'**
+  /// In en, this message translates to:
+  /// **'You are visible to riders and can receive trips.'**
   String get driverAvailabilityOnlineMessage;
 
   /// No description provided for @driverAvailabilityOfflineMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Está offline e não receberá viagens.'**
+  /// In en, this message translates to:
+  /// **'You are offline and will not receive trips.'**
   String get driverAvailabilityOfflineMessage;
 
   /// No description provided for @loadingTripsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar viagens'**
+  /// In en, this message translates to:
+  /// **'Loading trips'**
   String get loadingTripsTitle;
 
   /// No description provided for @loadingTripsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter atualizações das viagens.'**
+  /// In en, this message translates to:
+  /// **'Fetching trip updates.'**
   String get loadingTripsMessage;
 
   /// No description provided for @errorTripsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens indisponíveis'**
+  /// In en, this message translates to:
+  /// **'Trips unavailable'**
   String get errorTripsTitle;
 
   /// No description provided for @errorTripsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar as viagens.'**
+  /// In en, this message translates to:
+  /// **'Unable to load trips right now.'**
   String get errorTripsMessage;
 
   /// No description provided for @emptyIncomingTripsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem pedidos'**
+  /// In en, this message translates to:
+  /// **'No incoming trips'**
   String get emptyIncomingTripsTitle;
 
   /// No description provided for @emptyIncomingTripsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Mantenha-se online para receber novos pedidos.'**
+  /// In en, this message translates to:
+  /// **'Stay online to receive new requests.'**
   String get emptyIncomingTripsMessage;
 
   /// No description provided for @driverIncomingTripsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedidos recebidos'**
+  /// In en, this message translates to:
+  /// **'Incoming trips'**
   String get driverIncomingTripsTitle;
 
   /// No description provided for @driverTripRequestTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Novo pedido de viagem'**
+  /// In en, this message translates to:
+  /// **'New trip request'**
   String get driverTripRequestTitle;
 
   /// No description provided for @driverTripRequestRoute.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Recolha {pickupLat}, {pickupLng} → Destino {dropoffLat}, {dropoffLng}'**
+  /// In en, this message translates to:
+  /// **'Pickup {pickupLat}, {pickupLng} → Dropoff {dropoffLat}, {dropoffLng}'**
   String driverTripRequestRoute(
     Object pickupLat,
     Object pickupLng,
@@ -982,266 +2638,266 @@ abstract class AppLocalizations {
 
   /// No description provided for @driverNavigateToPickupTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Navegar para a recolha'**
+  /// In en, this message translates to:
+  /// **'Navigate to pickup'**
   String get driverNavigateToPickupTitle;
 
   /// No description provided for @driverMarkEnRouteCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A caminho da recolha'**
+  /// In en, this message translates to:
+  /// **'Mark enroute'**
   String get driverMarkEnRouteCta;
 
   /// No description provided for @driverMarkArrivedCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cheguei à recolha'**
+  /// In en, this message translates to:
+  /// **'Arrived at pickup'**
   String get driverMarkArrivedCta;
 
   /// No description provided for @driverMarkNoShowCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Marcar não comparência'**
+  /// In en, this message translates to:
+  /// **'Mark no-show'**
   String get driverMarkNoShowCta;
 
   /// No description provided for @driverStartTripCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Iniciar viagem'**
+  /// In en, this message translates to:
+  /// **'Start trip'**
   String get driverStartTripCta;
 
   /// No description provided for @driverArriveDestinationCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Chegar ao destino'**
+  /// In en, this message translates to:
+  /// **'Arrive at destination'**
   String get driverArriveDestinationCta;
 
   /// No description provided for @driverStartExtensionWindowCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Iniciar janela de extensão'**
+  /// In en, this message translates to:
+  /// **'Start extension window'**
   String get driverStartExtensionWindowCta;
 
   /// No description provided for @driverFinalizeTripCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Finalizar viagem'**
+  /// In en, this message translates to:
+  /// **'Finalize trip'**
   String get driverFinalizeTripCta;
 
   /// No description provided for @loadingReservationsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar reservas'**
+  /// In en, this message translates to:
+  /// **'Loading reservations'**
   String get loadingReservationsTitle;
 
   /// No description provided for @loadingReservationsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter as suas reservas.'**
+  /// In en, this message translates to:
+  /// **'Fetching your upcoming rides.'**
   String get loadingReservationsMessage;
 
   /// No description provided for @errorReservationsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Reservas indisponíveis'**
+  /// In en, this message translates to:
+  /// **'Reservations unavailable'**
   String get errorReservationsTitle;
 
   /// No description provided for @errorReservationsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar as reservas.'**
+  /// In en, this message translates to:
+  /// **'Unable to load reservations.'**
   String get errorReservationsMessage;
 
   /// No description provided for @emptyReservationsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem reservas'**
+  /// In en, this message translates to:
+  /// **'No reservations'**
   String get emptyReservationsTitle;
 
   /// No description provided for @emptyReservationsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não existem reservas futuras.'**
+  /// In en, this message translates to:
+  /// **'You do not have upcoming reservations.'**
   String get emptyReservationsMessage;
 
   /// No description provided for @createReservationCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Criar reserva'**
+  /// In en, this message translates to:
+  /// **'Create reservation'**
   String get createReservationCta;
 
   /// No description provided for @createReservationTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Nova reserva'**
+  /// In en, this message translates to:
+  /// **'New reservation'**
   String get createReservationTitle;
 
   /// No description provided for @createReservationSubmitCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar reserva'**
+  /// In en, this message translates to:
+  /// **'Confirm reservation'**
   String get createReservationSubmitCta;
 
   /// No description provided for @createReservationErrorTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível criar a reserva'**
+  /// In en, this message translates to:
+  /// **'Unable to create reservation'**
   String get createReservationErrorTitle;
 
   /// No description provided for @reservationDateLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Data da reserva'**
+  /// In en, this message translates to:
+  /// **'Reservation date'**
   String get reservationDateLabel;
 
   /// No description provided for @reservationDatePlaceholder.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione uma data.'**
+  /// In en, this message translates to:
+  /// **'Select a date.'**
   String get reservationDatePlaceholder;
 
   /// No description provided for @reservationDateRequiredError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione uma data.'**
+  /// In en, this message translates to:
+  /// **'Select a date.'**
   String get reservationDateRequiredError;
 
   /// No description provided for @reservationTimeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Hora da reserva'**
+  /// In en, this message translates to:
+  /// **'Reservation time'**
   String get reservationTimeLabel;
 
   /// No description provided for @reservationTimePlaceholder.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione uma hora.'**
+  /// In en, this message translates to:
+  /// **'Select a time.'**
   String get reservationTimePlaceholder;
 
   /// No description provided for @reservationTimeRequiredError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione uma hora.'**
+  /// In en, this message translates to:
+  /// **'Select a time.'**
   String get reservationTimeRequiredError;
 
   /// No description provided for @selectDateCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Escolher data'**
+  /// In en, this message translates to:
+  /// **'Choose date'**
   String get selectDateCta;
 
   /// No description provided for @selectTimeCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Escolher hora'**
+  /// In en, this message translates to:
+  /// **'Choose time'**
   String get selectTimeCta;
 
   /// No description provided for @reservationPickupSectionTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Local de recolha'**
+  /// In en, this message translates to:
+  /// **'Pickup location'**
   String get reservationPickupSectionTitle;
 
   /// No description provided for @reservationPickupLatitudeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Latitude da recolha'**
+  /// In en, this message translates to:
+  /// **'Pickup latitude'**
   String get reservationPickupLatitudeLabel;
 
   /// No description provided for @reservationPickupLongitudeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Longitude da recolha'**
+  /// In en, this message translates to:
+  /// **'Pickup longitude'**
   String get reservationPickupLongitudeLabel;
 
   /// No description provided for @reservationDestinationSectionTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Destino'**
+  /// In en, this message translates to:
+  /// **'Destination'**
   String get reservationDestinationSectionTitle;
 
   /// No description provided for @reservationDestinationLatitudeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Latitude do destino'**
+  /// In en, this message translates to:
+  /// **'Destination latitude'**
   String get reservationDestinationLatitudeLabel;
 
   /// No description provided for @reservationDestinationLongitudeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Longitude do destino'**
+  /// In en, this message translates to:
+  /// **'Destination longitude'**
   String get reservationDestinationLongitudeLabel;
 
   /// No description provided for @reservationPastTimeError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A hora selecionada já passou. Escolha outro horário.'**
+  /// In en, this message translates to:
+  /// **'The selected time has already passed. Choose a different time.'**
   String get reservationPastTimeError;
 
   /// No description provided for @reservationDriverUnavailableError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não há motoristas disponíveis para esse horário.'**
+  /// In en, this message translates to:
+  /// **'No drivers are available for that time.'**
   String get reservationDriverUnavailableError;
 
   /// No description provided for @reservationVehicleUnavailableError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não há veículos disponíveis para esse horário.'**
+  /// In en, this message translates to:
+  /// **'No vehicles are available for that time.'**
   String get reservationVehicleUnavailableError;
 
   /// No description provided for @reservationCoordinateInvalidError.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza uma coordenada válida.'**
+  /// In en, this message translates to:
+  /// **'Enter a valid coordinate.'**
   String get reservationCoordinateInvalidError;
 
   /// No description provided for @genericErrorMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ocorreu um erro inesperado. Tente novamente.'**
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
   String get genericErrorMessage;
 
   /// No description provided for @reservationStatusScheduled.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado: agendada'**
+  /// In en, this message translates to:
+  /// **'Status: scheduled'**
   String get reservationStatusScheduled;
 
   /// No description provided for @reservationStatusDispatched.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado: em despacho'**
+  /// In en, this message translates to:
+  /// **'Status: dispatched'**
   String get reservationStatusDispatched;
 
   /// No description provided for @reservationStatusCompleted.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado: concluída'**
+  /// In en, this message translates to:
+  /// **'Status: completed'**
   String get reservationStatusCompleted;
 
   /// No description provided for @reservationStatusFailed.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado: não atendida'**
+  /// In en, this message translates to:
+  /// **'Status: not attended'**
   String get reservationStatusFailed;
 
   /// No description provided for @reservationFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atribuir um motorista a tempo.'**
+  /// In en, this message translates to:
+  /// **'We could not assign a driver in time.'**
   String get reservationFailedMessage;
 
   /// No description provided for @reservationScheduledLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Agendada para {date} às {time}'**
+  /// In en, this message translates to:
+  /// **'Scheduled for {date} at {time}'**
   String reservationScheduledLabel(Object date, Object time);
 
   /// No description provided for @reservationRouteLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Recolha {pickupLat}, {pickupLng} → Destino {dropoffLat}, {dropoffLng}'**
+  /// In en, this message translates to:
+  /// **'Pickup {pickupLat}, {pickupLng} → Dropoff {dropoffLat}, {dropoffLng}'**
   String reservationRouteLabel(
     Object pickupLat,
     Object pickupLng,
@@ -1251,416 +2907,416 @@ abstract class AppLocalizations {
 
   /// No description provided for @emptyTripsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem viagens'**
+  /// In en, this message translates to:
+  /// **'No trips yet'**
   String get emptyTripsTitle;
 
   /// No description provided for @emptyTripsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O histórico de viagens será apresentado aqui.'**
+  /// In en, this message translates to:
+  /// **'Your trip history will appear here.'**
   String get emptyTripsMessage;
 
   /// No description provided for @tripStatusAssigned.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista atribuído'**
+  /// In en, this message translates to:
+  /// **'Assigned'**
   String get tripStatusAssigned;
 
   /// No description provided for @tripStatusArriving.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A caminho'**
+  /// In en, this message translates to:
+  /// **'Arriving'**
   String get tripStatusArriving;
 
   /// No description provided for @tripStatusCancelledClient.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelada pelo cliente'**
+  /// In en, this message translates to:
+  /// **'Cancelled by client'**
   String get tripStatusCancelledClient;
 
   /// No description provided for @tripStatusCancelledDriver.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelada pelo motorista'**
+  /// In en, this message translates to:
+  /// **'Cancelled by driver'**
   String get tripStatusCancelledDriver;
 
   /// No description provided for @tripStatusNoShow.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente ausente'**
+  /// In en, this message translates to:
+  /// **'No show'**
   String get tripStatusNoShow;
 
   /// No description provided for @tripStatusFinalized.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Finalizada'**
+  /// In en, this message translates to:
+  /// **'Finalized'**
   String get tripStatusFinalized;
 
   /// No description provided for @tripStatusCharged.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cobrança concluída'**
+  /// In en, this message translates to:
+  /// **'Charged'**
   String get tripStatusCharged;
 
   /// No description provided for @tripStatusDeclined.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Recusada'**
+  /// In en, this message translates to:
+  /// **'Declined'**
   String get tripStatusDeclined;
 
   /// No description provided for @tripDateLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Data {date}'**
+  /// In en, this message translates to:
+  /// **'Date {date}'**
   String tripDateLabel(Object date);
 
   /// No description provided for @accountTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get accountTitle;
 
   /// No description provided for @loadingAccountTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar conta'**
+  /// In en, this message translates to:
+  /// **'Loading account'**
   String get loadingAccountTitle;
 
   /// No description provided for @loadingAccountMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter o seu perfil.'**
+  /// In en, this message translates to:
+  /// **'Fetching your profile.'**
   String get loadingAccountMessage;
 
   /// No description provided for @errorAccountTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta indisponível'**
+  /// In en, this message translates to:
+  /// **'Account unavailable'**
   String get errorAccountTitle;
 
   /// No description provided for @errorAccountMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar a conta.'**
+  /// In en, this message translates to:
+  /// **'Unable to load account details.'**
   String get errorAccountMessage;
 
   /// No description provided for @emptyAccountTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta em falta'**
+  /// In en, this message translates to:
+  /// **'Account missing'**
   String get emptyAccountTitle;
 
   /// No description provided for @emptyAccountMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível encontrar os seus dados.'**
+  /// In en, this message translates to:
+  /// **'We could not find your account details.'**
   String get emptyAccountMessage;
 
   /// No description provided for @accountBalanceLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Saldo {amount} €'**
+  /// In en, this message translates to:
+  /// **'Balance {amount} €'**
   String accountBalanceLabel(Object amount);
 
   /// No description provided for @driverProfileTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Perfil de motorista'**
+  /// In en, this message translates to:
+  /// **'Driver profile'**
   String get driverProfileTitle;
 
   /// No description provided for @driverProfileStatus.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado: {status}'**
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
   String driverProfileStatus(Object status);
 
   /// No description provided for @driverProfileVehicle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo {id}'**
+  /// In en, this message translates to:
+  /// **'Vehicle {id}'**
   String driverProfileVehicle(Object id);
 
   /// No description provided for @driverStatusBusy.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ocupado'**
+  /// In en, this message translates to:
+  /// **'Busy'**
   String get driverStatusBusy;
 
   /// No description provided for @loadingDashboardTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar painel'**
+  /// In en, this message translates to:
+  /// **'Loading dashboard'**
   String get loadingDashboardTitle;
 
   /// No description provided for @loadingDashboardMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter os indicadores.'**
+  /// In en, this message translates to:
+  /// **'Fetching the latest KPIs.'**
   String get loadingDashboardMessage;
 
   /// No description provided for @errorDashboardTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Painel indisponível'**
+  /// In en, this message translates to:
+  /// **'Dashboard unavailable'**
   String get errorDashboardTitle;
 
   /// No description provided for @errorDashboardMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os indicadores.'**
+  /// In en, this message translates to:
+  /// **'Unable to load dashboard metrics.'**
   String get errorDashboardMessage;
 
   /// No description provided for @emptyDashboardTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem atividade'**
+  /// In en, this message translates to:
+  /// **'No activity yet'**
   String get emptyDashboardTitle;
 
   /// No description provided for @emptyDashboardMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Os indicadores surgirão quando houver viagens.'**
+  /// In en, this message translates to:
+  /// **'KPIs will appear once trips start.'**
   String get emptyDashboardMessage;
 
   /// No description provided for @dashboardRidesTodayLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens hoje: {count}'**
+  /// In en, this message translates to:
+  /// **'Rides today: {count}'**
   String dashboardRidesTodayLabel(Object count);
 
   /// No description provided for @dashboardActiveDriversLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motoristas ativos: {count}'**
+  /// In en, this message translates to:
+  /// **'Active drivers: {count}'**
   String dashboardActiveDriversLabel(Object count);
 
   /// No description provided for @dashboardRevenueLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Receita hoje: {amount} €'**
+  /// In en, this message translates to:
+  /// **'Revenue today: {amount} €'**
   String dashboardRevenueLabel(Object amount);
 
   /// No description provided for @loadingUsersTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar utilizadores'**
+  /// In en, this message translates to:
+  /// **'Loading users'**
   String get loadingUsersTitle;
 
   /// No description provided for @loadingUsersMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter a lista de utilizadores.'**
+  /// In en, this message translates to:
+  /// **'Fetching user list.'**
   String get loadingUsersMessage;
 
   /// No description provided for @errorUsersTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Utilizadores indisponíveis'**
+  /// In en, this message translates to:
+  /// **'Users unavailable'**
   String get errorUsersTitle;
 
   /// No description provided for @errorUsersMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os utilizadores.'**
+  /// In en, this message translates to:
+  /// **'Unable to load users.'**
   String get errorUsersMessage;
 
   /// No description provided for @emptyUsersTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem utilizadores'**
+  /// In en, this message translates to:
+  /// **'No users found'**
   String get emptyUsersTitle;
 
   /// No description provided for @emptyUsersMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não existem utilizadores para mostrar.'**
+  /// In en, this message translates to:
+  /// **'There are no users to display.'**
   String get emptyUsersMessage;
 
   /// No description provided for @adminUserDetailsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Detalhes do utilizador'**
+  /// In en, this message translates to:
+  /// **'User details'**
   String get adminUserDetailsTitle;
 
   /// No description provided for @adminUserBalanceLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Saldo {amount}'**
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
   String adminUserBalanceLabel(Object amount);
 
   /// No description provided for @adminUserDebtLimitLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Limite de dívida {amount}'**
+  /// In en, this message translates to:
+  /// **'Debt limit {amount}'**
   String adminUserDebtLimitLabel(Object amount);
 
   /// No description provided for @adminUserAvailabilityLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Disponibilidade {status}'**
+  /// In en, this message translates to:
+  /// **'Availability {status}'**
   String adminUserAvailabilityLabel(Object status);
 
   /// No description provided for @adminUserAvailabilityOnline.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Online'**
   String get adminUserAvailabilityOnline;
 
   /// No description provided for @adminUserAvailabilityOffline.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Offline'**
   String get adminUserAvailabilityOffline;
 
   /// No description provided for @adminUserAvailabilityBusy.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ocupado'**
+  /// In en, this message translates to:
+  /// **'Busy'**
   String get adminUserAvailabilityBusy;
 
   /// No description provided for @adminUserAvailabilityUnknown.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Indisponível'**
+  /// In en, this message translates to:
+  /// **'Unknown'**
   String get adminUserAvailabilityUnknown;
 
   /// No description provided for @adminAdjustBalanceTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ajustar saldo'**
+  /// In en, this message translates to:
+  /// **'Adjust balance'**
   String get adminAdjustBalanceTitle;
 
   /// No description provided for @adminAdjustBalanceSubtitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Aplique um ajuste positivo ou negativo com uma justificação.'**
+  /// In en, this message translates to:
+  /// **'Apply a positive or negative adjustment with a reason.'**
   String get adminAdjustBalanceSubtitle;
 
   /// No description provided for @adminBalanceDeltaLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Montante do ajuste'**
+  /// In en, this message translates to:
+  /// **'Adjustment amount'**
   String get adminBalanceDeltaLabel;
 
   /// No description provided for @adminBalanceDeltaHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'ex.: -5,00'**
+  /// In en, this message translates to:
+  /// **'e.g. -5.00'**
   String get adminBalanceDeltaHint;
 
   /// No description provided for @adminBalanceDeltaHelper.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Use valores negativos para reduzir o saldo.'**
+  /// In en, this message translates to:
+  /// **'Use negative values to decrease balance.'**
   String get adminBalanceDeltaHelper;
 
   /// No description provided for @adminBalanceReasonLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motivo'**
+  /// In en, this message translates to:
+  /// **'Reason'**
   String get adminBalanceReasonLabel;
 
   /// No description provided for @adminBalanceReasonHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'ex.: Correção manual'**
+  /// In en, this message translates to:
+  /// **'e.g. Manual correction'**
   String get adminBalanceReasonHint;
 
   /// No description provided for @adminBalanceApplyCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Aplicar ajuste'**
+  /// In en, this message translates to:
+  /// **'Apply adjustment'**
   String get adminBalanceApplyCta;
 
   /// No description provided for @adminBalanceUpdateSuccessMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Saldo atualizado.'**
+  /// In en, this message translates to:
+  /// **'Balance updated.'**
   String get adminBalanceUpdateSuccessMessage;
 
   /// No description provided for @adminBalanceUpdateFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar o saldo.'**
+  /// In en, this message translates to:
+  /// **'Unable to update balance.'**
   String get adminBalanceUpdateFailedMessage;
 
   /// No description provided for @adminBalanceDeltaInvalidMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza um valor válido.'**
+  /// In en, this message translates to:
+  /// **'Enter a valid amount.'**
   String get adminBalanceDeltaInvalidMessage;
 
   /// No description provided for @adminBalanceReasonRequiredMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motivo é obrigatório.'**
+  /// In en, this message translates to:
+  /// **'Reason is required.'**
   String get adminBalanceReasonRequiredMessage;
 
   /// No description provided for @roleClientLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente'**
+  /// In en, this message translates to:
+  /// **'Client'**
   String get roleClientLabel;
 
   /// No description provided for @roleDriverLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista'**
+  /// In en, this message translates to:
+  /// **'Driver'**
   String get roleDriverLabel;
 
   /// No description provided for @roleAdminLabel.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Admin'**
   String get roleAdminLabel;
 
   /// No description provided for @loadingFleetTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar frota'**
+  /// In en, this message translates to:
+  /// **'Loading fleet'**
   String get loadingFleetTitle;
 
   /// No description provided for @loadingFleetMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter veículos.'**
+  /// In en, this message translates to:
+  /// **'Fetching vehicles.'**
   String get loadingFleetMessage;
 
   /// No description provided for @errorFleetTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Frota indisponível'**
+  /// In en, this message translates to:
+  /// **'Fleet unavailable'**
   String get errorFleetTitle;
 
   /// No description provided for @errorFleetMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar a frota.'**
+  /// In en, this message translates to:
+  /// **'Unable to load fleet.'**
   String get errorFleetMessage;
 
   /// No description provided for @emptyFleetTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem veículos'**
+  /// In en, this message translates to:
+  /// **'No vehicles'**
   String get emptyFleetTitle;
 
   /// No description provided for @emptyFleetMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não existem veículos para mostrar.'**
+  /// In en, this message translates to:
+  /// **'There are no vehicles to display.'**
   String get emptyFleetMessage;
 
   /// No description provided for @fleetVehicleTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo {plate}'**
+  /// In en, this message translates to:
+  /// **'Vehicle {plate}'**
   String fleetVehicleTitle(Object plate);
 
   /// No description provided for @fleetVehicleDetails.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'{make} {model} · {color} · {capacity} lugares'**
+  /// In en, this message translates to:
+  /// **'{make} {model} · {color} · {capacity} seats'**
   String fleetVehicleDetails(
     Object make,
     Object model,
@@ -1670,482 +3326,482 @@ abstract class AppLocalizations {
 
   /// No description provided for @adminFleetAssignedDriverLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista {name}'**
+  /// In en, this message translates to:
+  /// **'Driver {name}'**
   String adminFleetAssignedDriverLabel(Object name);
 
   /// No description provided for @adminFleetAvailabilityLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Disponibilidade {status}'**
+  /// In en, this message translates to:
+  /// **'Availability {status}'**
   String adminFleetAvailabilityLabel(Object status);
 
   /// No description provided for @adminFleetDriverUnassignedLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem motorista atribuído'**
+  /// In en, this message translates to:
+  /// **'No driver assigned'**
   String get adminFleetDriverUnassignedLabel;
 
   /// No description provided for @adminFleetAssignDriverCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Atribuir motorista'**
+  /// In en, this message translates to:
+  /// **'Assign driver'**
   String get adminFleetAssignDriverCta;
 
   /// No description provided for @adminFleetAssignDriverTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Atribuir motorista'**
+  /// In en, this message translates to:
+  /// **'Assign driver'**
   String get adminFleetAssignDriverTitle;
 
   /// No description provided for @adminFleetAssignDriverSubtitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Escolha um motorista para este veículo.'**
+  /// In en, this message translates to:
+  /// **'Choose a driver for this vehicle.'**
   String get adminFleetAssignDriverSubtitle;
 
   /// No description provided for @adminFleetAssignDriverLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista'**
+  /// In en, this message translates to:
+  /// **'Driver'**
   String get adminFleetAssignDriverLabel;
 
   /// No description provided for @adminFleetAssignDriverUnassigned.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem atribuição'**
+  /// In en, this message translates to:
+  /// **'Unassigned'**
   String get adminFleetAssignDriverUnassigned;
 
   /// No description provided for @adminFleetAssignDriverOption.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'{name} · {status}'**
   String adminFleetAssignDriverOption(Object name, Object status);
 
   /// No description provided for @adminFleetAssignDriverConfirmCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar atribuição'**
+  /// In en, this message translates to:
+  /// **'Confirm assignment'**
   String get adminFleetAssignDriverConfirmCta;
 
   /// No description provided for @adminFleetAssignDriverSuccessMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Atribuição atualizada.'**
+  /// In en, this message translates to:
+  /// **'Assignment updated.'**
   String get adminFleetAssignDriverSuccessMessage;
 
   /// No description provided for @adminFleetAssignDriverFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a atribuição.'**
+  /// In en, this message translates to:
+  /// **'Unable to update assignment.'**
   String get adminFleetAssignDriverFailedMessage;
 
   /// No description provided for @adminFleetAssignDriverBlockedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'O motorista está numa viagem ativa.'**
+  /// In en, this message translates to:
+  /// **'Driver is on an active trip.'**
   String get adminFleetAssignDriverBlockedMessage;
 
   /// No description provided for @loadingTariffsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar tarifas'**
+  /// In en, this message translates to:
+  /// **'Loading tariffs'**
   String get loadingTariffsTitle;
 
   /// No description provided for @loadingTariffsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter configuração de preços.'**
+  /// In en, this message translates to:
+  /// **'Fetching pricing configuration.'**
   String get loadingTariffsMessage;
 
   /// No description provided for @errorTariffsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifas indisponíveis'**
+  /// In en, this message translates to:
+  /// **'Tariffs unavailable'**
   String get errorTariffsTitle;
 
   /// No description provided for @errorTariffsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar as tarifas.'**
+  /// In en, this message translates to:
+  /// **'Unable to load tariffs.'**
   String get errorTariffsMessage;
 
   /// No description provided for @emptyTariffsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem tarifas'**
+  /// In en, this message translates to:
+  /// **'No tariffs available'**
   String get emptyTariffsTitle;
 
   /// No description provided for @emptyTariffsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não existe configuração tarifária para mostrar.'**
+  /// In en, this message translates to:
+  /// **'There is no tariff configuration to display.'**
   String get emptyTariffsMessage;
 
   /// No description provided for @adminTariffSaveSuccessMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Configuração tarifária atualizada.'**
+  /// In en, this message translates to:
+  /// **'Tariff settings updated.'**
   String get adminTariffSaveSuccessMessage;
 
   /// No description provided for @adminTariffSaveFailedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a configuração tarifária.'**
+  /// In en, this message translates to:
+  /// **'Unable to update tariff settings.'**
   String get adminTariffSaveFailedMessage;
 
   /// No description provided for @adminTariffInvalidMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Verifique os valores e tente novamente.'**
+  /// In en, this message translates to:
+  /// **'Check the values and try again.'**
   String get adminTariffInvalidMessage;
 
   /// No description provided for @adminTariffCurrencyHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'ex.: 3,50'**
+  /// In en, this message translates to:
+  /// **'e.g. 3.50'**
   String get adminTariffCurrencyHint;
 
   /// No description provided for @adminTariffMinutesHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'ex.: 5'**
+  /// In en, this message translates to:
+  /// **'e.g. 5'**
   String get adminTariffMinutesHint;
 
   /// No description provided for @adminTariffMultiplierHint.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'ex.: 1,25'**
+  /// In en, this message translates to:
+  /// **'e.g. 1.25'**
   String get adminTariffMultiplierHint;
 
   /// No description provided for @adminTariffBaseFareFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa base (€)'**
+  /// In en, this message translates to:
+  /// **'Base fare (€)'**
   String get adminTariffBaseFareFieldLabel;
 
   /// No description provided for @adminTariffPerKmFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Por km (€)'**
+  /// In en, this message translates to:
+  /// **'Per km (€)'**
   String get adminTariffPerKmFieldLabel;
 
   /// No description provided for @adminTariffPerMinuteFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Por minuto (€)'**
+  /// In en, this message translates to:
+  /// **'Per minute (€)'**
   String get adminTariffPerMinuteFieldLabel;
 
   /// No description provided for @adminTariffWaitingPerMinuteFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Espera por minuto (€)'**
+  /// In en, this message translates to:
+  /// **'Waiting per minute (€)'**
   String get adminTariffWaitingPerMinuteFieldLabel;
 
   /// No description provided for @adminTariffPenaltyFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Penalização (€)'**
+  /// In en, this message translates to:
+  /// **'Penalty (€)'**
   String get adminTariffPenaltyFieldLabel;
 
   /// No description provided for @adminTariffMinimumFareFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa mínima (€)'**
+  /// In en, this message translates to:
+  /// **'Minimum fare (€)'**
   String get adminTariffMinimumFareFieldLabel;
 
   /// No description provided for @adminTariffCancelBeforeFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelamento antes da chegada (€)'**
+  /// In en, this message translates to:
+  /// **'Cancellation before arrival (€)'**
   String get adminTariffCancelBeforeFieldLabel;
 
   /// No description provided for @adminTariffCancelAfterFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelamento após a chegada (€)'**
+  /// In en, this message translates to:
+  /// **'Cancellation after arrival (€)'**
   String get adminTariffCancelAfterFieldLabel;
 
   /// No description provided for @adminTariffNoShowThresholdFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Limite de não comparência (minutos)'**
+  /// In en, this message translates to:
+  /// **'No-show threshold (minutes)'**
   String get adminTariffNoShowThresholdFieldLabel;
 
   /// No description provided for @adminTariffNoShowFeeFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Taxa de não comparência (€)'**
+  /// In en, this message translates to:
+  /// **'No-show fee (€)'**
   String get adminTariffNoShowFeeFieldLabel;
 
   /// No description provided for @adminTariffSaveConfigCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Guardar configuração tarifária'**
+  /// In en, this message translates to:
+  /// **'Save tariff configuration'**
   String get adminTariffSaveConfigCta;
 
   /// No description provided for @adminTariffHolidayMultiplierFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicador de feriado'**
+  /// In en, this message translates to:
+  /// **'Holiday multiplier'**
   String get adminTariffHolidayMultiplierFieldLabel;
 
   /// No description provided for @adminTariffTimeBandMultiplierFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicador de faixa horária'**
+  /// In en, this message translates to:
+  /// **'Time band multiplier'**
   String get adminTariffTimeBandMultiplierFieldLabel;
 
   /// No description provided for @adminTariffWeekdayMultiplierFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicador de dia útil'**
+  /// In en, this message translates to:
+  /// **'Weekday multiplier'**
   String get adminTariffWeekdayMultiplierFieldLabel;
 
   /// No description provided for @adminTariffSaveMultipliersCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Guardar multiplicadores'**
+  /// In en, this message translates to:
+  /// **'Save multipliers'**
   String get adminTariffSaveMultipliersCta;
 
   /// No description provided for @tariffConfigTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Configuração tarifária'**
+  /// In en, this message translates to:
+  /// **'Tariff configuration'**
   String get tariffConfigTitle;
 
   /// No description provided for @tariffBaseFareLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa base {amount} €'**
+  /// In en, this message translates to:
+  /// **'Base fare {amount} €'**
   String tariffBaseFareLabel(Object amount);
 
   /// No description provided for @tariffPerKmLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Por km {amount} €'**
+  /// In en, this message translates to:
+  /// **'Per km {amount} €'**
   String tariffPerKmLabel(Object amount);
 
   /// No description provided for @tariffPerMinuteLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Por minuto {amount} €'**
+  /// In en, this message translates to:
+  /// **'Per minute {amount} €'**
   String tariffPerMinuteLabel(Object amount);
 
   /// No description provided for @tariffWaitingPerMinuteLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Espera por minuto {amount} €'**
+  /// In en, this message translates to:
+  /// **'Waiting per minute {amount} €'**
   String tariffWaitingPerMinuteLabel(Object amount);
 
   /// No description provided for @tariffPenaltyLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Penalização {amount} €'**
+  /// In en, this message translates to:
+  /// **'Penalty {amount} €'**
   String tariffPenaltyLabel(Object amount);
 
   /// No description provided for @tariffMinimumFareLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa mínima {amount} €'**
+  /// In en, this message translates to:
+  /// **'Minimum fare {amount} €'**
   String tariffMinimumFareLabel(Object amount);
 
   /// No description provided for @tariffNoShowThresholdLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Limite de não comparência {value}'**
+  /// In en, this message translates to:
+  /// **'No-show threshold {value}'**
   String tariffNoShowThresholdLabel(Object value);
 
   /// No description provided for @tariffNoShowFeeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Taxa de não comparência {amount} €'**
+  /// In en, this message translates to:
+  /// **'No-show fee {amount} €'**
   String tariffNoShowFeeLabel(Object amount);
 
   /// No description provided for @tariffMultipliersTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicadores'**
+  /// In en, this message translates to:
+  /// **'Tariff multipliers'**
   String get tariffMultipliersTitle;
 
   /// No description provided for @tariffHolidayMultiplierLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Feriado {multiplier}×'**
+  /// In en, this message translates to:
+  /// **'Holiday {multiplier}×'**
   String tariffHolidayMultiplierLabel(Object multiplier);
 
   /// No description provided for @tariffTimeBandMultiplierLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Faixa horária {multiplier}×'**
+  /// In en, this message translates to:
+  /// **'Time band {multiplier}×'**
   String tariffTimeBandMultiplierLabel(Object multiplier);
 
   /// No description provided for @tariffWeekdayMultiplierLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Dia útil {multiplier}×'**
+  /// In en, this message translates to:
+  /// **'Weekday {multiplier}×'**
   String tariffWeekdayMultiplierLabel(Object multiplier);
 
   /// No description provided for @tariffPeakMultiplierLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pico {multiplier}×'**
+  /// In en, this message translates to:
+  /// **'Peak {multiplier}×'**
   String tariffPeakMultiplierLabel(Object multiplier);
 
   /// No description provided for @tariffNightMultiplierLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Noite {multiplier}×'**
+  /// In en, this message translates to:
+  /// **'Night {multiplier}×'**
   String tariffNightMultiplierLabel(Object multiplier);
 
   /// No description provided for @loadingReportsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar relatórios'**
+  /// In en, this message translates to:
+  /// **'Loading reports'**
   String get loadingReportsTitle;
 
   /// No description provided for @loadingReportsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter relatórios de viagens.'**
+  /// In en, this message translates to:
+  /// **'Fetching trip reports.'**
   String get loadingReportsMessage;
 
   /// No description provided for @errorReportsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Relatórios indisponíveis'**
+  /// In en, this message translates to:
+  /// **'Reports unavailable'**
   String get errorReportsTitle;
 
   /// No description provided for @errorReportsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar relatórios.'**
+  /// In en, this message translates to:
+  /// **'Unable to load reports.'**
   String get errorReportsMessage;
 
   /// No description provided for @emptyReportsTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem relatórios'**
+  /// In en, this message translates to:
+  /// **'No reports available'**
   String get emptyReportsTitle;
 
   /// No description provided for @emptyReportsMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não existem viagens no período selecionado.'**
+  /// In en, this message translates to:
+  /// **'There are no trips in the selected period.'**
   String get emptyReportsMessage;
 
   /// No description provided for @adminReportsFiltersTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Filtros'**
+  /// In en, this message translates to:
+  /// **'Filters'**
   String get adminReportsFiltersTitle;
 
   /// No description provided for @adminReportsDateRangeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Período'**
+  /// In en, this message translates to:
+  /// **'Date range'**
   String get adminReportsDateRangeLabel;
 
   /// No description provided for @adminReportsDateRangeValue.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'{start} - {end}'**
   String adminReportsDateRangeValue(Object start, Object end);
 
   /// No description provided for @adminReportsDateRangeCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Alterar'**
+  /// In en, this message translates to:
+  /// **'Change'**
   String get adminReportsDateRangeCta;
 
   /// No description provided for @adminReportsDateRangePickerTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar período'**
+  /// In en, this message translates to:
+  /// **'Select period'**
   String get adminReportsDateRangePickerTitle;
 
   /// No description provided for @adminReportsGroupingLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Agrupar por'**
+  /// In en, this message translates to:
+  /// **'Group by'**
   String get adminReportsGroupingLabel;
 
   /// No description provided for @adminReportsGroupingClient.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente'**
+  /// In en, this message translates to:
+  /// **'Client'**
   String get adminReportsGroupingClient;
 
   /// No description provided for @adminReportsGroupingDriver.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista'**
+  /// In en, this message translates to:
+  /// **'Driver'**
   String get adminReportsGroupingDriver;
 
   /// No description provided for @adminReportsGroupingVehicle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo'**
+  /// In en, this message translates to:
+  /// **'Vehicle'**
   String get adminReportsGroupingVehicle;
 
   /// No description provided for @adminReportsSummaryTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Resumo'**
+  /// In en, this message translates to:
+  /// **'Summary'**
   String get adminReportsSummaryTitle;
 
   /// No description provided for @adminReportsMetricTripsLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens'**
+  /// In en, this message translates to:
+  /// **'Trips'**
   String get adminReportsMetricTripsLabel;
 
   /// No description provided for @adminReportsMetricDurationLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tempo total'**
+  /// In en, this message translates to:
+  /// **'Total time'**
   String get adminReportsMetricDurationLabel;
 
   /// No description provided for @adminReportsMetricDistanceLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Distância'**
+  /// In en, this message translates to:
+  /// **'Distance'**
   String get adminReportsMetricDistanceLabel;
 
   /// No description provided for @adminReportsMetricCostLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Custos'**
+  /// In en, this message translates to:
+  /// **'Costs'**
   String get adminReportsMetricCostLabel;
 
   /// No description provided for @adminReportsMetricDebtLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Dívida'**
+  /// In en, this message translates to:
+  /// **'Debt'**
   String get adminReportsMetricDebtLabel;
 
   /// No description provided for @adminReportsExportCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Exportar CSV'**
+  /// In en, this message translates to:
+  /// **'Export CSV'**
   String get adminReportsExportCta;
 
   /// No description provided for @adminReportsExportCopiedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'CSV copiado para a área de transferência.'**
+  /// In en, this message translates to:
+  /// **'CSV copied to clipboard.'**
   String get adminReportsExportCopiedMessage;
 
   /// No description provided for @adminReportsTableTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Detalhe'**
+  /// In en, this message translates to:
+  /// **'Details'**
   String get adminReportsTableTitle;
 
   /// No description provided for @adminReportsRowMetrics.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens {trips} • Tempo {duration} • Distância {distance} • Custos {cost} • Dívida {debt}'**
+  /// In en, this message translates to:
+  /// **'Trips {trips} • Time {duration} • Distance {distance} • Costs {cost} • Debt {debt}'**
   String adminReportsRowMetrics(
     Object trips,
     Object duration,
@@ -2156,169 +3812,169 @@ abstract class AppLocalizations {
 
   /// No description provided for @adminReportsUnassignedDriverLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista não atribuído'**
+  /// In en, this message translates to:
+  /// **'Unassigned driver'**
   String get adminReportsUnassignedDriverLabel;
 
   /// No description provided for @adminReportsUnassignedVehicleLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo não atribuído'**
+  /// In en, this message translates to:
+  /// **'Unassigned vehicle'**
   String get adminReportsUnassignedVehicleLabel;
 
   /// No description provided for @adminReportsUnknownClientLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente desconhecido'**
+  /// In en, this message translates to:
+  /// **'Unknown client'**
   String get adminReportsUnknownClientLabel;
 
   /// No description provided for @adminReportsUnknownDriverLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista desconhecido'**
+  /// In en, this message translates to:
+  /// **'Unknown driver'**
   String get adminReportsUnknownDriverLabel;
 
   /// No description provided for @adminReportsUnknownVehicleLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo desconhecido'**
+  /// In en, this message translates to:
+  /// **'Unknown vehicle'**
   String get adminReportsUnknownVehicleLabel;
 
   /// No description provided for @adminReportsCsvSummaryLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Resumo'**
+  /// In en, this message translates to:
+  /// **'Summary'**
   String get adminReportsCsvSummaryLabel;
 
   /// No description provided for @reportTripTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagem {id}'**
+  /// In en, this message translates to:
+  /// **'Trip {id}'**
   String reportTripTitle(Object id);
 
   /// No description provided for @reportTripDate.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedido em {date}'**
+  /// In en, this message translates to:
+  /// **'Requested {date}'**
   String reportTripDate(Object date);
 
   /// No description provided for @reportTripFare.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa {amount} €'**
+  /// In en, this message translates to:
+  /// **'Fare {amount} €'**
   String reportTripFare(Object amount);
 
   /// No description provided for @loadingAuditTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A carregar auditoria'**
+  /// In en, this message translates to:
+  /// **'Loading audit log'**
   String get loadingAuditTitle;
 
   /// No description provided for @loadingAuditMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'A obter atividade recente.'**
+  /// In en, this message translates to:
+  /// **'Fetching recent activity.'**
   String get loadingAuditMessage;
 
   /// No description provided for @errorAuditTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Auditoria indisponível'**
+  /// In en, this message translates to:
+  /// **'Audit unavailable'**
   String get errorAuditTitle;
 
   /// No description provided for @errorAuditMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar a auditoria.'**
+  /// In en, this message translates to:
+  /// **'Unable to load audit log.'**
   String get errorAuditMessage;
 
   /// No description provided for @emptyAuditTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem registos'**
+  /// In en, this message translates to:
+  /// **'No audit entries'**
   String get emptyAuditTitle;
 
   /// No description provided for @emptyAuditMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ainda não existem ações registadas.'**
+  /// In en, this message translates to:
+  /// **'No administrative actions recorded yet.'**
   String get emptyAuditMessage;
 
   /// No description provided for @adminAuditFiltersTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Filtros'**
+  /// In en, this message translates to:
+  /// **'Filters'**
   String get adminAuditFiltersTitle;
 
   /// No description provided for @adminAuditDateRangeLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Período'**
+  /// In en, this message translates to:
+  /// **'Date range'**
   String get adminAuditDateRangeLabel;
 
   /// No description provided for @adminAuditDateRangeValue.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'{start} - {end}'**
   String adminAuditDateRangeValue(Object start, Object end);
 
   /// No description provided for @adminAuditDateRangeCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Alterar'**
+  /// In en, this message translates to:
+  /// **'Change'**
   String get adminAuditDateRangeCta;
 
   /// No description provided for @adminAuditDateRangePickerTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar período'**
+  /// In en, this message translates to:
+  /// **'Select period'**
   String get adminAuditDateRangePickerTitle;
 
   /// No description provided for @adminAuditActionLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ação'**
+  /// In en, this message translates to:
+  /// **'Action'**
   String get adminAuditActionLabel;
 
   /// No description provided for @adminAuditActionAll.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Todas as ações'**
+  /// In en, this message translates to:
+  /// **'All actions'**
   String get adminAuditActionAll;
 
   /// No description provided for @adminAuditActionBalance.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ajustes de saldo'**
+  /// In en, this message translates to:
+  /// **'Balance adjustments'**
   String get adminAuditActionBalance;
 
   /// No description provided for @adminAuditActionTariff.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Alterações de tarifa'**
+  /// In en, this message translates to:
+  /// **'Tariff changes'**
   String get adminAuditActionTariff;
 
   /// No description provided for @adminAuditBalanceAdjustmentTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ajuste de saldo'**
+  /// In en, this message translates to:
+  /// **'Balance adjustment'**
   String get adminAuditBalanceAdjustmentTitle;
 
   /// No description provided for @adminAuditBalanceAdjustmentDetail.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Montante {amount} • Motivo {reason}'**
+  /// In en, this message translates to:
+  /// **'Amount {amount} • Reason {reason}'**
   String adminAuditBalanceAdjustmentDetail(Object amount, Object reason);
 
   /// No description provided for @adminAuditTariffUpdateTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Atualização de tarifa'**
+  /// In en, this message translates to:
+  /// **'Tariff update'**
   String get adminAuditTariffUpdateTitle;
 
   /// No description provided for @adminAuditTariffUpdateDetail.
   ///
-  /// In pt_PT, this message translates to:
+  /// In en, this message translates to:
   /// **'Base {base} • Km {perKm} • Min {perMinute}'**
   String adminAuditTariffUpdateDetail(
     Object base,
@@ -2328,14 +3984,14 @@ abstract class AppLocalizations {
 
   /// No description provided for @adminAuditTariffMultiplierUpdateTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicadores de tarifa atualizados'**
+  /// In en, this message translates to:
+  /// **'Tariff multipliers updated'**
   String get adminAuditTariffMultiplierUpdateTitle;
 
   /// No description provided for @adminAuditTariffMultiplierUpdateDetail.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Feriado {holiday}× • Faixa horária {timeBand}× • Dias úteis {weekday}×'**
+  /// In en, this message translates to:
+  /// **'Holiday {holiday}× • Time band {timeBand}× • Weekday {weekday}×'**
   String adminAuditTariffMultiplierUpdateDetail(
     Object holiday,
     Object timeBand,
@@ -2344,1868 +4000,212 @@ abstract class AppLocalizations {
 
   /// No description provided for @auditEntryTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Ação {action}'**
+  /// In en, this message translates to:
+  /// **'Action {action}'**
   String auditEntryTitle(Object action);
 
   /// No description provided for @auditEntryMeta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Autor {actor} · Alvo {target}'**
+  /// In en, this message translates to:
+  /// **'Actor {actor} · Target {target}'**
   String auditEntryMeta(Object actor, Object target);
 
   /// No description provided for @auditEntryTimestamp.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'{date} às {time}'**
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
   String auditEntryTimestamp(Object date, Object time);
-
-  /// No description provided for @clientHomeGreeting.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Olá, {name}'**
-  String clientHomeGreeting(Object name);
-
-  /// No description provided for @clientHomeSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Planeie a sua próxima viagem com conforto.'**
-  String get clientHomeSubtitle;
-
-  /// No description provided for @clientHomeServiceArea.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cabo Verde'**
-  String get clientHomeServiceArea;
-
-  /// No description provided for @clientHomeSheetTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagens próximas'**
-  String get clientHomeSheetTitle;
-
-  /// No description provided for @clientHomeRequestSheetTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedir viagem'**
-  String get clientHomeRequestSheetTitle;
-
-  /// No description provided for @clientHomeCompactSearchPlaceholder.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Definir recolha e destino'**
-  String get clientHomeCompactSearchPlaceholder;
-
-  /// No description provided for @clientHomeRideOptionsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Opções de viagem'**
-  String get clientHomeRideOptionsTitle;
-
-  /// No description provided for @clientHomeRecentDestinationsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destinos recentes'**
-  String get clientHomeRecentDestinationsTitle;
-
-  /// No description provided for @clientHomeFavoriteLocationsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Favoritos'**
-  String get clientHomeFavoriteLocationsTitle;
-
-  /// No description provided for @clientHomeFavoriteLocationsEmptyMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ainda não existem favoritos.'**
-  String get clientHomeFavoriteLocationsEmptyMessage;
-
-  /// No description provided for @clientHomeSuggestedDestinationsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destinos sugeridos'**
-  String get clientHomeSuggestedDestinationsTitle;
-
-  /// No description provided for @clientHomeMatchedLocationsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Localizações correspondentes'**
-  String get clientHomeMatchedLocationsTitle;
-
-  /// No description provided for @clientHomeMatchedLocationsEmptyMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foram encontradas localizações.'**
-  String get clientHomeMatchedLocationsEmptyMessage;
-
-  /// No description provided for @clientHomeMatchedLocationsLoadFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar as localizações correspondentes.'**
-  String get clientHomeMatchedLocationsLoadFailedMessage;
-
-  /// No description provided for @clientHomeSetDestinationTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Defina o seu destino'**
-  String get clientHomeSetDestinationTitle;
-
-  /// No description provided for @clientHomeDragMapHint.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Arraste o mapa para mover o pino'**
-  String get clientHomeDragMapHint;
-
-  /// No description provided for @clientHomeRecenterAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Centrar mapa'**
-  String get clientHomeRecenterAction;
-
-  /// No description provided for @clientHomeSelectedLocationLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Local selecionado'**
-  String get clientHomeSelectedLocationLabel;
-
-  /// No description provided for @clientHomeSearchDestinationCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pesquisar destino'**
-  String get clientHomeSearchDestinationCta;
-
-  /// No description provided for @clientHomePlanRideTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Planear a viagem'**
-  String get clientHomePlanRideTitle;
-
-  /// No description provided for @dashboardGreeting.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Boa tarde, {name}'**
-  String dashboardGreeting(Object name);
-
-  /// No description provided for @dashboardGuestName.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Convidado'**
-  String get dashboardGuestName;
-
-  /// No description provided for @dashboardSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pronto quando estiver.'**
-  String get dashboardSubtitle;
-
-  /// No description provided for @dashboardWhereToPlaceholder.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Para onde?'**
-  String get dashboardWhereToPlaceholder;
-
-  /// No description provided for @dashboardQuickActionsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ações rápidas'**
-  String get dashboardQuickActionsTitle;
-
-  /// No description provided for @dashboardQuickHomeTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Casa'**
-  String get dashboardQuickHomeTitle;
-
-  /// No description provided for @dashboardQuickHomeSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Rua da Liberdade 210'**
-  String get dashboardQuickHomeSubtitle;
-
-  /// No description provided for @dashboardQuickWorkTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Trabalho'**
-  String get dashboardQuickWorkTitle;
-
-  /// No description provided for @dashboardQuickWorkSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Avenida do Comércio 45'**
-  String get dashboardQuickWorkSubtitle;
-
-  /// No description provided for @dashboardQuickSavedTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Locais guardados'**
-  String get dashboardQuickSavedTitle;
-
-  /// No description provided for @dashboardQuickSavedSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A sua lista de favoritos'**
-  String get dashboardQuickSavedSubtitle;
-
-  /// No description provided for @dashboardQuickRecentTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recente'**
-  String get dashboardQuickRecentTitle;
-
-  /// No description provided for @dashboardQuickRecentSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Último local visitado'**
-  String get dashboardQuickRecentSubtitle;
-
-  /// No description provided for @dashboardRecentDestinationOneTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Mercado Central'**
-  String get dashboardRecentDestinationOneTitle;
-
-  /// No description provided for @dashboardRecentDestinationOneSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Praça do Município 12'**
-  String get dashboardRecentDestinationOneSubtitle;
-
-  /// No description provided for @dashboardRecentDestinationTwoTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Estação do Oriente'**
-  String get dashboardRecentDestinationTwoTitle;
-
-  /// No description provided for @dashboardRecentDestinationTwoSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Av. Dom João II'**
-  String get dashboardRecentDestinationTwoSubtitle;
-
-  /// No description provided for @dashboardRecentDestinationThreeTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Parque da Cidade'**
-  String get dashboardRecentDestinationThreeTitle;
-
-  /// No description provided for @dashboardRecentDestinationThreeSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Rua do Lago 8'**
-  String get dashboardRecentDestinationThreeSubtitle;
-
-  /// No description provided for @pickupInputHint.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Localização atual'**
-  String get pickupInputHint;
-
-  /// No description provided for @destinationInputTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Para onde vamos?'**
-  String get destinationInputTitle;
-
-  /// No description provided for @destinationInputLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destino'**
-  String get destinationInputLabel;
-
-  /// No description provided for @destinationInputHint.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza a morada ou local'**
-  String get destinationInputHint;
-
-  /// No description provided for @destinationInputHelper.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pode ajustar o destino no mapa mais tarde.'**
-  String get destinationInputHelper;
-
-  /// No description provided for @rideOptionsLoadFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar as opções de viagem.'**
-  String get rideOptionsLoadFailedMessage;
-
-  /// No description provided for @destinationSuggestionsLoadFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os destinos sugeridos.'**
-  String get destinationSuggestionsLoadFailedMessage;
-
-  /// No description provided for @rideOptionBasicLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Básico'**
-  String get rideOptionBasicLabel;
-
-  /// No description provided for @rideOptionBasicDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Conforto diário'**
-  String get rideOptionBasicDescription;
-
-  /// No description provided for @rideOptionPremiumLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Premium'**
-  String get rideOptionPremiumLabel;
-
-  /// No description provided for @rideOptionPremiumDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Mais espaço e silêncio'**
-  String get rideOptionPremiumDescription;
-
-  /// No description provided for @rideOptionSharedLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Partilhado'**
-  String get rideOptionSharedLabel;
-
-  /// No description provided for @rideOptionSharedDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa mais baixa com paragens'**
-  String get rideOptionSharedDescription;
-
-  /// No description provided for @rideOptionEtaLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chegada em {eta}'**
-  String rideOptionEtaLabel(Object eta);
-
-  /// No description provided for @destinationSuggestionHomeLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Casa'**
-  String get destinationSuggestionHomeLabel;
-
-  /// No description provided for @destinationSuggestionHomeSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Morada guardada'**
-  String get destinationSuggestionHomeSubtitle;
-
-  /// No description provided for @destinationSuggestionWorkLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Trabalho'**
-  String get destinationSuggestionWorkLabel;
-
-  /// No description provided for @destinationSuggestionWorkSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destino frequente'**
-  String get destinationSuggestionWorkSubtitle;
-
-  /// No description provided for @destinationSuggestionAirportLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Aeroporto'**
-  String get destinationSuggestionAirportLabel;
-
-  /// No description provided for @destinationSuggestionAirportSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Terminal principal'**
-  String get destinationSuggestionAirportSubtitle;
-
-  /// No description provided for @destinationSuggestionCityCenterLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Centro da cidade'**
-  String get destinationSuggestionCityCenterLabel;
-
-  /// No description provided for @destinationSuggestionCityCenterSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Zona central'**
-  String get destinationSuggestionCityCenterSubtitle;
-
-  /// No description provided for @destinationSuggestionTrainStationLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Estação'**
-  String get destinationSuggestionTrainStationLabel;
-
-  /// No description provided for @destinationSuggestionTrainStationSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Plataforma principal'**
-  String get destinationSuggestionTrainStationSubtitle;
-
-  /// No description provided for @driverHomeGreeting.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Olá, {name}'**
-  String driverHomeGreeting(Object name);
-
-  /// No description provided for @driverHomeSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Esteja pronto para aceitar novas viagens.'**
-  String get driverHomeSubtitle;
-
-  /// No description provided for @driverAvailabilityTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Disponibilidade'**
-  String get driverAvailabilityTitle;
-
-  /// No description provided for @availableDriversTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motoristas disponíveis'**
-  String get availableDriversTitle;
-
-  /// No description provided for @driverAvailabilityLoadFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar a disponibilidade dos motoristas.'**
-  String get driverAvailabilityLoadFailed;
-
-  /// No description provided for @noDriversAvailable.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não há motoristas disponíveis de momento.'**
-  String get noDriversAvailable;
-
-  /// No description provided for @driverStatusOnline.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Online'**
-  String get driverStatusOnline;
-
-  /// No description provided for @driverStatusOffline.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Offline'**
-  String get driverStatusOffline;
-
-  /// No description provided for @mapUnavailableTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Mapa indisponível'**
-  String get mapUnavailableTitle;
-
-  /// No description provided for @mapDisabledMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O Google Maps está desativado nesta versão.'**
-  String get mapDisabledMessage;
-
-  /// No description provided for @mapUnavailableWebMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O Google Maps não está disponível na web.'**
-  String get mapUnavailableWebMessage;
-
-  /// No description provided for @mapMissingApiKeyMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A chave da API do Google Maps está em falta.'**
-  String get mapMissingApiKeyMessage;
-
-  /// No description provided for @mapPlatformUnavailableMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A integração do Google Maps não está disponível.'**
-  String get mapPlatformUnavailableMessage;
-
-  /// No description provided for @mapPlatformErrorMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível verificar a disponibilidade do Google Maps.'**
-  String get mapPlatformErrorMessage;
-
-  /// No description provided for @mapUnavailableMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O Google Maps não está disponível.'**
-  String get mapUnavailableMessage;
-
-  /// No description provided for @mapDisabledTrackingMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O Google Maps está desativado nesta versão. Acompanhe viagens na app móvel.'**
-  String get mapDisabledTrackingMessage;
-
-  /// No description provided for @mapDisabledNavigationMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O Google Maps está desativado nesta versão. Use a app móvel para navegação.'**
-  String get mapDisabledNavigationMessage;
-
-  /// No description provided for @defaultClientName.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente'**
-  String get defaultClientName;
-
-  /// No description provided for @defaultDriverName.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista'**
-  String get defaultDriverName;
-
-  /// No description provided for @locationAccessNeededTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Acesso à localização necessário'**
-  String get locationAccessNeededTitle;
-
-  /// No description provided for @locationAccessNeededMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ative a localização para mostrar a sua posição no mapa.'**
-  String get locationAccessNeededMessage;
-
-  /// No description provided for @locationBlockedTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Localização bloqueada'**
-  String get locationBlockedTitle;
-
-  /// No description provided for @locationBlockedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Abra as definições para permitir a localização para o Local Transport.'**
-  String get locationBlockedMessage;
-
-  /// No description provided for @locationUnavailableTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Localização indisponível'**
-  String get locationUnavailableTitle;
-
-  /// No description provided for @locationPermissionCheckFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível verificar a permissão de localização.'**
-  String get locationPermissionCheckFailed;
-
-  /// No description provided for @locationPermissionRequestFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível pedir a permissão de localização.'**
-  String get locationPermissionRequestFailed;
-
-  /// No description provided for @locationPermissionOpenSettingsFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível abrir as definições neste momento.'**
-  String get locationPermissionOpenSettingsFailed;
-
-  /// No description provided for @allowAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Permitir'**
-  String get allowAction;
-
-  /// No description provided for @openSettingsAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Abrir definições'**
-  String get openSettingsAction;
-
-  /// No description provided for @locationBroadcastNeededMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ative a localização para partilhar a sua posição com os passageiros.'**
-  String get locationBroadcastNeededMessage;
-
-  /// No description provided for @locationBlockedSettingsMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Abra as definições para permitir as permissões de localização.'**
-  String get locationBlockedSettingsMessage;
-
-  /// No description provided for @driversUnavailableTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motoristas indisponíveis'**
-  String get driversUnavailableTitle;
-
-  /// No description provided for @driversLoadFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar motoristas neste momento.'**
-  String get driversLoadFailedMessage;
-
-  /// No description provided for @requestTripCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedir viagem'**
-  String get requestTripCta;
-
-  /// No description provided for @selectDriverToContinueHelper.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione um motorista para continuar'**
-  String get selectDriverToContinueHelper;
-
-  /// No description provided for @driverSelectedLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista selecionado'**
-  String get driverSelectedLabel;
-
-  /// No description provided for @continueWithDriverCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Continuar com {driverName}'**
-  String continueWithDriverCta(Object driverName);
-
-  /// No description provided for @welcomeDriver.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Bem-vindo, {name}'**
-  String welcomeDriver(Object name);
-
-  /// No description provided for @driverOnlineStatus.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Está online'**
-  String get driverOnlineStatus;
-
-  /// No description provided for @driverOfflineStatus.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Está offline'**
-  String get driverOfflineStatus;
-
-  /// No description provided for @driverAvailabilityWatchFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar a disponibilidade.'**
-  String get driverAvailabilityWatchFailed;
-
-  /// No description provided for @driverAvailabilityUpdateFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a disponibilidade.'**
-  String get driverAvailabilityUpdateFailed;
-
-  /// No description provided for @noActiveTripTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem viagem ativa'**
-  String get noActiveTripTitle;
-
-  /// No description provided for @noActiveTripMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Verifique os pedidos pendentes para aceitar a próxima viagem.'**
-  String get noActiveTripMessage;
-
-  /// No description provided for @viewIncomingRequestsCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ver pedidos pendentes'**
-  String get viewIncomingRequestsCta;
-
-  /// No description provided for @currentTripTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagem atual'**
-  String get currentTripTitle;
-
-  /// No description provided for @tripClientLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente: {client}'**
-  String tripClientLabel(Object client);
-
-  /// No description provided for @tripPickupLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recolha: {location}'**
-  String tripPickupLabel(Object location);
-
-  /// No description provided for @tripDestinationLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destino: {location}'**
-  String tripDestinationLabel(Object location);
-
-  /// No description provided for @tripStatusLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado'**
-  String get tripStatusLabel;
-
-  /// No description provided for @tripFareLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa'**
-  String get tripFareLabel;
-
-  /// No description provided for @tripDistanceLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Distância'**
-  String get tripDistanceLabel;
-
-  /// No description provided for @tripWaitingLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tempo de espera'**
-  String get tripWaitingLabel;
-
-  /// No description provided for @tripDurationLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Duração da viagem'**
-  String get tripDurationLabel;
-
-  /// No description provided for @tripEtaLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'ETA'**
-  String get tripEtaLabel;
-
-  /// No description provided for @paymentSummaryTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Resumo do pagamento'**
-  String get paymentSummaryTitle;
-
-  /// No description provided for @paymentSummarySubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Revise o resumo da viagem e confirme o método de pagamento.'**
-  String get paymentSummarySubtitle;
-
-  /// No description provided for @paymentSummaryFailedTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Detalhes de pagamento indisponíveis'**
-  String get paymentSummaryFailedTitle;
-
-  /// No description provided for @paymentDetailsLoadFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os detalhes de pagamento neste momento.'**
-  String get paymentDetailsLoadFailedMessage;
-
-  /// No description provided for @paymentMethodUpdateFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar o método de pagamento neste momento.'**
-  String get paymentMethodUpdateFailedMessage;
-
-  /// No description provided for @paymentBreakdownTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Resumo da viagem'**
-  String get paymentBreakdownTitle;
-
-  /// No description provided for @paymentDistanceLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Distância'**
-  String get paymentDistanceLabel;
-
-  /// No description provided for @paymentDurationLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Duração'**
-  String get paymentDurationLabel;
-
-  /// No description provided for @paymentTotalLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa total'**
-  String get paymentTotalLabel;
-
-  /// No description provided for @paymentMethodSectionTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Método de pagamento'**
-  String get paymentMethodSectionTitle;
-
-  /// No description provided for @paymentMethodCardLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cartão •••• {lastFour}'**
-  String paymentMethodCardLabel(Object lastFour);
-
-  /// No description provided for @paymentMethodCashLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Dinheiro'**
-  String get paymentMethodCashLabel;
-
-  /// No description provided for @paymentMethodWalletLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Carteira'**
-  String get paymentMethodWalletLabel;
-
-  /// No description provided for @paymentContinueCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Continuar para avaliação'**
-  String get paymentContinueCta;
-
-  /// No description provided for @tripRatingTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Avaliar a viagem'**
-  String get tripRatingTitle;
-
-  /// No description provided for @tripRatingSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Partilhe feedback para melhorar a experiência.'**
-  String get tripRatingSubtitle;
-
-  /// No description provided for @tripRatingPrompt.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Como foi a viagem?'**
-  String get tripRatingPrompt;
-
-  /// No description provided for @tripRatingFeedbackLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Comentário adicional (opcional)'**
-  String get tripRatingFeedbackLabel;
-
-  /// No description provided for @tripRatingFeedbackHint.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Partilhe o que devemos saber'**
-  String get tripRatingFeedbackHint;
-
-  /// No description provided for @tripRatingSubmitCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Enviar avaliação'**
-  String get tripRatingSubmitCta;
-
-  /// No description provided for @tripRatingFailedTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível enviar a avaliação'**
-  String get tripRatingFailedTitle;
-
-  /// No description provided for @tripRatingSubmitFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível enviar a avaliação neste momento.'**
-  String get tripRatingSubmitFailedMessage;
-
-  /// No description provided for @priceValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{price}'**
-  String priceValue(Object price);
-
-  /// No description provided for @distanceValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{distance} km'**
-  String distanceValue(Object distance);
-
-  /// No description provided for @durationMinutesValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{minutes} min'**
-  String durationMinutesValue(Object minutes);
-
-  /// No description provided for @openTripDetailsCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Abrir detalhes da viagem'**
-  String get openTripDetailsCta;
-
-  /// No description provided for @tripStatusRequested.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedido'**
-  String get tripStatusRequested;
-
-  /// No description provided for @tripStatusAccepted.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Aceite'**
-  String get tripStatusAccepted;
-
-  /// No description provided for @tripStatusArrived.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chegado'**
-  String get tripStatusArrived;
-
-  /// No description provided for @tripStatusInProgress.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Em curso'**
-  String get tripStatusInProgress;
-
-  /// No description provided for @tripStatusAtDestination.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chegou ao destino'**
-  String get tripStatusAtDestination;
-
-  /// No description provided for @tripStatusExtensionWindow.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Janela de extensão (1 min)'**
-  String get tripStatusExtensionWindow;
-
-  /// No description provided for @tripStatusCompleted.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Concluído'**
-  String get tripStatusCompleted;
-
-  /// No description provided for @tripStatusCancelled.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelado'**
-  String get tripStatusCancelled;
-
-  /// No description provided for @acceptTripCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Aceitar viagem'**
-  String get acceptTripCta;
-
-  /// No description provided for @markArrivalCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Marcar chegada'**
-  String get markArrivalCta;
-
-  /// No description provided for @startTripCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Iniciar viagem'**
-  String get startTripCta;
-
-  /// No description provided for @endTripCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Terminar viagem'**
-  String get endTripCta;
-
-  /// No description provided for @tripStatusLabelValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Estado: {status}'**
-  String tripStatusLabelValue(Object status);
-
-  /// No description provided for @tripFareValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa: {price}'**
-  String tripFareValue(Object price);
-
-  /// No description provided for @requestTripTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedir viagem'**
-  String get requestTripTitle;
-
-  /// No description provided for @pickupLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recolha'**
-  String get pickupLabel;
-
-  /// No description provided for @destinationLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destino'**
-  String get destinationLabel;
-
-  /// No description provided for @locationPending.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A aguardar confirmação'**
-  String get locationPending;
-
-  /// No description provided for @locationConfirmed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Local confirmado'**
-  String get locationConfirmed;
-
-  /// No description provided for @tripUpdateFailedTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Falha ao atualizar a viagem'**
-  String get tripUpdateFailedTitle;
-
-  /// No description provided for @confirmPickupCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar recolha'**
-  String get confirmPickupCta;
-
-  /// No description provided for @confirmDestinationCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar destino'**
-  String get confirmDestinationCta;
-
-  /// No description provided for @confirmRequestCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar pedido'**
-  String get confirmRequestCta;
-
-  /// No description provided for @cancelRequestCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar pedido'**
-  String get cancelRequestCta;
-
-  /// No description provided for @cancelRequestConfirmTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar pedido?'**
-  String get cancelRequestConfirmTitle;
-
-  /// No description provided for @cancelRequestConfirmMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O cancelamento remove o pedido imediatamente.'**
-  String get cancelRequestConfirmMessage;
-
-  /// No description provided for @cancelRequestPolicyWindowMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelamento gratuito durante {duration}.'**
-  String cancelRequestPolicyWindowMessage(Object duration);
-
-  /// No description provided for @cancelRequestPolicyUnavailableMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível obter a política de cancelamento de momento.'**
-  String get cancelRequestPolicyUnavailableMessage;
-
-  /// No description provided for @cancelRequestKeepCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Manter pedido'**
-  String get cancelRequestKeepCta;
-
-  /// No description provided for @cancelRequestConfirmCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar cancelamento'**
-  String get cancelRequestConfirmCta;
-
-  /// No description provided for @cancelTripTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar viagem?'**
-  String get cancelTripTitle;
-
-  /// No description provided for @cancelTripMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'O cancelamento termina a viagem imediatamente.'**
-  String get cancelTripMessage;
-
-  /// No description provided for @cancelTripKeepCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Manter viagem'**
-  String get cancelTripKeepCta;
-
-  /// No description provided for @cancelTripConfirmCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar cancelamento'**
-  String get cancelTripConfirmCta;
-
-  /// No description provided for @cancelTripBeforeArrivalFeeMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Taxa de cancelamento antes da chegada: {amount}'**
-  String cancelTripBeforeArrivalFeeMessage(Object amount);
-
-  /// No description provided for @cancelTripAfterArrivalFeeMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Taxa de cancelamento após a chegada: {amount}'**
-  String cancelTripAfterArrivalFeeMessage(Object amount);
-
-  /// No description provided for @cancelTripNoFeeMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem taxa de cancelamento.'**
-  String get cancelTripNoFeeMessage;
-
-  /// No description provided for @cancelTripFeeUnavailableMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível calcular a taxa de cancelamento.'**
-  String get cancelTripFeeUnavailableMessage;
-
-  /// No description provided for @contactDriverCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Contactar motorista'**
-  String get contactDriverCta;
-
-  /// No description provided for @driverRatingLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Avaliação'**
-  String get driverRatingLabel;
-
-  /// No description provided for @driverRatingUnavailable.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem avaliações'**
-  String get driverRatingUnavailable;
-
-  /// No description provided for @reviewConfirmationCardTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista e estimativa'**
-  String get reviewConfirmationCardTitle;
-
-  /// No description provided for @valueUnavailable.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Indisponível'**
-  String get valueUnavailable;
-
-  /// No description provided for @clearAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Limpar'**
-  String get clearAction;
-
-  /// No description provided for @estimatedFareTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Estimativa da viagem'**
-  String get estimatedFareTitle;
-
-  /// No description provided for @selectPickupTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar local de recolha'**
-  String get selectPickupTitle;
-
-  /// No description provided for @selectPickupDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Desloque o mapa até ao ponto de recolha e confirme.'**
-  String get selectPickupDescription;
-
-  /// No description provided for @selectDestinationTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar destino'**
-  String get selectDestinationTitle;
-
-  /// No description provided for @selectDestinationDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ajuste o mapa até ao destino e confirme.'**
-  String get selectDestinationDescription;
-
-  /// No description provided for @reviewConfirmTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Rever e confirmar'**
-  String get reviewConfirmTitle;
-
-  /// No description provided for @reviewConfirmDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Verifique a estimativa e confirme o pedido.'**
-  String get reviewConfirmDescription;
-
-  /// No description provided for @tripEstimateFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível calcular a estimativa da viagem.'**
-  String get tripEstimateFailedMessage;
-
-  /// No description provided for @tripRequestFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível pedir a viagem.'**
-  String get tripRequestFailedMessage;
-
-  /// No description provided for @tripWatchFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível acompanhar a viagem.'**
-  String get tripWatchFailedMessage;
-
-  /// No description provided for @tripUpdateFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a viagem.'**
-  String get tripUpdateFailedMessage;
-
-  /// No description provided for @tripTrackingTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Acompanhamento da viagem'**
-  String get tripTrackingTitle;
-
-  /// No description provided for @tripDataUnavailableMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Os dados da viagem ainda não estão disponíveis.'**
-  String get tripDataUnavailableMessage;
-
-  /// No description provided for @waitingForTripDetailsMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A aguardar detalhes da viagem...'**
-  String get waitingForTripDetailsMessage;
-
-  /// No description provided for @etaCountdownLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chegada estimada'**
-  String get etaCountdownLabel;
-
-  /// No description provided for @etaCountdownValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{minutes}:{seconds}'**
-  String etaCountdownValue(Object minutes, Object seconds);
-
-  /// No description provided for @driverLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista: {name}'**
-  String driverLabel(Object name);
-
-  /// No description provided for @driverNameLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista'**
-  String get driverNameLabel;
-
-  /// No description provided for @vehicleInfoLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo'**
-  String get vehicleInfoLabel;
-
-  /// No description provided for @vehicleLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Veículo: {model} • {plate}'**
-  String vehicleLabel(Object model, Object plate);
-
-  /// No description provided for @shareEtaTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'ETA da viagem'**
-  String get shareEtaTitle;
-
-  /// No description provided for @shareEtaSubject.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'ETA da viagem'**
-  String get shareEtaSubject;
-
-  /// No description provided for @shareEtaDriverLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista:'**
-  String get shareEtaDriverLabel;
-
-  /// No description provided for @shareEtaClientLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente:'**
-  String get shareEtaClientLabel;
-
-  /// No description provided for @shareEtaEtaLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chegada estimada:'**
-  String get shareEtaEtaLabel;
-
-  /// No description provided for @shareEtaFooterLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Enviado via'**
-  String get shareEtaFooterLabel;
-
-  /// No description provided for @chatTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chat'**
-  String get chatTitle;
-
-  /// No description provided for @shareEtaCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Partilhar ETA'**
-  String get shareEtaCta;
-
-  /// No description provided for @safetyEmergencyCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Segurança/Emergência'**
-  String get safetyEmergencyCta;
-
-  /// No description provided for @openInGoogleMapsCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Abrir no Google Maps'**
-  String get openInGoogleMapsCta;
-
-  /// No description provided for @cancelTripCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar viagem'**
-  String get cancelTripCta;
-
-  /// No description provided for @safetySheetTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Precisa de ajuda?'**
-  String get safetySheetTitle;
-
-  /// No description provided for @safetySheetSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Contacte a emergência ou o apoio para assistência imediata.'**
-  String get safetySheetSubtitle;
-
-  /// No description provided for @safetyEmergencyNumber.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'112'**
-  String get safetyEmergencyNumber;
-
-  /// No description provided for @safetySupportNumber.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'800123456'**
-  String get safetySupportNumber;
-
-  /// No description provided for @safetyEmergencyCallCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ligar para a emergência ({number})'**
-  String safetyEmergencyCallCta(Object number);
-
-  /// No description provided for @safetySupportCallCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ligar para o apoio ({number})'**
-  String safetySupportCallCta(Object number);
-
-  /// No description provided for @activeTripTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagem ativa'**
-  String get activeTripTitle;
-
-  /// No description provided for @routeUpdateTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Atualização de rota'**
-  String get routeUpdateTitle;
-
-  /// No description provided for @routeUpdateFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a rota.'**
-  String get routeUpdateFailedMessage;
-
-  /// No description provided for @noActiveTripAssignedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ainda não foi atribuída uma viagem ativa.'**
-  String get noActiveTripAssignedMessage;
-
-  /// No description provided for @noActiveTripIncomingMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Consulte os pedidos pendentes para aceitar uma viagem.'**
-  String get noActiveTripIncomingMessage;
-
-  /// No description provided for @driverTripWatchFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar a viagem ativa.'**
-  String get driverTripWatchFailed;
-
-  /// No description provided for @driverTripUpdateFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a viagem.'**
-  String get driverTripUpdateFailed;
-
-  /// No description provided for @incomingRequestsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedidos pendentes'**
-  String get incomingRequestsTitle;
-
-  /// No description provided for @incomingRequestsSubtitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Olá {name}, reveja e responda aos pedidos atribuídos.'**
-  String incomingRequestsSubtitle(Object name);
-
-  /// No description provided for @requestsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedidos'**
-  String get requestsTitle;
-
-  /// No description provided for @requestsUnavailableTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pedidos indisponíveis'**
-  String get requestsUnavailableTitle;
-
-  /// No description provided for @requestsLoadFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar os pedidos de viagem.'**
-  String get requestsLoadFailedMessage;
-
-  /// No description provided for @noIncomingRequestsMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não há pedidos pendentes neste momento.'**
-  String get noIncomingRequestsMessage;
-
-  /// No description provided for @tripIdLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Viagem {id}'**
-  String tripIdLabel(Object id);
-
-  /// No description provided for @tripIdTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'ID da viagem'**
-  String get tripIdTitle;
-
-  /// No description provided for @tripReceiptTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recibo da viagem'**
-  String get tripReceiptTitle;
-
-  /// No description provided for @totalFareLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Valor total'**
-  String get totalFareLabel;
-
-  /// No description provided for @fareMultiplierLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicador da tarifa'**
-  String get fareMultiplierLabel;
-
-  /// No description provided for @doneCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Concluir'**
-  String get doneCta;
-
-  /// No description provided for @tripRouteSummary.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recolha {pickup} → {destination}'**
-  String tripRouteSummary(Object pickup, Object destination);
-
-  /// No description provided for @tripRouteLabelsSummary.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{pickup} → {destination}'**
-  String tripRouteLabelsSummary(Object pickup, Object destination);
-
-  /// No description provided for @selectRequestMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecione um pedido para ver os detalhes.'**
-  String get selectRequestMessage;
-
-  /// No description provided for @tripPreviewTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pré-visualização da viagem'**
-  String get tripPreviewTitle;
-
-  /// No description provided for @estimatedFareValue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Estimativa: {price}'**
-  String estimatedFareValue(Object price);
-
-  /// No description provided for @requestUpdateFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar o pedido.'**
-  String get requestUpdateFailedMessage;
-
-  /// No description provided for @rejectTripCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Rejeitar'**
-  String get rejectTripCta;
-
-  /// No description provided for @chatUnavailableTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Chat indisponível'**
-  String get chatUnavailableTitle;
-
-  /// No description provided for @chatMessageHint.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Escreva uma mensagem ao motorista'**
-  String get chatMessageHint;
-
-  /// No description provided for @chatSenderClientLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cliente'**
-  String get chatSenderClientLabel;
-
-  /// No description provided for @chatSenderDriverLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista'**
-  String get chatSenderDriverLabel;
-
-  /// No description provided for @chatSenderAdminLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Sistema'**
-  String get chatSenderAdminLabel;
-
-  /// No description provided for @sendMessageAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Enviar'**
-  String get sendMessageAction;
-
-  /// No description provided for @chatEmptyMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ainda não há mensagens.'**
-  String get chatEmptyMessage;
-
-  /// No description provided for @chatWatchFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar o chat.'**
-  String get chatWatchFailedMessage;
-
-  /// No description provided for @chatSendFailedMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível enviar a mensagem.'**
-  String get chatSendFailedMessage;
-
-  /// No description provided for @routePreviewTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Pré-visualização do trajeto'**
-  String get routePreviewTitle;
-
-  /// No description provided for @routePreviewMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A mostrar um resumo simples do trajeto.'**
-  String get routePreviewMessage;
-
-  /// No description provided for @expandAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Expandir'**
-  String get expandAction;
-
-  /// No description provided for @collapseAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recolher'**
-  String get collapseAction;
-
-  /// No description provided for @clientDriversAvailableCount.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{count} motoristas próximos'**
-  String clientDriversAvailableCount(Object count);
-
-  /// No description provided for @driverIncomingTripsCount.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{count} pedidos pendentes'**
-  String driverIncomingTripsCount(Object count);
 
   /// No description provided for @accountDebtLimitLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Limite de dívida {amount} €'**
+  /// In en, this message translates to:
+  /// **'Debt limit {amount} €'**
   String accountDebtLimitLabel(Object amount);
 
   /// No description provided for @accountSuspendedLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Conta suspensa'**
+  /// In en, this message translates to:
+  /// **'Account suspended'**
   String get accountSuspendedLabel;
 
   /// No description provided for @accountRoleSectionTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Função'**
+  /// In en, this message translates to:
+  /// **'Role'**
   String get accountRoleSectionTitle;
 
   /// No description provided for @accountRoleSectionSubtitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Função atual: {role}'**
+  /// In en, this message translates to:
+  /// **'Current role: {role}'**
   String accountRoleSectionSubtitle(Object role);
 
   /// No description provided for @accountRoleSwitchCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Mudar função'**
+  /// In en, this message translates to:
+  /// **'Switch role'**
   String get accountRoleSwitchCta;
 
   /// No description provided for @accountRoleSwitchTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Mudar função'**
+  /// In en, this message translates to:
+  /// **'Switch role'**
   String get accountRoleSwitchTitle;
 
   /// No description provided for @accountRoleSwitchMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Escolha a experiência que pretende abrir.'**
+  /// In en, this message translates to:
+  /// **'Choose the experience you want to open.'**
   String get accountRoleSwitchMessage;
 
   /// No description provided for @accountClientSectionTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Detalhes do cliente'**
+  /// In en, this message translates to:
+  /// **'Client details'**
   String get accountClientSectionTitle;
 
   /// No description provided for @accountDriverMissingMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Os detalhes do motorista ainda não estão disponíveis.'**
+  /// In en, this message translates to:
+  /// **'Driver details are not available yet.'**
   String get accountDriverMissingMessage;
 
   /// No description provided for @accountAdminSectionTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Visão geral de administração'**
+  /// In en, this message translates to:
+  /// **'Admin overview'**
   String get accountAdminSectionTitle;
 
   /// No description provided for @accountAdminSectionMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Faça a gestão da frota, utilizadores e relatórios na área de administração.'**
+  /// In en, this message translates to:
+  /// **'Manage fleet, users, and reports from the admin area.'**
   String get accountAdminSectionMessage;
 
   /// No description provided for @tripTimelineTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Linha temporal da viagem'**
+  /// In en, this message translates to:
+  /// **'Trip timeline'**
   String get tripTimelineTitle;
 
   /// No description provided for @tripTimelineOverviewTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Resumo da viagem'**
+  /// In en, this message translates to:
+  /// **'Trip overview'**
   String get tripTimelineOverviewTitle;
 
   /// No description provided for @tripDateFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Data'**
+  /// In en, this message translates to:
+  /// **'Date'**
   String get tripDateFieldLabel;
 
   /// No description provided for @tripTimeFieldLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Hora'**
+  /// In en, this message translates to:
+  /// **'Time'**
   String get tripTimeFieldLabel;
 
   /// No description provided for @tripRouteLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Percurso'**
+  /// In en, this message translates to:
+  /// **'Route'**
   String get tripRouteLabel;
 
   /// No description provided for @tripMapTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Mapa do percurso'**
+  /// In en, this message translates to:
+  /// **'Route map'**
   String get tripMapTitle;
 
   /// No description provided for @reservationSelectPickupCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar recolha'**
+  /// In en, this message translates to:
+  /// **'Select pickup'**
   String get reservationSelectPickupCta;
 
   /// No description provided for @reservationSelectDestinationCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar destino'**
+  /// In en, this message translates to:
+  /// **'Select destination'**
   String get reservationSelectDestinationCta;
 
   /// No description provided for @reservationLocationPlaceholder.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar localização'**
+  /// In en, this message translates to:
+  /// **'Select a location'**
   String get reservationLocationPlaceholder;
 
   /// No description provided for @editPickupAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar recolha'**
+  /// In en, this message translates to:
+  /// **'Edit pickup'**
   String get editPickupAction;
 
   /// No description provided for @editDestinationAction.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar destino'**
+  /// In en, this message translates to:
+  /// **'Edit destination'**
   String get editDestinationAction;
 
   /// No description provided for @editReservationTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar reserva'**
+  /// In en, this message translates to:
+  /// **'Edit reservation'**
   String get editReservationTitle;
 
   /// No description provided for @updateReservationSubmitCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Guardar alterações'**
+  /// In en, this message translates to:
+  /// **'Save changes'**
   String get updateReservationSubmitCta;
 
   /// No description provided for @editReservationCta.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar reserva'**
+  /// In en, this message translates to:
+  /// **'Edit reservation'**
   String get editReservationCta;
 
   /// No description provided for @updateReservationErrorTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível atualizar a reserva'**
+  /// In en, this message translates to:
+  /// **'Unable to update reservation'**
   String get updateReservationErrorTitle;
-
-  /// No description provided for @tripPreviewEstimatedFareLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tarifa estimada'**
-  String get tripPreviewEstimatedFareLabel;
-
-  /// No description provided for @tripPreviewEstimatedEtaLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'ETA para recolha'**
-  String get tripPreviewEstimatedEtaLabel;
-
-  /// No description provided for @tripPreviewDriversAvailableLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motoristas disponíveis'**
-  String get tripPreviewDriversAvailableLabel;
-
-  /// No description provided for @tripPreviewCancellationPolicyLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Política de cancelamento'**
-  String get tripPreviewCancellationPolicyLabel;
-
-  /// No description provided for @tripPreviewCancellationPolicySummary.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelamento gratuito até {minutes} minutos'**
-  String tripPreviewCancellationPolicySummary(Object minutes);
-
-  /// No description provided for @tripPreviewCancellationPolicyDetails.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Após a janela de cancelamento gratuito, aplicam-se taxas de cancelamento padrão.'**
-  String get tripPreviewCancellationPolicyDetails;
-
-  /// No description provided for @tripPreviewMockDataDisclaimer.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'As estimativas são calculadas com base nos dados atuais e podem variar após a confirmação do pedido.'**
-  String get tripPreviewMockDataDisclaimer;
-
-  /// No description provided for @tripPreviewLearnMoreCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Saber mais'**
-  String get tripPreviewLearnMoreCta;
-
-  /// No description provided for @estimatingMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Calculando estimativa...'**
-  String get estimatingMessage;
-
-  /// No description provided for @unavailableMessage.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Indisponível'**
-  String get unavailableMessage;
 
   /// No description provided for @offlineModeTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Modo offline'**
+  /// In en, this message translates to:
+  /// **'Offline mode'**
   String get offlineModeTitle;
 
   /// No description provided for @offlineSearchCachedMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Mostrando localizações pesquisadas recentemente. Ligue-se para procurar novas localizações.'**
+  /// In en, this message translates to:
+  /// **'Showing recently searched locations. Connect to search new locations.'**
   String get offlineSearchCachedMessage;
 
   /// No description provided for @offlineEstimatesMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'As estimativas não estão disponíveis offline. Ligue-se para ver preços.'**
+  /// In en, this message translates to:
+  /// **'Estimates are not available offline. Connect to see pricing.'**
   String get offlineEstimatesMessage;
 
   /// No description provided for @offlineRecoveryTitle.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sincronização em progresso'**
+  /// In en, this message translates to:
+  /// **'Syncing'**
   String get offlineRecoveryTitle;
 
   /// No description provided for @offlineRecoveryMessage.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Sincronizando dados da sua localização...'**
+  /// In en, this message translates to:
+  /// **'Synchronizing your location data...'**
   String get offlineRecoveryMessage;
 
   /// No description provided for @useCurrentLocationLabel.
   ///
-  /// In pt_PT, this message translates to:
-  /// **'Usar localização atual'**
+  /// In en, this message translates to:
+  /// **'Use current location'**
   String get useCurrentLocationLabel;
 }
 

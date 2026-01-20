@@ -139,6 +139,7 @@ class _HomeMapViewState extends State<_HomeMapView>
   MapState? _lastMapState;
   List<SavedLocation> _recentLocations = [];
   List<SavedLocation> _favoriteLocations = [];
+  double? _sheetExtent;
 
   @override
   void initState() {
@@ -277,6 +278,11 @@ class _HomeMapViewState extends State<_HomeMapView>
           isMapAvailable: tripUiState.mapStatus != TripUiMapStatus.error,
           mapOverlay: mapOverlay,
         );
+        _sheetExtent ??= homeModel.initialSnap;
+        final sheetExtentForPadding = _resolveSheetExtent(
+          homeModel.snapPoints,
+          _sheetExtent ?? homeModel.initialSnap,
+        );
         final controller = context.read<HomeUiEventController>();
         void onEvent(UiEvent event) =>
             unawaited(controller.handle(context, event));
@@ -285,38 +291,44 @@ class _HomeMapViewState extends State<_HomeMapView>
           canPop: true,
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) {
-              _handleBackButtonPressed(
-                context,
-                tripUiState,
-                onEvent,
-              );
+              _handleBackButtonPressed(context, tripUiState, onEvent);
             }
           },
-          child: Stack(
-            children: [
-              MapLayer(model: homeModel.map, onEvent: onEvent),
-              Positioned.fill(
-                child: AppSheetScaffold(
-                  key: _sheetScaffoldKey,
-                  sheet: homeModel.sheet,
-                  snapPoints: homeModel.map.snapPoints,
-                  onBackDelegate: onEvent,
-                  onSearchFocus: () {
-                    (_sheetScaffoldKey.currentState as dynamic)
-                        ?.expandToFullOnSearchFocus();
-                  },
-                  contentBuilder: (context, _, scrollController) {
-                    return _buildTripSheetContent(
-                      context,
-                      tripUiState,
-                      activeTrip,
-                      searchState,
-                      onEvent,
-                    );
-                  },
+          child: SizedBox.expand(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: MapLayer(
+                    model: homeModel.map,
+                    onEvent: onEvent,
+                    sheetExtentForPadding: sheetExtentForPadding,
+                  ),
                 ),
-              ),
-            ],
+                Positioned.fill(
+                  child: AppSheetScaffold(
+                    key: _sheetScaffoldKey,
+                    sheet: homeModel.sheet,
+                    snapPoints: homeModel.map.snapPoints,
+                    onBackDelegate: onEvent,
+                    onSnapChanged: (_, extent) => _handleSnapChanged(extent),
+                    onSearchFocus: () {
+                      (_sheetScaffoldKey.currentState as dynamic)
+                          ?.expandToFullOnSearchFocus();
+                    },
+                    contentBuilder: (context, _, scrollController) {
+                      return _buildTripSheetContent(
+                        context,
+                        tripUiState,
+                        activeTrip,
+                        searchState,
+                        onEvent,
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -360,11 +372,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     }
 
     if (policy == SheetBackBehavior.noop) {
-      _logBackAction(
-        tripUiState: tripUiState,
-        policy: policy,
-        action: 'noop',
-      );
+      _logBackAction(tripUiState: tripUiState, policy: policy, action: 'noop');
       return;
     }
 
@@ -372,8 +380,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final isKeyboardVisible = keyboardHeight > 0;
 
-    if (policy == SheetBackBehavior.dismissKeyboard &&
-        isKeyboardVisible) {
+    if (policy == SheetBackBehavior.dismissKeyboard && isKeyboardVisible) {
       _logBackAction(
         tripUiState: tripUiState,
         policy: policy,
@@ -410,14 +417,13 @@ class _HomeMapViewState extends State<_HomeMapView>
         _logBackAction(
           tripUiState: tripUiState,
           policy: policy,
-          action:
-              isFullToHalf
-                  ? 'collapse-full-to-half'
-                  : target == AppSheetTokens.half
-                  ? 'collapse-to-half'
-                  : target == AppSheetTokens.peek
-                  ? 'collapse-to-peek'
-                  : 'collapse-to-target',
+          action: isFullToHalf
+              ? 'collapse-full-to-half'
+              : target == AppSheetTokens.half
+              ? 'collapse-to-half'
+              : target == AppSheetTokens.peek
+              ? 'collapse-to-peek'
+              : 'collapse-to-target',
         );
       } else {
         _logBackAction(
@@ -668,5 +674,23 @@ class _HomeMapViewState extends State<_HomeMapView>
       case null:
         return l10n.mapUnavailableMessage;
     }
+  }
+
+  void _handleSnapChanged(double extent) {
+    if (_sheetExtent == extent) {
+      return;
+    }
+    setState(() {
+      _sheetExtent = extent;
+    });
+  }
+
+  double _resolveSheetExtent(List<double> snapPoints, double fallback) {
+    if (snapPoints.isEmpty) {
+      return fallback;
+    }
+    final sortedSnaps = List<double>.from(snapPoints)..sort();
+    final target = _sheetExtent ?? fallback;
+    return target.clamp(sortedSnaps.first, sortedSnaps.last).toDouble();
   }
 }

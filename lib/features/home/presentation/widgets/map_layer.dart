@@ -15,10 +15,16 @@ import '../../../trips/domain/entities/geo_point.dart';
 import '../../../map/presentation/widgets/map_surface.dart';
 
 class MapLayer extends StatefulWidget {
-  const MapLayer({super.key, required this.model, this.onEvent});
+  const MapLayer({
+    super.key,
+    required this.model,
+    this.onEvent,
+    this.sheetExtentForPadding,
+  });
 
   final HomeMapModel model;
   final ValueChanged<UiEvent>? onEvent;
+  final double? sheetExtentForPadding;
 
   @override
   State<MapLayer> createState() => _MapLayerState();
@@ -45,18 +51,20 @@ class _MapLayerState extends State<MapLayer> {
 
     return Stack(
       children: [
-        IgnorePointer(
-          ignoring: widget.model.isInteractionLocked,
-          child: MapSurface(
-            cameraPosition: mapState.cameraPosition,
-            markers: mapState.pins,
-            polylines: mapState.routes,
-            mapAvailable: widget.model.isAvailable,
-            maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
-            onMapCreated: _handleMapCreated,
-            onCameraMoveStarted: _handleCameraMoveStarted,
-            onCameraMove: _handleCameraMove,
-            onCameraIdle: _handleCameraIdle,
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: widget.model.isInteractionLocked,
+            child: MapSurface(
+              cameraPosition: mapState.cameraPosition,
+              markers: mapState.pins,
+              polylines: mapState.routes,
+              mapAvailable: widget.model.isAvailable,
+              maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
+              onMapCreated: _handleMapCreated,
+              onCameraMoveStarted: _handleCameraMoveStarted,
+              onCameraMove: _handleCameraMove,
+              onCameraIdle: _handleCameraIdle,
+            ),
           ),
         ),
         Positioned(
@@ -199,9 +207,11 @@ class _MapLayerState extends State<MapLayer> {
       return;
     }
     _consumedRouteIdentity = state.fitBoundsRouteId;
-    final padding =
-        MediaQuery.of(context).size.height *
-        widget.model.maxOverlayHeightFactor;
+    final overlayHeightFactor =
+        (widget.sheetExtentForPadding ?? widget.model.maxOverlayHeightFactor)
+                .clamp(0.0, 1.0)
+            as double;
+    final padding = MediaQuery.of(context).size.height * overlayHeightFactor;
     log(
       'MapLayer: fitting bounds for route=${state.fitBoundsRouteId}.',
       name: 'MapLayer',

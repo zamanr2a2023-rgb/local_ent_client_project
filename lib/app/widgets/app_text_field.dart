@@ -19,7 +19,7 @@ class AppTextField extends StatelessWidget {
     this.onSubmitted,
     this.enabled = true,
     this.readOnly = false,
-    this.enableInteractiveSelection = true,
+    this.enableInteractiveSelection = false,
   });
 
   final TextEditingController? controller;

@@ -44,9 +44,7 @@ class _MapSurfaceState extends State<MapSurface> {
     if (!widget.mapAvailable) {
       debugPrint('MapSurface: map unavailable, showing placeholder.');
     }
-    final mapPadding = EdgeInsets.only(
-      bottom: MediaQuery.of(context).size.height * widget.maxOverlayHeightFactor,
-    );
+    const mapPadding = EdgeInsets.zero;
     final preview = widget.routePreview;
     final disabledPlaceholder = preview == null
         ? const SizedBox.shrink()
@@ -70,8 +68,7 @@ class _MapSurfaceState extends State<MapSurface> {
                 )
               : disabledPlaceholder,
         ),
-        if (widget.overlay != null)
-          Positioned.fill(child: widget.overlay!),
+        if (widget.overlay != null) Positioned.fill(child: widget.overlay!),
       ],
     );
   }
@@ -166,10 +163,7 @@ class _RoutePreviewSurface extends StatelessWidget {
 }
 
 class _RoutePreviewRow extends StatelessWidget {
-  const _RoutePreviewRow({
-    required this.title,
-    required this.value,
-  });
+  const _RoutePreviewRow({required this.title, required this.value});
 
   final String title;
   final String value;
@@ -180,10 +174,7 @@ class _RoutePreviewRow extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.labelLarge),
         ),
         Expanded(
           flex: 3,
@@ -199,10 +190,7 @@ class _RoutePreviewRow extends StatelessWidget {
 }
 
 class _RoutePreviewPainter extends CustomPainter {
-  const _RoutePreviewPainter({
-    required this.pathPoints,
-    required this.color,
-  });
+  const _RoutePreviewPainter({required this.pathPoints, required this.color});
 
   final List<Offset> pathPoints;
   final Color color;
@@ -240,10 +228,7 @@ class _RoutePreviewPainter extends CustomPainter {
   Offset _scalePoint(Offset point, Size size) {
     final clampedX = point.dx.clamp(0.0, 1.0);
     final clampedY = point.dy.clamp(0.0, 1.0);
-    return Offset(
-      clampedX * size.width,
-      clampedY * size.height,
-    );
+    return Offset(clampedX * size.width, clampedY * size.height);
   }
 
   @override

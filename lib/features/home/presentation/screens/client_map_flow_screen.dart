@@ -17,21 +17,24 @@ class ClientMapFlowScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          Positioned.fill(
-            child: HomeMapScreen(initialDestination: initialDestination),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
-              child: _MapBackButton(
-                onPressed: () {
-                  log(
-                    'ClientMapFlowScreen: back pressed, returning to dashboard.',
-                    name: 'ClientMapFlowScreen',
-                  );
-                  Navigator.of(context).maybePop();
-                },
+          HomeMapScreen(initialDestination: initialDestination),
+          Positioned(
+            top: 0,
+            left: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacingSemantics.insetPage),
+                child: _MapBackButton(
+                  onPressed: () {
+                    log(
+                      'ClientMapFlowScreen: back pressed, returning to dashboard.',
+                      name: 'ClientMapFlowScreen',
+                    );
+                    Navigator.of(context).maybePop();
+                  },
+                ),
               ),
             ),
           ),
@@ -48,14 +51,20 @@ class _MapBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColorSemantics.surface.containerHighest,
-      elevation: AppElevation.raised,
-      shape: const CircleBorder(),
-      child: IconButton(
-        icon: const Icon(Icons.arrow_back),
-        color: AppColorSemantics.text.primary,
-        onPressed: onPressed,
+    return SizedBox.square(
+      dimension: 48,
+      child: Material(
+        color: AppColorSemantics.surface.containerHighest,
+        elevation: AppElevation.raised,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          color: AppColorSemantics.text.primary,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.expand(),
+          onPressed: onPressed,
+        ),
       ),
     );
   }

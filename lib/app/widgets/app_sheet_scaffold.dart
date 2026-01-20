@@ -183,97 +183,130 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     final scrimColor = _scrimColor();
     final isDraggingEnabled = widget.sheet.allowsDragging;
 
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            ignoring: _scrimMode == _SheetScrimMode.none,
-            child: AnimatedOpacity(
-              opacity: _scrimMode == _SheetScrimMode.none ? 0 : 1,
-              duration: AppSheetTokens.snapAnimationDuration,
-              curve: AppSheetTokens.snapAnimationCurve,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _handleScrimTap,
-                child: ColoredBox(color: scrimColor),
+    return SizedBox.expand(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: _scrimMode == _SheetScrimMode.none,
+              child: AnimatedOpacity(
+                opacity: _scrimMode == _SheetScrimMode.none ? 0 : 1,
+                duration: AppSheetTokens.snapAnimationDuration,
+                curve: AppSheetTokens.snapAnimationCurve,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _handleScrimTap,
+                  child: ColoredBox(color: scrimColor),
+                ),
               ),
             ),
           ),
-        ),
-        NotificationListener<DraggableScrollableNotification>(
-          onNotification: _handleSheetNotification,
-          child: DraggableScrollableSheet(
-            controller: _controller,
-            minChildSize: minSnap,
-            maxChildSize: maxSnap,
-            initialChildSize:
-                widget.sheet.defaultSnap ??
-                _snapForPresentation(widget.sheet.presentation),
-            snap: isDraggingEnabled,
-            snapSizes: isDraggingEnabled ? snapPoints : null,
-            builder: (context, scrollController) {
-              return AbsorbPointer(
-                absorbing: !isDraggingEnabled,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacingSemantics.gapStack,
-                      vertical: AppSpacingSemantics.gapInline,
-                    ),
-                    child: AnimatedPadding(
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.of(context).viewInsets.bottom,
-                      ),
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOut,
-                      child: AppSurface(
-                        elevation: AppSurfaceElevation.raised,
-                        radius: AppSurfaceRadius.sheet,
-                        variant: AppSurfaceVariant.overlay,
-                        border: AppSurfaceBorder.subtle,
-                        child: Column(
-                          children: [
-                            SizedBox(height: AppSpacingSemantics.gapCompact),
-                            _SheetHandle(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.outlineVariant,
+          Positioned.fill(
+            child: NotificationListener<DraggableScrollableNotification>(
+              onNotification: _handleSheetNotification,
+              child: DraggableScrollableSheet(
+                controller: _controller,
+                minChildSize: minSnap,
+                maxChildSize: maxSnap,
+                initialChildSize:
+                    widget.sheet.defaultSnap ??
+                    _snapForPresentation(widget.sheet.presentation),
+                snap: isDraggingEnabled,
+                snapSizes: isDraggingEnabled ? snapPoints : null,
+                builder: (context, scrollController) {
+                  return SizedBox.expand(
+                    child: AbsorbPointer(
+                      absorbing: !isDraggingEnabled,
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacingSemantics.gapStack,
+                            vertical: AppSpacingSemantics.gapInline,
+                          ),
+                          child: AnimatedPadding(
+                            padding: EdgeInsets.only(
+                              bottom: MediaQuery.of(context).viewInsets.bottom,
                             ),
-                            SizedBox(height: AppSpacingSemantics.gapStack),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                controller: scrollController,
-                                physics: const ClampingScrollPhysics(),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (showsHeader) ...[
-                                      header,
-                                      SizedBox(
-                                        height: AppSpacingSemantics.gapSection,
-                                      ),
-                                    ],
-                                    widget.contentBuilder(
-                                      context,
-                                      widget.sheet,
-                                      scrollController,
-                                    ),
-                                  ],
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOut,
+                            child: AppSurface(
+                              elevation: AppSurfaceElevation.raised,
+                              radius: AppSurfaceRadius.sheet,
+                              variant: AppSurfaceVariant.overlay,
+                              border: AppSurfaceBorder.subtle,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minWidth: 300,
+                                ),
+                                child: ClipRect(
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final hasEnoughHeight =
+                                          constraints.maxHeight > 20;
+                                      return Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (hasEnoughHeight) ...[
+                                            SizedBox(
+                                              height: AppSpacingSemantics
+                                                  .gapCompact,
+                                            ),
+                                            _SheetHandle(
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.outlineVariant,
+                                            ),
+                                            SizedBox(
+                                              height:
+                                                  AppSpacingSemantics.gapStack,
+                                            ),
+                                          ],
+                                          Expanded(
+                                            child: SingleChildScrollView(
+                                              controller: scrollController,
+                                              physics:
+                                                  const ClampingScrollPhysics(),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  if (showsHeader) ...[
+                                                    header,
+                                                    SizedBox(
+                                                      height:
+                                                          AppSpacingSemantics
+                                                              .gapSection,
+                                                    ),
+                                                  ],
+                                                  widget.contentBuilder(
+                                                    context,
+                                                    widget.sheet,
+                                                    scrollController,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -304,10 +337,7 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
     }
 
     if (backBehavior == SheetBackBehavior.delegate) {
-      log(
-        'AppSheetScaffold: back press delegated.',
-        name: 'AppSheetScaffold',
-      );
+      log('AppSheetScaffold: back press delegated.', name: 'AppSheetScaffold');
       return false;
     }
 
