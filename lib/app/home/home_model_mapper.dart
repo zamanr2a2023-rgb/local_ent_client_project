@@ -547,12 +547,12 @@ bool _showDriversForState(TripUiState state) {
     DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
-    MatchingSearchingState() => true,
-    NoActiveTrip() => false,
+    MatchingSearchingState() ||
     AssignedPendingState() ||
     DriverEnRouteState() ||
     ArrivedAtPickupState() ||
-    InTripState() ||
+    InTripState() => true,
+    NoActiveTrip() => false,
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
     CompletedReceiptState() ||
