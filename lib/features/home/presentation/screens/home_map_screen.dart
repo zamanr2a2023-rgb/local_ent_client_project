@@ -22,10 +22,14 @@ import '../../../auth/presentation/bloc/session_bloc.dart';
 import '../../../auth/presentation/bloc/session_state.dart';
 import '../../../fleet/domain/use_cases/fetch_vehicle.dart';
 import '../../../location/domain/entities/saved_location.dart';
+import '../../../location/domain/entities/location_permission_status.dart';
 import '../../../location/domain/entities/place_search_result.dart';
 import '../../../location/domain/repositories/saved_locations_repository.dart';
+import '../../../location/domain/usecases/get_location_permission_status.dart';
 import '../../../location/domain/usecases/get_latest_device_location.dart';
 import '../../../location/domain/usecases/get_place_name.dart';
+import '../../../location/domain/usecases/open_location_permission_settings.dart';
+import '../../../location/domain/usecases/request_location_permission.dart';
 import '../../../map/domain/entities/map_availability_reason.dart';
 import '../../../map/domain/use_cases/get_map_availability.dart';
 import '../../../map/domain/use_cases/load_available_drivers.dart';
@@ -107,6 +111,10 @@ class HomeMapScreen extends StatelessWidget {
                   serviceLocator<CancellationPolicyService>(),
               clientId: clientId,
               searchCubit: context.read<HomeSearchCubit>(),
+              requestLocationPermissionUseCase:
+                  serviceLocator<RequestLocationPermissionUseCase>(),
+              openLocationPermissionSettingsUseCase:
+                  serviceLocator<OpenLocationPermissionSettingsUseCase>(),
             ),
             child: _HomeMapView(initialDestination: initialDestination),
           );
@@ -139,11 +147,14 @@ class _HomeMapViewState extends State<_HomeMapView>
   List<SavedLocation> _recentLocations = [];
   List<SavedLocation> _favoriteLocations = [];
   double? _sheetExtent;
+  LocationPermissionStatus? _locationPermissionStatus;
+  bool _locationPermissionCheckFailed = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadLocationPermissionStatus();
     final sessionState = context.read<SessionBloc>().state;
     if (sessionState is SessionAuthenticated) {
       context.read<TripUiCubit>().load(clientId: sessionState.profile.id);
@@ -199,10 +210,41 @@ class _HomeMapViewState extends State<_HomeMapView>
     );
   }
 
+  Future<void> _loadLocationPermissionStatus() async {
+    final useCase = serviceLocator<GetLocationPermissionStatusUseCase>();
+    try {
+      final status = await useCase();
+      log(
+        'HomeMapView: location permission status '
+        'granted=${status.isGranted} permanentlyDenied=${status.isPermanentlyDenied}.',
+        name: 'HomeMapView',
+      );
+      if (mounted) {
+        setState(() {
+          _locationPermissionStatus = status;
+          _locationPermissionCheckFailed = false;
+        });
+      }
+    } catch (error, stackTrace) {
+      log(
+        'HomeMapView: location permission status check failed.',
+        name: 'HomeMapView',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        setState(() {
+          _locationPermissionCheckFailed = true;
+        });
+      }
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
+      _loadLocationPermissionStatus();
       final controller = context.read<HomeUiEventController>();
       unawaited(controller.hydratePresentation(context));
     }
@@ -282,6 +324,9 @@ class _HomeMapViewState extends State<_HomeMapView>
           homeModel.snapPoints,
           _sheetExtent ?? homeModel.initialSnap,
         );
+        final presentation = _presentationForExtent(
+          _sheetExtent ?? homeModel.initialSnap,
+        );
         final controller = context.read<HomeUiEventController>();
         void onEvent(UiEvent event) =>
             unawaited(controller.handle(context, event));
@@ -302,6 +347,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                     model: homeModel.map,
                     onEvent: onEvent,
                     sheetExtentForPadding: sheetExtentForPadding,
+                    onMapTap: () => _handleMapTap(context),
                   ),
                 ),
                 Positioned.fill(
@@ -323,6 +369,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                         searchState,
                         onEvent,
                         sheet,
+                        presentation,
                       );
                     },
                   ),
@@ -399,6 +446,21 @@ class _HomeMapViewState extends State<_HomeMapView>
           return;
         }
       }
+      final isAtHalf =
+          (currentExtent - AppSheetTokens.half).abs() <=
+          AppSheetTokens.snapTolerance;
+      if (tripUiState is NoActiveTrip &&
+          isAtHalf &&
+          allowedSnaps.contains(AppSheetTokens.peek)) {
+        final handledBySheet = sheetState?.collapseTo(AppSheetTokens.peek);
+        if (handledBySheet == true) {
+          _logBackAction(
+            tripUiState: tripUiState,
+            action: 'collapse-half-to-peek',
+          );
+          return;
+        }
+      }
     }
 
     if (tripUiState is MatchingSearchingState) {
@@ -412,6 +474,22 @@ class _HomeMapViewState extends State<_HomeMapView>
       action: 'delegate-controller',
     );
     onEvent(SheetDismissed(sheetId: 'home-sheet'));
+  }
+
+  void _handleMapTap(BuildContext context) {
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    if (keyboardHeight <= 0) {
+      log('HomeMapView: map tap ignored (keyboard not visible).',
+          name: 'HomeMapView');
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    final sheetState = _sheetScaffoldKey.currentState as dynamic;
+    final handled = sheetState?.collapseTo(AppSheetTokens.half);
+    log(
+      'HomeMapView: map tap dismissed keyboard, collapseToHalf=$handled.',
+      name: 'HomeMapView',
+    );
   }
 
   void _logBackAction({required TripUiState tripUiState, required String action}) {
@@ -439,6 +517,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     HomeSearchState searchState,
     ValueChanged<UiEvent> onEvent,
     SheetModel sheet,
+    SheetPresentation presentation,
   ) {
     final kind = _sheetBodyKind(tripUiState);
     final fallback = _buildMapStatusView(
@@ -462,7 +541,7 @@ class _HomeMapViewState extends State<_HomeMapView>
       context: context,
       kind: kind,
       tripUiState: tripUiState,
-      presentation: sheet.presentation,
+      presentation: presentation,
       onSearchFocus: () {
         (_sheetScaffoldKey.currentState as dynamic)
             ?.expandToFullOnSearchFocus();
@@ -495,6 +574,17 @@ class _HomeMapViewState extends State<_HomeMapView>
             searchState.isDestinationSuggestionsLoading,
         isPickupLabelResolving: searchState.isPickupLabelResolving,
         isDestinationLabelResolving: searchState.isDestinationLabelResolving,
+        locationPermissionMessage:
+            kind == SheetBodyKind.idlePrompt
+                ? _locationPermissionPromptMessage(context)
+                : null,
+        showLocationPermissionAction:
+            kind == SheetBodyKind.idlePrompt &&
+            _shouldShowLocationPermissionAction(),
+        locationPermissionOpensSettings:
+            kind == SheetBodyKind.idlePrompt &&
+            _locationPermissionOpensSettings(),
+        isDestinationSearchOffline: searchState.isDestinationSearchOffline,
         isRequesting: tripUiState.isRequesting,
         isCancelling: tripUiState.isCancelling,
         recentLocations: _recentLocations,
@@ -536,6 +626,42 @@ class _HomeMapViewState extends State<_HomeMapView>
     return context.l10n.clientHomePinnedLocationLabel;
   }
 
+  String? _locationPermissionPromptMessage(BuildContext context) {
+    if (_locationPermissionCheckFailed) {
+      return context.l10n.locationPermissionCheckFailed;
+    }
+    final status = _locationPermissionStatus;
+    if (status == null || status.isGranted) {
+      return null;
+    }
+    return context.l10n.locationEnableHintMessage;
+  }
+
+  bool _shouldShowLocationPermissionAction() {
+    final status = _locationPermissionStatus;
+    if (_locationPermissionCheckFailed) {
+      return false;
+    }
+    return status != null && !status.isGranted;
+  }
+
+  bool _locationPermissionOpensSettings() {
+    return _locationPermissionStatus?.isPermanentlyDenied ?? false;
+  }
+
+  SheetPresentation _presentationForExtent(double extent) {
+    if ((extent - AppSheetTokens.full).abs() <= AppSheetTokens.snapTolerance) {
+      return SheetPresentation.full;
+    }
+    if ((extent - AppSheetTokens.half).abs() <= AppSheetTokens.snapTolerance) {
+      return SheetPresentation.half;
+    }
+    if ((extent - AppSheetTokens.peek).abs() <= AppSheetTokens.snapTolerance) {
+      return SheetPresentation.peek;
+    }
+    return SheetPresentation.collapsed;
+  }
+
   List<SheetSuggestion> _mapSuggestions(
     List<PlaceSearchResult> results, {
     required bool isPickup,
@@ -543,7 +669,9 @@ class _HomeMapViewState extends State<_HomeMapView>
     return results
         .map(
           (result) => SheetSuggestion(
-            title: result.label,
+            title: result.primaryText ?? result.label,
+            subtitle: result.secondaryText,
+            icon: Icons.place_outlined,
             event: SheetActionTriggered(
               actionId: isPickup
                   ? 'select-pickup-suggestion'

@@ -306,6 +306,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can fine-tune the destination on the map later.';
 
   @override
+  String get locationEnableHintMessage => 'Enable location for faster pickup.';
+
+  @override
+  String get locationEnableHintAction => 'Enable';
+
+  @override
+  String get searchOfflineMessage => 'Offline — choose from recents or favorites.';
+
+  @override
+  String get searchNoResultsTitle => 'No results.';
+
+  @override
+  String get searchNoResultsHint => 'Try a more specific address.';
+
+  @override
   String get rideOptionsLoadFailedMessage => 'Unable to load ride options.';
 
   @override

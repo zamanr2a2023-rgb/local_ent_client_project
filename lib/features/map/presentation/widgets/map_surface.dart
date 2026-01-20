@@ -20,6 +20,7 @@ class MapSurface extends StatefulWidget {
     this.onCameraMove,
     this.onCameraMoveStarted,
     this.onCameraIdle,
+    this.onTap,
   });
 
   final CameraPosition cameraPosition;
@@ -33,6 +34,7 @@ class MapSurface extends StatefulWidget {
   final ValueChanged<CameraPosition>? onCameraMove;
   final VoidCallback? onCameraMoveStarted;
   final VoidCallback? onCameraIdle;
+  final VoidCallback? onTap;
 
   @override
   State<MapSurface> createState() => _MapSurfaceState();
@@ -65,6 +67,7 @@ class _MapSurfaceState extends State<MapSurface> {
                   onCameraMove: widget.onCameraMove,
                   onCameraMoveStarted: widget.onCameraMoveStarted,
                   onCameraIdle: widget.onCameraIdle,
+                  onTap: widget.onTap,
                 )
               : disabledPlaceholder,
         ),

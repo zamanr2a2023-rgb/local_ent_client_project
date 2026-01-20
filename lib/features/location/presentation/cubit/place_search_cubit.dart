@@ -36,19 +36,19 @@ class PlaceSearchCubit extends Cubit<PlaceSearchState> {
           'PlaceSearchCubit: searching for "$trimmedQuery".',
           name: 'PlaceSearchCubit',
         );
-        final results = await _searchPlacesUseCase.execute(
+        final response = await _searchPlacesUseCase.execute(
           query: trimmedQuery,
           locale: locale,
         );
         emit(
           state.copyWith(
             status: PlaceSearchStatus.success,
-            results: results,
+            results: response.results,
             query: trimmedQuery,
           ),
         );
         log(
-          'PlaceSearchCubit: found ${results.length} matches.',
+          'PlaceSearchCubit: found ${response.results.length} matches.',
           name: 'PlaceSearchCubit',
         );
       } catch (error, stackTrace) {

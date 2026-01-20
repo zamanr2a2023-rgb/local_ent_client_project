@@ -10,6 +10,8 @@ import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
 import '../../../home/domain/entities/trip_preview.dart';
+import '../../../location/domain/usecases/open_location_permission_settings.dart';
+import '../../../location/domain/usecases/request_location_permission.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
@@ -20,15 +22,24 @@ class HomeUiEventController {
     required CancellationPolicyService cancellationPolicyService,
     required String clientId,
     required HomeSearchCubit searchCubit,
+    required RequestLocationPermissionUseCase requestLocationPermissionUseCase,
+    required OpenLocationPermissionSettingsUseCase
+        openLocationPermissionSettingsUseCase,
   }) : _tripUiCubit = tripUiCubit,
        _cancellationPolicyService = cancellationPolicyService,
        _clientId = clientId,
-       _searchCubit = searchCubit;
+       _searchCubit = searchCubit,
+       _requestLocationPermissionUseCase = requestLocationPermissionUseCase,
+       _openLocationPermissionSettingsUseCase =
+           openLocationPermissionSettingsUseCase;
 
   final TripUiCubit _tripUiCubit;
   final CancellationPolicyService _cancellationPolicyService;
   final String _clientId;
   final HomeSearchCubit _searchCubit;
+  final RequestLocationPermissionUseCase _requestLocationPermissionUseCase;
+  final OpenLocationPermissionSettingsUseCase
+      _openLocationPermissionSettingsUseCase;
 
   Future<void> handle(BuildContext context, ui_event.UiEvent event) async {
     log(
@@ -152,6 +163,10 @@ class HomeUiEventController {
         _tripUiCubit.requestExtension();
       case 'retry-driver-details':
         _tripUiCubit.reloadDriverDetails();
+      case 'retry-destination-search':
+        _retryDestinationSearch(context);
+      case 'enable-location-permission':
+        await _handleLocationPermissionAction(metadata);
       default:
         log(
           'HomeUiEventController: unhandled sheet action $actionId.',
@@ -178,6 +193,11 @@ class HomeUiEventController {
     log(
       'HomeUiEventController: applying saved location selection '
       'isPickup=$isPickup lat=$latitude lng=$longitude.',
+      name: 'HomeUiEventController',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    log(
+      'HomeUiEventController: keyboard dismissed after saved location selection.',
       name: 'HomeUiEventController',
     );
     if (isPickup) {
@@ -221,6 +241,39 @@ class HomeUiEventController {
     }
   }
 
+  void _retryDestinationSearch(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    _searchCubit.retryDestinationSearch(locale: locale);
+  }
+
+  Future<void> _handleLocationPermissionAction(
+    Map<String, dynamic>? metadata,
+  ) async {
+    final openSettings = metadata?['openSettings'] == true;
+    try {
+      if (openSettings) {
+        log(
+          'HomeUiEventController: opening location permission settings.',
+          name: 'HomeUiEventController',
+        );
+        await _openLocationPermissionSettingsUseCase();
+      } else {
+        log(
+          'HomeUiEventController: requesting location permission.',
+          name: 'HomeUiEventController',
+        );
+        await _requestLocationPermissionUseCase();
+      }
+    } catch (error, stackTrace) {
+      log(
+        'HomeUiEventController: location permission action failed.',
+        name: 'HomeUiEventController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   String _queryFromMetadata(Map<String, dynamic>? metadata) {
     final query = metadata?['query'];
     if (query is String) {
@@ -254,6 +307,11 @@ class HomeUiEventController {
     log(
       'HomeUiEventController: suggestion selected '
       'isPickup=$isPickup label=$label.',
+      name: 'HomeUiEventController',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    log(
+      'HomeUiEventController: keyboard dismissed after suggestion selection.',
       name: 'HomeUiEventController',
     );
     if (isPickup) {
