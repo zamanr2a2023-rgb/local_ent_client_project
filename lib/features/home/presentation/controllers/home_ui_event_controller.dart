@@ -535,7 +535,7 @@ class HomeUiEventController {
       return;
     }
 
-    _tripUiCubit.hydrateFromStatus(hydratedTrip.status);
+    _tripUiCubit.hydrateFromTrip(hydratedTrip);
     _tripUiCubit.startWatchingTrip(hydratedTrip.id);
   }
 

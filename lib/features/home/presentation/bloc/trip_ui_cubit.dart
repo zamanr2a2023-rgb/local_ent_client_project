@@ -54,21 +54,36 @@ class TripUiCubit extends Cubit<TripUiState> {
 
   void hydrateFromStatus(TripStatus? status) {
     final mapped = _mapper.fromStatus(status);
+    final hydrated = _withActiveTrip(
+      mapped,
+      status == null ? null : state.activeTrip,
+    );
     log(
       'TripUiCubit: mapped domain status ${status?.name ?? 'none'} → ${mapped.name}.',
       name: 'TripUiCubit',
     );
-    _emitHydration(mapped);
+    _emitHydration(hydrated);
+  }
+
+  void hydrateFromTrip(Trip trip) {
+    final mapped = _mapper.fromStatus(trip.status);
+    log(
+      'TripUiCubit: hydrating from trip tripId=${trip.id} status=${trip.status.name}.',
+      name: 'TripUiCubit',
+    );
+    _emitHydration(_withActiveTrip(mapped, trip));
   }
 
   void transitionTo(TripUiState next) {
-    if (state == next) {
+    final resolvedNext = _resolveTransitionState(next);
+    if (state == resolvedNext) {
       return;
     }
 
-    if (!canTransition(state, next)) {
+    if (!canTransition(state, resolvedNext)) {
       log(
-        'TripUiCubit: invalid transition ${state.name} → ${next.name}, forcing recoveryRequired.',
+        'TripUiCubit: invalid transition ${state.name} → ${resolvedNext.name}, '
+        'forcing recoveryRequired.',
         name: 'TripUiCubit',
       );
       emit(const RecoveryRequiredState());
@@ -76,10 +91,10 @@ class TripUiCubit extends Cubit<TripUiState> {
     }
 
     log(
-      'TripUiCubit: transition ${state.name} → ${next.name}.',
+      'TripUiCubit: transition ${state.name} → ${resolvedNext.name}.',
       name: 'TripUiCubit',
     );
-    emit(next);
+    emit(resolvedNext);
   }
 
   bool canTransition(TripUiState from, TripUiState to) {
@@ -96,24 +111,26 @@ class TripUiCubit extends Cubit<TripUiState> {
   }
 
   void _emitHydration(TripUiState next) {
-    if (state == next) {
+    final resolvedNext = _resolveTransitionState(next);
+    if (state == resolvedNext) {
       return;
     }
 
-    if (!canTransition(state, next)) {
+    if (!canTransition(state, resolvedNext)) {
       log(
-        'TripUiCubit: hydration transition ${state.name} → ${next.name} not allowed, forcing recoveryRequired.',
+        'TripUiCubit: hydration transition ${state.name} → ${resolvedNext.name} '
+        'not in local map, honoring authoritative update.',
         name: 'TripUiCubit',
       );
-      emit(const RecoveryRequiredState());
+      emit(resolvedNext);
       return;
     }
 
     log(
-      'TripUiCubit: hydrated ${state.name} → ${next.name}.',
+      'TripUiCubit: hydrated ${state.name} → ${resolvedNext.name}.',
       name: 'TripUiCubit',
     );
-    emit(next);
+    emit(resolvedNext);
   }
 
   void updatePickupPoint(GeoPoint point) {
@@ -129,6 +146,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         PickupSelectionState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          activeTrip: current.activeTrip,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -142,6 +160,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         DestinationSelectionState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          activeTrip: current.activeTrip,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -155,6 +174,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         TripPreviewState(
           selectedPickup: point,
           selectedDestination: current.selectedDestination,
+          activeTrip: current.activeTrip,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -207,6 +227,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         PickupSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          activeTrip: current.activeTrip,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -220,6 +241,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         DestinationSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          activeTrip: current.activeTrip,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -233,6 +255,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         TripPreviewState(
           selectedPickup: current.selectedPickup,
           selectedDestination: point,
+          activeTrip: current.activeTrip,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -258,6 +281,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       DestinationSelectionState(
         selectedPickup: pickupPoint,
         selectedDestination: selectedDestination,
+        activeTrip: current.activeTrip,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -281,6 +305,7 @@ class TripUiCubit extends Cubit<TripUiState> {
           TripPreviewState(
             selectedPickup: pickup,
             selectedDestination: destinationPoint,
+            activeTrip: current.activeTrip,
             previewRoute: current.previewRoute,
             previewEstimate: current.previewEstimate,
             previewCancellationPolicy: current.previewCancellationPolicy,
@@ -309,7 +334,10 @@ class TripUiCubit extends Cubit<TripUiState> {
     }
     log('TripUiCubit: restoring follow mode.', name: 'TripUiCubit');
     transitionTo(
-      InTripState(followModeRevision: current.followModeRevision + 1),
+      InTripState(
+        activeTrip: current.activeTrip,
+        followModeRevision: current.followModeRevision + 1,
+      ),
     );
   }
 
@@ -332,6 +360,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       RequestSubmittingState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -350,16 +379,15 @@ class TripUiCubit extends Cubit<TripUiState> {
         ),
       );
       log('TripUiCubit: trip created tripId=${trip.id}.', name: 'TripUiCubit');
+      startWatchingTrip(trip.id);
+      hydrateFromTrip(trip);
 
       final assigned = await _assignDriverUseCase.execute(trip.id);
       log(
         'TripUiCubit: driver assigned tripId=${assigned.id}.',
         name: 'TripUiCubit',
       );
-
-      // Domain status will trigger hydration via hydrateFromStatus
-      // This transition will be overridden by domain status update
-      transitionTo(const MatchingSearchingState());
+      hydrateFromTrip(assigned);
     } catch (error, stackTrace) {
       log(
         'TripUiCubit: failed to request ride.',
@@ -367,7 +395,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         error: error,
         stackTrace: stackTrace,
       );
-      transitionTo(const MatchFailedState());
+      transitionTo(MatchFailedState(activeTrip: state.activeTrip));
     }
   }
 
@@ -404,7 +432,7 @@ class TripUiCubit extends Cubit<TripUiState> {
               'TripUiCubit: received trip update tripId=${trip.id} status=${trip.status.name}.',
               name: 'TripUiCubit',
             );
-            hydrateFromStatus(trip.status);
+            hydrateFromTrip(trip);
           },
           onError: (error, stackTrace) {
             log(
@@ -593,6 +621,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       PickupSelectionState() => PickupSelectionState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -603,6 +632,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       DestinationSelectionState() => DestinationSelectionState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -613,6 +643,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       TripPreviewState() => TripPreviewState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -623,6 +654,7 @@ class TripUiCubit extends Cubit<TripUiState> {
       RequestSubmittingState() => RequestSubmittingState(
         selectedPickup: current.selectedPickup,
         selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -632,6 +664,117 @@ class TripUiCubit extends Cubit<TripUiState> {
       ),
       _ => current,
     };
+  }
+
+  TripUiState _withActiveTrip(TripUiState current, Trip? activeTrip) {
+    return switch (current) {
+      PickupSelectionState() => PickupSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: activeTrip,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      DestinationSelectionState() => DestinationSelectionState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: activeTrip,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      TripPreviewState() => TripPreviewState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: activeTrip,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      RequestSubmittingState() => RequestSubmittingState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: activeTrip,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+      ),
+      MatchingSearchingState() => MatchingSearchingState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      AssignedPendingState() => AssignedPendingState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      DriverEnRouteState() => DriverEnRouteState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      ArrivedAtPickupState() => ArrivedAtPickupState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      InTripState() => InTripState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      ArrivedDestinationState() => ArrivedDestinationState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      FinalizationWindowState() => FinalizationWindowState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      CompletedReceiptState() => CompletedReceiptState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      CanceledState() => CanceledState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      DriverCanceledState() => DriverCanceledState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      MatchFailedState() => MatchFailedState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      RecoveryRequiredState() => RecoveryRequiredState(
+        activeTrip: activeTrip,
+        followModeRevision: current.followModeRevision,
+      ),
+      NoActiveTrip() => NoActiveTrip(
+        followModeRevision: current.followModeRevision,
+      ),
+    };
+  }
+
+  TripUiState _resolveTransitionState(TripUiState next) {
+    if (next.activeTrip != null || next is NoActiveTrip) {
+      return next;
+    }
+    final currentActiveTrip = state.activeTrip;
+    if (currentActiveTrip == null) {
+      return next;
+    }
+    return _withActiveTrip(next, currentActiveTrip);
   }
 
   static final Map<Type, Set<Type>> _allowedTransitions = {
