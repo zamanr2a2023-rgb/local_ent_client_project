@@ -67,6 +67,8 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   _SheetScrimMode _scrimMode = _SheetScrimMode.none;
   bool _isKeyboardVisible = false;
 
+  double get currentExtent => _currentExtent;
+
   @override
   void initState() {
     super.initState();
@@ -326,6 +328,51 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
 
     // Back not handled by sheet; caller should delegate to controller
     return false;
+  }
+
+  bool collapseTo(double target) {
+    final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    final isTargetAllowed = allowedSnaps.contains(target);
+    final isAtTarget =
+        (_currentExtent - target).abs() <= AppSheetTokens.snapTolerance;
+
+    if (!isTargetAllowed) {
+      log(
+        'AppSheetScaffold: [DENIED] collapse target '
+        '${target.toStringAsFixed(2)} not in allowed snaps '
+        '[${allowedSnaps.map((snap) => snap.toStringAsFixed(2)).join(", ")}].',
+        name: 'AppSheetScaffold',
+      );
+      return false;
+    }
+
+    if (isAtTarget) {
+      log(
+        'AppSheetScaffold: collapse target already reached '
+        '(${target.toStringAsFixed(2)}).',
+        name: 'AppSheetScaffold',
+      );
+      return true;
+    }
+
+    if (_currentExtent < target - AppSheetTokens.snapTolerance) {
+      log(
+        'AppSheetScaffold: collapse target '
+        '${target.toStringAsFixed(2)} ignored (current extent '
+        '${_currentExtent.toStringAsFixed(2)} is below target).',
+        name: 'AppSheetScaffold',
+      );
+      return false;
+    }
+
+    log(
+      'AppSheetScaffold: collapsing to '
+      '${target.toStringAsFixed(2)} from '
+      '${_currentExtent.toStringAsFixed(2)}.',
+      name: 'AppSheetScaffold',
+    );
+    _animateToSnap(target);
+    return true;
   }
 
   bool _handleSheetNotification(DraggableScrollableNotification notification) {
