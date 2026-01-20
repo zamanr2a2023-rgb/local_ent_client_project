@@ -13,6 +13,7 @@ class AppSearchField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
+    this.enableInteractiveSelection = true,
   });
 
   final TextEditingController? controller;
@@ -23,6 +24,7 @@ class AppSearchField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool enabled;
+  final bool enableInteractiveSelection;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class AppSearchField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       enabled: enabled,
+      enableInteractiveSelection: enableInteractiveSelection,
     );
   }
 }

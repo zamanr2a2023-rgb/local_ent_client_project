@@ -44,6 +44,8 @@ class DestinationSelectionSheet extends StatelessWidget {
             helperText: l10n.destinationInputHelper,
             prefixIcon: const Icon(Icons.place_outlined),
             textInputAction: TextInputAction.done,
+            readOnly: true,
+            enableInteractiveSelection: false,
           ),
           SizedBox(height: AppSpacingSemantics.gapInline),
           Text(
