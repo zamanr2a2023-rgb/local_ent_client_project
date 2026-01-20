@@ -1863,6 +1863,12 @@ abstract class AppLocalizations {
   /// **'Trip receipt'**
   String get tripReceiptTitle;
 
+  /// No description provided for @tripReceiptBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare breakdown'**
+  String get tripReceiptBreakdownTitle;
+
   /// No description provided for @totalFareLabel.
   ///
   /// In en, this message translates to:

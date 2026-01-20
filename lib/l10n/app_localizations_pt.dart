@@ -999,6 +999,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripReceiptTitle => 'Recibo da viagem';
 
   @override
+  String get tripReceiptBreakdownTitle => 'Detalhe da tarifa';
+
+  @override
   String get totalFareLabel => 'Valor total';
 
   @override
@@ -3390,6 +3393,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripReceiptTitle => 'Recibo da viagem';
+
+  @override
+  String get tripReceiptBreakdownTitle => 'Detalhe da tarifa';
 
   @override
   String get totalFareLabel => 'Valor total';

@@ -423,6 +423,7 @@
   },
   "tripIdTitle": "Trip ID",
   "tripReceiptTitle": "Trip receipt",
+  "tripReceiptBreakdownTitle": "Fare breakdown",
   "totalFareLabel": "Total fare",
   "fareMultiplierLabel": "Fare multiplier",
   "doneCta": "Done",

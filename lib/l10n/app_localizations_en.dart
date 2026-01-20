@@ -978,6 +978,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripReceiptTitle => 'Trip receipt';
 
   @override
+  String get tripReceiptBreakdownTitle => 'Fare breakdown';
+
+  @override
   String get totalFareLabel => 'Total fare';
 
   @override

@@ -1001,6 +1001,7 @@
   },
   "tripIdTitle": "ID da viagem",
   "tripReceiptTitle": "Recibo da viagem",
+  "tripReceiptBreakdownTitle": "Detalhe da tarifa",
   "totalFareLabel": "Valor total",
   "fareMultiplierLabel": "Multiplicador da tarifa",
   "doneCta": "Concluir",
