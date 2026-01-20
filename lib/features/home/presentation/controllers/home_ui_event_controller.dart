@@ -179,6 +179,18 @@ class HomeUiEventController {
       _tripUiCubit.updatePickupLabel(label);
     } else {
       _searchCubit.setDestinationQuery(label);
+      final current = _tripUiCubit.state;
+      if (current is NoActiveTrip) {
+        _tripUiCubit.transitionTo(
+          PickupSelectionState(
+            selectedDestination: point,
+            pickupLabel: current.pickupLabel,
+            destinationLabel: label,
+          ),
+        );
+        _tripUiCubit.updateDestinationLabel(label);
+        return;
+      }
       _tripUiCubit.updateDestinationPoint(point);
       _tripUiCubit.updateDestinationLabel(label);
     }
