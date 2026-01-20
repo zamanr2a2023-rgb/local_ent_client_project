@@ -27,8 +27,18 @@ class TripMapStateMapper {
   }) {
     final pickup = activeTrip?.pickup ?? fallbackPickup;
     final destination = activeTrip?.dropoff ?? fallbackDestination;
+    final driverMarkers = overlay.showDrivers
+        ? _buildDriverMarkers(drivers)
+        : <Marker>{};
+    final activeDriverMarker = overlay.showDrivers
+        ? _buildActiveDriverMarker(
+            activeTrip: activeTrip,
+            drivers: drivers,
+          )
+        : null;
     final markers = <Marker>{
-      if (overlay.showDrivers) ..._buildDriverMarkers(drivers),
+      if (overlay.showDrivers) ...driverMarkers,
+      if (activeDriverMarker != null) activeDriverMarker,
       if (overlay.showPickupPin)
         _buildPin(id: 'pickup', position: pickup, label: pickupLabel),
       if (overlay.showDestinationPin)
@@ -81,6 +91,38 @@ class TripMapStateMapper {
     );
 
     return mapState;
+  }
+
+  Marker? _buildActiveDriverMarker({
+    required Trip? activeTrip,
+    required List<DriverLocation> drivers,
+  }) {
+    final trip = activeTrip;
+    final driverId = trip?.driverId;
+    if (trip == null || driverId == null) {
+      return null;
+    }
+    if (drivers.any((driver) => driver.id == driverId)) {
+      return null;
+    }
+    final position = _activeDriverPosition(trip);
+    log(
+      'TripMapStateMapper: active driver $driverId not in available list; '
+      'deriving marker from ${position.source}.',
+      name: 'TripMapStateMapper',
+    );
+    return Marker(
+      markerId: MarkerId('active-driver-$driverId'),
+      position: LatLng(position.point.latitude, position.point.longitude),
+    );
+  }
+
+  _ActiveDriverPosition _activeDriverPosition(Trip trip) {
+    final routePoints = trip.routePoints;
+    if (routePoints.isNotEmpty) {
+      return _ActiveDriverPosition(routePoints.last, 'route');
+    }
+    return _ActiveDriverPosition(trip.pickup, 'pickup');
   }
 
   Set<Marker> _buildDriverMarkers(List<DriverLocation> drivers) {
@@ -189,4 +231,11 @@ class TripMapStateMapper {
     }
     return null;
   }
+}
+
+class _ActiveDriverPosition {
+  const _ActiveDriverPosition(this.point, this.source);
+
+  final GeoPoint point;
+  final String source;
 }
