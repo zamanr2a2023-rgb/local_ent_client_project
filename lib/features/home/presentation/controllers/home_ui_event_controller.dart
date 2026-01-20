@@ -9,6 +9,7 @@ import '../../../../app/home/controller/home_trip_controller.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../../../../app/home/models/ui_event.dart' as ui_event;
 import '../../../../app/home/widgets/cancel_confirm_sheet.dart';
+import '../../../home/domain/entities/trip_preview.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../bloc/home_search_cubit.dart';
 import '../bloc/trip_ui_cubit.dart';
@@ -175,9 +176,11 @@ class HomeUiEventController {
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
+      _tripUiCubit.updatePickupLabel(label);
     } else {
       _searchCubit.setDestinationQuery(label);
       _tripUiCubit.updateDestinationPoint(point);
+      _tripUiCubit.updateDestinationLabel(label);
     }
   }
 
@@ -237,6 +240,7 @@ class HomeUiEventController {
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);
+      _tripUiCubit.updatePickupLabel(label);
       return;
     }
 
@@ -244,11 +248,17 @@ class HomeUiEventController {
     final current = _tripUiCubit.state;
     if (current is NoActiveTrip) {
       _tripUiCubit.transitionTo(
-        PickupSelectionState(selectedDestination: point),
+        PickupSelectionState(
+          selectedDestination: point,
+          pickupLabel: current.pickupLabel,
+          destinationLabel: label,
+        ),
       );
+      _tripUiCubit.updateDestinationLabel(label);
       return;
     }
     _tripUiCubit.updateDestinationPoint(point);
+    _tripUiCubit.updateDestinationLabel(label);
   }
 
   void _confirmPickup() {
@@ -266,6 +276,8 @@ class HomeUiEventController {
         DestinationSelectionState(
           selectedPickup: current.selectedPickup,
           selectedDestination: current.selectedDestination,
+          pickupLabel: current.pickupLabel,
+          destinationLabel: current.destinationLabel,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -291,6 +303,8 @@ class HomeUiEventController {
           TripPreviewState(
             selectedPickup: pickup,
             selectedDestination: destination,
+            pickupLabel: current.pickupLabel,
+            destinationLabel: current.destinationLabel,
             previewRoute: current.previewRoute,
             previewEstimate: current.previewEstimate,
             previewCancellationPolicy: current.previewCancellationPolicy,
@@ -318,6 +332,8 @@ class HomeUiEventController {
       PickupSelectionState(
         selectedPickup: current.pickupPoint,
         selectedDestination: current.destinationPoint,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -337,6 +353,8 @@ class HomeUiEventController {
       DestinationSelectionState(
         selectedPickup: current.pickupPoint,
         selectedDestination: current.destinationPoint,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -359,6 +377,8 @@ class HomeUiEventController {
       PickupSelectionState(
         selectedPickup: pickup,
         selectedDestination: destination,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -381,6 +401,8 @@ class HomeUiEventController {
       DestinationSelectionState(
         selectedPickup: pickup,
         selectedDestination: destination,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -416,6 +438,9 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     final point = await _tripUiCubit.fetchLatestPickupPoint();
+    if (!context.mounted) {
+      return;
+    }
     if (point == null) {
       log(
         'HomeUiEventController: current location unavailable.',
@@ -435,6 +460,8 @@ class HomeUiEventController {
         PickupSelectionState(
           selectedPickup: point,
           selectedDestination: current.destinationPoint,
+          pickupLabel: current.pickupLabel,
+          destinationLabel: current.destinationLabel,
           previewRoute: current.previewRoute,
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
@@ -457,15 +484,12 @@ class HomeUiEventController {
     }
 
     final locale = Localizations.localeOf(context).toLanguageTag();
-    log(
-      'HomeUiEventController: resolving pickup address label '
-      'locale=$locale.',
-      name: 'HomeUiEventController',
-    );
-    _searchCubit.resolvePickupLabelFromPoint(point: point, locale: locale);
-    log(
-      'HomeUiEventController: map focus intent refreshed for pickup.',
-      name: 'HomeUiEventController',
+    _searchCubit.resolvePickupLabelFromPoint(
+      point: point,
+      locale: locale,
+      onResolved: (label) {
+        _tripUiCubit.updatePickupLabel(label ?? '');
+      },
     );
   }
 
@@ -598,7 +622,13 @@ class HomeUiEventController {
     );
     _tripUiCubit.updatePickupPoint(point);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    _searchCubit.resolvePickupLabelFromPoint(point: point, locale: locale);
+    _searchCubit.resolvePickupLabelFromPoint(
+      point: point,
+      locale: locale,
+      onResolved: (label) {
+        _tripUiCubit.updatePickupLabel(label ?? '');
+      },
+    );
   }
 
   void _handleDestinationMoved(BuildContext context, GeoPoint point) {
@@ -609,7 +639,13 @@ class HomeUiEventController {
     );
     _tripUiCubit.updateDestinationPoint(point);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    _searchCubit.resolveDestinationLabelFromPoint(point: point, locale: locale);
+    _searchCubit.resolveDestinationLabelFromPoint(
+      point: point,
+      locale: locale,
+      onResolved: (label) {
+        _tripUiCubit.updateDestinationLabel(label ?? '');
+      },
+    );
   }
 
   void _handleFollowModeRequested() {

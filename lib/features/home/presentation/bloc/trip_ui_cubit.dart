@@ -28,6 +28,7 @@ import '../../../trips/domain/use_cases/can_request_extension.dart';
 import '../../../trips/domain/use_cases/cancel_trip_by_client.dart';
 import '../../../trips/domain/use_cases/create_immediate_trip_request.dart';
 import '../../../trips/domain/use_cases/request_trip_extension.dart';
+import '../../../trips/domain/use_cases/trip_cancellation_exceptions.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../mappers/trip_ui_state_mapper.dart';
 
@@ -358,6 +359,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: '',
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -379,6 +382,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: '',
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -400,6 +405,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: '',
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -468,6 +475,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: '',
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -489,6 +498,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: '',
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -510,6 +521,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: '',
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -532,6 +545,33 @@ class TripUiCubit extends Cubit<TripUiState> {
       );
     }
     unawaited(_refreshPreviewData());
+  }
+
+  void updatePickupLabel(String label) {
+    final resolved = label.trim();
+    if (state.pickupLabel == resolved) {
+      return;
+    }
+    final next = _withRequestData(state, pickupLabel: resolved);
+    emit(next);
+    log(
+      'TripUiCubit: pickup label updated state=${next.name} label="$resolved".',
+      name: 'TripUiCubit',
+    );
+  }
+
+  void updateDestinationLabel(String label) {
+    final resolved = label.trim();
+    if (state.destinationLabel == resolved) {
+      return;
+    }
+    final next = _withRequestData(state, destinationLabel: resolved);
+    emit(next);
+    log(
+      'TripUiCubit: destination label updated '
+      'state=${next.name} label="$resolved".',
+      name: 'TripUiCubit',
+    );
   }
 
   Future<void> requestExtension() async {
@@ -599,6 +639,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         selectedPickup: pickupPoint,
         selectedDestination: selectedDestination,
         activeTrip: current.activeTrip,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -623,6 +665,8 @@ class TripUiCubit extends Cubit<TripUiState> {
             selectedPickup: pickup,
             selectedDestination: destinationPoint,
             activeTrip: current.activeTrip,
+            pickupLabel: current.pickupLabel,
+            destinationLabel: current.destinationLabel,
             previewRoute: current.previewRoute,
             previewEstimate: current.previewEstimate,
             previewCancellationPolicy: current.previewCancellationPolicy,
@@ -653,6 +697,8 @@ class TripUiCubit extends Cubit<TripUiState> {
     transitionTo(
       InTripState(
         activeTrip: current.activeTrip,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision + 1,
       ),
     );
@@ -687,6 +733,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -724,7 +772,13 @@ class TripUiCubit extends Cubit<TripUiState> {
         error: error,
         stackTrace: stackTrace,
       );
-      transitionTo(MatchFailedState(activeTrip: state.activeTrip));
+      transitionTo(
+        MatchFailedState(
+          activeTrip: state.activeTrip,
+          pickupLabel: state.pickupLabel,
+          destinationLabel: state.destinationLabel,
+        ),
+      );
     }
   }
 
@@ -990,7 +1044,7 @@ class TripUiCubit extends Cubit<TripUiState> {
     }
     _policyLoadFuture = _cancellationPolicyService
         .fetchPolicy()
-        .then((policy) {
+        .then<HomeTripCancellationPolicy?>((policy) {
           log(
             'TripUiCubit: cancellation policy loaded for preview.',
             name: 'TripUiCubit',
@@ -1013,8 +1067,8 @@ class TripUiCubit extends Cubit<TripUiState> {
           return null;
         })
         .whenComplete(() {
-    _policyLoadFuture = null;
-  });
+          _policyLoadFuture = null;
+        });
     return _policyLoadFuture!;
   }
 
@@ -1029,6 +1083,8 @@ class TripUiCubit extends Cubit<TripUiState> {
     bool? canRequestExtension,
     bool? isCancelling,
     bool? cancelFailed,
+    String? pickupLabel,
+    String? destinationLabel,
   }) {
     final resolvedMapStatus = mapStatus ?? current.mapStatus;
     final resolvedFailureReason = mapFailureReason ?? current.mapFailureReason;
@@ -1041,6 +1097,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension ?? current.canRequestExtension;
     final resolvedIsCancelling = isCancelling ?? current.isCancelling;
     final resolvedCancelFailed = cancelFailed ?? current.cancelFailed;
+    final resolvedPickupLabel = pickupLabel ?? current.pickupLabel;
+    final resolvedDestinationLabel = destinationLabel ?? current.destinationLabel;
 
     return switch (current) {
       PickupSelectionState() => PickupSelectionState(
@@ -1056,6 +1114,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -1076,6 +1136,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -1096,6 +1158,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -1116,6 +1180,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         previewRoute: current.previewRoute,
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
@@ -1134,6 +1200,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       AssignedPendingState() => AssignedPendingState(
@@ -1147,6 +1215,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       DriverEnRouteState() => DriverEnRouteState(
@@ -1160,6 +1230,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       ArrivedAtPickupState() => ArrivedAtPickupState(
@@ -1173,6 +1245,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       InTripState() => InTripState(
@@ -1186,6 +1260,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       ArrivedDestinationState() => ArrivedDestinationState(
@@ -1199,6 +1275,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       FinalizationWindowState() => FinalizationWindowState(
@@ -1212,6 +1290,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       CompletedReceiptState() => CompletedReceiptState(
@@ -1225,6 +1305,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       CanceledState() => CanceledState(
@@ -1238,6 +1320,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       DriverCanceledState() => DriverCanceledState(
@@ -1251,6 +1335,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       MatchFailedState() => MatchFailedState(
@@ -1264,6 +1350,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       RecoveryRequiredState() => RecoveryRequiredState(
@@ -1277,6 +1365,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       NoActiveTrip() => NoActiveTrip(
@@ -1290,6 +1380,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: resolvedCanRequestExtension,
         isCancelling: resolvedIsCancelling,
         cancelFailed: resolvedCancelFailed,
+        pickupLabel: resolvedPickupLabel,
+        destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
       ),
     };
@@ -1331,6 +1423,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -1351,6 +1445,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -1371,6 +1467,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -1391,6 +1489,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         previewRoute: resolvedPreviewRoute,
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
@@ -1495,6 +1595,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       AssignedPendingState() => AssignedPendingState(
@@ -1508,6 +1610,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       DriverEnRouteState() => DriverEnRouteState(
@@ -1521,6 +1625,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       ArrivedAtPickupState() => ArrivedAtPickupState(
@@ -1534,6 +1640,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       InTripState() => InTripState(
@@ -1547,6 +1655,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       ArrivedDestinationState() => ArrivedDestinationState(
@@ -1560,6 +1670,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       FinalizationWindowState() => FinalizationWindowState(
@@ -1573,6 +1685,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       CompletedReceiptState() => CompletedReceiptState(
@@ -1586,6 +1700,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       CanceledState() => CanceledState(
@@ -1599,6 +1715,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       DriverCanceledState() => DriverCanceledState(
@@ -1612,6 +1730,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       MatchFailedState() => MatchFailedState(
@@ -1625,6 +1745,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       RecoveryRequiredState() => RecoveryRequiredState(
@@ -1638,6 +1760,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
       NoActiveTrip() => NoActiveTrip(
@@ -1650,6 +1774,8 @@ class TripUiCubit extends Cubit<TripUiState> {
         canRequestExtension: current.canRequestExtension,
         isCancelling: current.isCancelling,
         cancelFailed: current.cancelFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
       ),
     };

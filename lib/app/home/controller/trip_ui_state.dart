@@ -13,6 +13,8 @@ sealed class TripUiState {
   const TripUiState({
     this.activeTrip,
     this.followModeRevision = 0,
+    this.pickupLabel = '',
+    this.destinationLabel = '',
     this.previewRoute,
     this.previewEstimate,
     this.previewCancellationPolicy,
@@ -39,6 +41,12 @@ sealed class TripUiState {
 
   /// Active trip data from domain updates, when available.
   final Trip? activeTrip;
+
+  /// Display label for pickup location.
+  final String pickupLabel;
+
+  /// Display label for destination location.
+  final String destinationLabel;
 
   /// Current map availability status.
   final TripUiMapStatus mapStatus;
@@ -92,6 +100,8 @@ sealed class TripUiState {
         other.runtimeType == runtimeType &&
         other.activeTrip == activeTrip &&
         other.followModeRevision == followModeRevision &&
+        other.pickupLabel == pickupLabel &&
+        other.destinationLabel == destinationLabel &&
         other.mapStatus == mapStatus &&
         other.mapFailureReason == mapFailureReason &&
         other.drivers == drivers &&
@@ -113,6 +123,8 @@ sealed class TripUiState {
     runtimeType,
     activeTrip,
     followModeRevision,
+    pickupLabel,
+    destinationLabel,
     mapStatus,
     mapFailureReason,
     drivers,
@@ -145,6 +157,8 @@ final class NoActiveTrip extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -166,6 +180,8 @@ final class PickupSelectionState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -192,6 +208,8 @@ final class PickupSelectionState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.pickupLabel == pickupLabel &&
+        other.destinationLabel == destinationLabel &&
         other.mapStatus == mapStatus &&
         other.mapFailureReason == mapFailureReason &&
         other.drivers == drivers &&
@@ -214,6 +232,8 @@ final class PickupSelectionState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    pickupLabel,
+    destinationLabel,
     mapStatus,
     mapFailureReason,
     drivers,
@@ -246,6 +266,8 @@ final class DestinationSelectionState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -272,6 +294,8 @@ final class DestinationSelectionState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.pickupLabel == pickupLabel &&
+        other.destinationLabel == destinationLabel &&
         other.mapStatus == mapStatus &&
         other.mapFailureReason == mapFailureReason &&
         other.drivers == drivers &&
@@ -294,6 +318,8 @@ final class DestinationSelectionState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    pickupLabel,
+    destinationLabel,
     mapStatus,
     mapFailureReason,
     drivers,
@@ -326,6 +352,8 @@ final class TripPreviewState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -352,6 +380,8 @@ final class TripPreviewState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.pickupLabel == pickupLabel &&
+        other.destinationLabel == destinationLabel &&
         other.mapStatus == mapStatus &&
         other.mapFailureReason == mapFailureReason &&
         other.drivers == drivers &&
@@ -374,6 +404,8 @@ final class TripPreviewState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    pickupLabel,
+    destinationLabel,
     mapStatus,
     mapFailureReason,
     drivers,
@@ -406,6 +438,8 @@ final class RequestSubmittingState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -432,6 +466,8 @@ final class RequestSubmittingState extends TripUiState {
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
         other.activeTrip == activeTrip &&
+        other.pickupLabel == pickupLabel &&
+        other.destinationLabel == destinationLabel &&
         other.mapStatus == mapStatus &&
         other.mapFailureReason == mapFailureReason &&
         other.drivers == drivers &&
@@ -454,6 +490,8 @@ final class RequestSubmittingState extends TripUiState {
     selectedPickup,
     selectedDestination,
     activeTrip,
+    pickupLabel,
+    destinationLabel,
     mapStatus,
     mapFailureReason,
     drivers,
@@ -484,6 +522,8 @@ final class MatchingSearchingState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -503,6 +543,8 @@ final class AssignedPendingState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -522,6 +564,8 @@ final class DriverEnRouteState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -541,6 +585,8 @@ final class ArrivedAtPickupState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -560,6 +606,8 @@ final class InTripState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -579,6 +627,8 @@ final class ArrivedDestinationState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -598,6 +648,8 @@ final class FinalizationWindowState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -617,6 +669,8 @@ final class CompletedReceiptState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -636,6 +690,8 @@ final class CanceledState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -655,6 +711,8 @@ final class DriverCanceledState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -674,6 +732,8 @@ final class MatchFailedState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
@@ -693,6 +753,8 @@ final class RecoveryRequiredState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.pickupLabel,
+    super.destinationLabel,
     super.followModeRevision,
   });
 
