@@ -1,8 +1,10 @@
 import '../../../features/home/domain/entities/trip_preview.dart';
 import '../../../features/trips/domain/entities/geo_point.dart';
+import '../../../features/trips/domain/entities/trip.dart';
 
 sealed class TripUiState {
   const TripUiState({
+    this.activeTrip,
     this.followModeRevision = 0,
     this.previewRoute,
     this.previewEstimate,
@@ -18,6 +20,9 @@ sealed class TripUiState {
 
   /// Destination location - only populated in states after selection
   GeoPoint? get destinationPoint => null;
+
+  /// Active trip data from domain updates, when available.
+  final Trip? activeTrip;
 
   /// Preview route data - only populated when preview is available
   final HomeTripRoute? previewRoute;
@@ -40,6 +45,7 @@ sealed class TripUiState {
   bool operator ==(Object other) {
     return other is TripUiState &&
         other.runtimeType == runtimeType &&
+        other.activeTrip == activeTrip &&
         other.followModeRevision == followModeRevision &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
@@ -51,6 +57,7 @@ sealed class TripUiState {
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    activeTrip,
     followModeRevision,
     previewRoute,
     previewEstimate,
@@ -64,7 +71,7 @@ sealed class TripUiState {
 }
 
 final class NoActiveTrip extends TripUiState {
-  const NoActiveTrip({super.followModeRevision});
+  const NoActiveTrip({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'noActiveTrip';
@@ -74,6 +81,7 @@ final class PickupSelectionState extends TripUiState {
   const PickupSelectionState({
     this.selectedPickup,
     this.selectedDestination,
+    super.activeTrip,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -99,6 +107,7 @@ final class PickupSelectionState extends TripUiState {
     return other is PickupSelectionState &&
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
+        other.activeTrip == activeTrip &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -111,6 +120,7 @@ final class PickupSelectionState extends TripUiState {
   int get hashCode => Object.hash(
     selectedPickup,
     selectedDestination,
+    activeTrip,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -124,6 +134,7 @@ final class DestinationSelectionState extends TripUiState {
   const DestinationSelectionState({
     this.selectedPickup,
     this.selectedDestination,
+    super.activeTrip,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -149,6 +160,7 @@ final class DestinationSelectionState extends TripUiState {
     return other is DestinationSelectionState &&
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
+        other.activeTrip == activeTrip &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -161,6 +173,7 @@ final class DestinationSelectionState extends TripUiState {
   int get hashCode => Object.hash(
     selectedPickup,
     selectedDestination,
+    activeTrip,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -174,6 +187,7 @@ final class TripPreviewState extends TripUiState {
   const TripPreviewState({
     required this.selectedPickup,
     required this.selectedDestination,
+    super.activeTrip,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -199,6 +213,7 @@ final class TripPreviewState extends TripUiState {
     return other is TripPreviewState &&
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
+        other.activeTrip == activeTrip &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -211,6 +226,7 @@ final class TripPreviewState extends TripUiState {
   int get hashCode => Object.hash(
     selectedPickup,
     selectedDestination,
+    activeTrip,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -224,6 +240,7 @@ final class RequestSubmittingState extends TripUiState {
   const RequestSubmittingState({
     required this.selectedPickup,
     required this.selectedDestination,
+    super.activeTrip,
     super.previewRoute,
     super.previewEstimate,
     super.previewCancellationPolicy,
@@ -249,6 +266,7 @@ final class RequestSubmittingState extends TripUiState {
     return other is RequestSubmittingState &&
         other.selectedPickup == selectedPickup &&
         other.selectedDestination == selectedDestination &&
+        other.activeTrip == activeTrip &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -261,6 +279,7 @@ final class RequestSubmittingState extends TripUiState {
   int get hashCode => Object.hash(
     selectedPickup,
     selectedDestination,
+    activeTrip,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
@@ -271,84 +290,87 @@ final class RequestSubmittingState extends TripUiState {
 }
 
 final class MatchingSearchingState extends TripUiState {
-  const MatchingSearchingState({super.followModeRevision});
+  const MatchingSearchingState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'matchingSearching';
 }
 
 final class AssignedPendingState extends TripUiState {
-  const AssignedPendingState({super.followModeRevision});
+  const AssignedPendingState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'assignedPending';
 }
 
 final class DriverEnRouteState extends TripUiState {
-  const DriverEnRouteState({super.followModeRevision});
+  const DriverEnRouteState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'driverEnRoute';
 }
 
 final class ArrivedAtPickupState extends TripUiState {
-  const ArrivedAtPickupState({super.followModeRevision});
+  const ArrivedAtPickupState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'arrivedAtPickup';
 }
 
 final class InTripState extends TripUiState {
-  const InTripState({super.followModeRevision});
+  const InTripState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'inTrip';
 }
 
 final class ArrivedDestinationState extends TripUiState {
-  const ArrivedDestinationState({super.followModeRevision});
+  const ArrivedDestinationState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'arrivedDestination';
 }
 
 final class FinalizationWindowState extends TripUiState {
-  const FinalizationWindowState({super.followModeRevision});
+  const FinalizationWindowState({
+    super.activeTrip,
+    super.followModeRevision,
+  });
 
   @override
   String get name => 'finalizationWindow';
 }
 
 final class CompletedReceiptState extends TripUiState {
-  const CompletedReceiptState({super.followModeRevision});
+  const CompletedReceiptState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'completedReceipt';
 }
 
 final class CanceledState extends TripUiState {
-  const CanceledState({super.followModeRevision});
+  const CanceledState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'canceled';
 }
 
 final class DriverCanceledState extends TripUiState {
-  const DriverCanceledState({super.followModeRevision});
+  const DriverCanceledState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'driverCanceled';
 }
 
 final class MatchFailedState extends TripUiState {
-  const MatchFailedState({super.followModeRevision});
+  const MatchFailedState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'matchFailed';
 }
 
 final class RecoveryRequiredState extends TripUiState {
-  const RecoveryRequiredState({super.followModeRevision});
+  const RecoveryRequiredState({super.activeTrip, super.followModeRevision});
 
   @override
   String get name => 'recoveryRequired';

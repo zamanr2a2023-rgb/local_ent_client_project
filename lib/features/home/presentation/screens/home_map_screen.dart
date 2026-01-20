@@ -38,6 +38,7 @@ import '../../../trips/domain/use_cases/request_trip_extension.dart';
 import '../../../trips/domain/use_cases/watch_trip.dart';
 import '../../../trips/domain/repositories/trips_repository.dart';
 import '../../../trips/domain/entities/geo_point.dart';
+import '../../../trips/domain/entities/trip.dart';
 import '../../../../app/home/controller/trip_ui_state.dart';
 import '../bloc/client_request_ride_cubit.dart';
 import '../bloc/home_search_cubit.dart';
@@ -201,10 +202,10 @@ class _HomeMapViewState extends State<_HomeMapView>
 
         // Pickup/destination now come from TripUiState, not ClientRequestRideState
         // No defaults - user must explicitly select locations
-        final pickupPoint =
-            requestState.activeTrip?.pickup ?? tripUiState.pickupPoint;
+        final activeTrip = tripUiState.activeTrip;
+        final pickupPoint = activeTrip?.pickup ?? tripUiState.pickupPoint;
         final destinationPoint =
-            requestState.activeTrip?.dropoff ?? tripUiState.destinationPoint;
+            activeTrip?.dropoff ?? tripUiState.destinationPoint;
 
         // Format labels with fallback to "Not selected"
         final pickupLabel = pickupPoint != null
@@ -225,7 +226,7 @@ class _HomeMapViewState extends State<_HomeMapView>
         final mapState = _tripMapStateMapper.fromOverlay(
           overlay: mapOverlay,
           drivers: requestState.drivers,
-          activeTrip: requestState.activeTrip,
+          activeTrip: activeTrip,
           defaultCamera: _defaultCamera,
           fallbackPickup:
               pickupPoint ??
@@ -286,6 +287,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                       context,
                       requestState,
                       tripUiState,
+                      activeTrip,
                       searchState,
                       onEvent,
                     );
@@ -372,6 +374,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     BuildContext context,
     ClientRequestRideState state,
     TripUiState tripUiState,
+    Trip? activeTrip,
     HomeSearchState searchState,
     ValueChanged<UiEvent> onEvent,
   ) {
@@ -391,19 +394,18 @@ class _HomeMapViewState extends State<_HomeMapView>
       fields: SheetBodyFields(
         pickupQuery: searchState.pickupQuery.isNotEmpty
             ? searchState.pickupQuery
-            : (state.activeTrip?.pickup ?? tripUiState.pickupPoint) != null
+            : (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
             ? formatCoordinateLabel(
                 context,
-                state.activeTrip?.pickup ?? tripUiState.pickupPoint!,
+                activeTrip?.pickup ?? tripUiState.pickupPoint!,
               )
             : '',
         destinationQuery: searchState.destinationQuery.isNotEmpty
             ? searchState.destinationQuery
-            : (state.activeTrip?.dropoff ?? tripUiState.destinationPoint) !=
-                null
+            : (activeTrip?.dropoff ?? tripUiState.destinationPoint) != null
             ? formatCoordinateLabel(
                 context,
-                state.activeTrip?.dropoff ?? tripUiState.destinationPoint!,
+                activeTrip?.dropoff ?? tripUiState.destinationPoint!,
               )
             : '',
         pickupSuggestions: _mapSuggestions(
@@ -422,7 +424,7 @@ class _HomeMapViewState extends State<_HomeMapView>
         recentLocations: _recentLocations,
         favoriteLocations: _favoriteLocations,
         tripTrackingData: TripTrackingSheetData(
-          trip: state.activeTrip,
+          trip: activeTrip,
           driverProfile: state.driverProfile,
           vehicle: state.vehicle,
           driverDetailsStatus: state.driverDetailsStatus,
@@ -433,21 +435,18 @@ class _HomeMapViewState extends State<_HomeMapView>
         tripPreviewData: tripUiState is TripPreviewState
             ? TripPreviewSheetData(
                 pickupLabel:
-                    (state.activeTrip?.pickup ?? tripUiState.pickupPoint) !=
-                        null
+                    (activeTrip?.pickup ?? tripUiState.pickupPoint) != null
                     ? formatCoordinateLabel(
                         context,
-                        state.activeTrip?.pickup ?? tripUiState.pickupPoint!,
+                        activeTrip?.pickup ?? tripUiState.pickupPoint!,
                       )
                     : '',
                 destinationLabel:
-                    (state.activeTrip?.dropoff ??
-                            tripUiState.destinationPoint) !=
+                    (activeTrip?.dropoff ?? tripUiState.destinationPoint) !=
                         null
                     ? formatCoordinateLabel(
                         context,
-                        state.activeTrip?.dropoff ??
-                            tripUiState.destinationPoint!,
+                        activeTrip?.dropoff ?? tripUiState.destinationPoint!,
                       )
                     : '',
                 estimate: tripUiState.previewEstimate,
