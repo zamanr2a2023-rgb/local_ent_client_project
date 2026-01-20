@@ -280,16 +280,34 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   /// Returns false if back should be delegated to parent/controller.
   ///
   /// Requirement B: Back priority order (strict)
-  /// This method only handles: full → half collapse (if half allowed)
-  /// Other behaviors (noop, keyboard, delegate) are handled by caller.
+  /// This method handles: noop, delegate, and full → half collapse (if allowed).
+  /// Keyboard dismissal and further delegation remain caller responsibilities.
   bool handleBackPress() {
     final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
+    final backBehavior = widget.sheet.backBehavior;
 
     log(
       'AppSheetScaffold: back press, sheet=${widget.sheet.id} '
-      'extent=${_currentExtent.toStringAsFixed(2)}.',
+      'extent=${_currentExtent.toStringAsFixed(2)} '
+      'behavior=${backBehavior.name}.',
       name: 'AppSheetScaffold',
     );
+
+    if (backBehavior == SheetBackBehavior.noop) {
+      log(
+        'AppSheetScaffold: back press ignored (noop).',
+        name: 'AppSheetScaffold',
+      );
+      return true;
+    }
+
+    if (backBehavior == SheetBackBehavior.delegate) {
+      log(
+        'AppSheetScaffold: back press delegated.',
+        name: 'AppSheetScaffold',
+      );
+      return false;
+    }
 
     // Only handle full → half collapse internally
     // Everything else (noop, collapse to smaller, delegate) is caller's responsibility
