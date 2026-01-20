@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/home/models/sheet_model.dart';
@@ -364,6 +366,7 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
 
   void _handleFocusChange() {
     if (_focusNode.hasFocus && widget.onFocus != null) {
+      log('SheetBody: destination search focused.', name: 'SheetBody');
       widget.onFocus!();
     }
   }
@@ -386,6 +389,7 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
             hintText: widget.hintText,
             textInputAction: TextInputAction.search,
             onChanged: widget.onChanged,
+            enableInteractiveSelection: false,
           ),
           if (widget.isSuggestionsLoading) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
@@ -515,6 +519,7 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
 
   void _handleFocusChange() {
     if (_focusNode.hasFocus && widget.onFocus != null) {
+      log('SheetBody: location search focused.', name: 'SheetBody');
       widget.onFocus!();
     }
   }

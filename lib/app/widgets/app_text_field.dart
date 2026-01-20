@@ -18,6 +18,8 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
+    this.readOnly = false,
+    this.enableInteractiveSelection = true,
   });
 
   final TextEditingController? controller;
@@ -35,6 +37,8 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool enabled;
+  final bool readOnly;
+  final bool enableInteractiveSelection;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +52,8 @@ class AppTextField extends StatelessWidget {
       obscureText: obscureText,
       maxLines: maxLines,
       enabled: enabled,
+      readOnly: readOnly,
+      enableInteractiveSelection: enableInteractiveSelection,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       decoration: InputDecoration(
