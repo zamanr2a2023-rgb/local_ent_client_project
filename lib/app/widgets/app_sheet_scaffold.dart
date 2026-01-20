@@ -485,6 +485,13 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
   ///
   /// Called by search field widgets via onSearchFocus callback.
   void expandToFullOnSearchFocus() {
+    if (!widget.sheet.expandsOnKeyboard) {
+      log(
+        'AppSheetScaffold: search focus ignored (expandsOnKeyboard=false).',
+        name: 'AppSheetScaffold',
+      );
+      return;
+    }
     final allowedSnaps = widget.sheet.allowedSnapPoints ?? widget.snapPoints;
     final target = AppSheetTokens.full;
 
@@ -504,6 +511,27 @@ class _AppSheetScaffoldState extends State<AppSheetScaffold> {
 
     log(
       'AppSheetScaffold: search focus detected, expanding to full.',
+      name: 'AppSheetScaffold',
+    );
+    _animateToSnap(target);
+  }
+
+  void expandToNextAllowedSnap() {
+    final allowedSnaps = _sortedSnapPoints(
+      widget.sheet.allowedSnapPoints ?? widget.snapPoints,
+    );
+    final current = _currentExtent;
+    final target = allowedSnaps.firstWhere(
+      (snap) => snap > current + AppSheetTokens.snapTolerance,
+      orElse: () => allowedSnaps.last,
+    );
+    if ((current - target).abs() <= AppSheetTokens.snapTolerance) {
+      return;
+    }
+    log(
+      'AppSheetScaffold: expanding to next snap '
+      '${target.toStringAsFixed(2)} from '
+      '${current.toStringAsFixed(2)}.',
       name: 'AppSheetScaffold',
     );
     _animateToSnap(target);

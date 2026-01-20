@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/entities/trip_preview.dart';
 import '../../../../../app/home/models/sheet_model.dart';
+import '../../../../../app/l10n/app_localizations.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
@@ -90,121 +91,86 @@ class TripPreviewSheet extends StatelessWidget {
                   if (previewData.isMockData)
                     SizedBox(height: AppSpacingSemantics.gapStack),
 
-                  // Loading state when estimating
-                  if (previewData.isEstimating)
-                    Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppSpacingSemantics.gapStack),
-                        child: Column(
-                          children: [
-                            const CircularProgressIndicator(),
-                            SizedBox(height: AppSpacingSemantics.gapInline),
-                            Text(l10n.estimatingMessage),
-                          ],
-                        ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Pickup location
+                      _LocationBlock(
+                        icon: Icons.my_location_outlined,
+                        label: l10n.pickupLabel,
+                        value: previewData.pickupLabel,
                       ),
-                    )
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Pickup location
-                        _LocationBlock(
-                          icon: Icons.my_location_outlined,
-                          label: l10n.pickupLabel,
-                          value: previewData.pickupLabel,
-                        ),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
+
+                      // Destination location
+                      _LocationBlock(
+                        icon: Icons.place_outlined,
+                        label: l10n.destinationInputLabel,
+                        value: previewData.destinationLabel,
+                      ),
+                      SizedBox(height: AppSpacingSemantics.gapStack),
+
+                      AppButton(
+                        label: l10n.editPickupAction,
+                        onPressed: isRequesting ? null : onEditPickup,
+                        isFullWidth: true,
+                        variant: AppButtonVariant.secondary,
+                      ),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
+                      AppButton(
+                        label: l10n.editDestinationAction,
+                        onPressed: isRequesting ? null : onEditDestination,
+                        isFullWidth: true,
+                        variant: AppButtonVariant.secondary,
+                      ),
+                      SizedBox(height: AppSpacingSemantics.gapStack),
+
+                      // Fare estimate
+                      _PreviewDetailRow(
+                        label: l10n.tripPreviewEstimatedFareLabel,
+                        value: _estimateValue(context, previewData),
+                      ),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
+
+                      // ETA to pickup
+                      _PreviewDetailRow(
+                        label: l10n.tripPreviewEstimatedEtaLabel,
+                        value: _etaValue(l10n, previewData),
+                      ),
+                      if (previewData.isEstimating) ...[
                         SizedBox(height: AppSpacingSemantics.gapInline),
-
-                        // Destination location
-                        _LocationBlock(
-                          icon: Icons.place_outlined,
-                          label: l10n.destinationInputLabel,
-                          value: previewData.destinationLabel,
+                        Text(
+                          l10n.tripPreviewCalculatingMessage,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
-                        SizedBox(height: AppSpacingSemantics.gapStack),
-
-                        AppButton(
-                          label: l10n.editPickupAction,
-                          onPressed: isRequesting ? null : onEditPickup,
-                          isFullWidth: true,
-                          variant: AppButtonVariant.secondary,
-                        ),
-                        SizedBox(height: AppSpacingSemantics.gapInline),
-                        AppButton(
-                          label: l10n.editDestinationAction,
-                          onPressed: isRequesting ? null : onEditDestination,
-                          isFullWidth: true,
-                          variant: AppButtonVariant.secondary,
-                        ),
-                        SizedBox(height: AppSpacingSemantics.gapStack),
-
-                        // Fare estimate
-                        if (previewData.estimate != null)
-                          _PreviewDetailRow(
-                            label: l10n.tripPreviewEstimatedFareLabel,
-                            value: formatCurrency(
-                              context,
-                              previewData.estimate!.totalPrice,
-                            ),
-                          )
-                        else if (!previewData.isOnline)
-                          _PreviewDetailRow(
-                            label: l10n.tripPreviewEstimatedFareLabel,
-                            value: '—',
-                          )
-                        else
-                          _PreviewDetailRow(
-                            label: l10n.tripPreviewEstimatedFareLabel,
-                            value: l10n.unavailableMessage,
-                          ),
-                        SizedBox(height: AppSpacingSemantics.gapInline),
-
-                        // ETA to pickup
-                        if (previewData.estimate != null)
-                          _PreviewDetailRow(
-                            label: l10n.tripPreviewEstimatedEtaLabel,
-                            value: _formatDuration(
-                              previewData.estimate!.duration,
-                            ),
-                          )
-                        else if (!previewData.isOnline)
-                          _PreviewDetailRow(
-                            label: l10n.tripPreviewEstimatedEtaLabel,
-                            value: '—',
-                          )
-                        else
-                          _PreviewDetailRow(
-                            label: l10n.tripPreviewEstimatedEtaLabel,
-                            value: l10n.unavailableMessage,
-                          ),
-                        SizedBox(height: AppSpacingSemantics.gapInline),
-
-                        // Available drivers
-                        _PreviewDetailRow(
-                          label: l10n.tripPreviewDriversAvailableLabel,
-                          value: '${previewData.availableDriversCount}',
-                        ),
-                        SizedBox(height: AppSpacingSemantics.gapStack),
-
-                        // Cancellation policy disclosure
-                        if (previewData.cancellationPolicy != null)
-                          _CancellationPolicyDisclosure(
-                            policy: previewData.cancellationPolicy!,
-                          )
-                        else
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacingSemantics.gapInline,
-                            ),
-                            child: Text(
-                              l10n.tripPreviewCancellationPolicyLabel,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                          ),
-                        SizedBox(height: AppSpacingSemantics.gapStack),
                       ],
-                    ),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
+
+                      // Availability
+                      _PreviewDetailRow(
+                        label: l10n.tripPreviewAvailabilityLabel,
+                        value: _availabilityValue(l10n, previewData),
+                      ),
+                      SizedBox(height: AppSpacingSemantics.gapStack),
+
+                      // Cancellation policy disclosure
+                      if (previewData.cancellationPolicy != null)
+                        _CancellationPolicyDisclosure(
+                          policy: previewData.cancellationPolicy!,
+                        )
+                      else
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacingSemantics.gapInline,
+                          ),
+                          child: Text(
+                            l10n.tripPreviewCancellationPolicyLabel,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                      SizedBox(height: AppSpacingSemantics.gapStack),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -238,6 +204,40 @@ class TripPreviewSheet extends StatelessWidget {
       return '${minutes}m';
     }
     return '${seconds}s';
+  }
+
+  String _estimateValue(BuildContext context, TripPreviewSheetData data) {
+    if (data.estimate != null) {
+      return formatCurrency(context, data.estimate!.totalPrice);
+    }
+    if (data.isEstimating || !data.isOnline) {
+      return '—';
+    }
+    return context.l10n.unavailableMessage;
+  }
+
+  String _etaValue(AppLocalizations l10n, TripPreviewSheetData data) {
+    if (data.estimate != null) {
+      return _formatDuration(data.estimate!.duration);
+    }
+    if (data.isEstimating || !data.isOnline) {
+      return '—';
+    }
+    return l10n.unavailableMessage;
+  }
+
+  String _availabilityValue(
+    AppLocalizations l10n,
+    TripPreviewSheetData data,
+  ) {
+    final count = data.availableDriversCount;
+    if (count <= 0) {
+      return l10n.tripPreviewAvailabilityNone;
+    }
+    if (count >= 5) {
+      return l10n.tripPreviewAvailabilityHigh;
+    }
+    return l10n.tripPreviewAvailabilityLimited;
   }
 }
 

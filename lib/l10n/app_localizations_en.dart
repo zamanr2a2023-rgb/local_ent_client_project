@@ -210,6 +210,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeDragMapHint => 'Drag map to move pin';
 
   @override
+  String get clientHomeUpdatingLocationLabel => 'Updating location…';
+
+  @override
+  String get clientHomeStartTypingMessage =>
+      'Start typing to see suggestions.';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Search destination';
 
   @override
@@ -217,6 +224,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientHomeSelectedLocationLabel => 'Selected location';
+
+  @override
+  String get clientHomePinnedLocationLabel => 'Pinned location';
 
   @override
   String get clientHomePlanRideTitle => 'Plan your ride';
@@ -702,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPickupCta => 'Confirm pickup';
 
   @override
-  String get confirmDestinationCta => 'Confirm destination';
+  String get confirmDestinationCta => 'Continue';
 
   @override
   String get confirmRequestCta => 'Confirm request';
@@ -783,14 +793,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get estimatedFareTitle => 'Estimated fare';
 
   @override
-  String get selectPickupTitle => 'Select pickup';
+  String get selectPickupTitle => 'Confirm pickup';
 
   @override
   String get selectPickupDescription =>
       'Move the map to the pickup point and confirm.';
 
   @override
-  String get selectDestinationTitle => 'Select destination';
+  String get selectDestinationTitle => 'Where to?';
 
   @override
   String get selectDestinationDescription =>
@@ -811,6 +821,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripWatchFailedMessage => 'Unable to watch the trip.';
+
+  @override
+  String get tripInTripTitle => 'Trip in progress';
+
+  @override
+  String get tripInTripEtaLabel => 'ETA to destination';
+
+  @override
+  String get tripInTripDistanceLabel => 'Distance remaining';
 
   @override
   String get tripUpdateFailedMessage => 'Unable to update the trip.';
@@ -959,6 +978,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripReceiptTitle => 'Trip receipt';
 
   @override
+  String get tripReceiptBreakdownTitle => 'Fare breakdown';
+
+  @override
   String get totalFareLabel => 'Total fare';
 
   @override
@@ -993,6 +1015,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPreviewDriversAvailableLabel => 'Drivers available';
 
   @override
+  String get tripPreviewAvailabilityLabel => 'Availability';
+
+  @override
+  String get tripPreviewAvailabilityHigh => 'High availability';
+
+  @override
+  String get tripPreviewAvailabilityLimited => 'Limited availability';
+
+  @override
+  String get tripPreviewAvailabilityNone => 'No availability';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Cancellation policy';
 
   @override
@@ -1010,6 +1044,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripPreviewLearnMoreCta => 'Learn more';
+
+  @override
+  String get tripPreviewCalculatingMessage => 'Calculating…';
 
   @override
   String get estimatingMessage => 'Calculating estimate...';
@@ -1126,7 +1163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryAction => 'Retry';
 
   @override
-  String get ctaRequestRide => 'Request ride';
+  String get ctaRequestRide => 'Confirm & request';
 
   @override
   String get ctaGoOnline => 'Go online';
@@ -1172,6 +1209,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientRequestingRideMessage => 'Finding a driver nearby.';
 
   @override
+  String get clientRequestSubmittingTitle => 'Requesting…';
+
+  @override
+  String get clientRequestSubmittingMessage => 'Submitting your request.';
+
+  @override
+  String get clientSearchingDriverTitle => 'Searching for a driver…';
+
+  @override
+  String get clientSearchingDriverMessage => 'Looking for nearby availability.';
+
+  @override
   String get clientDriverAssignedTitle => 'Driver assigned';
 
   @override
@@ -1214,6 +1263,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get clientRequestFailedMessage =>
       'Unable to request a ride right now.';
+
+  @override
+  String get clientBackToHomeCta => 'Back to home';
+
+  @override
+  String get clientRequestAgainCta => 'Request again';
+
+  @override
+  String get clientCloseCta => 'Close';
+
+  @override
+  String get recoveryRequiredTitle => 'We couldn’t restore your trip';
+
+  @override
+  String get recoveryRequiredMessage => 'Retry or return home to start again.';
 
   @override
   String get clientCancelTripCta => 'Cancel ride';

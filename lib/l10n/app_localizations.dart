@@ -483,6 +483,18 @@ abstract class AppLocalizations {
   /// **'Drag map to move pin'**
   String get clientHomeDragMapHint;
 
+  /// No description provided for @clientHomeUpdatingLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating location…'**
+  String get clientHomeUpdatingLocationLabel;
+
+  /// No description provided for @clientHomeStartTypingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing to see suggestions.'**
+  String get clientHomeStartTypingMessage;
+
   /// No description provided for @clientHomeSearchDestinationCta.
   ///
   /// In en, this message translates to:
@@ -500,6 +512,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selected location'**
   String get clientHomeSelectedLocationLabel;
+
+  /// No description provided for @clientHomePinnedLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned location'**
+  String get clientHomePinnedLocationLabel;
 
   /// No description provided for @clientHomePlanRideTitle.
   ///
@@ -1569,6 +1587,24 @@ abstract class AppLocalizations {
   /// **'Unable to watch the trip.'**
   String get tripWatchFailedMessage;
 
+  /// No description provided for @tripInTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip in progress'**
+  String get tripInTripTitle;
+
+  /// No description provided for @tripInTripEtaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA to destination'**
+  String get tripInTripEtaLabel;
+
+  /// No description provided for @tripInTripDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance remaining'**
+  String get tripInTripDistanceLabel;
+
   /// No description provided for @tripUpdateFailedMessage.
   ///
   /// In en, this message translates to:
@@ -1827,6 +1863,12 @@ abstract class AppLocalizations {
   /// **'Trip receipt'**
   String get tripReceiptTitle;
 
+  /// No description provided for @tripReceiptBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare breakdown'**
+  String get tripReceiptBreakdownTitle;
+
   /// No description provided for @totalFareLabel.
   ///
   /// In en, this message translates to:
@@ -1887,6 +1929,30 @@ abstract class AppLocalizations {
   /// **'Drivers available'**
   String get tripPreviewDriversAvailableLabel;
 
+  /// No description provided for @tripPreviewAvailabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get tripPreviewAvailabilityLabel;
+
+  /// No description provided for @tripPreviewAvailabilityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High availability'**
+  String get tripPreviewAvailabilityHigh;
+
+  /// No description provided for @tripPreviewAvailabilityLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited availability'**
+  String get tripPreviewAvailabilityLimited;
+
+  /// No description provided for @tripPreviewAvailabilityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No availability'**
+  String get tripPreviewAvailabilityNone;
+
   /// No description provided for @tripPreviewCancellationPolicyLabel.
   ///
   /// In en, this message translates to:
@@ -1916,6 +1982,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn more'**
   String get tripPreviewLearnMoreCta;
+
+  /// No description provided for @tripPreviewCalculatingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get tripPreviewCalculatingMessage;
 
   /// No description provided for @estimatingMessage.
   ///
@@ -2223,6 +2295,30 @@ abstract class AppLocalizations {
   /// **'Finding a driver nearby.'**
   String get clientRequestingRideMessage;
 
+  /// No description provided for @clientRequestSubmittingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting…'**
+  String get clientRequestSubmittingTitle;
+
+  /// No description provided for @clientRequestSubmittingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting your request.'**
+  String get clientRequestSubmittingMessage;
+
+  /// No description provided for @clientSearchingDriverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for a driver…'**
+  String get clientSearchingDriverTitle;
+
+  /// No description provided for @clientSearchingDriverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for nearby availability.'**
+  String get clientSearchingDriverMessage;
+
   /// No description provided for @clientDriverAssignedTitle.
   ///
   /// In en, this message translates to:
@@ -2300,6 +2396,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to request a ride right now.'**
   String get clientRequestFailedMessage;
+
+  /// No description provided for @clientBackToHomeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get clientBackToHomeCta;
+
+  /// No description provided for @clientRequestAgainCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Request again'**
+  String get clientRequestAgainCta;
+
+  /// No description provided for @clientCloseCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get clientCloseCta;
+
+  /// No description provided for @recoveryRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t restore your trip'**
+  String get recoveryRequiredTitle;
+
+  /// No description provided for @recoveryRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry or return home to start again.'**
+  String get recoveryRequiredMessage;
 
   /// No description provided for @clientCancelTripCta.
   ///

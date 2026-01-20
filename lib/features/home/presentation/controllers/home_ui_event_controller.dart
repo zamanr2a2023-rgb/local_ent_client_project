@@ -66,6 +66,7 @@ class HomeUiEventController {
       case ui_event.BannerActionTriggered():
       case ui_event.BannerDismissed():
       case ui_event.SheetDismissed():
+        _handleSheetDismissed();
       case ui_event.MapOverlayDismissed():
         log(
           'HomeUiEventController: ignoring unhandled event ${event.runtimeType}.',
@@ -141,6 +142,12 @@ class HomeUiEventController {
       case 'cancel-request':
       case 'show-cancel-modal':
         await _handleCancelPressed(context);
+      case 'back-to-home':
+        _handleBackToHome();
+      case 'request-again':
+        _handleRequestAgain();
+      case 'close-request':
+        _handleCloseRequest();
       case 'request-extension':
         _tripUiCubit.requestExtension();
       case 'retry-driver-details':
@@ -618,6 +625,30 @@ class HomeUiEventController {
     unawaited(_tripUiCubit.resetRequest());
   }
 
+  void _handleBackToHome() {
+    log(
+      'HomeUiEventController: back to home requested.',
+      name: 'HomeUiEventController',
+    );
+    _resetRequest();
+  }
+
+  void _handleRequestAgain() {
+    log(
+      'HomeUiEventController: request again requested.',
+      name: 'HomeUiEventController',
+    );
+    _resetRequest();
+  }
+
+  void _handleCloseRequest() {
+    log(
+      'HomeUiEventController: close request requested.',
+      name: 'HomeUiEventController',
+    );
+    _resetRequest();
+  }
+
   void _handleMapRetry() {
     log(
       'HomeUiEventController: retrying map load.',
@@ -666,5 +697,40 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.restoreFollowMode();
+  }
+
+  void _handleSheetDismissed() {
+    final current = _tripUiCubit.state;
+    log(
+      'HomeUiEventController: sheet dismissed state=${current.name}.',
+      name: 'HomeUiEventController',
+    );
+    switch (current) {
+      case PickupSelectionState():
+        _resetSelection();
+      case DestinationSelectionState():
+        _backToPickup();
+      case TripPreviewState():
+        _backToDestination();
+      case MatchingSearchingState():
+      case MatchFailedState():
+      case CanceledState():
+      case DriverCanceledState():
+      case RecoveryRequiredState():
+        _resetRequest();
+      case NoActiveTrip():
+      case RequestSubmittingState():
+      case AssignedPendingState():
+      case DriverEnRouteState():
+      case ArrivedAtPickupState():
+      case InTripState():
+      case ArrivedDestinationState():
+      case FinalizationWindowState():
+      case CompletedReceiptState():
+        log(
+          'HomeUiEventController: sheet dismissed ignored for state=${current.name}.',
+          name: 'HomeUiEventController',
+        );
+    }
   }
 }

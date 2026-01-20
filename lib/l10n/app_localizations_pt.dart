@@ -216,6 +216,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
 
   @override
+  String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+
+  @override
+  String get clientHomeStartTypingMessage =>
+      'Comece a escrever para ver sugestões.';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
 
   @override
@@ -223,6 +230,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientHomeSelectedLocationLabel => 'Local selecionado';
+
+  @override
+  String get clientHomePinnedLocationLabel => 'Local fixado';
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';
@@ -717,7 +727,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmPickupCta => 'Confirmar recolha';
 
   @override
-  String get confirmDestinationCta => 'Confirmar destino';
+  String get confirmDestinationCta => 'Continuar';
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
@@ -799,14 +809,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get estimatedFareTitle => 'Estimativa da viagem';
 
   @override
-  String get selectPickupTitle => 'Selecionar local de recolha';
+  String get selectPickupTitle => 'Confirmar recolha';
 
   @override
   String get selectPickupDescription =>
       'Desloque o mapa até ao ponto de recolha e confirme.';
 
   @override
-  String get selectDestinationTitle => 'Selecionar destino';
+  String get selectDestinationTitle => 'Para onde?';
 
   @override
   String get selectDestinationDescription =>
@@ -828,6 +838,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripWatchFailedMessage => 'Não foi possível acompanhar a viagem.';
+
+  @override
+  String get tripInTripTitle => 'Viagem em curso';
+
+  @override
+  String get tripInTripEtaLabel => 'ETA até ao destino';
+
+  @override
+  String get tripInTripDistanceLabel => 'Distância restante';
 
   @override
   String get tripUpdateFailedMessage => 'Não foi possível atualizar a viagem.';
@@ -980,6 +999,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripReceiptTitle => 'Recibo da viagem';
 
   @override
+  String get tripReceiptBreakdownTitle => 'Detalhe da tarifa';
+
+  @override
   String get totalFareLabel => 'Valor total';
 
   @override
@@ -1015,6 +1037,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripPreviewDriversAvailableLabel => 'Motoristas disponíveis';
 
   @override
+  String get tripPreviewAvailabilityLabel => 'Disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityHigh => 'Alta disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityLimited => 'Disponibilidade limitada';
+
+  @override
+  String get tripPreviewAvailabilityNone => 'Sem disponibilidade';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
 
   @override
@@ -1032,6 +1066,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripPreviewLearnMoreCta => 'Saiba mais';
+
+  @override
+  String get tripPreviewCalculatingMessage => 'A calcular…';
 
   @override
   String get estimatingMessage => 'Calculando estimativa...';
@@ -1149,7 +1186,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get retryAction => 'Tentar novamente';
 
   @override
-  String get ctaRequestRide => 'Pedir viagem';
+  String get ctaRequestRide => 'Confirmar e pedir';
 
   @override
   String get ctaGoOnline => 'Ficar online';
@@ -1196,6 +1233,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientRequestingRideMessage => 'A procurar um motorista próximo.';
 
   @override
+  String get clientRequestSubmittingTitle => 'A pedir…';
+
+  @override
+  String get clientRequestSubmittingMessage => 'A enviar o seu pedido.';
+
+  @override
+  String get clientSearchingDriverTitle => 'À procura de motorista…';
+
+  @override
+  String get clientSearchingDriverMessage =>
+      'A procurar disponibilidade próxima.';
+
+  @override
   String get clientDriverAssignedTitle => 'Motorista atribuído';
 
   @override
@@ -1238,6 +1288,21 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get clientRequestFailedMessage =>
       'Não foi possível pedir a viagem agora.';
+
+  @override
+  String get clientBackToHomeCta => 'Voltar ao início';
+
+  @override
+  String get clientRequestAgainCta => 'Pedir novamente';
+
+  @override
+  String get clientCloseCta => 'Fechar';
+
+  @override
+  String get recoveryRequiredTitle => 'Não foi possível recuperar a sua viagem';
+
+  @override
+  String get recoveryRequiredMessage => 'Tente novamente ou volte ao início.';
 
   @override
   String get clientCancelTripCta => 'Cancelar viagem';
@@ -2562,6 +2627,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientHomeDragMapHint => 'Arraste o mapa para mover o pino';
 
   @override
+  String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+
+  @override
+  String get clientHomeStartTypingMessage =>
+      'Comece a escrever para ver sugestões.';
+
+  @override
   String get clientHomeSearchDestinationCta => 'Pesquisar destino';
 
   @override
@@ -2569,6 +2641,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeSelectedLocationLabel => 'Local selecionado';
+
+  @override
+  String get clientHomePinnedLocationLabel => 'Local fixado';
 
   @override
   String get clientHomePlanRideTitle => 'Planear a viagem';
@@ -3063,7 +3138,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get confirmPickupCta => 'Confirmar recolha';
 
   @override
-  String get confirmDestinationCta => 'Confirmar destino';
+  String get confirmDestinationCta => 'Continuar';
 
   @override
   String get confirmRequestCta => 'Confirmar pedido';
@@ -3145,14 +3220,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get estimatedFareTitle => 'Estimativa da viagem';
 
   @override
-  String get selectPickupTitle => 'Selecionar local de recolha';
+  String get selectPickupTitle => 'Confirmar recolha';
 
   @override
   String get selectPickupDescription =>
       'Desloque o mapa até ao ponto de recolha e confirme.';
 
   @override
-  String get selectDestinationTitle => 'Selecionar destino';
+  String get selectDestinationTitle => 'Para onde?';
 
   @override
   String get selectDestinationDescription =>
@@ -3174,6 +3249,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripWatchFailedMessage => 'Não foi possível acompanhar a viagem.';
+
+  @override
+  String get tripInTripTitle => 'Viagem em curso';
+
+  @override
+  String get tripInTripEtaLabel => 'ETA até ao destino';
+
+  @override
+  String get tripInTripDistanceLabel => 'Distância restante';
 
   @override
   String get tripUpdateFailedMessage => 'Não foi possível atualizar a viagem.';
@@ -3326,6 +3410,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get tripReceiptTitle => 'Recibo da viagem';
 
   @override
+  String get tripReceiptBreakdownTitle => 'Detalhe da tarifa';
+
+  @override
   String get totalFareLabel => 'Valor total';
 
   @override
@@ -3361,6 +3448,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get tripPreviewDriversAvailableLabel => 'Motoristas disponíveis';
 
   @override
+  String get tripPreviewAvailabilityLabel => 'Disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityHigh => 'Alta disponibilidade';
+
+  @override
+  String get tripPreviewAvailabilityLimited => 'Disponibilidade limitada';
+
+  @override
+  String get tripPreviewAvailabilityNone => 'Sem disponibilidade';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
 
   @override
@@ -3378,6 +3477,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripPreviewLearnMoreCta => 'Saber mais';
+
+  @override
+  String get tripPreviewCalculatingMessage => 'A calcular…';
 
   @override
   String get estimatingMessage => 'Calculando estimativa...';
@@ -3495,7 +3597,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get retryAction => 'Tentar novamente';
 
   @override
-  String get ctaRequestRide => 'Pedir viagem';
+  String get ctaRequestRide => 'Confirmar e pedir';
 
   @override
   String get ctaGoOnline => 'Ficar online';
@@ -3542,6 +3644,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientRequestingRideMessage => 'A procurar um motorista próximo.';
 
   @override
+  String get clientRequestSubmittingTitle => 'A pedir…';
+
+  @override
+  String get clientRequestSubmittingMessage => 'A enviar o seu pedido.';
+
+  @override
+  String get clientSearchingDriverTitle => 'À procura de motorista…';
+
+  @override
+  String get clientSearchingDriverMessage =>
+      'A procurar disponibilidade próxima.';
+
+  @override
   String get clientDriverAssignedTitle => 'Motorista atribuído';
 
   @override
@@ -3584,6 +3699,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientRequestFailedMessage =>
       'Não foi possível pedir a viagem agora.';
+
+  @override
+  String get clientBackToHomeCta => 'Voltar ao início';
+
+  @override
+  String get clientRequestAgainCta => 'Pedir novamente';
+
+  @override
+  String get clientCloseCta => 'Fechar';
+
+  @override
+  String get recoveryRequiredTitle => 'Não foi possível recuperar a sua viagem';
+
+  @override
+  String get recoveryRequiredMessage => 'Tente novamente ou volte ao início.';
 
   @override
   String get clientCancelTripCta => 'Cancelar viagem';
