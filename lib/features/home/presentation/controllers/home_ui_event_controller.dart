@@ -256,6 +256,11 @@ class HomeUiEventController {
       'isPickup=$isPickup label=$label.',
       name: 'HomeUiEventController',
     );
+    FocusManager.instance.primaryFocus?.unfocus();
+    log(
+      'HomeUiEventController: keyboard dismissed after suggestion selection.',
+      name: 'HomeUiEventController',
+    );
     if (isPickup) {
       _searchCubit.setPickupQuery(label);
       _tripUiCubit.updatePickupPoint(point);

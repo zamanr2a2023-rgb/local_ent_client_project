@@ -118,6 +118,10 @@ class SheetBodyBuilder {
         );
       case SheetBodyKind.pickupSelection:
         final hasPickup = tripUiState.pickupPoint != null;
+        final destinationSummary =
+            tripUiState.destinationLabel.isNotEmpty
+                ? tripUiState.destinationLabel
+                : fields.destinationQuery;
         return _LocationSelectionBody(
           label: context.l10n.pickupLabel,
           hintText: fields.pickupQuery.isEmpty
@@ -140,6 +144,10 @@ class SheetBodyBuilder {
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
           onSecondary: () =>
               onEvent(const SheetActionTriggered(actionId: 'cancel-pickup')),
+          summaryTitle: destinationSummary.isNotEmpty
+              ? context.l10n.destinationInputLabel
+              : null,
+          summaryValue: destinationSummary.isNotEmpty ? destinationSummary : null,
           suggestions: fields.pickupSuggestions,
           isSuggestionsLoading: fields.isPickupSuggestionsLoading,
           recentLocations: fields.recentLocations,
@@ -581,6 +589,8 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.onSecondary,
     required this.isConfirmEnabled,
     required this.isLabelResolving,
+    this.summaryTitle,
+    this.summaryValue,
     required this.suggestions,
     required this.isSuggestionsLoading,
     required this.onSuggestionSelected,
@@ -606,6 +616,8 @@ class _LocationSelectionBody extends StatefulWidget {
   final VoidCallback onSecondary;
   final bool isConfirmEnabled;
   final bool isLabelResolving;
+  final String? summaryTitle;
+  final String? summaryValue;
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
   final ValueChanged<UiEvent> onSuggestionSelected;
@@ -659,6 +671,15 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (widget.summaryTitle != null && widget.summaryValue != null) ...[
+            AppListTile(
+              title: widget.summaryTitle!,
+              subtitle: widget.summaryValue!,
+              leading: const Icon(Icons.place_outlined),
+              size: AppListTileSize.compact,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+          ],
           if (widget.showUseCurrentLocation &&
               widget.onUseCurrentLocation != null) ...[
             AppListTile(
