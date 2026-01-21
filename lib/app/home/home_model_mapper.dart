@@ -167,7 +167,7 @@ SheetModel _sheetForState(
       return SheetModel(
         id: 'destination-selection',
         presentation: presentation,
-        title: l10n.selectDestinationTitle,
+        title: l10n.confirmDestinationTitle,
         subtitle: l10n.selectDestinationDescription,
         primaryCta: PrimaryCtaModel(
           id: 'confirm-destination',

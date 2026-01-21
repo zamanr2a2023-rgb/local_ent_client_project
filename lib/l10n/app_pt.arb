@@ -996,6 +996,7 @@
   "selectPickupTitle": "Confirmar recolha",
   "selectPickupDescription": "Desloque o mapa até ao ponto de recolha e confirme.",
   "selectDestinationTitle": "Para onde?",
+  "confirmDestinationTitle": "Confirmar destino",
   "selectDestinationDescription": "Ajuste o mapa até ao destino e confirme.",
   "reviewConfirmTitle": "Rever e confirmar",
   "reviewConfirmDescription": "Verifique a estimativa e confirme o pedido.",
