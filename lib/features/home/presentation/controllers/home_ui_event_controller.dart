@@ -56,6 +56,7 @@ class HomeUiEventController {
                 actionId == 'select-favorite-pickup' ||
                 actionId == 'select-favorite-destination')) {
           _handleSavedLocationSelection(
+            context,
             metadata,
             isPickup: actionId.contains('pickup'),
           );
@@ -135,9 +136,9 @@ class HomeUiEventController {
           isPickup: false,
         );
       case 'select-pickup-suggestion':
-        _handleSuggestionSelection(metadata, isPickup: true);
+        _handleSuggestionSelection(context, metadata, isPickup: true);
       case 'select-destination-suggestion':
-        _handleSuggestionSelection(metadata, isPickup: false);
+        _handleSuggestionSelection(context, metadata, isPickup: false);
       case 'cancel-pickup':
         _resetSelection();
       case 'use-current-location':
@@ -176,6 +177,7 @@ class HomeUiEventController {
   }
 
   void _handleSavedLocationSelection(
+    BuildContext context,
     Map<String, dynamic> metadata, {
     required bool isPickup,
   }) {
@@ -216,6 +218,7 @@ class HomeUiEventController {
           ),
         );
         _tripUiCubit.updateDestinationLabel(label);
+        _requestPickupFromDeviceLocation(context);
         return;
       }
       _tripUiCubit.updateDestinationPoint(point);
@@ -283,6 +286,7 @@ class HomeUiEventController {
   }
 
   void _handleSuggestionSelection(
+    BuildContext context,
     Map<String, dynamic>? metadata, {
     required bool isPickup,
   }) {
@@ -332,10 +336,51 @@ class HomeUiEventController {
         ),
       );
       _tripUiCubit.updateDestinationLabel(label);
+      _requestPickupFromDeviceLocation(context);
       return;
     }
     _tripUiCubit.updateDestinationPoint(point);
     _tripUiCubit.updateDestinationLabel(label);
+  }
+
+  void _requestPickupFromDeviceLocation(BuildContext context) {
+    unawaited(_prefillPickupFromDeviceLocation(context));
+  }
+
+  Future<void> _prefillPickupFromDeviceLocation(BuildContext context) async {
+    log(
+      'HomeUiEventController: prefill pickup from device location requested.',
+      name: 'HomeUiEventController',
+    );
+    _tripUiCubit.setPickupLocating(isLocating: true);
+    try {
+      final point = await _tripUiCubit.fetchLatestPickupPoint();
+      if (point == null) {
+        log(
+          'HomeUiEventController: device location unavailable for pickup prefill.',
+          name: 'HomeUiEventController',
+        );
+        return;
+      }
+      _tripUiCubit.updatePickupPoint(point);
+      if (!context.mounted) {
+        log(
+          'HomeUiEventController: pickup prefill skipped (context unmounted).',
+          name: 'HomeUiEventController',
+        );
+        return;
+      }
+      final locale = Localizations.localeOf(context).toLanguageTag();
+      _searchCubit.resolvePickupLabelFromPoint(
+        point: point,
+        locale: locale,
+        onResolved: (label) {
+          _tripUiCubit.updatePickupLabel(label ?? '');
+        },
+      );
+    } finally {
+      _tripUiCubit.setPickupLocating(isLocating: false);
+    }
   }
 
   void _confirmPickup() {
@@ -514,7 +559,13 @@ class HomeUiEventController {
       'HomeUiEventController: requesting device location from data layer.',
       name: 'HomeUiEventController',
     );
-    final point = await _tripUiCubit.fetchLatestPickupPoint();
+    _tripUiCubit.setPickupLocating(isLocating: true);
+    GeoPoint? point;
+    try {
+      point = await _tripUiCubit.fetchLatestPickupPoint();
+    } finally {
+      _tripUiCubit.setPickupLocating(isLocating: false);
+    }
     if (!context.mounted) {
       return;
     }

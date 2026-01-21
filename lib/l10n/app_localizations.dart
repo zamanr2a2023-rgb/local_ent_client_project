@@ -489,6 +489,12 @@ abstract class AppLocalizations {
   /// **'Updating location…'**
   String get clientHomeUpdatingLocationLabel;
 
+  /// No description provided for @clientHomeLocatingPickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Locating…'**
+  String get clientHomeLocatingPickupLabel;
+
   /// No description provided for @clientHomeStartTypingMessage.
   ///
   /// In en, this message translates to:

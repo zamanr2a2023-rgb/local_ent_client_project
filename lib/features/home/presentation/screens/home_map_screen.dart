@@ -574,6 +574,7 @@ class _HomeMapViewState extends State<_HomeMapView>
             searchState.isDestinationSuggestionsLoading,
         isPickupLabelResolving: searchState.isPickupLabelResolving,
         isDestinationLabelResolving: searchState.isDestinationLabelResolving,
+        isPickupLocating: tripUiState.isPickupLocating,
         locationPermissionMessage:
             kind == SheetBodyKind.idlePrompt
                 ? _locationPermissionPromptMessage(context)
