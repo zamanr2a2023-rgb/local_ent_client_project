@@ -451,20 +451,39 @@ class _IdleSearchBody extends StatefulWidget {
 
 class _IdleSearchBodyState extends State<_IdleSearchBody> {
   late final FocusNode _focusNode;
+  late final TextEditingController _destinationController;
   bool _hasFocus = false;
+  bool _hasDestinationText = false;
 
   @override
   void initState() {
     super.initState();
     _focusNode = FocusNode();
+    _destinationController = TextEditingController(text: widget.query);
     _focusNode.addListener(_handleFocusChange);
+    _destinationController.addListener(_handleDestinationTextChange);
+    _hasDestinationText = _destinationController.text.isNotEmpty;
   }
 
   @override
   void dispose() {
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
+    _destinationController.removeListener(_handleDestinationTextChange);
+    _destinationController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant _IdleSearchBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.query != _destinationController.text) {
+      _destinationController.value = _destinationController.value.copyWith(
+        text: widget.query,
+        selection: TextSelection.collapsed(offset: widget.query.length),
+        composing: TextRange.empty,
+      );
+    }
   }
 
   void _handleFocusChange() {
@@ -477,6 +496,21 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
       log('SheetBody: destination search focused.', name: 'SheetBody');
       widget.onFocus!();
     }
+  }
+
+  void _handleDestinationTextChange() {
+    final hasText = _destinationController.text.isNotEmpty;
+    if (_hasDestinationText != hasText) {
+      setState(() {
+        _hasDestinationText = hasText;
+      });
+    }
+  }
+
+  void _handleClearDestination() {
+    log('SheetBody: destination search cleared.', name: 'SheetBody');
+    _destinationController.clear();
+    widget.onChanged('');
   }
 
   @override
@@ -518,9 +552,20 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
           Text(widget.title, style: theme.textTheme.titleLarge),
           SizedBox(height: AppSpacingSemantics.gapCompact),
           AppSearchField(
+            controller: _destinationController,
             focusNode: _focusNode,
             labelText: widget.label,
             hintText: widget.hintText,
+            suffixIcon: _hasDestinationText
+                ? Semantics(
+                    label: context.l10n.clearDestinationLabel,
+                    button: true,
+                    child: IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: _handleClearDestination,
+                    ),
+                  )
+                : null,
             textInputAction: TextInputAction.search,
             onChanged: widget.onChanged,
             enableInteractiveSelection: false,

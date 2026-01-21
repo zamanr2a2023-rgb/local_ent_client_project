@@ -9,6 +9,7 @@ class AppSearchField extends StatelessWidget {
     this.focusNode,
     this.labelText,
     this.hintText,
+    this.suffixIcon,
     this.textInputAction,
     this.onChanged,
     this.onSubmitted,
@@ -20,6 +21,7 @@ class AppSearchField extends StatelessWidget {
   final FocusNode? focusNode;
   final String? labelText;
   final String? hintText;
+  final Widget? suffixIcon;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -34,6 +36,7 @@ class AppSearchField extends StatelessWidget {
       labelText: labelText,
       hintText: hintText,
       prefixIcon: const Icon(Icons.search),
+      suffixIcon: suffixIcon,
       textInputAction: textInputAction,
       onChanged: onChanged,
       onSubmitted: onSubmitted,

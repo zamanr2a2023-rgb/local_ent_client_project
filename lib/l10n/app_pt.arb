@@ -988,6 +988,7 @@
   "reviewConfirmationCardTitle": "Motorista e estimativa",
   "valueUnavailable": "Indisponível",
   "clearAction": "Limpar",
+  "clearDestinationLabel": "Limpar destino",
   "estimatedFareTitle": "Estimativa da viagem",
   "selectPickupTitle": "Confirmar recolha",
   "selectPickupDescription": "Desloque o mapa até ao ponto de recolha e confirme.",

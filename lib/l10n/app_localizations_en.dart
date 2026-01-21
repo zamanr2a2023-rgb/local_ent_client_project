@@ -804,6 +804,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAction => 'Clear';
 
   @override
+  String get clearDestinationLabel => 'Clear destination';
+
+  @override
   String get estimatedFareTitle => 'Estimated fare';
 
   @override
