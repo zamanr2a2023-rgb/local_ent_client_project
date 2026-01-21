@@ -427,12 +427,22 @@ MapOverlayModel _mapOverlayFor(
     (_, null) => MapOverlayMode.sheetOnly,
     (_, _) => MapOverlayMode.combined,
   };
+  final cameraIntent = _cameraIntentForState(state);
+  final showDrivers = _showDriversForState(state);
+
+  if (state is DestinationSelectionState) {
+    log(
+      'Destination selection: cameraIntent=${cameraIntent.name} '
+      'showDrivers=$showDrivers.',
+      name: 'HomeModelMapper',
+    );
+  }
 
   return MapOverlayModel(
     mode: mode,
-    cameraIntent: _cameraIntentForState(state),
+    cameraIntent: cameraIntent,
     pinEditingMode: _pinEditingModeForState(state),
-    showDrivers: _showDriversForState(state),
+    showDrivers: showDrivers,
     showPickupPin: _showPickupPinForState(state),
     showDestinationPin: _showDestinationPinForState(state),
     showRoute: _showRouteForState(state),
@@ -474,13 +484,13 @@ HomeMapIntent _mapIntentForState(TripUiState state) {
   return switch (state) {
     NoActiveTrip() => HomeMapIntent.overview,
     PickupSelectionState() ||
-    DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
     MatchingSearchingState() ||
     AssignedPendingState() ||
     DriverEnRouteState() ||
     ArrivedAtPickupState() => HomeMapIntent.pickupFocus,
+    DestinationSelectionState() ||
     InTripState() ||
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
@@ -496,13 +506,13 @@ MapCameraIntent _cameraIntentForState(TripUiState state) {
   return switch (state) {
     NoActiveTrip() => MapCameraIntent.overview,
     PickupSelectionState() ||
-    DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
     MatchingSearchingState() ||
     AssignedPendingState() ||
     DriverEnRouteState() ||
     ArrivedAtPickupState() => MapCameraIntent.pickupFocus,
+    DestinationSelectionState() ||
     InTripState() ||
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
@@ -540,9 +550,9 @@ bool _showDriversForState(TripUiState state) {
   return switch (state) {
     MatchingSearchingState() ||
     AssignedPendingState() => true,
+    DestinationSelectionState() => false,
     NoActiveTrip() ||
     PickupSelectionState() ||
-    DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
     DriverEnRouteState() ||
