@@ -431,6 +431,16 @@ class _HomeMapViewState extends State<_HomeMapView>
       return;
     }
 
+    if (tripUiState is DestinationSelectionState) {
+      log(
+        'HomeMapView: back action Phase C delegate path.',
+        name: 'HomeMapView',
+      );
+      _logBackAction(tripUiState: tripUiState, action: 'delegate-controller');
+      onEvent(SheetDismissed(sheetId: 'home-sheet'));
+      return;
+    }
+
     // Priority 3: Collapse full → half if allowed
     final sheetState = _sheetScaffoldKey.currentState as dynamic;
     final currentExtent = sheetState?.currentExtent as double?;
