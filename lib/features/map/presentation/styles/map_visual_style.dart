@@ -8,6 +8,7 @@ class MapVisualStyle {
   static const double destinationHue = BitmapDescriptor.hueRed;
   static const double driverHue = BitmapDescriptor.hueBlue;
   static const double driverHighlightHue = BitmapDescriptor.hueAzure;
+  static const double destinationDeemphasizedAlpha = 0.5;
 
   static Marker pickupMarker({
     required LatLng position,
@@ -30,6 +31,19 @@ class MapVisualStyle {
       position: position,
       label: label,
       hue: destinationHue,
+    );
+  }
+
+  static Marker destinationMarkerDeemphasized({
+    required LatLng position,
+    required String label,
+  }) {
+    return _marker(
+      id: 'destination',
+      position: position,
+      label: label,
+      hue: destinationHue,
+      alpha: destinationDeemphasizedAlpha,
     );
   }
 
@@ -73,6 +87,7 @@ class MapVisualStyle {
     required String label,
     required double hue,
     String? snippet,
+    double alpha = 1,
     double? rotation,
     Offset? anchor,
     VoidCallback? onTap,
@@ -82,6 +97,7 @@ class MapVisualStyle {
       position: position,
       infoWindow: InfoWindow(title: label, snippet: snippet),
       icon: BitmapDescriptor.defaultMarkerWithHue(hue),
+      alpha: alpha,
       rotation: rotation ?? 0,
       anchor: anchor ?? const Offset(0.5, 1),
       onTap: onTap,
