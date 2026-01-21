@@ -152,6 +152,7 @@ class SheetBodyBuilder {
                 ? tripUiState.destinationLabel
                 : fields.destinationQuery;
         return _LocationSelectionBody(
+          presentation: presentation,
           label: context.l10n.pickupLabel,
           hintText: fields.pickupQuery.isEmpty
               ? context.l10n.pickupInputHint
@@ -181,6 +182,18 @@ class SheetBodyBuilder {
               ? context.l10n.destinationInputLabel
               : null,
           summaryValue: destinationSummary.isNotEmpty ? destinationSummary : null,
+          summaryActionLabel:
+              destinationSummary.isNotEmpty
+                  ? context.l10n.editDestinationAction
+                  : null,
+          onSummaryAction:
+              destinationSummary.isNotEmpty
+                  ? () => onEvent(
+                        const SheetActionTriggered(actionId: 'edit-destination'),
+                      )
+                  : null,
+          compactSummaryValue: fields.pickupQuery,
+          compactSummaryIcon: Icons.my_location_outlined,
           suggestions: fields.pickupSuggestions,
           isSuggestionsLoading: fields.isPickupSuggestionsLoading,
           recentLocations: fields.recentLocations,
@@ -220,6 +233,7 @@ class SheetBodyBuilder {
       case SheetBodyKind.destinationSelection:
         final hasDestination = tripUiState.destinationPoint != null;
         return _LocationSelectionBody(
+          presentation: presentation,
           label: context.l10n.destinationInputLabel,
           hintText: fields.destinationQuery.isEmpty
               ? context.l10n.destinationInputHint
@@ -237,6 +251,8 @@ class SheetBodyBuilder {
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-destination')),
           onSecondary: () =>
               onEvent(const SheetActionTriggered(actionId: 'back-to-pickup')),
+          compactSummaryValue: fields.pickupQuery,
+          compactSummaryIcon: Icons.my_location_outlined,
           suggestions: fields.destinationSuggestions,
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
           recentLocations: fields.recentLocations,
@@ -729,6 +745,7 @@ class _IdleCompactSearchAffordance extends StatelessWidget {
 
 class _LocationSelectionBody extends StatefulWidget {
   const _LocationSelectionBody({
+    required this.presentation,
     required this.label,
     required this.hintText,
     this.inputHelperText,
@@ -742,6 +759,10 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.isLabelResolving,
     this.summaryTitle,
     this.summaryValue,
+    this.summaryActionLabel,
+    this.onSummaryAction,
+    this.compactSummaryValue,
+    this.compactSummaryIcon,
     required this.suggestions,
     required this.isSuggestionsLoading,
     required this.onSuggestionSelected,
@@ -757,6 +778,7 @@ class _LocationSelectionBody extends StatefulWidget {
     this.statusText,
   });
 
+  final SheetPresentation presentation;
   final String label;
   final String hintText;
   final String? inputHelperText;
@@ -770,6 +792,10 @@ class _LocationSelectionBody extends StatefulWidget {
   final bool isLabelResolving;
   final String? summaryTitle;
   final String? summaryValue;
+  final String? summaryActionLabel;
+  final VoidCallback? onSummaryAction;
+  final String? compactSummaryValue;
+  final IconData? compactSummaryIcon;
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
   final ValueChanged<UiEvent> onSuggestionSelected;
@@ -812,8 +838,26 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
     }
   }
 
+  void _handleCompactSummaryEdit() {
+    log('SheetBody: compact summary edit pressed.', name: 'SheetBody');
+    _focusNode.requestFocus();
+  }
+
+  void _handleSummaryAction() {
+    if (widget.onSummaryAction == null) {
+      return;
+    }
+    log('SheetBody: summary action pressed.', name: 'SheetBody');
+    widget.onSummaryAction?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isHalfPresentation = widget.presentation == SheetPresentation.half;
+    final canShowCompactSummary =
+        isHalfPresentation &&
+        widget.compactSummaryValue != null &&
+        widget.compactSummaryValue!.trim().isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacingSemantics.gapSection,
@@ -824,11 +868,35 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (canShowCompactSummary) ...[
+            AppListTile(
+              title: widget.compactSummaryValue!,
+              leading: Icon(widget.compactSummaryIcon ?? widget.icon),
+              trailing: AppButton(
+                label: context.l10n.editPickupAction,
+                onPressed: _handleCompactSummaryEdit,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
+              ),
+              size: AppListTileSize.compact,
+            ),
+            SizedBox(height: AppSpacingSemantics.gapStack),
+          ],
           if (widget.summaryTitle != null && widget.summaryValue != null) ...[
             AppListTile(
               title: widget.summaryTitle!,
               subtitle: widget.summaryValue!,
               leading: const Icon(Icons.place_outlined),
+              trailing:
+                  widget.summaryActionLabel == null ||
+                          widget.onSummaryAction == null
+                      ? null
+                      : AppButton(
+                          label: widget.summaryActionLabel!,
+                          onPressed: _handleSummaryAction,
+                          variant: AppButtonVariant.secondary,
+                          size: AppButtonSize.sm,
+                        ),
               size: AppListTileSize.compact,
             ),
             SizedBox(height: AppSpacingSemantics.gapStack),
@@ -870,11 +938,11 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-          if (widget.isSuggestionsLoading) ...[
+          if (!isHalfPresentation && widget.isSuggestionsLoading) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             const LinearProgressIndicator(),
           ],
-          if (widget.suggestions.isNotEmpty) ...[
+          if (!isHalfPresentation && widget.suggestions.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             ...widget.suggestions.map(
               (suggestion) => AppListTile(
@@ -886,7 +954,7 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
               ),
             ),
           ],
-          if (widget.recentLocations.isNotEmpty) ...[
+          if (!isHalfPresentation && widget.recentLocations.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapStack),
             Text(
               context.l10n.clientHomeRecentDestinationsTitle,
@@ -903,7 +971,7 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
               ),
             ),
           ],
-          if (widget.favoriteLocations.isNotEmpty) ...[
+          if (!isHalfPresentation && widget.favoriteLocations.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapStack),
             Text(
               context.l10n.clientHomeFavoriteLocationsTitle,
