@@ -59,6 +59,10 @@ class MapFollowModeRequested extends UiEvent {
   const MapFollowModeRequested();
 }
 
+class MapRecenterRequested extends UiEvent {
+  const MapRecenterRequested();
+}
+
 class CancelRequestPressed extends UiEvent {
   const CancelRequestPressed();
 }

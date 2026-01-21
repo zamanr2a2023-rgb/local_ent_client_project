@@ -24,6 +24,7 @@ class TripMapStateMapper {
     required Color routeColor,
     required String pickupLabel,
     required String destinationLabel,
+    required int fitBoundsRevision,
     HomeTripRoute? previewRoute,
   }) {
     final pickup = activeTrip?.pickup ?? fallbackPickup;
@@ -93,6 +94,9 @@ class TripMapStateMapper {
       destinationPoint: destination,
     );
 
+    final fitBoundsRouteId =
+        routeIdentity == null ? null : '$routeIdentity-rev$fitBoundsRevision';
+
     final mapState = MapState(
       pins: markers,
       routes: polylines,
@@ -102,7 +106,7 @@ class TripMapStateMapper {
       pinEditingMode: overlay.pinEditingMode,
       isFollowModeEnabled: overlay.isFollowModeEnabled,
       followModeRevision: overlay.followModeRevision,
-      fitBoundsRouteId: routeIdentity,
+      fitBoundsRouteId: fitBoundsRouteId,
     );
 
     log(

@@ -32,6 +32,7 @@ sealed class TripUiState {
     this.cancelFailed = false,
     this.isPickupLocating = false,
     this.isPickupLocationFailed = false,
+    this.mapRecenterRevision = 0,
   });
 
   String get name;
@@ -103,6 +104,7 @@ sealed class TripUiState {
   final bool isMockData;
 
   final int followModeRevision;
+  final int mapRecenterRevision;
 
   bool get isRequesting => this is RequestSubmittingState;
 
@@ -112,6 +114,7 @@ sealed class TripUiState {
         other.runtimeType == runtimeType &&
         other.activeTrip == activeTrip &&
         other.followModeRevision == followModeRevision &&
+        other.mapRecenterRevision == mapRecenterRevision &&
         other.pickupLabel == pickupLabel &&
         other.destinationLabel == destinationLabel &&
         other.mapStatus == mapStatus &&
@@ -138,6 +141,7 @@ sealed class TripUiState {
     runtimeType,
     activeTrip,
     followModeRevision,
+    mapRecenterRevision,
     pickupLabel,
     destinationLabel,
     mapStatus,
@@ -180,6 +184,7 @@ final class NoActiveTrip extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -211,6 +216,7 @@ final class PickupSelectionState extends TripUiState {
     super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   final GeoPoint? selectedPickup;
@@ -250,7 +256,8 @@ final class PickupSelectionState extends TripUiState {
         other.isEstimating == isEstimating &&
         other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
-        other.followModeRevision == followModeRevision;
+        other.followModeRevision == followModeRevision &&
+        other.mapRecenterRevision == mapRecenterRevision;
   }
 
   @override
@@ -278,6 +285,7 @@ final class PickupSelectionState extends TripUiState {
     previewEstimateFailed,
     isMockData,
     followModeRevision,
+    mapRecenterRevision,
   ]);
 }
 
@@ -306,6 +314,7 @@ final class DestinationSelectionState extends TripUiState {
     super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   final GeoPoint? selectedPickup;
@@ -345,7 +354,8 @@ final class DestinationSelectionState extends TripUiState {
         other.isEstimating == isEstimating &&
         other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
-        other.followModeRevision == followModeRevision;
+        other.followModeRevision == followModeRevision &&
+        other.mapRecenterRevision == mapRecenterRevision;
   }
 
   @override
@@ -373,6 +383,7 @@ final class DestinationSelectionState extends TripUiState {
     previewEstimateFailed,
     isMockData,
     followModeRevision,
+    mapRecenterRevision,
   ]);
 }
 
@@ -401,6 +412,7 @@ final class TripPreviewState extends TripUiState {
     super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   final GeoPoint selectedPickup;
@@ -440,7 +452,8 @@ final class TripPreviewState extends TripUiState {
         other.isEstimating == isEstimating &&
         other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
-        other.followModeRevision == followModeRevision;
+        other.followModeRevision == followModeRevision &&
+        other.mapRecenterRevision == mapRecenterRevision;
   }
 
   @override
@@ -468,6 +481,7 @@ final class TripPreviewState extends TripUiState {
     previewEstimateFailed,
     isMockData,
     followModeRevision,
+    mapRecenterRevision,
   ]);
 }
 
@@ -496,6 +510,7 @@ final class RequestSubmittingState extends TripUiState {
     super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   final GeoPoint selectedPickup;
@@ -535,7 +550,8 @@ final class RequestSubmittingState extends TripUiState {
         other.isEstimating == isEstimating &&
         other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
-        other.followModeRevision == followModeRevision;
+        other.followModeRevision == followModeRevision &&
+        other.mapRecenterRevision == mapRecenterRevision;
   }
 
   @override
@@ -563,6 +579,7 @@ final class RequestSubmittingState extends TripUiState {
     previewEstimateFailed,
     isMockData,
     followModeRevision,
+    mapRecenterRevision,
   ]);
 }
 
@@ -583,6 +600,7 @@ final class MatchingSearchingState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -606,6 +624,7 @@ final class AssignedPendingState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -629,6 +648,7 @@ final class DriverEnRouteState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -652,6 +672,7 @@ final class ArrivedAtPickupState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -675,6 +696,7 @@ final class InTripState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -698,6 +720,7 @@ final class ArrivedDestinationState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -721,6 +744,7 @@ final class FinalizationWindowState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -744,6 +768,7 @@ final class CompletedReceiptState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -767,6 +792,7 @@ final class CanceledState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -790,6 +816,7 @@ final class DriverCanceledState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -813,6 +840,7 @@ final class MatchFailedState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
@@ -836,6 +864,7 @@ final class RecoveryRequiredState extends TripUiState {
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
+    super.mapRecenterRevision,
   });
 
   @override
