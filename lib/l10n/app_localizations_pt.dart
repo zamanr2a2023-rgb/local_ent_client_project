@@ -217,6 +217,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+  String get clientHomeLocatingPickupLabel => 'A localizar…';
 
   @override
   String get clientHomeStartTypingMessage =>
@@ -2648,6 +2649,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+  String get clientHomeLocatingPickupLabel => 'A localizar…';
 
   @override
   String get clientHomeStartTypingMessage =>

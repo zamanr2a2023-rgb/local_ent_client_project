@@ -32,6 +32,7 @@ class SheetBodyFields {
     this.isDestinationSuggestionsLoading = false,
     this.isPickupLabelResolving = false,
     this.isDestinationLabelResolving = false,
+    this.isPickupLocating = false,
     this.locationPermissionMessage,
     this.showLocationPermissionAction = false,
     this.locationPermissionOpensSettings = false,
@@ -52,6 +53,7 @@ class SheetBodyFields {
   final bool isDestinationSuggestionsLoading;
   final bool isPickupLabelResolving;
   final bool isDestinationLabelResolving;
+  final bool isPickupLocating;
   final String? locationPermissionMessage;
   final bool showLocationPermissionAction;
   final bool locationPermissionOpensSettings;
@@ -136,6 +138,7 @@ class SheetBodyBuilder {
         );
       case SheetBodyKind.pickupSelection:
         final hasPickup = tripUiState.pickupPoint != null;
+        final isPickupLocating = fields.isPickupLocating;
         final destinationSummary =
             tripUiState.destinationLabel.isNotEmpty
                 ? tripUiState.destinationLabel
@@ -145,7 +148,9 @@ class SheetBodyBuilder {
           hintText: fields.pickupQuery.isEmpty
               ? context.l10n.pickupInputHint
               : fields.pickupQuery,
-          inputHelperText: fields.isPickupLabelResolving
+          inputHelperText: isPickupLocating
+              ? context.l10n.clientHomeLocatingPickupLabel
+              : fields.isPickupLabelResolving
               ? context.l10n.clientHomeUpdatingLocationLabel
               : null,
           mapHintText: context.l10n.clientHomeDragMapHint,
@@ -153,7 +158,8 @@ class SheetBodyBuilder {
           secondaryLabel: context.l10n.cancelAction,
           icon: Icons.my_location_outlined,
           isConfirmEnabled: hasPickup,
-          isLabelResolving: fields.isPickupLabelResolving,
+          isLabelResolving:
+              fields.isPickupLabelResolving || fields.isPickupLocating,
           showUseCurrentLocation: !hasPickup,
           onUseCurrentLocation: () => onEvent(
             const SheetActionTriggered(actionId: 'use-current-location'),

@@ -694,6 +694,7 @@
   "clientHomeSetDestinationTitle": "Defina o seu destino",
   "clientHomeDragMapHint": "Arraste o mapa para mover o pino",
   "clientHomeUpdatingLocationLabel": "A atualizar localização…",
+  "clientHomeLocatingPickupLabel": "A localizar…",
   "clientHomeStartTypingMessage": "Comece a escrever para ver sugestões.",
   "clientHomeRecenterAction": "Centrar mapa",
   "clientHomeSelectedLocationLabel": "Local selecionado",
