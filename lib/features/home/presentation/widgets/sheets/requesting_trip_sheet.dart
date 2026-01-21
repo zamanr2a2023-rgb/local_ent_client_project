@@ -36,6 +36,20 @@ class RequestingTripSheet extends StatelessWidget {
           variant: AppStateViewVariant.loading,
           title: l10n.clientRequestSubmittingTitle,
           message: l10n.clientRequestSubmittingMessage,
+          action: AppButton(
+            label: l10n.cancelRequestCta,
+            onPressed:
+                isCancelling
+                    ? null
+                    : () {
+                      debugPrint(
+                        'RequestingTripSheet: cancel request tapped while submitting.',
+                      );
+                      onCancelRequest();
+                    },
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+          ),
         );
       case MatchingSearchingState():
         return AppStateView(
