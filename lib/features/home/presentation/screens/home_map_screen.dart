@@ -562,6 +562,9 @@ class _HomeMapViewState extends State<_HomeMapView>
         (_sheetScaffoldKey.currentState as dynamic)
             ?.expandToNextAllowedSnap();
       },
+      onExpandToFull: () {
+        (_sheetScaffoldKey.currentState as dynamic)?.expandToNextAllowedSnap();
+      },
       fields: SheetBodyFields(
         pickupQuery: searchState.pickupQuery.isNotEmpty
             ? searchState.pickupQuery

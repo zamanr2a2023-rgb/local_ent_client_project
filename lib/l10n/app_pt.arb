@@ -1198,6 +1198,7 @@
   "tripPreviewAvailabilityHigh": "Alta disponibilidade",
   "tripPreviewAvailabilityLimited": "Disponibilidade limitada",
   "tripPreviewAvailabilityNone": "Sem disponibilidade",
+  "tripPreviewCancellationSectionTitle": "Cancelamento",
   "tripPreviewCancellationPolicyLabel": "Política de cancelamento",
   "tripPreviewCancellationPolicySummary": "Cancelamento gratuito dentro de {minutes} minutos",
   "tripPreviewCancellationPolicyDetails": "Após a janela de cancelamento gratuito, aplicam-se taxas de cancelamento padrão.",
