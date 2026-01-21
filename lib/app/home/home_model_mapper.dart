@@ -538,16 +538,16 @@ MapPinEditingMode _pinEditingModeForState(TripUiState state) {
 
 bool _showDriversForState(TripUiState state) {
   return switch (state) {
+    MatchingSearchingState() ||
+    AssignedPendingState() => true,
+    NoActiveTrip() ||
     PickupSelectionState() ||
     DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||
-    MatchingSearchingState() ||
-    AssignedPendingState() ||
     DriverEnRouteState() ||
     ArrivedAtPickupState() ||
-    InTripState() => true,
-    NoActiveTrip() => false,
+    InTripState() => false,
     ArrivedDestinationState() ||
     FinalizationWindowState() ||
     CompletedReceiptState() ||
