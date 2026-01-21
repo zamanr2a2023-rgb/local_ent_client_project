@@ -389,10 +389,14 @@ class _IdlePromptBody extends StatelessWidget {
       recentLocations: recentLocations,
       favoriteLocations: favoriteLocations,
       locationPermissionMessage: locationPermissionMessage,
+      showLocationPermissionAction: showLocationPermissionAction,
+      isSearchOffline: isSearchOffline,
       onSuggestionSelected: onSuggestionSelected,
       onRecentSelected: onRecentSelected,
       onFavoriteSelected: onFavoriteSelected,
       onChanged: onChanged,
+      onRetrySearch: onRetrySearch,
+      onLocationPermissionAction: onLocationPermissionAction,
       onFocus: onFocus,
     );
   }
