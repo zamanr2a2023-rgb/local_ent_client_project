@@ -19,6 +19,7 @@ sealed class TripUiState {
     this.previewEstimate,
     this.previewCancellationPolicy,
     this.isEstimating = false,
+    this.previewEstimateFailed = false,
     this.isMockData = false,
     this.mapStatus = TripUiMapStatus.loading,
     this.mapFailureReason,
@@ -95,6 +96,9 @@ sealed class TripUiState {
   /// Whether preview estimate is currently loading
   final bool isEstimating;
 
+  /// Whether preview estimate fetch failed
+  final bool previewEstimateFailed;
+
   /// Whether preview data comes from mock providers
   final bool isMockData;
 
@@ -125,6 +129,7 @@ sealed class TripUiState {
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
         other.isEstimating == isEstimating &&
+        other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData;
   }
 
@@ -150,6 +155,7 @@ sealed class TripUiState {
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
+    previewEstimateFailed,
     isMockData,
   ]);
 
@@ -202,6 +208,7 @@ final class PickupSelectionState extends TripUiState {
     super.previewEstimate,
     super.previewCancellationPolicy,
     super.isEstimating = false,
+    super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
   });
@@ -241,6 +248,7 @@ final class PickupSelectionState extends TripUiState {
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
         other.isEstimating == isEstimating &&
+        other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
         other.followModeRevision == followModeRevision;
   }
@@ -267,6 +275,7 @@ final class PickupSelectionState extends TripUiState {
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
+    previewEstimateFailed,
     isMockData,
     followModeRevision,
   ]);
@@ -294,6 +303,7 @@ final class DestinationSelectionState extends TripUiState {
     super.previewEstimate,
     super.previewCancellationPolicy,
     super.isEstimating = false,
+    super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
   });
@@ -333,6 +343,7 @@ final class DestinationSelectionState extends TripUiState {
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
         other.isEstimating == isEstimating &&
+        other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
         other.followModeRevision == followModeRevision;
   }
@@ -359,6 +370,7 @@ final class DestinationSelectionState extends TripUiState {
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
+    previewEstimateFailed,
     isMockData,
     followModeRevision,
   ]);
@@ -386,6 +398,7 @@ final class TripPreviewState extends TripUiState {
     super.previewEstimate,
     super.previewCancellationPolicy,
     super.isEstimating = false,
+    super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
   });
@@ -425,6 +438,7 @@ final class TripPreviewState extends TripUiState {
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
         other.isEstimating == isEstimating &&
+        other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
         other.followModeRevision == followModeRevision;
   }
@@ -451,6 +465,7 @@ final class TripPreviewState extends TripUiState {
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
+    previewEstimateFailed,
     isMockData,
     followModeRevision,
   ]);
@@ -478,6 +493,7 @@ final class RequestSubmittingState extends TripUiState {
     super.previewEstimate,
     super.previewCancellationPolicy,
     super.isEstimating = false,
+    super.previewEstimateFailed = false,
     super.isMockData = false,
     super.followModeRevision,
   });
@@ -517,6 +533,7 @@ final class RequestSubmittingState extends TripUiState {
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
         other.isEstimating == isEstimating &&
+        other.previewEstimateFailed == previewEstimateFailed &&
         other.isMockData == isMockData &&
         other.followModeRevision == followModeRevision;
   }
@@ -543,6 +560,7 @@ final class RequestSubmittingState extends TripUiState {
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
+    previewEstimateFailed,
     isMockData,
     followModeRevision,
   ]);

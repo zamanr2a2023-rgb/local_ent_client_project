@@ -1205,6 +1205,8 @@
   "tripPreviewMockDataDisclaimer": "As estimativas são calculadas com base em dados atuais e podem variar após a confirmação do pedido.",
   "tripPreviewLearnMoreCta": "Saiba mais",
   "tripPreviewCalculatingMessage": "A calcular…",
+  "tripPreviewEstimateFailedTitle": "Estimativas indisponíveis",
+  "tripPreviewEstimateFailedMessage": "Não foi possível calcular estimativas agora.",
   "estimatingMessage": "Calculando estimativa...",
   "unavailableMessage": "Indisponível"
 }
