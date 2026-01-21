@@ -261,6 +261,7 @@ class _HomeMapViewState extends State<_HomeMapView>
     return BlocBuilder<TripUiCubit, TripUiState>(
       builder: (context, tripUiState) {
         final searchState = context.watch<HomeSearchCubit>().state;
+        final myLocationEnabled = _locationPermissionStatus?.isGranted == true;
 
         // Pickup/destination now come from TripUiState
         // No defaults - user must explicitly select locations
@@ -348,6 +349,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                     onEvent: onEvent,
                     sheetExtentForPadding: sheetExtentForPadding,
                     onMapTap: () => _handleMapTap(context),
+                    myLocationEnabled: myLocationEnabled,
                   ),
                 ),
                 Positioned.fill(
