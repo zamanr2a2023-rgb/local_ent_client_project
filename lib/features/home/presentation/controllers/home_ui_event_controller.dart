@@ -404,6 +404,7 @@ class HomeUiEventController {
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
           isEstimating: current.isEstimating,
+          previewEstimateFailed: current.previewEstimateFailed,
           isMockData: current.isMockData,
         ),
       );
@@ -431,6 +432,7 @@ class HomeUiEventController {
             previewEstimate: current.previewEstimate,
             previewCancellationPolicy: current.previewCancellationPolicy,
             isEstimating: current.isEstimating,
+            previewEstimateFailed: current.previewEstimateFailed,
             isMockData: current.isMockData,
           ),
         );
@@ -460,6 +462,7 @@ class HomeUiEventController {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
       ),
     );
@@ -481,6 +484,7 @@ class HomeUiEventController {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
       ),
     );
@@ -505,6 +509,7 @@ class HomeUiEventController {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
       ),
     );
@@ -529,6 +534,7 @@ class HomeUiEventController {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
       ),
     );
@@ -597,6 +603,7 @@ class HomeUiEventController {
           previewEstimate: current.previewEstimate,
           previewCancellationPolicy: current.previewCancellationPolicy,
           isEstimating: current.isEstimating,
+          previewEstimateFailed: current.previewEstimateFailed,
           isMockData: current.isMockData,
         ),
       );

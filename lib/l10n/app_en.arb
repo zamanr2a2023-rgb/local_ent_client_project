@@ -474,6 +474,8 @@
   "tripPreviewMockDataDisclaimer": "Estimates are calculated based on current data and may vary upon request confirmation.",
   "tripPreviewLearnMoreCta": "Learn more",
   "tripPreviewCalculatingMessage": "Calculating…",
+  "tripPreviewEstimateFailedTitle": "Estimates unavailable",
+  "tripPreviewEstimateFailedMessage": "Couldn't calculate estimates right now.",
   "estimatingMessage": "Calculating estimate...",
   "unavailableMessage": "Unavailable",
   "estimatedFareValue": "Estimated fare: {price}",

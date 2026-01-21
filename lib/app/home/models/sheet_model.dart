@@ -105,6 +105,7 @@ class TripPreviewSheetData {
     this.availableDriversCount = 0,
     this.isMockData = false,
     this.isEstimating = false,
+    this.previewEstimateFailed = false,
     this.isOnline = true,
   });
 
@@ -115,5 +116,6 @@ class TripPreviewSheetData {
   final int availableDriversCount;
   final bool isMockData;
   final bool isEstimating;
+  final bool previewEstimateFailed;
   final bool isOnline;
 }

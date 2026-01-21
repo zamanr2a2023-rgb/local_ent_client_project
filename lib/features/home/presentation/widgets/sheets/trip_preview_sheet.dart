@@ -7,7 +7,9 @@ import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_button.dart';
+import '../../../../../app/widgets/app_banner.dart';
 import '../../../../../app/home/controller/trip_ui_state.dart';
+import '../../../../../app/theme/semantic/app_tones.dart';
 
 class TripPreviewSheet extends StatelessWidget {
   const TripPreviewSheet({
@@ -49,6 +51,7 @@ class TripPreviewSheet extends StatelessWidget {
           availableDriversCount: tripUiState.drivers.length,
           isMockData: tripUiState.isMockData,
           isEstimating: tripUiState.isEstimating,
+          previewEstimateFailed: tripUiState.previewEstimateFailed,
           isOnline: tripUiState.mapStatus == TripUiMapStatus.ready,
         );
 
@@ -82,6 +85,7 @@ class TripPreviewSheet extends StatelessWidget {
           resolvedPresentation == SheetPresentation.half
               ? _TripPreviewHalfLayout(
                 previewData: previewData,
+                estimateFailureBanner: _estimateFailureBanner(l10n, previewData),
                 canRequest: canRequest,
                 isRequesting: isRequesting,
                 onRequestTrip: onRequestTrip,
@@ -94,6 +98,7 @@ class TripPreviewSheet extends StatelessWidget {
               )
               : _TripPreviewFullLayout(
                 previewData: previewData,
+                estimateFailureBanner: _estimateFailureBanner(l10n, previewData),
                 canRequest: canRequest,
                 isRequesting: isRequesting,
                 onRequestTrip: onRequestTrip,
@@ -120,7 +125,7 @@ class TripPreviewSheet extends StatelessWidget {
     if (data.estimate != null) {
       return formatCurrency(context, data.estimate!.totalPrice);
     }
-    if (data.isEstimating || !data.isOnline) {
+    if (data.isEstimating || data.previewEstimateFailed || !data.isOnline) {
       return '—';
     }
     return context.l10n.unavailableMessage;
@@ -130,7 +135,7 @@ class TripPreviewSheet extends StatelessWidget {
     if (data.estimate != null) {
       return _formatDuration(data.estimate!.duration);
     }
-    if (data.isEstimating || !data.isOnline) {
+    if (data.isEstimating || data.previewEstimateFailed || !data.isOnline) {
       return '—';
     }
     return l10n.unavailableMessage;
@@ -146,11 +151,26 @@ class TripPreviewSheet extends StatelessWidget {
     }
     return l10n.tripPreviewAvailabilityLimited;
   }
+
+  Widget? _estimateFailureBanner(
+    AppLocalizations l10n,
+    TripPreviewSheetData data,
+  ) {
+    if (!data.previewEstimateFailed) {
+      return null;
+    }
+    return AppBanner(
+      title: l10n.tripPreviewEstimateFailedTitle,
+      message: l10n.tripPreviewEstimateFailedMessage,
+      tone: Tone.warning,
+    );
+  }
 }
 
 class _TripPreviewHalfLayout extends StatelessWidget {
   const _TripPreviewHalfLayout({
     required this.previewData,
+    required this.estimateFailureBanner,
     required this.canRequest,
     required this.isRequesting,
     required this.onRequestTrip,
@@ -163,6 +183,7 @@ class _TripPreviewHalfLayout extends StatelessWidget {
   });
 
   final TripPreviewSheetData previewData;
+  final Widget? estimateFailureBanner;
   final bool canRequest;
   final bool isRequesting;
   final VoidCallback onRequestTrip;
@@ -184,6 +205,10 @@ class _TripPreviewHalfLayout extends StatelessWidget {
           title: l10n.tripPreviewTitle,
           onBack: isRequesting ? null : onBack,
         ),
+        if (estimateFailureBanner != null) ...[
+          SizedBox(height: AppSpacingSemantics.gapStack),
+          estimateFailureBanner!,
+        ],
         SizedBox(height: AppSpacingSemantics.gapStack),
         _TripPreviewSection(
           title: l10n.tripPreviewRouteDetailsTitle,
@@ -251,6 +276,7 @@ class _TripPreviewHalfLayout extends StatelessWidget {
 class _TripPreviewFullLayout extends StatelessWidget {
   const _TripPreviewFullLayout({
     required this.previewData,
+    required this.estimateFailureBanner,
     required this.canRequest,
     required this.isRequesting,
     required this.onRequestTrip,
@@ -263,6 +289,7 @@ class _TripPreviewFullLayout extends StatelessWidget {
   });
 
   final TripPreviewSheetData previewData;
+  final Widget? estimateFailureBanner;
   final bool canRequest;
   final bool isRequesting;
   final VoidCallback onRequestTrip;
@@ -285,6 +312,10 @@ class _TripPreviewFullLayout extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (estimateFailureBanner != null) ...[
+                  estimateFailureBanner!,
+                  SizedBox(height: AppSpacingSemantics.gapStack),
+                ],
                 _TripPreviewSection(
                   title: l10n.tripPreviewRouteDetailsTitle,
                   child: Column(

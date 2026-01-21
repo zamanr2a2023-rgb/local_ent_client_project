@@ -367,6 +367,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       );
@@ -392,6 +393,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       );
@@ -417,6 +419,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       );
@@ -489,6 +492,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       );
@@ -514,6 +518,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       );
@@ -539,6 +544,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       );
@@ -683,6 +689,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -709,6 +716,7 @@ class TripUiCubit extends Cubit<TripUiState> {
             previewEstimate: current.previewEstimate,
             previewCancellationPolicy: current.previewCancellationPolicy,
             isEstimating: current.isEstimating,
+            previewEstimateFailed: current.previewEstimateFailed,
             isMockData: current.isMockData,
             followModeRevision: current.followModeRevision,
           ),
@@ -779,6 +787,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -993,6 +1002,7 @@ class TripUiCubit extends Cubit<TripUiState> {
             current,
             clearPreviewRoute: true,
             clearPreviewEstimate: true,
+            clearPreviewEstimateFailed: true,
             isEstimating: false,
           ),
         );
@@ -1018,6 +1028,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         clearPreviewRoute: true,
         clearPreviewEstimate: true,
         isEstimating: true,
+        previewEstimateFailed: false,
         isMockData: _appConfig.useMockData,
       ),
     );
@@ -1050,6 +1061,7 @@ class TripUiCubit extends Cubit<TripUiState> {
           previewRoute: result.route,
           previewEstimate: result.estimate,
           isEstimating: false,
+          previewEstimateFailed: false,
           isMockData: _appConfig.useMockData,
         ),
       );
@@ -1068,7 +1080,13 @@ class TripUiCubit extends Cubit<TripUiState> {
       if (sequence != _previewSequence) {
         return;
       }
-      emit(_withPreviewData(state, isEstimating: false));
+      emit(
+        _withPreviewData(
+          state,
+          isEstimating: false,
+          previewEstimateFailed: true,
+        ),
+      );
     }
   }
 
@@ -1168,6 +1186,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1192,6 +1211,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1216,6 +1236,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1240,6 +1261,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1473,9 +1495,11 @@ class TripUiCubit extends Cubit<TripUiState> {
     HomeTripEstimate? previewEstimate,
     HomeTripCancellationPolicy? previewCancellationPolicy,
     bool? isEstimating,
+    bool? previewEstimateFailed,
     bool? isMockData,
     bool clearPreviewRoute = false,
     bool clearPreviewEstimate = false,
+    bool clearPreviewEstimateFailed = false,
     bool clearPreviewCancellationPolicy = false,
   }) {
     final resolvedPreviewRoute =
@@ -1487,6 +1511,10 @@ class TripUiCubit extends Cubit<TripUiState> {
         ? null
         : (previewCancellationPolicy ?? current.previewCancellationPolicy);
     final resolvedIsEstimating = isEstimating ?? current.isEstimating;
+    final resolvedPreviewEstimateFailed =
+        clearPreviewEstimateFailed
+            ? false
+            : (previewEstimateFailed ?? current.previewEstimateFailed);
     final resolvedIsMockData = isMockData ?? current.isMockData;
 
     return switch (current) {
@@ -1511,6 +1539,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
         isEstimating: resolvedIsEstimating,
+        previewEstimateFailed: resolvedPreviewEstimateFailed,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1535,6 +1564,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
         isEstimating: resolvedIsEstimating,
+        previewEstimateFailed: resolvedPreviewEstimateFailed,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1559,6 +1589,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
         isEstimating: resolvedIsEstimating,
+        previewEstimateFailed: resolvedPreviewEstimateFailed,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1583,6 +1614,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: resolvedPreviewEstimate,
         previewCancellationPolicy: resolvedCancellationPolicy,
         isEstimating: resolvedIsEstimating,
+        previewEstimateFailed: resolvedPreviewEstimateFailed,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1611,6 +1643,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),
@@ -1633,6 +1666,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         previewEstimate: current.previewEstimate,
         previewCancellationPolicy: current.previewCancellationPolicy,
         isEstimating: current.isEstimating,
+        previewEstimateFailed: current.previewEstimateFailed,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
       ),

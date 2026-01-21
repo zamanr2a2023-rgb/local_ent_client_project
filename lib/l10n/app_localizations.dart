@@ -2067,6 +2067,18 @@ abstract class AppLocalizations {
   /// **'Calculating…'**
   String get tripPreviewCalculatingMessage;
 
+  /// No description provided for @tripPreviewEstimateFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates unavailable'**
+  String get tripPreviewEstimateFailedTitle;
+
+  /// No description provided for @tripPreviewEstimateFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn't calculate estimates right now.'**
+  String get tripPreviewEstimateFailedMessage;
+
   /// No description provided for @estimatingMessage.
   ///
   /// In en, this message translates to:

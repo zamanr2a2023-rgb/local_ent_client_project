@@ -625,6 +625,7 @@ class _HomeMapViewState extends State<_HomeMapView>
                 availableDriversCount: tripUiState.drivers.length,
                 isMockData: tripUiState.isMockData,
                 isEstimating: tripUiState.isEstimating,
+                previewEstimateFailed: tripUiState.previewEstimateFailed,
                 isOnline: tripUiState.mapStatus == TripUiMapStatus.ready,
               )
             : null,
