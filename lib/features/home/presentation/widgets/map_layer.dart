@@ -65,9 +65,12 @@ class _MapLayerState extends State<MapLayer> {
               polylines: mapState.routes,
               mapAvailable: widget.model.isAvailable,
               maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
-              overlay: mapState.pinEditingMode == MapPinEditingMode.pickup
-                  ? const _PickupPinOverlay()
-                  : null,
+              overlay: switch (mapState.pinEditingMode) {
+                MapPinEditingMode.pickup => const _PickupPinOverlay(),
+                MapPinEditingMode.destination =>
+                  const _DestinationPinOverlay(),
+                MapPinEditingMode.none => null,
+              },
               myLocationEnabled: widget.myLocationEnabled,
               onMapCreated: _handleMapCreated,
               onCameraMoveStarted: _handleCameraMoveStarted,
@@ -102,6 +105,10 @@ class _MapLayerState extends State<MapLayer> {
   @override
   void didUpdateWidget(covariant MapLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _logDestinationOverlayActivation(
+      previous: oldWidget.model.state.pinEditingMode,
+      current: widget.model.state.pinEditingMode,
+    );
     _syncFollowMode(oldWidget.model.state, widget.model.state);
     _scheduleCameraUpdate(oldWidget.model.state, widget.model.state);
   }
@@ -294,6 +301,16 @@ class _MapLayerState extends State<MapLayer> {
     widget.onEvent?.call(const MapFollowModeRequested());
   }
 
+  void _logDestinationOverlayActivation({
+    required MapPinEditingMode previous,
+    required MapPinEditingMode current,
+  }) {
+    if (current == MapPinEditingMode.destination &&
+        previous != MapPinEditingMode.destination) {
+      log('MapLayer: destination edit overlay active.', name: 'MapLayer');
+    }
+  }
+
   bool _shouldShowFollowModeControl(MapState mapState) {
     return widget.model.isAvailable &&
         mapState.isFollowModeEnabled &&
@@ -343,6 +360,38 @@ class _PickupPinOverlay extends StatelessWidget {
               Icons.location_on_rounded,
               size: AppSizePrimitives.iconLg,
               color: scheme.primary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DestinationPinOverlay extends StatelessWidget {
+  const _DestinationPinOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Center(
+        child: Transform.translate(
+          offset: Offset(0, -AppSizePrimitives.iconLg / 2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: scheme.shadow.withValues(alpha: 0.25),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.location_on_rounded,
+              size: AppSizePrimitives.iconLg,
+              color: scheme.error,
             ),
           ),
         ),
