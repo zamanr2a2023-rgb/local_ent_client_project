@@ -1037,6 +1037,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPreviewTitle => 'Trip preview';
 
   @override
+  String get tripPreviewRouteDetailsTitle => 'Route details';
+
+  @override
+  String get tripPreviewFareBreakdownTitle => 'Fare breakdown';
+
+  @override
+  String get tripPreviewDisclaimerTitle => 'Disclaimer';
+
+  @override
   String get tripPreviewEstimatedFareLabel => 'Estimated fare';
 
   @override

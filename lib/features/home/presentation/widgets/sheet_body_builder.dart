@@ -333,6 +333,7 @@ class SheetBodyBuilder {
         return TripPreviewSheet(
           tripUiState: tripUiState,
           data: fields.tripPreviewData,
+          presentation: presentation,
           onRequestTrip: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'request-ride')),
           onEditPickup: () => onEvent(
