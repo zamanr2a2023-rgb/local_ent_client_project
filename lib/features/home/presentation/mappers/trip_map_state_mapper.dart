@@ -30,6 +30,8 @@ class TripMapStateMapper {
     final destination = activeTrip?.dropoff ?? fallbackDestination;
     final isPickupSelection =
         overlay.pinEditingMode == MapPinEditingMode.pickup;
+    final isDestinationSelection =
+        overlay.pinEditingMode == MapPinEditingMode.destination;
     final driverMarkers = overlay.showDrivers
         ? _buildDriverMarkers(drivers)
         : <Marker>{};
@@ -47,6 +49,7 @@ class TripMapStateMapper {
           id: 'pickup',
           position: pickup,
           label: pickupLabel,
+          isDeemphasized: isDestinationSelection,
         ),
       if (overlay.showDestinationPin)
         _buildPin(
@@ -59,6 +62,12 @@ class TripMapStateMapper {
     if (isPickupSelection && overlay.showDestinationPin) {
       log(
         'TripMapStateMapper: destination marker de-emphasized during pickup selection.',
+        name: 'TripMapStateMapper',
+      );
+    }
+    if (isDestinationSelection && overlay.showPickupPin) {
+      log(
+        'TripMapStateMapper: pickup marker de-emphasized during destination selection.',
         name: 'TripMapStateMapper',
       );
     }
@@ -160,10 +169,15 @@ class TripMapStateMapper {
   }) {
     final markerPosition = LatLng(position.latitude, position.longitude);
     if (id == 'pickup') {
-      return MapVisualStyle.pickupMarker(
-        position: markerPosition,
-        label: label,
-      );
+      return isDeemphasized
+          ? MapVisualStyle.pickupMarkerDeemphasized(
+              position: markerPosition,
+              label: label,
+            )
+          : MapVisualStyle.pickupMarker(
+              position: markerPosition,
+              label: label,
+            );
     }
     if (id == 'destination') {
       return isDeemphasized

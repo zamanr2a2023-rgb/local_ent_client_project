@@ -8,6 +8,7 @@ class MapVisualStyle {
   static const double destinationHue = BitmapDescriptor.hueRed;
   static const double driverHue = BitmapDescriptor.hueBlue;
   static const double driverHighlightHue = BitmapDescriptor.hueAzure;
+  static const double pickupDeemphasizedAlpha = 0.5;
   static const double destinationDeemphasizedAlpha = 0.5;
 
   static Marker pickupMarker({
@@ -19,6 +20,19 @@ class MapVisualStyle {
       position: position,
       label: label,
       hue: pickupHue,
+    );
+  }
+
+  static Marker pickupMarkerDeemphasized({
+    required LatLng position,
+    required String label,
+  }) {
+    return _marker(
+      id: 'pickup',
+      position: position,
+      label: label,
+      hue: pickupHue,
+      alpha: pickupDeemphasizedAlpha,
     );
   }
 
