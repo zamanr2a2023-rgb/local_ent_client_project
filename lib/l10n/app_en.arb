@@ -333,6 +333,7 @@
   "reviewConfirmationCardTitle": "Driver & estimate",
   "valueUnavailable": "Unavailable",
   "clearAction": "Clear",
+  "clearDestinationLabel": "Clear destination",
   "estimatedFareTitle": "Estimated fare",
   "selectPickupTitle": "Confirm pickup",
   "selectPickupDescription": "Move the map to the pickup point and confirm.",

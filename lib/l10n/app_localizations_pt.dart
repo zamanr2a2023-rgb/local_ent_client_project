@@ -823,6 +823,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clearAction => 'Limpar';
 
   @override
+  String get clearDestinationLabel => 'Limpar destino';
+
+  @override
   String get estimatedFareTitle => 'Estimativa da viagem';
 
   @override
@@ -3249,6 +3252,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clearAction => 'Limpar';
+
+  @override
+  String get clearDestinationLabel => 'Limpar destino';
 
   @override
   String get estimatedFareTitle => 'Estimativa da viagem';

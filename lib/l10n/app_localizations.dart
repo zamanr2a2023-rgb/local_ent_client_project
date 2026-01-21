@@ -1557,6 +1557,12 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get clearAction;
 
+  /// No description provided for @clearDestinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear destination'**
+  String get clearDestinationLabel;
+
   /// No description provided for @estimatedFareTitle.
   ///
   /// In en, this message translates to:
