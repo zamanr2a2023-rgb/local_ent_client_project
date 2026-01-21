@@ -1971,6 +1971,24 @@ abstract class AppLocalizations {
   /// **'Trip preview'**
   String get tripPreviewTitle;
 
+  /// No description provided for @tripPreviewRouteDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Route details'**
+  String get tripPreviewRouteDetailsTitle;
+
+  /// No description provided for @tripPreviewFareBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare breakdown'**
+  String get tripPreviewFareBreakdownTitle;
+
+  /// No description provided for @tripPreviewDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer'**
+  String get tripPreviewDisclaimerTitle;
+
   /// No description provided for @tripPreviewEstimatedFareLabel.
   ///
   /// In en, this message translates to:

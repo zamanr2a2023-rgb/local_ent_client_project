@@ -1113,6 +1113,9 @@
   },
   "selectRequestMessage": "Selecione um pedido para ver os detalhes.",
   "tripPreviewTitle": "Pré-visualização da viagem",
+  "tripPreviewRouteDetailsTitle": "Detalhes do percurso",
+  "tripPreviewFareBreakdownTitle": "Detalhe da tarifa",
+  "tripPreviewDisclaimerTitle": "Aviso",
   "estimatedFareValue": "Estimativa: {price}",
   "@estimatedFareValue": {
     "placeholders": {

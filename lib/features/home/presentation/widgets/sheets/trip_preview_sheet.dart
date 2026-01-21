@@ -14,6 +14,7 @@ class TripPreviewSheet extends StatelessWidget {
     super.key,
     required this.tripUiState,
     required this.data,
+    required this.presentation,
     required this.onRequestTrip,
     required this.onEditPickup,
     required this.onEditDestination,
@@ -23,6 +24,7 @@ class TripPreviewSheet extends StatelessWidget {
 
   final TripUiState tripUiState;
   final TripPreviewSheetData? data;
+  final SheetPresentation presentation;
   final VoidCallback onRequestTrip;
   final VoidCallback onEditPickup;
   final VoidCallback onEditDestination;
@@ -56,6 +58,19 @@ class TripPreviewSheet extends StatelessWidget {
       );
     }
 
+    final isHalfPresentation = presentation == SheetPresentation.half;
+    final isFullPresentation = presentation == SheetPresentation.full;
+    final resolvedPresentation =
+        isHalfPresentation || isFullPresentation
+            ? presentation
+            : SheetPresentation.full;
+
+    if (resolvedPresentation != presentation) {
+      debugPrint(
+        'TripPreviewSheet: unsupported presentation ${presentation.name}; defaulting to full layout.',
+      );
+    }
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacingSemantics.gapSection,
@@ -63,137 +78,32 @@ class TripPreviewSheet extends StatelessWidget {
         AppSpacingSemantics.gapSection,
         AppSpacingSemantics.gapSection,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Scrollable content
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Mock data disclaimer banner
-                  if (previewData.isMockData)
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        l10n.tripPreviewMockDataDisclaimer,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  if (previewData.isMockData)
-                    SizedBox(height: AppSpacingSemantics.gapStack),
-
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Pickup location
-                      _LocationBlock(
-                        icon: Icons.my_location_outlined,
-                        label: l10n.pickupLabel,
-                        value: previewData.pickupLabel,
-                      ),
-                      SizedBox(height: AppSpacingSemantics.gapInline),
-
-                      // Destination location
-                      _LocationBlock(
-                        icon: Icons.place_outlined,
-                        label: l10n.destinationInputLabel,
-                        value: previewData.destinationLabel,
-                      ),
-                      SizedBox(height: AppSpacingSemantics.gapStack),
-
-                      AppButton(
-                        label: l10n.editPickupAction,
-                        onPressed: isRequesting ? null : onEditPickup,
-                        isFullWidth: true,
-                        variant: AppButtonVariant.secondary,
-                      ),
-                      SizedBox(height: AppSpacingSemantics.gapInline),
-                      AppButton(
-                        label: l10n.editDestinationAction,
-                        onPressed: isRequesting ? null : onEditDestination,
-                        isFullWidth: true,
-                        variant: AppButtonVariant.secondary,
-                      ),
-                      SizedBox(height: AppSpacingSemantics.gapStack),
-
-                      // Fare estimate
-                      _PreviewDetailRow(
-                        label: l10n.tripPreviewEstimatedFareLabel,
-                        value: _estimateValue(context, previewData),
-                      ),
-                      SizedBox(height: AppSpacingSemantics.gapInline),
-
-                      // ETA to pickup
-                      _PreviewDetailRow(
-                        label: l10n.tripPreviewEstimatedEtaLabel,
-                        value: _etaValue(l10n, previewData),
-                      ),
-                      if (previewData.isEstimating) ...[
-                        SizedBox(height: AppSpacingSemantics.gapInline),
-                        Text(
-                          l10n.tripPreviewCalculatingMessage,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                      SizedBox(height: AppSpacingSemantics.gapInline),
-
-                      // Availability
-                      _PreviewDetailRow(
-                        label: l10n.tripPreviewAvailabilityLabel,
-                        value: _availabilityValue(l10n, previewData),
-                      ),
-                      SizedBox(height: AppSpacingSemantics.gapStack),
-
-                      // Cancellation policy disclosure
-                      if (previewData.cancellationPolicy != null)
-                        _CancellationPolicyDisclosure(
-                          policy: previewData.cancellationPolicy!,
-                        )
-                      else
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: AppSpacingSemantics.gapInline,
-                          ),
-                          child: Text(
-                            l10n.tripPreviewCancellationPolicyLabel,
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                      SizedBox(height: AppSpacingSemantics.gapStack),
-                    ],
-                  ),
-                ],
+      child:
+          resolvedPresentation == SheetPresentation.half
+              ? _TripPreviewHalfLayout(
+                previewData: previewData,
+                canRequest: canRequest,
+                isRequesting: isRequesting,
+                onRequestTrip: onRequestTrip,
+                onEditPickup: onEditPickup,
+                onEditDestination: onEditDestination,
+                onBack: onBack,
+                estimateValue: _estimateValue(context, previewData),
+                etaValue: _etaValue(l10n, previewData),
+                availabilityValue: _availabilityValue(l10n, previewData),
+              )
+              : _TripPreviewFullLayout(
+                previewData: previewData,
+                canRequest: canRequest,
+                isRequesting: isRequesting,
+                onRequestTrip: onRequestTrip,
+                onEditPickup: onEditPickup,
+                onEditDestination: onEditDestination,
+                onBack: onBack,
+                estimateValue: _estimateValue(context, previewData),
+                etaValue: _etaValue(l10n, previewData),
+                availabilityValue: _availabilityValue(l10n, previewData),
               ),
-            ),
-          ),
-
-          // Fixed buttons at bottom
-          AppButton(
-            label: l10n.ctaRequestRide,
-            onPressed: canRequest ? onRequestTrip : null,
-            isLoading: isRequesting,
-            isFullWidth: true,
-          ),
-          SizedBox(height: AppSpacingSemantics.gapInline),
-
-          // Back button
-          AppButton(
-            label: l10n.backAction,
-            onPressed: isRequesting ? null : onBack,
-            isFullWidth: true,
-            variant: AppButtonVariant.secondary,
-          ),
-        ],
-      ),
     );
   }
 
@@ -238,17 +148,375 @@ class TripPreviewSheet extends StatelessWidget {
   }
 }
 
+class _TripPreviewHalfLayout extends StatelessWidget {
+  const _TripPreviewHalfLayout({
+    required this.previewData,
+    required this.canRequest,
+    required this.isRequesting,
+    required this.onRequestTrip,
+    required this.onEditPickup,
+    required this.onEditDestination,
+    required this.onBack,
+    required this.estimateValue,
+    required this.etaValue,
+    required this.availabilityValue,
+  });
+
+  final TripPreviewSheetData previewData;
+  final bool canRequest;
+  final bool isRequesting;
+  final VoidCallback onRequestTrip;
+  final VoidCallback onEditPickup;
+  final VoidCallback onEditDestination;
+  final VoidCallback onBack;
+  final String estimateValue;
+  final String etaValue;
+  final String availabilityValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _TripPreviewHeader(
+          title: l10n.tripPreviewTitle,
+          onBack: isRequesting ? null : onBack,
+        ),
+        SizedBox(height: AppSpacingSemantics.gapStack),
+        _TripPreviewSection(
+          title: l10n.tripPreviewRouteDetailsTitle,
+          child: Column(
+            children: [
+              _LocationBlock(
+                icon: Icons.my_location_outlined,
+                label: l10n.pickupLabel,
+                value: previewData.pickupLabel,
+                actionLabel: l10n.editAction,
+                onAction: isRequesting ? null : onEditPickup,
+              ),
+              SizedBox(height: AppSpacingSemantics.gapInline),
+              _LocationBlock(
+                icon: Icons.place_outlined,
+                label: l10n.destinationInputLabel,
+                value: previewData.destinationLabel,
+                actionLabel: l10n.editAction,
+                onAction: isRequesting ? null : onEditDestination,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacingSemantics.gapStack),
+        _TripPreviewSection(
+          title: l10n.tripPreviewFareBreakdownTitle,
+          child: Column(
+            children: [
+              _PreviewDetailRow(
+                label: l10n.tripPreviewEstimatedFareLabel,
+                value: estimateValue,
+              ),
+              SizedBox(height: AppSpacingSemantics.gapInline),
+              _PreviewDetailRow(
+                label: l10n.tripPreviewEstimatedEtaLabel,
+                value: etaValue,
+              ),
+              SizedBox(height: AppSpacingSemantics.gapInline),
+              _PreviewDetailRow(
+                label: l10n.tripPreviewAvailabilityLabel,
+                value: availabilityValue,
+              ),
+              if (previewData.isEstimating) ...[
+                SizedBox(height: AppSpacingSemantics.gapInline),
+                Text(
+                  l10n.tripPreviewCalculatingMessage,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacingSemantics.gapStack),
+        AppButton(
+          label: l10n.ctaRequestRide,
+          onPressed: canRequest ? onRequestTrip : null,
+          isLoading: isRequesting,
+          isFullWidth: true,
+        ),
+      ],
+    );
+  }
+}
+
+class _TripPreviewFullLayout extends StatelessWidget {
+  const _TripPreviewFullLayout({
+    required this.previewData,
+    required this.canRequest,
+    required this.isRequesting,
+    required this.onRequestTrip,
+    required this.onEditPickup,
+    required this.onEditDestination,
+    required this.onBack,
+    required this.estimateValue,
+    required this.etaValue,
+    required this.availabilityValue,
+  });
+
+  final TripPreviewSheetData previewData;
+  final bool canRequest;
+  final bool isRequesting;
+  final VoidCallback onRequestTrip;
+  final VoidCallback onEditPickup;
+  final VoidCallback onEditDestination;
+  final VoidCallback onBack;
+  final String estimateValue;
+  final String etaValue;
+  final String availabilityValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _TripPreviewSection(
+                  title: l10n.tripPreviewRouteDetailsTitle,
+                  child: Column(
+                    children: [
+                      _LocationBlock(
+                        icon: Icons.my_location_outlined,
+                        label: l10n.pickupLabel,
+                        value: previewData.pickupLabel,
+                        actionLabel: l10n.editAction,
+                        onAction: isRequesting ? null : onEditPickup,
+                      ),
+                      SizedBox(height: AppSpacingSemantics.gapInline),
+                      _LocationBlock(
+                        icon: Icons.place_outlined,
+                        label: l10n.destinationInputLabel,
+                        value: previewData.destinationLabel,
+                        actionLabel: l10n.editAction,
+                        onAction: isRequesting ? null : onEditDestination,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: AppSpacingSemantics.gapStack),
+                _FareBreakdownDisclosure(
+                  estimateValue: estimateValue,
+                  etaValue: etaValue,
+                  availabilityValue: availabilityValue,
+                  isEstimating: previewData.isEstimating,
+                ),
+                SizedBox(height: AppSpacingSemantics.gapStack),
+                if (previewData.cancellationPolicy != null)
+                  _CancellationPolicyDisclosure(
+                    policy: previewData.cancellationPolicy!,
+                  )
+                else
+                  _TripPreviewSection(
+                    title: l10n.tripPreviewCancellationPolicyLabel,
+                    child: Text(
+                      l10n.unavailableMessage,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                if (previewData.isMockData) ...[
+                  SizedBox(height: AppSpacingSemantics.gapStack),
+                  _TripPreviewSection(
+                    title: l10n.tripPreviewDisclaimerTitle,
+                    child: Text(
+                      l10n.tripPreviewMockDataDisclaimer,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+                SizedBox(height: AppSpacingSemantics.gapStack),
+              ],
+            ),
+          ),
+        ),
+        AppButton(
+          label: l10n.ctaRequestRide,
+          onPressed: canRequest ? onRequestTrip : null,
+          isLoading: isRequesting,
+          isFullWidth: true,
+        ),
+        SizedBox(height: AppSpacingSemantics.gapInline),
+        AppButton(
+          label: l10n.backAction,
+          onPressed: isRequesting ? null : onBack,
+          isFullWidth: true,
+          variant: AppButtonVariant.secondary,
+        ),
+      ],
+    );
+  }
+}
+
+class _TripPreviewHeader extends StatelessWidget {
+  const _TripPreviewHeader({required this.title, required this.onBack});
+
+  final String title;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Row(
+      children: [
+        IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: onBack,
+          tooltip: l10n.backAction,
+        ),
+        SizedBox(width: AppSpacingSemantics.gapInline),
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TripPreviewSection extends StatelessWidget {
+  const _TripPreviewSection({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleSmall),
+        SizedBox(height: AppSpacingSemantics.gapInline),
+        child,
+      ],
+    );
+  }
+}
+
+class _FareBreakdownDisclosure extends StatefulWidget {
+  const _FareBreakdownDisclosure({
+    required this.estimateValue,
+    required this.etaValue,
+    required this.availabilityValue,
+    required this.isEstimating,
+  });
+
+  final String estimateValue;
+  final String etaValue;
+  final String availabilityValue;
+  final bool isEstimating;
+
+  @override
+  State<_FareBreakdownDisclosure> createState() =>
+      _FareBreakdownDisclosureState();
+}
+
+class _FareBreakdownDisclosureState extends State<_FareBreakdownDisclosure> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => setState(() => _isExpanded = !_isExpanded),
+          child: Container(
+            padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.tripPreviewFareBreakdownTitle,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        widget.estimateValue,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
+              ],
+            ),
+          ),
+        ),
+        if (_isExpanded)
+          Padding(
+            padding: EdgeInsets.only(top: AppSpacingSemantics.gapInline),
+            child: Column(
+              children: [
+                _PreviewDetailRow(
+                  label: l10n.tripPreviewEstimatedFareLabel,
+                  value: widget.estimateValue,
+                ),
+                SizedBox(height: AppSpacingSemantics.gapInline),
+                _PreviewDetailRow(
+                  label: l10n.tripPreviewEstimatedEtaLabel,
+                  value: widget.etaValue,
+                ),
+                SizedBox(height: AppSpacingSemantics.gapInline),
+                _PreviewDetailRow(
+                  label: l10n.tripPreviewAvailabilityLabel,
+                  value: widget.availabilityValue,
+                ),
+                if (widget.isEstimating) ...[
+                  SizedBox(height: AppSpacingSemantics.gapInline),
+                  Text(
+                    l10n.tripPreviewCalculatingMessage,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Display a location (pickup or destination) with icon and address
 class _LocationBlock extends StatelessWidget {
   const _LocationBlock({
     required this.icon,
     required this.label,
     required this.value,
+    this.actionLabel,
+    this.onAction,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -280,6 +548,11 @@ class _LocationBlock extends StatelessWidget {
               ],
             ),
           ),
+          if (actionLabel != null)
+            TextButton(
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
         ],
       ),
     );

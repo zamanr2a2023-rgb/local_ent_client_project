@@ -1061,6 +1061,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripPreviewTitle => 'Pré-visualização da viagem';
 
   @override
+  String get tripPreviewRouteDetailsTitle => 'Detalhes do percurso';
+
+  @override
+  String get tripPreviewFareBreakdownTitle => 'Detalhe da tarifa';
+
+  @override
+  String get tripPreviewDisclaimerTitle => 'Aviso';
+
+  @override
   String get tripPreviewEstimatedFareLabel => 'Tarifa estimada';
 
   @override
@@ -3506,6 +3515,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String get tripPreviewRouteDetailsTitle => 'Detalhes do percurso';
+
+  @override
+  String get tripPreviewFareBreakdownTitle => 'Detalhe da tarifa';
+
+  @override
+  String get tripPreviewDisclaimerTitle => 'Aviso';
 
   @override
   String get tripPreviewEstimatedFareLabel => 'Tarifa estimada';
