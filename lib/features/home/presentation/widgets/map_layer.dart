@@ -21,12 +21,14 @@ class MapLayer extends StatefulWidget {
     this.onEvent,
     this.sheetExtentForPadding,
     this.onMapTap,
+    this.myLocationEnabled = true,
   });
 
   final HomeMapModel model;
   final ValueChanged<UiEvent>? onEvent;
   final double? sheetExtentForPadding;
   final VoidCallback? onMapTap;
+  final bool myLocationEnabled;
 
   @override
   State<MapLayer> createState() => _MapLayerState();
@@ -62,6 +64,7 @@ class _MapLayerState extends State<MapLayer> {
               polylines: mapState.routes,
               mapAvailable: widget.model.isAvailable,
               maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
+              myLocationEnabled: widget.myLocationEnabled,
               onMapCreated: _handleMapCreated,
               onCameraMoveStarted: _handleCameraMoveStarted,
               onCameraMove: _handleCameraMove,
