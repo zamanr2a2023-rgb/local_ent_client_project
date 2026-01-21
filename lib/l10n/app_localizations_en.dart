@@ -312,7 +312,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationEnableHintAction => 'Enable';
 
   @override
-  String get searchOfflineMessage => 'Offline — choose from recents or favorites.';
+  String get searchOfflineMessage =>
+      'Offline — choose from recents or favorites.';
 
   @override
   String get searchNoResultsTitle => 'No results.';
