@@ -219,6 +219,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
 
   @override
+  String get clientHomeLocatingPickupLabel => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusLocating => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusFailed =>
+      'Não foi possível obter a localização. Pesquise ou arraste o mapa.';
+
+  @override
   String get clientHomeStartTypingMessage =>
       'Comece a escrever para ver sugestões.';
 
@@ -821,6 +831,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clearAction => 'Limpar';
+
+  @override
+  String get clearDestinationLabel => 'Limpar destino';
 
   @override
   String get estimatedFareTitle => 'Estimativa da viagem';
@@ -2647,6 +2660,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
 
   @override
+  String get clientHomeLocatingPickupLabel => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusLocating => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusFailed =>
+      'Não foi possível obter a localização. Pesquise ou arraste o mapa.';
+
+  @override
   String get clientHomeStartTypingMessage =>
       'Comece a escrever para ver sugestões.';
 
@@ -3249,6 +3272,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clearAction => 'Limpar';
+
+  @override
+  String get clearDestinationLabel => 'Limpar destino';
 
   @override
   String get estimatedFareTitle => 'Estimativa da viagem';

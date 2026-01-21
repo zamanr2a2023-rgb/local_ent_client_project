@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../app/theme/motion.dart';
+import '../../../../app/theme/primitives/app_size_primitives.dart';
 import '../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../app/widgets/app_button.dart';
 import '../../../../app/home/models/home_map_model.dart';
@@ -21,12 +22,14 @@ class MapLayer extends StatefulWidget {
     this.onEvent,
     this.sheetExtentForPadding,
     this.onMapTap,
+    this.myLocationEnabled = true,
   });
 
   final HomeMapModel model;
   final ValueChanged<UiEvent>? onEvent;
   final double? sheetExtentForPadding;
   final VoidCallback? onMapTap;
+  final bool myLocationEnabled;
 
   @override
   State<MapLayer> createState() => _MapLayerState();
@@ -62,6 +65,10 @@ class _MapLayerState extends State<MapLayer> {
               polylines: mapState.routes,
               mapAvailable: widget.model.isAvailable,
               maxOverlayHeightFactor: widget.model.maxOverlayHeightFactor,
+              overlay: mapState.pinEditingMode == MapPinEditingMode.pickup
+                  ? const _PickupPinOverlay()
+                  : null,
+              myLocationEnabled: widget.myLocationEnabled,
               onMapCreated: _handleMapCreated,
               onCameraMoveStarted: _handleCameraMoveStarted,
               onCameraMove: _handleCameraMove,
@@ -308,6 +315,38 @@ class _FollowModeControl extends StatelessWidget {
       size: AppButtonSize.sm,
       variant: AppButtonVariant.secondary,
       leading: const Icon(Icons.my_location_rounded, size: 18),
+    );
+  }
+}
+
+class _PickupPinOverlay extends StatelessWidget {
+  const _PickupPinOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Center(
+        child: Transform.translate(
+          offset: Offset(0, -AppSizePrimitives.iconLg / 2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: scheme.shadow.withValues(alpha: 0.25),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.location_on_rounded,
+              size: AppSizePrimitives.iconLg,
+              color: scheme.primary,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

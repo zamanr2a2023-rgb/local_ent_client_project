@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../map/presentation/styles/map_visual_style.dart';
 import '../../../map/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_point.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -27,6 +28,8 @@ class TripMapStateMapper {
   }) {
     final pickup = activeTrip?.pickup ?? fallbackPickup;
     final destination = activeTrip?.dropoff ?? fallbackDestination;
+    final isPickupSelection =
+        overlay.pinEditingMode == MapPinEditingMode.pickup;
     final driverMarkers = overlay.showDrivers
         ? _buildDriverMarkers(drivers)
         : <Marker>{};
@@ -40,14 +43,25 @@ class TripMapStateMapper {
       if (overlay.showDrivers) ...driverMarkers,
       if (activeDriverMarker != null) activeDriverMarker,
       if (overlay.showPickupPin)
-        _buildPin(id: 'pickup', position: pickup, label: pickupLabel),
+        _buildPin(
+          id: 'pickup',
+          position: pickup,
+          label: pickupLabel,
+        ),
       if (overlay.showDestinationPin)
         _buildPin(
           id: 'destination',
           position: destination,
           label: destinationLabel,
+          isDeemphasized: isPickupSelection,
         ),
     };
+    if (isPickupSelection && overlay.showDestinationPin) {
+      log(
+        'TripMapStateMapper: destination marker de-emphasized during pickup selection.',
+        name: 'TripMapStateMapper',
+      );
+    }
     final polylines = overlay.showRoute
         ? _buildRoutePolylines(
             activeTrip: activeTrip,
@@ -142,10 +156,29 @@ class TripMapStateMapper {
     required String id,
     required GeoPoint position,
     required String label,
+    bool isDeemphasized = false,
   }) {
+    final markerPosition = LatLng(position.latitude, position.longitude);
+    if (id == 'pickup') {
+      return MapVisualStyle.pickupMarker(
+        position: markerPosition,
+        label: label,
+      );
+    }
+    if (id == 'destination') {
+      return isDeemphasized
+          ? MapVisualStyle.destinationMarkerDeemphasized(
+              position: markerPosition,
+              label: label,
+            )
+          : MapVisualStyle.destinationMarker(
+              position: markerPosition,
+              label: label,
+            );
+    }
     return Marker(
       markerId: MarkerId(id),
-      position: LatLng(position.latitude, position.longitude),
+      position: markerPosition,
       infoWindow: InfoWindow(title: label),
     );
   }

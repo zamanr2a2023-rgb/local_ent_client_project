@@ -213,6 +213,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientHomeUpdatingLocationLabel => 'Updating location…';
 
   @override
+  String get clientHomeLocatingPickupLabel => 'Locating…';
+
+  @override
+  String get pickupLocationStatusLocating => 'Locating…';
+
+  @override
+  String get pickupLocationStatusFailed =>
+      'Couldn\'t get location. Search or drag the map.';
+
+  @override
   String get clientHomeStartTypingMessage => 'Start typing to see suggestions.';
 
   @override
@@ -803,6 +813,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearAction => 'Clear';
+
+  @override
+  String get clearDestinationLabel => 'Clear destination';
 
   @override
   String get estimatedFareTitle => 'Estimated fare';

@@ -16,6 +16,7 @@ class MapSurface extends StatefulWidget {
     this.overlay,
     this.maxOverlayHeightFactor = 0.35,
     this.routePreview,
+    this.myLocationEnabled = true,
     this.onMapCreated,
     this.onCameraMove,
     this.onCameraMoveStarted,
@@ -30,6 +31,7 @@ class MapSurface extends StatefulWidget {
   final MapSurfaceRoutePreview? routePreview;
   final Widget? overlay;
   final double maxOverlayHeightFactor;
+  final bool myLocationEnabled;
   final ValueChanged<GoogleMapController>? onMapCreated;
   final ValueChanged<CameraPosition>? onCameraMove;
   final VoidCallback? onCameraMoveStarted;
@@ -60,7 +62,7 @@ class _MapSurfaceState extends State<MapSurface> {
                   markers: widget.markers,
                   cameraPosition: widget.cameraPosition,
                   polylines: widget.polylines,
-                  myLocationEnabled: true,
+                  myLocationEnabled: widget.myLocationEnabled,
                   padding: mapPadding,
                   disabledPlaceholder: disabledPlaceholder,
                   onMapCreated: widget.onMapCreated,

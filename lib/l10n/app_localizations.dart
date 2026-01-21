@@ -489,6 +489,24 @@ abstract class AppLocalizations {
   /// **'Updating location…'**
   String get clientHomeUpdatingLocationLabel;
 
+  /// No description provided for @clientHomeLocatingPickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Locating…'**
+  String get clientHomeLocatingPickupLabel;
+
+  /// No description provided for @pickupLocationStatusLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Locating…'**
+  String get pickupLocationStatusLocating;
+
+  /// No description provided for @pickupLocationStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get location. Search or drag the map.'**
+  String get pickupLocationStatusFailed;
+
   /// No description provided for @clientHomeStartTypingMessage.
   ///
   /// In en, this message translates to:
@@ -1556,6 +1574,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get clearAction;
+
+  /// No description provided for @clearDestinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear destination'**
+  String get clearDestinationLabel;
 
   /// No description provided for @estimatedFareTitle.
   ///

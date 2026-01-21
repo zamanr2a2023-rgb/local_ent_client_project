@@ -560,7 +560,7 @@ bool _showDriversForState(TripUiState state) {
 
 bool _showPickupPinForState(TripUiState state) {
   return switch (state) {
-    PickupSelectionState() ||
+    PickupSelectionState() => false,
     DestinationSelectionState() ||
     TripPreviewState() ||
     RequestSubmittingState() ||

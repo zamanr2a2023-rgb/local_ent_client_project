@@ -32,6 +32,8 @@ class SheetBodyFields {
     this.isDestinationSuggestionsLoading = false,
     this.isPickupLabelResolving = false,
     this.isDestinationLabelResolving = false,
+    this.isPickupLocating = false,
+    this.isPickupLocationFailed = false,
     this.locationPermissionMessage,
     this.showLocationPermissionAction = false,
     this.locationPermissionOpensSettings = false,
@@ -52,6 +54,8 @@ class SheetBodyFields {
   final bool isDestinationSuggestionsLoading;
   final bool isPickupLabelResolving;
   final bool isDestinationLabelResolving;
+  final bool isPickupLocating;
+  final bool isPickupLocationFailed;
   final String? locationPermissionMessage;
   final bool showLocationPermissionAction;
   final bool locationPermissionOpensSettings;
@@ -136,6 +140,13 @@ class SheetBodyBuilder {
         );
       case SheetBodyKind.pickupSelection:
         final hasPickup = tripUiState.pickupPoint != null;
+        final isPickupLocating = fields.isPickupLocating;
+        final pickupStatusText =
+            isPickupLocating
+                ? context.l10n.pickupLocationStatusLocating
+                : fields.isPickupLocationFailed
+                ? context.l10n.pickupLocationStatusFailed
+                : null;
         final destinationSummary =
             tripUiState.destinationLabel.isNotEmpty
                 ? tripUiState.destinationLabel
@@ -145,7 +156,9 @@ class SheetBodyBuilder {
           hintText: fields.pickupQuery.isEmpty
               ? context.l10n.pickupInputHint
               : fields.pickupQuery,
-          inputHelperText: fields.isPickupLabelResolving
+          inputHelperText: isPickupLocating
+              ? context.l10n.clientHomeLocatingPickupLabel
+              : fields.isPickupLabelResolving
               ? context.l10n.clientHomeUpdatingLocationLabel
               : null,
           mapHintText: context.l10n.clientHomeDragMapHint,
@@ -153,11 +166,13 @@ class SheetBodyBuilder {
           secondaryLabel: context.l10n.cancelAction,
           icon: Icons.my_location_outlined,
           isConfirmEnabled: hasPickup,
-          isLabelResolving: fields.isPickupLabelResolving,
-          showUseCurrentLocation: !hasPickup,
+          isLabelResolving:
+              fields.isPickupLabelResolving || fields.isPickupLocating,
+          showUseCurrentLocation: true,
           onUseCurrentLocation: () => onEvent(
             const SheetActionTriggered(actionId: 'use-current-location'),
           ),
+          statusText: pickupStatusText,
           onConfirm: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
           onSecondary: () =>
@@ -389,10 +404,14 @@ class _IdlePromptBody extends StatelessWidget {
       recentLocations: recentLocations,
       favoriteLocations: favoriteLocations,
       locationPermissionMessage: locationPermissionMessage,
+      showLocationPermissionAction: showLocationPermissionAction,
+      isSearchOffline: isSearchOffline,
       onSuggestionSelected: onSuggestionSelected,
       onRecentSelected: onRecentSelected,
       onFavoriteSelected: onFavoriteSelected,
       onChanged: onChanged,
+      onRetrySearch: onRetrySearch,
+      onLocationPermissionAction: onLocationPermissionAction,
       onFocus: onFocus,
     );
   }
@@ -447,20 +466,39 @@ class _IdleSearchBody extends StatefulWidget {
 
 class _IdleSearchBodyState extends State<_IdleSearchBody> {
   late final FocusNode _focusNode;
+  late final TextEditingController _destinationController;
   bool _hasFocus = false;
+  bool _hasDestinationText = false;
 
   @override
   void initState() {
     super.initState();
     _focusNode = FocusNode();
+    _destinationController = TextEditingController(text: widget.query);
     _focusNode.addListener(_handleFocusChange);
+    _destinationController.addListener(_handleDestinationTextChange);
+    _hasDestinationText = _destinationController.text.isNotEmpty;
   }
 
   @override
   void dispose() {
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
+    _destinationController.removeListener(_handleDestinationTextChange);
+    _destinationController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant _IdleSearchBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.query != _destinationController.text) {
+      _destinationController.value = _destinationController.value.copyWith(
+        text: widget.query,
+        selection: TextSelection.collapsed(offset: widget.query.length),
+        composing: TextRange.empty,
+      );
+    }
   }
 
   void _handleFocusChange() {
@@ -473,6 +511,21 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
       log('SheetBody: destination search focused.', name: 'SheetBody');
       widget.onFocus!();
     }
+  }
+
+  void _handleDestinationTextChange() {
+    final hasText = _destinationController.text.isNotEmpty;
+    if (_hasDestinationText != hasText) {
+      setState(() {
+        _hasDestinationText = hasText;
+      });
+    }
+  }
+
+  void _handleClearDestination() {
+    log('SheetBody: destination search cleared.', name: 'SheetBody');
+    _destinationController.clear();
+    widget.onChanged('');
   }
 
   @override
@@ -514,9 +567,20 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
           Text(widget.title, style: theme.textTheme.titleLarge),
           SizedBox(height: AppSpacingSemantics.gapCompact),
           AppSearchField(
+            controller: _destinationController,
             focusNode: _focusNode,
             labelText: widget.label,
             hintText: widget.hintText,
+            suffixIcon: _hasDestinationText
+                ? Semantics(
+                    label: context.l10n.clearDestinationLabel,
+                    button: true,
+                    child: IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: _handleClearDestination,
+                    ),
+                  )
+                : null,
             textInputAction: TextInputAction.search,
             onChanged: widget.onChanged,
             enableInteractiveSelection: false,
@@ -690,6 +754,7 @@ class _LocationSelectionBody extends StatefulWidget {
     this.onChanged,
     this.showUseCurrentLocation = false,
     this.onUseCurrentLocation,
+    this.statusText,
   });
 
   final String label;
@@ -717,6 +782,7 @@ class _LocationSelectionBody extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final bool showUseCurrentLocation;
   final VoidCallback? onUseCurrentLocation;
+  final String? statusText;
 
   @override
   State<_LocationSelectionBody> createState() => _LocationSelectionBodyState();
@@ -863,10 +929,17 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
           SizedBox(height: AppSpacingSemantics.gapInline),
           AppButton(
             label: widget.secondaryLabel,
-            onPressed: widget.isConfirmEnabled ? widget.onSecondary : null,
+            onPressed: widget.onSecondary,
             isFullWidth: true,
             variant: AppButtonVariant.secondary,
           ),
+          if (widget.statusText != null) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              widget.statusText!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ),
     );

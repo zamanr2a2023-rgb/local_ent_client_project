@@ -29,6 +29,8 @@ sealed class TripUiState {
     this.canRequestExtension = false,
     this.isCancelling = false,
     this.cancelFailed = false,
+    this.isPickupLocating = false,
+    this.isPickupLocationFailed = false,
   });
 
   String get name;
@@ -75,6 +77,12 @@ sealed class TripUiState {
   /// Whether the last cancellation attempt failed.
   final bool cancelFailed;
 
+  /// Whether the pickup location is currently being fetched from device GPS.
+  final bool isPickupLocating;
+
+  /// Whether fetching the pickup location failed.
+  final bool isPickupLocationFailed;
+
   /// Preview route data - only populated when preview is available
   final HomeTripRoute? previewRoute;
 
@@ -111,6 +119,8 @@ sealed class TripUiState {
         other.canRequestExtension == canRequestExtension &&
         other.isCancelling == isCancelling &&
         other.cancelFailed == cancelFailed &&
+        other.isPickupLocating == isPickupLocating &&
+        other.isPickupLocationFailed == isPickupLocationFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -119,7 +129,7 @@ sealed class TripUiState {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     activeTrip,
     followModeRevision,
@@ -134,12 +144,14 @@ sealed class TripUiState {
     canRequestExtension,
     isCancelling,
     cancelFailed,
+    isPickupLocating,
+    isPickupLocationFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
     isMockData,
-  );
+  ]);
 
   @override
   String toString() => name;
@@ -157,6 +169,8 @@ final class NoActiveTrip extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -180,6 +194,8 @@ final class PickupSelectionState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.previewRoute,
@@ -219,6 +235,8 @@ final class PickupSelectionState extends TripUiState {
         other.canRequestExtension == canRequestExtension &&
         other.isCancelling == isCancelling &&
         other.cancelFailed == cancelFailed &&
+        other.isPickupLocating == isPickupLocating &&
+        other.isPickupLocationFailed == isPickupLocationFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -228,7 +246,7 @@ final class PickupSelectionState extends TripUiState {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     selectedPickup,
     selectedDestination,
     activeTrip,
@@ -243,13 +261,15 @@ final class PickupSelectionState extends TripUiState {
     canRequestExtension,
     isCancelling,
     cancelFailed,
+    isPickupLocating,
+    isPickupLocationFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
     isMockData,
     followModeRevision,
-  );
+  ]);
 }
 
 final class DestinationSelectionState extends TripUiState {
@@ -266,6 +286,8 @@ final class DestinationSelectionState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.previewRoute,
@@ -305,6 +327,8 @@ final class DestinationSelectionState extends TripUiState {
         other.canRequestExtension == canRequestExtension &&
         other.isCancelling == isCancelling &&
         other.cancelFailed == cancelFailed &&
+        other.isPickupLocating == isPickupLocating &&
+        other.isPickupLocationFailed == isPickupLocationFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -314,7 +338,7 @@ final class DestinationSelectionState extends TripUiState {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     selectedPickup,
     selectedDestination,
     activeTrip,
@@ -329,13 +353,15 @@ final class DestinationSelectionState extends TripUiState {
     canRequestExtension,
     isCancelling,
     cancelFailed,
+    isPickupLocating,
+    isPickupLocationFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
     isMockData,
     followModeRevision,
-  );
+  ]);
 }
 
 final class TripPreviewState extends TripUiState {
@@ -352,6 +378,8 @@ final class TripPreviewState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.previewRoute,
@@ -391,6 +419,8 @@ final class TripPreviewState extends TripUiState {
         other.canRequestExtension == canRequestExtension &&
         other.isCancelling == isCancelling &&
         other.cancelFailed == cancelFailed &&
+        other.isPickupLocating == isPickupLocating &&
+        other.isPickupLocationFailed == isPickupLocationFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -400,7 +430,7 @@ final class TripPreviewState extends TripUiState {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     selectedPickup,
     selectedDestination,
     activeTrip,
@@ -415,13 +445,15 @@ final class TripPreviewState extends TripUiState {
     canRequestExtension,
     isCancelling,
     cancelFailed,
+    isPickupLocating,
+    isPickupLocationFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
     isMockData,
     followModeRevision,
-  );
+  ]);
 }
 
 final class RequestSubmittingState extends TripUiState {
@@ -438,6 +470,8 @@ final class RequestSubmittingState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.previewRoute,
@@ -477,6 +511,8 @@ final class RequestSubmittingState extends TripUiState {
         other.canRequestExtension == canRequestExtension &&
         other.isCancelling == isCancelling &&
         other.cancelFailed == cancelFailed &&
+        other.isPickupLocating == isPickupLocating &&
+        other.isPickupLocationFailed == isPickupLocationFailed &&
         other.previewRoute == previewRoute &&
         other.previewEstimate == previewEstimate &&
         other.previewCancellationPolicy == previewCancellationPolicy &&
@@ -486,7 +522,7 @@ final class RequestSubmittingState extends TripUiState {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     selectedPickup,
     selectedDestination,
     activeTrip,
@@ -501,13 +537,15 @@ final class RequestSubmittingState extends TripUiState {
     canRequestExtension,
     isCancelling,
     cancelFailed,
+    isPickupLocating,
+    isPickupLocationFailed,
     previewRoute,
     previewEstimate,
     previewCancellationPolicy,
     isEstimating,
     isMockData,
     followModeRevision,
-  );
+  ]);
 }
 
 final class MatchingSearchingState extends TripUiState {
@@ -522,6 +560,8 @@ final class MatchingSearchingState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -543,6 +583,8 @@ final class AssignedPendingState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -564,6 +606,8 @@ final class DriverEnRouteState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -585,6 +629,8 @@ final class ArrivedAtPickupState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -606,6 +652,8 @@ final class InTripState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -627,6 +675,8 @@ final class ArrivedDestinationState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -648,6 +698,8 @@ final class FinalizationWindowState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -669,6 +721,8 @@ final class CompletedReceiptState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -690,6 +744,8 @@ final class CanceledState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -711,6 +767,8 @@ final class DriverCanceledState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -732,6 +790,8 @@ final class MatchFailedState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
@@ -753,6 +813,8 @@ final class RecoveryRequiredState extends TripUiState {
     super.canRequestExtension,
     super.isCancelling,
     super.cancelFailed,
+    super.isPickupLocating,
+    super.isPickupLocationFailed,
     super.pickupLabel,
     super.destinationLabel,
     super.followModeRevision,
