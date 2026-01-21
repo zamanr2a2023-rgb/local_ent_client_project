@@ -1067,6 +1067,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripPreviewAvailabilityNone => 'No availability';
 
   @override
+  String get tripPreviewCancellationSectionTitle => 'Cancellation';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Cancellation policy';
 
   @override
