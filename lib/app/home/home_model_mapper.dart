@@ -68,6 +68,7 @@ HomeModel deriveHomeModel({
     isAvailable: isMapAvailable,
     snapPoints: allowedSnapPoints,
     isInteractionLocked: mapOverlay.isMapInteractionLocked,
+    isTripPreview: state is TripPreviewState,
   );
 
   log(

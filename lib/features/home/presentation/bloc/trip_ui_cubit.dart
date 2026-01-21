@@ -369,6 +369,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       );
     } else if (current is DestinationSelectionState) {
       next = DestinationSelectionState(
@@ -394,6 +395,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       );
     } else if (current is TripPreviewState) {
       next = TripPreviewState(
@@ -419,6 +421,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       );
     }
 
@@ -491,6 +494,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       );
     } else if (current is DestinationSelectionState) {
       next = DestinationSelectionState(
@@ -516,6 +520,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       );
     } else if (current is TripPreviewState) {
       next = TripPreviewState(
@@ -541,6 +546,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       );
     }
 
@@ -685,6 +691,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
     );
   }
@@ -711,6 +718,7 @@ class TripUiCubit extends Cubit<TripUiState> {
             isEstimating: current.isEstimating,
             isMockData: current.isMockData,
             followModeRevision: current.followModeRevision,
+            mapRecenterRevision: current.mapRecenterRevision,
           ),
         );
       } else {
@@ -738,6 +746,50 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision + 1,
+        mapRecenterRevision: current.mapRecenterRevision,
+      ),
+    );
+  }
+
+  void recenterPreviewBounds() {
+    final current = state;
+    if (current is! TripPreviewState) {
+      log(
+        'TripUiCubit: recenterPreviewBounds ignored for state ${current.name}.',
+        name: 'TripUiCubit',
+      );
+      return;
+    }
+    final nextRevision = current.mapRecenterRevision + 1;
+    log(
+      'TripUiCubit: recentering preview bounds revision=$nextRevision.',
+      name: 'TripUiCubit',
+    );
+    transitionTo(
+      TripPreviewState(
+        selectedPickup: current.selectedPickup,
+        selectedDestination: current.selectedDestination,
+        activeTrip: current.activeTrip,
+        mapStatus: current.mapStatus,
+        mapFailureReason: current.mapFailureReason,
+        drivers: current.drivers,
+        driverProfile: current.driverProfile,
+        vehicle: current.vehicle,
+        driverDetailsStatus: current.driverDetailsStatus,
+        canRequestExtension: current.canRequestExtension,
+        isCancelling: current.isCancelling,
+        cancelFailed: current.cancelFailed,
+        isPickupLocating: current.isPickupLocating,
+        isPickupLocationFailed: current.isPickupLocationFailed,
+        pickupLabel: current.pickupLabel,
+        destinationLabel: current.destinationLabel,
+        previewRoute: current.previewRoute,
+        previewEstimate: current.previewEstimate,
+        previewCancellationPolicy: current.previewCancellationPolicy,
+        isEstimating: current.isEstimating,
+        isMockData: current.isMockData,
+        followModeRevision: current.followModeRevision,
+        mapRecenterRevision: nextRevision,
       ),
     );
   }
@@ -781,6 +833,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
     );
 
@@ -1170,6 +1223,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DestinationSelectionState() => DestinationSelectionState(
         selectedPickup: current.selectedPickup,
@@ -1194,6 +1248,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       TripPreviewState() => TripPreviewState(
         selectedPickup: current.selectedPickup,
@@ -1218,6 +1273,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       RequestSubmittingState() => RequestSubmittingState(
         selectedPickup: current.selectedPickup,
@@ -1242,6 +1298,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       MatchingSearchingState() => MatchingSearchingState(
         activeTrip: current.activeTrip,
@@ -1259,6 +1316,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       AssignedPendingState() => AssignedPendingState(
         activeTrip: current.activeTrip,
@@ -1276,6 +1334,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DriverEnRouteState() => DriverEnRouteState(
         activeTrip: current.activeTrip,
@@ -1293,6 +1352,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       ArrivedAtPickupState() => ArrivedAtPickupState(
         activeTrip: current.activeTrip,
@@ -1310,6 +1370,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       InTripState() => InTripState(
         activeTrip: current.activeTrip,
@@ -1327,6 +1388,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       ArrivedDestinationState() => ArrivedDestinationState(
         activeTrip: current.activeTrip,
@@ -1344,6 +1406,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       FinalizationWindowState() => FinalizationWindowState(
         activeTrip: current.activeTrip,
@@ -1361,6 +1424,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       CompletedReceiptState() => CompletedReceiptState(
         activeTrip: current.activeTrip,
@@ -1378,6 +1442,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       CanceledState() => CanceledState(
         activeTrip: current.activeTrip,
@@ -1395,6 +1460,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DriverCanceledState() => DriverCanceledState(
         activeTrip: current.activeTrip,
@@ -1412,6 +1478,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       MatchFailedState() => MatchFailedState(
         activeTrip: current.activeTrip,
@@ -1429,6 +1496,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       RecoveryRequiredState() => RecoveryRequiredState(
         activeTrip: current.activeTrip,
@@ -1446,6 +1514,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       NoActiveTrip() => NoActiveTrip(
         activeTrip: current.activeTrip,
@@ -1463,6 +1532,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: resolvedPickupLabel,
         destinationLabel: resolvedDestinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
     };
   }
@@ -1513,6 +1583,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: resolvedIsEstimating,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DestinationSelectionState() => DestinationSelectionState(
         selectedPickup: current.selectedPickup,
@@ -1537,6 +1608,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: resolvedIsEstimating,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       TripPreviewState() => TripPreviewState(
         selectedPickup: current.selectedPickup,
@@ -1561,6 +1633,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: resolvedIsEstimating,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       RequestSubmittingState() => RequestSubmittingState(
         selectedPickup: current.selectedPickup,
@@ -1585,6 +1658,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: resolvedIsEstimating,
         isMockData: resolvedIsMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       _ => current,
     };
@@ -1613,6 +1687,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DestinationSelectionState() => DestinationSelectionState(
         selectedPickup: current.selectedPickup,
@@ -1635,6 +1710,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       TripPreviewState() => TripPreviewState(
         selectedPickup: current.selectedPickup,
@@ -1657,6 +1733,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       RequestSubmittingState() => RequestSubmittingState(
         selectedPickup: current.selectedPickup,
@@ -1679,6 +1756,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         isEstimating: current.isEstimating,
         isMockData: current.isMockData,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       MatchingSearchingState() => MatchingSearchingState(
         activeTrip: activeTrip,
@@ -1696,6 +1774,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       AssignedPendingState() => AssignedPendingState(
         activeTrip: activeTrip,
@@ -1713,6 +1792,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DriverEnRouteState() => DriverEnRouteState(
         activeTrip: activeTrip,
@@ -1730,6 +1810,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       ArrivedAtPickupState() => ArrivedAtPickupState(
         activeTrip: activeTrip,
@@ -1747,6 +1828,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       InTripState() => InTripState(
         activeTrip: activeTrip,
@@ -1764,6 +1846,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       ArrivedDestinationState() => ArrivedDestinationState(
         activeTrip: activeTrip,
@@ -1781,6 +1864,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       FinalizationWindowState() => FinalizationWindowState(
         activeTrip: activeTrip,
@@ -1798,6 +1882,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       CompletedReceiptState() => CompletedReceiptState(
         activeTrip: activeTrip,
@@ -1815,6 +1900,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       CanceledState() => CanceledState(
         activeTrip: activeTrip,
@@ -1832,6 +1918,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       DriverCanceledState() => DriverCanceledState(
         activeTrip: activeTrip,
@@ -1849,6 +1936,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       MatchFailedState() => MatchFailedState(
         activeTrip: activeTrip,
@@ -1866,6 +1954,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       RecoveryRequiredState() => RecoveryRequiredState(
         activeTrip: activeTrip,
@@ -1883,6 +1972,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
       NoActiveTrip() => NoActiveTrip(
         mapStatus: current.mapStatus,
@@ -1899,6 +1989,7 @@ class TripUiCubit extends Cubit<TripUiState> {
         pickupLabel: current.pickupLabel,
         destinationLabel: current.destinationLabel,
         followModeRevision: current.followModeRevision,
+        mapRecenterRevision: current.mapRecenterRevision,
       ),
     };
   }

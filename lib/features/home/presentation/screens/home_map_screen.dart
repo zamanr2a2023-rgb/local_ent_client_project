@@ -308,6 +308,7 @@ class _HomeMapViewState extends State<_HomeMapView>
           routeColor: Theme.of(context).colorScheme.primary,
           pickupLabel: context.l10n.pickupLabel,
           destinationLabel: context.l10n.destinationLabel,
+          fitBoundsRevision: tripUiState.mapRecenterRevision,
           previewRoute: tripUiState.previewRoute,
         );
         _logMapState(mapState);

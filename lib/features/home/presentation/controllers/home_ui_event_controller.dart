@@ -75,6 +75,8 @@ class HomeUiEventController {
         _handleDestinationMoved(context, point);
       case ui_event.MapFollowModeRequested():
         _handleFollowModeRequested();
+      case ui_event.MapRecenterRequested():
+        _handleRecenterRequested();
       case ui_event.BannerActionTriggered():
       case ui_event.BannerDismissed():
       case ui_event.SheetDismissed():
@@ -809,6 +811,14 @@ class HomeUiEventController {
       name: 'HomeUiEventController',
     );
     _tripUiCubit.restoreFollowMode();
+  }
+
+  void _handleRecenterRequested() {
+    log(
+      'HomeUiEventController: preview recenter requested.',
+      name: 'HomeUiEventController',
+    );
+    _tripUiCubit.recenterPreviewBounds();
   }
 
   void _handleSheetDismissed() {
