@@ -1605,6 +1605,12 @@ abstract class AppLocalizations {
   /// **'Where to?'**
   String get selectDestinationTitle;
 
+  /// No description provided for @confirmDestinationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm destination'**
+  String get confirmDestinationTitle;
+
   /// No description provided for @selectDestinationDescription.
   ///
   /// In en, this message translates to:
@@ -4327,6 +4333,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit destination'**
   String get editDestinationAction;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
 
   /// No description provided for @editReservationTitle.
   ///

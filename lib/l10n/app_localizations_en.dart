@@ -831,6 +831,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectDestinationTitle => 'Where to?';
 
   @override
+  String get confirmDestinationTitle => 'Confirm destination';
+
+  @override
   String get selectDestinationDescription =>
       'Move the map to the destination and confirm.';
 
@@ -2364,6 +2367,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editDestinationAction => 'Edit destination';
+
+  @override
+  String get editAction => 'Edit';
 
   @override
   String get editReservationTitle => 'Edit reservation';

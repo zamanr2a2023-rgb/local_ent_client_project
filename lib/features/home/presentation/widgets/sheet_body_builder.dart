@@ -194,6 +194,7 @@ class SheetBodyBuilder {
                   : null,
           compactSummaryValue: fields.pickupQuery,
           compactSummaryIcon: Icons.my_location_outlined,
+          compactSummaryActionLabel: context.l10n.editPickupAction,
           suggestions: fields.pickupSuggestions,
           isSuggestionsLoading: fields.isPickupSuggestionsLoading,
           recentLocations: fields.recentLocations,
@@ -232,12 +233,47 @@ class SheetBodyBuilder {
         );
       case SheetBodyKind.destinationSelection:
         final hasDestination = tripUiState.destinationPoint != null;
+        final isHalfPresentation = presentation == SheetPresentation.half;
+        final pickupSummary = tripUiState.pickupLabel.isNotEmpty
+            ? tripUiState.pickupLabel
+            : fields.pickupQuery;
+        final destinationSummary = tripUiState.destinationLabel.isNotEmpty
+            ? tripUiState.destinationLabel
+            : fields.destinationQuery;
+        final destinationInputValue = fields.destinationQuery.isNotEmpty
+            ? fields.destinationQuery
+            : tripUiState.destinationLabel;
+        final showPickupSummary =
+            presentation == SheetPresentation.full && pickupSummary.isNotEmpty;
+        final showDestinationSummary = isHalfPresentation;
+        final resolvedDestinationSummary = destinationSummary.isNotEmpty
+            ? destinationSummary
+            : context.l10n.destinationInputHint;
+        final summaryTitle = showDestinationSummary
+            ? context.l10n.destinationInputLabel
+            : showPickupSummary
+                ? context.l10n.pickupLabel
+                : null;
+        final summaryValue = showDestinationSummary
+            ? resolvedDestinationSummary
+            : showPickupSummary
+                ? pickupSummary
+                : null;
+        final summaryActionLabel =
+            (showDestinationSummary || showPickupSummary)
+                ? context.l10n.editAction
+                : null;
+        final summaryActionEvent =
+            showPickupSummary
+                ? () => onEvent(
+                      const SheetActionTriggered(actionId: 'edit-pickup'),
+                    )
+                : null;
         return _LocationSelectionBody(
           presentation: presentation,
           label: context.l10n.destinationInputLabel,
-          hintText: fields.destinationQuery.isEmpty
-              ? context.l10n.destinationInputHint
-              : fields.destinationQuery,
+          hintText: context.l10n.destinationInputHint,
+          inputValue: destinationInputValue,
           inputHelperText: fields.isDestinationLabelResolving
               ? context.l10n.clientHomeUpdatingLocationLabel
               : context.l10n.destinationInputHelper,
@@ -251,8 +287,12 @@ class SheetBodyBuilder {
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-destination')),
           onSecondary: () =>
               onEvent(const SheetActionTriggered(actionId: 'back-to-pickup')),
-          compactSummaryValue: fields.pickupQuery,
-          compactSummaryIcon: Icons.my_location_outlined,
+          summaryTitle: summaryTitle,
+          summaryValue: summaryValue,
+          summaryActionLabel: summaryActionLabel,
+          onSummaryAction: summaryActionEvent,
+          focusOnSummaryAction: isHalfPresentation,
+          hideInputInHalf: true,
           suggestions: fields.destinationSuggestions,
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
           recentLocations: fields.recentLocations,
@@ -748,6 +788,7 @@ class _LocationSelectionBody extends StatefulWidget {
     required this.presentation,
     required this.label,
     required this.hintText,
+    this.inputValue,
     this.inputHelperText,
     this.mapHintText,
     required this.confirmLabel,
@@ -761,8 +802,10 @@ class _LocationSelectionBody extends StatefulWidget {
     this.summaryValue,
     this.summaryActionLabel,
     this.onSummaryAction,
+    this.focusOnSummaryAction = false,
     this.compactSummaryValue,
     this.compactSummaryIcon,
+    this.compactSummaryActionLabel,
     required this.suggestions,
     required this.isSuggestionsLoading,
     required this.onSuggestionSelected,
@@ -776,11 +819,13 @@ class _LocationSelectionBody extends StatefulWidget {
     this.showUseCurrentLocation = false,
     this.onUseCurrentLocation,
     this.statusText,
+    this.hideInputInHalf = false,
   });
 
   final SheetPresentation presentation;
   final String label;
   final String hintText;
+  final String? inputValue;
   final String? inputHelperText;
   final String? mapHintText;
   final String confirmLabel;
@@ -794,8 +839,10 @@ class _LocationSelectionBody extends StatefulWidget {
   final String? summaryValue;
   final String? summaryActionLabel;
   final VoidCallback? onSummaryAction;
+  final bool focusOnSummaryAction;
   final String? compactSummaryValue;
   final IconData? compactSummaryIcon;
+  final String? compactSummaryActionLabel;
   final List<SheetSuggestion> suggestions;
   final bool isSuggestionsLoading;
   final ValueChanged<UiEvent> onSuggestionSelected;
@@ -809,6 +856,7 @@ class _LocationSelectionBody extends StatefulWidget {
   final bool showUseCurrentLocation;
   final VoidCallback? onUseCurrentLocation;
   final String? statusText;
+  final bool hideInputInHalf;
 
   @override
   State<_LocationSelectionBody> createState() => _LocationSelectionBodyState();
@@ -816,19 +864,43 @@ class _LocationSelectionBody extends StatefulWidget {
 
 class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
   late final FocusNode _focusNode;
+  TextEditingController? _textController;
+  bool _hasInputText = false;
 
   @override
   void initState() {
     super.initState();
     _focusNode = FocusNode();
     _focusNode.addListener(_handleFocusChange);
+    if (widget.inputValue != null) {
+      _textController = TextEditingController(text: widget.inputValue);
+      _textController?.addListener(_handleInputTextChange);
+      _hasInputText = _textController?.text.isNotEmpty ?? false;
+    }
   }
 
   @override
   void dispose() {
     _focusNode.removeListener(_handleFocusChange);
     _focusNode.dispose();
+    _textController?.removeListener(_handleInputTextChange);
+    _textController?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LocationSelectionBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_textController != null && widget.inputValue != null) {
+      final nextValue = widget.inputValue ?? '';
+      if (nextValue != _textController?.text) {
+        _textController?.value = _textController!.value.copyWith(
+          text: nextValue,
+          selection: TextSelection.collapsed(offset: nextValue.length),
+          composing: TextRange.empty,
+        );
+      }
+    }
   }
 
   void _handleFocusChange() {
@@ -836,6 +908,25 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
       log('SheetBody: location search focused.', name: 'SheetBody');
       widget.onFocus!();
     }
+    if (_focusNode.hasFocus && _textController != null) {
+      final textLength = _textController?.text.length ?? 0;
+      _textController?.selection = TextSelection.collapsed(offset: textLength);
+    }
+  }
+
+  void _handleInputTextChange() {
+    final hasText = _textController?.text.isNotEmpty ?? false;
+    if (_hasInputText != hasText) {
+      setState(() {
+        _hasInputText = hasText;
+      });
+    }
+  }
+
+  void _handleClearInput() {
+    log('SheetBody: destination input cleared.', name: 'SheetBody');
+    _textController?.clear();
+    widget.onChanged?.call('');
   }
 
   void _handleCompactSummaryEdit() {
@@ -844,20 +935,29 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
   }
 
   void _handleSummaryAction() {
-    if (widget.onSummaryAction == null) {
+    if (widget.onSummaryAction == null && !widget.focusOnSummaryAction) {
       return;
     }
     log('SheetBody: summary action pressed.', name: 'SheetBody');
+    if (widget.focusOnSummaryAction) {
+      _focusNode.requestFocus();
+    }
     widget.onSummaryAction?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     final isHalfPresentation = widget.presentation == SheetPresentation.half;
+    final shouldHideInput = widget.hideInputInHalf && isHalfPresentation;
     final canShowCompactSummary =
         isHalfPresentation &&
         widget.compactSummaryValue != null &&
         widget.compactSummaryValue!.trim().isNotEmpty;
+    final canShowSummaryAction =
+        widget.summaryActionLabel != null &&
+        (widget.onSummaryAction != null || widget.focusOnSummaryAction);
+    final showClearButton =
+        _textController != null && _hasInputText && !widget.isLabelResolving;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacingSemantics.gapSection,
@@ -873,7 +973,9 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
               title: widget.compactSummaryValue!,
               leading: Icon(widget.compactSummaryIcon ?? widget.icon),
               trailing: AppButton(
-                label: context.l10n.editPickupAction,
+                label:
+                    widget.compactSummaryActionLabel ??
+                    context.l10n.editPickupAction,
                 onPressed: _handleCompactSummaryEdit,
                 variant: AppButtonVariant.secondary,
                 size: AppButtonSize.sm,
@@ -888,15 +990,14 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
               subtitle: widget.summaryValue!,
               leading: const Icon(Icons.place_outlined),
               trailing:
-                  widget.summaryActionLabel == null ||
-                          widget.onSummaryAction == null
-                      ? null
-                      : AppButton(
+                  canShowSummaryAction
+                      ? AppButton(
                           label: widget.summaryActionLabel!,
                           onPressed: _handleSummaryAction,
                           variant: AppButtonVariant.secondary,
                           size: AppButtonSize.sm,
-                        ),
+                        )
+                      : null,
               size: AppListTileSize.compact,
             ),
             SizedBox(height: AppSpacingSemantics.gapStack),
@@ -911,27 +1012,40 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
             ),
             SizedBox(height: AppSpacingSemantics.gapStack),
           ],
-          AppTextField(
-            focusNode: _focusNode,
-            labelText: widget.label,
-            hintText: widget.hintText,
-            helperText: widget.inputHelperText,
-            prefixIcon: Icon(widget.icon),
-            suffixIcon:
-                widget.isLabelResolving
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      )
-                    : null,
-            textInputAction: widget.textInputAction,
-            onChanged: widget.onChanged,
+          Offstage(
+            offstage: shouldHideInput,
+            child: AppTextField(
+              controller: _textController,
+              focusNode: _focusNode,
+              labelText: widget.label,
+              hintText: widget.hintText,
+              helperText: widget.inputHelperText,
+              prefixIcon: Icon(widget.icon),
+              suffixIcon:
+                  widget.isLabelResolving
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        )
+                      : showClearButton
+                      ? Semantics(
+                          label: context.l10n.clearDestinationLabel,
+                          button: true,
+                          child: IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: _handleClearInput,
+                          ),
+                        )
+                      : null,
+              textInputAction: widget.textInputAction,
+              onChanged: widget.onChanged,
+            ),
           ),
-          if (widget.mapHintText != null) ...[
+          if (!shouldHideInput && widget.mapHintText != null) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             Text(
               widget.mapHintText!,

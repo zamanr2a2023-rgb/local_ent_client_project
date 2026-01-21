@@ -849,6 +849,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectDestinationTitle => 'Para onde?';
 
   @override
+  String get confirmDestinationTitle => 'Confirmar destino';
+
+  @override
   String get selectDestinationDescription =>
       'Ajuste o mapa até ao destino e confirme.';
 
@@ -2411,6 +2414,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editDestinationAction => 'Editar destino';
 
   @override
+  String get editAction => 'Editar';
+
+  @override
   String get editReservationTitle => 'Editar reserva';
 
   @override
@@ -3288,6 +3294,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get selectDestinationTitle => 'Para onde?';
+
+  @override
+  String get confirmDestinationTitle => 'Confirmar destino';
 
   @override
   String get selectDestinationDescription =>
@@ -4850,6 +4859,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get editDestinationAction => 'Editar destino';
+
+  @override
+  String get editAction => 'Editar';
 
   @override
   String get editReservationTitle => 'Editar reserva';
