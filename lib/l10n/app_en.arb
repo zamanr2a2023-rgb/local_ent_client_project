@@ -463,6 +463,7 @@
   "tripPreviewAvailabilityHigh": "High availability",
   "tripPreviewAvailabilityLimited": "Limited availability",
   "tripPreviewAvailabilityNone": "No availability",
+  "tripPreviewCancellationSectionTitle": "Cancellation",
   "tripPreviewCancellationPolicyLabel": "Cancellation policy",
   "tripPreviewCancellationPolicySummary": "Free cancellation within {minutes} minutes",
   "@tripPreviewCancellationPolicySummary": {

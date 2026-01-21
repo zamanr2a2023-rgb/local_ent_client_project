@@ -5,11 +5,12 @@ import '../../../../../app/home/models/sheet_model.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../app/l10n/app_localizations_ext.dart';
 import '../../../../../app/l10n/number_formatters.dart';
+import '../../../../../app/theme/app_sheet_tokens.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_button.dart';
 import '../../../../../app/home/controller/trip_ui_state.dart';
 
-class TripPreviewSheet extends StatelessWidget {
+class TripPreviewSheet extends StatefulWidget {
   const TripPreviewSheet({
     super.key,
     required this.tripUiState,
@@ -19,6 +20,7 @@ class TripPreviewSheet extends StatelessWidget {
     required this.onEditPickup,
     required this.onEditDestination,
     required this.onBack,
+    required this.onExpandToFull,
     required this.isRequesting,
   });
 
@@ -29,47 +31,59 @@ class TripPreviewSheet extends StatelessWidget {
   final VoidCallback onEditPickup;
   final VoidCallback onEditDestination;
   final VoidCallback onBack;
+  final VoidCallback onExpandToFull;
   final bool isRequesting;
+
+  @override
+  State<TripPreviewSheet> createState() => _TripPreviewSheetState();
+}
+
+class _TripPreviewSheetState extends State<TripPreviewSheet> {
+  final GlobalKey _cancellationSectionKey = GlobalKey();
+  bool _shouldScrollToCancellation = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canRequest = tripUiState is TripPreviewState && !isRequesting;
+    final canRequest = widget.tripUiState is TripPreviewState &&
+        !widget.isRequesting;
     final previewData =
-        data ??
+        widget.data ??
         TripPreviewSheetData(
-          pickupLabel: tripUiState.pickupLabel.isNotEmpty
-              ? tripUiState.pickupLabel
+          pickupLabel: widget.tripUiState.pickupLabel.isNotEmpty
+              ? widget.tripUiState.pickupLabel
               : l10n.unavailableMessage,
-          destinationLabel: tripUiState.destinationLabel.isNotEmpty
-              ? tripUiState.destinationLabel
+          destinationLabel: widget.tripUiState.destinationLabel.isNotEmpty
+              ? widget.tripUiState.destinationLabel
               : l10n.unavailableMessage,
-          estimate: tripUiState.previewEstimate,
-          cancellationPolicy: tripUiState.previewCancellationPolicy,
-          availableDriversCount: tripUiState.drivers.length,
-          isMockData: tripUiState.isMockData,
-          isEstimating: tripUiState.isEstimating,
-          isOnline: tripUiState.mapStatus == TripUiMapStatus.ready,
+          estimate: widget.tripUiState.previewEstimate,
+          cancellationPolicy: widget.tripUiState.previewCancellationPolicy,
+          availableDriversCount: widget.tripUiState.drivers.length,
+          isMockData: widget.tripUiState.isMockData,
+          isEstimating: widget.tripUiState.isEstimating,
+          isOnline: widget.tripUiState.mapStatus == TripUiMapStatus.ready,
         );
 
-    if (data == null) {
+    if (widget.data == null) {
       debugPrint(
         'TripPreviewSheet: preview data missing; rendering fallback values.',
       );
     }
 
-    final isHalfPresentation = presentation == SheetPresentation.half;
-    final isFullPresentation = presentation == SheetPresentation.full;
+    final isHalfPresentation = widget.presentation == SheetPresentation.half;
+    final isFullPresentation = widget.presentation == SheetPresentation.full;
     final resolvedPresentation =
         isHalfPresentation || isFullPresentation
-            ? presentation
+            ? widget.presentation
             : SheetPresentation.full;
 
-    if (resolvedPresentation != presentation) {
+    if (resolvedPresentation != widget.presentation) {
       debugPrint(
-        'TripPreviewSheet: unsupported presentation ${presentation.name}; defaulting to full layout.',
+        'TripPreviewSheet: unsupported presentation ${widget.presentation.name}; defaulting to full layout.',
       );
     }
+
+    _maybeScrollToCancellation(resolvedPresentation);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -83,11 +97,12 @@ class TripPreviewSheet extends StatelessWidget {
               ? _TripPreviewHalfLayout(
                 previewData: previewData,
                 canRequest: canRequest,
-                isRequesting: isRequesting,
-                onRequestTrip: onRequestTrip,
-                onEditPickup: onEditPickup,
-                onEditDestination: onEditDestination,
-                onBack: onBack,
+                isRequesting: widget.isRequesting,
+                onRequestTrip: widget.onRequestTrip,
+                onEditPickup: widget.onEditPickup,
+                onEditDestination: widget.onEditDestination,
+                onBack: widget.onBack,
+                onViewCancellation: _handleCancellationSummaryTap,
                 estimateValue: _estimateValue(context, previewData),
                 etaValue: _etaValue(l10n, previewData),
                 availabilityValue: _availabilityValue(l10n, previewData),
@@ -95,16 +110,56 @@ class TripPreviewSheet extends StatelessWidget {
               : _TripPreviewFullLayout(
                 previewData: previewData,
                 canRequest: canRequest,
-                isRequesting: isRequesting,
-                onRequestTrip: onRequestTrip,
-                onEditPickup: onEditPickup,
-                onEditDestination: onEditDestination,
-                onBack: onBack,
+                isRequesting: widget.isRequesting,
+                onRequestTrip: widget.onRequestTrip,
+                onEditPickup: widget.onEditPickup,
+                onEditDestination: widget.onEditDestination,
+                onBack: widget.onBack,
                 estimateValue: _estimateValue(context, previewData),
                 etaValue: _etaValue(l10n, previewData),
                 availabilityValue: _availabilityValue(l10n, previewData),
+                cancellationSectionKey: _cancellationSectionKey,
               ),
     );
+  }
+
+  void _handleCancellationSummaryTap() {
+    debugPrint(
+      'TripPreviewSheet: cancellation summary tapped; requesting full snap.',
+    );
+    widget.onExpandToFull();
+    _shouldScrollToCancellation = true;
+  }
+
+  void _maybeScrollToCancellation(SheetPresentation presentation) {
+    if (!_shouldScrollToCancellation ||
+        presentation != SheetPresentation.full) {
+      return;
+    }
+    final targetContext = _cancellationSectionKey.currentContext;
+    if (targetContext == null) {
+      debugPrint(
+        'TripPreviewSheet: cancellation section not ready for scroll.',
+      );
+      return;
+    }
+    _shouldScrollToCancellation = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final context = _cancellationSectionKey.currentContext;
+      if (context == null) {
+        return;
+      }
+      debugPrint('TripPreviewSheet: scrolling to cancellation section.');
+      Scrollable.ensureVisible(
+        context,
+        duration: AppSheetTokens.snapAnimationDuration,
+        curve: AppSheetTokens.snapAnimationCurve,
+        alignment: 0.1,
+      );
+    });
   }
 
   String _formatDuration(Duration duration) {
@@ -157,6 +212,7 @@ class _TripPreviewHalfLayout extends StatelessWidget {
     required this.onEditPickup,
     required this.onEditDestination,
     required this.onBack,
+    required this.onViewCancellation,
     required this.estimateValue,
     required this.etaValue,
     required this.availabilityValue,
@@ -169,6 +225,7 @@ class _TripPreviewHalfLayout extends StatelessWidget {
   final VoidCallback onEditPickup;
   final VoidCallback onEditDestination;
   final VoidCallback onBack;
+  final VoidCallback onViewCancellation;
   final String estimateValue;
   final String etaValue;
   final String availabilityValue;
@@ -237,6 +294,18 @@ class _TripPreviewHalfLayout extends StatelessWidget {
           ),
         ),
         SizedBox(height: AppSpacingSemantics.gapStack),
+        _TripPreviewSection(
+          title: l10n.tripPreviewCancellationSectionTitle,
+          child: _CancellationSummaryTile(
+            title: l10n.tripPreviewCancellationSectionTitle,
+            summary: _cancellationSummary(l10n, previewData),
+            onTap:
+                previewData.cancellationPolicy == null || isRequesting
+                    ? null
+                    : onViewCancellation,
+          ),
+        ),
+        SizedBox(height: AppSpacingSemantics.gapStack),
         AppButton(
           label: l10n.ctaRequestRide,
           onPressed: canRequest ? onRequestTrip : null,
@@ -260,6 +329,7 @@ class _TripPreviewFullLayout extends StatelessWidget {
     required this.estimateValue,
     required this.etaValue,
     required this.availabilityValue,
+    required this.cancellationSectionKey,
   });
 
   final TripPreviewSheetData previewData;
@@ -272,6 +342,7 @@ class _TripPreviewFullLayout extends StatelessWidget {
   final String estimateValue;
   final String etaValue;
   final String availabilityValue;
+  final GlobalKey cancellationSectionKey;
 
   @override
   Widget build(BuildContext context) {
@@ -315,18 +386,13 @@ class _TripPreviewFullLayout extends StatelessWidget {
                   isEstimating: previewData.isEstimating,
                 ),
                 SizedBox(height: AppSpacingSemantics.gapStack),
-                if (previewData.cancellationPolicy != null)
-                  _CancellationPolicyDisclosure(
-                    policy: previewData.cancellationPolicy!,
-                  )
-                else
-                  _TripPreviewSection(
-                    title: l10n.tripPreviewCancellationPolicyLabel,
-                    child: Text(
-                      l10n.unavailableMessage,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                _TripPreviewSection(
+                  key: cancellationSectionKey,
+                  title: l10n.tripPreviewCancellationSectionTitle,
+                  child: _CancellationDetailsSection(
+                    policy: previewData.cancellationPolicy,
                   ),
+                ),
                 if (previewData.isMockData) ...[
                   SizedBox(height: AppSpacingSemantics.gapStack),
                   _TripPreviewSection(
@@ -390,7 +456,11 @@ class _TripPreviewHeader extends StatelessWidget {
 }
 
 class _TripPreviewSection extends StatelessWidget {
-  const _TripPreviewSection({required this.title, required this.child});
+  const _TripPreviewSection({
+    super.key,
+    required this.title,
+    required this.child,
+  });
 
   final String title;
   final Widget child;
@@ -578,70 +648,118 @@ class _PreviewDetailRow extends StatelessWidget {
   }
 }
 
-/// Expandable cancellation policy disclosure
-class _CancellationPolicyDisclosure extends StatefulWidget {
-  const _CancellationPolicyDisclosure({required this.policy});
+class _CancellationSummaryTile extends StatelessWidget {
+  const _CancellationSummaryTile({
+    required this.title,
+    required this.summary,
+    this.onTap,
+  });
 
-  final HomeTripCancellationPolicy policy;
+  final String title;
+  final String summary;
+  final VoidCallback? onTap;
 
   @override
-  State<_CancellationPolicyDisclosure> createState() =>
-      _CancellationPolicyDisclosureState();
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isEnabled = onTap != null;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Material(
+      color: colorScheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
+          child: Row(
+            children: [
+              Text(
+                title,
+                style: textTheme.titleSmall?.copyWith(
+                  color:
+                      isEnabled
+                          ? colorScheme.onSurface
+                          : colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              SizedBox(width: AppSpacingSemantics.gapInline),
+              Expanded(
+                child: Text(
+                  summary,
+                  style: textTheme.bodySmall?.copyWith(
+                    color:
+                        isEnabled
+                            ? colorScheme.onSurfaceVariant
+                            : colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.6,
+                            ),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SizedBox(width: AppSpacingSemantics.gapInline),
+              Icon(
+                Icons.chevron_right,
+                color:
+                    isEnabled
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _CancellationPolicyDisclosureState
-    extends State<_CancellationPolicyDisclosure> {
-  bool _isExpanded = false;
+class _CancellationDetailsSection extends StatelessWidget {
+  const _CancellationDetailsSection({required this.policy});
+
+  final HomeTripCancellationPolicy? policy;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final minutes = widget.policy.freeCancellationWindow.inMinutes;
+    final textTheme = Theme.of(context).textTheme;
+
+    if (policy == null) {
+      return Text(l10n.unavailableMessage, style: textTheme.bodySmall);
+    }
+
+    final minutes = policy!.freeCancellationWindow.inMinutes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: () => setState(() => _isExpanded = !_isExpanded),
-          child: Container(
-            padding: EdgeInsets.all(AppSpacingSemantics.gapInline),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.tripPreviewCancellationPolicyLabel,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        l10n.tripPreviewCancellationPolicySummary(minutes),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
-              ],
-            ),
-          ),
+        Text(
+          l10n.tripPreviewCancellationPolicySummary(minutes),
+          style: textTheme.bodySmall,
         ),
-        if (_isExpanded)
-          Padding(
-            padding: EdgeInsets.only(top: AppSpacingSemantics.gapInline),
-            child: Text(
-              l10n.tripPreviewCancellationPolicyDetails,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
+        SizedBox(height: AppSpacingSemantics.gapInline),
+        Text(
+          l10n.tripPreviewCancellationPolicyDetails,
+          style: textTheme.bodySmall,
+        ),
       ],
     );
   }
+}
+
+String _cancellationSummary(
+  AppLocalizations l10n,
+  TripPreviewSheetData previewData,
+) {
+  final policy = previewData.cancellationPolicy;
+  if (policy == null) {
+    return l10n.unavailableMessage;
+  }
+  return l10n.tripPreviewCancellationPolicySummary(
+    policy.freeCancellationWindow.inMinutes,
+  );
 }

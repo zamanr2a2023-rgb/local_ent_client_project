@@ -1091,6 +1091,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripPreviewAvailabilityNone => 'Sem disponibilidade';
 
   @override
+  String get tripPreviewCancellationSectionTitle => 'Cancelamento';
+
+  @override
   String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';
 
   @override
@@ -3545,6 +3548,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripPreviewAvailabilityNone => 'Sem disponibilidade';
+
+  @override
+  String get tripPreviewCancellationSectionTitle => 'Cancelamento';
 
   @override
   String get tripPreviewCancellationPolicyLabel => 'Política de cancelamento';

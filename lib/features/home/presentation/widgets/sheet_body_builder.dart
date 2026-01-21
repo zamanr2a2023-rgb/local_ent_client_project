@@ -78,6 +78,7 @@ class SheetBodyBuilder {
     required ValueChanged<UiEvent> onEvent,
     VoidCallback? onSearchFocus,
     VoidCallback? onCompactSearchTap,
+    VoidCallback? onExpandToFull,
   }) {
     switch (kind) {
       case SheetBodyKind.idlePrompt:
@@ -345,6 +346,7 @@ class SheetBodyBuilder {
           onBack: () => onEvent(
             const SheetActionTriggered(actionId: 'back-to-destination'),
           ),
+          onExpandToFull: onExpandToFull ?? () {},
           isRequesting: fields.isRequesting,
         );
       case SheetBodyKind.requestingTrip:

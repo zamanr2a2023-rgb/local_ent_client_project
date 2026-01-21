@@ -2031,6 +2031,12 @@ abstract class AppLocalizations {
   /// **'No availability'**
   String get tripPreviewAvailabilityNone;
 
+  /// No description provided for @tripPreviewCancellationSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation'**
+  String get tripPreviewCancellationSectionTitle;
+
   /// No description provided for @tripPreviewCancellationPolicyLabel.
   ///
   /// In en, this message translates to:
