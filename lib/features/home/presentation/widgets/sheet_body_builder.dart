@@ -33,6 +33,7 @@ class SheetBodyFields {
     this.isPickupLabelResolving = false,
     this.isDestinationLabelResolving = false,
     this.isPickupLocating = false,
+    this.isPickupLocationFailed = false,
     this.locationPermissionMessage,
     this.showLocationPermissionAction = false,
     this.locationPermissionOpensSettings = false,
@@ -54,6 +55,7 @@ class SheetBodyFields {
   final bool isPickupLabelResolving;
   final bool isDestinationLabelResolving;
   final bool isPickupLocating;
+  final bool isPickupLocationFailed;
   final String? locationPermissionMessage;
   final bool showLocationPermissionAction;
   final bool locationPermissionOpensSettings;
@@ -139,6 +141,12 @@ class SheetBodyBuilder {
       case SheetBodyKind.pickupSelection:
         final hasPickup = tripUiState.pickupPoint != null;
         final isPickupLocating = fields.isPickupLocating;
+        final pickupStatusText =
+            isPickupLocating
+                ? context.l10n.pickupLocationStatusLocating
+                : fields.isPickupLocationFailed
+                ? context.l10n.pickupLocationStatusFailed
+                : null;
         final destinationSummary =
             tripUiState.destinationLabel.isNotEmpty
                 ? tripUiState.destinationLabel
@@ -160,10 +168,11 @@ class SheetBodyBuilder {
           isConfirmEnabled: hasPickup,
           isLabelResolving:
               fields.isPickupLabelResolving || fields.isPickupLocating,
-          showUseCurrentLocation: !hasPickup,
+          showUseCurrentLocation: true,
           onUseCurrentLocation: () => onEvent(
             const SheetActionTriggered(actionId: 'use-current-location'),
           ),
+          statusText: pickupStatusText,
           onConfirm: () =>
               onEvent(const PrimaryCtaTriggered(ctaId: 'confirm-pickup')),
           onSecondary: () =>
@@ -745,6 +754,7 @@ class _LocationSelectionBody extends StatefulWidget {
     this.onChanged,
     this.showUseCurrentLocation = false,
     this.onUseCurrentLocation,
+    this.statusText,
   });
 
   final String label;
@@ -772,6 +782,7 @@ class _LocationSelectionBody extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final bool showUseCurrentLocation;
   final VoidCallback? onUseCurrentLocation;
+  final String? statusText;
 
   @override
   State<_LocationSelectionBody> createState() => _LocationSelectionBodyState();
@@ -918,10 +929,17 @@ class _LocationSelectionBodyState extends State<_LocationSelectionBody> {
           SizedBox(height: AppSpacingSemantics.gapInline),
           AppButton(
             label: widget.secondaryLabel,
-            onPressed: widget.isConfirmEnabled ? widget.onSecondary : null,
+            onPressed: widget.onSecondary,
             isFullWidth: true,
             variant: AppButtonVariant.secondary,
           ),
+          if (widget.statusText != null) ...[
+            SizedBox(height: AppSpacingSemantics.gapInline),
+            Text(
+              widget.statusText!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
       ),
     );

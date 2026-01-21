@@ -559,6 +559,7 @@ class HomeUiEventController {
       'HomeUiEventController: requesting device location from data layer.',
       name: 'HomeUiEventController',
     );
+    _tripUiCubit.setPickupLocationFailed(isFailed: false);
     _tripUiCubit.setPickupLocating(isLocating: true);
     GeoPoint? point;
     try {
@@ -574,8 +575,10 @@ class HomeUiEventController {
         'HomeUiEventController: current location unavailable.',
         name: 'HomeUiEventController',
       );
+      _tripUiCubit.setPickupLocationFailed(isFailed: true);
       return;
     }
+    _tripUiCubit.setPickupLocationFailed(isFailed: false);
     log(
       'HomeUiEventController: device location resolved '
       'lat=${point.latitude} lng=${point.longitude}.',

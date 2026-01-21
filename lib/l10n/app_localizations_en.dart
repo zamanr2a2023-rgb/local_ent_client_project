@@ -211,7 +211,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientHomeUpdatingLocationLabel => 'Updating location…';
+
+  @override
   String get clientHomeLocatingPickupLabel => 'Locating…';
+
+  @override
+  String get pickupLocationStatusLocating => 'Locating…';
+
+  @override
+  String get pickupLocationStatusFailed =>
+      'Couldn\'t get location. Search or drag the map.';
 
   @override
   String get clientHomeStartTypingMessage => 'Start typing to see suggestions.';
@@ -313,7 +322,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationEnableHintAction => 'Enable';
 
   @override
-  String get searchOfflineMessage => 'Offline — choose from recents or favorites.';
+  String get searchOfflineMessage =>
+      'Offline — choose from recents or favorites.';
 
   @override
   String get searchNoResultsTitle => 'No results.';
