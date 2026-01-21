@@ -495,6 +495,18 @@ abstract class AppLocalizations {
   /// **'Locating…'**
   String get clientHomeLocatingPickupLabel;
 
+  /// No description provided for @pickupLocationStatusLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Locating…'**
+  String get pickupLocationStatusLocating;
+
+  /// No description provided for @pickupLocationStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get location. Search or drag the map.'**
+  String get pickupLocationStatusFailed;
+
   /// No description provided for @clientHomeStartTypingMessage.
   ///
   /// In en, this message translates to:

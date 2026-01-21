@@ -217,7 +217,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+
+  @override
   String get clientHomeLocatingPickupLabel => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusLocating => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusFailed =>
+      'Não foi possível obter a localização. Pesquise ou arraste o mapa.';
 
   @override
   String get clientHomeStartTypingMessage =>
@@ -2649,7 +2658,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientHomeUpdatingLocationLabel => 'A atualizar localização…';
+
+  @override
   String get clientHomeLocatingPickupLabel => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusLocating => 'A localizar…';
+
+  @override
+  String get pickupLocationStatusFailed =>
+      'Não foi possível obter a localização. Pesquise ou arraste o mapa.';
 
   @override
   String get clientHomeStartTypingMessage =>

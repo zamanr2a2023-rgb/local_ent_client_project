@@ -648,6 +648,8 @@
   "clientHomeDragMapHint": "Arraste o mapa para mover o pino",
   "clientHomeUpdatingLocationLabel": "A atualizar localização…",
   "clientHomeLocatingPickupLabel": "A localizar…",
+  "pickupLocationStatusLocating": "A localizar…",
+  "pickupLocationStatusFailed": "Não foi possível obter a localização. Pesquise ou arraste o mapa.",
   "clientHomeStartTypingMessage": "Comece a escrever para ver sugestões.",
   "clientHomeRecenterAction": "Centrar mapa",
   "clientHomeSelectedLocationLabel": "Local selecionado",
