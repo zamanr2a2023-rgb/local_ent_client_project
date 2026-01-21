@@ -161,9 +161,9 @@ class SheetBehaviorPolicy {
       DestinationSelectionState() => SheetBackBehavior.delegate,
       TripPreviewState() => SheetBackBehavior.delegate,
 
-      // Loading/terminal states: back collapses or does nothing
-      RequestSubmittingState() => SheetBackBehavior.noop,
-      MatchingSearchingState() => SheetBackBehavior.collapse,
+      // Loading/terminal states: back delegates to controller or collapses
+      RequestSubmittingState() => SheetBackBehavior.delegate,
+      MatchingSearchingState() => SheetBackBehavior.delegate,
       CanceledState() => SheetBackBehavior.delegate,
       DriverCanceledState() => SheetBackBehavior.delegate,
       MatchFailedState() => SheetBackBehavior.delegate,

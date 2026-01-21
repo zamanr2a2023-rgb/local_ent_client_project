@@ -404,11 +404,6 @@ class _HomeMapViewState extends State<_HomeMapView>
       name: 'HomeMapView',
     );
 
-    if (tripUiState is RequestSubmittingState) {
-      _logBackAction(tripUiState: tripUiState, action: 'blocked-submitting');
-      return;
-    }
-
     // Priority 1: Dismiss modal if visible
     final rootNavigator = Navigator.of(context, rootNavigator: true);
     final currentRoute = ModalRoute.of(context);
@@ -476,7 +471,8 @@ class _HomeMapViewState extends State<_HomeMapView>
       }
     }
 
-    if (tripUiState is MatchingSearchingState) {
+    if (tripUiState is RequestSubmittingState ||
+        tripUiState is MatchingSearchingState) {
       _logBackAction(tripUiState: tripUiState, action: 'show-cancel-modal');
       onEvent(const SheetActionTriggered(actionId: 'show-cancel-modal'));
       return;
