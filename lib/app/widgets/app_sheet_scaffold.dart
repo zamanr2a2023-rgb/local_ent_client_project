@@ -6,6 +6,7 @@ import '../home/models/sheet_behavior_policy.dart';
 import '../home/models/sheet_model.dart';
 import '../home/models/ui_event.dart';
 import '../theme/app_sheet_tokens.dart';
+import '../theme/radius.dart';
 import '../theme/semantic/app_color_semantics.dart';
 import '../theme/semantic/app_spacing_semantics.dart';
 import '../theme/typography.dart';
@@ -785,10 +786,10 @@ class _SheetHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 44,
-      height: 4,
+      height: AppSpacingSemantics.gapCompact,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
     );
   }
