@@ -560,6 +560,10 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
       );
     }
     if (widget.presentation != oldWidget.presentation) {
+      log(
+        'SheetBody: idle search presentation updated to ${widget.presentation}.',
+        name: 'SheetBody',
+      );
       if (widget.presentation == SheetPresentation.full &&
           oldWidget.presentation != SheetPresentation.full) {
         _requestDestinationFocusForFull();
@@ -617,22 +621,25 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
     final theme = Theme.of(context);
     final trimmedQuery = widget.query.trim();
     final hasQuery = trimmedQuery.isNotEmpty;
-    final showQuickLists =
-        widget.presentation == SheetPresentation.half ||
-        (widget.presentation == SheetPresentation.full &&
-            widget.suggestions.isEmpty);
+    final showAutosuggest = widget.presentation == SheetPresentation.full;
+    final showQuickLists = widget.presentation == SheetPresentation.half;
     final hasQuickLists =
-        widget.recentLocations.isNotEmpty || widget.favoriteLocations.isNotEmpty;
+        showQuickLists &&
+        (widget.recentLocations.isNotEmpty ||
+            widget.favoriteLocations.isNotEmpty);
     final showStartTypingHint =
-        widget.presentation == SheetPresentation.full &&
+        showAutosuggest &&
         _hasFocus &&
         widget.query.isEmpty &&
         widget.suggestions.isEmpty &&
-        !widget.isSuggestionsLoading &&
-        !hasQuickLists;
+        !widget.isSuggestionsLoading;
     final showOfflineState =
-        hasQuery && widget.isSearchOffline && widget.presentation != SheetPresentation.peek;
+        showAutosuggest &&
+        hasQuery &&
+        widget.isSearchOffline &&
+        widget.presentation != SheetPresentation.peek;
     final showNoResultsState =
+        showAutosuggest &&
         hasQuery &&
         !widget.isSearchOffline &&
         !widget.isSuggestionsLoading &&
@@ -708,11 +715,11 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
               style: theme.textTheme.bodySmall,
             ),
           ],
-          if (widget.isSuggestionsLoading) ...[
+          if (showAutosuggest && widget.isSuggestionsLoading) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             const LinearProgressIndicator(),
           ],
-          if (widget.suggestions.isNotEmpty) ...[
+          if (showAutosuggest && widget.suggestions.isNotEmpty) ...[
             SizedBox(height: AppSpacingSemantics.gapInline),
             ...widget.suggestions.map(
               (suggestion) => AppListTile(
