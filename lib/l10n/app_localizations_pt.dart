@@ -310,6 +310,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pickupInputHint => 'Localização atual';
 
   @override
+  String get destinationPromptPlaceholder => 'Para onde?';
+
+  @override
   String get destinationInputTitle => 'Para onde vamos?';
 
   @override
@@ -2774,6 +2777,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get pickupInputHint => 'Localização atual';
+
+  @override
+  String get destinationPromptPlaceholder => 'Para onde?';
 
   @override
   String get destinationInputTitle => 'Para onde vamos?';
