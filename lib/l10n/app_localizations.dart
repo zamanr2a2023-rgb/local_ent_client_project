@@ -663,6 +663,12 @@ abstract class AppLocalizations {
   /// **'Current location'**
   String get pickupInputHint;
 
+  /// No description provided for @destinationPromptPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to?'**
+  String get destinationPromptPlaceholder;
+
   /// No description provided for @destinationInputTitle.
   ///
   /// In en, this message translates to:

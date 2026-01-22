@@ -303,6 +303,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupInputHint => 'Current location';
 
   @override
+  String get destinationPromptPlaceholder => 'Where to?';
+
+  @override
   String get destinationInputTitle => 'Where to?';
 
   @override
