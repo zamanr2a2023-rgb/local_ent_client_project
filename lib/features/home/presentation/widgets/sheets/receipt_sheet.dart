@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../app/l10n/app_localizations_ext.dart';
-import '../../../../../l10n/app_localizations.dart';
 import '../../../../../app/l10n/number_formatters.dart';
 import '../../../../../app/theme/semantic/app_spacing_semantics.dart';
 import '../../../../../app/widgets/app_button.dart';
@@ -127,14 +126,14 @@ class _ReceiptBreakdownCard extends StatelessWidget {
               label: l10n.tripDurationLabel,
               value: trip.tripDurationSeconds > 0
                   ? l10n.durationMinutesValue(durationMinutes)
-                  : '—',
+                  : l10n.unavailableMessage,
             ),
             SizedBox(height: AppSpacingSemantics.gapInline),
             _ReceiptRow(
               label: l10n.tripDistanceLabel,
               value: trip.tripDistanceMeters > 0
                   ? l10n.distanceValue(formattedDistance)
-                  : '—',
+                  : l10n.unavailableMessage,
             ),
             if (trip.waitingMinutes > 0) ...[
               SizedBox(height: AppSpacingSemantics.gapInline),

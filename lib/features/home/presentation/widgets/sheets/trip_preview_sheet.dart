@@ -47,16 +47,17 @@ class _TripPreviewSheetState extends State<TripPreviewSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tripUiState = widget.tripUiState;
     final canRequest = widget.tripUiState is TripPreviewState &&
         !widget.isRequesting;
     final previewData =
         widget.data ??
         TripPreviewSheetData(
-          pickupLabel: widget.tripUiState.pickupLabel.isNotEmpty
-              ? widget.tripUiState.pickupLabel
+          pickupLabel: tripUiState.pickupLabel.isNotEmpty
+              ? tripUiState.pickupLabel
               : l10n.unavailableMessage,
-          destinationLabel: widget.tripUiState.destinationLabel.isNotEmpty
-              ? widget.tripUiState.destinationLabel
+          destinationLabel: tripUiState.destinationLabel.isNotEmpty
+              ? tripUiState.destinationLabel
               : l10n.unavailableMessage,
           estimate: tripUiState.previewEstimate,
           cancellationPolicy: tripUiState.previewCancellationPolicy,
@@ -181,7 +182,7 @@ class _TripPreviewSheetState extends State<TripPreviewSheet> {
       return formatCurrency(context, data.estimate!.totalPrice);
     }
     if (data.isEstimating || data.previewEstimateFailed || !data.isOnline) {
-      return '—';
+      return context.l10n.unavailableMessage;
     }
     return context.l10n.unavailableMessage;
   }
@@ -191,7 +192,7 @@ class _TripPreviewSheetState extends State<TripPreviewSheet> {
       return _formatDuration(data.estimate!.duration);
     }
     if (data.isEstimating || data.previewEstimateFailed || !data.isOnline) {
-      return '—';
+      return l10n.unavailableMessage;
     }
     return l10n.unavailableMessage;
   }
