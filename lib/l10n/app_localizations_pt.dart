@@ -1123,13 +1123,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível calcular estimativas agora.';
 
   @override
-  String get tripPreviewEstimateFailedTitle => 'Estimativas indisponíveis';
-
-  @override
-  String get tripPreviewEstimateFailedMessage =>
-      'Não foi possível calcular estimativas agora.';
-
-  @override
   String get estimatingMessage => 'Calculando estimativa...';
 
   @override
