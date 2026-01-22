@@ -84,11 +84,11 @@ class SheetBodyBuilder {
       case SheetBodyKind.idlePrompt:
         return _IdlePromptBody(
           presentation: presentation,
-          title: context.l10n.destinationInputTitle,
-          label: context.l10n.destinationInputLabel,
+          title: context.l10n.destinationPromptPlaceholder,
+          label: context.l10n.destinationPromptPlaceholder,
           query: fields.destinationQuery,
           hintText: fields.destinationQuery.isEmpty
-              ? context.l10n.destinationInputHint
+              ? context.l10n.destinationPromptPlaceholder
               : fields.destinationQuery,
           suggestions: fields.destinationSuggestions,
           isSuggestionsLoading: fields.isDestinationSuggestionsLoading,
@@ -776,8 +776,8 @@ class _IdleCompactSearchAffordance extends StatelessWidget {
         onTap: onTap,
         child: AbsorbPointer(
           child: AppSearchField(
-            labelText: context.l10n.destinationInputTitle,
-            hintText: context.l10n.destinationInputHint,
+            labelText: context.l10n.destinationPromptPlaceholder,
+            hintText: context.l10n.destinationPromptPlaceholder,
             enableInteractiveSelection: false,
           ),
         ),
