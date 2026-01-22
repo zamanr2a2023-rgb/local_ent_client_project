@@ -519,6 +519,23 @@ class HomeSearchCubit extends Cubit<HomeSearchState> {
     updateDestinationQuery(query: trimmed, locale: locale);
   }
 
+  void resetSearch() {
+    log('HomeSearchCubit: resetting search drafts.', name: 'HomeSearchCubit');
+    _pickupDebounce?.cancel();
+    _destinationDebounce?.cancel();
+    _pickupReverseGeocodeDebounce?.cancel();
+    _destinationReverseGeocodeDebounce?.cancel();
+    _pendingPickupPoint = null;
+    _pendingDestinationPoint = null;
+    _lastResolvedPickupPoint = null;
+    _lastResolvedDestinationPoint = null;
+    _pickupSearchSequence = 0;
+    _destinationSearchSequence = 0;
+    _pickupReverseGeocodeSequence = 0;
+    _destinationReverseGeocodeSequence = 0;
+    emit(const HomeSearchState());
+  }
+
   @override
   Future<void> close() {
     _pickupDebounce?.cancel();

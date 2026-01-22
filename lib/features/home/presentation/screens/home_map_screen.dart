@@ -469,6 +469,24 @@ class _HomeMapViewState extends State<_HomeMapView>
           return;
         }
       }
+      final isAtPeek =
+          (currentExtent - AppSheetTokens.peek).abs() <=
+          AppSheetTokens.snapTolerance;
+      if (tripUiState is NoActiveTrip && isAtPeek) {
+        _logBackAction(tripUiState: tripUiState, action: 'exit-to-home');
+        final controller = context.read<HomeUiEventController>();
+        controller.handleExitToHome();
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.pop();
+        } else {
+          log(
+            'HomeMapView: exit requested but navigator cannot pop.',
+            name: 'HomeMapView',
+          );
+        }
+        return;
+      }
     }
 
     if (tripUiState is RequestSubmittingState ||

@@ -41,6 +41,15 @@ class HomeUiEventController {
   final OpenLocationPermissionSettingsUseCase
       _openLocationPermissionSettingsUseCase;
 
+  void handleExitToHome() {
+    log(
+      'HomeUiEventController: exit to home requested.',
+      name: 'HomeUiEventController',
+    );
+    _searchCubit.resetSearch();
+    unawaited(_tripUiCubit.resetRequest());
+  }
+
   Future<void> handle(BuildContext context, ui_event.UiEvent event) async {
     log(
       'HomeUiEventController: handling event ${event.runtimeType}.',
@@ -751,7 +760,7 @@ class HomeUiEventController {
       'HomeUiEventController: back to home requested.',
       name: 'HomeUiEventController',
     );
-    _resetRequest();
+    handleExitToHome();
   }
 
   void _handleRequestAgain() {
@@ -767,7 +776,7 @@ class HomeUiEventController {
       'HomeUiEventController: close request requested.',
       name: 'HomeUiEventController',
     );
-    _resetRequest();
+    handleExitToHome();
   }
 
   void _handleMapRetry() {
