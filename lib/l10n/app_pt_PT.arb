@@ -681,6 +681,7 @@
   "dashboardRecentDestinationThreeTitle": "Parque da Cidade",
   "dashboardRecentDestinationThreeSubtitle": "Rua do Lago 8",
   "pickupInputHint": "Localização atual",
+  "destinationPromptPlaceholder": "Para onde?",
   "destinationInputTitle": "Para onde vamos?",
   "destinationInputLabel": "Destino",
   "destinationInputHint": "Introduza a morada ou local",

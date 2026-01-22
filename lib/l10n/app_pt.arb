@@ -758,6 +758,7 @@
   "clientHomeRequestingRideTitle": "A pedir viagem",
   "clientHomeRequestingRideSubtitle": "Estamos a encontrar um motorista próximo.",
   "pickupInputHint": "Localização atual",
+  "destinationPromptPlaceholder": "Para onde?",
   "destinationInputTitle": "Para onde vamos?",
   "destinationInputLabel": "Destino",
   "destinationInputHint": "Introduza a morada ou local",
