@@ -528,6 +528,7 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
   late final TextEditingController _destinationController;
   bool _hasFocus = false;
   bool _hasDestinationText = false;
+  bool _hasRequestedFocusForFull = false;
 
   @override
   void initState() {
@@ -558,6 +559,30 @@ class _IdleSearchBodyState extends State<_IdleSearchBody> {
         composing: TextRange.empty,
       );
     }
+    if (widget.presentation != oldWidget.presentation) {
+      if (widget.presentation == SheetPresentation.full &&
+          oldWidget.presentation != SheetPresentation.full) {
+        _requestDestinationFocusForFull();
+      } else if (widget.presentation != SheetPresentation.full) {
+        _hasRequestedFocusForFull = false;
+      }
+    }
+  }
+
+  void _requestDestinationFocusForFull() {
+    if (_hasRequestedFocusForFull || _focusNode.hasFocus) {
+      return;
+    }
+    _hasRequestedFocusForFull = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.presentation != SheetPresentation.full) {
+        _hasRequestedFocusForFull = false;
+        return;
+      }
+      log('SheetBody: requesting destination focus for full presentation.',
+          name: 'SheetBody');
+      _focusNode.requestFocus();
+    });
   }
 
   void _handleFocusChange() {
