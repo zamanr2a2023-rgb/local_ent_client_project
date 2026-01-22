@@ -1096,7 +1096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripPreviewEstimateFailedMessage =>
-      "Couldn't calculate estimates right now.";
+      'Couldn\'t calculate estimates right now.';
 
   @override
   String get estimatingMessage => 'Calculating estimate...';

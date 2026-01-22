@@ -2082,7 +2082,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripPreviewEstimateFailedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Couldn't calculate estimates right now.'**
+  /// **'Couldn\'t calculate estimates right now.'**
   String get tripPreviewEstimateFailedMessage;
 
   /// No description provided for @estimatingMessage.
