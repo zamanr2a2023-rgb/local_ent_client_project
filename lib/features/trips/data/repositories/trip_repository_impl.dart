@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
@@ -126,6 +127,25 @@ class TripRepositoryImpl implements TripRepository {
           'chargeAppliedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverDeclined)
           'driverDeclinedAt': FieldValue.serverTimestamp(),
+      },
+    );
+  }
+
+  @override
+  Future<void> updateTripMeteringSnapshot({
+    required String tripId,
+    required TripMeteringSnapshot snapshot,
+  }) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A atualizar metering da viagem em $path.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'meteringSnapshot': _mapper.toMeteringSnapshotJson(snapshot),
+        'updatedAt': FieldValue.serverTimestamp(),
       },
     );
   }

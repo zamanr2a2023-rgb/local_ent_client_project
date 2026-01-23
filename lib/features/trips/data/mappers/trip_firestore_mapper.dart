@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_location.dart';
+import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_participants.dart';
 import '../../domain/entities/trip_pricing_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
@@ -21,6 +22,7 @@ class TripFirestoreMapper {
       destination: _mapLocation(json['destination']),
       transportType: _mapTransportType(json['transportType']),
       pricingSnapshot: _mapPricingSnapshot(json['pricingSnapshot']),
+      meteringSnapshot: _mapMeteringSnapshot(json['meteringSnapshot']),
       timestamps: _mapTimestamps(json),
     );
   }
@@ -33,6 +35,8 @@ class TripFirestoreMapper {
       'transportType': _transportTypeToJson(trip.transportType),
       'status': stateToValue(trip.state),
       'pricingSnapshot': _pricingSnapshotToJson(trip.pricingSnapshot),
+      if (trip.meteringSnapshot != null)
+        'meteringSnapshot': toMeteringSnapshotJson(trip.meteringSnapshot!),
       'assignedDriverId': trip.participants.driverId,
       'createdAt': FieldValue.serverTimestamp(),
     };
@@ -67,6 +71,20 @@ class TripFirestoreMapper {
     );
   }
 
+  TripMeteringSnapshot? _mapMeteringSnapshot(Object? value) {
+    if (value is Map) {
+      return TripMeteringSnapshot(
+        totalMinutes: value['totalMinutes'] as int? ?? 0,
+        totalWaitMinutes: value['totalWaitMinutes'] as int? ?? 0,
+        totalDistanceKm: (value['totalDistanceKm'] as num?)?.toDouble() ?? 0,
+        estimatedCostCents: value['estimatedCostCents'] as int? ?? 0,
+        activeMultiplierId: value['activeMultiplierId'] as String?,
+        lastUpdatedAt: _mapDate(value['lastUpdatedAt']),
+      );
+    }
+    return null;
+  }
+
   TripTimestamps _mapTimestamps(Map<String, dynamic> json) {
     final value = json['timestamps'];
     if (value is Map) {
@@ -96,6 +114,21 @@ class TripFirestoreMapper {
       'multipliers': snapshot.multipliers,
       if (snapshot.estimatedTotalCents != null)
         'estimatedTotalCents': snapshot.estimatedTotalCents,
+    };
+  }
+
+  Map<String, dynamic> toMeteringSnapshotJson(
+    TripMeteringSnapshot snapshot,
+  ) {
+    return {
+      'totalMinutes': snapshot.totalMinutes,
+      'totalWaitMinutes': snapshot.totalWaitMinutes,
+      'totalDistanceKm': snapshot.totalDistanceKm,
+      'estimatedCostCents': snapshot.estimatedCostCents,
+      if (snapshot.activeMultiplierId != null)
+        'activeMultiplierId': snapshot.activeMultiplierId,
+      if (snapshot.lastUpdatedAt != null)
+        'lastUpdatedAt': Timestamp.fromDate(snapshot.lastUpdatedAt!),
     };
   }
 

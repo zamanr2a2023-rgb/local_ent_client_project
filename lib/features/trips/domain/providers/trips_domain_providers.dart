@@ -6,6 +6,7 @@ import '../repositories/trip_repository.dart';
 import '../repositories/trip_assignment_repository.dart';
 import '../repositories/trips_repository.dart';
 import '../services/trip_id_generator.dart';
+import '../services/trip_metering_tracker.dart';
 import '../services/trip_state_machine.dart';
 import '../usecases/accept_assigned_trip.dart';
 import '../usecases/cancel_trip.dart';
@@ -106,4 +107,14 @@ final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
     ref.watch(tripIdGeneratorProvider),
     const TripStateMachine(),
   );
+});
+
+final tripMeteringTrackerProvider =
+    Provider.autoDispose<TripMeteringTracker>((ref) {
+  final tracker = TripMeteringTracker(
+    ref.watch(tripRepositoryProvider),
+    ref.watch(transitionTripStateProvider),
+  );
+  ref.onDispose(tracker.dispose);
+  return tracker;
 });

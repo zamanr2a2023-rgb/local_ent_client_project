@@ -12,6 +12,7 @@ import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/services/trip_metering_tracker.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
 import '../../../trips/domain/usecases/mark_driver_arrived.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
@@ -86,6 +87,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.getTripRoute,
     required this.markDriverArrived,
     required this.startTrip,
+    required this.tripMeteringTracker,
   }) : super(DriverActiveTripState.initial()) {
     _subscribe();
   }
@@ -96,6 +98,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final GetTripRoute getTripRoute;
   final MarkDriverArrived markDriverArrived;
   final StartTrip startTrip;
+  final TripMeteringTracker tripMeteringTracker;
 
   StreamSubscription<Trip?>? _tripSubscription;
   StreamSubscription<DriverLocation?>? _locationSubscription;
@@ -154,6 +157,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     if (trip == null) {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
+      tripMeteringTracker.handleTripUpdate(trip: null, actorId: _driverId);
       state = state.copyWith(
         isLoading: false,
         clearTrip: true,
@@ -169,6 +173,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       clearRoute: isNewTrip,
       clearError: true,
     );
+    tripMeteringTracker.handleTripUpdate(trip: trip, actorId: _driverId);
     _refreshRoute(trip, state.driverLocation);
   }
 
@@ -179,6 +184,14 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     );
     final trip = state.trip;
     if (trip != null) {
+      if (location != null) {
+        tripMeteringTracker.handleLocationUpdate(
+          TripRoutePoint(
+            latitude: location.latitude,
+            longitude: location.longitude,
+          ),
+        );
+      }
       _refreshRoute(trip, location);
     }
   }
@@ -291,6 +304,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   void dispose() {
     _tripSubscription?.cancel();
     _locationSubscription?.cancel();
+    tripMeteringTracker.dispose();
     super.dispose();
   }
 }
@@ -306,5 +320,6 @@ final driverActiveTripControllerProvider =
     getTripRoute: ref.watch(getTripRouteProvider),
     markDriverArrived: ref.watch(markDriverArrivedProvider),
     startTrip: ref.watch(startTripProvider),
+    tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
   );
 });
