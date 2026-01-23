@@ -10,7 +10,6 @@ class AppTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.brand,
       brightness: Brightness.light,
-      background: AppColors.background,
       surface: AppColors.surface,
     );
 

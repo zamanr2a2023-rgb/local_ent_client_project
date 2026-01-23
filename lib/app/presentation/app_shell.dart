@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -11,7 +11,7 @@ class AppShell extends StatelessWidget {
   const AppShell({super.key});
 
   void _showWelcomeSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     debugPrint('A abrir bottom sheet de boas-vindas.');
     AppBottomSheet.show(
       context: context,
@@ -27,7 +27,7 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(

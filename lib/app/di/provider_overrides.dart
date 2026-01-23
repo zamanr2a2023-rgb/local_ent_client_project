@@ -19,29 +19,29 @@ import '../../features/trips/domain/providers/trips_domain_providers.dart';
 
 List<Override> buildProviderOverrides() {
   return <Override>[
-    adminRepositoryProvider.overrideWithProvider(
-      adminRepositoryImplementationProvider,
-    ),
-    authRepositoryProvider.overrideWithProvider(
-      authRepositoryImplementationProvider,
-    ),
-    clientRepositoryProvider.overrideWithProvider(
-      clientRepositoryImplementationProvider,
-    ),
-    driverRepositoryProvider.overrideWithProvider(
-      driverRepositoryImplementationProvider,
-    ),
-    onboardingRepositoryProvider.overrideWithProvider(
-      onboardingRepositoryImplementationProvider,
-    ),
-    pricingRepositoryProvider.overrideWithProvider(
-      pricingRepositoryImplementationProvider,
-    ),
-    reportsRepositoryProvider.overrideWithProvider(
-      reportsRepositoryImplementationProvider,
-    ),
-    tripsRepositoryProvider.overrideWithProvider(
-      tripsRepositoryImplementationProvider,
-    ),
+    adminRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminRepositoryImplementationProvider);
+    }),
+    authRepositoryProvider.overrideWith((ref) {
+      return ref.watch(authRepositoryImplementationProvider);
+    }),
+    clientRepositoryProvider.overrideWith((ref) {
+      return ref.watch(clientRepositoryImplementationProvider);
+    }),
+    driverRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverRepositoryImplementationProvider);
+    }),
+    onboardingRepositoryProvider.overrideWith((ref) {
+      return ref.watch(onboardingRepositoryImplementationProvider);
+    }),
+    pricingRepositoryProvider.overrideWith((ref) {
+      return ref.watch(pricingRepositoryImplementationProvider);
+    }),
+    reportsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(reportsRepositoryImplementationProvider);
+    }),
+    tripsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripsRepositoryImplementationProvider);
+    }),
   ];
 }
