@@ -6,20 +6,27 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/realtime_db_service.dart';
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_event.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/repositories/trip_assignment_repository.dart';
+import '../../domain/services/trip_state_machine.dart';
 import '../mappers/trip_firestore_mapper.dart';
+import '../mappers/trip_event_firestore_mapper.dart';
 
 class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   TripAssignmentRepositoryImpl(
     this._firestoreService,
     this._realtimeDbService,
     this._mapper,
+    this._eventMapper,
+    this._stateMachine,
   );
 
   final FirestoreService _firestoreService;
   final RealtimeDbService _realtimeDbService;
   final TripFirestoreMapper _mapper;
+  final TripEventFirestoreMapper _eventMapper;
+  final TripStateMachine _stateMachine;
 
   @override
   Future<String?> reassignTrip({
@@ -37,19 +44,22 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         'Sem candidatos disponíveis para a viagem ${trip.id}.',
         name: 'TripAssignmentRepositoryImpl',
       );
-      await _firestoreService.updateDocument(
-        path: _tripPath(trip.id),
-        data: {
-          'status': _mapper.stateToValue(TripState.unfulfilled),
-          'updatedAt': FieldValue.serverTimestamp(),
-          'unfulfilledAt': FieldValue.serverTimestamp(),
-          'unfulfilledReason': 'no_available_drivers',
-        },
-      );
       return null;
     }
 
     var attempt = 0;
+    final currentTrip = await _firestoreService.getDocument<Trip>(
+      path: _tripPath(trip.id),
+      fromFirestore: (json) => _mapper.fromJson(json, id: trip.id),
+    );
+    final currentState = currentTrip?.state ?? trip.state;
+    if (!_stateMachine.canTransition(currentState, TripState.driverAssigned)) {
+      developer.log(
+        'Transição inválida de $currentState para driverAssigned.',
+        name: 'TripAssignmentRepositoryImpl',
+      );
+      return null;
+    }
     for (final candidate in candidates) {
       if (attempt >= maxAttempts) {
         break;
@@ -68,6 +78,11 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
           'driverAssignedAt': FieldValue.serverTimestamp(),
           'assignmentAttempts': attempt,
         },
+      );
+      await _recordEvent(
+        tripId: trip.id,
+        fromState: currentState,
+        toState: TripState.driverAssigned,
       );
       developer.log(
         'Motorista ${candidate.id} atribuído com sucesso.',
@@ -205,6 +220,30 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   String _tripPath(String tripId) {
     return 'trips/$tripId';
+  }
+
+  Future<void> _recordEvent({
+    required String tripId,
+    required TripState fromState,
+    required TripState toState,
+  }) {
+    final eventId =
+        _firestoreService.generateDocumentId('tripEvents/$tripId/events');
+    return _firestoreService.setDocument<TripEvent>(
+      path: _eventPath(tripId, eventId),
+      value: TripEvent(
+        id: eventId,
+        tripId: tripId,
+        fromState: fromState,
+        toState: toState,
+        actorId: 'system',
+      ),
+      toFirestore: _eventMapper.toCreateJson,
+    );
+  }
+
+  String _eventPath(String tripId, String eventId) {
+    return 'tripEvents/$tripId/events/$eventId';
   }
 }
 

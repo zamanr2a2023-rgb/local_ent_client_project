@@ -1,25 +1,27 @@
 import 'dart:developer' as developer;
 
 import '../entities/trip_state.dart';
-import '../repositories/trip_repository.dart';
+import 'transition_trip_state.dart';
 
 class AcceptAssignedTrip {
-  const AcceptAssignedTrip(this._repository);
+  const AcceptAssignedTrip(this._transitionTripState);
 
-  final TripRepository _repository;
+  final TransitionTripState _transitionTripState;
 
-  Future<void> call({required String tripId}) async {
+  Future<void> call({required String tripId, required String driverId}) async {
     developer.log(
       'A aceitar viagem $tripId.',
       name: 'AcceptAssignedTrip',
     );
-    await _repository.updateTripStatus(
+    await _transitionTripState(
       tripId: tripId,
-      state: TripState.driverAccepted,
+      toState: TripState.driverAccepted,
+      actorId: driverId,
     );
-    await _repository.updateTripStatus(
+    await _transitionTripState(
       tripId: tripId,
-      state: TripState.driverEnRoute,
+      toState: TripState.driverEnRoute,
+      actorId: driverId,
     );
   }
 }
