@@ -10,6 +10,7 @@ import '../../features/auth/domain/providers/auth_domain_providers.dart';
 import '../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../../features/auth/presentation/screens/profile_missing_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_gate.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -122,6 +123,9 @@ class _RoleRedirector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (destination == AuthDestination.unauthenticated) {
+      return const OnboardingGate();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final routeName = _routeFor(destination);
       developer.log(

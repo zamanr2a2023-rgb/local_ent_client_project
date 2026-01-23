@@ -1,5 +1,5 @@
 class OnboardingStatus {
-  final bool isAvailable;
+  final bool isComplete;
 
-  const OnboardingStatus({required this.isAvailable});
+  const OnboardingStatus({required this.isComplete});
 }

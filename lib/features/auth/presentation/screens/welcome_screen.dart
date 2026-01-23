@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
@@ -22,6 +23,23 @@ class WelcomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () {
+                developer.log(
+                  'A navegar para definições.',
+                  name: 'WelcomeScreen',
+                );
+                Navigator.of(context).pushNamed('/settings');
+              },
+            ),
+        ],
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(

@@ -1,23 +1,231 @@
-import 'package:flutter/material.dart';
+import 'dart:developer' as developer;
 
-class OnboardingScreen extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../providers/onboarding_status_provider.dart';
+import '../../domain/providers/onboarding_domain_providers.dart';
+
+class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  late final PageController _pageController;
+  int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handlePrimaryAction(int totalPages) async {
+    if (_currentPage < totalPages - 1) {
+      await _pageController.nextPage(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+      return;
+    }
+    developer.log(
+      'Onboarding concluído pelo utilizador.',
+      name: 'OnboardingScreen',
+    );
+    await ref.read(completeOnboardingProvider)();
+    ref.invalidate(onboardingStatusProvider);
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/welcome',
+      (route) => false,
+    );
+  }
+
+  Future<void> _handleBack() async {
+    if (_currentPage == 0) {
+      return;
+    }
+    await _pageController.previousPage(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final pages = <_OnboardingPageData>[
+      _OnboardingPageData(
+        title: l10n.onboardingRequestTripsTitle,
+        description: l10n.onboardingRequestTripsDescription,
+        icon: Icons.map_outlined,
+      ),
+      _OnboardingPageData(
+        title: l10n.onboardingTrackDriverTitle,
+        description: l10n.onboardingTrackDriverDescription,
+        icon: Icons.navigation_outlined,
+      ),
+      _OnboardingPageData(
+        title: l10n.onboardingBalanceTitle,
+        description: l10n.onboardingBalanceDescription,
+        icon: Icons.account_balance_wallet_outlined,
+      ),
+    ];
+
+    final isLastPage = _currentPage == pages.length - 1;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Integração'),
-      ),
-      body: Center(
-        child: Text(
-          'Ecrã de integração',
-          style: textTheme.titleLarge,
-          textAlign: TextAlign.center,
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: pages.length,
+                  onPageChanged: (index) {
+                    setState(() => _currentPage = index);
+                  },
+                  itemBuilder: (context, index) {
+                    return _OnboardingPage(
+                      data: pages[index],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              _OnboardingIndicator(
+                activeIndex: _currentPage,
+                total: pages.length,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: _currentPage == 0 ? null : _handleBack,
+                      child: Text(
+                        l10n.onboardingBackCta,
+                        style: AppTypography.body.copyWith(
+                          color: _currentPage == 0
+                              ? AppColors.textSecondary
+                              : AppColors.brand,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s12),
+                  Expanded(
+                    child: AppPrimaryButton(
+                      label: isLastPage
+                          ? l10n.onboardingFinishCta
+                          : l10n.onboardingNextCta,
+                      onPressed: () => _handlePrimaryAction(pages.length),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _OnboardingPageData {
+  final String title;
+  final String description;
+  final IconData icon;
+
+  const _OnboardingPageData({
+    required this.title,
+    required this.description,
+    required this.icon,
+  });
+}
+
+class _OnboardingPage extends StatelessWidget {
+  const _OnboardingPage({required this.data});
+
+  final _OnboardingPageData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.s16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.s16),
+          ),
+          child: Icon(
+            data.icon,
+            color: AppColors.brand,
+            size: AppSpacing.s48,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s24),
+        Text(
+          data.title,
+          style: AppTypography.display,
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        Text(
+          data.description,
+          style: AppTypography.body,
+        ),
+      ],
+    );
+  }
+}
+
+class _OnboardingIndicator extends StatelessWidget {
+  const _OnboardingIndicator({
+    required this.activeIndex,
+    required this.total,
+  });
+
+  final int activeIndex;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(total, (index) {
+        final isActive = index == activeIndex;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
+          height: AppSpacing.s8,
+          width: isActive ? AppSpacing.s24 : AppSpacing.s8,
+          decoration: BoxDecoration(
+            color: isActive ? AppColors.brand : AppColors.divider,
+            borderRadius: BorderRadius.circular(AppSpacing.s8),
+          ),
+        );
+      }),
     );
   }
 }

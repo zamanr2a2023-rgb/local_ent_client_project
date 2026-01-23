@@ -107,10 +107,70 @@ class AppLocalizationsPt extends AppLocalizations {
   String get welcomeTitle => 'Bem-vindo.';
 
   @override
-  String get welcomeSubtitle => 'Faça login para continuar a planear as suas viagens.';
+  String get welcomeSubtitle =>
+      'Faça login para continuar a planear as suas viagens.';
 
   @override
   String get welcomeLoginCta => 'Entrar';
+
+  @override
+  String get onboardingRequestTripsTitle => 'Peça viagens em segundos.';
+
+  @override
+  String get onboardingRequestTripsDescription =>
+      'Solicite deslocações com detalhes claros e veja o estado de cada pedido.';
+
+  @override
+  String get onboardingTrackDriverTitle => 'Acompanhe o motorista.';
+
+  @override
+  String get onboardingTrackDriverDescription =>
+      'Siga o percurso em tempo real para saber quando o motorista chega.';
+
+  @override
+  String get onboardingBalanceTitle => 'Saldo interno sempre visível.';
+
+  @override
+  String get onboardingBalanceDescription =>
+      'Controle o saldo disponível e prepare-se para as próximas viagens.';
+
+  @override
+  String get onboardingBackCta => 'Voltar';
+
+  @override
+  String get onboardingNextCta => 'Seguinte';
+
+  @override
+  String get onboardingFinishCta => 'Começar';
+
+  @override
+  String get onboardingLoadingMessage => 'A preparar o onboarding...';
+
+  @override
+  String get onboardingErrorTitle => 'Não foi possível abrir o onboarding.';
+
+  @override
+  String get onboardingErrorDescription =>
+      'Verifique a ligação e tente novamente.';
+
+  @override
+  String get onboardingErrorRetry => 'Tentar novamente';
+
+  @override
+  String get settingsTitle => 'Definições';
+
+  @override
+  String get settingsDescription =>
+      'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
+
+  @override
+  String get settingsResetOnboarding => 'Repor onboarding';
+
+  @override
+  String get settingsResetDone => 'Onboarding reposto.';
 
   @override
   String get loginTitle => 'Iniciar sessão';
@@ -269,10 +329,70 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get welcomeTitle => 'Bem-vindo.';
 
   @override
-  String get welcomeSubtitle => 'Faça login para continuar a planear as suas viagens.';
+  String get welcomeSubtitle =>
+      'Faça login para continuar a planear as suas viagens.';
 
   @override
   String get welcomeLoginCta => 'Entrar';
+
+  @override
+  String get onboardingRequestTripsTitle => 'Peça viagens em segundos.';
+
+  @override
+  String get onboardingRequestTripsDescription =>
+      'Solicite deslocações com detalhes claros e veja o estado de cada pedido.';
+
+  @override
+  String get onboardingTrackDriverTitle => 'Acompanhe o motorista.';
+
+  @override
+  String get onboardingTrackDriverDescription =>
+      'Siga o percurso em tempo real para saber quando o motorista chega.';
+
+  @override
+  String get onboardingBalanceTitle => 'Saldo interno sempre visível.';
+
+  @override
+  String get onboardingBalanceDescription =>
+      'Controle o saldo disponível e prepare-se para as próximas viagens.';
+
+  @override
+  String get onboardingBackCta => 'Voltar';
+
+  @override
+  String get onboardingNextCta => 'Seguinte';
+
+  @override
+  String get onboardingFinishCta => 'Começar';
+
+  @override
+  String get onboardingLoadingMessage => 'A preparar o onboarding...';
+
+  @override
+  String get onboardingErrorTitle => 'Não foi possível abrir o onboarding.';
+
+  @override
+  String get onboardingErrorDescription =>
+      'Verifique a ligação e tente novamente.';
+
+  @override
+  String get onboardingErrorRetry => 'Tentar novamente';
+
+  @override
+  String get settingsTitle => 'Definições';
+
+  @override
+  String get settingsDescription =>
+      'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
+
+  @override
+  String get settingsResetOnboarding => 'Repor onboarding';
+
+  @override
+  String get settingsResetDone => 'Onboarding reposto.';
 
   @override
   String get loginTitle => 'Iniciar sessão';

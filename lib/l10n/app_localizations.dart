@@ -283,6 +283,114 @@ abstract class AppLocalizations {
   /// **'Entrar'**
   String get welcomeLoginCta;
 
+  /// No description provided for @onboardingRequestTripsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Peça viagens em segundos.'**
+  String get onboardingRequestTripsTitle;
+
+  /// No description provided for @onboardingRequestTripsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Solicite deslocações com detalhes claros e veja o estado de cada pedido.'**
+  String get onboardingRequestTripsDescription;
+
+  /// No description provided for @onboardingTrackDriverTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhe o motorista.'**
+  String get onboardingTrackDriverTitle;
+
+  /// No description provided for @onboardingTrackDriverDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Siga o percurso em tempo real para saber quando o motorista chega.'**
+  String get onboardingTrackDriverDescription;
+
+  /// No description provided for @onboardingBalanceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo interno sempre visível.'**
+  String get onboardingBalanceTitle;
+
+  /// No description provided for @onboardingBalanceDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Controle o saldo disponível e prepare-se para as próximas viagens.'**
+  String get onboardingBalanceDescription;
+
+  /// No description provided for @onboardingBackCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar'**
+  String get onboardingBackCta;
+
+  /// No description provided for @onboardingNextCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Seguinte'**
+  String get onboardingNextCta;
+
+  /// No description provided for @onboardingFinishCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Começar'**
+  String get onboardingFinishCta;
+
+  /// No description provided for @onboardingLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A preparar o onboarding...'**
+  String get onboardingLoadingMessage;
+
+  /// No description provided for @onboardingErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível abrir o onboarding.'**
+  String get onboardingErrorTitle;
+
+  /// No description provided for @onboardingErrorDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Verifique a ligação e tente novamente.'**
+  String get onboardingErrorDescription;
+
+  /// No description provided for @onboardingErrorRetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get onboardingErrorRetry;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Definições'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste preferências e mantenha a app pronta para si.'**
+  String get settingsDescription;
+
+  /// No description provided for @settingsDeveloperSection.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ferramentas de desenvolvimento'**
+  String get settingsDeveloperSection;
+
+  /// No description provided for @settingsResetOnboarding.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Repor onboarding'**
+  String get settingsResetOnboarding;
+
+  /// No description provided for @settingsResetDone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Onboarding reposto.'**
+  String get settingsResetDone;
+
   /// No description provided for @loginTitle.
   ///
   /// In pt_PT, this message translates to:
