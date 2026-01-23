@@ -11,6 +11,9 @@ import '../../features/client/data/providers/places_repository_provider.dart';
 import '../../features/client/data/providers/transport_type_repository_provider.dart';
 import '../../features/client/domain/providers/client_domain_providers.dart';
 import '../../features/driver/data/providers/driver_repository_provider.dart';
+import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_status_store_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
 import '../../features/onboarding/data/providers/onboarding_repository_provider.dart';
 import '../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
@@ -53,6 +56,15 @@ List<Override> buildProviderOverrides() {
     }),
     driverRepositoryProvider.overrideWith((ref) {
       return ref.watch(driverRepositoryImplementationProvider);
+    }),
+    driverLocationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverLocationRepositoryImplementationProvider);
+    }),
+    driverDeviceLocationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverDeviceLocationRepositoryImplementationProvider);
+    }),
+    driverStatusStoreProvider.overrideWith((ref) {
+      return ref.watch(driverStatusStoreImplementationProvider);
     }),
     onboardingRepositoryProvider.overrideWith((ref) {
       return ref.watch(onboardingRepositoryImplementationProvider);
