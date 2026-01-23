@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../../../../core/data/firebase/auth_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
@@ -136,21 +137,40 @@ class AuthRepositoryImpl implements AuthRepository {
       'A carregar perfil do utilizador em $path.',
       name: 'AuthRepositoryImpl',
     );
-    final profile = await _firestoreService.getDocument(
-      path: path,
-      fromFirestore: (json) => _profileMapper.fromJson(json, uid: user.uid),
-    );
+    UserProfile? profile;
+    try {
+      profile = await _firestoreService.getDocument(
+        path: path,
+        fromFirestore: (json) => _profileMapper.fromJson(json, uid: user.uid),
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao obter perfil do utilizador, a usar perfil base.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
     if (profile == null) {
       developer.log(
         'Perfil em falta para ${user.uid}. A criar perfil base.',
         name: 'AuthRepositoryImpl',
       );
       final createdProfile = _buildDefaultProfile(user);
-      await _firestoreService.setDocument(
-        path: path,
-        value: createdProfile,
-        toFirestore: _profileMapper.toCreateJson,
-      );
+      try {
+        await _firestoreService.setDocument(
+          path: path,
+          value: createdProfile,
+          toFirestore: _profileMapper.toCreateJson,
+        );
+      } on FirebaseException catch (error, stackTrace) {
+        developer.log(
+          'Falha ao gravar perfil base. O acesso continua em modo local.',
+          name: 'AuthRepositoryImpl',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
       return createdProfile;
     }
     return profile;
