@@ -16,7 +16,7 @@ class DriverHomeShell extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -24,7 +24,7 @@ class DriverHomeShell extends StatelessWidget {
                 'Pronto para começar?',
                 style: AppTypography.headline,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 'Consulte as próximas rotas e o estado das recolhas.',
                 style: AppTypography.body,

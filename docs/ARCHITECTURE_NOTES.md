@@ -2,11 +2,17 @@
 
 ## Current Conventions Observed
 - **Feature structure:** `lib/features/<feature>/{data,domain,presentation}` (e.g., `lib/features/map`, `lib/features/auth`, `lib/features/location`).
-- **State management:** `flutter_bloc` with `Bloc` or `Cubit` in `presentation` (e.g., `AuthBloc` in `lib/features/auth/presentation/bloc/auth_bloc.dart`, `DeviceLocationCubit` in `lib/features/location/presentation/cubit/device_location_cubit.dart`).
+- **State management (current implementation):** `flutter_bloc` with `Bloc` or `Cubit` in `presentation` (e.g., `AuthBloc` in `lib/features/auth/presentation/bloc/auth_bloc.dart`, `DeviceLocationCubit` in `lib/features/location/presentation/cubit/device_location_cubit.dart`).
 - **Dependency injection:** `get_it` + `injectable` with generated bindings in `lib/app/di/injection.config.dart`, initialized from `configureDependencies()` in `lib/app/di/injection.dart` and called in `lib/main.dart`.
 - **Routing:** `AppRouter` + `AppRoutes` in `lib/app/router/*`, role-aware routing via `AppRole`.
 - **Localization: For now all texts in portuguese from portugal without translations.
 - **Design tokens:** `lib/app/theme/*` for colors, spacing, typography, motion, radius, elevation.
+
+## MVP Decisions (Confirmed)
+- **State management (MVP direction):** Riverpod with codegen (`riverpod_generator` + `build_runner`) and `riverpod_lint` for consistency and safer provider usage.
+- **Spacing tokens:** 4/8pt grid with `4, 8, 12, 16, 24, 32, 40, 48` to keep layouts calm and predictable.
+- **Typography scale:** small, readable scale mapped to Material text styles for predictable rendering (display → headline → title → body → caption).
+- **Role-based navigation:** bottom tabs for Client + Driver (daily-flow speed) and a single admin dashboard for Admin (management-first).
 
 ## Clean Architecture Boundaries (How They Interact)
 **Presentation → Domain → Data** only.

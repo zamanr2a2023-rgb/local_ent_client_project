@@ -30,7 +30,7 @@ class AppShell extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -38,7 +38,7 @@ class AppShell extends StatelessWidget {
                 'Local Transport',
                 style: AppTypography.display,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 'O seu centro de mobilidade, simples e previsível.',
                 style: AppTypography.body,
@@ -48,7 +48,7 @@ class AppShell extends StatelessWidget {
                 label: 'Abrir resumo',
                 onPressed: () => _showWelcomeSheet(context),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.s16),
               Text(
                 'Sempre que precisar, use o resumo para seguir a próxima viagem.',
                 style: AppTypography.caption,
