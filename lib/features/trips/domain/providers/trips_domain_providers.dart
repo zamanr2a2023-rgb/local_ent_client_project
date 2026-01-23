@@ -8,6 +8,8 @@ import '../repositories/trips_repository.dart';
 import '../services/trip_id_generator.dart';
 import '../services/trip_state_machine.dart';
 import '../usecases/accept_assigned_trip.dart';
+import '../usecases/cancel_trip.dart';
+import '../usecases/can_cancel_trip.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
@@ -47,6 +49,14 @@ final getTripsStatusProvider = Provider<GetTripsStatus>((ref) {
 
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
+});
+
+final canCancelTripProvider = Provider<CanCancelTrip>((ref) {
+  return const CanCancelTrip();
+});
+
+final cancelTripProvider = Provider<CancelTrip>((ref) {
+  return CancelTrip(ref.watch(tripRepositoryProvider));
 });
 
 final watchIncomingTripForDriverProvider =

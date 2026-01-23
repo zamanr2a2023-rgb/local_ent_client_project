@@ -39,10 +39,12 @@ class TripFirestoreMapper {
   }
 
   TripParticipants _mapParticipants(Map<String, dynamic> json) {
+    final rawPhone = json['driverPhone'] ?? json['driverPhoneNumber'];
     return TripParticipants(
       clientId: json['clientId'] as String? ?? '',
       driverId: json['assignedDriverId'] as String?,
       vehicleId: json['vehicleId'] as String?,
+      driverPhone: rawPhone?.toString(),
     );
   }
 

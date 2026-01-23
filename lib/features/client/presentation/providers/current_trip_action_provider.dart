@@ -1,0 +1,72 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../trips/domain/usecases/cancel_trip.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
+
+class CurrentTripActionState {
+  const CurrentTripActionState({
+    this.isCancelling = false,
+    this.errorMessage,
+    this.didCancel = false,
+  });
+
+  final bool isCancelling;
+  final String? errorMessage;
+  final bool didCancel;
+
+  CurrentTripActionState copyWith({
+    bool? isCancelling,
+    String? errorMessage,
+    bool? didCancel,
+  }) {
+    return CurrentTripActionState(
+      isCancelling: isCancelling ?? this.isCancelling,
+      errorMessage: errorMessage,
+      didCancel: didCancel ?? this.didCancel,
+    );
+  }
+}
+
+class CurrentTripActionController
+    extends StateNotifier<CurrentTripActionState> {
+  CurrentTripActionController(this._cancelTrip)
+      : super(const CurrentTripActionState());
+
+  final CancelTrip _cancelTrip;
+
+  Future<void> cancelTrip({required String tripId}) async {
+    if (state.isCancelling) {
+      return;
+    }
+    developer.log(
+      'Cliente a pedir cancelamento da viagem $tripId.',
+      name: 'CurrentTripActionController',
+    );
+    state = state.copyWith(isCancelling: true, errorMessage: null);
+    try {
+      await _cancelTrip(tripId: tripId, reason: 'CLIENT_CANCELLED');
+      state = state.copyWith(isCancelling: false, didCancel: true);
+    } catch (error) {
+      developer.log(
+        'Erro ao cancelar viagem $tripId: $error',
+        name: 'CurrentTripActionController',
+      );
+      state = state.copyWith(
+        isCancelling: false,
+        errorMessage: error.toString(),
+      );
+    }
+  }
+
+  void clearOutcome() {
+    state = state.copyWith(errorMessage: null, didCancel: false);
+  }
+}
+
+final currentTripActionProvider =
+    StateNotifierProvider<CurrentTripActionController, CurrentTripActionState>(
+        (ref) {
+  return CurrentTripActionController(ref.watch(cancelTripProvider));
+});
