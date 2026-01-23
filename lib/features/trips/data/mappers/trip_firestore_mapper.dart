@@ -1,43 +1,49 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_location.dart';
 import '../../domain/entities/trip_participants.dart';
 import '../../domain/entities/trip_pricing_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_timestamps.dart';
+import '../../domain/entities/trip_transport_type.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
 
   Trip fromJson(Map<String, dynamic> json, {required String id}) {
-    final state = _mapState(json['state']);
+    final state = _mapState(json['status'] ?? json['state']);
     return Trip(
       id: id,
       state: state,
-      participants: _mapParticipants(json['participants']),
+      participants: _mapParticipants(json),
+      pickup: _mapLocation(json['pickup']),
+      destination: _mapLocation(json['destination']),
+      transportType: _mapTransportType(json['transportType']),
       pricingSnapshot: _mapPricingSnapshot(json['pricingSnapshot']),
-      timestamps: _mapTimestamps(json['timestamps']),
+      timestamps: _mapTimestamps(json),
     );
   }
 
   Map<String, dynamic> toCreateJson(Trip trip) {
     return {
-      'state': _stateToValue(trip.state),
-      'participants': _participantsToJson(trip.participants),
+      'clientId': trip.participants.clientId,
+      'pickup': _locationToJson(trip.pickup),
+      'destination': _locationToJson(trip.destination),
+      'transportType': _transportTypeToJson(trip.transportType),
+      'status': _stateToValue(trip.state),
       'pricingSnapshot': _pricingSnapshotToJson(trip.pricingSnapshot),
-      'timestamps': _timestampsToJson(trip.timestamps),
+      'assignedDriverId': trip.participants.driverId,
+      'createdAt': FieldValue.serverTimestamp(),
     };
   }
 
-  TripParticipants _mapParticipants(Object? value) {
-    if (value is Map) {
-      return TripParticipants(
-        clientId: value['clientId'] as String? ?? '',
-        driverId: value['driverId'] as String?,
-        vehicleId: value['vehicleId'] as String?,
-      );
-    }
-    return const TripParticipants(clientId: '');
+  TripParticipants _mapParticipants(Map<String, dynamic> json) {
+    return TripParticipants(
+      clientId: json['clientId'] as String? ?? '',
+      driverId: json['assignedDriverId'] as String?,
+      vehicleId: json['vehicleId'] as String?,
+    );
   }
 
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {
@@ -59,7 +65,8 @@ class TripFirestoreMapper {
     );
   }
 
-  TripTimestamps _mapTimestamps(Object? value) {
+  TripTimestamps _mapTimestamps(Map<String, dynamic> json) {
+    final value = json['timestamps'];
     if (value is Map) {
       return TripTimestamps(
         createdAt: _mapDate(value['createdAt']),
@@ -72,20 +79,13 @@ class TripFirestoreMapper {
         updatedAt: _mapDate(value['updatedAt']),
       );
     }
-    return const TripTimestamps();
+    return TripTimestamps(
+      createdAt: _mapDate(json['createdAt']),
+      updatedAt: _mapDate(json['updatedAt']),
+    );
   }
 
-  Map<String, dynamic> _participantsToJson(TripParticipants participants) {
-    return {
-      'clientId': participants.clientId,
-      if (participants.driverId != null) 'driverId': participants.driverId,
-      if (participants.vehicleId != null) 'vehicleId': participants.vehicleId,
-    };
-  }
-
-  Map<String, dynamic> _pricingSnapshotToJson(
-    TripPricingSnapshot snapshot,
-  ) {
+  Map<String, dynamic> _pricingSnapshotToJson(TripPricingSnapshot snapshot) {
     return {
       'baseCents': snapshot.baseCents,
       'perKmCents': snapshot.perKmCents,
@@ -97,23 +97,37 @@ class TripFirestoreMapper {
     };
   }
 
-  Map<String, dynamic> _timestampsToJson(TripTimestamps timestamps) {
+  TripLocation _mapLocation(Object? value) {
+    if (value is Map) {
+      return TripLocation(
+        latitude: (value['latitude'] as num?)?.toDouble() ?? 0,
+        longitude: (value['longitude'] as num?)?.toDouble() ?? 0,
+        address: value['address'] as String? ?? '',
+      );
+    }
+    return const TripLocation(latitude: 0, longitude: 0, address: '');
+  }
+
+  Map<String, dynamic> _locationToJson(TripLocation location) {
     return {
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-      if (timestamps.requestedAt != null)
-        'requestedAt': Timestamp.fromDate(timestamps.requestedAt!),
-      if (timestamps.acceptedAt != null)
-        'acceptedAt': Timestamp.fromDate(timestamps.acceptedAt!),
-      if (timestamps.arrivedAt != null)
-        'arrivedAt': Timestamp.fromDate(timestamps.arrivedAt!),
-      if (timestamps.startedAt != null)
-        'startedAt': Timestamp.fromDate(timestamps.startedAt!),
-      if (timestamps.completedAt != null)
-        'completedAt': Timestamp.fromDate(timestamps.completedAt!),
-      if (timestamps.cancelledAt != null)
-        'cancelledAt': Timestamp.fromDate(timestamps.cancelledAt!),
+      'latitude': location.latitude,
+      'longitude': location.longitude,
+      'address': location.address,
     };
+  }
+
+  TripTransportType _mapTransportType(Object? value) {
+    if (value is Map) {
+      return TripTransportType(
+        id: value['id'] as String? ?? '',
+        name: value['name'] as String? ?? '',
+      );
+    }
+    return const TripTransportType(id: '', name: '');
+  }
+
+  Map<String, dynamic> _transportTypeToJson(TripTransportType transportType) {
+    return {'id': transportType.id, 'name': transportType.name};
   }
 
   Map<String, double> _mapMultipliers(Object? value) {
@@ -128,14 +142,15 @@ class TripFirestoreMapper {
 
   TripState _mapState(Object? value) {
     final raw = value?.toString();
-    switch (raw) {
+    switch (raw?.toLowerCase()) {
       case 'requested':
         return TripState.requested;
       case 'accepted':
         return TripState.accepted;
       case 'arrived':
         return TripState.arrived;
-      case 'inProgress':
+      case 'inprogress':
+      case 'in_progress':
         return TripState.inProgress;
       case 'completed':
         return TripState.completed;
@@ -149,17 +164,17 @@ class TripFirestoreMapper {
   String _stateToValue(TripState state) {
     switch (state) {
       case TripState.requested:
-        return 'requested';
+        return 'REQUESTED';
       case TripState.accepted:
-        return 'accepted';
+        return 'ACCEPTED';
       case TripState.arrived:
-        return 'arrived';
+        return 'ARRIVED';
       case TripState.inProgress:
-        return 'inProgress';
+        return 'IN_PROGRESS';
       case TripState.completed:
-        return 'completed';
+        return 'COMPLETED';
       case TripState.cancelled:
-        return 'cancelled';
+        return 'CANCELLED';
     }
   }
 
