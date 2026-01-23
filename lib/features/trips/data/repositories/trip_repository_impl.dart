@@ -1,7 +1,10 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_state.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
@@ -35,6 +38,57 @@ class TripRepositoryImpl implements TripRepository {
       path: path,
       value: trip,
       toFirestore: _mapper.toCreateJson,
+    );
+  }
+
+  @override
+  Stream<Trip?> watchAssignedTripForDriver(String driverId) {
+    developer.log(
+      'A observar pedido atribuído ao motorista $driverId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService
+        .streamCollection<Trip>(
+          path: 'trips',
+          queryBuilder: (collection) => collection
+              .where('assignedDriverId', isEqualTo: driverId)
+              .where('status', isEqualTo: 'DRIVER_ASSIGNED')
+              .limit(1),
+          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+        )
+        .map((trips) => trips.isEmpty ? null : trips.first);
+  }
+
+  @override
+  Future<void> updateTripStatus({
+    required String tripId,
+    required TripState state,
+    String? reason,
+    String? assignedDriverId,
+    int? assignmentAttempt,
+  }) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A atualizar estado da viagem em $path para $state.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'status': _mapper.stateToValue(state),
+        if (reason != null) 'driverDeclineReason': reason,
+        if (assignedDriverId != null) 'assignedDriverId': assignedDriverId,
+        if (assignmentAttempt != null) 'assignmentAttempts': assignmentAttempt,
+        'updatedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverAssigned)
+          'driverAssignedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverAccepted)
+          'driverAcceptedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverDeclined)
+          'driverDeclinedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.unfulfilled)
+          'unfulfilledAt': FieldValue.serverTimestamp(),
+      },
     );
   }
 

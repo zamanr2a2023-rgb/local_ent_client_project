@@ -295,6 +295,138 @@ abstract class AppLocalizations {
   /// **'Regularize o saldo para pedir uma nova viagem.'**
   String get clientDashboardDebtWarningDescription;
 
+  /// No description provided for @clientDashboardCurrentTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem atual'**
+  String get clientDashboardCurrentTripTitle;
+
+  /// No description provided for @clientDashboardCurrentTripEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem em curso.'**
+  String get clientDashboardCurrentTripEmpty;
+
+  /// No description provided for @clientDashboardCurrentTripPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get clientDashboardCurrentTripPickupLabel;
+
+  /// No description provided for @clientDashboardCurrentTripDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get clientDashboardCurrentTripDestinationLabel;
+
+  /// No description provided for @clientDashboardCurrentTripStatusRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido criado'**
+  String get clientDashboardCurrentTripStatusRequested;
+
+  /// No description provided for @clientDashboardCurrentTripStatusAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído'**
+  String get clientDashboardCurrentTripStatusAccepted;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverAssigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído'**
+  String get clientDashboardCurrentTripStatusDriverAssigned;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista aceitou'**
+  String get clientDashboardCurrentTripStatusDriverAccepted;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverEnRoute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista a caminho'**
+  String get clientDashboardCurrentTripStatusDriverEnRoute;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverDeclined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista recusou'**
+  String get clientDashboardCurrentTripStatusDriverDeclined;
+
+  /// No description provided for @clientDashboardCurrentTripStatusArrived.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista chegou'**
+  String get clientDashboardCurrentTripStatusArrived;
+
+  /// No description provided for @clientDashboardCurrentTripStatusInProgress.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem em curso'**
+  String get clientDashboardCurrentTripStatusInProgress;
+
+  /// No description provided for @clientDashboardCurrentTripStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem concluída'**
+  String get clientDashboardCurrentTripStatusCompleted;
+
+  /// No description provided for @clientDashboardCurrentTripStatusCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem cancelada'**
+  String get clientDashboardCurrentTripStatusCancelled;
+
+  /// No description provided for @clientDashboardCurrentTripStatusUnfulfilled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis'**
+  String get clientDashboardCurrentTripStatusUnfulfilled;
+
+  /// No description provided for @tripRequestTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de viagem'**
+  String get tripRequestTitle;
+
+  /// No description provided for @tripRequestLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A criar pedido de viagem...'**
+  String get tripRequestLoading;
+
+  /// No description provided for @tripRequestSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido criado. Já podes acompanhar a viagem.'**
+  String get tripRequestSuccess;
+
+  /// No description provided for @tripRequestError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível criar o pedido. Tenta novamente.'**
+  String get tripRequestError;
+
+  /// No description provided for @tripRequestMissingData.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirma os detalhes da viagem para continuar.'**
+  String get tripRequestMissingData;
+
+  /// No description provided for @tripRequestRetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get tripRequestRetry;
+
+  /// No description provided for @tripRequestBackToDashboard.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar ao painel'**
+  String get tripRequestBackToDashboard;
+
   /// No description provided for @driverHomeTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -312,6 +444,156 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Consulte as próximas rotas e o estado das recolhas.'**
   String get driverHomeBody;
+
+  /// No description provided for @driverAvailabilityTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade'**
+  String get driverAvailabilityTitle;
+
+  /// No description provided for @driverAvailabilityAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponível'**
+  String get driverAvailabilityAvailable;
+
+  /// No description provided for @driverAvailabilityOffline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Offline'**
+  String get driverAvailabilityOffline;
+
+  /// No description provided for @driverAvailabilityActiveHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A localização será partilhada com a central.'**
+  String get driverAvailabilityActiveHint;
+
+  /// No description provided for @driverAvailabilityInactiveHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ative para receber novas viagens.'**
+  String get driverAvailabilityInactiveHint;
+
+  /// No description provided for @driverAvailabilityUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar disponibilidade...'**
+  String get driverAvailabilityUpdating;
+
+  /// No description provided for @driverAvailabilityMissingDriverId.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inicie sessão para ativar a disponibilidade.'**
+  String get driverAvailabilityMissingDriverId;
+
+  /// No description provided for @driverAvailabilityLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o estado do motorista.'**
+  String get driverAvailabilityLoadError;
+
+  /// No description provided for @driverAvailabilityUpdateError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a disponibilidade.'**
+  String get driverAvailabilityUpdateError;
+
+  /// No description provided for @driverAvailabilityLocationError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível iniciar a partilha de localização.'**
+  String get driverAvailabilityLocationError;
+
+  /// No description provided for @driverNoActiveTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem ativa'**
+  String get driverNoActiveTripTitle;
+
+  /// No description provided for @driverNoActiveTripBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Assim que existir uma viagem atribuída, aparecerá aqui.'**
+  String get driverNoActiveTripBody;
+
+  /// No description provided for @driverIncomingRequestTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de recolha'**
+  String get driverIncomingRequestTitle;
+
+  /// No description provided for @driverIncomingRequestPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local de recolha'**
+  String get driverIncomingRequestPickupLabel;
+
+  /// No description provided for @driverIncomingRequestDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get driverIncomingRequestDestinationLabel;
+
+  /// No description provided for @driverIncomingRequestRouteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa de rota'**
+  String get driverIncomingRequestRouteLabel;
+
+  /// No description provided for @driverIncomingRequestRouteLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular estimativa...'**
+  String get driverIncomingRequestRouteLoading;
+
+  /// No description provided for @driverIncomingRequestRouteEstimate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distance} km · {duration} min'**
+  String driverIncomingRequestRouteEstimate(String distance, String duration);
+
+  /// No description provided for @driverIncomingRequestAccept.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceitar'**
+  String get driverIncomingRequestAccept;
+
+  /// No description provided for @driverIncomingRequestDecline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusar'**
+  String get driverIncomingRequestDecline;
+
+  /// No description provided for @driverIncomingRequestUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar pedido...'**
+  String get driverIncomingRequestUpdating;
+
+  /// No description provided for @driverIncomingRequestMissingDriverId.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inicie sessão para ver pedidos.'**
+  String get driverIncomingRequestMissingDriverId;
+
+  /// No description provided for @driverIncomingRequestLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar pedidos atribuídos.'**
+  String get driverIncomingRequestLoadError;
+
+  /// No description provided for @driverIncomingRequestRouteError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível calcular a estimativa.'**
+  String get driverIncomingRequestRouteError;
+
+  /// No description provided for @driverIncomingRequestActionError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o pedido.'**
+  String get driverIncomingRequestActionError;
 
   /// No description provided for @adminHomeTitle.
   ///

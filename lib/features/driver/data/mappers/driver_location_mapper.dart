@@ -19,6 +19,17 @@ class DriverLocationMapper {
     );
   }
 
+  Map<String, dynamic> toRealtimeMap(DriverLocation location) {
+    return {
+      'latitude': location.latitude,
+      'longitude': location.longitude,
+      if (location.heading != null) 'heading': location.heading,
+      if (location.speed != null) 'speed': location.speed,
+      if (location.updatedAt != null)
+        'updatedAt': location.updatedAt!.millisecondsSinceEpoch,
+    };
+  }
+
   double? _asDouble(Object? value) {
     if (value is num) {
       return value.toDouble();

@@ -1,12 +1,17 @@
+import 'trip_location.dart';
 import 'trip_participants.dart';
 import 'trip_pricing_snapshot.dart';
 import 'trip_state.dart';
 import 'trip_timestamps.dart';
+import 'trip_transport_type.dart';
 
 class Trip {
   final String id;
   final TripState state;
   final TripParticipants participants;
+  final TripLocation pickup;
+  final TripLocation destination;
+  final TripTransportType transportType;
   final TripPricingSnapshot pricingSnapshot;
   final TripTimestamps timestamps;
 
@@ -14,6 +19,9 @@ class Trip {
     required this.id,
     required this.state,
     required this.participants,
+    required this.pickup,
+    required this.destination,
+    required this.transportType,
     required this.pricingSnapshot,
     required this.timestamps,
   });

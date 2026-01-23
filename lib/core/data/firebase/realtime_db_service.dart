@@ -7,7 +7,7 @@ class RealtimeDbService {
   final FirebaseDatabase _database;
 
   Stream<Map<String, dynamic>?> streamDriverLocation(String driverId) {
-    final path = '/drivers/$driverId/location';
+    final path = '/driverLocations/$driverId';
     debugPrint(
       'RealtimeDbService: a subscrever localização do condutor em $path.',
     );
@@ -28,5 +28,15 @@ class RealtimeDbService {
   }) async {
     debugPrint('RealtimeDbService: a gravar dados em $path.');
     await _database.ref(path).set(value);
+  }
+
+  Future<Map<String, dynamic>?> fetchValue(String path) async {
+    debugPrint('RealtimeDbService: a obter dados em $path.');
+    final snapshot = await _database.ref(path).get();
+    final value = snapshot.value;
+    if (value is Map<Object?, Object?>) {
+      return value.map((key, entryValue) => MapEntry(key.toString(), entryValue));
+    }
+    return null;
   }
 }
