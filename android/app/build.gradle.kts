@@ -10,9 +10,13 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
-    val googleMapsApiKey: String =
-        (project.findProperty("GOOGLE_MAPS_API_KEY") as String?)
-            ?: System.getenv("GOOGLE_MAPS_API_KEY")
+    val googleMapsApiKeyDev: String =
+        (project.findProperty("GOOGLE_MAPS_API_KEY_DEV") as String?)
+            ?: System.getenv("GOOGLE_MAPS_API_KEY_DEV")
+            ?: ""
+    val googleMapsApiKeyProd: String =
+        (project.findProperty("GOOGLE_MAPS_API_KEY_PROD") as String?)
+            ?: System.getenv("GOOGLE_MAPS_API_KEY_PROD")
             ?: ""
 
     compileOptions {
@@ -33,7 +37,20 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "google_maps_api_key", googleMapsApiKey)
+    }
+
+    flavorDimensions += "environment"
+
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            resValue("string", "google_maps_api_key", googleMapsApiKeyDev)
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "google_maps_api_key", googleMapsApiKeyProd)
+        }
     }
 
     buildTypes {
