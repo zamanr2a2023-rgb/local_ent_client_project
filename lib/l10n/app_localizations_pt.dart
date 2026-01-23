@@ -137,6 +137,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientDashboardCurrentTripStatusAccepted => 'Motorista atribuído';
 
   @override
+  String get clientDashboardCurrentTripStatusDriverAssigned =>
+      'Motorista atribuído';
+
+  @override
+  String get clientDashboardCurrentTripStatusDriverAccepted =>
+      'Motorista aceitou';
+
+  @override
+  String get clientDashboardCurrentTripStatusDriverEnRoute =>
+      'Motorista a caminho';
+
+  @override
+  String get clientDashboardCurrentTripStatusDriverDeclined =>
+      'Motorista recusou';
+
+  @override
   String get clientDashboardCurrentTripStatusArrived => 'Motorista chegou';
 
   @override
@@ -147,6 +163,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientDashboardCurrentTripStatusCancelled => 'Viagem cancelada';
+
+  @override
+  String get clientDashboardCurrentTripStatusUnfulfilled =>
+      'Sem motoristas disponíveis';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';
@@ -224,6 +244,51 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get driverNoActiveTripBody =>
       'Assim que existir uma viagem atribuída, aparecerá aqui.';
+
+  @override
+  String get driverIncomingRequestTitle => 'Pedido de recolha';
+
+  @override
+  String get driverIncomingRequestPickupLabel => 'Local de recolha';
+
+  @override
+  String get driverIncomingRequestDestinationLabel => 'Destino';
+
+  @override
+  String get driverIncomingRequestRouteLabel => 'Estimativa de rota';
+
+  @override
+  String get driverIncomingRequestRouteLoading => 'A calcular estimativa...';
+
+  @override
+  String driverIncomingRequestRouteEstimate(String distance, String duration) {
+    return '$distance km · $duration min';
+  }
+
+  @override
+  String get driverIncomingRequestAccept => 'Aceitar';
+
+  @override
+  String get driverIncomingRequestDecline => 'Recusar';
+
+  @override
+  String get driverIncomingRequestUpdating => 'A atualizar pedido...';
+
+  @override
+  String get driverIncomingRequestMissingDriverId =>
+      'Inicie sessão para ver pedidos.';
+
+  @override
+  String get driverIncomingRequestLoadError =>
+      'Não foi possível carregar pedidos atribuídos.';
+
+  @override
+  String get driverIncomingRequestRouteError =>
+      'Não foi possível calcular a estimativa.';
+
+  @override
+  String get driverIncomingRequestActionError =>
+      'Não foi possível atualizar o pedido.';
 
   @override
   String get adminHomeTitle => 'Área de administração';
@@ -491,6 +556,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientDashboardCurrentTripStatusAccepted => 'Motorista atribuído';
 
   @override
+  String get clientDashboardCurrentTripStatusDriverAssigned =>
+      'Motorista atribuído';
+
+  @override
+  String get clientDashboardCurrentTripStatusDriverAccepted =>
+      'Motorista aceitou';
+
+  @override
+  String get clientDashboardCurrentTripStatusDriverEnRoute =>
+      'Motorista a caminho';
+
+  @override
+  String get clientDashboardCurrentTripStatusDriverDeclined =>
+      'Motorista recusou';
+
+  @override
   String get clientDashboardCurrentTripStatusArrived => 'Motorista chegou';
 
   @override
@@ -501,6 +582,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientDashboardCurrentTripStatusCancelled => 'Viagem cancelada';
+
+  @override
+  String get clientDashboardCurrentTripStatusUnfulfilled =>
+      'Sem motoristas disponíveis';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';
@@ -578,6 +663,51 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverNoActiveTripBody =>
       'Assim que existir uma viagem atribuída, aparecerá aqui.';
+
+  @override
+  String get driverIncomingRequestTitle => 'Pedido de recolha';
+
+  @override
+  String get driverIncomingRequestPickupLabel => 'Local de recolha';
+
+  @override
+  String get driverIncomingRequestDestinationLabel => 'Destino';
+
+  @override
+  String get driverIncomingRequestRouteLabel => 'Estimativa de rota';
+
+  @override
+  String get driverIncomingRequestRouteLoading => 'A calcular estimativa...';
+
+  @override
+  String driverIncomingRequestRouteEstimate(String distance, String duration) {
+    return '$distance km · $duration min';
+  }
+
+  @override
+  String get driverIncomingRequestAccept => 'Aceitar';
+
+  @override
+  String get driverIncomingRequestDecline => 'Recusar';
+
+  @override
+  String get driverIncomingRequestUpdating => 'A atualizar pedido...';
+
+  @override
+  String get driverIncomingRequestMissingDriverId =>
+      'Inicie sessão para ver pedidos.';
+
+  @override
+  String get driverIncomingRequestLoadError =>
+      'Não foi possível carregar pedidos atribuídos.';
+
+  @override
+  String get driverIncomingRequestRouteError =>
+      'Não foi possível calcular a estimativa.';
+
+  @override
+  String get driverIncomingRequestActionError =>
+      'Não foi possível atualizar o pedido.';
 
   @override
   String get adminHomeTitle => 'Área de administração';

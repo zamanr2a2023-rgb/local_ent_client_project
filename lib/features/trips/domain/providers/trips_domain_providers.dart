@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../repositories/trip_route_repository.dart';
 import '../repositories/trip_event_repository.dart';
 import '../repositories/trip_repository.dart';
+import '../repositories/trip_assignment_repository.dart';
 import '../repositories/trips_repository.dart';
 import '../services/trip_id_generator.dart';
+import '../usecases/accept_assigned_trip.dart';
+import '../usecases/decline_assigned_trip.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
 import '../usecases/request_trip.dart';
+import '../usecases/watch_incoming_trip_for_driver.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
   throw UnimplementedError('TripsRepository deve ser fornecido.');
@@ -15,6 +19,12 @@ final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
 
 final tripRepositoryProvider = Provider<TripRepository>((ref) {
   throw UnimplementedError('TripRepository deve ser fornecido.');
+});
+
+final tripAssignmentRepositoryProvider = Provider<TripAssignmentRepository>((
+  ref,
+) {
+  throw UnimplementedError('TripAssignmentRepository deve ser fornecido.');
 });
 
 final tripEventRepositoryProvider = Provider<TripEventRepository>((ref) {
@@ -35,6 +45,22 @@ final getTripsStatusProvider = Provider<GetTripsStatus>((ref) {
 
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
+});
+
+final watchIncomingTripForDriverProvider =
+    Provider<WatchIncomingTripForDriver>((ref) {
+  return WatchIncomingTripForDriver(ref.watch(tripRepositoryProvider));
+});
+
+final acceptAssignedTripProvider = Provider<AcceptAssignedTrip>((ref) {
+  return AcceptAssignedTrip(ref.watch(tripRepositoryProvider));
+});
+
+final declineAssignedTripProvider = Provider<DeclineAssignedTrip>((ref) {
+  return DeclineAssignedTrip(
+    ref.watch(tripRepositoryProvider),
+    ref.watch(tripAssignmentRepositoryProvider),
+  );
 });
 
 final requestTripProvider = Provider<RequestTrip>((ref) {

@@ -31,7 +31,7 @@ class TripFirestoreMapper {
       'pickup': _locationToJson(trip.pickup),
       'destination': _locationToJson(trip.destination),
       'transportType': _transportTypeToJson(trip.transportType),
-      'status': _stateToValue(trip.state),
+      'status': stateToValue(trip.state),
       'pricingSnapshot': _pricingSnapshotToJson(trip.pricingSnapshot),
       'assignedDriverId': trip.participants.driverId,
       'createdAt': FieldValue.serverTimestamp(),
@@ -147,6 +147,14 @@ class TripFirestoreMapper {
         return TripState.requested;
       case 'accepted':
         return TripState.accepted;
+      case 'driver_assigned':
+        return TripState.driverAssigned;
+      case 'driver_accepted':
+        return TripState.driverAccepted;
+      case 'driver_en_route':
+        return TripState.driverEnRoute;
+      case 'driver_declined':
+        return TripState.driverDeclined;
       case 'arrived':
         return TripState.arrived;
       case 'inprogress':
@@ -156,17 +164,27 @@ class TripFirestoreMapper {
         return TripState.completed;
       case 'cancelled':
         return TripState.cancelled;
+      case 'unfulfilled':
+        return TripState.unfulfilled;
       default:
         return TripState.requested;
     }
   }
 
-  String _stateToValue(TripState state) {
+  String stateToValue(TripState state) {
     switch (state) {
       case TripState.requested:
         return 'REQUESTED';
       case TripState.accepted:
         return 'ACCEPTED';
+      case TripState.driverAssigned:
+        return 'DRIVER_ASSIGNED';
+      case TripState.driverAccepted:
+        return 'DRIVER_ACCEPTED';
+      case TripState.driverEnRoute:
+        return 'DRIVER_EN_ROUTE';
+      case TripState.driverDeclined:
+        return 'DRIVER_DECLINED';
       case TripState.arrived:
         return 'ARRIVED';
       case TripState.inProgress:
@@ -175,6 +193,8 @@ class TripFirestoreMapper {
         return 'COMPLETED';
       case TripState.cancelled:
         return 'CANCELLED';
+      case TripState.unfulfilled:
+        return 'UNFULFILLED';
     }
   }
 
