@@ -126,10 +126,28 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   Future<ProfileRole?> _loadRoleFromClaims(User user) async {
-    final tokenResult = await _authService.getIdTokenResult(user);
-    final roleValue = tokenResult.claims?['role'];
-    if (roleValue is String && roleValue.isNotEmpty) {
-      return _mapRoleValue(roleValue);
+    try {
+      final tokenResult = await _authService
+          .getIdTokenResult(user)
+          .timeout(_profileTimeout);
+      final roleValue = tokenResult.claims?['role'];
+      if (roleValue is String && roleValue.isNotEmpty) {
+        return _mapRoleValue(roleValue);
+      }
+    } on TimeoutException catch (error, stackTrace) {
+      developer.log(
+        'Timeout ao obter claims do utilizador.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao obter claims do utilizador.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
     return null;
   }
