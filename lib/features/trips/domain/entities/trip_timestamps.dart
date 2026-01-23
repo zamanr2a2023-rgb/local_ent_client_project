@@ -1,0 +1,21 @@
+class TripTimestamps {
+  final DateTime? createdAt;
+  final DateTime? requestedAt;
+  final DateTime? acceptedAt;
+  final DateTime? arrivedAt;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+  final DateTime? cancelledAt;
+  final DateTime? updatedAt;
+
+  const TripTimestamps({
+    this.createdAt,
+    this.requestedAt,
+    this.acceptedAt,
+    this.arrivedAt,
+    this.startedAt,
+    this.completedAt,
+    this.cancelledAt,
+    this.updatedAt,
+  });
+}
