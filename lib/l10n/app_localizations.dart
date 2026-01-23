@@ -895,6 +895,48 @@ abstract class AppLocalizations {
   /// **'Ajuste preferências e mantenha a app pronta para si.'**
   String get settingsDescription;
 
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conta'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsSignOutTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar sessão'**
+  String get settingsSignOutTitle;
+
+  /// No description provided for @settingsSignOutDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tem a certeza de que pretende terminar sessão?'**
+  String get settingsSignOutDescription;
+
+  /// No description provided for @settingsSignOutCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get settingsSignOutCancel;
+
+  /// No description provided for @settingsSignOutAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar sessão'**
+  String get settingsSignOutAction;
+
+  /// No description provided for @settingsSignOutLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A terminar sessão...'**
+  String get settingsSignOutLoading;
+
+  /// No description provided for @settingsSignOutError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível terminar sessão. Tente novamente.'**
+  String get settingsSignOutError;
+
   /// No description provided for @settingsDeveloperSection.
   ///
   /// In pt_PT, this message translates to:
