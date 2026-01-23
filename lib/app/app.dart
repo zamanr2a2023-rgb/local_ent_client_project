@@ -9,6 +9,8 @@ import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/client/presentation/screens/client_dashboard_screen.dart';
+import '../features/client/presentation/screens/client_trip_destination_screen.dart';
+import '../features/client/presentation/screens/client_trip_next_step_screen.dart';
 import '../features/driver/presentation/screens/driver_home_shell.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -44,6 +46,8 @@ class LocalTransportApp extends StatelessWidget {
       routes: {
         '/admin/home': (_) => const AdminHomeShell(),
         '/client/dashboard': (_) => const ClientDashboardScreen(),
+        '/client/trip/destination': (_) => const ClientTripDestinationScreen(),
+        '/client/trip/confirm': (_) => const ClientTripNextStepScreen(),
         '/driver/home': (_) => const DriverHomeShell(),
         '/onboarding': (_) => const OnboardingScreen(),
         '/welcome': (_) => const WelcomeScreen(),

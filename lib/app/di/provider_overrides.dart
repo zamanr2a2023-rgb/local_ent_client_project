@@ -6,6 +6,7 @@ import '../../features/auth/data/providers/auth_repository_provider.dart';
 import '../../features/auth/domain/providers/auth_domain_providers.dart';
 import '../../features/client/data/providers/balance_repository_provider.dart';
 import '../../features/client/data/providers/client_repository_provider.dart';
+import '../../features/client/data/providers/places_repository_provider.dart';
 import '../../features/client/domain/providers/client_domain_providers.dart';
 import '../../features/driver/data/providers/driver_repository_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
@@ -33,6 +34,9 @@ List<Override> buildProviderOverrides() {
     }),
     balanceRepositoryProvider.overrideWith((ref) {
       return ref.watch(balanceRepositoryImplementationProvider);
+    }),
+    placesRepositoryProvider.overrideWith((ref) {
+      return ref.watch(placesRepositoryImplementationProvider);
     }),
     driverRepositoryProvider.overrideWith((ref) {
       return ref.watch(driverRepositoryImplementationProvider);
