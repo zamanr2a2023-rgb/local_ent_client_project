@@ -10,4 +10,10 @@ class Balance {
     this.debtLimitCents = -2000,
     this.updatedAt,
   });
+
+  double get balanceAmount => balanceCents / 100;
+
+  double get debtLimitAmount => debtLimitCents / 100;
+
+  bool get isBlockedByDebtLimit => balanceCents <= debtLimitCents;
 }
