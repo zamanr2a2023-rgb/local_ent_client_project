@@ -11,9 +11,13 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/services/trip_metering_tracker.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
+import '../../../trips/domain/usecases/mark_arrived_destination.dart';
 import '../../../trips/domain/usecases/mark_driver_arrived.dart';
+import '../../../trips/domain/usecases/respond_trip_extension.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
 import '../../domain/usecases/watch_driver_location.dart';
@@ -85,7 +89,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.watchDriverLocation,
     required this.getTripRoute,
     required this.markDriverArrived,
+    required this.markArrivedDestinationAction,
+    required this.respondTripExtension,
     required this.startTrip,
+    required this.tripMeteringTracker,
   }) : super(DriverActiveTripState.initial()) {
     _subscribe();
   }
@@ -95,7 +102,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final WatchDriverLocation watchDriverLocation;
   final GetTripRoute getTripRoute;
   final MarkDriverArrived markDriverArrived;
+  final MarkArrivedDestination markArrivedDestinationAction;
+  final RespondTripExtension respondTripExtension;
   final StartTrip startTrip;
+  final TripMeteringTracker tripMeteringTracker;
 
   StreamSubscription<Trip?>? _tripSubscription;
   StreamSubscription<DriverLocation?>? _locationSubscription;
@@ -154,6 +164,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     if (trip == null) {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
+      tripMeteringTracker.handleTripUpdate(trip: null, actorId: _driverId);
       state = state.copyWith(
         isLoading: false,
         clearTrip: true,
@@ -169,6 +180,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       clearRoute: isNewTrip,
       clearError: true,
     );
+    tripMeteringTracker.handleTripUpdate(trip: trip, actorId: _driverId);
     _refreshRoute(trip, state.driverLocation);
   }
 
@@ -179,6 +191,14 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     );
     final trip = state.trip;
     if (trip != null) {
+      if (location != null) {
+        tripMeteringTracker.handleLocationUpdate(
+          TripRoutePoint(
+            latitude: location.latitude,
+            longitude: location.longitude,
+          ),
+        );
+      }
       _refreshRoute(trip, location);
     }
   }
@@ -287,10 +307,70 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     }
   }
 
+  Future<void> markArrivedDestination() async {
+    final trip = state.trip;
+    final driverId = _driverId;
+    if (trip == null || driverId == null || trip.state != TripState.inTrip) {
+      return;
+    }
+    developer.log(
+      'Motorista a marcar chegada ao destino na viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isActionLoading: true, clearError: true);
+    try {
+      await markArrivedDestinationAction(tripId: trip.id, driverId: driverId);
+      state = state.copyWith(isActionLoading: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao marcar chegada ao destino: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isActionLoading: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
+  Future<void> respondToExtension({required bool isAccepted}) async {
+    final trip = state.trip;
+    final driverId = _driverId;
+    if (trip == null ||
+        driverId == null ||
+        trip.state != TripState.extensionWindow ||
+        trip.extensionRequest.status != TripExtensionStatus.requested) {
+      return;
+    }
+    developer.log(
+      'Motorista a responder ao pedido de extensão na viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isActionLoading: true, clearError: true);
+    try {
+      await respondTripExtension(
+        trip: trip,
+        driverId: driverId,
+        isAccepted: isAccepted,
+      );
+      state = state.copyWith(isActionLoading: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao responder ao pedido de extensão: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isActionLoading: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
   @override
   void dispose() {
     _tripSubscription?.cancel();
     _locationSubscription?.cancel();
+    tripMeteringTracker.dispose();
     super.dispose();
   }
 }
@@ -305,6 +385,9 @@ final driverActiveTripControllerProvider =
     watchDriverLocation: ref.watch(watchDriverLocationProvider),
     getTripRoute: ref.watch(getTripRouteProvider),
     markDriverArrived: ref.watch(markDriverArrivedProvider),
+    markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
+    respondTripExtension: ref.watch(respondTripExtensionProvider),
     startTrip: ref.watch(startTripProvider),
+    tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
   );
 });

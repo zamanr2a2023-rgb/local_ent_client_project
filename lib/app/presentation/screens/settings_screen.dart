@@ -9,6 +9,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
+import '../../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../../features/auth/presentation/providers/auth_destination_provider.dart';
+import '../../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
 import '../../../features/onboarding/presentation/providers/onboarding_status_provider.dart';
 
@@ -30,6 +33,92 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    developer.log(
+      'A pedir confirmação para terminar sessão.',
+      name: 'SettingsScreen',
+    );
+    final shouldSignOut = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.settingsSignOutTitle),
+          content: Text(l10n.settingsSignOutDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.settingsSignOutCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.settingsSignOutAction),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldSignOut != true || !context.mounted) {
+      return;
+    }
+    await _signOut(context, ref);
+  }
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    developer.log(
+      'Pedido para terminar sessão.',
+      name: 'SettingsScreen',
+    );
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox(
+                width: AppSpacing.s24,
+                height: AppSpacing.s24,
+                child: CircularProgressIndicator(),
+              ),
+              const SizedBox(width: AppSpacing.s16),
+              Expanded(child: Text(l10n.settingsSignOutLoading)),
+            ],
+          ),
+        );
+      },
+    );
+    try {
+      await ref.read(signOutProvider)();
+      ref.invalidate(authStatusProvider);
+      ref.invalidate(authDestinationProvider);
+      if (!context.mounted) {
+        return;
+      }
+      Navigator.of(context, rootNavigator: true).pop();
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/welcome',
+        (route) => false,
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao terminar sessão.',
+        name: 'SettingsScreen',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!context.mounted) {
+        return;
+      }
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsSignOutError)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -47,6 +136,16 @@ class SettingsScreen extends ConsumerWidget {
               Text(
                 l10n.settingsDescription,
                 style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              Text(
+                l10n.settingsAccountSection,
+                style: AppTypography.title,
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              AppPrimaryButton(
+                label: l10n.settingsSignOutAction,
+                onPressed: () => _confirmSignOut(context, ref),
               ),
               const SizedBox(height: AppSpacing.s24),
               if (kDebugMode) ...[

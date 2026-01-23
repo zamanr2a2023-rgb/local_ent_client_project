@@ -6,15 +6,23 @@ import '../repositories/trip_repository.dart';
 import '../repositories/trip_assignment_repository.dart';
 import '../repositories/trips_repository.dart';
 import '../services/trip_id_generator.dart';
+import '../services/trip_extension_window_policy.dart';
+import '../services/trip_metering_tracker.dart';
 import '../services/trip_state_machine.dart';
 import '../usecases/accept_assigned_trip.dart';
 import '../usecases/cancel_trip.dart';
 import '../usecases/can_cancel_trip.dart';
+import '../usecases/can_request_trip_extension.dart';
 import '../usecases/decline_assigned_trip.dart';
+import '../usecases/format_extension_countdown.dart';
+import '../usecases/get_extension_window_remaining.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
+import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
+import '../usecases/request_trip_extension.dart';
 import '../usecases/request_trip.dart';
+import '../usecases/respond_trip_extension.dart';
 import '../usecases/start_trip.dart';
 import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
@@ -46,6 +54,12 @@ final tripRouteRepositoryProvider = Provider<TripRouteRepository>((ref) {
   throw UnimplementedError('TripRouteRepository deve ser fornecido.');
 });
 
+final tripExtensionWindowPolicyProvider = Provider<TripExtensionWindowPolicy>(
+  (ref) {
+    return TripExtensionWindowPolicy();
+  },
+);
+
 final getTripsStatusProvider = Provider<GetTripsStatus>((ref) {
   return GetTripsStatus(ref.watch(tripsRepositoryProvider));
 });
@@ -56,6 +70,25 @@ final getTripRouteProvider = Provider<GetTripRoute>((ref) {
 
 final canCancelTripProvider = Provider<CanCancelTrip>((ref) {
   return const CanCancelTrip();
+});
+
+final canRequestTripExtensionProvider = Provider<CanRequestTripExtension>((
+  ref,
+) {
+  return CanRequestTripExtension(ref.watch(tripExtensionWindowPolicyProvider));
+});
+
+final getExtensionWindowRemainingProvider =
+    Provider<GetExtensionWindowRemaining>((ref) {
+  return GetExtensionWindowRemaining(
+    ref.watch(tripExtensionWindowPolicyProvider),
+  );
+});
+
+final formatExtensionCountdownProvider = Provider<FormatExtensionCountdown>((
+  ref,
+) {
+  return const FormatExtensionCountdown();
 });
 
 final cancelTripProvider = Provider<CancelTrip>((ref) {
@@ -87,6 +120,10 @@ final markDriverArrivedProvider = Provider<MarkDriverArrived>((ref) {
   return MarkDriverArrived(ref.watch(transitionTripStateProvider));
 });
 
+final markArrivedDestinationProvider = Provider<MarkArrivedDestination>((ref) {
+  return MarkArrivedDestination(ref.watch(transitionTripStateProvider));
+});
+
 final startTripProvider = Provider<StartTrip>((ref) {
   return StartTrip(ref.watch(transitionTripStateProvider));
 });
@@ -99,6 +136,20 @@ final requestTripProvider = Provider<RequestTrip>((ref) {
   );
 });
 
+final requestTripExtensionProvider = Provider<RequestTripExtension>((ref) {
+  return RequestTripExtension(
+    ref.watch(tripRepositoryProvider),
+    ref.watch(canRequestTripExtensionProvider),
+  );
+});
+
+final respondTripExtensionProvider = Provider<RespondTripExtension>((ref) {
+  return RespondTripExtension(
+    ref.watch(tripRepositoryProvider),
+    ref.watch(transitionTripStateProvider),
+  );
+});
+
 final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
   return TransitionTripState(
     ref.watch(tripRepositoryProvider),
@@ -106,4 +157,14 @@ final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
     ref.watch(tripIdGeneratorProvider),
     const TripStateMachine(),
   );
+});
+
+final tripMeteringTrackerProvider =
+    Provider.autoDispose<TripMeteringTracker>((ref) {
+  final tracker = TripMeteringTracker(
+    ref.watch(tripRepositoryProvider),
+    ref.watch(transitionTripStateProvider),
+  );
+  ref.onDispose(tracker.dispose);
+  return tracker;
 });

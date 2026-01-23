@@ -4,7 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
+import '../../domain/entities/trip_extension_status.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
@@ -77,6 +79,8 @@ class TripRepositoryImpl implements TripRepository {
                   'DRIVER_EN_ROUTE',
                   'DRIVER_ARRIVED',
                   'IN_TRIP',
+                  'ARRIVED_DESTINATION',
+                  'EXTENSION_WINDOW',
                 ],
               )
               .limit(1),
@@ -126,6 +130,67 @@ class TripRepositoryImpl implements TripRepository {
           'chargeAppliedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverDeclined)
           'driverDeclinedAt': FieldValue.serverTimestamp(),
+      },
+    );
+  }
+
+  @override
+  Future<void> updateTripMeteringSnapshot({
+    required String tripId,
+    required TripMeteringSnapshot snapshot,
+  }) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A atualizar metering da viagem em $path.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'meteringSnapshot': _mapper.toMeteringSnapshotJson(snapshot),
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+    );
+  }
+
+  @override
+  Future<void> requestTripExtension({required String tripId}) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A pedir extensão para a viagem $tripId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'extensionRequestStatus':
+            _mapper.extensionStatusToValue(TripExtensionStatus.requested),
+        'extensionRequestedAt': FieldValue.serverTimestamp(),
+        'extensionRespondedAt': FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+    );
+  }
+
+  @override
+  Future<void> respondTripExtension({
+    required String tripId,
+    required bool isAccepted,
+  }) {
+    final path = _tripPath(tripId);
+    final status = isAccepted
+        ? TripExtensionStatus.accepted
+        : TripExtensionStatus.declined;
+    developer.log(
+      'A responder ao pedido de extensão em $tripId com $status.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'extensionRequestStatus': _mapper.extensionStatusToValue(status),
+        'extensionRespondedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
       },
     );
   }

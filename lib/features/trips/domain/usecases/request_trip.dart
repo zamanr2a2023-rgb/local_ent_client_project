@@ -2,6 +2,9 @@ import 'dart:developer' as developer;
 
 import '../entities/trip.dart';
 import '../entities/trip_event.dart';
+import '../entities/trip_extension_request.dart';
+import '../entities/trip_extension_status.dart';
+import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_participants.dart';
 import '../entities/trip_request.dart';
 import '../entities/trip_state.dart';
@@ -31,7 +34,16 @@ class RequestTrip {
       destination: request.destination,
       transportType: request.transportType,
       pricingSnapshot: request.pricingSnapshot,
+      meteringSnapshot: const TripMeteringSnapshot(
+        totalMinutes: 0,
+        totalWaitMinutes: 0,
+        totalDistanceKm: 0,
+        estimatedCostCents: 0,
+      ),
       timestamps: const TripTimestamps(),
+      extensionRequest: const TripExtensionRequest(
+        status: TripExtensionStatus.none,
+      ),
     );
     developer.log(
       'A criar pedido de viagem para ${request.clientId}.',
