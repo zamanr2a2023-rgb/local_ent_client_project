@@ -4,6 +4,9 @@ import '../repositories/auth_repository.dart';
 import '../usecases/get_auth_status.dart';
 import '../usecases/get_profile_role.dart';
 import '../usecases/resolve_auth_destination.dart';
+import '../usecases/send_password_reset_email.dart';
+import '../usecases/sign_in_with_email_password.dart';
+import '../usecases/sign_out.dart';
 import '../usecases/watch_auth_status.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -24,4 +27,17 @@ final getProfileRoleProvider = Provider<GetProfileRole>((ref) {
 
 final resolveAuthDestinationProvider = Provider<ResolveAuthDestination>((ref) {
   return ResolveAuthDestination(ref.watch(authRepositoryProvider));
+});
+
+final signInWithEmailPasswordProvider =
+    Provider<SignInWithEmailPassword>((ref) {
+  return SignInWithEmailPassword(ref.watch(authRepositoryProvider));
+});
+
+final signOutProvider = Provider<SignOut>((ref) {
+  return SignOut(ref.watch(authRepositoryProvider));
+});
+
+final sendPasswordResetEmailProvider = Provider<SendPasswordResetEmail>((ref) {
+  return SendPasswordResetEmail(ref.watch(authRepositoryProvider));
 });

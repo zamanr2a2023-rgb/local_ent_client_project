@@ -7,4 +7,13 @@ abstract class AuthRepository {
   Stream<AuthStatus> watchStatus();
 
   Future<ProfileRole> fetchProfileRole();
+
+  Future<void> signInWithEmailPassword({
+    required String email,
+    required String password,
+  });
+
+  Future<void> signOut();
+
+  Future<void> sendPasswordResetEmail({required String email});
 }
