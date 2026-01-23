@@ -8,6 +8,7 @@ import '../usecases/driver_location_streamer.dart';
 import '../usecases/get_driver_status.dart';
 import '../usecases/get_driver_status_for_driver.dart';
 import '../usecases/save_driver_status_for_driver.dart';
+import '../usecases/watch_driver_location.dart';
 
 final driverRepositoryProvider = Provider<DriverRepository>((ref) {
   throw UnimplementedError('DriverRepository deve ser fornecido.');
@@ -48,4 +49,8 @@ final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
     ref.watch(driverDeviceLocationRepositoryProvider),
     ref.watch(driverLocationRepositoryProvider),
   );
+});
+
+final watchDriverLocationProvider = Provider<WatchDriverLocation>((ref) {
+  return WatchDriverLocation(ref.watch(driverLocationRepositoryProvider));
 });

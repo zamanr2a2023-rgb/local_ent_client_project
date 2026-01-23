@@ -1,0 +1,416 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import '../../../../app/config/environment_config.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/app_bottom_sheet.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../driver/domain/entities/driver_location.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/current_trip_provider.dart';
+import '../providers/current_trip_action_provider.dart';
+import '../providers/current_trip_driver_location_provider.dart';
+
+class ClientTripCurrentScreen extends ConsumerStatefulWidget {
+  const ClientTripCurrentScreen({super.key});
+
+  @override
+  ConsumerState<ClientTripCurrentScreen> createState() {
+    return _ClientTripCurrentScreenState();
+  }
+}
+
+class _ClientTripCurrentScreenState
+    extends ConsumerState<ClientTripCurrentScreen> {
+  GoogleMapController? _mapController;
+
+  @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final trip = ref.watch(currentTripProvider);
+    ref.listen<CurrentTripActionState>(currentTripActionProvider, (
+      previous,
+      next,
+    ) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(next.errorMessage!)),
+        );
+        ref.read(currentTripActionProvider.notifier).clearOutcome();
+      }
+      if (next.didCancel && next.didCancel != previous?.didCancel) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.clientTripCurrentCancelSuccess)),
+        );
+        ref.read(currentTripProvider.notifier).clear();
+        ref.read(currentTripActionProvider.notifier).clearOutcome();
+      }
+    });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.clientTripCurrentTitle),
+      ),
+      body: trip == null
+          ? _EmptyState(
+              title: l10n.clientTripCurrentEmptyTitle,
+              description: l10n.clientTripCurrentEmptyDescription,
+            )
+          : _TripBody(
+              trip: trip,
+              onMapCreated: _handleMapCreated,
+            ),
+    );
+  }
+
+  void _handleMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+  }
+}
+
+class _TripBody extends ConsumerWidget {
+  const _TripBody({
+    required this.trip,
+    required this.onMapCreated,
+  });
+
+  final Trip trip;
+  final ValueChanged<GoogleMapController> onMapCreated;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final statusLabel = _tripStatusLabel(l10n, trip.state);
+    final canCancelTrip = ref.watch(canCancelTripProvider)(trip.state);
+    final locationAsync = ref.watch(currentTripDriverLocationProvider);
+    final actionState = ref.watch(currentTripActionProvider);
+    final driverPhone = trip.participants.driverPhone;
+
+    return Column(
+      children: [
+        _StatusBanner(statusLabel: statusLabel),
+        Expanded(
+          child: locationAsync.when(
+            data: (location) => _TripMapView(
+              trip: trip,
+              driverLocation: location,
+              onMapCreated: onMapCreated,
+            ),
+            loading: () => _TripMapView(
+              trip: trip,
+              driverLocation: null,
+              onMapCreated: onMapCreated,
+            ),
+            error: (error, _) => _MapPlaceholder(
+              message: l10n.clientTripCurrentMapError,
+            ),
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppPrimaryButton(
+                  label: l10n.clientTripCurrentContactDriverButton,
+                  onPressed: () => _handleContactDriver(
+                    context,
+                    l10n,
+                    driverPhone,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: canCancelTrip && !actionState.isCancelling
+                        ? () => _handleCancelTrip(
+                              context,
+                              ref,
+                              trip,
+                              l10n,
+                            )
+                        : null,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.s16,
+                      ),
+                      side: const BorderSide(color: AppColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSpacing.s8),
+                      ),
+                    ),
+                    child: actionState.isCancelling
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            l10n.clientTripCurrentCancelButton,
+                            style: AppTypography.title,
+                          ),
+                  ),
+                ),
+                if (!canCancelTrip) ...[
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    l10n.clientTripCurrentCancelUnavailable,
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _handleContactDriver(
+    BuildContext context,
+    AppLocalizations l10n,
+    String? driverPhone,
+  ) {
+    if (driverPhone == null || driverPhone.isEmpty) {
+      developer.log(
+        'Telefone do motorista indisponível.',
+        name: 'ClientTripCurrentScreen',
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.clientTripCurrentContactDriverUnavailable)),
+      );
+      return;
+    }
+    developer.log(
+      'A mostrar contacto do motorista.',
+      name: 'ClientTripCurrentScreen',
+    );
+    AppBottomSheet.show(
+      context: context,
+      title: l10n.clientTripCurrentContactDriverTitle,
+      description: l10n.clientTripCurrentContactDriverPhone(driverPhone),
+      primaryActionLabel: l10n.clientTripCurrentContactDriverClose,
+      onPrimaryAction: () => Navigator.of(context).pop(),
+    );
+  }
+
+  void _handleCancelTrip(
+    BuildContext context,
+    WidgetRef ref,
+    Trip trip,
+    AppLocalizations l10n,
+  ) {
+    developer.log(
+      'A confirmar cancelamento da viagem ${trip.id}.',
+      name: 'ClientTripCurrentScreen',
+    );
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.clientTripCurrentCancelConfirmTitle),
+          content: Text(l10n.clientTripCurrentCancelConfirmDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                ref
+                    .read(currentTripActionProvider.notifier)
+                    .cancelTrip(tripId: trip.id);
+              },
+              child: Text(l10n.clientTripCurrentCancelConfirmAction),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _TripMapView extends StatelessWidget {
+  const _TripMapView({
+    required this.trip,
+    required this.driverLocation,
+    required this.onMapCreated,
+  });
+
+  final Trip trip;
+  final DriverLocation? driverLocation;
+  final ValueChanged<GoogleMapController> onMapCreated;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
+      return _MapPlaceholder(
+        message: l10n.clientTripCurrentMapMissingKey,
+      );
+    }
+    final pickup = LatLng(trip.pickup.latitude, trip.pickup.longitude);
+    final destination =
+        LatLng(trip.destination.latitude, trip.destination.longitude);
+    final markers = <Marker>{
+      Marker(
+        markerId: const MarkerId('pickup'),
+        position: pickup,
+        infoWindow: InfoWindow(
+          title: l10n.clientDashboardCurrentTripPickupLabel,
+        ),
+      ),
+      Marker(
+        markerId: const MarkerId('destination'),
+        position: destination,
+        infoWindow: InfoWindow(
+          title: l10n.clientDashboardCurrentTripDestinationLabel,
+        ),
+      ),
+    };
+    final driver = driverLocation;
+    if (driver != null) {
+      markers.add(
+        Marker(
+          markerId: const MarkerId('driver'),
+          position: LatLng(driver.latitude, driver.longitude),
+          infoWindow: InfoWindow(
+            title: l10n.clientTripCurrentDriverLabel,
+          ),
+        ),
+      );
+    }
+    return GoogleMap(
+      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
+      myLocationButtonEnabled: false,
+      zoomControlsEnabled: false,
+      markers: markers,
+      onMapCreated: onMapCreated,
+    );
+  }
+}
+
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({required this.statusLabel});
+
+  final String statusLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s24,
+        vertical: AppSpacing.s16,
+      ),
+      color: AppColors.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            statusLabel,
+            style: AppTypography.title.copyWith(color: AppColors.brand),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MapPlaceholder extends StatelessWidget {
+  const _MapPlaceholder({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.background,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.body,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.s24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: AppTypography.title),
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              description,
+              textAlign: TextAlign.center,
+              style: AppTypography.body,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _tripStatusLabel(AppLocalizations l10n, TripState state) {
+  switch (state) {
+    case TripState.requested:
+      return l10n.clientDashboardCurrentTripStatusRequested;
+    case TripState.driverAssigned:
+      return l10n.clientDashboardCurrentTripStatusDriverAssigned;
+    case TripState.driverAccepted:
+      return l10n.clientDashboardCurrentTripStatusDriverAccepted;
+    case TripState.driverDeclined:
+      return l10n.clientDashboardCurrentTripStatusDriverDeclined;
+    case TripState.driverEnRoute:
+      return l10n.clientDashboardCurrentTripStatusDriverEnRoute;
+    case TripState.driverArrived:
+      return l10n.clientDashboardCurrentTripStatusDriverArrived;
+    case TripState.inTrip:
+      return l10n.clientDashboardCurrentTripStatusInTrip;
+    case TripState.arrivedDestination:
+      return l10n.clientDashboardCurrentTripStatusArrivedDestination;
+    case TripState.extensionWindow:
+      return l10n.clientDashboardCurrentTripStatusExtensionWindow;
+    case TripState.completed:
+      return l10n.clientDashboardCurrentTripStatusCompleted;
+    case TripState.chargeApplied:
+      return l10n.clientDashboardCurrentTripStatusChargeApplied;
+  }
+}

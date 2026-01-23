@@ -834,6 +834,114 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível enviar o pedido. Tente novamente.'**
   String get forgotPasswordErrorGeneric;
+
+  /// No description provided for @clientTripCurrentTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem em curso'**
+  String get clientTripCurrentTitle;
+
+  /// No description provided for @clientTripCurrentEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem ativa'**
+  String get clientTripCurrentEmptyTitle;
+
+  /// No description provided for @clientTripCurrentEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Assim que iniciares uma viagem, vais poder acompanhá-la aqui.'**
+  String get clientTripCurrentEmptyDescription;
+
+  /// No description provided for @clientTripCurrentContactDriverButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contactar motorista'**
+  String get clientTripCurrentContactDriverButton;
+
+  /// No description provided for @clientTripCurrentContactDriverTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contacto do motorista'**
+  String get clientTripCurrentContactDriverTitle;
+
+  /// No description provided for @clientTripCurrentContactDriverPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Podes ligar para {phone}.'**
+  String clientTripCurrentContactDriverPhone(Object phone);
+
+  /// No description provided for @clientTripCurrentContactDriverUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Telefone não disponível.'**
+  String get clientTripCurrentContactDriverUnavailable;
+
+  /// No description provided for @clientTripCurrentContactDriverClose.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechar'**
+  String get clientTripCurrentContactDriverClose;
+
+  /// No description provided for @clientTripCurrentCancelButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get clientTripCurrentCancelButton;
+
+  /// No description provided for @clientTripCurrentCancelUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.'**
+  String get clientTripCurrentCancelUnavailable;
+
+  /// No description provided for @clientTripCurrentCancelConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get clientTripCurrentCancelConfirmTitle;
+
+  /// No description provided for @clientTripCurrentCancelConfirmDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.'**
+  String get clientTripCurrentCancelConfirmDescription;
+
+  /// No description provided for @clientTripCurrentCancelConfirmDismiss.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manter viagem'**
+  String get clientTripCurrentCancelConfirmDismiss;
+
+  /// No description provided for @clientTripCurrentCancelConfirmAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get clientTripCurrentCancelConfirmAction;
+
+  /// No description provided for @clientTripCurrentCancelSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem cancelada.'**
+  String get clientTripCurrentCancelSuccess;
+
+  /// No description provided for @clientTripCurrentMapMissingKey.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa indisponível sem chave Google Maps.'**
+  String get clientTripCurrentMapMissingKey;
+
+  /// No description provided for @clientTripCurrentMapError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o mapa.'**
+  String get clientTripCurrentMapError;
+
+  /// No description provided for @clientTripCurrentDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get clientTripCurrentDriverLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -424,6 +424,67 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get forgotPasswordErrorGeneric =>
       'Não foi possível enviar o pedido. Tente novamente.';
+
+  @override
+  String get clientTripCurrentTitle => 'Viagem em curso';
+
+  @override
+  String get clientTripCurrentEmptyTitle => 'Sem viagem ativa';
+
+  @override
+  String get clientTripCurrentEmptyDescription =>
+      'Assim que iniciares uma viagem, vais poder acompanhá-la aqui.';
+
+  @override
+  String get clientTripCurrentContactDriverButton => 'Contactar motorista';
+
+  @override
+  String get clientTripCurrentContactDriverTitle => 'Contacto do motorista';
+
+  @override
+  String clientTripCurrentContactDriverPhone(Object phone) {
+    return 'Podes ligar para $phone.';
+  }
+
+  @override
+  String get clientTripCurrentContactDriverUnavailable =>
+      'Telefone não disponível.';
+
+  @override
+  String get clientTripCurrentContactDriverClose => 'Fechar';
+
+  @override
+  String get clientTripCurrentCancelButton => 'Cancelar viagem';
+
+  @override
+  String get clientTripCurrentCancelUnavailable =>
+      'O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.';
+
+  @override
+  String get clientTripCurrentCancelConfirmTitle => 'Cancelar viagem';
+
+  @override
+  String get clientTripCurrentCancelConfirmDescription =>
+      'Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.';
+
+  @override
+  String get clientTripCurrentCancelConfirmDismiss => 'Manter viagem';
+
+  @override
+  String get clientTripCurrentCancelConfirmAction => 'Cancelar';
+
+  @override
+  String get clientTripCurrentCancelSuccess => 'Viagem cancelada.';
+
+  @override
+  String get clientTripCurrentMapMissingKey =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripCurrentMapError => 'Não foi possível carregar o mapa.';
+
+  @override
+  String get clientTripCurrentDriverLabel => 'Motorista';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -846,4 +907,65 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get forgotPasswordErrorGeneric =>
       'Não foi possível enviar o pedido. Tente novamente.';
+
+  @override
+  String get clientTripCurrentTitle => 'Viagem em curso';
+
+  @override
+  String get clientTripCurrentEmptyTitle => 'Sem viagem ativa';
+
+  @override
+  String get clientTripCurrentEmptyDescription =>
+      'Assim que iniciares uma viagem, vais poder acompanhá-la aqui.';
+
+  @override
+  String get clientTripCurrentContactDriverButton => 'Contactar motorista';
+
+  @override
+  String get clientTripCurrentContactDriverTitle => 'Contacto do motorista';
+
+  @override
+  String clientTripCurrentContactDriverPhone(Object phone) {
+    return 'Podes ligar para $phone.';
+  }
+
+  @override
+  String get clientTripCurrentContactDriverUnavailable =>
+      'Telefone não disponível.';
+
+  @override
+  String get clientTripCurrentContactDriverClose => 'Fechar';
+
+  @override
+  String get clientTripCurrentCancelButton => 'Cancelar viagem';
+
+  @override
+  String get clientTripCurrentCancelUnavailable =>
+      'O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.';
+
+  @override
+  String get clientTripCurrentCancelConfirmTitle => 'Cancelar viagem';
+
+  @override
+  String get clientTripCurrentCancelConfirmDescription =>
+      'Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.';
+
+  @override
+  String get clientTripCurrentCancelConfirmDismiss => 'Manter viagem';
+
+  @override
+  String get clientTripCurrentCancelConfirmAction => 'Cancelar';
+
+  @override
+  String get clientTripCurrentCancelSuccess => 'Viagem cancelada.';
+
+  @override
+  String get clientTripCurrentMapMissingKey =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripCurrentMapError => 'Não foi possível carregar o mapa.';
+
+  @override
+  String get clientTripCurrentDriverLabel => 'Motorista';
 }

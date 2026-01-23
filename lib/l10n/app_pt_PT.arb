@@ -122,5 +122,28 @@
   "forgotPasswordSubmit": "Enviar link de reposição",
   "forgotPasswordLoading": "A enviar pedido de reposição...",
   "forgotPasswordErrorMissingEmail": "Indique o seu email para continuar.",
-  "forgotPasswordErrorGeneric": "Não foi possível enviar o pedido. Tente novamente."
+  "forgotPasswordErrorGeneric": "Não foi possível enviar o pedido. Tente novamente.",
+  "clientTripCurrentTitle": "Viagem em curso",
+  "clientTripCurrentEmptyTitle": "Sem viagem ativa",
+  "clientTripCurrentEmptyDescription": "Assim que iniciares uma viagem, vais poder acompanhá-la aqui.",
+  "clientTripCurrentContactDriverButton": "Contactar motorista",
+  "clientTripCurrentContactDriverTitle": "Contacto do motorista",
+  "clientTripCurrentContactDriverPhone": "Podes ligar para {phone}.",
+  "@clientTripCurrentContactDriverPhone": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "clientTripCurrentContactDriverUnavailable": "Telefone não disponível.",
+  "clientTripCurrentContactDriverClose": "Fechar",
+  "clientTripCurrentCancelButton": "Cancelar viagem",
+  "clientTripCurrentCancelUnavailable": "O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.",
+  "clientTripCurrentCancelConfirmTitle": "Cancelar viagem",
+  "clientTripCurrentCancelConfirmDescription": "Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.",
+  "clientTripCurrentCancelConfirmDismiss": "Manter viagem",
+  "clientTripCurrentCancelConfirmAction": "Cancelar",
+  "clientTripCurrentCancelSuccess": "Viagem cancelada.",
+  "clientTripCurrentMapMissingKey": "Mapa indisponível sem chave Google Maps.",
+  "clientTripCurrentMapError": "Não foi possível carregar o mapa.",
+  "clientTripCurrentDriverLabel": "Motorista"
 }

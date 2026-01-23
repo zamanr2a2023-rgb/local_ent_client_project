@@ -10,6 +10,7 @@ import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/client/presentation/screens/client_dashboard_screen.dart';
 import '../features/client/presentation/screens/client_trip_destination_screen.dart';
+import '../features/client/presentation/screens/client_trip_current_screen.dart';
 import '../features/client/presentation/screens/client_trip_next_step_screen.dart';
 import '../features/client/presentation/screens/client_trip_pickup_screen.dart';
 import '../features/client/presentation/screens/client_trip_preview_screen.dart';
@@ -49,6 +50,7 @@ class LocalTransportApp extends StatelessWidget {
       routes: {
         '/admin/home': (_) => const AdminHomeShell(),
         '/client/dashboard': (_) => const ClientDashboardScreen(),
+        '/client/trip/current': (_) => const ClientTripCurrentScreen(),
         '/client/trip/destination': (_) => const ClientTripDestinationScreen(),
         '/client/trip/pickup': (_) => const ClientTripPickupScreen(),
         '/client/trip/transport': (_) => const ClientTripTransportScreen(),
