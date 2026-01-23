@@ -35,9 +35,8 @@ class TripEventFirestoreMapper {
     switch (raw?.toString().toLowerCase()) {
       case 'requested':
         return TripState.requested;
-      case 'accepted':
-        return TripState.accepted;
       case 'driver_assigned':
+      case 'accepted':
         return TripState.driverAssigned;
       case 'driver_accepted':
         return TripState.driverAccepted;
@@ -45,17 +44,25 @@ class TripEventFirestoreMapper {
         return TripState.driverEnRoute;
       case 'driver_declined':
         return TripState.driverDeclined;
+      case 'driver_arrived':
+        return TripState.driverArrived;
       case 'arrived':
-        return TripState.arrived;
       case 'inprogress':
       case 'in_progress':
-        return TripState.inProgress;
+      case 'in_trip':
+        return TripState.inTrip;
+      case 'arrived_destination':
+        return TripState.arrivedDestination;
+      case 'extension_window':
+        return TripState.extensionWindow;
       case 'completed':
         return TripState.completed;
+      case 'charged':
+      case 'charge_applied':
+        return TripState.chargeApplied;
       case 'cancelled':
-        return TripState.cancelled;
       case 'unfulfilled':
-        return TripState.unfulfilled;
+        return TripState.completed;
       default:
         return TripState.requested;
     }
@@ -65,8 +72,6 @@ class TripEventFirestoreMapper {
     switch (state) {
       case TripState.requested:
         return 'requested';
-      case TripState.accepted:
-        return 'accepted';
       case TripState.driverAssigned:
         return 'driver_assigned';
       case TripState.driverAccepted:
@@ -75,16 +80,18 @@ class TripEventFirestoreMapper {
         return 'driver_en_route';
       case TripState.driverDeclined:
         return 'driver_declined';
-      case TripState.arrived:
-        return 'arrived';
-      case TripState.inProgress:
-        return 'inProgress';
+      case TripState.driverArrived:
+        return 'driver_arrived';
+      case TripState.inTrip:
+        return 'in_trip';
+      case TripState.arrivedDestination:
+        return 'arrived_destination';
+      case TripState.extensionWindow:
+        return 'extension_window';
       case TripState.completed:
         return 'completed';
-      case TripState.cancelled:
-        return 'cancelled';
-      case TripState.unfulfilled:
-        return 'unfulfilled';
+      case TripState.chargeApplied:
+        return 'charge_applied';
     }
   }
 

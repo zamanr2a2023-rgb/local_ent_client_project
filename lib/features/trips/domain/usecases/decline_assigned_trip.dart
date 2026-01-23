@@ -3,12 +3,15 @@ import 'dart:developer' as developer;
 import '../entities/trip.dart';
 import '../entities/trip_state.dart';
 import '../repositories/trip_assignment_repository.dart';
-import '../repositories/trip_repository.dart';
+import 'transition_trip_state.dart';
 
 class DeclineAssignedTrip {
-  const DeclineAssignedTrip(this._repository, this._assignmentRepository);
+  const DeclineAssignedTrip(
+    this._transitionTripState,
+    this._assignmentRepository,
+  );
 
-  final TripRepository _repository;
+  final TransitionTripState _transitionTripState;
   final TripAssignmentRepository _assignmentRepository;
 
   Future<void> call({
@@ -21,9 +24,10 @@ class DeclineAssignedTrip {
       'A recusar viagem ${trip.id} pelo motorista $driverId.',
       name: 'DeclineAssignedTrip',
     );
-    await _repository.updateTripStatus(
+    await _transitionTripState(
       tripId: trip.id,
-      state: TripState.driverDeclined,
+      toState: TripState.driverDeclined,
+      actorId: driverId,
       reason: reason,
     );
     await _assignmentRepository.reassignTrip(
