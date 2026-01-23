@@ -34,7 +34,10 @@ class EnvironmentConfig {
   static bool get isDev => flavor == EnvironmentFlavor.dev;
 
   static String get googleMapsApiKey {
-    final flavorKey = _valueForFlavor(_googleMapsApiKeyDev, _googleMapsApiKeyProd);
+    final flavorKey = _valueForFlavor(
+      _googleMapsApiKeyDev,
+      _googleMapsApiKeyProd,
+    );
     if (flavorKey.isNotEmpty) {
       return flavorKey;
     }
