@@ -3,6 +3,10 @@ import 'package:flutter/foundation.dart';
 
 typedef FromFirestore<T> = T Function(Map<String, dynamic> json);
 typedef ToFirestore<T> = Map<String, dynamic> Function(T value);
+typedef FromFirestoreCollection<T> = T Function(
+  Map<String, dynamic> json,
+  String id,
+);
 
 class FirestoreService {
   FirestoreService(this._firestore);
@@ -37,5 +41,22 @@ class FirestoreService {
   }) async {
     debugPrint('FirestoreService: a gravar documento em $path.');
     await _firestore.doc(path).set(toFirestore(value), options);
+  }
+
+  Future<List<T>> getCollection<T>({
+    required String path,
+    required FromFirestoreCollection<T> fromFirestore,
+  }) async {
+    debugPrint('FirestoreService: a obter coleção em $path.');
+    final snapshot = await _firestore.collection(path).get();
+    if (snapshot.docs.isEmpty) {
+      debugPrint('FirestoreService: coleção vazia em $path.');
+      return <T>[];
+    }
+
+    return snapshot.docs
+        .where((doc) => doc.data().isNotEmpty)
+        .map((doc) => fromFirestore(doc.data(), doc.id))
+        .toList();
   }
 }
