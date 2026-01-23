@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import 'presentation/role_based_home_shell.dart';
 import 'theme/app_colors.dart';
@@ -26,8 +27,10 @@ class LocalTransportApp extends StatelessWidget {
       ),
     );
     return MaterialApp(
-      title: 'Local Transport',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       home: const RoleBasedHomeShell(),
     );

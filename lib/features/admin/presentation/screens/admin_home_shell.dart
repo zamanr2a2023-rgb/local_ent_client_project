@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -9,27 +10,30 @@ class AdminHomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Área de administração'),
+        title: Text(l10n.adminHomeTitle),
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Visão geral da operação.',
-                style: AppTypography.headline,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                'Acompanhe indicadores, equipas e alertas críticos.',
-                style: AppTypography.body,
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.adminHomeHeadline,
+                  style: AppTypography.headline,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  l10n.adminHomeBody,
+                  style: AppTypography.body,
+                ),
+              ],
+            ),
           ),
         ),
       ),

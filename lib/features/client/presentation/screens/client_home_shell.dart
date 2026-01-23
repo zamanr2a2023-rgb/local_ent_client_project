@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -9,27 +10,30 @@ class ClientHomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Área do cliente'),
+        title: Text(l10n.clientHomeTitle),
       ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Bem-vindo de volta.',
-                style: AppTypography.headline,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                'Aqui encontrará as próximas viagens e o estado das reservas.',
-                style: AppTypography.body,
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.clientHomeHeadline,
+                  style: AppTypography.headline,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  l10n.clientHomeBody,
+                  style: AppTypography.body,
+                ),
+              ],
+            ),
           ),
         ),
       ),
