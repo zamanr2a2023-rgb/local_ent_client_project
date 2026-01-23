@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,6 +19,8 @@ class AuthRepositoryImpl implements AuthRepository {
     this._firestoreService,
     this._profileMapper,
   );
+
+  static const Duration _profileTimeout = Duration(seconds: 6);
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
@@ -142,6 +145,13 @@ class AuthRepositoryImpl implements AuthRepository {
       profile = await _firestoreService.getDocument(
         path: path,
         fromFirestore: (json) => _profileMapper.fromJson(json, uid: user.uid),
+      ).timeout(_profileTimeout);
+    } on TimeoutException catch (error, stackTrace) {
+      developer.log(
+        'Timeout ao obter perfil do utilizador, a usar perfil base.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
       );
     } on FirebaseException catch (error, stackTrace) {
       developer.log(
@@ -162,6 +172,13 @@ class AuthRepositoryImpl implements AuthRepository {
           path: path,
           value: createdProfile,
           toFirestore: _profileMapper.toCreateJson,
+        ).timeout(_profileTimeout);
+      } on TimeoutException catch (error, stackTrace) {
+        developer.log(
+          'Timeout ao gravar perfil base. O acesso continua em modo local.',
+          name: 'AuthRepositoryImpl',
+          error: error,
+          stackTrace: stackTrace,
         );
       } on FirebaseException catch (error, stackTrace) {
         developer.log(
