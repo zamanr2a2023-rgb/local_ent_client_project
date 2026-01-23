@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../../features/admin/presentation/screens/admin_home_shell.dart';
 import '../../features/auth/domain/entities/auth_destination.dart';
@@ -59,6 +60,7 @@ class _AuthLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -71,7 +73,7 @@ class _AuthLoadingState extends StatelessWidget {
                 const CircularProgressIndicator(),
                 const SizedBox(height: AppSpacing.s16),
                 Text(
-                  'A preparar a sua área...',
+                  l10n.authLoadingMessage,
                   style: AppTypography.body,
                   textAlign: TextAlign.center,
                 ),
@@ -91,30 +93,33 @@ class _AuthErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Não foi possível continuar.',
-                style: AppTypography.headline,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                'Verifique a ligação e tente novamente para carregar o perfil.',
-                style: AppTypography.body,
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              AppPrimaryButton(
-                label: 'Tentar novamente',
-                onPressed: onRetry,
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.authErrorTitle,
+                  style: AppTypography.headline,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  l10n.authErrorDescription,
+                  style: AppTypography.body,
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                AppPrimaryButton(
+                  label: l10n.authErrorRetry,
+                  onPressed: onRetry,
+                ),
+              ],
+            ),
           ),
         ),
       ),
