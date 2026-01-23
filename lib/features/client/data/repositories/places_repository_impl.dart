@@ -46,4 +46,30 @@ class PlacesRepositoryImpl implements PlacesRepository {
     final result = payload['result'] as Map<String, dynamic>;
     return _detailsMapper.fromJson(result);
   }
+
+  @override
+  Future<PlaceDetails> getPlaceDetailsFromCoordinates({
+    required double latitude,
+    required double longitude,
+  }) async {
+    developer.log(
+      'A obter morada para coordenadas ($latitude, $longitude).',
+      name: 'PlacesRepository',
+    );
+    final payload = await _apiClient.fetchReverseGeocode(
+      latitude: latitude,
+      longitude: longitude,
+    );
+    final results = payload['results'] as List<dynamic>;
+    if (results.isEmpty) {
+      developer.log(
+        'Sem resultados de geocodificação.',
+        name: 'PlacesRepository',
+      );
+      throw Exception('Sem resultados para a localização atual.');
+    }
+    return _detailsMapper.fromJson(
+      results.first as Map<String, dynamic>,
+    );
+  }
 }
