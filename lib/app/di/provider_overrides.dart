@@ -26,6 +26,7 @@ import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/domain/providers/reports_domain_providers.dart';
 import '../../features/trips/data/providers/trips_repository_provider.dart';
 import '../../features/trips/data/providers/trip_event_repository_provider.dart';
+import '../../features/trips/data/providers/trip_assignment_repository_provider.dart';
 import '../../features/trips/data/providers/trip_id_generator_provider.dart';
 import '../../features/trips/data/providers/trip_route_repository_provider.dart';
 import '../../features/trips/data/providers/trip_repository_provider.dart';
@@ -83,6 +84,9 @@ List<Override> buildProviderOverrides() {
     }),
     tripsRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripsRepositoryImplementationProvider);
+    }),
+    tripAssignmentRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripAssignmentRepositoryImplementationProvider);
     }),
     tripRouteRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripRouteRepositoryImplementationProvider);

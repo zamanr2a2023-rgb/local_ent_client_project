@@ -224,6 +224,14 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
       return l10n.clientDashboardCurrentTripStatusRequested;
     case TripState.accepted:
       return l10n.clientDashboardCurrentTripStatusAccepted;
+    case TripState.driverAssigned:
+      return l10n.clientDashboardCurrentTripStatusDriverAssigned;
+    case TripState.driverAccepted:
+      return l10n.clientDashboardCurrentTripStatusDriverAccepted;
+    case TripState.driverEnRoute:
+      return l10n.clientDashboardCurrentTripStatusDriverEnRoute;
+    case TripState.driverDeclined:
+      return l10n.clientDashboardCurrentTripStatusDriverDeclined;
     case TripState.arrived:
       return l10n.clientDashboardCurrentTripStatusArrived;
     case TripState.inProgress:
@@ -232,6 +240,8 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
       return l10n.clientDashboardCurrentTripStatusCompleted;
     case TripState.cancelled:
       return l10n.clientDashboardCurrentTripStatusCancelled;
+    case TripState.unfulfilled:
+      return l10n.clientDashboardCurrentTripStatusUnfulfilled;
   }
 }
 

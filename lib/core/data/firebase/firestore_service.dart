@@ -58,6 +58,57 @@ class FirestoreService {
         .toList();
   }
 
+  Future<List<T>> getCollectionQuery<T>({
+    required String path,
+    required Query<Map<String, dynamic>> Function(
+      CollectionReference<Map<String, dynamic>> collection,
+    )
+        queryBuilder,
+    required FromFirestoreCollection<T> fromFirestore,
+  }) async {
+    debugPrint('FirestoreService: a obter coleção filtrada em $path.');
+    final collection = _firestore.collection(path);
+    final snapshot = await queryBuilder(collection).get();
+    if (snapshot.docs.isEmpty) {
+      debugPrint('FirestoreService: coleção filtrada vazia em $path.');
+      return <T>[];
+    }
+    return snapshot.docs
+        .where((doc) => doc.data().isNotEmpty)
+        .map((doc) => fromFirestore(doc.data(), doc.id))
+        .toList();
+  }
+
+  Stream<List<T>> streamCollection<T>({
+    required String path,
+    required Query<Map<String, dynamic>> Function(
+      CollectionReference<Map<String, dynamic>> collection,
+    )
+        queryBuilder,
+    required FromFirestoreCollection<T> fromFirestore,
+  }) {
+    debugPrint('FirestoreService: a subscrever coleção em $path.');
+    final collection = _firestore.collection(path);
+    return queryBuilder(collection).snapshots().map((snapshot) {
+      if (snapshot.docs.isEmpty) {
+        debugPrint('FirestoreService: coleção vazia em $path.');
+        return <T>[];
+      }
+      return snapshot.docs
+          .where((doc) => doc.data().isNotEmpty)
+          .map((doc) => fromFirestore(doc.data(), doc.id))
+          .toList();
+    });
+  }
+
+  Future<void> updateDocument({
+    required String path,
+    required Map<String, dynamic> data,
+  }) async {
+    debugPrint('FirestoreService: a atualizar documento em $path.');
+    await _firestore.doc(path).update(data);
+  }
+
   String generateDocumentId(String collectionPath) {
     debugPrint('FirestoreService: a gerar id em $collectionPath.');
     return _firestore.collection(collectionPath).doc().id;

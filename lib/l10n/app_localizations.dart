@@ -331,6 +331,30 @@ abstract class AppLocalizations {
   /// **'Motorista atribuído'**
   String get clientDashboardCurrentTripStatusAccepted;
 
+  /// No description provided for @clientDashboardCurrentTripStatusDriverAssigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído'**
+  String get clientDashboardCurrentTripStatusDriverAssigned;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista aceitou'**
+  String get clientDashboardCurrentTripStatusDriverAccepted;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverEnRoute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista a caminho'**
+  String get clientDashboardCurrentTripStatusDriverEnRoute;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverDeclined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista recusou'**
+  String get clientDashboardCurrentTripStatusDriverDeclined;
+
   /// No description provided for @clientDashboardCurrentTripStatusArrived.
   ///
   /// In pt_PT, this message translates to:
@@ -354,6 +378,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Viagem cancelada'**
   String get clientDashboardCurrentTripStatusCancelled;
+
+  /// No description provided for @clientDashboardCurrentTripStatusUnfulfilled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis'**
+  String get clientDashboardCurrentTripStatusUnfulfilled;
 
   /// No description provided for @tripRequestTitle.
   ///
@@ -486,6 +516,84 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Assim que existir uma viagem atribuída, aparecerá aqui.'**
   String get driverNoActiveTripBody;
+
+  /// No description provided for @driverIncomingRequestTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de recolha'**
+  String get driverIncomingRequestTitle;
+
+  /// No description provided for @driverIncomingRequestPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local de recolha'**
+  String get driverIncomingRequestPickupLabel;
+
+  /// No description provided for @driverIncomingRequestDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get driverIncomingRequestDestinationLabel;
+
+  /// No description provided for @driverIncomingRequestRouteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa de rota'**
+  String get driverIncomingRequestRouteLabel;
+
+  /// No description provided for @driverIncomingRequestRouteLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular estimativa...'**
+  String get driverIncomingRequestRouteLoading;
+
+  /// No description provided for @driverIncomingRequestRouteEstimate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distance} km · {duration} min'**
+  String driverIncomingRequestRouteEstimate(String distance, String duration);
+
+  /// No description provided for @driverIncomingRequestAccept.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceitar'**
+  String get driverIncomingRequestAccept;
+
+  /// No description provided for @driverIncomingRequestDecline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusar'**
+  String get driverIncomingRequestDecline;
+
+  /// No description provided for @driverIncomingRequestUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar pedido...'**
+  String get driverIncomingRequestUpdating;
+
+  /// No description provided for @driverIncomingRequestMissingDriverId.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inicie sessão para ver pedidos.'**
+  String get driverIncomingRequestMissingDriverId;
+
+  /// No description provided for @driverIncomingRequestLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar pedidos atribuídos.'**
+  String get driverIncomingRequestLoadError;
+
+  /// No description provided for @driverIncomingRequestRouteError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível calcular a estimativa.'**
+  String get driverIncomingRequestRouteError;
+
+  /// No description provided for @driverIncomingRequestActionError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o pedido.'**
+  String get driverIncomingRequestActionError;
 
   /// No description provided for @adminHomeTitle.
   ///

@@ -32,19 +32,30 @@ class TripEventFirestoreMapper {
 
   TripState _mapState(Object? value) {
     final raw = value?.toString();
-    switch (raw) {
+    switch (raw?.toString().toLowerCase()) {
       case 'requested':
         return TripState.requested;
       case 'accepted':
         return TripState.accepted;
+      case 'driver_assigned':
+        return TripState.driverAssigned;
+      case 'driver_accepted':
+        return TripState.driverAccepted;
+      case 'driver_en_route':
+        return TripState.driverEnRoute;
+      case 'driver_declined':
+        return TripState.driverDeclined;
       case 'arrived':
         return TripState.arrived;
-      case 'inProgress':
+      case 'inprogress':
+      case 'in_progress':
         return TripState.inProgress;
       case 'completed':
         return TripState.completed;
       case 'cancelled':
         return TripState.cancelled;
+      case 'unfulfilled':
+        return TripState.unfulfilled;
       default:
         return TripState.requested;
     }
@@ -56,6 +67,14 @@ class TripEventFirestoreMapper {
         return 'requested';
       case TripState.accepted:
         return 'accepted';
+      case TripState.driverAssigned:
+        return 'driver_assigned';
+      case TripState.driverAccepted:
+        return 'driver_accepted';
+      case TripState.driverEnRoute:
+        return 'driver_en_route';
+      case TripState.driverDeclined:
+        return 'driver_declined';
       case TripState.arrived:
         return 'arrived';
       case TripState.inProgress:
@@ -64,6 +83,8 @@ class TripEventFirestoreMapper {
         return 'completed';
       case TripState.cancelled:
         return 'cancelled';
+      case TripState.unfulfilled:
+        return 'unfulfilled';
     }
   }
 
