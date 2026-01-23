@@ -117,7 +117,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return claimedRole;
     }
 
-    final profile = await _fetchUserProfile(user.uid);
+    final profile = await _fetchUserProfile(user);
     return profile.role;
   }
 
@@ -130,20 +130,40 @@ class AuthRepositoryImpl implements AuthRepository {
     return null;
   }
 
-  Future<UserProfile> _fetchUserProfile(String uid) async {
-    final path = _profilePath(uid);
+  Future<UserProfile> _fetchUserProfile(User user) async {
+    final path = _profilePath(user.uid);
     developer.log(
       'A carregar perfil do utilizador em $path.',
       name: 'AuthRepositoryImpl',
     );
     final profile = await _firestoreService.getDocument(
       path: path,
-      fromFirestore: (json) => _profileMapper.fromJson(json, uid: uid),
+      fromFirestore: (json) => _profileMapper.fromJson(json, uid: user.uid),
     );
     if (profile == null) {
-      throw UserProfileMissingException(uid);
+      developer.log(
+        'Perfil em falta para ${user.uid}. A criar perfil base.',
+        name: 'AuthRepositoryImpl',
+      );
+      final createdProfile = _buildDefaultProfile(user);
+      await _firestoreService.setDocument(
+        path: path,
+        value: createdProfile,
+        toFirestore: _profileMapper.toCreateJson,
+      );
+      return createdProfile;
     }
     return profile;
+  }
+
+  UserProfile _buildDefaultProfile(User user) {
+    return UserProfile(
+      uid: user.uid,
+      role: ProfileRole.client,
+      name: user.displayName ?? user.email ?? '',
+      phone: '',
+      isActive: true,
+    );
   }
 
   ProfileRole _mapRoleValue(String value) {
