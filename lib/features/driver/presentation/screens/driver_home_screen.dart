@@ -11,6 +11,7 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
@@ -44,6 +45,12 @@ class DriverHomeScreen extends ConsumerWidget {
                 tripState: activeTripState,
                 onMarkArrived: activeTripController.markArrived,
                 onStartTrip: activeTripController.beginTrip,
+                onMarkArrivedDestination:
+                    activeTripController.markArrivedDestination,
+                onRespondExtension: (isAccepted) =>
+                    activeTripController.respondToExtension(
+                  isAccepted: isAccepted,
+                ),
                 errorMessage: activeTripState.errorType != null
                     ? _activeTripErrorMessage(
                         l10n,
@@ -400,17 +407,97 @@ class _ErrorCard extends StatelessWidget {
   }
 }
 
+class _ExtensionRequestCard extends StatelessWidget {
+  const _ExtensionRequestCard({
+    required this.status,
+    required this.isLoading,
+    required this.onAccept,
+    required this.onDecline,
+  });
+
+  final TripExtensionStatus status;
+  final bool isLoading;
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final message = _statusMessage(l10n);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.driverExtensionRequestTitle, style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (status == TripExtensionStatus.requested) ...[
+            const SizedBox(height: AppSpacing.s16),
+            Row(
+              children: [
+                Expanded(
+                  child: AppPrimaryButton(
+                    label: l10n.driverExtensionRequestAccept,
+                    onPressed: isLoading ? null : onAccept,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: isLoading ? null : onDecline,
+                    child: Text(l10n.driverExtensionRequestDecline),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _statusMessage(AppLocalizations l10n) {
+    switch (status) {
+      case TripExtensionStatus.none:
+        return l10n.driverExtensionRequestWaiting;
+      case TripExtensionStatus.requested:
+        return l10n.driverExtensionRequestPending;
+      case TripExtensionStatus.accepted:
+        return l10n.driverExtensionRequestAccepted;
+      case TripExtensionStatus.declined:
+        return l10n.driverExtensionRequestDeclined;
+    }
+  }
+}
+
 class _ActiveTripBody extends StatelessWidget {
   const _ActiveTripBody({
     required this.tripState,
     required this.onMarkArrived,
     required this.onStartTrip,
+    required this.onMarkArrivedDestination,
+    required this.onRespondExtension,
     required this.errorMessage,
   });
 
   final DriverActiveTripState tripState;
   final VoidCallback onMarkArrived;
   final VoidCallback onStartTrip;
+  final VoidCallback onMarkArrivedDestination;
+  final ValueChanged<bool> onRespondExtension;
   final String? errorMessage;
 
   @override
@@ -432,7 +519,10 @@ class _ActiveTripBody extends StatelessWidget {
           );
     final canMarkArrived = trip.state == TripState.driverEnRoute;
     final canStartTrip = trip.state == TripState.driverArrived;
+    final canMarkArrivedDestination = trip.state == TripState.inTrip;
     final isActionLoading = tripState.isActionLoading;
+    final extensionStatus = trip.extensionRequest.status;
+    final showExtensionCard = trip.state == TripState.extensionWindow;
 
     return Column(
       children: [
@@ -475,6 +565,15 @@ class _ActiveTripBody extends StatelessWidget {
                   const SizedBox(height: AppSpacing.s12),
                   _ErrorCard(message: errorMessage!),
                 ],
+                if (showExtensionCard) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  _ExtensionRequestCard(
+                    status: extensionStatus,
+                    isLoading: isActionLoading,
+                    onAccept: () => onRespondExtension(true),
+                    onDecline: () => onRespondExtension(false),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.s16),
                 AppPrimaryButton(
                   label: l10n.driverActiveTripMarkArrived,
@@ -490,6 +589,16 @@ class _ActiveTripBody extends StatelessWidget {
                     child: Text(l10n.driverActiveTripStartTrip),
                   ),
                 ),
+                if (trip.state == TripState.inTrip ||
+                    trip.state == TripState.extensionWindow) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  AppPrimaryButton(
+                    label: l10n.driverActiveTripArrivedDestination,
+                    onPressed: isActionLoading || !canMarkArrivedDestination
+                        ? null
+                        : onMarkArrivedDestination,
+                  ),
+                ],
                 if (isActionLoading) ...[
                   const SizedBox(height: AppSpacing.s12),
                   Row(
@@ -674,12 +783,14 @@ String _driverTripStatusLabel(AppLocalizations l10n, TripState state) {
       return l10n.driverActiveTripStatusArrived;
     case TripState.inTrip:
       return l10n.driverActiveTripStatusInTrip;
+    case TripState.arrivedDestination:
+      return l10n.driverActiveTripStatusArrivedDestination;
+    case TripState.extensionWindow:
+      return l10n.driverActiveTripStatusExtensionWindow;
     case TripState.requested:
     case TripState.driverAssigned:
     case TripState.driverAccepted:
     case TripState.driverDeclined:
-    case TripState.arrivedDestination:
-    case TripState.extensionWindow:
     case TripState.completed:
     case TripState.chargeApplied:
       return l10n.driverActiveTripStatusEnRoute;
