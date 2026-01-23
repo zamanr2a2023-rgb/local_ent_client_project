@@ -55,4 +55,12 @@ class AuthService {
     );
     return _auth.currentUser;
   }
+
+  Future<IdTokenResult> getIdTokenResult(User user) async {
+    developer.log(
+      'A carregar claims do token de autenticação.',
+      name: 'AuthService',
+    );
+    return user.getIdTokenResult();
+  }
 }
