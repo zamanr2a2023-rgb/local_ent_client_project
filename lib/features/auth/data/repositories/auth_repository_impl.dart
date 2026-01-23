@@ -38,6 +38,39 @@ class AuthRepositoryImpl implements AuthRepository {
     return ProfileRole.client;
   }
 
+  @override
+  Future<void> signInWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    developer.log(
+      'A iniciar sessão com email.',
+      name: 'AuthRepositoryImpl',
+    );
+    await _authService.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    developer.log(
+      'A terminar sessão.',
+      name: 'AuthRepositoryImpl',
+    );
+    await _authService.signOut();
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    developer.log(
+      'A enviar email de recuperação.',
+      name: 'AuthRepositoryImpl',
+    );
+    await _authService.sendPasswordResetEmail(email: email);
+  }
+
   AuthStatus _mapUserToStatus(User? user) {
     return AuthStatus(
       isAvailable: user != null,

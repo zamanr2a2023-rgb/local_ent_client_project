@@ -39,4 +39,12 @@ class AuthService {
     );
     await _auth.signOut();
   }
+
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    developer.log(
+      'A enviar email de recuperação.',
+      name: 'AuthService',
+    );
+    await _auth.sendPasswordResetEmail(email: email);
+  }
 }
