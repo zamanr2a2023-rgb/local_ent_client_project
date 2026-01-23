@@ -5,7 +5,7 @@ import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 import '../repositories/trip_repository_impl.dart';
 
-final tripRepositoryProvider = Provider<TripRepository>((ref) {
+final tripRepositoryImplementationProvider = Provider<TripRepository>((ref) {
   return TripRepositoryImpl(
     ref.watch(firestoreServiceProvider),
     const TripFirestoreMapper(),

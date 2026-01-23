@@ -119,6 +119,60 @@ class AppLocalizationsPt extends AppLocalizations {
       'Regularize o saldo para pedir uma nova viagem.';
 
   @override
+  String get clientDashboardCurrentTripTitle => 'Viagem atual';
+
+  @override
+  String get clientDashboardCurrentTripEmpty => 'Sem viagem em curso.';
+
+  @override
+  String get clientDashboardCurrentTripPickupLabel => 'Recolha';
+
+  @override
+  String get clientDashboardCurrentTripDestinationLabel => 'Destino';
+
+  @override
+  String get clientDashboardCurrentTripStatusRequested => 'Pedido criado';
+
+  @override
+  String get clientDashboardCurrentTripStatusAccepted => 'Motorista atribuído';
+
+  @override
+  String get clientDashboardCurrentTripStatusArrived => 'Motorista chegou';
+
+  @override
+  String get clientDashboardCurrentTripStatusInProgress => 'Viagem em curso';
+
+  @override
+  String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
+
+  @override
+  String get clientDashboardCurrentTripStatusCancelled => 'Viagem cancelada';
+
+  @override
+  String get tripRequestTitle => 'Pedido de viagem';
+
+  @override
+  String get tripRequestLoading => 'A criar pedido de viagem...';
+
+  @override
+  String get tripRequestSuccess =>
+      'Pedido criado. Já podes acompanhar a viagem.';
+
+  @override
+  String get tripRequestError =>
+      'Não foi possível criar o pedido. Tenta novamente.';
+
+  @override
+  String get tripRequestMissingData =>
+      'Confirma os detalhes da viagem para continuar.';
+
+  @override
+  String get tripRequestRetry => 'Tentar novamente';
+
+  @override
+  String get tripRequestBackToDashboard => 'Voltar ao painel';
+
+  @override
   String get driverHomeTitle => 'Área do motorista';
 
   @override
@@ -374,6 +428,60 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientDashboardDebtWarningDescription =>
       'Regularize o saldo para pedir uma nova viagem.';
+
+  @override
+  String get clientDashboardCurrentTripTitle => 'Viagem atual';
+
+  @override
+  String get clientDashboardCurrentTripEmpty => 'Sem viagem em curso.';
+
+  @override
+  String get clientDashboardCurrentTripPickupLabel => 'Recolha';
+
+  @override
+  String get clientDashboardCurrentTripDestinationLabel => 'Destino';
+
+  @override
+  String get clientDashboardCurrentTripStatusRequested => 'Pedido criado';
+
+  @override
+  String get clientDashboardCurrentTripStatusAccepted => 'Motorista atribuído';
+
+  @override
+  String get clientDashboardCurrentTripStatusArrived => 'Motorista chegou';
+
+  @override
+  String get clientDashboardCurrentTripStatusInProgress => 'Viagem em curso';
+
+  @override
+  String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
+
+  @override
+  String get clientDashboardCurrentTripStatusCancelled => 'Viagem cancelada';
+
+  @override
+  String get tripRequestTitle => 'Pedido de viagem';
+
+  @override
+  String get tripRequestLoading => 'A criar pedido de viagem...';
+
+  @override
+  String get tripRequestSuccess =>
+      'Pedido criado. Já podes acompanhar a viagem.';
+
+  @override
+  String get tripRequestError =>
+      'Não foi possível criar o pedido. Tenta novamente.';
+
+  @override
+  String get tripRequestMissingData =>
+      'Confirma os detalhes da viagem para continuar.';
+
+  @override
+  String get tripRequestRetry => 'Tentar novamente';
+
+  @override
+  String get tripRequestBackToDashboard => 'Voltar ao painel';
 
   @override
   String get driverHomeTitle => 'Área do motorista';

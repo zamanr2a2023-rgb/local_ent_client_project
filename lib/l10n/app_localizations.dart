@@ -295,6 +295,108 @@ abstract class AppLocalizations {
   /// **'Regularize o saldo para pedir uma nova viagem.'**
   String get clientDashboardDebtWarningDescription;
 
+  /// No description provided for @clientDashboardCurrentTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem atual'**
+  String get clientDashboardCurrentTripTitle;
+
+  /// No description provided for @clientDashboardCurrentTripEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem em curso.'**
+  String get clientDashboardCurrentTripEmpty;
+
+  /// No description provided for @clientDashboardCurrentTripPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get clientDashboardCurrentTripPickupLabel;
+
+  /// No description provided for @clientDashboardCurrentTripDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get clientDashboardCurrentTripDestinationLabel;
+
+  /// No description provided for @clientDashboardCurrentTripStatusRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido criado'**
+  String get clientDashboardCurrentTripStatusRequested;
+
+  /// No description provided for @clientDashboardCurrentTripStatusAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído'**
+  String get clientDashboardCurrentTripStatusAccepted;
+
+  /// No description provided for @clientDashboardCurrentTripStatusArrived.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista chegou'**
+  String get clientDashboardCurrentTripStatusArrived;
+
+  /// No description provided for @clientDashboardCurrentTripStatusInProgress.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem em curso'**
+  String get clientDashboardCurrentTripStatusInProgress;
+
+  /// No description provided for @clientDashboardCurrentTripStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem concluída'**
+  String get clientDashboardCurrentTripStatusCompleted;
+
+  /// No description provided for @clientDashboardCurrentTripStatusCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem cancelada'**
+  String get clientDashboardCurrentTripStatusCancelled;
+
+  /// No description provided for @tripRequestTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de viagem'**
+  String get tripRequestTitle;
+
+  /// No description provided for @tripRequestLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A criar pedido de viagem...'**
+  String get tripRequestLoading;
+
+  /// No description provided for @tripRequestSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido criado. Já podes acompanhar a viagem.'**
+  String get tripRequestSuccess;
+
+  /// No description provided for @tripRequestError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível criar o pedido. Tenta novamente.'**
+  String get tripRequestError;
+
+  /// No description provided for @tripRequestMissingData.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirma os detalhes da viagem para continuar.'**
+  String get tripRequestMissingData;
+
+  /// No description provided for @tripRequestRetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get tripRequestRetry;
+
+  /// No description provided for @tripRequestBackToDashboard.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar ao painel'**
+  String get tripRequestBackToDashboard;
+
   /// No description provided for @driverHomeTitle.
   ///
   /// In pt_PT, this message translates to:

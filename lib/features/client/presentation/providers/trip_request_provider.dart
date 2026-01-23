@@ -1,0 +1,133 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../../pricing/domain/entities/tariff.dart';
+import '../../../trips/domain/entities/trip_location.dart';
+import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
+import '../../../trips/domain/entities/trip_request.dart';
+import '../../../trips/domain/entities/trip_transport_type.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/request_trip.dart';
+import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../domain/entities/trip_draft.dart';
+import '../../../trips/domain/entities/trip.dart';
+
+enum TripRequestFailure { missingData, requestFailed }
+
+class TripRequestState {
+  final bool isSubmitting;
+  final Trip? trip;
+  final TripRequestFailure? failure;
+
+  const TripRequestState({this.isSubmitting = false, this.trip, this.failure});
+
+  TripRequestState copyWith({
+    bool? isSubmitting,
+    Trip? trip,
+    TripRequestFailure? failure,
+  }) {
+    return TripRequestState(
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      trip: trip ?? this.trip,
+      failure: failure,
+    );
+  }
+}
+
+class TripRequestController extends StateNotifier<TripRequestState> {
+  TripRequestController({
+    required RequestTrip requestTrip,
+    required GetCurrentUserId getCurrentUserId,
+  }) : _requestTrip = requestTrip,
+       _getCurrentUserId = getCurrentUserId,
+       super(const TripRequestState());
+
+  final RequestTrip _requestTrip;
+  final GetCurrentUserId _getCurrentUserId;
+
+  Future<void> submit({
+    required TripDraft? draft,
+    required Tariff? tariff,
+    required int? estimatedTotalCents,
+  }) async {
+    final clientId = _getCurrentUserId();
+    if (clientId == null || clientId.isEmpty) {
+      developer.log(
+        'Não foi possível obter o cliente autenticado.',
+        name: 'TripRequestController',
+      );
+      state = state.copyWith(failure: TripRequestFailure.missingData);
+      return;
+    }
+    if (draft == null ||
+        draft.pickupLatitude == null ||
+        draft.pickupLongitude == null ||
+        draft.pickupAddress == null ||
+        draft.transportType == null ||
+        tariff == null ||
+        estimatedTotalCents == null) {
+      developer.log(
+        'Dados insuficientes para criar viagem.',
+        name: 'TripRequestController',
+      );
+      state = state.copyWith(failure: TripRequestFailure.missingData);
+      return;
+    }
+    state = state.copyWith(isSubmitting: true, failure: null);
+    developer.log(
+      'A submeter pedido de viagem.',
+      name: 'TripRequestController',
+    );
+    final request = TripRequest(
+      clientId: clientId,
+      pickup: TripLocation(
+        latitude: draft.pickupLatitude!,
+        longitude: draft.pickupLongitude!,
+        address: draft.pickupAddress!,
+      ),
+      destination: TripLocation(
+        latitude: draft.destinationLatitude,
+        longitude: draft.destinationLongitude,
+        address: draft.destinationAddress,
+      ),
+      transportType: TripTransportType(
+        id: draft.transportType!.id,
+        name: draft.transportType!.name,
+      ),
+      pricingSnapshot: TripPricingSnapshot(
+        baseCents: tariff.baseCents,
+        perKmCents: tariff.perKmCents,
+        perMinCents: tariff.perMinCents,
+        perWaitMinCents: tariff.perWaitMinCents,
+        multipliers: tariff.multipliers,
+        estimatedTotalCents: estimatedTotalCents,
+      ),
+    );
+    try {
+      final trip = await _requestTrip(request);
+      state = state.copyWith(isSubmitting: false, trip: trip, failure: null);
+    } catch (error, stackTrace) {
+      developer.log(
+        'Erro ao criar pedido de viagem: $error',
+        name: 'TripRequestController',
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        isSubmitting: false,
+        failure: TripRequestFailure.requestFailed,
+      );
+    }
+  }
+}
+
+final tripRequestProvider =
+    StateNotifierProvider.autoDispose<TripRequestController, TripRequestState>((
+      ref,
+    ) {
+      return TripRequestController(
+        requestTrip: ref.watch(requestTripProvider),
+        getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+      );
+    });
