@@ -1,0 +1,158 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../providers/auth_form_state.dart';
+import '../providers/login_form_controller.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _navigateToForgotPassword(BuildContext context) {
+    developer.log('A navegar para recuperação de palavra-passe.',
+        name: 'LoginScreen');
+    Navigator.of(context).pushNamed('/forgot-password');
+  }
+
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: AppTypography.bodySmall,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        borderSide: const BorderSide(color: AppColors.brand),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final formState = ref.watch(loginFormControllerProvider);
+    final formController = ref.read(loginFormControllerProvider.notifier);
+    final isLoading = formState.isLoading;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(l10n.loginTitle),
+        backgroundColor: AppColors.background,
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.loginSubtitle,
+                  style: AppTypography.body,
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                TextFormField(
+                  controller: _emailController,
+                  decoration: _inputDecoration(l10n.loginEmailLabel),
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => formController.resetError(),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  controller: _passwordController,
+                  decoration: _inputDecoration(l10n.loginPasswordLabel),
+                  obscureText: true,
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => formController.resetError(),
+                ),
+                if (formState.status == AuthFormStatus.error)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s16),
+                    child: Text(
+                      _errorMessage(l10n, formState.error),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.s24),
+                AbsorbPointer(
+                  absorbing: isLoading,
+                  child: AppPrimaryButton(
+                    label: isLoading ? l10n.loginLoading : l10n.loginSubmit,
+                    onPressed: () {
+                      developer.log('Submeter formulário de login.',
+                          name: 'LoginScreen');
+                      formController.submit(
+                        email: _emailController.text,
+                        password: _passwordController.text,
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextButton(
+                  onPressed: () => _navigateToForgotPassword(context),
+                  child: Text(
+                    l10n.loginForgotPassword,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.brand,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _errorMessage(AppLocalizations l10n, AuthFormError? error) {
+    switch (error) {
+      case AuthFormError.missingFields:
+        return l10n.loginErrorMissingFields;
+      case AuthFormError.requestFailed:
+        return l10n.loginErrorGeneric;
+      case null:
+        return '';
+    }
+  }
+}

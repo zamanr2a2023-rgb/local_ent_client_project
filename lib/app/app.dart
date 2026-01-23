@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../features/auth/presentation/screens/login_screen.dart';
+import '../features/auth/presentation/screens/welcome_screen.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -32,7 +35,13 @@ class LocalTransportApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
-      home: const RoleBasedHomeShell(),
+      initialRoute: '/role-router',
+      routes: {
+        '/welcome': (_) => const WelcomeScreen(),
+        '/login': (_) => const LoginScreen(),
+        '/forgot-password': (_) => const ForgotPasswordScreen(),
+        '/role-router': (_) => const RoleBasedHomeShell(),
+      },
     );
   }
 }
