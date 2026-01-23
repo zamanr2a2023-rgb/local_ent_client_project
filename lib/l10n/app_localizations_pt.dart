@@ -461,6 +461,29 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ajuste preferências e mantenha a app pronta para si.';
 
   @override
+  String get settingsAccountSection => 'Conta';
+
+  @override
+  String get settingsSignOutTitle => 'Terminar sessão';
+
+  @override
+  String get settingsSignOutDescription =>
+      'Tem a certeza de que pretende terminar sessão?';
+
+  @override
+  String get settingsSignOutCancel => 'Cancelar';
+
+  @override
+  String get settingsSignOutAction => 'Terminar sessão';
+
+  @override
+  String get settingsSignOutLoading => 'A terminar sessão...';
+
+  @override
+  String get settingsSignOutError =>
+      'Não foi possível terminar sessão. Tente novamente.';
+
+  @override
   String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
 
   @override
@@ -1046,6 +1069,29 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get settingsDescription =>
       'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsAccountSection => 'Conta';
+
+  @override
+  String get settingsSignOutTitle => 'Terminar sessão';
+
+  @override
+  String get settingsSignOutDescription =>
+      'Tem a certeza de que pretende terminar sessão?';
+
+  @override
+  String get settingsSignOutCancel => 'Cancelar';
+
+  @override
+  String get settingsSignOutAction => 'Terminar sessão';
+
+  @override
+  String get settingsSignOutLoading => 'A terminar sessão...';
+
+  @override
+  String get settingsSignOutError =>
+      'Não foi possível terminar sessão. Tente novamente.';
 
   @override
   String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
