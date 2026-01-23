@@ -1,4 +1,5 @@
 import '../entities/trip.dart';
+import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
 
 abstract class TripRepository {
@@ -16,5 +17,10 @@ abstract class TripRepository {
     String? reason,
     String? assignedDriverId,
     int? assignmentAttempt,
+  });
+
+  Future<void> updateTripMeteringSnapshot({
+    required String tripId,
+    required TripMeteringSnapshot snapshot,
   });
 }
