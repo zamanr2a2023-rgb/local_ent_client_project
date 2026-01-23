@@ -1,3 +1,5 @@
+import 'env.dart';
+
 enum EnvironmentFlavor { dev, prod }
 
 class EnvironmentConfig {
@@ -25,11 +27,25 @@ class EnvironmentConfig {
   static const String _googleMapsApiKeyProd = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY_PROD',
   );
+  static const String _legacyGoogleMapsApiKey = String.fromEnvironment(
+    'GOOGLE_MAPS_API_KEY',
+  );
 
   static bool get isDev => flavor == EnvironmentFlavor.dev;
 
-  static String get googleMapsApiKey =>
-      _valueForFlavor(_googleMapsApiKeyDev, _googleMapsApiKeyProd);
+  static String get googleMapsApiKey {
+    final flavorKey = _valueForFlavor(_googleMapsApiKeyDev, _googleMapsApiKeyProd);
+    if (flavorKey.isNotEmpty) {
+      return flavorKey;
+    }
+    if (Env.googleMapsApiKey.isNotEmpty) {
+      return Env.googleMapsApiKey;
+    }
+    if (_legacyGoogleMapsApiKey.isNotEmpty) {
+      return _legacyGoogleMapsApiKey;
+    }
+    return '';
+  }
 
   static String _valueForFlavor(String devValue, String prodValue) {
     if (flavor == EnvironmentFlavor.dev) {
