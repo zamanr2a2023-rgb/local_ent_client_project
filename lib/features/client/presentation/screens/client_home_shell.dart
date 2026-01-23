@@ -16,7 +16,7 @@ class ClientHomeShell extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -24,7 +24,7 @@ class ClientHomeShell extends StatelessWidget {
                 'Bem-vindo de volta.',
                 style: AppTypography.headline,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 'Aqui encontrará as próximas viagens e o estado das reservas.',
                 style: AppTypography.body,

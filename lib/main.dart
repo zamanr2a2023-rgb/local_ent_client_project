@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/config/environment_config.dart';
 import 'app/di/provider_overrides.dart';
+import 'core/data/firebase/firebase_app_initializer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +14,13 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
   debugPrint('Local Transport app starting');
+  debugPrint('Ambiente ativo: ${EnvironmentConfig.flavorName}.');
+  if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
+    debugPrint(
+      'Chave Google Maps não configurada para ${EnvironmentConfig.flavorName}.',
+    );
+  }
+  await const FirebaseAppInitializer().initialize();
   debugPrint('A configurar dependências com Riverpod.');
   runApp(
     ProviderScope(
