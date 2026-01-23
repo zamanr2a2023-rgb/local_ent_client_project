@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/ui/components/app_button.dart';
 import '../../domain/entities/transport_type.dart';
 import '../providers/transport_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
@@ -52,7 +53,11 @@ class _ClientTripTransportScreenState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(transportStepProvider);
+    final draft = ref.watch(tripDraftProvider);
     final numberFormat = NumberFormat.decimalPattern('pt_PT');
+    final canProceed = (state.selectedType ?? draft?.transportType) != null &&
+        draft?.pickupLatitude != null &&
+        draft?.destinationLatitude != null;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tipo de transporte'),
@@ -112,6 +117,16 @@ class _ClientTripTransportScreenState
                               );
                             },
                           ),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  AppPrimaryButton(
+                    label: 'Continuar',
+                    onPressed: canProceed
+                        ? () {
+                            Navigator.of(context)
+                                .pushNamed('/client/trip/preview');
+                          }
+                        : null,
                   ),
                 ],
               ),

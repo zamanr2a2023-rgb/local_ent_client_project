@@ -17,10 +17,12 @@ import '../../features/onboarding/domain/providers/onboarding_domain_providers.d
 import '../../features/notifications/data/providers/notification_token_repository_provider.dart';
 import '../../features/notifications/domain/providers/notification_domain_providers.dart';
 import '../../features/pricing/data/providers/pricing_repository_provider.dart';
+import '../../features/pricing/data/providers/current_tariff_repository_provider.dart';
 import '../../features/pricing/domain/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/domain/providers/reports_domain_providers.dart';
 import '../../features/trips/data/providers/trips_repository_provider.dart';
+import '../../features/trips/data/providers/trip_route_repository_provider.dart';
 import '../../features/trips/domain/providers/trips_domain_providers.dart';
 
 List<Override> buildProviderOverrides() {
@@ -58,11 +60,17 @@ List<Override> buildProviderOverrides() {
     pricingRepositoryProvider.overrideWith((ref) {
       return ref.watch(pricingRepositoryImplementationProvider);
     }),
+    currentTariffRepositoryProvider.overrideWith((ref) {
+      return ref.watch(currentTariffRepositoryImplementationProvider);
+    }),
     reportsRepositoryProvider.overrideWith((ref) {
       return ref.watch(reportsRepositoryImplementationProvider);
     }),
     tripsRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripsRepositoryImplementationProvider);
+    }),
+    tripRouteRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripRouteRepositoryImplementationProvider);
     }),
   ];
 }

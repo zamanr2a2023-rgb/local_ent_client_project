@@ -1,0 +1,141 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/providers/pricing_domain_providers.dart';
+import '../../../pricing/domain/usecases/estimate_trip_price.dart';
+import '../../../pricing/domain/usecases/get_current_tariff.dart';
+import '../../../trips/domain/entities/trip_route_estimate.dart';
+import '../../../trips/domain/entities/trip_route_point.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/get_trip_route.dart';
+import '../../domain/entities/trip_draft.dart';
+import 'trip_draft_provider.dart';
+
+class TripPreviewState {
+  final bool isLoading;
+  final String? errorMessage;
+  final TripRouteEstimate? route;
+  final Tariff? tariff;
+  final int? estimatedTotalCents;
+
+  const TripPreviewState({
+    this.isLoading = false,
+    this.errorMessage,
+    this.route,
+    this.tariff,
+    this.estimatedTotalCents,
+  });
+
+  TripPreviewState copyWith({
+    bool? isLoading,
+    String? errorMessage,
+    TripRouteEstimate? route,
+    Tariff? tariff,
+    int? estimatedTotalCents,
+  }) {
+    return TripPreviewState(
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage,
+      route: route ?? this.route,
+      tariff: tariff ?? this.tariff,
+      estimatedTotalCents: estimatedTotalCents ?? this.estimatedTotalCents,
+    );
+  }
+}
+
+class TripPreviewController extends StateNotifier<TripPreviewState> {
+  TripPreviewController({
+    required GetTripRoute getTripRoute,
+    required GetCurrentTariff getCurrentTariff,
+    required EstimateTripPrice estimateTripPrice,
+    required TripDraft? draft,
+  })  : _getTripRoute = getTripRoute,
+        _getCurrentTariff = getCurrentTariff,
+        _estimateTripPrice = estimateTripPrice,
+        super(const TripPreviewState()) {
+    unawaited(loadPreview(draft));
+  }
+
+  final GetTripRoute _getTripRoute;
+  final GetCurrentTariff _getCurrentTariff;
+  final EstimateTripPrice _estimateTripPrice;
+
+  Future<void> loadPreview(TripDraft? draft) async {
+    if (draft == null ||
+        draft.pickupLatitude == null ||
+        draft.pickupLongitude == null ||
+        draft.pickupAddress == null ||
+        draft.transportType == null) {
+      developer.log(
+        'Dados incompletos para a pré-visualização da viagem.',
+        name: 'TripPreviewController',
+      );
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage:
+            'Confirma a recolha e o tipo de transporte para continuar.',
+      );
+      return;
+    }
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    developer.log(
+      'A carregar pré-visualização da viagem.',
+      name: 'TripPreviewController',
+    );
+    try {
+      final route = await _getTripRoute(
+        origin: TripRoutePoint(
+          latitude: draft.pickupLatitude!,
+          longitude: draft.pickupLongitude!,
+        ),
+        destination: TripRoutePoint(
+          latitude: draft.destinationLatitude,
+          longitude: draft.destinationLongitude,
+        ),
+      );
+      final tariff = await _getCurrentTariff();
+      final estimatedTotalCents = _estimateTripPrice(
+        tariff: tariff,
+        distanceKm: route.distanceKm,
+        durationMinutes: route.durationMinutes,
+        transportTypeId: draft.transportType!.id,
+      );
+      state = state.copyWith(
+        isLoading: false,
+        route: route,
+        tariff: tariff,
+        estimatedTotalCents: estimatedTotalCents,
+      );
+      developer.log(
+        'Pré-visualização da viagem pronta.',
+        name: 'TripPreviewController',
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Erro ao carregar pré-visualização: $error',
+        name: 'TripPreviewController',
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage:
+            'Não foi possível calcular a viagem. Tenta novamente.',
+      );
+    }
+  }
+}
+
+final tripPreviewProvider =
+    StateNotifierProvider.autoDispose<TripPreviewController, TripPreviewState>(
+        (ref) {
+  final draft = ref.watch(tripDraftProvider);
+  return TripPreviewController(
+    getTripRoute: ref.watch(getTripRouteProvider),
+    getCurrentTariff: ref.watch(getCurrentTariffProvider),
+    estimateTripPrice: ref.watch(estimateTripPriceProvider),
+    draft: draft,
+  );
+});
