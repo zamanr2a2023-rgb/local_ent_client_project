@@ -32,7 +32,7 @@ class AppBottomSheet extends StatelessWidget {
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.lg),
+          top: Radius.circular(AppSpacing.s24),
         ),
       ),
       builder: (context) => AppBottomSheet(
@@ -52,19 +52,19 @@ class AppBottomSheet extends StatelessWidget {
       duration: AppMotion.regular,
       curve: AppMotion.standardCurve,
       padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.lg,
-        bottom: AppSpacing.lg + bottomPadding,
+        left: AppSpacing.s24,
+        right: AppSpacing.s24,
+        top: AppSpacing.s24,
+        bottom: AppSpacing.s24 + bottomPadding,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: AppTypography.headline),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.s8),
           Text(description, style: AppTypography.body),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.s24),
           AppPrimaryButton(
             label: primaryActionLabel,
             onPressed: onPrimaryAction,

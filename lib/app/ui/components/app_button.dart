@@ -23,10 +23,10 @@ class AppPrimaryButton extends StatelessWidget {
           backgroundColor: AppColors.brand,
           foregroundColor: AppColors.surface,
           padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
+            vertical: AppSpacing.s16,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.sm),
+            borderRadius: BorderRadius.circular(AppSpacing.s8),
           ),
         ),
         onPressed: onPressed,

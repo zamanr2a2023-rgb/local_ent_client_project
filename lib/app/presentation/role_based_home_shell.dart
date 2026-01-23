@@ -64,12 +64,12 @@ class _AuthLoadingState extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.s24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const CircularProgressIndicator(),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.s16),
                 Text(
                   'A preparar a sua área...',
                   style: AppTypography.body,
@@ -95,7 +95,7 @@ class _AuthErrorState extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,12 +104,12 @@ class _AuthErrorState extends StatelessWidget {
                 'Não foi possível continuar.',
                 style: AppTypography.headline,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.s8),
               Text(
                 'Verifique a ligação e tente novamente para carregar o perfil.',
                 style: AppTypography.body,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.s24),
               AppPrimaryButton(
                 label: 'Tentar novamente',
                 onPressed: onRetry,
