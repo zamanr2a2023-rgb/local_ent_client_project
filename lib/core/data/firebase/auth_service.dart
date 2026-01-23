@@ -47,4 +47,12 @@ class AuthService {
     );
     await _auth.sendPasswordResetEmail(email: email);
   }
+
+  User? currentUser() {
+    developer.log(
+      'A obter utilizador autenticado atual.',
+      name: 'AuthService',
+    );
+    return _auth.currentUser;
+  }
 }
