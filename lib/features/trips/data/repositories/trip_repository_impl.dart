@@ -60,6 +60,32 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
+  Stream<Trip?> watchActiveTripForDriver(String driverId) {
+    developer.log(
+      'A observar viagem ativa do motorista $driverId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService
+        .streamCollection<Trip>(
+          path: 'trips',
+          queryBuilder: (collection) => collection
+              .where('assignedDriverId', isEqualTo: driverId)
+              .where(
+                'status',
+                whereIn: const [
+                  'DRIVER_ACCEPTED',
+                  'DRIVER_EN_ROUTE',
+                  'DRIVER_ARRIVED',
+                  'IN_TRIP',
+                ],
+              )
+              .limit(1),
+          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+        )
+        .map((trips) => trips.isEmpty ? null : trips.first);
+  }
+
+  @override
   Future<void> updateTripStatus({
     required String tripId,
     required TripState state,

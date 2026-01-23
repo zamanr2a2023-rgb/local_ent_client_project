@@ -13,8 +13,11 @@ import '../usecases/can_cancel_trip.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
+import '../usecases/mark_driver_arrived.dart';
 import '../usecases/request_trip.dart';
+import '../usecases/start_trip.dart';
 import '../usecases/transition_trip_state.dart';
+import '../usecases/watch_active_trip_for_driver.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
@@ -64,6 +67,11 @@ final watchIncomingTripForDriverProvider =
   return WatchIncomingTripForDriver(ref.watch(tripRepositoryProvider));
 });
 
+final watchActiveTripForDriverProvider =
+    Provider<WatchActiveTripForDriver>((ref) {
+  return WatchActiveTripForDriver(ref.watch(tripRepositoryProvider));
+});
+
 final acceptAssignedTripProvider = Provider<AcceptAssignedTrip>((ref) {
   return AcceptAssignedTrip(ref.watch(transitionTripStateProvider));
 });
@@ -73,6 +81,14 @@ final declineAssignedTripProvider = Provider<DeclineAssignedTrip>((ref) {
     ref.watch(transitionTripStateProvider),
     ref.watch(tripAssignmentRepositoryProvider),
   );
+});
+
+final markDriverArrivedProvider = Provider<MarkDriverArrived>((ref) {
+  return MarkDriverArrived(ref.watch(transitionTripStateProvider));
+});
+
+final startTripProvider = Provider<StartTrip>((ref) {
+  return StartTrip(ref.watch(transitionTripStateProvider));
 });
 
 final requestTripProvider = Provider<RequestTrip>((ref) {

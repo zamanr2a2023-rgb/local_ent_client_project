@@ -1,0 +1,310 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../domain/entities/driver_location.dart';
+import '../../domain/providers/driver_domain_providers.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_route_estimate.dart';
+import '../../../trips/domain/entities/trip_route_point.dart';
+import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/get_trip_route.dart';
+import '../../../trips/domain/usecases/mark_driver_arrived.dart';
+import '../../../trips/domain/usecases/start_trip.dart';
+import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
+import '../../domain/usecases/watch_driver_location.dart';
+
+enum DriverActiveTripErrorType {
+  missingDriverId,
+  loadFailed,
+  routeFailed,
+  actionFailed,
+  locationFailed,
+}
+
+class DriverActiveTripState {
+  const DriverActiveTripState({
+    required this.isLoading,
+    required this.isActionLoading,
+    required this.trip,
+    required this.route,
+    required this.driverLocation,
+    this.errorType,
+  });
+
+  final bool isLoading;
+  final bool isActionLoading;
+  final Trip? trip;
+  final TripRouteEstimate? route;
+  final DriverLocation? driverLocation;
+  final DriverActiveTripErrorType? errorType;
+
+  DriverActiveTripState copyWith({
+    bool? isLoading,
+    bool? isActionLoading,
+    Trip? trip,
+    bool clearTrip = false,
+    TripRouteEstimate? route,
+    bool clearRoute = false,
+    DriverLocation? driverLocation,
+    bool clearDriverLocation = false,
+    DriverActiveTripErrorType? errorType,
+    bool clearError = false,
+  }) {
+    return DriverActiveTripState(
+      isLoading: isLoading ?? this.isLoading,
+      isActionLoading: isActionLoading ?? this.isActionLoading,
+      trip: clearTrip ? null : trip ?? this.trip,
+      route: clearRoute ? null : route ?? this.route,
+      driverLocation: clearDriverLocation
+          ? null
+          : driverLocation ?? this.driverLocation,
+      errorType: clearError ? null : errorType ?? this.errorType,
+    );
+  }
+
+  factory DriverActiveTripState.initial() {
+    return const DriverActiveTripState(
+      isLoading: true,
+      isActionLoading: false,
+      trip: null,
+      route: null,
+      driverLocation: null,
+    );
+  }
+}
+
+class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
+  DriverActiveTripController({
+    required this.getCurrentUserId,
+    required this.watchActiveTripForDriver,
+    required this.watchDriverLocation,
+    required this.getTripRoute,
+    required this.markDriverArrived,
+    required this.startTrip,
+  }) : super(DriverActiveTripState.initial()) {
+    _subscribe();
+  }
+
+  final GetCurrentUserId getCurrentUserId;
+  final WatchActiveTripForDriver watchActiveTripForDriver;
+  final WatchDriverLocation watchDriverLocation;
+  final GetTripRoute getTripRoute;
+  final MarkDriverArrived markDriverArrived;
+  final StartTrip startTrip;
+
+  StreamSubscription<Trip?>? _tripSubscription;
+  StreamSubscription<DriverLocation?>? _locationSubscription;
+  String? _driverId;
+  TripRoutePoint? _lastRouteOrigin;
+  String? _lastRouteTripId;
+
+  void _subscribe() {
+    final driverId = getCurrentUserId();
+    if (driverId == null) {
+      developer.log(
+        'Sem driverId para observar viagem ativa.',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isLoading: false,
+        errorType: DriverActiveTripErrorType.missingDriverId,
+      );
+      return;
+    }
+    _driverId = driverId;
+    developer.log(
+      'A observar viagem ativa do motorista $driverId.',
+      name: 'DriverActiveTripController',
+    );
+    _tripSubscription?.cancel();
+    _tripSubscription = watchActiveTripForDriver(driverId).listen(
+      _handleTrip,
+      onError: (error) {
+        developer.log(
+          'Erro ao observar viagem ativa: $error',
+          name: 'DriverActiveTripController',
+        );
+        state = state.copyWith(
+          isLoading: false,
+          errorType: DriverActiveTripErrorType.loadFailed,
+        );
+      },
+    );
+    _locationSubscription?.cancel();
+    _locationSubscription = watchDriverLocation(driverId).listen(
+      _handleLocation,
+      onError: (error) {
+        developer.log(
+          'Erro ao observar localização do motorista: $error',
+          name: 'DriverActiveTripController',
+        );
+        state = state.copyWith(
+          errorType: DriverActiveTripErrorType.locationFailed,
+        );
+      },
+    );
+  }
+
+  void _handleTrip(Trip? trip) {
+    if (trip == null) {
+      _lastRouteTripId = null;
+      _lastRouteOrigin = null;
+      state = state.copyWith(
+        isLoading: false,
+        clearTrip: true,
+        clearRoute: true,
+        clearError: true,
+      );
+      return;
+    }
+    final isNewTrip = _lastRouteTripId != trip.id;
+    state = state.copyWith(
+      isLoading: state.driverLocation != null,
+      trip: trip,
+      clearRoute: isNewTrip,
+      clearError: true,
+    );
+    _refreshRoute(trip, state.driverLocation);
+  }
+
+  void _handleLocation(DriverLocation? location) {
+    state = state.copyWith(
+      driverLocation: location,
+      clearError: true,
+    );
+    final trip = state.trip;
+    if (trip != null) {
+      _refreshRoute(trip, location);
+    }
+  }
+
+  Future<void> _refreshRoute(Trip trip, DriverLocation? location) async {
+    if (location == null) {
+      return;
+    }
+    final origin = TripRoutePoint(
+      latitude: location.latitude,
+      longitude: location.longitude,
+    );
+    if (_lastRouteTripId == trip.id && _isSameOrigin(origin)) {
+      return;
+    }
+    _lastRouteTripId = trip.id;
+    _lastRouteOrigin = origin;
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final route = await getTripRoute(
+        origin: origin,
+        destination: TripRoutePoint(
+          latitude: trip.pickup.latitude,
+          longitude: trip.pickup.longitude,
+        ),
+      );
+      state = state.copyWith(
+        isLoading: false,
+        route: route,
+      );
+    } catch (error) {
+      developer.log(
+        'Erro ao calcular rota para recolha: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isLoading: false,
+        clearRoute: true,
+        errorType: DriverActiveTripErrorType.routeFailed,
+      );
+    }
+  }
+
+  bool _isSameOrigin(TripRoutePoint origin) {
+    final lastOrigin = _lastRouteOrigin;
+    if (lastOrigin == null) {
+      return false;
+    }
+    return lastOrigin.latitude == origin.latitude &&
+        lastOrigin.longitude == origin.longitude;
+  }
+
+  Future<void> markArrived() async {
+    final trip = state.trip;
+    final driverId = _driverId;
+    if (trip == null ||
+        driverId == null ||
+        trip.state != TripState.driverEnRoute) {
+      return;
+    }
+    developer.log(
+      'Motorista a marcar chegada na viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isActionLoading: true, clearError: true);
+    try {
+      await markDriverArrived(tripId: trip.id, driverId: driverId);
+      state = state.copyWith(isActionLoading: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao marcar chegada: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isActionLoading: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
+  Future<void> beginTrip() async {
+    final trip = state.trip;
+    final driverId = _driverId;
+    if (trip == null ||
+        driverId == null ||
+        trip.state != TripState.driverArrived) {
+      return;
+    }
+    developer.log(
+      'Motorista a iniciar viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isActionLoading: true, clearError: true);
+    try {
+      await startTrip(tripId: trip.id, driverId: driverId);
+      state = state.copyWith(isActionLoading: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao iniciar viagem: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isActionLoading: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _tripSubscription?.cancel();
+    _locationSubscription?.cancel();
+    super.dispose();
+  }
+}
+
+final driverActiveTripControllerProvider =
+    StateNotifierProvider<DriverActiveTripController, DriverActiveTripState>((
+      ref,
+    ) {
+  return DriverActiveTripController(
+    getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+    watchActiveTripForDriver: ref.watch(watchActiveTripForDriverProvider),
+    watchDriverLocation: ref.watch(watchDriverLocationProvider),
+    getTripRoute: ref.watch(getTripRouteProvider),
+    markDriverArrived: ref.watch(markDriverArrivedProvider),
+    startTrip: ref.watch(startTripProvider),
+  );
+});
