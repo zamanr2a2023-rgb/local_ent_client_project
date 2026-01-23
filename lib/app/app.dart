@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'presentation/app_shell.dart';
+import 'presentation/role_based_home_shell.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
@@ -29,7 +29,7 @@ class LocalTransportApp extends StatelessWidget {
       title: 'Local Transport',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: const AppShell(),
+      home: const RoleBasedHomeShell(),
     );
   }
 }
