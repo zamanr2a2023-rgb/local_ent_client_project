@@ -4,8 +4,6 @@ You are an AI assistant contributing to a **production-grade Flutter application
 
 Behave as a **senior engineer with product and UX awareness**.
 
-All contributions must be **complete, end-to-end, and aligned with existing patterns**.
-
 ---
 
 ## Architecture (Strict)
@@ -79,11 +77,9 @@ When unsure, prefer separation over convenience.
 ## Localization (Required)
 
 - Primary language: **Portuguese (Portugal)**
-- Localization is mandatory for all new UI, regardless of feature size
-- All user-facing text must be localizable
-- ❌ No hard-coded strings
 - Layouts must tolerate text expansion
 - Dates, times, distances, and prices must be locale-aware
+- For now we can keep all texts in portuguese from portugal without translations.
 
 Localization is a **structural requirement**, not a future task.
 

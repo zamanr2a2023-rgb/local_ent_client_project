@@ -5,7 +5,7 @@
 - **State management:** `flutter_bloc` with `Bloc` or `Cubit` in `presentation` (e.g., `AuthBloc` in `lib/features/auth/presentation/bloc/auth_bloc.dart`, `DeviceLocationCubit` in `lib/features/location/presentation/cubit/device_location_cubit.dart`).
 - **Dependency injection:** `get_it` + `injectable` with generated bindings in `lib/app/di/injection.config.dart`, initialized from `configureDependencies()` in `lib/app/di/injection.dart` and called in `lib/main.dart`.
 - **Routing:** `AppRouter` + `AppRoutes` in `lib/app/router/*`, role-aware routing via `AppRole`.
-- **Localization:** ARB-based via `lib/l10n/*.arb` and `l10n.yaml`, with `AppLocalizations` and `context.l10n` extension in `lib/app/l10n/app_localizations_ext.dart`.
+- **Localization: For now all texts in portuguese from portugal without translations.
 - **Design tokens:** `lib/app/theme/*` for colors, spacing, typography, motion, radius, elevation.
 
 ## Clean Architecture Boundaries (How They Interact)
@@ -44,11 +44,6 @@ This keeps platform/Firebase code isolated to Data. UI never performs business l
    - Update bindings in `lib/app/di/injection.config.dart` (or via injectable annotations), keeping Presentation and Domain unchanged.
 
 This ensures mock data is replaceable without leaking into Domain/Presentation.
-
-## Reservation Dispatch (Mock Runtime)
-- The reservation dispatcher runs while the app is open via a lightweight UI runner.
-- A periodic tick (every minute) invokes the domain use case with `Clock.now()`.
-- No background service is used; dispatch only occurs when the app is in the foreground.
 
 ## Switching to Firebase Later (Without Breaking Boundaries)
 When ready to replace mocks:
