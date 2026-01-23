@@ -1,5 +1,6 @@
+import 'dart:developer' as developer;
+
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 
 class AuthService {
   AuthService(this._auth);
@@ -7,20 +8,35 @@ class AuthService {
   final FirebaseAuth _auth;
 
   Stream<User?> authStateChanges() {
-    debugPrint('AuthService: a observar mudanças de autenticação.');
-    return _auth.authStateChanges();
+    developer.log(
+      'A observar mudanças de autenticação.',
+      name: 'AuthService',
+    );
+    return _auth.authStateChanges().map((user) {
+      developer.log(
+        'Auth state changed: ${user?.uid ?? 'null'}',
+        name: 'AuthService',
+      );
+      return user;
+    });
   }
 
   Future<UserCredential> signInWithEmailAndPassword({
     required String email,
     required String password,
   }) async {
-    debugPrint('AuthService: a iniciar sessão com email.');
+    developer.log(
+      'A iniciar sessão com email.',
+      name: 'AuthService',
+    );
     return _auth.signInWithEmailAndPassword(email: email, password: password);
   }
 
   Future<void> signOut() async {
-    debugPrint('AuthService: a terminar sessão.');
+    developer.log(
+      'A terminar sessão.',
+      name: 'AuthService',
+    );
     await _auth.signOut();
   }
 }
