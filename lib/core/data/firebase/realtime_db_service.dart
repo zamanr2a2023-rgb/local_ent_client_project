@@ -21,4 +21,12 @@ class RealtimeDbService {
       return null;
     });
   }
+
+  Future<void> setValue({
+    required String path,
+    required Map<String, dynamic> value,
+  }) async {
+    debugPrint('RealtimeDbService: a gravar dados em $path.');
+    await _database.ref(path).set(value);
+  }
 }

@@ -10,6 +10,8 @@ import '../../features/driver/data/providers/driver_repository_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
 import '../../features/onboarding/data/providers/onboarding_repository_provider.dart';
 import '../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
+import '../../features/notifications/data/providers/notification_token_repository_provider.dart';
+import '../../features/notifications/domain/providers/notification_domain_providers.dart';
 import '../../features/pricing/data/providers/pricing_repository_provider.dart';
 import '../../features/pricing/domain/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
@@ -33,6 +35,9 @@ List<Override> buildProviderOverrides() {
     }),
     onboardingRepositoryProvider.overrideWith((ref) {
       return ref.watch(onboardingRepositoryImplementationProvider);
+    }),
+    notificationTokenRepositoryProvider.overrideWith((ref) {
+      return ref.watch(notificationTokenRepositoryImplementationProvider);
     }),
     pricingRepositoryProvider.overrideWith((ref) {
       return ref.watch(pricingRepositoryImplementationProvider);

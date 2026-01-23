@@ -7,6 +7,7 @@ import 'app/config/environment_config.dart';
 import 'app/di/provider_overrides.dart';
 import 'core/data/firebase/firebase_app_initializer.dart';
 import 'core/data/firebase/firebase_messaging_background_handler.dart';
+import 'core/data/firebase/providers/firebase_messaging_initializer_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,10 +24,14 @@ void main() async {
   }
   await const FirebaseAppInitializer().initialize();
   registerFirebaseMessagingBackgroundHandler();
+  final container = ProviderContainer(
+    overrides: buildProviderOverrides(),
+  );
+  await container.read(firebaseMessagingInitializerProvider).initialize();
   debugPrint('A configurar dependências com Riverpod.');
   runApp(
-    ProviderScope(
-      overrides: buildProviderOverrides(),
+    UncontrolledProviderScope(
+      container: container,
       child: const LocalTransportApp(),
     ),
   );

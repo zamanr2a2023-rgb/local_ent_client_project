@@ -8,13 +8,39 @@ class MessagingService {
 
   final FirebaseMessaging _messaging;
 
-  Future<String?> registerToken(
-    Future<void> Function(String token) onRegister,
-  ) async {
+  Future<String?> getToken() async {
     debugPrint('MessagingService: a obter token de push.');
     final token = await _messaging.getToken();
     if (token == null) {
       debugPrint('MessagingService: token indisponível.');
+      return null;
+    }
+    debugPrint('MessagingService: token recebido.');
+    return token;
+  }
+
+  Stream<String> get onTokenRefresh {
+    debugPrint('MessagingService: a disponibilizar renovações de token.');
+    return _messaging.onTokenRefresh.map((token) {
+      debugPrint('MessagingService: token atualizado.');
+      return token;
+    });
+  }
+
+  Future<NotificationSettings> requestPermission() async {
+    debugPrint('MessagingService: a pedir permissões de notificações.');
+    final settings = await _messaging.requestPermission();
+    debugPrint(
+      'MessagingService: permissões = ${settings.authorizationStatus}.',
+    );
+    return settings;
+  }
+
+  Future<String?> registerToken(
+    Future<void> Function(String token) onRegister,
+  ) async {
+    final token = await getToken();
+    if (token == null) {
       return null;
     }
 
@@ -27,8 +53,7 @@ class MessagingService {
     Future<void> Function(String token) onRefresh,
   ) {
     debugPrint('MessagingService: a escutar renovações de token.');
-    return _messaging.onTokenRefresh.listen((token) async {
-      debugPrint('MessagingService: token atualizado.');
+    return onTokenRefresh.listen((token) async {
       await onRefresh(token);
     });
   }
