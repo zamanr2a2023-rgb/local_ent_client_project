@@ -261,7 +261,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverIncomingRequestRouteLoading => 'A calcular estimativa...';
 
   @override
-  String driverIncomingRequestRouteEstimate(String distance, String duration) {
+  String driverIncomingRequestRouteEstimate(Object distance, Object duration) {
     return '$distance km · $duration min';
   }
 
@@ -680,7 +680,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverIncomingRequestRouteLoading => 'A calcular estimativa...';
 
   @override
-  String driverIncomingRequestRouteEstimate(String distance, String duration) {
+  String driverIncomingRequestRouteEstimate(Object distance, Object duration) {
     return '$distance km · $duration min';
   }
 

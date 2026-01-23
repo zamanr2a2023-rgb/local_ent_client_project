@@ -551,7 +551,7 @@ abstract class AppLocalizations {
   ///
   /// In pt_PT, this message translates to:
   /// **'{distance} km · {duration} min'**
-  String driverIncomingRequestRouteEstimate(String distance, String duration);
+  String driverIncomingRequestRouteEstimate(Object distance, Object duration);
 
   /// No description provided for @driverIncomingRequestAccept.
   ///
