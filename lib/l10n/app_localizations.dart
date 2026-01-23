@@ -631,6 +631,12 @@ abstract class AppLocalizations {
   /// **'Iniciar viagem'**
   String get driverActiveTripStartTrip;
 
+  /// No description provided for @driverActiveTripArrivedDestination.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cheguei ao destino'**
+  String get driverActiveTripArrivedDestination;
+
   /// No description provided for @driverActiveTripUpdating.
   ///
   /// In pt_PT, this message translates to:
@@ -679,6 +685,18 @@ abstract class AppLocalizations {
   /// **'Viagem iniciada'**
   String get driverActiveTripStatusInTrip;
 
+  /// No description provided for @driverActiveTripStatusArrivedDestination.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada ao destino'**
+  String get driverActiveTripStatusArrivedDestination;
+
+  /// No description provided for @driverActiveTripStatusExtensionWindow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela de extensão'**
+  String get driverActiveTripStatusExtensionWindow;
+
   /// No description provided for @driverActiveTripMissingDriverId.
   ///
   /// In pt_PT, this message translates to:
@@ -708,6 +726,48 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível atualizar a localização.'**
   String get driverActiveTripLocationError;
+
+  /// No description provided for @driverExtensionRequestTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo extra'**
+  String get driverExtensionRequestTitle;
+
+  /// No description provided for @driverExtensionRequestWaiting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aguardar pedido do cliente.'**
+  String get driverExtensionRequestWaiting;
+
+  /// No description provided for @driverExtensionRequestPending.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cliente pediu mais tempo. Pode aceitar ou recusar.'**
+  String get driverExtensionRequestPending;
+
+  /// No description provided for @driverExtensionRequestAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo extra aceite. A contagem de espera continua.'**
+  String get driverExtensionRequestAccepted;
+
+  /// No description provided for @driverExtensionRequestDeclined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de tempo extra recusado.'**
+  String get driverExtensionRequestDeclined;
+
+  /// No description provided for @driverExtensionRequestAccept.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceitar'**
+  String get driverExtensionRequestAccept;
+
+  /// No description provided for @driverExtensionRequestDecline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusar'**
+  String get driverExtensionRequestDecline;
 
   /// No description provided for @adminHomeTitle.
   ///
@@ -1056,6 +1116,72 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Motorista'**
   String get clientTripCurrentDriverLabel;
+
+  /// No description provided for @clientTripExtensionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo extra no destino'**
+  String get clientTripExtensionTitle;
+
+  /// No description provided for @clientTripExtensionAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Podes pedir mais tempo durante a janela ativa.'**
+  String get clientTripExtensionAvailable;
+
+  /// No description provided for @clientTripExtensionRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado ao motorista.'**
+  String get clientTripExtensionRequested;
+
+  /// No description provided for @clientTripExtensionAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido aceite. O motorista vai aguardar.'**
+  String get clientTripExtensionAccepted;
+
+  /// No description provided for @clientTripExtensionDeclined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido recusado. A viagem será concluída.'**
+  String get clientTripExtensionDeclined;
+
+  /// No description provided for @clientTripExtensionExpired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A janela terminou. A viagem será concluída.'**
+  String get clientTripExtensionExpired;
+
+  /// No description provided for @clientTripExtensionCountdown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo restante: {time}'**
+  String clientTripExtensionCountdown(Object time);
+
+  /// No description provided for @clientTripExtensionRequestButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir mais tempo'**
+  String get clientTripExtensionRequestButton;
+
+  /// No description provided for @clientTripExtensionRequesting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar pedido...'**
+  String get clientTripExtensionRequesting;
+
+  /// No description provided for @clientTripExtensionRequestSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de tempo extra enviado.'**
+  String get clientTripExtensionRequestSuccess;
+
+  /// No description provided for @clientTripExtensionRequestError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível pedir tempo extra.'**
+  String get clientTripExtensionRequestError;
 }
 
 class _AppLocalizationsDelegate

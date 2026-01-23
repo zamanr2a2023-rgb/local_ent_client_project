@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_extension_request.dart';
+import '../../domain/entities/trip_extension_status.dart';
 import '../../domain/entities/trip_location.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_participants.dart';
@@ -24,6 +26,7 @@ class TripFirestoreMapper {
       pricingSnapshot: _mapPricingSnapshot(json['pricingSnapshot']),
       meteringSnapshot: _mapMeteringSnapshot(json['meteringSnapshot']),
       timestamps: _mapTimestamps(json),
+      extensionRequest: _mapExtensionRequest(json),
     );
   }
 
@@ -89,19 +92,35 @@ class TripFirestoreMapper {
     final value = json['timestamps'];
     if (value is Map) {
       return TripTimestamps(
-        createdAt: _mapDate(value['createdAt']),
-        requestedAt: _mapDate(value['requestedAt']),
-        acceptedAt: _mapDate(value['acceptedAt']),
-        arrivedAt: _mapDate(value['arrivedAt']),
-        startedAt: _mapDate(value['startedAt']),
-        completedAt: _mapDate(value['completedAt']),
-        cancelledAt: _mapDate(value['cancelledAt']),
-        updatedAt: _mapDate(value['updatedAt']),
+        createdAt: _mapDate(value['createdAt'] ?? json['createdAt']),
+        requestedAt: _mapDate(value['requestedAt'] ?? json['requestedAt']),
+        acceptedAt: _mapDate(value['acceptedAt'] ?? json['acceptedAt']),
+        arrivedAt: _mapDate(value['arrivedAt'] ?? json['arrivedAt']),
+        startedAt: _mapDate(value['startedAt'] ?? json['startedAt']),
+        arrivedDestinationAt: _mapDate(
+          value['arrivedDestinationAt'] ?? json['arrivedDestinationAt'],
+        ),
+        extensionWindowAt: _mapDate(
+          value['extensionWindowAt'] ?? json['extensionWindowAt'],
+        ),
+        completedAt: _mapDate(value['completedAt'] ?? json['completedAt']),
+        cancelledAt: _mapDate(value['cancelledAt'] ?? json['cancelledAt']),
+        updatedAt: _mapDate(value['updatedAt'] ?? json['updatedAt']),
       );
     }
     return TripTimestamps(
       createdAt: _mapDate(json['createdAt']),
+      arrivedDestinationAt: _mapDate(json['arrivedDestinationAt']),
+      extensionWindowAt: _mapDate(json['extensionWindowAt']),
       updatedAt: _mapDate(json['updatedAt']),
+    );
+  }
+
+  TripExtensionRequest _mapExtensionRequest(Map<String, dynamic> json) {
+    return TripExtensionRequest(
+      status: _mapExtensionStatus(json['extensionRequestStatus']),
+      requestedAt: _mapDate(json['extensionRequestedAt']),
+      respondedAt: _mapDate(json['extensionRespondedAt']),
     );
   }
 
@@ -211,6 +230,33 @@ class TripFirestoreMapper {
         return TripState.completed;
       default:
         return TripState.requested;
+    }
+  }
+
+  TripExtensionStatus _mapExtensionStatus(Object? value) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'requested':
+        return TripExtensionStatus.requested;
+      case 'accepted':
+        return TripExtensionStatus.accepted;
+      case 'declined':
+        return TripExtensionStatus.declined;
+      default:
+        return TripExtensionStatus.none;
+    }
+  }
+
+  String extensionStatusToValue(TripExtensionStatus status) {
+    switch (status) {
+      case TripExtensionStatus.none:
+        return 'NONE';
+      case TripExtensionStatus.requested:
+        return 'REQUESTED';
+      case TripExtensionStatus.accepted:
+        return 'ACCEPTED';
+      case TripExtensionStatus.declined:
+        return 'DECLINED';
     }
   }
 

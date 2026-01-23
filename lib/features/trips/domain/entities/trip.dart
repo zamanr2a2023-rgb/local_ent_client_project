@@ -5,6 +5,7 @@ import 'trip_pricing_snapshot.dart';
 import 'trip_state.dart';
 import 'trip_timestamps.dart';
 import 'trip_transport_type.dart';
+import 'trip_extension_request.dart';
 
 class Trip {
   final String id;
@@ -16,6 +17,7 @@ class Trip {
   final TripPricingSnapshot pricingSnapshot;
   final TripTimestamps timestamps;
   final TripMeteringSnapshot? meteringSnapshot;
+  final TripExtensionRequest extensionRequest;
 
   const Trip({
     required this.id,
@@ -27,5 +29,6 @@ class Trip {
     required this.pricingSnapshot,
     required this.timestamps,
     this.meteringSnapshot,
+    required this.extensionRequest,
   });
 }

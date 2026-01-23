@@ -23,4 +23,13 @@ abstract class TripRepository {
     required String tripId,
     required TripMeteringSnapshot snapshot,
   });
+
+  Future<void> requestTripExtension({
+    required String tripId,
+  });
+
+  Future<void> respondTripExtension({
+    required String tripId,
+    required bool isAccepted,
+  });
 }

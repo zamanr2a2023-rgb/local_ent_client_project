@@ -3,17 +3,20 @@ import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import '../entities/trip.dart';
+import '../entities/trip_extension_status.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_route_point.dart';
 import '../entities/trip_state.dart';
 import '../repositories/trip_repository.dart';
+import 'trip_extension_window_policy.dart';
 import '../usecases/transition_trip_state.dart';
 
 class TripMeteringTracker {
   TripMeteringTracker(this._tripRepository, this._transitionTripState);
 
   static const Duration _tickInterval = Duration(seconds: 15);
-  static const Duration _extensionWindow = Duration(minutes: 1);
+  final TripExtensionWindowPolicy _extensionWindowPolicy =
+      TripExtensionWindowPolicy();
 
   final TripRepository _tripRepository;
   final TransitionTripState _transitionTripState;
@@ -63,14 +66,14 @@ class TripMeteringTracker {
 
     if (trip.state == TripState.arrivedDestination) {
       _stopTicking();
-      _scheduleExtensionWindow(actorId);
+      _cancelExtensionTimer();
+      _tripStartedAt = null;
       _persistSnapshotSafely();
       return;
     }
 
     if (trip.state == TripState.extensionWindow) {
-      _cancelExtensionTimer();
-      _stopTicking();
+      _handleExtensionWindow(trip, actorId);
       _persistSnapshotSafely();
       return;
     }
@@ -161,42 +164,77 @@ class TripMeteringTracker {
     _tickTimer = null;
   }
 
-  void _scheduleExtensionWindow(String? actorId) {
+  void _scheduleExtensionCompletion(
+    Trip trip,
+    String? actorId,
+  ) {
     if (_extensionTimer != null) {
       return;
     }
-    final trip = _trip;
-    if (trip == null) {
-      return;
-    }
+    final remaining = _extensionWindowPolicy.remaining(
+      trip.timestamps.extensionWindowAt,
+      DateTime.now(),
+    );
     developer.log(
-      'A iniciar janela de extensão para ${trip.id}.',
+      'A iniciar temporizador da janela de extensão para ${trip.id}.',
       name: 'TripMeteringTracker',
     );
-    _extensionTimer = Timer(_extensionWindow, () async {
+    if (remaining == Duration.zero) {
+      _completeExtensionWindow(trip, actorId);
+      return;
+    }
+    _extensionTimer = Timer(remaining, () async {
       final currentTrip = _trip;
       if (currentTrip == null ||
-          currentTrip.state != TripState.arrivedDestination ||
+          currentTrip.state != TripState.extensionWindow ||
           actorId == null) {
         return;
       }
-      try {
-        await _transitionTripState(
-          tripId: currentTrip.id,
-          toState: TripState.extensionWindow,
-          actorId: actorId,
-        );
-        developer.log(
-          'Janela de extensão iniciada para ${currentTrip.id}.',
-          name: 'TripMeteringTracker',
-        );
-      } catch (error) {
-        developer.log(
-          'Erro ao iniciar janela de extensão: $error',
-          name: 'TripMeteringTracker',
-        );
-      }
+      _completeExtensionWindow(currentTrip, actorId);
     });
+  }
+
+  void _completeExtensionWindow(Trip trip, String? actorId) {
+    if (actorId == null) {
+      return;
+    }
+    developer.log(
+      'Janela de extensão terminada para ${trip.id}.',
+      name: 'TripMeteringTracker',
+    );
+    _transitionTripState(
+      tripId: trip.id,
+      toState: TripState.completed,
+      actorId: actorId,
+    ).catchError((error) {
+      developer.log(
+        'Erro ao concluir viagem após extensão: $error',
+        name: 'TripMeteringTracker',
+      );
+    });
+  }
+
+  void _handleExtensionWindow(Trip trip, String? actorId) {
+    if (trip.extensionRequest.status == TripExtensionStatus.accepted) {
+      _cancelExtensionTimer();
+      _startExtensionWaiting(trip.extensionRequest.respondedAt);
+      _ensureTicking();
+      return;
+    }
+    _stopTicking();
+    _scheduleExtensionCompletion(trip, actorId);
+  }
+
+  void _startExtensionWaiting(DateTime? respondedAt) {
+    if (_waitStartedAt != null) {
+      return;
+    }
+    _waitStartedAt = respondedAt ?? DateTime.now();
+    _tripStartedAt = null;
+    developer.log(
+      'A iniciar contagem de espera após extensão.',
+      name: 'TripMeteringTracker',
+    );
   }
 
   void _persistSnapshotSafely() {
