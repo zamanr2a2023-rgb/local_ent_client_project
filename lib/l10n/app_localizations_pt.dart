@@ -294,6 +294,69 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar o pedido.';
 
   @override
+  String get driverActiveTripPickupLabel => 'Local de recolha';
+
+  @override
+  String get driverActiveTripRouteLabel => 'Rota até à recolha';
+
+  @override
+  String get driverActiveTripRouteLoading => 'A calcular rota...';
+
+  @override
+  String driverActiveTripRouteEstimate(Object distance, Object duration) {
+    return '$distance km · $duration min';
+  }
+
+  @override
+  String get driverActiveTripMarkArrived => 'Marcar chegada';
+
+  @override
+  String get driverActiveTripStartTrip => 'Iniciar viagem';
+
+  @override
+  String get driverActiveTripUpdating => 'A atualizar viagem...';
+
+  @override
+  String get driverActiveTripMapLoading => 'A carregar rota...';
+
+  @override
+  String get driverActiveTripMapMissingKey => 'Ative o mapa para ver a rota.';
+
+  @override
+  String get driverActiveTripPickupMarker => 'Recolha';
+
+  @override
+  String get driverActiveTripDriverMarker => 'Motorista';
+
+  @override
+  String get driverActiveTripStatusEnRoute => 'A caminho da recolha';
+
+  @override
+  String get driverActiveTripStatusArrived => 'Chegou ao local de recolha';
+
+  @override
+  String get driverActiveTripStatusInTrip => 'Viagem iniciada';
+
+  @override
+  String get driverActiveTripMissingDriverId =>
+      'Inicie sessão para ver a viagem ativa.';
+
+  @override
+  String get driverActiveTripLoadError =>
+      'Não foi possível carregar a viagem ativa.';
+
+  @override
+  String get driverActiveTripRouteError => 'Não foi possível calcular a rota.';
+
+  @override
+  String get driverActiveTripActionError =>
+      'Não foi possível atualizar a viagem.';
+
+  @override
+  String get driverActiveTripLocationError =>
+      'Não foi possível atualizar a localização.';
+
+  @override
   String get adminHomeTitle => 'Área de administração';
 
   @override
@@ -775,6 +838,69 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverIncomingRequestActionError =>
       'Não foi possível atualizar o pedido.';
+
+  @override
+  String get driverActiveTripPickupLabel => 'Local de recolha';
+
+  @override
+  String get driverActiveTripRouteLabel => 'Rota até à recolha';
+
+  @override
+  String get driverActiveTripRouteLoading => 'A calcular rota...';
+
+  @override
+  String driverActiveTripRouteEstimate(Object distance, Object duration) {
+    return '$distance km · $duration min';
+  }
+
+  @override
+  String get driverActiveTripMarkArrived => 'Marcar chegada';
+
+  @override
+  String get driverActiveTripStartTrip => 'Iniciar viagem';
+
+  @override
+  String get driverActiveTripUpdating => 'A atualizar viagem...';
+
+  @override
+  String get driverActiveTripMapLoading => 'A carregar rota...';
+
+  @override
+  String get driverActiveTripMapMissingKey => 'Ative o mapa para ver a rota.';
+
+  @override
+  String get driverActiveTripPickupMarker => 'Recolha';
+
+  @override
+  String get driverActiveTripDriverMarker => 'Motorista';
+
+  @override
+  String get driverActiveTripStatusEnRoute => 'A caminho da recolha';
+
+  @override
+  String get driverActiveTripStatusArrived => 'Chegou ao local de recolha';
+
+  @override
+  String get driverActiveTripStatusInTrip => 'Viagem iniciada';
+
+  @override
+  String get driverActiveTripMissingDriverId =>
+      'Inicie sessão para ver a viagem ativa.';
+
+  @override
+  String get driverActiveTripLoadError =>
+      'Não foi possível carregar a viagem ativa.';
+
+  @override
+  String get driverActiveTripRouteError => 'Não foi possível calcular a rota.';
+
+  @override
+  String get driverActiveTripActionError =>
+      'Não foi possível atualizar a viagem.';
+
+  @override
+  String get driverActiveTripLocationError =>
+      'Não foi possível atualizar a localização.';
 
   @override
   String get adminHomeTitle => 'Área de administração';

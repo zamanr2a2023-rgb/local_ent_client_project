@@ -595,6 +595,120 @@ abstract class AppLocalizations {
   /// **'Não foi possível atualizar o pedido.'**
   String get driverIncomingRequestActionError;
 
+  /// No description provided for @driverActiveTripPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local de recolha'**
+  String get driverActiveTripPickupLabel;
+
+  /// No description provided for @driverActiveTripRouteLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rota até à recolha'**
+  String get driverActiveTripRouteLabel;
+
+  /// No description provided for @driverActiveTripRouteLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular rota...'**
+  String get driverActiveTripRouteLoading;
+
+  /// No description provided for @driverActiveTripRouteEstimate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distance} km · {duration} min'**
+  String driverActiveTripRouteEstimate(Object distance, Object duration);
+
+  /// No description provided for @driverActiveTripMarkArrived.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcar chegada'**
+  String get driverActiveTripMarkArrived;
+
+  /// No description provided for @driverActiveTripStartTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar viagem'**
+  String get driverActiveTripStartTrip;
+
+  /// No description provided for @driverActiveTripUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar viagem...'**
+  String get driverActiveTripUpdating;
+
+  /// No description provided for @driverActiveTripMapLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar rota...'**
+  String get driverActiveTripMapLoading;
+
+  /// No description provided for @driverActiveTripMapMissingKey.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ative o mapa para ver a rota.'**
+  String get driverActiveTripMapMissingKey;
+
+  /// No description provided for @driverActiveTripPickupMarker.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get driverActiveTripPickupMarker;
+
+  /// No description provided for @driverActiveTripDriverMarker.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get driverActiveTripDriverMarker;
+
+  /// No description provided for @driverActiveTripStatusEnRoute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A caminho da recolha'**
+  String get driverActiveTripStatusEnRoute;
+
+  /// No description provided for @driverActiveTripStatusArrived.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegou ao local de recolha'**
+  String get driverActiveTripStatusArrived;
+
+  /// No description provided for @driverActiveTripStatusInTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem iniciada'**
+  String get driverActiveTripStatusInTrip;
+
+  /// No description provided for @driverActiveTripMissingDriverId.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inicie sessão para ver a viagem ativa.'**
+  String get driverActiveTripMissingDriverId;
+
+  /// No description provided for @driverActiveTripLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a viagem ativa.'**
+  String get driverActiveTripLoadError;
+
+  /// No description provided for @driverActiveTripRouteError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível calcular a rota.'**
+  String get driverActiveTripRouteError;
+
+  /// No description provided for @driverActiveTripActionError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a viagem.'**
+  String get driverActiveTripActionError;
+
+  /// No description provided for @driverActiveTripLocationError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a localização.'**
+  String get driverActiveTripLocationError;
+
   /// No description provided for @adminHomeTitle.
   ///
   /// In pt_PT, this message translates to:
