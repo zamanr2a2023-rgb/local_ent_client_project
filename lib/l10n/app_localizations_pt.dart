@@ -84,6 +84,41 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aqui encontrará as próximas viagens e o estado das reservas.';
 
   @override
+  String get clientDashboardGreeting => 'Olá.';
+
+  @override
+  String get clientDashboardBalanceLabel => 'Saldo atual';
+
+  @override
+  String get clientDashboardBalanceLoading => 'A carregar saldo...';
+
+  @override
+  String get clientDashboardBalanceEmpty => 'Sem saldo registado.';
+
+  @override
+  String get clientDashboardBalanceError =>
+      'Não foi possível carregar o saldo.';
+
+  @override
+  String get clientDashboardBalanceRetry => 'Tentar novamente';
+
+  @override
+  String get clientDashboardPrimaryCta => 'Para onde?';
+
+  @override
+  String get clientDashboardTripsCta => 'As minhas viagens';
+
+  @override
+  String get clientDashboardReservationsCta => 'Reservas';
+
+  @override
+  String get clientDashboardDebtWarningTitle => 'Limite de dívida atingido';
+
+  @override
+  String get clientDashboardDebtWarningDescription =>
+      'Regularize o saldo para pedir uma nova viagem.';
+
+  @override
   String get driverHomeTitle => 'Área do motorista';
 
   @override
@@ -304,6 +339,41 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientHomeBody =>
       'Aqui encontrará as próximas viagens e o estado das reservas.';
+
+  @override
+  String get clientDashboardGreeting => 'Olá.';
+
+  @override
+  String get clientDashboardBalanceLabel => 'Saldo atual';
+
+  @override
+  String get clientDashboardBalanceLoading => 'A carregar saldo...';
+
+  @override
+  String get clientDashboardBalanceEmpty => 'Sem saldo registado.';
+
+  @override
+  String get clientDashboardBalanceError =>
+      'Não foi possível carregar o saldo.';
+
+  @override
+  String get clientDashboardBalanceRetry => 'Tentar novamente';
+
+  @override
+  String get clientDashboardPrimaryCta => 'Para onde?';
+
+  @override
+  String get clientDashboardTripsCta => 'As minhas viagens';
+
+  @override
+  String get clientDashboardReservationsCta => 'Reservas';
+
+  @override
+  String get clientDashboardDebtWarningTitle => 'Limite de dívida atingido';
+
+  @override
+  String get clientDashboardDebtWarningDescription =>
+      'Regularize o saldo para pedir uma nova viagem.';
 
   @override
   String get driverHomeTitle => 'Área do motorista';

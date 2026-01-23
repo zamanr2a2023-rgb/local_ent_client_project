@@ -229,6 +229,72 @@ abstract class AppLocalizations {
   /// **'Aqui encontrará as próximas viagens e o estado das reservas.'**
   String get clientHomeBody;
 
+  /// No description provided for @clientDashboardGreeting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Olá.'**
+  String get clientDashboardGreeting;
+
+  /// No description provided for @clientDashboardBalanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo atual'**
+  String get clientDashboardBalanceLabel;
+
+  /// No description provided for @clientDashboardBalanceLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar saldo...'**
+  String get clientDashboardBalanceLoading;
+
+  /// No description provided for @clientDashboardBalanceEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem saldo registado.'**
+  String get clientDashboardBalanceEmpty;
+
+  /// No description provided for @clientDashboardBalanceError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o saldo.'**
+  String get clientDashboardBalanceError;
+
+  /// No description provided for @clientDashboardBalanceRetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get clientDashboardBalanceRetry;
+
+  /// No description provided for @clientDashboardPrimaryCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Para onde?'**
+  String get clientDashboardPrimaryCta;
+
+  /// No description provided for @clientDashboardTripsCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As minhas viagens'**
+  String get clientDashboardTripsCta;
+
+  /// No description provided for @clientDashboardReservationsCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reservas'**
+  String get clientDashboardReservationsCta;
+
+  /// No description provided for @clientDashboardDebtWarningTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de dívida atingido'**
+  String get clientDashboardDebtWarningTitle;
+
+  /// No description provided for @clientDashboardDebtWarningDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Regularize o saldo para pedir uma nova viagem.'**
+  String get clientDashboardDebtWarningDescription;
+
   /// No description provided for @driverHomeTitle.
   ///
   /// In pt_PT, this message translates to:

@@ -8,6 +8,8 @@ abstract class AuthRepository {
 
   Future<ProfileRole> fetchProfileRole();
 
+  String? currentUserId();
+
   Future<void> signInWithEmailPassword({
     required String email,
     required String password,
