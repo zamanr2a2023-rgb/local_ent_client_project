@@ -134,9 +134,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientDashboardCurrentTripStatusRequested => 'Pedido criado';
 
   @override
-  String get clientDashboardCurrentTripStatusAccepted => 'Motorista atribuído';
-
-  @override
   String get clientDashboardCurrentTripStatusDriverAssigned =>
       'Motorista atribuído';
 
@@ -145,28 +142,34 @@ class AppLocalizationsPt extends AppLocalizations {
       'Motorista aceitou';
 
   @override
-  String get clientDashboardCurrentTripStatusDriverEnRoute =>
-      'Motorista a caminho';
-
-  @override
   String get clientDashboardCurrentTripStatusDriverDeclined =>
       'Motorista recusou';
 
   @override
-  String get clientDashboardCurrentTripStatusArrived => 'Motorista chegou';
+  String get clientDashboardCurrentTripStatusDriverEnRoute =>
+      'Motorista a caminho';
 
   @override
-  String get clientDashboardCurrentTripStatusInProgress => 'Viagem em curso';
+  String get clientDashboardCurrentTripStatusDriverArrived =>
+      'Motorista chegou';
+
+  @override
+  String get clientDashboardCurrentTripStatusInTrip => 'Viagem em curso';
+
+  @override
+  String get clientDashboardCurrentTripStatusArrivedDestination =>
+      'Chegaste ao destino';
+
+  @override
+  String get clientDashboardCurrentTripStatusExtensionWindow =>
+      'Janela de extensão ativa';
 
   @override
   String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
 
   @override
-  String get clientDashboardCurrentTripStatusCancelled => 'Viagem cancelada';
-
-  @override
-  String get clientDashboardCurrentTripStatusUnfulfilled =>
-      'Sem motoristas disponíveis';
+  String get clientDashboardCurrentTripStatusChargeApplied =>
+      'Cobrança aplicada';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';
@@ -553,9 +556,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientDashboardCurrentTripStatusRequested => 'Pedido criado';
 
   @override
-  String get clientDashboardCurrentTripStatusAccepted => 'Motorista atribuído';
-
-  @override
   String get clientDashboardCurrentTripStatusDriverAssigned =>
       'Motorista atribuído';
 
@@ -564,28 +564,34 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Motorista aceitou';
 
   @override
-  String get clientDashboardCurrentTripStatusDriverEnRoute =>
-      'Motorista a caminho';
-
-  @override
   String get clientDashboardCurrentTripStatusDriverDeclined =>
       'Motorista recusou';
 
   @override
-  String get clientDashboardCurrentTripStatusArrived => 'Motorista chegou';
+  String get clientDashboardCurrentTripStatusDriverEnRoute =>
+      'Motorista a caminho';
 
   @override
-  String get clientDashboardCurrentTripStatusInProgress => 'Viagem em curso';
+  String get clientDashboardCurrentTripStatusDriverArrived =>
+      'Motorista chegou';
+
+  @override
+  String get clientDashboardCurrentTripStatusInTrip => 'Viagem em curso';
+
+  @override
+  String get clientDashboardCurrentTripStatusArrivedDestination =>
+      'Chegaste ao destino';
+
+  @override
+  String get clientDashboardCurrentTripStatusExtensionWindow =>
+      'Janela de extensão ativa';
 
   @override
   String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
 
   @override
-  String get clientDashboardCurrentTripStatusCancelled => 'Viagem cancelada';
-
-  @override
-  String get clientDashboardCurrentTripStatusUnfulfilled =>
-      'Sem motoristas disponíveis';
+  String get clientDashboardCurrentTripStatusChargeApplied =>
+      'Cobrança aplicada';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';

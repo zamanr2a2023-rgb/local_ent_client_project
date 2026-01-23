@@ -222,26 +222,26 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
   switch (state) {
     case TripState.requested:
       return l10n.clientDashboardCurrentTripStatusRequested;
-    case TripState.accepted:
-      return l10n.clientDashboardCurrentTripStatusAccepted;
     case TripState.driverAssigned:
       return l10n.clientDashboardCurrentTripStatusDriverAssigned;
     case TripState.driverAccepted:
       return l10n.clientDashboardCurrentTripStatusDriverAccepted;
-    case TripState.driverEnRoute:
-      return l10n.clientDashboardCurrentTripStatusDriverEnRoute;
     case TripState.driverDeclined:
       return l10n.clientDashboardCurrentTripStatusDriverDeclined;
-    case TripState.arrived:
-      return l10n.clientDashboardCurrentTripStatusArrived;
-    case TripState.inProgress:
-      return l10n.clientDashboardCurrentTripStatusInProgress;
+    case TripState.driverEnRoute:
+      return l10n.clientDashboardCurrentTripStatusDriverEnRoute;
+    case TripState.driverArrived:
+      return l10n.clientDashboardCurrentTripStatusDriverArrived;
+    case TripState.inTrip:
+      return l10n.clientDashboardCurrentTripStatusInTrip;
+    case TripState.arrivedDestination:
+      return l10n.clientDashboardCurrentTripStatusArrivedDestination;
+    case TripState.extensionWindow:
+      return l10n.clientDashboardCurrentTripStatusExtensionWindow;
     case TripState.completed:
       return l10n.clientDashboardCurrentTripStatusCompleted;
-    case TripState.cancelled:
-      return l10n.clientDashboardCurrentTripStatusCancelled;
-    case TripState.unfulfilled:
-      return l10n.clientDashboardCurrentTripStatusUnfulfilled;
+    case TripState.chargeApplied:
+      return l10n.clientDashboardCurrentTripStatusChargeApplied;
   }
 }
 

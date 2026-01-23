@@ -170,7 +170,8 @@ class DriverIncomingRequestController
 
   Future<void> accept() async {
     final trip = state.trip;
-    if (trip == null) {
+    final driverId = _driverId;
+    if (trip == null || driverId == null) {
       return;
     }
     developer.log(
@@ -179,7 +180,7 @@ class DriverIncomingRequestController
     );
     state = state.copyWith(isActionLoading: true, clearError: true);
     try {
-      await acceptAssignedTrip(tripId: trip.id);
+      await acceptAssignedTrip(tripId: trip.id, driverId: driverId);
       state = state.copyWith(isActionLoading: false);
     } catch (error) {
       developer.log(

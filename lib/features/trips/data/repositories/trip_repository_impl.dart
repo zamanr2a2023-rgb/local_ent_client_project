@@ -84,10 +84,22 @@ class TripRepositoryImpl implements TripRepository {
           'driverAssignedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverAccepted)
           'driverAcceptedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverEnRoute)
+          'driverEnRouteAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverArrived)
+          'driverArrivedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.inTrip)
+          'inTripAt': FieldValue.serverTimestamp(),
+        if (state == TripState.arrivedDestination)
+          'arrivedDestinationAt': FieldValue.serverTimestamp(),
+        if (state == TripState.extensionWindow)
+          'extensionWindowAt': FieldValue.serverTimestamp(),
+        if (state == TripState.completed)
+          'completedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.chargeApplied)
+          'chargeAppliedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverDeclined)
           'driverDeclinedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.unfulfilled)
-          'unfulfilledAt': FieldValue.serverTimestamp(),
       },
     );
   }

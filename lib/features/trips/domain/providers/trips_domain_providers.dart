@@ -6,11 +6,13 @@ import '../repositories/trip_repository.dart';
 import '../repositories/trip_assignment_repository.dart';
 import '../repositories/trips_repository.dart';
 import '../services/trip_id_generator.dart';
+import '../services/trip_state_machine.dart';
 import '../usecases/accept_assigned_trip.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
 import '../usecases/request_trip.dart';
+import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
@@ -53,12 +55,12 @@ final watchIncomingTripForDriverProvider =
 });
 
 final acceptAssignedTripProvider = Provider<AcceptAssignedTrip>((ref) {
-  return AcceptAssignedTrip(ref.watch(tripRepositoryProvider));
+  return AcceptAssignedTrip(ref.watch(transitionTripStateProvider));
 });
 
 final declineAssignedTripProvider = Provider<DeclineAssignedTrip>((ref) {
   return DeclineAssignedTrip(
-    ref.watch(tripRepositoryProvider),
+    ref.watch(transitionTripStateProvider),
     ref.watch(tripAssignmentRepositoryProvider),
   );
 });
@@ -68,5 +70,14 @@ final requestTripProvider = Provider<RequestTrip>((ref) {
     ref.watch(tripRepositoryProvider),
     ref.watch(tripEventRepositoryProvider),
     ref.watch(tripIdGeneratorProvider),
+  );
+});
+
+final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
+  return TransitionTripState(
+    ref.watch(tripRepositoryProvider),
+    ref.watch(tripEventRepositoryProvider),
+    ref.watch(tripIdGeneratorProvider),
+    const TripStateMachine(),
   );
 });

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 import '../../../../core/data/firebase/auth_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';

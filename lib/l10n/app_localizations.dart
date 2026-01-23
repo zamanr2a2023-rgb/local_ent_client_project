@@ -325,12 +325,6 @@ abstract class AppLocalizations {
   /// **'Pedido criado'**
   String get clientDashboardCurrentTripStatusRequested;
 
-  /// No description provided for @clientDashboardCurrentTripStatusAccepted.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista atribuído'**
-  String get clientDashboardCurrentTripStatusAccepted;
-
   /// No description provided for @clientDashboardCurrentTripStatusDriverAssigned.
   ///
   /// In pt_PT, this message translates to:
@@ -343,29 +337,41 @@ abstract class AppLocalizations {
   /// **'Motorista aceitou'**
   String get clientDashboardCurrentTripStatusDriverAccepted;
 
-  /// No description provided for @clientDashboardCurrentTripStatusDriverEnRoute.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Motorista a caminho'**
-  String get clientDashboardCurrentTripStatusDriverEnRoute;
-
   /// No description provided for @clientDashboardCurrentTripStatusDriverDeclined.
   ///
   /// In pt_PT, this message translates to:
   /// **'Motorista recusou'**
   String get clientDashboardCurrentTripStatusDriverDeclined;
 
-  /// No description provided for @clientDashboardCurrentTripStatusArrived.
+  /// No description provided for @clientDashboardCurrentTripStatusDriverEnRoute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista a caminho'**
+  String get clientDashboardCurrentTripStatusDriverEnRoute;
+
+  /// No description provided for @clientDashboardCurrentTripStatusDriverArrived.
   ///
   /// In pt_PT, this message translates to:
   /// **'Motorista chegou'**
-  String get clientDashboardCurrentTripStatusArrived;
+  String get clientDashboardCurrentTripStatusDriverArrived;
 
-  /// No description provided for @clientDashboardCurrentTripStatusInProgress.
+  /// No description provided for @clientDashboardCurrentTripStatusInTrip.
   ///
   /// In pt_PT, this message translates to:
   /// **'Viagem em curso'**
-  String get clientDashboardCurrentTripStatusInProgress;
+  String get clientDashboardCurrentTripStatusInTrip;
+
+  /// No description provided for @clientDashboardCurrentTripStatusArrivedDestination.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegaste ao destino'**
+  String get clientDashboardCurrentTripStatusArrivedDestination;
+
+  /// No description provided for @clientDashboardCurrentTripStatusExtensionWindow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela de extensão ativa'**
+  String get clientDashboardCurrentTripStatusExtensionWindow;
 
   /// No description provided for @clientDashboardCurrentTripStatusCompleted.
   ///
@@ -373,17 +379,11 @@ abstract class AppLocalizations {
   /// **'Viagem concluída'**
   String get clientDashboardCurrentTripStatusCompleted;
 
-  /// No description provided for @clientDashboardCurrentTripStatusCancelled.
+  /// No description provided for @clientDashboardCurrentTripStatusChargeApplied.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Viagem cancelada'**
-  String get clientDashboardCurrentTripStatusCancelled;
-
-  /// No description provided for @clientDashboardCurrentTripStatusUnfulfilled.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Sem motoristas disponíveis'**
-  String get clientDashboardCurrentTripStatusUnfulfilled;
+  /// **'Cobrança aplicada'**
+  String get clientDashboardCurrentTripStatusChargeApplied;
 
   /// No description provided for @tripRequestTitle.
   ///
