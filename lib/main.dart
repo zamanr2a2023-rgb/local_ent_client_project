@@ -9,6 +9,10 @@ import 'core/data/firebase/firebase_app_initializer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   debugPrint('Local Transport app starting');
   debugPrint('Ambiente ativo: ${EnvironmentConfig.flavorName}.');
   if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
@@ -16,12 +20,8 @@ void main() async {
       'Chave Google Maps não configurada para ${EnvironmentConfig.flavorName}.',
     );
   }
-  debugPrint('A configurar dependências com Riverpod.');
   await const FirebaseAppInitializer().initialize();
-  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  debugPrint('A configurar dependências com Riverpod.');
   runApp(
     ProviderScope(
       overrides: buildProviderOverrides(),
