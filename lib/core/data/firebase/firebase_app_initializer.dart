@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../app/config/environment_config.dart';
+import '../../../firebase_options.dart';
 
 class FirebaseAppInitializer {
   const FirebaseAppInitializer();
@@ -10,7 +11,9 @@ class FirebaseAppInitializer {
     debugPrint(
       'FirebaseAppInitializer: a iniciar para ${EnvironmentConfig.flavorName}.',
     );
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     debugPrint('FirebaseAppInitializer: inicialização concluída.');
   }
 }
