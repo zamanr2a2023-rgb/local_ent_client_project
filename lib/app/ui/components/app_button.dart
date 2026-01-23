@@ -12,7 +12,7 @@ class AppPrimaryButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +22,8 @@ class AppPrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.brand,
           foregroundColor: AppColors.surface,
+          disabledBackgroundColor: AppColors.brand.withValues(alpha: 0.4),
+          disabledForegroundColor: AppColors.surface.withValues(alpha: 0.7),
           padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.s16,
           ),
