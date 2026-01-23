@@ -38,6 +38,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_bloc: ^9.1.0
   flutter_riverpod: ^2.6.1
+  shared_preferences: ^2.2.2
   http: ^1.2.2
   google_maps_flutter: ^2.10.0
   permission_handler: ^11.3.1
