@@ -3,10 +3,8 @@ import 'package:flutter/foundation.dart';
 
 typedef FromFirestore<T> = T Function(Map<String, dynamic> json);
 typedef ToFirestore<T> = Map<String, dynamic> Function(T value);
-typedef FromFirestoreCollection<T> = T Function(
-  Map<String, dynamic> json,
-  String id,
-);
+typedef FromFirestoreCollection<T> =
+    T Function(Map<String, dynamic> json, String id);
 
 class FirestoreService {
   FirestoreService(this._firestore);
@@ -58,5 +56,10 @@ class FirestoreService {
         .where((doc) => doc.data().isNotEmpty)
         .map((doc) => fromFirestore(doc.data(), doc.id))
         .toList();
+  }
+
+  String generateDocumentId(String collectionPath) {
+    debugPrint('FirestoreService: a gerar id em $collectionPath.');
+    return _firestore.collection(collectionPath).doc().id;
   }
 }

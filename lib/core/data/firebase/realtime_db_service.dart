@@ -7,7 +7,7 @@ class RealtimeDbService {
   final FirebaseDatabase _database;
 
   Stream<Map<String, dynamic>?> streamDriverLocation(String driverId) {
-    final path = '/drivers/$driverId/location';
+    final path = '/driverLocations/$driverId';
     debugPrint(
       'RealtimeDbService: a subscrever localização do condutor em $path.',
     );

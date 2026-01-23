@@ -11,6 +11,9 @@ import '../../features/client/data/providers/places_repository_provider.dart';
 import '../../features/client/data/providers/transport_type_repository_provider.dart';
 import '../../features/client/domain/providers/client_domain_providers.dart';
 import '../../features/driver/data/providers/driver_repository_provider.dart';
+import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_status_store_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
 import '../../features/onboarding/data/providers/onboarding_repository_provider.dart';
 import '../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
@@ -22,7 +25,10 @@ import '../../features/pricing/domain/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/domain/providers/reports_domain_providers.dart';
 import '../../features/trips/data/providers/trips_repository_provider.dart';
+import '../../features/trips/data/providers/trip_event_repository_provider.dart';
+import '../../features/trips/data/providers/trip_id_generator_provider.dart';
 import '../../features/trips/data/providers/trip_route_repository_provider.dart';
+import '../../features/trips/data/providers/trip_repository_provider.dart';
 import '../../features/trips/domain/providers/trips_domain_providers.dart';
 
 List<Override> buildProviderOverrides() {
@@ -51,6 +57,15 @@ List<Override> buildProviderOverrides() {
     driverRepositoryProvider.overrideWith((ref) {
       return ref.watch(driverRepositoryImplementationProvider);
     }),
+    driverLocationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverLocationRepositoryImplementationProvider);
+    }),
+    driverDeviceLocationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverDeviceLocationRepositoryImplementationProvider);
+    }),
+    driverStatusStoreProvider.overrideWith((ref) {
+      return ref.watch(driverStatusStoreImplementationProvider);
+    }),
     onboardingRepositoryProvider.overrideWith((ref) {
       return ref.watch(onboardingRepositoryImplementationProvider);
     }),
@@ -71,6 +86,15 @@ List<Override> buildProviderOverrides() {
     }),
     tripRouteRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripRouteRepositoryImplementationProvider);
+    }),
+    tripRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripRepositoryImplementationProvider);
+    }),
+    tripEventRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripEventRepositoryImplementationProvider);
+    }),
+    tripIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(tripIdGeneratorImplementationProvider);
     }),
   ];
 }
