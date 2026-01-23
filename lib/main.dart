@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +29,7 @@ void main() async {
   final container = ProviderContainer(
     overrides: buildProviderOverrides(),
   );
-  await container.read(firebaseMessagingInitializerProvider).initialize();
+  unawaited(_initializeMessaging(container));
   debugPrint('A configurar dependências com Riverpod.');
   runApp(
     UncontrolledProviderScope(
@@ -35,4 +37,15 @@ void main() async {
       child: const LocalTransportApp(),
     ),
   );
+}
+
+Future<void> _initializeMessaging(ProviderContainer container) async {
+  debugPrint('A iniciar configuração de notificações em segundo plano.');
+  try {
+    await container.read(firebaseMessagingInitializerProvider).initialize();
+    debugPrint('Configuração de notificações concluída.');
+  } catch (error, stackTrace) {
+    debugPrint('Falha ao configurar notificações: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
 }
