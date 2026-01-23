@@ -39,14 +39,9 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   AuthStatus _mapUserToStatus(User? user) {
-    final status = AuthStatus(
+    return AuthStatus(
       isAvailable: user != null,
       role: ProfileRole.client,
     );
-    developer.log(
-      'Auth state changed: ${user?.uid ?? 'null'}',
-      name: 'AuthService',
-    );
-    return status;
   }
 }
