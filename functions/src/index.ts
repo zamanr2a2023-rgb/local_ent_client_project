@@ -49,7 +49,10 @@ type DriverCandidate = {
 };
 
 export const assignDriverOnTripCreation = onDocumentCreated(
-  "trips/{tripId}",
+  {
+    document: "trips/{tripId}",
+    region: "europe-southwest1",
+  },
   async (event) => {
     const snapshot = event.data;
     if (!snapshot) {
