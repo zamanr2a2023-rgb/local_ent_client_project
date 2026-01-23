@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
@@ -164,6 +165,11 @@ class _MapView extends StatelessWidget {
     final pickupLng = draft?.pickupLongitude;
     final destinationLat = draft?.destinationLatitude;
     final destinationLng = draft?.destinationLongitude;
+    if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
+      return const _MapPlaceholder(
+        message: 'Mapa indisponível sem chave Google Maps.',
+      );
+    }
     if (pickupLat == null ||
         pickupLng == null ||
         destinationLat == null ||

@@ -77,6 +77,9 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         isLoading: false,
         errorMessage:
             'Confirma a recolha e o tipo de transporte para continuar.',
+        route: null,
+        tariff: null,
+        estimatedTotalCents: null,
       );
       return;
     }
@@ -132,10 +135,16 @@ final tripPreviewProvider =
     StateNotifierProvider.autoDispose<TripPreviewController, TripPreviewState>(
         (ref) {
   final draft = ref.watch(tripDraftProvider);
-  return TripPreviewController(
+  final controller = TripPreviewController(
     getTripRoute: ref.watch(getTripRouteProvider),
     getCurrentTariff: ref.watch(getCurrentTariffProvider),
     estimateTripPrice: ref.watch(estimateTripPriceProvider),
     draft: draft,
   );
+  ref.listen<TripDraft?>(tripDraftProvider, (previous, next) {
+    if (previous != next) {
+      unawaited(controller.loadPreview(next));
+    }
+  });
+  return controller;
 });
