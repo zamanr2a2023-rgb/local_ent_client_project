@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../repositories/auth_repository.dart';
 import '../usecases/get_auth_status.dart';
 import '../usecases/get_profile_role.dart';
+import '../usecases/derive_auth_destination.dart';
 import '../usecases/resolve_auth_destination.dart';
 import '../usecases/send_password_reset_email.dart';
 import '../usecases/sign_in_with_email_password.dart';
@@ -23,6 +24,10 @@ final watchAuthStatusProvider = Provider<WatchAuthStatus>((ref) {
 
 final getProfileRoleProvider = Provider<GetProfileRole>((ref) {
   return GetProfileRole(ref.watch(authRepositoryProvider));
+});
+
+final deriveAuthDestinationProvider = Provider<DeriveAuthDestination>((ref) {
+  return const DeriveAuthDestination();
 });
 
 final resolveAuthDestinationProvider = Provider<ResolveAuthDestination>((ref) {
