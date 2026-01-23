@@ -7,6 +7,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 import '../../features/admin/presentation/screens/admin_home_shell.dart';
 import '../../features/auth/domain/entities/auth_destination.dart';
 import '../../features/auth/presentation/providers/auth_destination_provider.dart';
+import '../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../../features/auth/presentation/screens/auth_screen.dart';
 import '../../features/client/presentation/screens/client_home_shell.dart';
 import '../../features/driver/presentation/screens/driver_home_shell.dart';
@@ -47,7 +48,10 @@ class RoleBasedHomeShell extends ConsumerWidget {
           stackTrace: stackTrace,
         );
         return _AuthErrorState(
-          onRetry: () => ref.invalidate(authDestinationProvider),
+          onRetry: () {
+            ref.invalidate(authStatusProvider);
+            ref.invalidate(authDestinationProvider);
+          },
         );
       },
       loading: () => const _AuthLoadingState(),
