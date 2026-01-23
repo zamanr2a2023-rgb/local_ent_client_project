@@ -99,7 +99,7 @@ class _ClientTripDestinationScreenState
       'Destino confirmado (${target.latitude}, ${target.longitude}).',
       name: 'ClientTripDestinationScreen',
     );
-    Navigator.of(context).pushNamed('/client/trip/transport');
+    Navigator.of(context).pushNamed('/client/trip/pickup');
   }
 }
 

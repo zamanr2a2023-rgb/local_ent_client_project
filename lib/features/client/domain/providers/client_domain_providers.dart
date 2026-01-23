@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/balance_repository.dart';
 import '../repositories/client_repository.dart';
+import '../repositories/location_repository.dart';
 import '../repositories/places_repository.dart';
 import '../repositories/transport_type_repository.dart';
+import '../usecases/get_current_location_place.dart';
 import '../usecases/get_default_transport_type.dart';
 import '../usecases/get_place_details.dart';
 import '../usecases/get_place_suggestions.dart';
@@ -21,6 +23,10 @@ final balanceRepositoryProvider = Provider<BalanceRepository>((ref) {
 
 final placesRepositoryProvider = Provider<PlacesRepository>((ref) {
   throw UnimplementedError('PlacesRepository deve ser fornecido.');
+});
+
+final locationRepositoryProvider = Provider<LocationRepository>((ref) {
+  throw UnimplementedError('LocationRepository deve ser fornecido.');
 });
 
 final transportTypeRepositoryProvider =
@@ -42,6 +48,14 @@ final getPlaceSuggestionsProvider = Provider<GetPlaceSuggestions>((ref) {
 
 final getPlaceDetailsProvider = Provider<GetPlaceDetails>((ref) {
   return GetPlaceDetails(ref.watch(placesRepositoryProvider));
+});
+
+final getCurrentLocationPlaceProvider =
+    Provider<GetCurrentLocationPlace>((ref) {
+  return GetCurrentLocationPlace(
+    ref.watch(locationRepositoryProvider),
+    ref.watch(placesRepositoryProvider),
+  );
 });
 
 final getTransportTypesProvider = Provider<GetTransportTypes>((ref) {

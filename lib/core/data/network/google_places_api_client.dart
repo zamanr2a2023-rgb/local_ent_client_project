@@ -83,4 +83,42 @@ class GooglePlacesApiClient {
     }
     return payload;
   }
+
+  Future<Map<String, dynamic>> fetchReverseGeocode({
+    required double latitude,
+    required double longitude,
+    String language = 'pt-PT',
+  }) async {
+    final uri = Uri.https(
+      'maps.googleapis.com',
+      '/maps/api/geocode/json',
+      <String, String>{
+        'latlng': '$latitude,$longitude',
+        'key': _apiKey,
+        'language': language,
+      },
+    );
+    developer.log(
+      'A obter morada por coordenadas.',
+      name: 'GooglePlacesApiClient',
+    );
+    final response = await _client.get(uri);
+    if (response.statusCode != 200) {
+      developer.log(
+        'Erro HTTP ${response.statusCode} ao obter geocódigo.',
+        name: 'GooglePlacesApiClient',
+      );
+      throw Exception('Erro ao obter localização.');
+    }
+    final Map<String, dynamic> payload =
+        json.decode(response.body) as Map<String, dynamic>;
+    if (payload['status'] != 'OK') {
+      developer.log(
+        'Resposta inválida do Google Geocoding: ${payload['status']}.',
+        name: 'GooglePlacesApiClient',
+      );
+      throw Exception('Erro no serviço de localização.');
+    }
+    return payload;
+  }
 }
