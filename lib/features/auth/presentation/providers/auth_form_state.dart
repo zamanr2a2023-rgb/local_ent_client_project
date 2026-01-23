@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum AuthFormStatus { idle, loading, error }
+enum AuthFormStatus { idle, loading, success, error }
 
 enum AuthFormError { missingFields, requestFailed }
 

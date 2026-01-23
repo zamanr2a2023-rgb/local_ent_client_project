@@ -49,6 +49,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authErrorRetry => 'Tentar novamente';
 
   @override
+  String get profileMissingTitle => 'Perfil em falta';
+
+  @override
+  String get profileMissingDescription =>
+      'Não encontrámos o seu perfil. Sem ele não é possível continuar.';
+
+  @override
+  String get profileMissingStepOne =>
+      'Confirme com o suporte que o seu perfil foi criado.';
+
+  @override
+  String get profileMissingStepTwo =>
+      'Se acabou de criar a conta, aguarde alguns minutos e volte a tentar.';
+
+  @override
+  String get profileMissingStepThree =>
+      'Se o problema persistir, termine sessão e entre novamente.';
+
+  @override
+  String get profileMissingPrimaryAction => 'Terminar sessão';
+
+  @override
+  String get profileMissingSecondaryAction => 'Tentar novamente';
+
+  @override
   String get clientHomeTitle => 'Área do cliente';
 
   @override
@@ -184,6 +209,31 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get authErrorRetry => 'Tentar novamente';
+
+  @override
+  String get profileMissingTitle => 'Perfil em falta';
+
+  @override
+  String get profileMissingDescription =>
+      'Não encontrámos o seu perfil. Sem ele não é possível continuar.';
+
+  @override
+  String get profileMissingStepOne =>
+      'Confirme com o suporte que o seu perfil foi criado.';
+
+  @override
+  String get profileMissingStepTwo =>
+      'Se acabou de criar a conta, aguarde alguns minutos e volte a tentar.';
+
+  @override
+  String get profileMissingStepThree =>
+      'Se o problema persistir, termine sessão e entre novamente.';
+
+  @override
+  String get profileMissingPrimaryAction => 'Terminar sessão';
+
+  @override
+  String get profileMissingSecondaryAction => 'Tentar novamente';
 
   @override
   String get clientHomeTitle => 'Área do cliente';

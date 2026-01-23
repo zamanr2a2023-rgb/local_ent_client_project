@@ -3,14 +3,24 @@ import 'dart:developer' as developer;
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/data/firebase/auth_service.dart';
+import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/auth_status.dart';
 import '../../domain/entities/profile_role.dart';
+import '../../domain/entities/user_profile.dart';
+import '../../domain/exceptions/user_profile_exceptions.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../mappers/user_profile_firestore_mapper.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._authService);
+  AuthRepositoryImpl(
+    this._authService,
+    this._firestoreService,
+    this._profileMapper,
+  );
 
   final AuthService _authService;
+  final FirestoreService _firestoreService;
+  final UserProfileFirestoreMapper _profileMapper;
 
   @override
   Future<AuthStatus> fetchStatus() async {
@@ -24,7 +34,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Stream<AuthStatus> watchStatus() {
-    return _authService.authStateChanges().map(_mapUserToStatus);
+    return _authService.authStateChanges().asyncMap(_mapUserToStatus);
   }
 
   @override
@@ -33,7 +43,11 @@ class AuthRepositoryImpl implements AuthRepository {
       'A carregar papel do perfil autenticado.',
       name: 'AuthRepositoryImpl',
     );
-    return ProfileRole.client;
+    final user = _authService.currentUser();
+    if (user == null) {
+      throw StateError('Utilizador não autenticado.');
+    }
+    return _resolveProfileRole(user);
   }
 
   @override
@@ -69,10 +83,73 @@ class AuthRepositoryImpl implements AuthRepository {
     await _authService.sendPasswordResetEmail(email: email);
   }
 
-  AuthStatus _mapUserToStatus(User? user) {
+  Future<AuthStatus> _mapUserToStatus(User? user) async {
+    if (user == null) {
+      return const AuthStatus(
+        isAvailable: false,
+        role: ProfileRole.client,
+      );
+    }
+
+    final role = await _resolveProfileRole(user);
     return AuthStatus(
-      isAvailable: user != null,
-      role: ProfileRole.client,
+      isAvailable: true,
+      role: role,
     );
+  }
+
+  Future<ProfileRole> _resolveProfileRole(User user) async {
+    final claimedRole = await _loadRoleFromClaims(user);
+    if (claimedRole != null) {
+      developer.log(
+        'Papel obtido via custom claims: ${claimedRole.name}.',
+        name: 'AuthRepositoryImpl',
+      );
+      return claimedRole;
+    }
+
+    final profile = await _fetchUserProfile(user.uid);
+    return profile.role;
+  }
+
+  Future<ProfileRole?> _loadRoleFromClaims(User user) async {
+    final tokenResult = await _authService.getIdTokenResult(user);
+    final roleValue = tokenResult.claims?['role'];
+    if (roleValue is String && roleValue.isNotEmpty) {
+      return _mapRoleValue(roleValue);
+    }
+    return null;
+  }
+
+  Future<UserProfile> _fetchUserProfile(String uid) async {
+    final path = _profilePath(uid);
+    developer.log(
+      'A carregar perfil do utilizador em $path.',
+      name: 'AuthRepositoryImpl',
+    );
+    final profile = await _firestoreService.getDocument(
+      path: path,
+      fromFirestore: (json) => _profileMapper.fromJson(json, uid: uid),
+    );
+    if (profile == null) {
+      throw UserProfileMissingException(uid);
+    }
+    return profile;
+  }
+
+  ProfileRole _mapRoleValue(String value) {
+    switch (value) {
+      case 'client':
+        return ProfileRole.client;
+      case 'driver':
+        return ProfileRole.driver;
+      case 'admin':
+        return ProfileRole.admin;
+    }
+    throw UserProfileRoleUnsupportedException(value);
+  }
+
+  String _profilePath(String uid) {
+    return 'users/$uid';
   }
 }

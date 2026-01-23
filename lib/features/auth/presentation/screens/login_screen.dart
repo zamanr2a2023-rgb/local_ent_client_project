@@ -68,6 +68,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final formController = ref.read(loginFormControllerProvider.notifier);
     final isLoading = formState.isLoading;
 
+    ref.listen<AuthFormState>(loginFormControllerProvider,
+        (previous, next) {
+      if (previous?.status == AuthFormStatus.success ||
+          next.status != AuthFormStatus.success) {
+        return;
+      }
+      if (!mounted) {
+        return;
+      }
+      developer.log(
+        'Login concluído. A navegar para o router de perfis.',
+        name: 'LoginScreen',
+      );
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/role-router',
+        (route) => false,
+      );
+    });
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

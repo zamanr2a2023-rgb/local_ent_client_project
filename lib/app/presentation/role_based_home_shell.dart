@@ -4,13 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
-import '../../features/admin/presentation/screens/admin_home_shell.dart';
 import '../../features/auth/domain/entities/auth_destination.dart';
+import '../../features/auth/domain/exceptions/user_profile_exceptions.dart';
+import '../../features/auth/domain/providers/auth_domain_providers.dart';
 import '../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../features/auth/presentation/providers/auth_status_provider.dart';
-import '../../features/auth/presentation/screens/welcome_screen.dart';
-import '../../features/client/presentation/screens/client_home_shell.dart';
-import '../../features/driver/presentation/screens/driver_home_shell.dart';
+import '../../features/auth/presentation/screens/profile_missing_screen.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -29,16 +28,7 @@ class RoleBasedHomeShell extends ConsumerWidget {
           'Destino resolvido: ${destination.name}.',
           name: 'RoleBasedHomeShell',
         );
-        switch (destination) {
-          case AuthDestination.client:
-            return const ClientHomeShell();
-          case AuthDestination.driver:
-            return const DriverHomeShell();
-          case AuthDestination.admin:
-            return const AdminHomeShell();
-          case AuthDestination.unauthenticated:
-            return const WelcomeScreen();
-        }
+        return _RoleRedirector(destination: destination);
       },
       error: (error, stackTrace) {
         developer.log(
@@ -47,6 +37,16 @@ class RoleBasedHomeShell extends ConsumerWidget {
           error: error,
           stackTrace: stackTrace,
         );
+        if (error is UserProfileMissingException ||
+            error is UserProfileRoleUnsupportedException) {
+          return ProfileMissingScreen(
+            onRetry: () {
+              ref.invalidate(authStatusProvider);
+              ref.invalidate(authDestinationProvider);
+            },
+            onSignOut: () => _signOutAndReset(context, ref),
+          );
+        }
         return _AuthErrorState(
           onRetry: () {
             ref.invalidate(authStatusProvider);
@@ -56,6 +56,31 @@ class RoleBasedHomeShell extends ConsumerWidget {
       },
       loading: () => const _AuthLoadingState(),
     );
+  }
+
+  Future<void> _signOutAndReset(BuildContext context, WidgetRef ref) async {
+    developer.log(
+      'A terminar sessão após falha de perfil.',
+      name: 'RoleBasedHomeShell',
+    );
+    try {
+      await ref.read(signOutProvider)();
+      ref.invalidate(authStatusProvider);
+      ref.invalidate(authDestinationProvider);
+      if (context.mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          '/welcome',
+          (route) => false,
+        );
+      }
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao terminar sessão.',
+        name: 'RoleBasedHomeShell',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }
 
@@ -87,6 +112,41 @@ class _AuthLoadingState extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _RoleRedirector extends StatelessWidget {
+  const _RoleRedirector({required this.destination});
+
+  final AuthDestination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final routeName = _routeFor(destination);
+      developer.log(
+        'A redirecionar para $routeName.',
+        name: 'RoleBasedHomeShell',
+      );
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        routeName,
+        (route) => false,
+      );
+    });
+    return const _AuthLoadingState();
+  }
+
+  String _routeFor(AuthDestination destination) {
+    switch (destination) {
+      case AuthDestination.client:
+        return '/client/dashboard';
+      case AuthDestination.driver:
+        return '/driver/home';
+      case AuthDestination.admin:
+        return '/admin/home';
+      case AuthDestination.unauthenticated:
+        return '/welcome';
+    }
   }
 }
 

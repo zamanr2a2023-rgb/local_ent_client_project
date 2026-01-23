@@ -169,6 +169,48 @@ abstract class AppLocalizations {
   /// **'Tentar novamente'**
   String get authErrorRetry;
 
+  /// No description provided for @profileMissingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Perfil em falta'**
+  String get profileMissingTitle;
+
+  /// No description provided for @profileMissingDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não encontrámos o seu perfil. Sem ele não é possível continuar.'**
+  String get profileMissingDescription;
+
+  /// No description provided for @profileMissingStepOne.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirme com o suporte que o seu perfil foi criado.'**
+  String get profileMissingStepOne;
+
+  /// No description provided for @profileMissingStepTwo.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Se acabou de criar a conta, aguarde alguns minutos e volte a tentar.'**
+  String get profileMissingStepTwo;
+
+  /// No description provided for @profileMissingStepThree.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Se o problema persistir, termine sessão e entre novamente.'**
+  String get profileMissingStepThree;
+
+  /// No description provided for @profileMissingPrimaryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar sessão'**
+  String get profileMissingPrimaryAction;
+
+  /// No description provided for @profileMissingSecondaryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get profileMissingSecondaryAction;
+
   /// No description provided for @clientHomeTitle.
   ///
   /// In pt_PT, this message translates to:
