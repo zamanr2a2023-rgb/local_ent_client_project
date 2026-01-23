@@ -35,4 +35,17 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
       return location;
     });
   }
+
+  @override
+  Future<void> updateLocation(String driverId, DriverLocation location) {
+    final path = 'driverLocations/$driverId';
+    developer.log(
+      'A atualizar localização do condutor em $path.',
+      name: 'DriverLocationRepositoryImpl',
+    );
+    return _realtimeDbService.setValue(
+      path: path,
+      value: _mapper.toRealtimeMap(location),
+    );
+  }
 }

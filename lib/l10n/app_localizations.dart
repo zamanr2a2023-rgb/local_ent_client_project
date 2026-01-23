@@ -415,6 +415,78 @@ abstract class AppLocalizations {
   /// **'Consulte as próximas rotas e o estado das recolhas.'**
   String get driverHomeBody;
 
+  /// No description provided for @driverAvailabilityTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade'**
+  String get driverAvailabilityTitle;
+
+  /// No description provided for @driverAvailabilityAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponível'**
+  String get driverAvailabilityAvailable;
+
+  /// No description provided for @driverAvailabilityOffline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Offline'**
+  String get driverAvailabilityOffline;
+
+  /// No description provided for @driverAvailabilityActiveHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A localização será partilhada com a central.'**
+  String get driverAvailabilityActiveHint;
+
+  /// No description provided for @driverAvailabilityInactiveHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ative para receber novas viagens.'**
+  String get driverAvailabilityInactiveHint;
+
+  /// No description provided for @driverAvailabilityUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar disponibilidade...'**
+  String get driverAvailabilityUpdating;
+
+  /// No description provided for @driverAvailabilityMissingDriverId.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inicie sessão para ativar a disponibilidade.'**
+  String get driverAvailabilityMissingDriverId;
+
+  /// No description provided for @driverAvailabilityLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o estado do motorista.'**
+  String get driverAvailabilityLoadError;
+
+  /// No description provided for @driverAvailabilityUpdateError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar a disponibilidade.'**
+  String get driverAvailabilityUpdateError;
+
+  /// No description provided for @driverAvailabilityLocationError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível iniciar a partilha de localização.'**
+  String get driverAvailabilityLocationError;
+
+  /// No description provided for @driverNoActiveTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem ativa'**
+  String get driverNoActiveTripTitle;
+
+  /// No description provided for @driverNoActiveTripBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Assim que existir uma viagem atribuída, aparecerá aqui.'**
+  String get driverNoActiveTripBody;
+
   /// No description provided for @adminHomeTitle.
   ///
   /// In pt_PT, this message translates to:

@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/driver_repository.dart';
+import '../repositories/driver_device_location_repository.dart';
 import '../repositories/driver_location_repository.dart';
 import '../repositories/driver_status_store.dart';
+import '../usecases/driver_location_streamer.dart';
 import '../usecases/get_driver_status.dart';
+import '../usecases/get_driver_status_for_driver.dart';
+import '../usecases/save_driver_status_for_driver.dart';
 
 final driverRepositoryProvider = Provider<DriverRepository>((ref) {
   throw UnimplementedError('DriverRepository deve ser fornecido.');
@@ -15,10 +19,33 @@ final driverLocationRepositoryProvider = Provider<DriverLocationRepository>((
   throw UnimplementedError('DriverLocationRepository deve ser fornecido.');
 });
 
+final driverDeviceLocationRepositoryProvider =
+    Provider<DriverDeviceLocationRepository>((ref) {
+  throw UnimplementedError('DriverDeviceLocationRepository deve ser fornecido.');
+});
+
 final driverStatusStoreProvider = Provider<DriverStatusStore>((ref) {
   throw UnimplementedError('DriverStatusStore deve ser fornecido.');
 });
 
 final getDriverStatusProvider = Provider<GetDriverStatus>((ref) {
   return GetDriverStatus(ref.watch(driverRepositoryProvider));
+});
+
+final getDriverStatusForDriverProvider = Provider<GetDriverStatusForDriver>((
+  ref,
+) {
+  return GetDriverStatusForDriver(ref.watch(driverStatusStoreProvider));
+});
+
+final saveDriverStatusForDriverProvider =
+    Provider<SaveDriverStatusForDriver>((ref) {
+  return SaveDriverStatusForDriver(ref.watch(driverStatusStoreProvider));
+});
+
+final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
+  return DriverLocationStreamer(
+    ref.watch(driverDeviceLocationRepositoryProvider),
+    ref.watch(driverLocationRepositoryProvider),
+  );
 });

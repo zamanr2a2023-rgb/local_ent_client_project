@@ -183,6 +183,49 @@ class AppLocalizationsPt extends AppLocalizations {
       'Consulte as próximas rotas e o estado das recolhas.';
 
   @override
+  String get driverAvailabilityTitle => 'Disponibilidade';
+
+  @override
+  String get driverAvailabilityAvailable => 'Disponível';
+
+  @override
+  String get driverAvailabilityOffline => 'Offline';
+
+  @override
+  String get driverAvailabilityActiveHint =>
+      'A localização será partilhada com a central.';
+
+  @override
+  String get driverAvailabilityInactiveHint =>
+      'Ative para receber novas viagens.';
+
+  @override
+  String get driverAvailabilityUpdating => 'A atualizar disponibilidade...';
+
+  @override
+  String get driverAvailabilityMissingDriverId =>
+      'Inicie sessão para ativar a disponibilidade.';
+
+  @override
+  String get driverAvailabilityLoadError =>
+      'Não foi possível carregar o estado do motorista.';
+
+  @override
+  String get driverAvailabilityUpdateError =>
+      'Não foi possível atualizar a disponibilidade.';
+
+  @override
+  String get driverAvailabilityLocationError =>
+      'Não foi possível iniciar a partilha de localização.';
+
+  @override
+  String get driverNoActiveTripTitle => 'Sem viagem ativa';
+
+  @override
+  String get driverNoActiveTripBody =>
+      'Assim que existir uma viagem atribuída, aparecerá aqui.';
+
+  @override
   String get adminHomeTitle => 'Área de administração';
 
   @override
@@ -492,6 +535,49 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverHomeBody =>
       'Consulte as próximas rotas e o estado das recolhas.';
+
+  @override
+  String get driverAvailabilityTitle => 'Disponibilidade';
+
+  @override
+  String get driverAvailabilityAvailable => 'Disponível';
+
+  @override
+  String get driverAvailabilityOffline => 'Offline';
+
+  @override
+  String get driverAvailabilityActiveHint =>
+      'A localização será partilhada com a central.';
+
+  @override
+  String get driverAvailabilityInactiveHint =>
+      'Ative para receber novas viagens.';
+
+  @override
+  String get driverAvailabilityUpdating => 'A atualizar disponibilidade...';
+
+  @override
+  String get driverAvailabilityMissingDriverId =>
+      'Inicie sessão para ativar a disponibilidade.';
+
+  @override
+  String get driverAvailabilityLoadError =>
+      'Não foi possível carregar o estado do motorista.';
+
+  @override
+  String get driverAvailabilityUpdateError =>
+      'Não foi possível atualizar a disponibilidade.';
+
+  @override
+  String get driverAvailabilityLocationError =>
+      'Não foi possível iniciar a partilha de localização.';
+
+  @override
+  String get driverNoActiveTripTitle => 'Sem viagem ativa';
+
+  @override
+  String get driverNoActiveTripBody =>
+      'Assim que existir uma viagem atribuída, aparecerá aqui.';
 
   @override
   String get adminHomeTitle => 'Área de administração';
