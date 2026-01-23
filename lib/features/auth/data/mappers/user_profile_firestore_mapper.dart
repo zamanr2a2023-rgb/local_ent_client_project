@@ -14,6 +14,7 @@ class UserProfileFirestoreMapper {
     final roleValue = json['role'];
     final role = _mapRole(roleValue);
     final createdAt = _mapCreatedAt(json['createdAt']);
+    final updatedAt = _mapCreatedAt(json['updatedAt']);
     return UserProfile(
       uid: uid,
       role: role,
@@ -21,16 +22,30 @@ class UserProfileFirestoreMapper {
       phone: json['phone'] as String? ?? '',
       isActive: json['isActive'] as bool? ?? false,
       createdAt: createdAt,
+      updatedAt: updatedAt,
     );
   }
 
-  Map<String, dynamic> toJson(UserProfile profile) {
+  Map<String, dynamic> toCreateJson(UserProfile profile) {
     return {
       'role': _roleToValue(profile.role),
       'name': profile.name,
       'phone': profile.phone,
       'isActive': profile.isActive,
-      'createdAt': Timestamp.fromDate(profile.createdAt),
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  Map<String, dynamic> toUpdateJson(UserProfile profile) {
+    return {
+      'role': _roleToValue(profile.role),
+      'name': profile.name,
+      'phone': profile.phone,
+      'isActive': profile.isActive,
+      if (profile.createdAt != null)
+        'createdAt': Timestamp.fromDate(profile.createdAt!),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 
@@ -48,7 +63,7 @@ class UserProfileFirestoreMapper {
     }
   }
 
-  DateTime _mapCreatedAt(Object? value) {
+  DateTime? _mapCreatedAt(Object? value) {
     if (value is Timestamp) {
       return value.toDate();
     }
@@ -58,7 +73,7 @@ class UserProfileFirestoreMapper {
     if (value is String) {
       return DateTime.parse(value);
     }
-    return DateTime.fromMillisecondsSinceEpoch(0);
+    return null;
   }
 
   String _roleToValue(ProfileRole role) {

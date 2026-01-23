@@ -6,7 +6,8 @@ class UserProfile {
   final String name;
   final String phone;
   final bool isActive;
-  final DateTime createdAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   const UserProfile({
     required this.uid,
@@ -14,6 +15,7 @@ class UserProfile {
     required this.name,
     required this.phone,
     required this.isActive,
-    required this.createdAt,
+    this.createdAt,
+    this.updatedAt,
   });
 }
