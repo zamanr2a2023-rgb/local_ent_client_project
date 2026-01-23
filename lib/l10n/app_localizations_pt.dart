@@ -77,6 +77,68 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get adminHomeBody =>
       'Acompanhe indicadores, equipas e alertas críticos.';
+
+  @override
+  String get welcomeTitle => 'Bem-vindo.';
+
+  @override
+  String get welcomeSubtitle => 'Faça login para continuar a planear as suas viagens.';
+
+  @override
+  String get welcomeLoginCta => 'Entrar';
+
+  @override
+  String get loginTitle => 'Iniciar sessão';
+
+  @override
+  String get loginSubtitle => 'Aceda à sua conta para continuar.';
+
+  @override
+  String get loginEmailLabel => 'Email';
+
+  @override
+  String get loginPasswordLabel => 'Palavra-passe';
+
+  @override
+  String get loginSubmit => 'Entrar';
+
+  @override
+  String get loginLoading => 'A iniciar sessão...';
+
+  @override
+  String get loginForgotPassword => 'Esqueceu-se da palavra-passe?';
+
+  @override
+  String get loginErrorMissingFields =>
+      'Preencha o email e a palavra-passe para continuar.';
+
+  @override
+  String get loginErrorGeneric =>
+      'Não foi possível iniciar sessão. Tente novamente.';
+
+  @override
+  String get forgotPasswordTitle => 'Recuperar palavra-passe';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Introduza o seu email para receber o link de reposição.';
+
+  @override
+  String get forgotPasswordEmailLabel => 'Email';
+
+  @override
+  String get forgotPasswordSubmit => 'Enviar link de reposição';
+
+  @override
+  String get forgotPasswordLoading => 'A enviar pedido de reposição...';
+
+  @override
+  String get forgotPasswordErrorMissingEmail =>
+      'Indique o seu email para continuar.';
+
+  @override
+  String get forgotPasswordErrorGeneric =>
+      'Não foi possível enviar o pedido. Tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -152,4 +214,66 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get adminHomeBody =>
       'Acompanhe indicadores, equipas e alertas críticos.';
+
+  @override
+  String get welcomeTitle => 'Bem-vindo.';
+
+  @override
+  String get welcomeSubtitle => 'Faça login para continuar a planear as suas viagens.';
+
+  @override
+  String get welcomeLoginCta => 'Entrar';
+
+  @override
+  String get loginTitle => 'Iniciar sessão';
+
+  @override
+  String get loginSubtitle => 'Aceda à sua conta para continuar.';
+
+  @override
+  String get loginEmailLabel => 'Email';
+
+  @override
+  String get loginPasswordLabel => 'Palavra-passe';
+
+  @override
+  String get loginSubmit => 'Entrar';
+
+  @override
+  String get loginLoading => 'A iniciar sessão...';
+
+  @override
+  String get loginForgotPassword => 'Esqueceu-se da palavra-passe?';
+
+  @override
+  String get loginErrorMissingFields =>
+      'Preencha o email e a palavra-passe para continuar.';
+
+  @override
+  String get loginErrorGeneric =>
+      'Não foi possível iniciar sessão. Tente novamente.';
+
+  @override
+  String get forgotPasswordTitle => 'Recuperar palavra-passe';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Introduza o seu email para receber o link de reposição.';
+
+  @override
+  String get forgotPasswordEmailLabel => 'Email';
+
+  @override
+  String get forgotPasswordSubmit => 'Enviar link de reposição';
+
+  @override
+  String get forgotPasswordLoading => 'A enviar pedido de reposição...';
+
+  @override
+  String get forgotPasswordErrorMissingEmail =>
+      'Indique o seu email para continuar.';
+
+  @override
+  String get forgotPasswordErrorGeneric =>
+      'Não foi possível enviar o pedido. Tente novamente.';
 }

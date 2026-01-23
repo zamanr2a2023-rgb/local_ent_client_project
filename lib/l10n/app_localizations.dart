@@ -222,6 +222,120 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Acompanhe indicadores, equipas e alertas críticos.'**
   String get adminHomeBody;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bem-vindo.'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faça login para continuar a planear as suas viagens.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @welcomeLoginCta.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Entrar'**
+  String get welcomeLoginCta;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Iniciar sessão'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceda à sua conta para continuar.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginEmailLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Email'**
+  String get loginEmailLabel;
+
+  /// No description provided for @loginPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe'**
+  String get loginPasswordLabel;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Entrar'**
+  String get loginSubmit;
+
+  /// No description provided for @loginLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A iniciar sessão...'**
+  String get loginLoading;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Esqueceu-se da palavra-passe?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginErrorMissingFields.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha o email e a palavra-passe para continuar.'**
+  String get loginErrorMissingFields;
+
+  /// No description provided for @loginErrorGeneric.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível iniciar sessão. Tente novamente.'**
+  String get loginErrorGeneric;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recuperar palavra-passe'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza o seu email para receber o link de reposição.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @forgotPasswordEmailLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Email'**
+  String get forgotPasswordEmailLabel;
+
+  /// No description provided for @forgotPasswordSubmit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar link de reposição'**
+  String get forgotPasswordSubmit;
+
+  /// No description provided for @forgotPasswordLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar pedido de reposição...'**
+  String get forgotPasswordLoading;
+
+  /// No description provided for @forgotPasswordErrorMissingEmail.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indique o seu email para continuar.'**
+  String get forgotPasswordErrorMissingEmail;
+
+  /// No description provided for @forgotPasswordErrorGeneric.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível enviar o pedido. Tente novamente.'**
+  String get forgotPasswordErrorGeneric;
 }
 
 class _AppLocalizationsDelegate

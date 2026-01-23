@@ -8,7 +8,7 @@ import '../../features/admin/presentation/screens/admin_home_shell.dart';
 import '../../features/auth/domain/entities/auth_destination.dart';
 import '../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../features/auth/presentation/providers/auth_status_provider.dart';
-import '../../features/auth/presentation/screens/auth_screen.dart';
+import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/client/presentation/screens/client_home_shell.dart';
 import '../../features/driver/presentation/screens/driver_home_shell.dart';
 import '../theme/app_colors.dart';
@@ -37,7 +37,7 @@ class RoleBasedHomeShell extends ConsumerWidget {
           case AuthDestination.admin:
             return const AdminHomeShell();
           case AuthDestination.unauthenticated:
-            return const AuthScreen();
+            return const WelcomeScreen();
         }
       },
       error: (error, stackTrace) {
