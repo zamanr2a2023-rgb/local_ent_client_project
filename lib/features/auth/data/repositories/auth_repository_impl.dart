@@ -18,10 +18,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'A carregar estado de autenticação.',
       name: 'AuthRepositoryImpl',
     );
-    return const AuthStatus(
-      isAvailable: true,
-      role: ProfileRole.client,
-    );
+    final user = _authService.currentUser();
+    return _mapUserToStatus(user);
   }
 
   @override
