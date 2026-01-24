@@ -197,5 +197,6 @@
   "clientTripExtensionRequestButton": "Pedir mais tempo",
   "clientTripExtensionRequesting": "A enviar pedido...",
   "clientTripExtensionRequestSuccess": "Pedido de tempo extra enviado.",
-  "clientTripExtensionRequestError": "Não foi possível pedir tempo extra."
+  "clientTripExtensionRequestError": "Não foi possível pedir tempo extra.",
+  "settingsAction": "Configurações"
 }
