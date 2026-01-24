@@ -1405,11 +1405,161 @@ abstract class AppLocalizations {
   /// **'Saldos'**
   String get adminBalancesTitle;
 
+  /// No description provided for @adminBalancesHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldos de clientes'**
+  String get adminBalancesHeadline;
+
   /// No description provided for @adminBalancesDescription.
   ///
   /// In pt_PT, this message translates to:
   /// **'Controle saldos, limites e operações pendentes.'**
   String get adminBalancesDescription;
+
+  /// No description provided for @adminBalancesListTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Clientes'**
+  String get adminBalancesListTitle;
+
+  /// No description provided for @adminBalancesLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar saldos...'**
+  String get adminBalancesLoadingMessage;
+
+  /// No description provided for @adminBalancesEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem saldos disponíveis'**
+  String get adminBalancesEmptyTitle;
+
+  /// No description provided for @adminBalancesEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem clientes com saldo registado.'**
+  String get adminBalancesEmptyDescription;
+
+  /// No description provided for @adminBalancesLoadErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os saldos.'**
+  String get adminBalancesLoadErrorTitle;
+
+  /// No description provided for @adminBalancesLoadErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminBalancesLoadErrorAction;
+
+  /// No description provided for @adminBalancesCurrentBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo atual'**
+  String get adminBalancesCurrentBalance;
+
+  /// No description provided for @adminBalancesDebtLimit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de dívida'**
+  String get adminBalancesDebtLimit;
+
+  /// No description provided for @adminBalancesAdjustAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustar saldo'**
+  String get adminBalancesAdjustAction;
+
+  /// No description provided for @adminBalancesAdjustTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste manual de saldo'**
+  String get adminBalancesAdjustTitle;
+
+  /// No description provided for @adminBalancesAdjustAmountLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor'**
+  String get adminBalancesAdjustAmountLabel;
+
+  /// No description provided for @adminBalancesAdjustAmountHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ex.: 25,00'**
+  String get adminBalancesAdjustAmountHint;
+
+  /// No description provided for @adminBalancesAdjustReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get adminBalancesAdjustReasonLabel;
+
+  /// No description provided for @adminBalancesAdjustReasonHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indique o motivo do ajuste'**
+  String get adminBalancesAdjustReasonHint;
+
+  /// No description provided for @adminBalancesAdjustSubmitting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A registar...'**
+  String get adminBalancesAdjustSubmitting;
+
+  /// No description provided for @adminBalancesAdjustConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar ajuste'**
+  String get adminBalancesAdjustConfirm;
+
+  /// No description provided for @adminBalancesAdjustCredit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Crédito'**
+  String get adminBalancesAdjustCredit;
+
+  /// No description provided for @adminBalancesAdjustDebit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Débito'**
+  String get adminBalancesAdjustDebit;
+
+  /// No description provided for @adminBalancesAnonymousClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente sem nome'**
+  String get adminBalancesAnonymousClient;
+
+  /// No description provided for @adminBalancesAdjustSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste registado.'**
+  String get adminBalancesAdjustSuccess;
+
+  /// No description provided for @adminBalancesAdjustMissingFields.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indique o valor e o motivo do ajuste.'**
+  String get adminBalancesAdjustMissingFields;
+
+  /// No description provided for @adminBalancesAdjustInvalidAmount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um valor válido.'**
+  String get adminBalancesAdjustInvalidAmount;
+
+  /// No description provided for @adminBalancesAdjustMissingAdmin.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sessão de administrador indisponível.'**
+  String get adminBalancesAdjustMissingAdmin;
+
+  /// No description provided for @adminBalancesAdjustRequestFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível registar o ajuste.'**
+  String get adminBalancesAdjustRequestFailed;
 
   /// No description provided for @adminReportsTitle.
   ///
@@ -1429,11 +1579,71 @@ abstract class AppLocalizations {
   /// **'Registo de auditoria'**
   String get adminAuditLogTitle;
 
+  /// No description provided for @adminAuditLogHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Histórico de ajustes'**
+  String get adminAuditLogHeadline;
+
   /// No description provided for @adminAuditLogDescription.
   ///
   /// In pt_PT, this message translates to:
   /// **'Consulte eventos críticos e histórico de ações.'**
   String get adminAuditLogDescription;
+
+  /// No description provided for @adminAuditLogLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar registos...'**
+  String get adminAuditLogLoadingMessage;
+
+  /// No description provided for @adminAuditLogEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem registos'**
+  String get adminAuditLogEmptyTitle;
+
+  /// No description provided for @adminAuditLogEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem ajustes registados.'**
+  String get adminAuditLogEmptyDescription;
+
+  /// No description provided for @adminAuditLogLoadErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a auditoria.'**
+  String get adminAuditLogLoadErrorTitle;
+
+  /// No description provided for @adminAuditLogLoadErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminAuditLogLoadErrorAction;
+
+  /// No description provided for @adminAuditLogCreditLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Crédito'**
+  String get adminAuditLogCreditLabel;
+
+  /// No description provided for @adminAuditLogDebitLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Débito'**
+  String get adminAuditLogDebitLabel;
+
+  /// No description provided for @adminAuditLogAdminLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Administrador'**
+  String get adminAuditLogAdminLabel;
+
+  /// No description provided for @adminAuditLogTimestampUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora indisponível'**
+  String get adminAuditLogTimestampUnavailable;
 
   /// No description provided for @welcomeTitle.
   ///

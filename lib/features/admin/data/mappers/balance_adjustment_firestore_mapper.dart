@@ -1,0 +1,42 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../domain/entities/balance_adjustment.dart';
+import '../../domain/entities/balance_adjustment_draft.dart';
+
+class BalanceAdjustmentFirestoreMapper {
+  const BalanceAdjustmentFirestoreMapper();
+
+  BalanceAdjustment fromJson(Map<String, dynamic> json, String id) {
+    return BalanceAdjustment(
+      id: id,
+      clientId: json['clientId'] as String? ?? '',
+      adminId: json['adminId'] as String? ?? '',
+      deltaCents: json['deltaCents'] as int? ?? 0,
+      reason: json['reason'] as String? ?? '',
+      createdAt: _mapTimestamp(json['createdAt']),
+    );
+  }
+
+  Map<String, dynamic> toCreateJson(BalanceAdjustmentDraft draft) {
+    return {
+      'clientId': draft.clientId,
+      'adminId': draft.adminId,
+      'deltaCents': draft.deltaCents,
+      'reason': draft.reason,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  DateTime? _mapTimestamp(Object? value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+    if (value is DateTime) {
+      return value;
+    }
+    if (value is String) {
+      return DateTime.tryParse(value);
+    }
+    return null;
+  }
+}

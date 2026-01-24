@@ -1,0 +1,219 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../../../../l10n/app_localizations.dart';
+
+class AdminBalanceAdjustmentSheet extends StatefulWidget {
+  const AdminBalanceAdjustmentSheet({
+    required this.clientName,
+    required this.clientId,
+    required this.onSubmit,
+    required this.isSubmitting,
+    required this.errorMessage,
+    super.key,
+  });
+
+  final String clientName;
+  final String clientId;
+  final bool isSubmitting;
+  final String? errorMessage;
+  final Future<bool> Function({
+    required String amountText,
+    required String reason,
+    required bool isCredit,
+  })
+  onSubmit;
+
+  @override
+  State<AdminBalanceAdjustmentSheet> createState() =>
+      _AdminBalanceAdjustmentSheetState();
+}
+
+class _AdminBalanceAdjustmentSheetState
+    extends State<AdminBalanceAdjustmentSheet> {
+  final _amountController = TextEditingController();
+  final _reasonController = TextEditingController();
+  bool _isCredit = true;
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.adminBalancesAdjustTitle,
+                style: AppTypography.title,
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                '${widget.clientName} · ${widget.clientId}',
+                style: AppTypography.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              _AdjustmentTypeSelector(
+                isCredit: _isCredit,
+                onChanged: (value) {
+                  setState(() => _isCredit = value);
+                },
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              TextField(
+                controller: _amountController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.adminBalancesAdjustAmountLabel,
+                  hintText: l10n.adminBalancesAdjustAmountHint,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              TextField(
+                controller: _reasonController,
+                minLines: 2,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: l10n.adminBalancesAdjustReasonLabel,
+                  hintText: l10n.adminBalancesAdjustReasonHint,
+                ),
+              ),
+              if (widget.errorMessage != null) ...[
+                const SizedBox(height: AppSpacing.s12),
+                Text(
+                  widget.errorMessage!,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s24),
+              AppPrimaryButton(
+                label: widget.isSubmitting
+                    ? l10n.adminBalancesAdjustSubmitting
+                    : l10n.adminBalancesAdjustConfirm,
+                onPressed: widget.isSubmitting ? null : _handleSubmit,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleSubmit() async {
+    developer.log(
+      'Submissão de ajuste de saldo.',
+      name: 'AdminBalanceAdjustmentSheet',
+    );
+    final success = await widget.onSubmit(
+      amountText: _amountController.text,
+      reason: _reasonController.text,
+      isCredit: _isCredit,
+    );
+    if (!mounted || !success) {
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+}
+
+class _AdjustmentTypeSelector extends StatelessWidget {
+  const _AdjustmentTypeSelector({
+    required this.isCredit,
+    required this.onChanged,
+  });
+
+  final bool isCredit;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: _AdjustmentTypeCard(
+            label: l10n.adminBalancesAdjustCredit,
+            isSelected: isCredit,
+            onTap: () => onChanged(true),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s12),
+        Expanded(
+          child: _AdjustmentTypeCard(
+            label: l10n.adminBalancesAdjustDebit,
+            isSelected: !isCredit,
+            onTap: () => onChanged(false),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AdjustmentTypeCard extends StatelessWidget {
+  const _AdjustmentTypeCard({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.s12),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.s12),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.brand.withValues(alpha: 0.12) : null,
+          borderRadius: BorderRadius.circular(AppSpacing.s12),
+          border: Border.all(
+            color: isSelected ? AppColors.brand : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isSelected ? Icons.check_circle : Icons.circle_outlined,
+              color: isSelected ? AppColors.brand : AppColors.textSecondary,
+            ),
+            const SizedBox(width: AppSpacing.s8),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTypography.body,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

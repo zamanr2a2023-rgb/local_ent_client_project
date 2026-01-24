@@ -731,8 +731,88 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminBalancesTitle => 'Saldos';
 
   @override
+  String get adminBalancesHeadline => 'Saldos de clientes';
+
+  @override
   String get adminBalancesDescription =>
       'Controle saldos, limites e operações pendentes.';
+
+  @override
+  String get adminBalancesListTitle => 'Clientes';
+
+  @override
+  String get adminBalancesLoadingMessage => 'A carregar saldos...';
+
+  @override
+  String get adminBalancesEmptyTitle => 'Sem saldos disponíveis';
+
+  @override
+  String get adminBalancesEmptyDescription =>
+      'Ainda não existem clientes com saldo registado.';
+
+  @override
+  String get adminBalancesLoadErrorTitle =>
+      'Não foi possível carregar os saldos.';
+
+  @override
+  String get adminBalancesLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminBalancesCurrentBalance => 'Saldo atual';
+
+  @override
+  String get adminBalancesDebtLimit => 'Limite de dívida';
+
+  @override
+  String get adminBalancesAdjustAction => 'Ajustar saldo';
+
+  @override
+  String get adminBalancesAdjustTitle => 'Ajuste manual de saldo';
+
+  @override
+  String get adminBalancesAdjustAmountLabel => 'Valor';
+
+  @override
+  String get adminBalancesAdjustAmountHint => 'Ex.: 25,00';
+
+  @override
+  String get adminBalancesAdjustReasonLabel => 'Motivo';
+
+  @override
+  String get adminBalancesAdjustReasonHint => 'Indique o motivo do ajuste';
+
+  @override
+  String get adminBalancesAdjustSubmitting => 'A registar...';
+
+  @override
+  String get adminBalancesAdjustConfirm => 'Confirmar ajuste';
+
+  @override
+  String get adminBalancesAdjustCredit => 'Crédito';
+
+  @override
+  String get adminBalancesAdjustDebit => 'Débito';
+
+  @override
+  String get adminBalancesAnonymousClient => 'Cliente sem nome';
+
+  @override
+  String get adminBalancesAdjustSuccess => 'Ajuste registado.';
+
+  @override
+  String get adminBalancesAdjustMissingFields =>
+      'Indique o valor e o motivo do ajuste.';
+
+  @override
+  String get adminBalancesAdjustInvalidAmount => 'Introduza um valor válido.';
+
+  @override
+  String get adminBalancesAdjustMissingAdmin =>
+      'Sessão de administrador indisponível.';
+
+  @override
+  String get adminBalancesAdjustRequestFailed =>
+      'Não foi possível registar o ajuste.';
 
   @override
   String get adminReportsTitle => 'Relatórios';
@@ -745,8 +825,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminAuditLogTitle => 'Registo de auditoria';
 
   @override
+  String get adminAuditLogHeadline => 'Histórico de ajustes';
+
+  @override
   String get adminAuditLogDescription =>
       'Consulte eventos críticos e histórico de ações.';
+
+  @override
+  String get adminAuditLogLoadingMessage => 'A carregar registos...';
+
+  @override
+  String get adminAuditLogEmptyTitle => 'Sem registos';
+
+  @override
+  String get adminAuditLogEmptyDescription =>
+      'Ainda não existem ajustes registados.';
+
+  @override
+  String get adminAuditLogLoadErrorTitle =>
+      'Não foi possível carregar a auditoria.';
+
+  @override
+  String get adminAuditLogLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminAuditLogCreditLabel => 'Crédito';
+
+  @override
+  String get adminAuditLogDebitLabel => 'Débito';
+
+  @override
+  String get adminAuditLogAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditLogTimestampUnavailable => 'Hora indisponível';
 
   @override
   String get welcomeTitle => 'Bem-vindo.';
@@ -1743,8 +1855,88 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminBalancesTitle => 'Saldos';
 
   @override
+  String get adminBalancesHeadline => 'Saldos de clientes';
+
+  @override
   String get adminBalancesDescription =>
       'Controle saldos, limites e operações pendentes.';
+
+  @override
+  String get adminBalancesListTitle => 'Clientes';
+
+  @override
+  String get adminBalancesLoadingMessage => 'A carregar saldos...';
+
+  @override
+  String get adminBalancesEmptyTitle => 'Sem saldos disponíveis';
+
+  @override
+  String get adminBalancesEmptyDescription =>
+      'Ainda não existem clientes com saldo registado.';
+
+  @override
+  String get adminBalancesLoadErrorTitle =>
+      'Não foi possível carregar os saldos.';
+
+  @override
+  String get adminBalancesLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminBalancesCurrentBalance => 'Saldo atual';
+
+  @override
+  String get adminBalancesDebtLimit => 'Limite de dívida';
+
+  @override
+  String get adminBalancesAdjustAction => 'Ajustar saldo';
+
+  @override
+  String get adminBalancesAdjustTitle => 'Ajuste manual de saldo';
+
+  @override
+  String get adminBalancesAdjustAmountLabel => 'Valor';
+
+  @override
+  String get adminBalancesAdjustAmountHint => 'Ex.: 25,00';
+
+  @override
+  String get adminBalancesAdjustReasonLabel => 'Motivo';
+
+  @override
+  String get adminBalancesAdjustReasonHint => 'Indique o motivo do ajuste';
+
+  @override
+  String get adminBalancesAdjustSubmitting => 'A registar...';
+
+  @override
+  String get adminBalancesAdjustConfirm => 'Confirmar ajuste';
+
+  @override
+  String get adminBalancesAdjustCredit => 'Crédito';
+
+  @override
+  String get adminBalancesAdjustDebit => 'Débito';
+
+  @override
+  String get adminBalancesAnonymousClient => 'Cliente sem nome';
+
+  @override
+  String get adminBalancesAdjustSuccess => 'Ajuste registado.';
+
+  @override
+  String get adminBalancesAdjustMissingFields =>
+      'Indique o valor e o motivo do ajuste.';
+
+  @override
+  String get adminBalancesAdjustInvalidAmount => 'Introduza um valor válido.';
+
+  @override
+  String get adminBalancesAdjustMissingAdmin =>
+      'Sessão de administrador indisponível.';
+
+  @override
+  String get adminBalancesAdjustRequestFailed =>
+      'Não foi possível registar o ajuste.';
 
   @override
   String get adminReportsTitle => 'Relatórios';
@@ -1757,8 +1949,40 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminAuditLogTitle => 'Registo de auditoria';
 
   @override
+  String get adminAuditLogHeadline => 'Histórico de ajustes';
+
+  @override
   String get adminAuditLogDescription =>
       'Consulte eventos críticos e histórico de ações.';
+
+  @override
+  String get adminAuditLogLoadingMessage => 'A carregar registos...';
+
+  @override
+  String get adminAuditLogEmptyTitle => 'Sem registos';
+
+  @override
+  String get adminAuditLogEmptyDescription =>
+      'Ainda não existem ajustes registados.';
+
+  @override
+  String get adminAuditLogLoadErrorTitle =>
+      'Não foi possível carregar a auditoria.';
+
+  @override
+  String get adminAuditLogLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminAuditLogCreditLabel => 'Crédito';
+
+  @override
+  String get adminAuditLogDebitLabel => 'Débito';
+
+  @override
+  String get adminAuditLogAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditLogTimestampUnavailable => 'Hora indisponível';
 
   @override
   String get welcomeTitle => 'Bem-vindo.';

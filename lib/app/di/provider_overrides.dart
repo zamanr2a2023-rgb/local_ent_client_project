@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/admin/data/providers/admin_repository_provider.dart';
+import '../../features/admin/data/providers/admin_balances_repository_provider.dart';
 import '../../features/admin/data/providers/admin_users_repository_provider.dart';
 import '../../features/admin/domain/providers/admin_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_balances_domain_providers.dart';
 import '../../features/admin/domain/providers/admin_users_domain_providers.dart';
 import '../../features/auth/data/providers/auth_repository_provider.dart';
 import '../../features/auth/domain/providers/auth_domain_providers.dart';
@@ -49,6 +51,9 @@ List<Override> buildProviderOverrides() {
     }),
     adminUsersRepositoryProvider.overrideWith((ref) {
       return ref.watch(adminUsersRepositoryImplementationProvider);
+    }),
+    adminBalancesRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminBalancesRepositoryImplementationProvider);
     }),
     authRepositoryProvider.overrideWith((ref) {
       return ref.watch(authRepositoryImplementationProvider);

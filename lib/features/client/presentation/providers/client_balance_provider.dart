@@ -6,7 +6,7 @@ import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../domain/entities/balance.dart';
 import '../../domain/providers/client_domain_providers.dart';
 
-final clientBalanceProvider = FutureProvider<Balance?>((ref) async {
+final clientBalanceProvider = StreamProvider<Balance?>((ref) {
   developer.log(
     'A carregar saldo do cliente.',
     name: 'ClientBalanceProvider',
@@ -17,7 +17,7 @@ final clientBalanceProvider = FutureProvider<Balance?>((ref) async {
       'Utilizador autenticado indisponível para saldo.',
       name: 'ClientBalanceProvider',
     );
-    throw StateError('Utilizador não autenticado.');
+    return Stream.error(StateError('Utilizador não autenticado.'));
   }
-  return ref.watch(getClientBalanceProvider)(clientId);
+  return ref.watch(watchClientBalanceProvider)(clientId);
 });
