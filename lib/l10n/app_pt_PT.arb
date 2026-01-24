@@ -400,5 +400,7 @@
   "notificationClientTripCompletedTitle": "Viagem concluída",
   "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
   "notificationGenericTitle": "Atualização da viagem",
-  "notificationGenericBody": "Existe uma atualização na sua viagem."
+  "notificationGenericBody": "Existe uma atualização na sua viagem.",
+  "connectivityOfflineTitle": "Sem ligação à internet.",
+  "connectivityOfflineMessage": "Vamos retomar automaticamente quando a ligação voltar."
 }

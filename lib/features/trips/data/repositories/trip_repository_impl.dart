@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/network/queued_write_executor.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
@@ -13,10 +14,15 @@ import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
 class TripRepositoryImpl implements TripRepository {
-  TripRepositoryImpl(this._firestoreService, this._mapper);
+  TripRepositoryImpl(
+    this._firestoreService,
+    this._mapper,
+    this._writeExecutor,
+  );
 
   final FirestoreService _firestoreService;
   final TripFirestoreMapper _mapper;
+  final QueuedWriteExecutor _writeExecutor;
 
   @override
   Future<Trip?> fetchTrip(String tripId) {
@@ -38,10 +44,13 @@ class TripRepositoryImpl implements TripRepository {
       'A criar viagem em $path.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.setDocument(
-      path: path,
-      value: trip,
-      toFirestore: _mapper.toCreateJson,
+    return _writeExecutor.execute(
+      description: 'Criar viagem $path',
+      action: () => _firestoreService.setDocument(
+        path: path,
+        value: trip,
+        toFirestore: _mapper.toCreateJson,
+      ),
     );
   }
 

@@ -57,6 +57,20 @@ class TripRequestController extends StateNotifier<TripRequestState> {
     required Tariff? tariff,
     required int? estimatedTotalCents,
   }) async {
+    if (state.isSubmitting) {
+      developer.log(
+        'Pedido de viagem já em curso, a ignorar duplicado.',
+        name: 'TripRequestController',
+      );
+      return;
+    }
+    if (state.trip != null) {
+      developer.log(
+        'Viagem já criada, a ignorar novo pedido.',
+        name: 'TripRequestController',
+      );
+      return;
+    }
     final clientId = _getCurrentUserId();
     if (clientId == null || clientId.isEmpty) {
       developer.log(
