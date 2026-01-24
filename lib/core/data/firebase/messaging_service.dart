@@ -27,6 +27,16 @@ class MessagingService {
     });
   }
 
+  Stream<RemoteMessage> get onMessage {
+    debugPrint('MessagingService: a escutar mensagens em primeiro plano.');
+    return FirebaseMessaging.onMessage.map((message) {
+      debugPrint(
+        'MessagingService: mensagem recebida (${message.messageId ?? "sem ID"}).',
+      );
+      return message;
+    });
+  }
+
   Future<NotificationSettings> requestPermission() async {
     debugPrint('MessagingService: a pedir permissões de notificações.');
     final settings = await _messaging.requestPermission();

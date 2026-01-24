@@ -1221,6 +1221,56 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminReportsColumnPeriod => 'Período';
+
+  @override
+  String get notificationDriverNewTripTitle => 'Nova viagem atribuída';
+
+  @override
+  String get notificationDriverNewTripBody =>
+      'Foi-lhe atribuída uma nova viagem.';
+
+  @override
+  String get notificationDriverExtensionTitle =>
+      'Pedido de extensão recebido';
+
+  @override
+  String get notificationDriverExtensionBody =>
+      'O cliente pediu mais tempo para a viagem.';
+
+  @override
+  String get notificationClientDriverAssignedTitle => 'Motorista atribuído';
+
+  @override
+  String get notificationClientDriverAssignedBody =>
+      'Um motorista aceitou a sua viagem.';
+
+  @override
+  String get notificationClientDriverArrivedTitle => 'Motorista chegou';
+
+  @override
+  String get notificationClientDriverArrivedBody =>
+      'O motorista chegou ao ponto de recolha.';
+
+  @override
+  String get notificationClientTripUnfulfilledTitle => 'Viagem não concluída';
+
+  @override
+  String get notificationClientTripUnfulfilledBody =>
+      'Não foi possível concluir a viagem.';
+
+  @override
+  String get notificationClientTripCompletedTitle => 'Viagem concluída';
+
+  @override
+  String get notificationClientTripCompletedBody =>
+      'A viagem foi concluída e o pagamento foi efetuado.';
+
+  @override
+  String get notificationGenericTitle => 'Atualização da viagem';
+
+  @override
+  String get notificationGenericBody =>
+      'Existe uma atualização na sua viagem.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2440,4 +2490,54 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminReportsColumnPeriod => 'Período';
+
+  @override
+  String get notificationDriverNewTripTitle => 'Nova viagem atribuída';
+
+  @override
+  String get notificationDriverNewTripBody =>
+      'Foi-lhe atribuída uma nova viagem.';
+
+  @override
+  String get notificationDriverExtensionTitle =>
+      'Pedido de extensão recebido';
+
+  @override
+  String get notificationDriverExtensionBody =>
+      'O cliente pediu mais tempo para a viagem.';
+
+  @override
+  String get notificationClientDriverAssignedTitle => 'Motorista atribuído';
+
+  @override
+  String get notificationClientDriverAssignedBody =>
+      'Um motorista aceitou a sua viagem.';
+
+  @override
+  String get notificationClientDriverArrivedTitle => 'Motorista chegou';
+
+  @override
+  String get notificationClientDriverArrivedBody =>
+      'O motorista chegou ao ponto de recolha.';
+
+  @override
+  String get notificationClientTripUnfulfilledTitle => 'Viagem não concluída';
+
+  @override
+  String get notificationClientTripUnfulfilledBody =>
+      'Não foi possível concluir a viagem.';
+
+  @override
+  String get notificationClientTripCompletedTitle => 'Viagem concluída';
+
+  @override
+  String get notificationClientTripCompletedBody =>
+      'A viagem foi concluída e o pagamento foi efetuado.';
+
+  @override
+  String get notificationGenericTitle => 'Atualização da viagem';
+
+  @override
+  String get notificationGenericBody =>
+      'Existe uma atualização na sua viagem.';
 }
