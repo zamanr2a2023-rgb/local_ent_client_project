@@ -89,6 +89,13 @@
   "driverActiveTripRouteEstimate": "{distance} km · {duration} min",
   "driverActiveTripMarkArrived": "Marcar chegada",
   "driverActiveTripStartTrip": "Iniciar viagem",
+  "driverActiveTripCancelButton": "Cancelar viagem",
+  "driverActiveTripCancelTitle": "Cancelar viagem",
+  "driverActiveTripCancelHint": "Indica o motivo do cancelamento para registo.",
+  "driverActiveTripCancelReasonLabel": "Motivo",
+  "driverActiveTripCancelReasonError": "Indica o motivo para continuar.",
+  "driverActiveTripCancelConfirm": "Confirmar cancelamento",
+  "driverActiveTripCancelDismiss": "Manter viagem",
   "driverActiveTripArrivedDestination": "Cheguei ao destino",
   "driverActiveTripUpdating": "A atualizar viagem...",
   "driverActiveTripMapLoading": "A carregar rota...",
@@ -173,9 +180,23 @@
   "clientTripCurrentContactDriverUnavailable": "Telefone não disponível.",
   "clientTripCurrentContactDriverClose": "Fechar",
   "clientTripCurrentCancelButton": "Cancelar viagem",
-  "clientTripCurrentCancelUnavailable": "O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.",
+  "clientTripCurrentCancelUnavailable": "O cancelamento só é possível antes do início da viagem. Podem aplicar-se taxas.",
   "clientTripCurrentCancelConfirmTitle": "Cancelar viagem",
-  "clientTripCurrentCancelConfirmDescription": "Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.",
+  "clientTripCurrentCancelConfirmDescription": "Queres mesmo cancelar esta viagem? Pode aplicar-se uma taxa.",
+  "clientTripCurrentCancelFeeLoading": "A calcular taxa de cancelamento...",
+  "clientTripCurrentCancelFeeFree": "Sem taxa de cancelamento.",
+  "clientTripCurrentCancelFeeLabel": "Taxa de cancelamento: {fee}",
+  "@clientTripCurrentCancelFeeLabel": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "clientTripCurrentCancelNoShowFeeLabel": "Taxa de não comparência: {fee}",
+  "@clientTripCurrentCancelNoShowFeeLabel": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
   "clientTripCurrentCancelConfirmDismiss": "Manter viagem",
   "clientTripCurrentCancelConfirmAction": "Cancelar",
   "clientTripCurrentCancelSuccess": "Viagem cancelada.",

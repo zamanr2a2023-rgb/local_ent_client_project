@@ -10,6 +10,9 @@ import '../../domain/entities/trip_pricing_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_timestamps.dart';
 import '../../domain/entities/trip_transport_type.dart';
+import '../../domain/entities/trip_cancellation_info.dart';
+import '../../domain/entities/trip_cancellation_actor.dart';
+import '../../domain/entities/trip_cancellation_type.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -27,6 +30,7 @@ class TripFirestoreMapper {
       meteringSnapshot: _mapMeteringSnapshot(json['meteringSnapshot']),
       timestamps: _mapTimestamps(json),
       extensionRequest: _mapExtensionRequest(json),
+      cancellationInfo: _mapCancellationInfo(json),
     );
   }
 
@@ -122,6 +126,27 @@ class TripFirestoreMapper {
       requestedAt: _mapDate(json['extensionRequestedAt']),
       respondedAt: _mapDate(json['extensionRespondedAt']),
     );
+  }
+
+  TripCancellationInfo? _mapCancellationInfo(Map<String, dynamic> json) {
+    final raw = json['cancellation'];
+    if (raw is Map) {
+      return TripCancellationInfo(
+        actor: _mapCancellationActor(raw['actor']),
+        type: _mapCancellationType(raw['type']),
+        feeCents: raw['feeCents'] as int? ?? 0,
+        reason: raw['reason'] as String?,
+      );
+    }
+    if (json['cancellationReason'] != null) {
+      return TripCancellationInfo(
+        actor: TripCancellationActor.client,
+        type: TripCancellationType.postArrival,
+        feeCents: json['cancellationFeeCents'] as int? ?? 0,
+        reason: json['cancellationReason'] as String?,
+      );
+    }
+    return null;
   }
 
   Map<String, dynamic> _pricingSnapshotToJson(TripPricingSnapshot snapshot) {
@@ -244,6 +269,61 @@ class TripFirestoreMapper {
         return TripExtensionStatus.declined;
       default:
         return TripExtensionStatus.none;
+    }
+  }
+
+  TripCancellationActor _mapCancellationActor(Object? value) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'driver':
+        return TripCancellationActor.driver;
+      case 'system':
+        return TripCancellationActor.system;
+      case 'client':
+      default:
+        return TripCancellationActor.client;
+    }
+  }
+
+  TripCancellationType _mapCancellationType(Object? value) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'post_arrival':
+      case 'postarrival':
+        return TripCancellationType.postArrival;
+      case 'no_show':
+      case 'noshow':
+        return TripCancellationType.noShow;
+      case 'driver':
+        return TripCancellationType.driver;
+      case 'pre_arrival':
+      case 'prearrival':
+      default:
+        return TripCancellationType.preArrival;
+    }
+  }
+
+  String cancellationActorToValue(TripCancellationActor actor) {
+    switch (actor) {
+      case TripCancellationActor.client:
+        return 'CLIENT';
+      case TripCancellationActor.driver:
+        return 'DRIVER';
+      case TripCancellationActor.system:
+        return 'SYSTEM';
+    }
+  }
+
+  String cancellationTypeToValue(TripCancellationType type) {
+    switch (type) {
+      case TripCancellationType.preArrival:
+        return 'PRE_ARRIVAL';
+      case TripCancellationType.postArrival:
+        return 'POST_ARRIVAL';
+      case TripCancellationType.noShow:
+        return 'NO_SHOW';
+      case TripCancellationType.driver:
+        return 'DRIVER';
     }
   }
 

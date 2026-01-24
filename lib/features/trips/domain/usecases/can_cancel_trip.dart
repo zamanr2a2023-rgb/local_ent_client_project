@@ -10,8 +10,8 @@ class CanCancelTrip {
       case TripState.driverAccepted:
       case TripState.driverDeclined:
       case TripState.driverEnRoute:
-        return true;
       case TripState.driverArrived:
+        return true;
       case TripState.inTrip:
       case TripState.arrivedDestination:
       case TripState.extensionWindow:

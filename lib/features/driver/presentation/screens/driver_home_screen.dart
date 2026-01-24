@@ -51,6 +51,12 @@ class DriverHomeScreen extends ConsumerWidget {
                     activeTripController.respondToExtension(
                   isAccepted: isAccepted,
                 ),
+                onCancelTrip: () => _handleDriverCancelTrip(
+                  context,
+                  l10n,
+                  activeTripState,
+                  activeTripController,
+                ),
                 errorMessage: activeTripState.errorType != null
                     ? _activeTripErrorMessage(
                         l10n,
@@ -176,6 +182,71 @@ class DriverHomeScreen extends ConsumerWidget {
       case DriverActiveTripErrorType.locationFailed:
         return l10n.driverActiveTripLocationError;
     }
+  }
+
+  void _handleDriverCancelTrip(
+    BuildContext context,
+    AppLocalizations l10n,
+    DriverActiveTripState tripState,
+    DriverActiveTripController controller,
+  ) {
+    final trip = tripState.trip;
+    if (trip == null) {
+      return;
+    }
+    final reasonController = TextEditingController();
+    var showError = false;
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text(l10n.driverActiveTripCancelTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.driverActiveTripCancelHint),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextField(
+                    controller: reasonController,
+                    decoration: InputDecoration(
+                      labelText: l10n.driverActiveTripCancelReasonLabel,
+                      errorText: showError
+                          ? l10n.driverActiveTripCancelReasonError
+                          : null,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    maxLines: 2,
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.driverActiveTripCancelDismiss),
+                ),
+                TextButton(
+                  onPressed: () {
+                    final reason = reasonController.text.trim();
+                    if (reason.isEmpty) {
+                      setState(() {
+                        showError = true;
+                      });
+                      return;
+                    }
+                    Navigator.of(context).pop();
+                    controller.cancelActiveTrip(reason: reason);
+                  },
+                  child: Text(l10n.driverActiveTripCancelConfirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -490,6 +561,7 @@ class _ActiveTripBody extends StatelessWidget {
     required this.onStartTrip,
     required this.onMarkArrivedDestination,
     required this.onRespondExtension,
+    required this.onCancelTrip,
     required this.errorMessage,
   });
 
@@ -498,6 +570,7 @@ class _ActiveTripBody extends StatelessWidget {
   final VoidCallback onStartTrip;
   final VoidCallback onMarkArrivedDestination;
   final ValueChanged<bool> onRespondExtension;
+  final VoidCallback onCancelTrip;
   final String? errorMessage;
 
   @override
@@ -520,6 +593,7 @@ class _ActiveTripBody extends StatelessWidget {
     final canMarkArrived = trip.state == TripState.driverEnRoute;
     final canStartTrip = trip.state == TripState.driverArrived;
     final canMarkArrivedDestination = trip.state == TripState.inTrip;
+    final canCancelTrip = tripState.canCancelTrip;
     final isActionLoading = tripState.isActionLoading;
     final extensionStatus = trip.extensionRequest.status;
     final showExtensionCard = trip.state == TripState.extensionWindow;
@@ -589,6 +663,16 @@ class _ActiveTripBody extends StatelessWidget {
                     child: Text(l10n.driverActiveTripStartTrip),
                   ),
                 ),
+                if (canCancelTrip) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: isActionLoading ? null : onCancelTrip,
+                      child: Text(l10n.driverActiveTripCancelButton),
+                    ),
+                  ),
+                ],
                 if (trip.state == TripState.inTrip ||
                     trip.state == TripState.extensionWindow) ...[
                   const SizedBox(height: AppSpacing.s12),

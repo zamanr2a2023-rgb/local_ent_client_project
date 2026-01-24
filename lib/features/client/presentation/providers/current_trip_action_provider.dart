@@ -2,6 +2,8 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../trips/domain/entities/trip_cancellation_actor.dart';
+import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 
@@ -36,7 +38,10 @@ class CurrentTripActionController
 
   final CancelTrip _cancelTrip;
 
-  Future<void> cancelTrip({required String tripId}) async {
+  Future<void> cancelTrip({
+    required String tripId,
+    required TripCancellationQuote quote,
+  }) async {
     if (state.isCancelling) {
       return;
     }
@@ -46,7 +51,12 @@ class CurrentTripActionController
     );
     state = state.copyWith(isCancelling: true, errorMessage: null);
     try {
-      await _cancelTrip(tripId: tripId, reason: 'CLIENT_CANCELLED');
+      await _cancelTrip(
+        tripId: tripId,
+        actor: TripCancellationActor.client,
+        quote: quote,
+        reason: 'CLIENT_CANCELLED',
+      );
       state = state.copyWith(isCancelling: false, didCancel: true);
     } catch (error) {
       developer.log(

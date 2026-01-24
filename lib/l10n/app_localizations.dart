@@ -631,6 +631,48 @@ abstract class AppLocalizations {
   /// **'Iniciar viagem'**
   String get driverActiveTripStartTrip;
 
+  /// No description provided for @driverActiveTripCancelButton.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get driverActiveTripCancelButton;
+
+  /// No description provided for @driverActiveTripCancelTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem'**
+  String get driverActiveTripCancelTitle;
+
+  /// No description provided for @driverActiveTripCancelHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indica o motivo do cancelamento para registo.'**
+  String get driverActiveTripCancelHint;
+
+  /// No description provided for @driverActiveTripCancelReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get driverActiveTripCancelReasonLabel;
+
+  /// No description provided for @driverActiveTripCancelReasonError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indica o motivo para continuar.'**
+  String get driverActiveTripCancelReasonError;
+
+  /// No description provided for @driverActiveTripCancelConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar cancelamento'**
+  String get driverActiveTripCancelConfirm;
+
+  /// No description provided for @driverActiveTripCancelDismiss.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manter viagem'**
+  String get driverActiveTripCancelDismiss;
+
   /// No description provided for @driverActiveTripArrivedDestination.
   ///
   /// In pt_PT, this message translates to:
@@ -1108,7 +1150,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripCurrentCancelUnavailable.
   ///
   /// In pt_PT, this message translates to:
-  /// **'O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.'**
+  /// **'O cancelamento só é possível antes do início da viagem. Podem aplicar-se taxas.'**
   String get clientTripCurrentCancelUnavailable;
 
   /// No description provided for @clientTripCurrentCancelConfirmTitle.
@@ -1120,8 +1162,32 @@ abstract class AppLocalizations {
   /// No description provided for @clientTripCurrentCancelConfirmDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.'**
+  /// **'Queres mesmo cancelar esta viagem? Pode aplicar-se uma taxa.'**
   String get clientTripCurrentCancelConfirmDescription;
+
+  /// No description provided for @clientTripCurrentCancelFeeLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular taxa de cancelamento...'**
+  String get clientTripCurrentCancelFeeLoading;
+
+  /// No description provided for @clientTripCurrentCancelFeeFree.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem taxa de cancelamento.'**
+  String get clientTripCurrentCancelFeeFree;
+
+  /// No description provided for @clientTripCurrentCancelFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de cancelamento: {fee}'**
+  String clientTripCurrentCancelFeeLabel(Object fee);
+
+  /// No description provided for @clientTripCurrentCancelNoShowFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxa de não comparência: {fee}'**
+  String clientTripCurrentCancelNoShowFeeLabel(Object fee);
 
   /// No description provided for @clientTripCurrentCancelConfirmDismiss.
   ///
