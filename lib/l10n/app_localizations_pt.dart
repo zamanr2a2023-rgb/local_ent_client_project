@@ -632,11 +632,100 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get adminFleetInactiveLabel => 'Inativa';
 
+  @override
   String get adminTariffsTitle => 'Tarifários';
 
   @override
   String get adminTariffsDescription =>
       'Defina preços, regras e ajustes sazonais.';
+
+  @override
+  String get adminTariffsBaseSectionTitle => 'Tarifas base';
+
+  @override
+  String get adminTariffsBaseSectionDescription =>
+      'Defina os valores base cobrados na viagem.';
+
+  @override
+  String get adminTariffsBaseFeeLabel => 'Preço base (cêntimos)';
+
+  @override
+  String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
+
+  @override
+  String get adminTariffsPerMinFeeLabel => 'Preço por minuto (cêntimos)';
+
+  @override
+  String get adminTariffsPerWaitMinFeeLabel =>
+      'Preço por minuto de espera (cêntimos)';
+
+  @override
+  String get adminTariffsPenaltySectionTitle => 'Taxas de penalização';
+
+  @override
+  String get adminTariffsPenaltySectionDescription =>
+      'Configure taxas para cancelamentos e faltas.';
+
+  @override
+  String get adminTariffsPenaltyLateCancellationLabel =>
+      'Cancelamento tardio (cêntimos)';
+
+  @override
+  String get adminTariffsPenaltyNoShowLabel => 'Não comparência (cêntimos)';
+
+  @override
+  String get adminTariffsMultiplierSectionTitle => 'Multiplicadores dinâmicos';
+
+  @override
+  String get adminTariffsMultiplierSectionDescription =>
+      'Apenas um multiplicador é aplicado no início da viagem.';
+
+  @override
+  String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
+
+  @override
+  String get adminTariffsDayOfWeekMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';
+
+  @override
+  String get adminTariffsTimeRangeStartLabel => 'Hora de início';
+
+  @override
+  String get adminTariffsTimeRangeEndLabel => 'Hora de fim';
+
+  @override
+  String get adminTariffsTimeRangeMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsHolidayMultiplierTitle => 'Feriados';
+
+  @override
+  String get adminTariffsHolidayMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsHolidayEmpty => 'Sem feriados definidos.';
+
+  @override
+  String get adminTariffsHolidayAddDate => 'Adicionar data';
+
+  @override
+  String get adminTariffsSaveAction => 'Guardar tarifário';
+
+  @override
+  String get adminTariffsSaveSuccess => 'Tarifário atualizado.';
+
+  @override
+  String get adminTariffsSaveError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminTariffsLoadError => 'Não foi possível carregar o tarifário.';
+
+  @override
+  String get adminTariffsMissingFieldsError =>
+      'Preencha todos os valores numéricos.';
 
   @override
   String get adminBalancesTitle => 'Saldos';
@@ -1561,6 +1650,94 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get adminTariffsDescription =>
       'Defina preços, regras e ajustes sazonais.';
+
+  @override
+  String get adminTariffsBaseSectionTitle => 'Tarifas base';
+
+  @override
+  String get adminTariffsBaseSectionDescription =>
+      'Defina os valores base cobrados na viagem.';
+
+  @override
+  String get adminTariffsBaseFeeLabel => 'Preço base (cêntimos)';
+
+  @override
+  String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
+
+  @override
+  String get adminTariffsPerMinFeeLabel => 'Preço por minuto (cêntimos)';
+
+  @override
+  String get adminTariffsPerWaitMinFeeLabel =>
+      'Preço por minuto de espera (cêntimos)';
+
+  @override
+  String get adminTariffsPenaltySectionTitle => 'Taxas de penalização';
+
+  @override
+  String get adminTariffsPenaltySectionDescription =>
+      'Configure taxas para cancelamentos e faltas.';
+
+  @override
+  String get adminTariffsPenaltyLateCancellationLabel =>
+      'Cancelamento tardio (cêntimos)';
+
+  @override
+  String get adminTariffsPenaltyNoShowLabel => 'Não comparência (cêntimos)';
+
+  @override
+  String get adminTariffsMultiplierSectionTitle => 'Multiplicadores dinâmicos';
+
+  @override
+  String get adminTariffsMultiplierSectionDescription =>
+      'Apenas um multiplicador é aplicado no início da viagem.';
+
+  @override
+  String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
+
+  @override
+  String get adminTariffsDayOfWeekMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';
+
+  @override
+  String get adminTariffsTimeRangeStartLabel => 'Hora de início';
+
+  @override
+  String get adminTariffsTimeRangeEndLabel => 'Hora de fim';
+
+  @override
+  String get adminTariffsTimeRangeMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsHolidayMultiplierTitle => 'Feriados';
+
+  @override
+  String get adminTariffsHolidayMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsHolidayEmpty => 'Sem feriados definidos.';
+
+  @override
+  String get adminTariffsHolidayAddDate => 'Adicionar data';
+
+  @override
+  String get adminTariffsSaveAction => 'Guardar tarifário';
+
+  @override
+  String get adminTariffsSaveSuccess => 'Tarifário atualizado.';
+
+  @override
+  String get adminTariffsSaveError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminTariffsLoadError => 'Não foi possível carregar o tarifário.';
+
+  @override
+  String get adminTariffsMissingFieldsError =>
+      'Preencha todos os valores numéricos.';
 
   @override
   String get adminBalancesTitle => 'Saldos';

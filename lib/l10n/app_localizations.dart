@@ -1237,6 +1237,168 @@ abstract class AppLocalizations {
   /// **'Defina preços, regras e ajustes sazonais.'**
   String get adminTariffsDescription;
 
+  /// No description provided for @adminTariffsBaseSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifas base'**
+  String get adminTariffsBaseSectionTitle;
+
+  /// No description provided for @adminTariffsBaseSectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina os valores base cobrados na viagem.'**
+  String get adminTariffsBaseSectionDescription;
+
+  /// No description provided for @adminTariffsBaseFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço base (cêntimos)'**
+  String get adminTariffsBaseFeeLabel;
+
+  /// No description provided for @adminTariffsPerKmFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço por km (cêntimos)'**
+  String get adminTariffsPerKmFeeLabel;
+
+  /// No description provided for @adminTariffsPerMinFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço por minuto (cêntimos)'**
+  String get adminTariffsPerMinFeeLabel;
+
+  /// No description provided for @adminTariffsPerWaitMinFeeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço por minuto de espera (cêntimos)'**
+  String get adminTariffsPerWaitMinFeeLabel;
+
+  /// No description provided for @adminTariffsPenaltySectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxas de penalização'**
+  String get adminTariffsPenaltySectionTitle;
+
+  /// No description provided for @adminTariffsPenaltySectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configure taxas para cancelamentos e faltas.'**
+  String get adminTariffsPenaltySectionDescription;
+
+  /// No description provided for @adminTariffsPenaltyLateCancellationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento tardio (cêntimos)'**
+  String get adminTariffsPenaltyLateCancellationLabel;
+
+  /// No description provided for @adminTariffsPenaltyNoShowLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não comparência (cêntimos)'**
+  String get adminTariffsPenaltyNoShowLabel;
+
+  /// No description provided for @adminTariffsMultiplierSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicadores dinâmicos'**
+  String get adminTariffsMultiplierSectionTitle;
+
+  /// No description provided for @adminTariffsMultiplierSectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Apenas um multiplicador é aplicado no início da viagem.'**
+  String get adminTariffsMultiplierSectionDescription;
+
+  /// No description provided for @adminTariffsDayOfWeekMultiplierTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por dia da semana'**
+  String get adminTariffsDayOfWeekMultiplierTitle;
+
+  /// No description provided for @adminTariffsDayOfWeekMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador'**
+  String get adminTariffsDayOfWeekMultiplierLabel;
+
+  /// No description provided for @adminTariffsTimeRangeMultiplierTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por faixa horária'**
+  String get adminTariffsTimeRangeMultiplierTitle;
+
+  /// No description provided for @adminTariffsTimeRangeStartLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora de início'**
+  String get adminTariffsTimeRangeStartLabel;
+
+  /// No description provided for @adminTariffsTimeRangeEndLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora de fim'**
+  String get adminTariffsTimeRangeEndLabel;
+
+  /// No description provided for @adminTariffsTimeRangeMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador'**
+  String get adminTariffsTimeRangeMultiplierLabel;
+
+  /// No description provided for @adminTariffsHolidayMultiplierTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriados'**
+  String get adminTariffsHolidayMultiplierTitle;
+
+  /// No description provided for @adminTariffsHolidayMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador'**
+  String get adminTariffsHolidayMultiplierLabel;
+
+  /// No description provided for @adminTariffsHolidayEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem feriados definidos.'**
+  String get adminTariffsHolidayEmpty;
+
+  /// No description provided for @adminTariffsHolidayAddDate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar data'**
+  String get adminTariffsHolidayAddDate;
+
+  /// No description provided for @adminTariffsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar tarifário'**
+  String get adminTariffsSaveAction;
+
+  /// No description provided for @adminTariffsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifário atualizado.'**
+  String get adminTariffsSaveSuccess;
+
+  /// No description provided for @adminTariffsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar. Tente novamente.'**
+  String get adminTariffsSaveError;
+
+  /// No description provided for @adminTariffsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o tarifário.'**
+  String get adminTariffsLoadError;
+
+  /// No description provided for @adminTariffsMissingFieldsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha todos os valores numéricos.'**
+  String get adminTariffsMissingFieldsError;
+
   /// No description provided for @adminBalancesTitle.
   ///
   /// In pt_PT, this message translates to:

@@ -26,6 +26,7 @@ import '../../features/notifications/data/providers/notification_token_repositor
 import '../../features/notifications/domain/providers/notification_domain_providers.dart';
 import '../../features/pricing/data/providers/pricing_repository_provider.dart';
 import '../../features/pricing/data/providers/current_tariff_repository_provider.dart';
+import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/domain/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/domain/providers/reports_domain_providers.dart';
@@ -93,6 +94,9 @@ List<Override> buildProviderOverrides() {
     }),
     pricingRepositoryProvider.overrideWith((ref) {
       return ref.watch(pricingRepositoryImplementationProvider);
+    }),
+    tariffRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tariffRepositoryImplementationProvider);
     }),
     currentTariffRepositoryProvider.overrideWith((ref) {
       return ref.watch(currentTariffRepositoryImplementationProvider);

@@ -1,10 +1,14 @@
+import 'tariff_multiplier_rule.dart';
+import 'tariff_penalty_fees.dart';
+
 class Tariff {
   final String id;
   final int baseCents;
   final int perKmCents;
   final int perMinCents;
   final int perWaitMinCents;
-  final Map<String, double> multipliers;
+  final TariffPenaltyFees penaltyFees;
+  final List<TariffMultiplierRule> multiplierRules;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -14,7 +18,8 @@ class Tariff {
     required this.perKmCents,
     required this.perMinCents,
     required this.perWaitMinCents,
-    this.multipliers = const {},
+    this.penaltyFees = const TariffPenaltyFees.empty(),
+    this.multiplierRules = const [],
     this.createdAt,
     this.updatedAt,
   });

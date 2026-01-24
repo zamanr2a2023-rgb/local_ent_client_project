@@ -3,6 +3,10 @@ class TripPricingSnapshot {
   final int perKmCents;
   final int perMinCents;
   final int perWaitMinCents;
+  final int lateCancellationFeeCents;
+  final int noShowFeeCents;
+  final String? appliedMultiplierId;
+  final double appliedMultiplier;
   final Map<String, double> multipliers;
   final int? estimatedTotalCents;
 
@@ -11,6 +15,10 @@ class TripPricingSnapshot {
     required this.perKmCents,
     required this.perMinCents,
     required this.perWaitMinCents,
+    required this.lateCancellationFeeCents,
+    required this.noShowFeeCents,
+    this.appliedMultiplierId,
+    this.appliedMultiplier = 1,
     this.multipliers = const {},
     this.estimatedTotalCents,
   });
