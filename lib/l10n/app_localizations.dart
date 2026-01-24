@@ -1039,6 +1039,192 @@ abstract class AppLocalizations {
   /// **'Acompanhe veículos, estado e disponibilidade.'**
   String get adminFleetDescription;
 
+  /// No description provided for @adminFleetHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gestão de viaturas e capacidade.'**
+  String get adminFleetHeadline;
+
+  /// No description provided for @adminFleetPrimaryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar viatura'**
+  String get adminFleetPrimaryAction;
+
+  /// No description provided for @adminFleetListTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viaturas registadas'**
+  String get adminFleetListTitle;
+
+  /// No description provided for @adminFleetEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viaturas registadas.'**
+  String get adminFleetEmptyTitle;
+
+  /// No description provided for @adminFleetEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicione a primeira viatura para começar.'**
+  String get adminFleetEmptyDescription;
+
+  /// No description provided for @adminFleetLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar viaturas...'**
+  String get adminFleetLoadingMessage;
+
+  /// No description provided for @adminFleetLoadErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as viaturas.'**
+  String get adminFleetLoadErrorTitle;
+
+  /// No description provided for @adminFleetLoadErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminFleetLoadErrorAction;
+
+  /// No description provided for @adminFleetCreateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova viatura'**
+  String get adminFleetCreateTitle;
+
+  /// No description provided for @adminFleetEditTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar viatura'**
+  String get adminFleetEditTitle;
+
+  /// No description provided for @adminFleetPlateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Matrícula'**
+  String get adminFleetPlateLabel;
+
+  /// No description provided for @adminFleetModelLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Modelo'**
+  String get adminFleetModelLabel;
+
+  /// No description provided for @adminFleetCapacityLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Capacidade'**
+  String get adminFleetCapacityLabel;
+
+  /// No description provided for @adminFleetDefaultTransportLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de transporte predefinido'**
+  String get adminFleetDefaultTransportLabel;
+
+  /// No description provided for @adminFleetDefaultTransportPlaceholder.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem preferência'**
+  String get adminFleetDefaultTransportPlaceholder;
+
+  /// No description provided for @adminFleetNotesLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Notas'**
+  String get adminFleetNotesLabel;
+
+  /// No description provided for @adminFleetActiveToggle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura ativa'**
+  String get adminFleetActiveToggle;
+
+  /// No description provided for @adminFleetCreateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Criar viatura'**
+  String get adminFleetCreateAction;
+
+  /// No description provided for @adminFleetSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar alterações'**
+  String get adminFleetSaveAction;
+
+  /// No description provided for @adminFleetMissingFieldsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha matrícula, modelo e capacidade.'**
+  String get adminFleetMissingFieldsError;
+
+  /// No description provided for @adminFleetRequestFailedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar. Tente novamente.'**
+  String get adminFleetRequestFailedError;
+
+  /// No description provided for @adminFleetCreateSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura criada.'**
+  String get adminFleetCreateSuccess;
+
+  /// No description provided for @adminFleetUpdateSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura atualizada.'**
+  String get adminFleetUpdateSuccess;
+
+  /// No description provided for @adminFleetDeleteSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura removida.'**
+  String get adminFleetDeleteSuccess;
+
+  /// No description provided for @adminFleetDeleteAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Apagar viatura'**
+  String get adminFleetDeleteAction;
+
+  /// No description provided for @adminFleetDeleteTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Remover viatura'**
+  String get adminFleetDeleteTitle;
+
+  /// No description provided for @adminFleetDeleteDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tem a certeza de que pretende remover esta viatura?'**
+  String get adminFleetDeleteDescription;
+
+  /// No description provided for @adminFleetDeleteCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get adminFleetDeleteCancel;
+
+  /// No description provided for @adminFleetDeleteConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Remover'**
+  String get adminFleetDeleteConfirm;
+
+  /// No description provided for @adminFleetActiveLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativa'**
+  String get adminFleetActiveLabel;
+
+  /// No description provided for @adminFleetInactiveLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inativa'**
+  String get adminFleetInactiveLabel;
+
   /// No description provided for @adminTariffsTitle.
   ///
   /// In pt_PT, this message translates to:

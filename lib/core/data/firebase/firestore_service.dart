@@ -109,6 +109,13 @@ class FirestoreService {
     await _firestore.doc(path).update(data);
   }
 
+  Future<void> deleteDocument({
+    required String path,
+  }) async {
+    debugPrint('FirestoreService: a apagar documento em $path.');
+    await _firestore.doc(path).delete();
+  }
+
   String generateDocumentId(String collectionPath) {
     debugPrint('FirestoreService: a gerar id em $collectionPath.');
     return _firestore.collection(collectionPath).doc().id;

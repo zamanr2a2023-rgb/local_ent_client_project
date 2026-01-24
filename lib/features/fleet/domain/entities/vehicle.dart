@@ -1,22 +1,24 @@
+import 'vehicle_transport_type.dart';
+
 class Vehicle {
   final String id;
-  final String driverId;
   final String plate;
-  final String make;
   final String model;
-  final String color;
+  final int capacity;
   final bool isActive;
+  final String notes;
+  final VehicleTransportType? defaultTransportType;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
   const Vehicle({
     required this.id,
-    required this.driverId,
     required this.plate,
-    required this.make,
     required this.model,
-    required this.color,
+    required this.capacity,
     required this.isActive,
+    required this.notes,
+    required this.defaultTransportType,
     this.createdAt,
     this.updatedAt,
   });

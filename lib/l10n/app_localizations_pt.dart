@@ -534,6 +534,104 @@ class AppLocalizationsPt extends AppLocalizations {
       'Acompanhe veículos, estado e disponibilidade.';
 
   @override
+  String get adminFleetHeadline => 'Gestão de viaturas e capacidade.';
+
+  @override
+  String get adminFleetPrimaryAction => 'Adicionar viatura';
+
+  @override
+  String get adminFleetListTitle => 'Viaturas registadas';
+
+  @override
+  String get adminFleetEmptyTitle => 'Sem viaturas registadas.';
+
+  @override
+  String get adminFleetEmptyDescription =>
+      'Adicione a primeira viatura para começar.';
+
+  @override
+  String get adminFleetLoadingMessage => 'A carregar viaturas...';
+
+  @override
+  String get adminFleetLoadErrorTitle =>
+      'Não foi possível carregar as viaturas.';
+
+  @override
+  String get adminFleetLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminFleetCreateTitle => 'Nova viatura';
+
+  @override
+  String get adminFleetEditTitle => 'Editar viatura';
+
+  @override
+  String get adminFleetPlateLabel => 'Matrícula';
+
+  @override
+  String get adminFleetModelLabel => 'Modelo';
+
+  @override
+  String get adminFleetCapacityLabel => 'Capacidade';
+
+  @override
+  String get adminFleetDefaultTransportLabel =>
+      'Tipo de transporte predefinido';
+
+  @override
+  String get adminFleetDefaultTransportPlaceholder => 'Sem preferência';
+
+  @override
+  String get adminFleetNotesLabel => 'Notas';
+
+  @override
+  String get adminFleetActiveToggle => 'Viatura ativa';
+
+  @override
+  String get adminFleetCreateAction => 'Criar viatura';
+
+  @override
+  String get adminFleetSaveAction => 'Guardar alterações';
+
+  @override
+  String get adminFleetMissingFieldsError =>
+      'Preencha matrícula, modelo e capacidade.';
+
+  @override
+  String get adminFleetRequestFailedError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminFleetCreateSuccess => 'Viatura criada.';
+
+  @override
+  String get adminFleetUpdateSuccess => 'Viatura atualizada.';
+
+  @override
+  String get adminFleetDeleteSuccess => 'Viatura removida.';
+
+  @override
+  String get adminFleetDeleteAction => 'Apagar viatura';
+
+  @override
+  String get adminFleetDeleteTitle => 'Remover viatura';
+
+  @override
+  String get adminFleetDeleteDescription =>
+      'Tem a certeza de que pretende remover esta viatura?';
+
+  @override
+  String get adminFleetDeleteCancel => 'Cancelar';
+
+  @override
+  String get adminFleetDeleteConfirm => 'Remover';
+
+  @override
+  String get adminFleetActiveLabel => 'Ativa';
+
+  @override
+  String get adminFleetInactiveLabel => 'Inativa';
+
   String get adminTariffsTitle => 'Tarifários';
 
   @override
@@ -1357,6 +1455,105 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get adminFleetDescription =>
       'Acompanhe veículos, estado e disponibilidade.';
+
+  @override
+  String get adminFleetHeadline => 'Gestão de viaturas e capacidade.';
+
+  @override
+  String get adminFleetPrimaryAction => 'Adicionar viatura';
+
+  @override
+  String get adminFleetListTitle => 'Viaturas registadas';
+
+  @override
+  String get adminFleetEmptyTitle => 'Sem viaturas registadas.';
+
+  @override
+  String get adminFleetEmptyDescription =>
+      'Adicione a primeira viatura para começar.';
+
+  @override
+  String get adminFleetLoadingMessage => 'A carregar viaturas...';
+
+  @override
+  String get adminFleetLoadErrorTitle =>
+      'Não foi possível carregar as viaturas.';
+
+  @override
+  String get adminFleetLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminFleetCreateTitle => 'Nova viatura';
+
+  @override
+  String get adminFleetEditTitle => 'Editar viatura';
+
+  @override
+  String get adminFleetPlateLabel => 'Matrícula';
+
+  @override
+  String get adminFleetModelLabel => 'Modelo';
+
+  @override
+  String get adminFleetCapacityLabel => 'Capacidade';
+
+  @override
+  String get adminFleetDefaultTransportLabel =>
+      'Tipo de transporte predefinido';
+
+  @override
+  String get adminFleetDefaultTransportPlaceholder => 'Sem preferência';
+
+  @override
+  String get adminFleetNotesLabel => 'Notas';
+
+  @override
+  String get adminFleetActiveToggle => 'Viatura ativa';
+
+  @override
+  String get adminFleetCreateAction => 'Criar viatura';
+
+  @override
+  String get adminFleetSaveAction => 'Guardar alterações';
+
+  @override
+  String get adminFleetMissingFieldsError =>
+      'Preencha matrícula, modelo e capacidade.';
+
+  @override
+  String get adminFleetRequestFailedError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminFleetCreateSuccess => 'Viatura criada.';
+
+  @override
+  String get adminFleetUpdateSuccess => 'Viatura atualizada.';
+
+  @override
+  String get adminFleetDeleteSuccess => 'Viatura removida.';
+
+  @override
+  String get adminFleetDeleteAction => 'Apagar viatura';
+
+  @override
+  String get adminFleetDeleteTitle => 'Remover viatura';
+
+  @override
+  String get adminFleetDeleteDescription =>
+      'Tem a certeza de que pretende remover esta viatura?';
+
+  @override
+  String get adminFleetDeleteCancel => 'Cancelar';
+
+  @override
+  String get adminFleetDeleteConfirm => 'Remover';
+
+  @override
+  String get adminFleetActiveLabel => 'Ativa';
+
+  @override
+  String get adminFleetInactiveLabel => 'Inativa';
 
   @override
   String get adminTariffsTitle => 'Tarifários';

@@ -1,0 +1,35 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../repositories/vehicle_repository.dart';
+import '../services/vehicle_id_generator.dart';
+import '../usecases/create_vehicle.dart';
+import '../usecases/delete_vehicle.dart';
+import '../usecases/update_vehicle.dart';
+import '../usecases/watch_vehicles.dart';
+
+final vehicleRepositoryProvider = Provider<VehicleRepository>((ref) {
+  throw UnimplementedError('VehicleRepository deve ser fornecido.');
+});
+
+final vehicleIdGeneratorProvider = Provider<VehicleIdGenerator>((ref) {
+  throw UnimplementedError('VehicleIdGenerator deve ser fornecido.');
+});
+
+final watchVehiclesProvider = Provider<WatchVehicles>((ref) {
+  return WatchVehicles(ref.watch(vehicleRepositoryProvider));
+});
+
+final createVehicleProvider = Provider<CreateVehicle>((ref) {
+  return CreateVehicle(
+    ref.watch(vehicleRepositoryProvider),
+    ref.watch(vehicleIdGeneratorProvider),
+  );
+});
+
+final updateVehicleProvider = Provider<UpdateVehicle>((ref) {
+  return UpdateVehicle(ref.watch(vehicleRepositoryProvider));
+});
+
+final deleteVehicleProvider = Provider<DeleteVehicle>((ref) {
+  return DeleteVehicle(ref.watch(vehicleRepositoryProvider));
+});

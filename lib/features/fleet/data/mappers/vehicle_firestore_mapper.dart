@@ -1,19 +1,23 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/vehicle.dart';
+import '../../domain/entities/vehicle_transport_type.dart';
 
 class VehicleFirestoreMapper {
   const VehicleFirestoreMapper();
 
   Vehicle fromJson(Map<String, dynamic> json, {required String id}) {
+    final capacityValue = json['capacity'];
+    final capacity = capacityValue is num ? capacityValue.toInt() : 0;
     return Vehicle(
       id: id,
-      driverId: json['driverId'] as String? ?? '',
       plate: json['plate'] as String? ?? '',
-      make: json['make'] as String? ?? '',
       model: json['model'] as String? ?? '',
-      color: json['color'] as String? ?? '',
+      capacity: capacity,
       isActive: json['isActive'] as bool? ?? false,
+      notes: json['notes'] as String? ?? '',
+      defaultTransportType:
+          _mapTransportType(json['defaultTransportType']),
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
@@ -21,13 +25,33 @@ class VehicleFirestoreMapper {
 
   Map<String, dynamic> toCreateJson(Vehicle vehicle) {
     return {
-      'driverId': vehicle.driverId,
       'plate': vehicle.plate,
-      'make': vehicle.make,
       'model': vehicle.model,
-      'color': vehicle.color,
+      'capacity': vehicle.capacity,
       'isActive': vehicle.isActive,
+      'notes': vehicle.notes,
+      'defaultTransportType':
+          _transportTypeToJson(vehicle.defaultTransportType),
       'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  Map<String, dynamic> toUpdateJson({
+    required String plate,
+    required String model,
+    required int capacity,
+    required bool isActive,
+    required String notes,
+    required VehicleTransportType? defaultTransportType,
+  }) {
+    return {
+      'plate': plate,
+      'model': model,
+      'capacity': capacity,
+      'isActive': isActive,
+      'notes': notes,
+      'defaultTransportType': _transportTypeToJson(defaultTransportType),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -43,5 +67,29 @@ class VehicleFirestoreMapper {
       return DateTime.tryParse(value);
     }
     return null;
+  }
+
+  VehicleTransportType? _mapTransportType(Object? value) {
+    if (value is Map<String, dynamic>) {
+      final id = value['id'] as String? ?? '';
+      final name = value['name'] as String? ?? '';
+      if (id.isEmpty && name.isEmpty) {
+        return null;
+      }
+      return VehicleTransportType(id: id, name: name);
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _transportTypeToJson(
+    VehicleTransportType? transportType,
+  ) {
+    if (transportType == null) {
+      return null;
+    }
+    return {
+      'id': transportType.id,
+      'name': transportType.name,
+    };
   }
 }
