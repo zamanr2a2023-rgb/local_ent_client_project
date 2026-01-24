@@ -7,8 +7,8 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-import { setGlobalOptions } from "firebase-functions";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import {setGlobalOptions} from "firebase-functions";
+import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
 
@@ -46,6 +46,38 @@ type DriverCandidate = {
   id: string;
   location: Coordinates;
   distanceKm: number;
+};
+
+type TripPricingSnapshot = {
+  baseCents: number;
+  perKmCents: number;
+  perMinCents: number;
+  perWaitMinCents: number;
+  multipliers: Record<string, number>;
+  estimatedTotalCents?: number;
+};
+
+type TripMeteringSnapshot = {
+  totalMinutes: number;
+  totalWaitMinutes: number;
+  totalDistanceKm: number;
+  estimatedCostCents: number;
+  activeMultiplierId?: string;
+};
+
+type TripChargeBreakdown = {
+  baseCents: number;
+  distanceCents: number;
+  timeCents: number;
+  waitCents: number;
+  subtotalCents: number;
+  multiplierId?: string;
+  multiplierValue: number;
+  totalCents: number;
+  totalDistanceKm: number;
+  totalMinutes: number;
+  totalWaitMinutes: number;
+  calculatedFrom: "metering" | "estimate";
 };
 
 export const assignDriverOnTripCreation = onDocumentCreated(
@@ -120,6 +152,99 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     });
 
     await waitForDriverAcceptance(tripId, clientId);
+  },
+);
+
+export const finalizeTripOnCompletion = onDocumentUpdated(
+  {
+    document: "trips/{tripId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const beforeData = event.data?.before.data();
+    const afterData = event.data?.after.data();
+    if (!afterData) {
+      logger.warn("Trip update event missing data.");
+      return;
+    }
+
+    const beforeStatus = normalizeTripStatus(beforeData?.status);
+    const afterStatus = normalizeTripStatus(afterData?.status);
+    if (afterStatus !== "COMPLETED" || beforeStatus === "COMPLETED") {
+      return;
+    }
+
+    const tripId = event.params.tripId;
+    const clientId = afterData?.clientId?.toString();
+    if (!clientId) {
+      logger.error("Completed trip missing clientId.", {tripId});
+      return;
+    }
+
+    logger.info("Finalizing completed trip.", {tripId, clientId});
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const balanceRef = firestore.doc(`balances/${clientId}`);
+
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        logger.warn("Trip missing during finalize transaction.", {tripId});
+        return;
+      }
+
+      const currentStatus = normalizeTripStatus(tripData.status);
+      if (currentStatus !== "COMPLETED") {
+        logger.info("Trip no longer completed, skipping charge.", {
+          tripId,
+          currentStatus,
+        });
+        return;
+      }
+
+      if (hasChargeApplied(tripData)) {
+        logger.info("Trip already charged, skipping.", {tripId});
+        return;
+      }
+
+      const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
+      const meteringSnapshot = parseMeteringSnapshot(tripData.meteringSnapshot);
+      const chargeBreakdown = buildChargeBreakdown(
+        pricingSnapshot,
+        meteringSnapshot,
+      );
+
+      const balanceSnapshot = await transaction.get(balanceRef);
+      const balanceData = balanceSnapshot.data() ?? {};
+      const balanceCents = parseNumber(balanceData.balanceCents);
+      const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
+      const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
+
+      transaction.set(
+        balanceRef,
+        {
+          balanceCents: updatedBalanceCents,
+          debtLimitCents,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        {merge: true},
+      );
+
+      transaction.update(tripRef, {
+        status: "CHARGED",
+        finalCostCents: chargeBreakdown.totalCents,
+        receipt: chargeBreakdown,
+        chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      logger.info("Trip charged and balance updated.", {
+        tripId,
+        clientId,
+        totalCents: chargeBreakdown.totalCents,
+        updatedBalanceCents,
+      });
+    });
   },
 );
 
@@ -233,6 +358,129 @@ function calculateDistanceKm(origin: Coordinates, target: Coordinates): number {
       Math.cos(targetLat);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return earthRadiusKm * c;
+}
+
+function normalizeTripStatus(value: unknown): string {
+  return value?.toString()?.toUpperCase() ?? "";
+}
+
+function hasChargeApplied(tripData: Record<string, unknown>): boolean {
+  const status = normalizeTripStatus(tripData.status);
+  if (status === "CHARGED" || status === "CHARGE_APPLIED") {
+    return true;
+  }
+  return tripData.chargeAppliedAt != null || tripData.finalCostCents != null;
+}
+
+function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
+  if (!value || typeof value !== "object") {
+    return {
+      baseCents: 0,
+      perKmCents: 0,
+      perMinCents: 0,
+      perWaitMinCents: 0,
+      multipliers: {},
+    };
+  }
+  const record = value as Record<string, unknown>;
+  return {
+    baseCents: parseNumber(record.baseCents),
+    perKmCents: parseNumber(record.perKmCents),
+    perMinCents: parseNumber(record.perMinCents),
+    perWaitMinCents: parseNumber(record.perWaitMinCents),
+    multipliers: parseMultiplierMap(record.multipliers),
+    estimatedTotalCents:
+      typeof record.estimatedTotalCents === "number" ?
+        record.estimatedTotalCents :
+        undefined,
+  };
+}
+
+function parseMeteringSnapshot(value: unknown): TripMeteringSnapshot | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  const record = value as Record<string, unknown>;
+  return {
+    totalMinutes: parseNumber(record.totalMinutes),
+    totalWaitMinutes: parseNumber(record.totalWaitMinutes),
+    totalDistanceKm: parseNumber(record.totalDistanceKm),
+    estimatedCostCents: parseNumber(record.estimatedCostCents),
+    activeMultiplierId:
+      typeof record.activeMultiplierId === "string" ?
+        record.activeMultiplierId :
+        undefined,
+  };
+}
+
+function parseMultiplierMap(value: unknown): Record<string, number> {
+  if (!value || typeof value !== "object") {
+    return {};
+  }
+  return Object.entries(value as Record<string, unknown>).reduce(
+    (acc, [key, rawValue]) => {
+      if (typeof rawValue === "number" && !Number.isNaN(rawValue)) {
+        acc[key] = rawValue;
+      }
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+}
+
+function parseNumber(value: unknown, fallback = 0): number {
+  return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
+}
+
+function buildChargeBreakdown(
+  pricing: TripPricingSnapshot,
+  metering: TripMeteringSnapshot | null,
+): TripChargeBreakdown {
+  if (!metering) {
+    const totalCents = pricing.estimatedTotalCents ?? 0;
+    logger.warn("Metering snapshot missing, using estimate.", {totalCents});
+    return {
+      baseCents: pricing.baseCents,
+      distanceCents: 0,
+      timeCents: 0,
+      waitCents: 0,
+      subtotalCents: totalCents,
+      multiplierId: undefined,
+      multiplierValue: 1,
+      totalCents,
+      totalDistanceKm: 0,
+      totalMinutes: 0,
+      totalWaitMinutes: 0,
+      calculatedFrom: "estimate",
+    };
+  }
+
+  const distanceCents = Math.round(pricing.perKmCents * metering.totalDistanceKm);
+  const timeCents = pricing.perMinCents * metering.totalMinutes;
+  const waitCents = pricing.perWaitMinCents * metering.totalWaitMinutes;
+  const subtotalCents =
+    pricing.baseCents + distanceCents + timeCents + waitCents;
+
+  const multiplierValue =
+    metering.activeMultiplierId ?
+      pricing.multipliers[metering.activeMultiplierId] ?? 1 :
+      1;
+  const totalCents = Math.round(subtotalCents * multiplierValue);
+
+  return {
+    baseCents: pricing.baseCents,
+    distanceCents,
+    timeCents,
+    waitCents,
+    subtotalCents,
+    multiplierId: metering.activeMultiplierId,
+    multiplierValue,
+    totalCents,
+    totalDistanceKm: metering.totalDistanceKm,
+    totalMinutes: metering.totalMinutes,
+    totalWaitMinutes: metering.totalWaitMinutes,
+    calculatedFrom: "metering",
+  };
 }
 
 async function notifyDriver(
