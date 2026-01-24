@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../auth/domain/entities/profile_role.dart';
+import '../../domain/entities/admin_user.dart';
+
+class AdminUserCard extends StatelessWidget {
+  const AdminUserCard({
+    required this.user,
+    required this.onTap,
+    super.key,
+  });
+
+  final AdminUser user;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final statusColor = user.isActive
+        ? AppColors.brand
+        : Theme.of(context).colorScheme.error;
+
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _displayName(user),
+                      style: AppTypography.title,
+                    ),
+                    const SizedBox(height: AppSpacing.s4),
+                    Wrap(
+                      spacing: AppSpacing.s8,
+                      runSpacing: AppSpacing.s4,
+                      children: [
+                        _StatusChip(
+                          label: _roleLabel(l10n, user.role),
+                          color: AppColors.background,
+                          textColor: AppColors.textSecondary,
+                        ),
+                        _StatusChip(
+                          label: user.isActive
+                              ? l10n.adminUsersActiveLabel
+                              : l10n.adminUsersInactiveLabel,
+                          color: statusColor.withValues(alpha: 0.12),
+                          textColor: statusColor,
+                        ),
+                        if (user.role == ProfileRole.driver)
+                          _StatusChip(
+                            label: (user.driverAvailability ?? false)
+                                ? l10n.adminUsersDriverAvailableLabel
+                                : l10n.adminUsersDriverUnavailableLabel,
+                            color: AppColors.background,
+                            textColor: AppColors.textSecondary,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.edit_outlined,
+                color: AppColors.icon,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _displayName(AdminUser user) {
+    if (user.name.isNotEmpty) {
+      return user.name;
+    }
+    return user.email ?? '';
+  }
+
+  String _roleLabel(AppLocalizations l10n, ProfileRole role) {
+    switch (role) {
+      case ProfileRole.client:
+        return l10n.adminUsersRoleClient;
+      case ProfileRole.driver:
+        return l10n.adminUsersRoleDriver;
+      case ProfileRole.admin:
+        return l10n.adminUsersRoleAdmin;
+    }
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({
+    required this.label,
+    required this.color,
+    required this.textColor,
+  });
+
+  final String label;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s4,
+      ),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.bodySmall.copyWith(color: textColor),
+      ),
+    );
+  }
+}

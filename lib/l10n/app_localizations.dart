@@ -847,6 +847,186 @@ abstract class AppLocalizations {
   /// **'Gira perfis, funções e acessos da equipa.'**
   String get adminUsersDescription;
 
+  /// No description provided for @adminUsersHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gestão de contas e permissões.'**
+  String get adminUsersHeadline;
+
+  /// No description provided for @adminUsersPrimaryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar utilizador'**
+  String get adminUsersPrimaryAction;
+
+  /// No description provided for @adminUsersListTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Equipa'**
+  String get adminUsersListTitle;
+
+  /// No description provided for @adminUsersEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem utilizadores ainda.'**
+  String get adminUsersEmptyTitle;
+
+  /// No description provided for @adminUsersEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Crie o primeiro utilizador para começar.'**
+  String get adminUsersEmptyDescription;
+
+  /// No description provided for @adminUsersLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar utilizadores...'**
+  String get adminUsersLoadingMessage;
+
+  /// No description provided for @adminUsersLoadErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os utilizadores.'**
+  String get adminUsersLoadErrorTitle;
+
+  /// No description provided for @adminUsersLoadErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminUsersLoadErrorAction;
+
+  /// No description provided for @adminUsersCreateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Novo utilizador'**
+  String get adminUsersCreateTitle;
+
+  /// No description provided for @adminUsersEditTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar utilizador'**
+  String get adminUsersEditTitle;
+
+  /// No description provided for @adminUsersNameLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome'**
+  String get adminUsersNameLabel;
+
+  /// No description provided for @adminUsersEmailLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Email'**
+  String get adminUsersEmailLabel;
+
+  /// No description provided for @adminUsersPhoneLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Telefone'**
+  String get adminUsersPhoneLabel;
+
+  /// No description provided for @adminUsersPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe temporária'**
+  String get adminUsersPasswordLabel;
+
+  /// No description provided for @adminUsersRoleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Função'**
+  String get adminUsersRoleLabel;
+
+  /// No description provided for @adminUsersActiveToggle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Conta ativa'**
+  String get adminUsersActiveToggle;
+
+  /// No description provided for @adminUsersDriverAvailabilityToggle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponibilidade do motorista'**
+  String get adminUsersDriverAvailabilityToggle;
+
+  /// No description provided for @adminUsersCreateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Criar utilizador'**
+  String get adminUsersCreateAction;
+
+  /// No description provided for @adminUsersSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar alterações'**
+  String get adminUsersSaveAction;
+
+  /// No description provided for @adminUsersMissingFieldsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha os campos obrigatórios.'**
+  String get adminUsersMissingFieldsError;
+
+  /// No description provided for @adminUsersRequestFailedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar. Tente novamente.'**
+  String get adminUsersRequestFailedError;
+
+  /// No description provided for @adminUsersCreateSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Utilizador criado.'**
+  String get adminUsersCreateSuccess;
+
+  /// No description provided for @adminUsersUpdateSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Utilizador atualizado.'**
+  String get adminUsersUpdateSuccess;
+
+  /// No description provided for @adminUsersRoleClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminUsersRoleClient;
+
+  /// No description provided for @adminUsersRoleDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminUsersRoleDriver;
+
+  /// No description provided for @adminUsersRoleAdmin.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Administrador'**
+  String get adminUsersRoleAdmin;
+
+  /// No description provided for @adminUsersActiveLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativo'**
+  String get adminUsersActiveLabel;
+
+  /// No description provided for @adminUsersInactiveLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Inativo'**
+  String get adminUsersInactiveLabel;
+
+  /// No description provided for @adminUsersDriverAvailableLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponível'**
+  String get adminUsersDriverAvailableLabel;
+
+  /// No description provided for @adminUsersDriverUnavailableLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get adminUsersDriverUnavailableLabel;
+
   /// No description provided for @adminFleetTitle.
   ///
   /// In pt_PT, this message translates to:
