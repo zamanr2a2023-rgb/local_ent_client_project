@@ -433,6 +433,100 @@ class AppLocalizationsPt extends AppLocalizations {
       'Gira perfis, funções e acessos da equipa.';
 
   @override
+  String get adminUsersHeadline => 'Gestão de contas e permissões.';
+
+  @override
+  String get adminUsersPrimaryAction => 'Adicionar utilizador';
+
+  @override
+  String get adminUsersListTitle => 'Equipa';
+
+  @override
+  String get adminUsersEmptyTitle => 'Sem utilizadores ainda.';
+
+  @override
+  String get adminUsersEmptyDescription =>
+      'Crie o primeiro utilizador para começar.';
+
+  @override
+  String get adminUsersLoadingMessage => 'A carregar utilizadores...';
+
+  @override
+  String get adminUsersLoadErrorTitle =>
+      'Não foi possível carregar os utilizadores.';
+
+  @override
+  String get adminUsersLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminUsersCreateTitle => 'Novo utilizador';
+
+  @override
+  String get adminUsersEditTitle => 'Editar utilizador';
+
+  @override
+  String get adminUsersNameLabel => 'Nome';
+
+  @override
+  String get adminUsersEmailLabel => 'Email';
+
+  @override
+  String get adminUsersPhoneLabel => 'Telefone';
+
+  @override
+  String get adminUsersPasswordLabel => 'Palavra-passe temporária';
+
+  @override
+  String get adminUsersRoleLabel => 'Função';
+
+  @override
+  String get adminUsersActiveToggle => 'Conta ativa';
+
+  @override
+  String get adminUsersDriverAvailabilityToggle =>
+      'Disponibilidade do motorista';
+
+  @override
+  String get adminUsersCreateAction => 'Criar utilizador';
+
+  @override
+  String get adminUsersSaveAction => 'Guardar alterações';
+
+  @override
+  String get adminUsersMissingFieldsError => 'Preencha os campos obrigatórios.';
+
+  @override
+  String get adminUsersRequestFailedError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminUsersCreateSuccess => 'Utilizador criado.';
+
+  @override
+  String get adminUsersUpdateSuccess => 'Utilizador atualizado.';
+
+  @override
+  String get adminUsersRoleClient => 'Cliente';
+
+  @override
+  String get adminUsersRoleDriver => 'Motorista';
+
+  @override
+  String get adminUsersRoleAdmin => 'Administrador';
+
+  @override
+  String get adminUsersActiveLabel => 'Ativo';
+
+  @override
+  String get adminUsersInactiveLabel => 'Inativo';
+
+  @override
+  String get adminUsersDriverAvailableLabel => 'Disponível';
+
+  @override
+  String get adminUsersDriverUnavailableLabel => 'Indisponível';
+
+  @override
   String get adminFleetTitle => 'Frota';
 
   @override
@@ -1162,6 +1256,100 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get adminUsersDescription =>
       'Gira perfis, funções e acessos da equipa.';
+
+  @override
+  String get adminUsersHeadline => 'Gestão de contas e permissões.';
+
+  @override
+  String get adminUsersPrimaryAction => 'Adicionar utilizador';
+
+  @override
+  String get adminUsersListTitle => 'Equipa';
+
+  @override
+  String get adminUsersEmptyTitle => 'Sem utilizadores ainda.';
+
+  @override
+  String get adminUsersEmptyDescription =>
+      'Crie o primeiro utilizador para começar.';
+
+  @override
+  String get adminUsersLoadingMessage => 'A carregar utilizadores...';
+
+  @override
+  String get adminUsersLoadErrorTitle =>
+      'Não foi possível carregar os utilizadores.';
+
+  @override
+  String get adminUsersLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminUsersCreateTitle => 'Novo utilizador';
+
+  @override
+  String get adminUsersEditTitle => 'Editar utilizador';
+
+  @override
+  String get adminUsersNameLabel => 'Nome';
+
+  @override
+  String get adminUsersEmailLabel => 'Email';
+
+  @override
+  String get adminUsersPhoneLabel => 'Telefone';
+
+  @override
+  String get adminUsersPasswordLabel => 'Palavra-passe temporária';
+
+  @override
+  String get adminUsersRoleLabel => 'Função';
+
+  @override
+  String get adminUsersActiveToggle => 'Conta ativa';
+
+  @override
+  String get adminUsersDriverAvailabilityToggle =>
+      'Disponibilidade do motorista';
+
+  @override
+  String get adminUsersCreateAction => 'Criar utilizador';
+
+  @override
+  String get adminUsersSaveAction => 'Guardar alterações';
+
+  @override
+  String get adminUsersMissingFieldsError => 'Preencha os campos obrigatórios.';
+
+  @override
+  String get adminUsersRequestFailedError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminUsersCreateSuccess => 'Utilizador criado.';
+
+  @override
+  String get adminUsersUpdateSuccess => 'Utilizador atualizado.';
+
+  @override
+  String get adminUsersRoleClient => 'Cliente';
+
+  @override
+  String get adminUsersRoleDriver => 'Motorista';
+
+  @override
+  String get adminUsersRoleAdmin => 'Administrador';
+
+  @override
+  String get adminUsersActiveLabel => 'Ativo';
+
+  @override
+  String get adminUsersInactiveLabel => 'Inativo';
+
+  @override
+  String get adminUsersDriverAvailableLabel => 'Disponível';
+
+  @override
+  String get adminUsersDriverUnavailableLabel => 'Indisponível';
 
   @override
   String get adminFleetTitle => 'Frota';

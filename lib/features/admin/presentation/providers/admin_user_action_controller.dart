@@ -1,0 +1,131 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../domain/entities/admin_user_draft.dart';
+import '../../domain/entities/admin_user_update.dart';
+import '../../domain/providers/admin_users_domain_providers.dart';
+import '../../domain/usecases/create_admin_user.dart';
+import '../../domain/usecases/update_admin_user.dart';
+import 'admin_user_action_state.dart';
+
+final adminUserActionControllerProvider =
+    StateNotifierProvider<AdminUserActionController, AdminUserActionState>(
+  (ref) {
+    return AdminUserActionController(
+      ref.watch(createAdminUserProvider),
+      ref.watch(updateAdminUserProvider),
+    );
+  },
+);
+
+class AdminUserActionController extends StateNotifier<AdminUserActionState> {
+  AdminUserActionController(
+    this._createAdminUser,
+    this._updateAdminUser,
+  ) : super(const AdminUserActionState.idle());
+
+  final CreateAdminUser _createAdminUser;
+  final UpdateAdminUser _updateAdminUser;
+
+  Future<bool> createUser(AdminUserDraft draft) async {
+    developer.log('Pedido para criar utilizador.',
+        name: 'AdminUserActionController');
+
+    if (draft.name.trim().isEmpty ||
+        draft.email.trim().isEmpty ||
+        draft.password.trim().isEmpty) {
+      developer.log(
+        'Campos obrigatórios em falta ao criar utilizador.',
+        name: 'AdminUserActionController',
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.error,
+        error: AdminUserActionError.missingFields,
+        action: AdminUserActionType.create,
+      );
+      return false;
+    }
+
+    state = state.copyWith(
+      status: AdminUserActionStatus.loading,
+      error: null,
+      action: AdminUserActionType.create,
+    );
+
+    try {
+      await _createAdminUser(draft);
+      developer.log(
+        'Utilizador criado com sucesso.',
+        name: 'AdminUserActionController',
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.success,
+        error: null,
+        action: AdminUserActionType.create,
+      );
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao criar utilizador.',
+        name: 'AdminUserActionController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.error,
+        error: AdminUserActionError.requestFailed,
+        action: AdminUserActionType.create,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> updateUser(AdminUserUpdate update) async {
+    developer.log('Pedido para atualizar utilizador.',
+        name: 'AdminUserActionController');
+    state = state.copyWith(
+      status: AdminUserActionStatus.loading,
+      error: null,
+      action: AdminUserActionType.update,
+    );
+
+    try {
+      await _updateAdminUser(update);
+      developer.log(
+        'Utilizador atualizado com sucesso.',
+        name: 'AdminUserActionController',
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.success,
+        error: null,
+        action: AdminUserActionType.update,
+      );
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao atualizar utilizador.',
+        name: 'AdminUserActionController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.error,
+        error: AdminUserActionError.requestFailed,
+        action: AdminUserActionType.update,
+      );
+      return false;
+    }
+  }
+
+  void reset() {
+    if (state.status == AdminUserActionStatus.idle) {
+      return;
+    }
+    developer.log(
+      'A limpar estado de ação de utilizadores.',
+      name: 'AdminUserActionController',
+    );
+    state = const AdminUserActionState.idle();
+  }
+}
