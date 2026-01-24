@@ -274,6 +274,8 @@ class _ReservationCard extends StatelessWidget {
         return 'Confirmada';
       case ReservationStatus.cancelled:
         return 'Cancelada';
+      case ReservationStatus.failed:
+        return 'Falhada';
       case ReservationStatus.completed:
         return 'Concluída';
     }

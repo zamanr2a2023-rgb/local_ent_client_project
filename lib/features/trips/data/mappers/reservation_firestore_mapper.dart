@@ -60,6 +60,8 @@ class ReservationFirestoreMapper {
         return ReservationStatus.confirmed;
       case 'cancelled':
         return ReservationStatus.cancelled;
+      case 'failed':
+        return ReservationStatus.failed;
       case 'completed':
         return ReservationStatus.completed;
       case 'pending':
@@ -78,6 +80,8 @@ class ReservationFirestoreMapper {
         return 'confirmed';
       case ReservationStatus.cancelled:
         return 'cancelled';
+      case ReservationStatus.failed:
+        return 'failed';
       case ReservationStatus.completed:
         return 'completed';
     }
