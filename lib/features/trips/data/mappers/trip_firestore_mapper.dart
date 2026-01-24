@@ -66,6 +66,12 @@ class TripFirestoreMapper {
         perKmCents: value['perKmCents'] as int? ?? 0,
         perMinCents: value['perMinCents'] as int? ?? 0,
         perWaitMinCents: value['perWaitMinCents'] as int? ?? 0,
+        lateCancellationFeeCents:
+            value['lateCancellationFeeCents'] as int? ?? 0,
+        noShowFeeCents: value['noShowFeeCents'] as int? ?? 0,
+        appliedMultiplierId: value['appliedMultiplierId'] as String?,
+        appliedMultiplier:
+            (value['appliedMultiplier'] as num?)?.toDouble() ?? 1,
         multipliers: _mapMultipliers(value['multipliers']),
         estimatedTotalCents: value['estimatedTotalCents'] as int?,
       );
@@ -75,6 +81,8 @@ class TripFirestoreMapper {
       perKmCents: 0,
       perMinCents: 0,
       perWaitMinCents: 0,
+      lateCancellationFeeCents: 0,
+      noShowFeeCents: 0,
     );
   }
 
@@ -155,6 +163,11 @@ class TripFirestoreMapper {
       'perKmCents': snapshot.perKmCents,
       'perMinCents': snapshot.perMinCents,
       'perWaitMinCents': snapshot.perWaitMinCents,
+      'lateCancellationFeeCents': snapshot.lateCancellationFeeCents,
+      'noShowFeeCents': snapshot.noShowFeeCents,
+      if (snapshot.appliedMultiplierId != null)
+        'appliedMultiplierId': snapshot.appliedMultiplierId,
+      'appliedMultiplier': snapshot.appliedMultiplier,
       'multipliers': snapshot.multipliers,
       if (snapshot.estimatedTotalCents != null)
         'estimatedTotalCents': snapshot.estimatedTotalCents,

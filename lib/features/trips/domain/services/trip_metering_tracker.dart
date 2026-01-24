@@ -143,11 +143,10 @@ class TripMeteringTracker {
         name: 'TripMeteringTracker',
       );
     }
-    _activeMultiplierId ??= trip.pricingSnapshot.multipliers.containsKey(
-          trip.transportType.id,
-        )
-        ? trip.transportType.id
-        : null;
+    _activeMultiplierId ??= trip.pricingSnapshot.appliedMultiplierId ??
+        (trip.pricingSnapshot.multipliers.containsKey(trip.transportType.id)
+            ? trip.transportType.id
+            : null);
   }
 
   void _ensureTicking() {
@@ -312,9 +311,11 @@ class TripMeteringTracker {
     final perMin = pricing.perMinCents * totalTripMinutes;
     final perWaitMin = pricing.perWaitMinCents * totalWaitMinutes;
     final penalties = 0;
-    final multiplier = _activeMultiplierId == null
-        ? 1.0
-        : pricing.multipliers[_activeMultiplierId] ?? 1.0;
+    final multiplier = pricing.appliedMultiplierId != null
+        ? pricing.appliedMultiplier
+        : (_activeMultiplierId == null
+            ? 1.0
+            : pricing.multipliers[_activeMultiplierId] ?? 1.0);
     final subtotal = base + perKm + perMin + perWaitMin + penalties;
     return (subtotal * multiplier).round();
   }

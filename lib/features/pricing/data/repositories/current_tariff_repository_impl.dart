@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../domain/entities/tariff.dart';
+import '../../domain/entities/tariff_penalty_fees.dart';
 import '../../domain/repositories/current_tariff_repository.dart';
 import '../../domain/repositories/tariff_repository.dart';
 
@@ -31,11 +32,8 @@ class CurrentTariffRepositoryImpl implements CurrentTariffRepository {
       perKmCents: 120,
       perMinCents: 30,
       perWaitMinCents: 10,
-      multipliers: {
-        'economy': 1,
-        'comfort': 1.2,
-        'premium': 1.5,
-      },
+      penaltyFees: TariffPenaltyFees.empty(),
+      multiplierRules: [],
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/trip_location.dart';
 import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
 import '../../../trips/domain/entities/trip_request.dart';
@@ -11,6 +12,7 @@ import '../../../trips/domain/entities/trip_transport_type.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
 import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../pricing/domain/providers/pricing_domain_providers.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../../trips/domain/entities/trip.dart';
 
@@ -40,12 +42,15 @@ class TripRequestController extends StateNotifier<TripRequestState> {
   TripRequestController({
     required RequestTrip requestTrip,
     required GetCurrentUserId getCurrentUserId,
+    required ResolveTariffMultiplier resolveTariffMultiplier,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
+       _resolveTariffMultiplier = resolveTariffMultiplier,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
   final GetCurrentUserId _getCurrentUserId;
+  final ResolveTariffMultiplier _resolveTariffMultiplier;
 
   Future<void> submit({
     required TripDraft? draft,
@@ -80,6 +85,10 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       'A submeter pedido de viagem.',
       name: 'TripRequestController',
     );
+    final multiplierSelection = _resolveTariffMultiplier(
+      rules: tariff.multiplierRules,
+      tripStart: DateTime.now(),
+    );
     final request = TripRequest(
       clientId: clientId,
       pickup: TripLocation(
@@ -101,7 +110,10 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         perKmCents: tariff.perKmCents,
         perMinCents: tariff.perMinCents,
         perWaitMinCents: tariff.perWaitMinCents,
-        multipliers: tariff.multipliers,
+        lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
+        noShowFeeCents: tariff.penaltyFees.noShowCents,
+        appliedMultiplierId: multiplierSelection.id,
+        appliedMultiplier: multiplierSelection.multiplier,
         estimatedTotalCents: estimatedTotalCents,
       ),
     );
@@ -129,5 +141,6 @@ final tripRequestProvider =
       return TripRequestController(
         requestTrip: ref.watch(requestTripProvider),
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+        resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
       );
     });

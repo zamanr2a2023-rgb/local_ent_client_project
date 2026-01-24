@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/tariff.dart';
+import '../../domain/entities/tariff_multiplier_rule.dart';
+import '../../domain/entities/tariff_penalty_fees.dart';
 
 class TariffFirestoreMapper {
   const TariffFirestoreMapper();
@@ -12,7 +14,8 @@ class TariffFirestoreMapper {
       perKmCents: json['perKmCents'] as int? ?? 0,
       perMinCents: json['perMinCents'] as int? ?? 0,
       perWaitMinCents: json['perWaitMinCents'] as int? ?? 0,
-      multipliers: _mapMultipliers(json['multipliers']),
+      penaltyFees: _mapPenaltyFees(json['penaltyFees']),
+      multiplierRules: _mapMultiplierRules(json['multiplierRules']),
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
@@ -24,20 +27,152 @@ class TariffFirestoreMapper {
       'perKmCents': tariff.perKmCents,
       'perMinCents': tariff.perMinCents,
       'perWaitMinCents': tariff.perWaitMinCents,
-      'multipliers': tariff.multipliers,
+      'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
+      'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 
-  Map<String, double> _mapMultipliers(Object? value) {
+  Map<String, dynamic> toUpdateJson(Tariff tariff) {
+    return {
+      'baseCents': tariff.baseCents,
+      'perKmCents': tariff.perKmCents,
+      'perMinCents': tariff.perMinCents,
+      'perWaitMinCents': tariff.perWaitMinCents,
+      'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
+      'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  TariffPenaltyFees _mapPenaltyFees(Object? value) {
     if (value is Map) {
-      return value.map((key, rawValue) {
-        final parsed = rawValue is num ? rawValue.toDouble() : 1.0;
-        return MapEntry(key.toString(), parsed);
-      });
+      return TariffPenaltyFees(
+        lateCancellationCents: value['lateCancellationCents'] as int? ?? 0,
+        noShowCents: value['noShowCents'] as int? ?? 0,
+      );
     }
-    return {};
+    return const TariffPenaltyFees.empty();
+  }
+
+  Map<String, dynamic> _penaltyFeesToJson(TariffPenaltyFees fees) {
+    return {
+      'lateCancellationCents': fees.lateCancellationCents,
+      'noShowCents': fees.noShowCents,
+    };
+  }
+
+  List<TariffMultiplierRule> _mapMultiplierRules(Object? value) {
+    if (value is List) {
+      return value
+          .whereType<Map>()
+          .map((rule) => _mapRule(rule))
+          .whereType<TariffMultiplierRule>()
+          .toList();
+    }
+    return const [];
+  }
+
+  TariffMultiplierRule? _mapRule(Map<dynamic, dynamic> value) {
+    final type = _mapMultiplierType(value['type']);
+    if (type == null) {
+      return null;
+    }
+    return TariffMultiplierRule(
+      id: value['id']?.toString() ?? type.name,
+      type: type,
+      multiplier: (value['multiplier'] as num?)?.toDouble() ?? 1,
+      daysOfWeek: _mapDaysOfWeek(value['daysOfWeek']),
+      timeRange: _mapTimeRange(value['timeRange']),
+      holidayDates: _mapHolidayDates(value['holidayDates']),
+    );
+  }
+
+  TariffMultiplierType? _mapMultiplierType(Object? value) {
+    final raw = value?.toString();
+    if (raw == null) {
+      return null;
+    }
+    switch (raw) {
+      case 'day_of_week':
+        return TariffMultiplierType.dayOfWeek;
+      case 'time_range':
+        return TariffMultiplierType.timeRange;
+      case 'holiday':
+        return TariffMultiplierType.holiday;
+    }
+    return null;
+  }
+
+  List<int> _mapDaysOfWeek(Object? value) {
+    if (value is List) {
+      return value
+          .whereType<num>()
+          .map((entry) => entry.toInt())
+          .where((entry) => entry >= 1 && entry <= 7)
+          .toList();
+    }
+    return const [];
+  }
+
+  TariffTimeRange? _mapTimeRange(Object? value) {
+    if (value is Map) {
+      final start = value['startMinutes'] as int?;
+      final end = value['endMinutes'] as int?;
+      if (start == null || end == null) {
+        return null;
+      }
+      return TariffTimeRange(startMinutes: start, endMinutes: end);
+    }
+    return null;
+  }
+
+  List<DateTime> _mapHolidayDates(Object? value) {
+    if (value is List) {
+      return value
+          .map((entry) => entry?.toString())
+          .whereType<String>()
+          .map(DateTime.tryParse)
+          .whereType<DateTime>()
+          .map((date) => DateTime(date.year, date.month, date.day))
+          .toList();
+    }
+    return const [];
+  }
+
+  List<Map<String, dynamic>> _multiplierRulesToJson(
+    List<TariffMultiplierRule> rules,
+  ) {
+    return rules.map((rule) {
+      return {
+        'id': rule.id,
+        'type': _multiplierTypeToJson(rule.type),
+        'multiplier': rule.multiplier,
+        if (rule.daysOfWeek.isNotEmpty) 'daysOfWeek': rule.daysOfWeek,
+        if (rule.timeRange != null)
+          'timeRange': {
+            'startMinutes': rule.timeRange!.startMinutes,
+            'endMinutes': rule.timeRange!.endMinutes,
+          },
+        if (rule.holidayDates.isNotEmpty)
+          'holidayDates': rule.holidayDates
+              .map((date) =>
+                  '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}')
+              .toList(),
+      };
+    }).toList();
+  }
+
+  String _multiplierTypeToJson(TariffMultiplierType type) {
+    switch (type) {
+      case TariffMultiplierType.dayOfWeek:
+        return 'day_of_week';
+      case TariffMultiplierType.timeRange:
+        return 'time_range';
+      case TariffMultiplierType.holiday:
+        return 'holiday';
+    }
   }
 
   DateTime? _mapDate(Object? value) {
