@@ -2112,6 +2112,192 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Configurações'**
   String get settingsAction;
+
+  /// No description provided for @adminReportsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Relatórios operacionais'**
+  String get adminReportsHeadline;
+
+  /// No description provided for @adminReportsFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminReportsFiltersTitle;
+
+  /// No description provided for @adminReportsTypeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de relatório'**
+  String get adminReportsTypeLabel;
+
+  /// No description provided for @adminReportsTypeClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por cliente'**
+  String get adminReportsTypeClient;
+
+  /// No description provided for @adminReportsTypeDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por motorista'**
+  String get adminReportsTypeDriver;
+
+  /// No description provided for @adminReportsTypeVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por veículo'**
+  String get adminReportsTypeVehicle;
+
+  /// No description provided for @adminReportsTypePeriod.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por período'**
+  String get adminReportsTypePeriod;
+
+  /// No description provided for @adminReportsDateRangeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Intervalo de datas'**
+  String get adminReportsDateRangeLabel;
+
+  /// No description provided for @adminReportsDateRangeConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar'**
+  String get adminReportsDateRangeConfirm;
+
+  /// No description provided for @adminReportsDateRangeCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get adminReportsDateRangeCancel;
+
+  /// No description provided for @adminReportsResultsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resultados'**
+  String get adminReportsResultsTitle;
+
+  /// No description provided for @adminReportsExportAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar CSV'**
+  String get adminReportsExportAction;
+
+  /// No description provided for @adminReportsExportDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportação CSV'**
+  String get adminReportsExportDialogTitle;
+
+  /// No description provided for @adminReportsExportDismissAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechar'**
+  String get adminReportsExportDismissAction;
+
+  /// No description provided for @adminReportsExportCopyAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Copiar'**
+  String get adminReportsExportCopyAction;
+
+  /// No description provided for @adminReportsExportCopiedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'CSV copiado.'**
+  String get adminReportsExportCopiedMessage;
+
+  /// No description provided for @adminReportsExportError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível exportar o relatório.'**
+  String get adminReportsExportError;
+
+  /// No description provided for @adminReportsLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar relatório...'**
+  String get adminReportsLoadingMessage;
+
+  /// No description provided for @adminReportsEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem dados'**
+  String get adminReportsEmptyTitle;
+
+  /// No description provided for @adminReportsEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem viagens no período selecionado.'**
+  String get adminReportsEmptyDescription;
+
+  /// No description provided for @adminReportsErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o relatório.'**
+  String get adminReportsErrorTitle;
+
+  /// No description provided for @adminReportsErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminReportsErrorAction;
+
+  /// No description provided for @adminReportsColumnTrips.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens'**
+  String get adminReportsColumnTrips;
+
+  /// No description provided for @adminReportsColumnDuration.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo total'**
+  String get adminReportsColumnDuration;
+
+  /// No description provided for @adminReportsColumnDistance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km'**
+  String get adminReportsColumnDistance;
+
+  /// No description provided for @adminReportsColumnCost.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Custos'**
+  String get adminReportsColumnCost;
+
+  /// No description provided for @adminReportsColumnDebt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dívida'**
+  String get adminReportsColumnDebt;
+
+  /// No description provided for @adminReportsColumnClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminReportsColumnClient;
+
+  /// No description provided for @adminReportsColumnDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get adminReportsColumnDriver;
+
+  /// No description provided for @adminReportsColumnVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo'**
+  String get adminReportsColumnVehicle;
+
+  /// No description provided for @adminReportsColumnPeriod.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período'**
+  String get adminReportsColumnPeriod;
 }
 
 class _AppLocalizationsDelegate

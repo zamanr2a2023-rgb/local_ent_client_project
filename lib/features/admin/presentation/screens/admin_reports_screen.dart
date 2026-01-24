@@ -1,17 +1,491 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
-import 'admin_module_screen.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../reports/domain/entities/report_date_range.dart';
+import '../../../reports/domain/entities/report_query.dart';
+import '../../../reports/domain/entities/report_row.dart';
+import '../../../reports/domain/entities/report_type.dart';
+import '../../../reports/presentation/providers/reports_export_controller.dart';
+import '../../../reports/presentation/providers/reports_filter_controller.dart';
+import '../../../reports/presentation/providers/reports_filter_state.dart';
+import '../../../reports/presentation/providers/reports_results_provider.dart';
 
-class AdminReportsScreen extends StatelessWidget {
+class AdminReportsScreen extends ConsumerStatefulWidget {
   const AdminReportsScreen({super.key});
+
+  @override
+  ConsumerState<AdminReportsScreen> createState() =>
+      _AdminReportsScreenState();
+}
+
+class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final filter = ref.watch(reportsFilterProvider);
+    final reportAsync = ref.watch(reportsResultsProvider);
+    final exportState = ref.watch(reportsExportControllerProvider);
+
+    ref.listen(reportsExportControllerProvider, (previous, next) {
+      if (previous?.csv != next.csv && next.csv != null) {
+        _showExportDialog(context, next.csv!);
+      }
+      if (previous?.hasError != next.hasError && next.hasError == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.adminReportsExportError)),
+        );
+        ref.read(reportsExportControllerProvider.notifier).clear();
+      }
+    });
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(l10n.adminReportsTitle),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.adminReportsHeadline,
+                style: AppTypography.headline,
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l10n.adminReportsDescription,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              _ReportsFiltersCard(
+                filter: filter,
+                onTypeChanged: (type) => ref
+                    .read(reportsFilterProvider.notifier)
+                    .updateType(type),
+                onDateRangeTap: () => _pickDateRange(context, filter),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.adminReportsResultsTitle,
+                    style: AppTypography.title,
+                  ),
+                  TextButton.icon(
+                    onPressed: exportState.isLoading
+                        ? null
+                        : () => _exportCsv(context, filter),
+                    icon: exportState.isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.download),
+                    label: Text(l10n.adminReportsExportAction),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              Expanded(
+                child: reportAsync.when(
+                  data: (report) {
+                    if (report.rows.isEmpty) {
+                      return _EmptyState(
+                        title: l10n.adminReportsEmptyTitle,
+                        description: l10n.adminReportsEmptyDescription,
+                      );
+                    }
+                    return _ReportsTable(
+                      rows: report.rows,
+                      reportType: filter.type,
+                    );
+                  },
+                  loading: () => _LoadingState(
+                    message: l10n.adminReportsLoadingMessage,
+                  ),
+                  error: (error, stackTrace) {
+                    developer.log(
+                      'Falha ao carregar relatório.',
+                      name: 'AdminReportsScreen',
+                      error: error,
+                      stackTrace: stackTrace,
+                    );
+                    return _ErrorState(
+                      title: l10n.adminReportsErrorTitle,
+                      actionLabel: l10n.adminReportsErrorAction,
+                      onRetry: () => ref.invalidate(reportsResultsProvider),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickDateRange(
+    BuildContext context,
+    ReportsFilterState filter,
+  ) async {
+    developer.log(
+      'A abrir seletor de datas para relatórios.',
+      name: 'AdminReportsScreen',
+    );
+    final l10n = AppLocalizations.of(context);
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2023, 1, 1),
+      lastDate: DateTime.now(),
+      initialDateRange: filter.dateRange,
+      helpText: l10n.adminReportsDateRangeLabel,
+      confirmText: l10n.adminReportsDateRangeConfirm,
+      cancelText: l10n.adminReportsDateRangeCancel,
+    );
+    if (range != null && mounted) {
+      ref.read(reportsFilterProvider.notifier).updateDateRange(range);
+    }
+  }
+
+  Future<void> _exportCsv(
+    BuildContext context,
+    ReportsFilterState filter,
+  ) async {
+    developer.log(
+      'A exportar relatório ${filter.type}.',
+      name: 'AdminReportsScreen',
+    );
+    final locale = Localizations.localeOf(context).toString();
+    ref
+        .read(reportsExportControllerProvider.notifier)
+        .export(_buildQuery(filter), locale: locale);
+  }
+
+  ReportQuery _buildQuery(ReportsFilterState filter) {
+    return ReportQuery(
+      type: filter.type,
+      dateRange: ReportDateRange(
+        start: filter.dateRange.start,
+        end: filter.dateRange.end,
+      ),
+    );
+  }
+
+  Future<void> _showExportDialog(BuildContext context, String csv) async {
+    final l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.adminReportsExportDialogTitle),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: SelectableText(csv),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.adminReportsExportDismissAction),
+            ),
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: csv));
+                if (!context.mounted) {
+                  return;
+                }
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.adminReportsExportCopiedMessage)),
+                );
+                ref.read(reportsExportControllerProvider.notifier).clear();
+              },
+              child: Text(l10n.adminReportsExportCopyAction),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ReportsFiltersCard extends StatelessWidget {
+  const _ReportsFiltersCard({
+    required this.filter,
+    required this.onTypeChanged,
+    required this.onDateRangeTap,
+  });
+
+  final ReportsFilterState filter;
+  final ValueChanged<ReportType> onTypeChanged;
+  final VoidCallback onDateRangeTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AdminModuleScreen(
-      title: l10n.adminReportsTitle,
-      description: l10n.adminReportsDescription,
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMd(locale);
+    final dateLabel =
+        '${dateFormat.format(filter.dateRange.start)} — '
+        '${dateFormat.format(filter.dateRange.end)}';
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.adminReportsFiltersTitle,
+            style: AppTypography.title,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          Wrap(
+            spacing: AppSpacing.s16,
+            runSpacing: AppSpacing.s16,
+            children: [
+              SizedBox(
+                width: 240,
+                child: DropdownButtonFormField<ReportType>(
+                  initialValue: filter.type,
+                  decoration: InputDecoration(
+                    labelText: l10n.adminReportsTypeLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: ReportType.client,
+                      child: Text(l10n.adminReportsTypeClient),
+                    ),
+                    DropdownMenuItem(
+                      value: ReportType.driver,
+                      child: Text(l10n.adminReportsTypeDriver),
+                    ),
+                    DropdownMenuItem(
+                      value: ReportType.vehicle,
+                      child: Text(l10n.adminReportsTypeVehicle),
+                    ),
+                    DropdownMenuItem(
+                      value: ReportType.period,
+                      child: Text(l10n.adminReportsTypePeriod),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      onTypeChanged(value);
+                    }
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 280,
+                child: OutlinedButton(
+                  onPressed: onDateRangeTap,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.adminReportsDateRangeLabel,
+                        style: AppTypography.caption,
+                      ),
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        dateLabel,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportsTable extends StatelessWidget {
+  const _ReportsTable({
+    required this.rows,
+    required this.reportType,
+  });
+
+  final List<ReportRow> rows;
+  final ReportType reportType;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final currency = NumberFormat.simpleCurrency(locale: locale);
+    final distanceFormat = NumberFormat('#0.0', locale);
+    final intFormat = NumberFormat.decimalPattern(locale);
+    final dateFormat = DateFormat.yMMMd(locale);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.s12),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            columnSpacing: AppSpacing.s24,
+            columns: [
+              DataColumn(label: Text(_labelHeader(reportType, l10n))),
+              DataColumn(label: Text(l10n.adminReportsColumnTrips)),
+              DataColumn(label: Text(l10n.adminReportsColumnDuration)),
+              DataColumn(label: Text(l10n.adminReportsColumnDistance)),
+              DataColumn(label: Text(l10n.adminReportsColumnCost)),
+              DataColumn(label: Text(l10n.adminReportsColumnDebt)),
+            ],
+            rows: rows
+                .map(
+                  (row) => DataRow(
+                    cells: [
+                      DataCell(
+                        Text(
+                          _rowLabel(row, reportType, dateFormat),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      DataCell(Text(intFormat.format(row.metrics.tripCount))),
+                      DataCell(Text(_formatDuration(row.metrics.totalDuration))),
+                      DataCell(
+                        Text(distanceFormat.format(row.metrics.totalDistanceKm)),
+                      ),
+                      DataCell(Text(currency.format(row.metrics.totalCost))),
+                      DataCell(Text(currency.format(row.metrics.totalDebt))),
+                    ],
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _labelHeader(ReportType type, AppLocalizations l10n) {
+    switch (type) {
+      case ReportType.client:
+        return l10n.adminReportsColumnClient;
+      case ReportType.driver:
+        return l10n.adminReportsColumnDriver;
+      case ReportType.vehicle:
+        return l10n.adminReportsColumnVehicle;
+      case ReportType.period:
+        return l10n.adminReportsColumnPeriod;
+    }
+  }
+
+  String _rowLabel(ReportRow row, ReportType type, DateFormat dateFormat) {
+    if (type == ReportType.period && row.periodStart != null) {
+      return dateFormat.format(row.periodStart!);
+    }
+    return row.label;
+  }
+
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    if (hours > 0) {
+      return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
+    }
+    return '${minutes}m';
+  }
+}
+
+class _LoadingState extends StatelessWidget {
+  const _LoadingState({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: AppSpacing.s12),
+          Text(message, style: AppTypography.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(title, style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s8),
+          Text(description, style: AppTypography.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({
+    required this.title,
+    required this.actionLabel,
+    required this.onRetry,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(title, style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s12),
+          OutlinedButton(
+            onPressed: onRetry,
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
     );
   }
 }
