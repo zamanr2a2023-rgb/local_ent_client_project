@@ -8,10 +8,13 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../models/onboarding_navigation_args.dart';
 import '../providers/onboarding_status_provider.dart';
 
 class OnboardingGate extends ConsumerWidget {
-  const OnboardingGate({super.key});
+  const OnboardingGate({super.key, required this.nextRouteName});
+
+  final String nextRouteName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,7 +22,7 @@ class OnboardingGate extends ConsumerWidget {
 
     return onboardingState.when(
       data: (status) {
-        final routeName = status.isComplete ? '/welcome' : '/onboarding';
+        final routeName = status.isComplete ? nextRouteName : '/onboarding';
         developer.log(
           'A redirecionar onboarding para $routeName.',
           name: 'OnboardingGate',
@@ -28,6 +31,9 @@ class OnboardingGate extends ConsumerWidget {
           Navigator.of(context).pushNamedAndRemoveUntil(
             routeName,
             (route) => false,
+            arguments: status.isComplete
+                ? null
+                : OnboardingNavigationArgs(nextRouteName: nextRouteName),
           );
         });
         return const _OnboardingLoadingState();

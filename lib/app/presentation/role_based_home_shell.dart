@@ -124,7 +124,7 @@ class _RoleRedirector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (destination == AuthDestination.unauthenticated) {
-      return const OnboardingGate();
+      return const OnboardingGate(nextRouteName: '/welcome');
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final routeName = _routeFor(destination);
