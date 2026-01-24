@@ -20,48 +20,47 @@ class ClientTripTransportScreen extends ConsumerStatefulWidget {
 
 class _ClientTripTransportScreenState
     extends ConsumerState<ClientTripTransportScreen> {
-  @override
-  void initState() {
-    super.initState();
-    ref.listen<TransportStepState>(
-      transportStepProvider,
-      (previous, next) {
-        final draft = ref.read(tripDraftProvider);
-        final selected = next.selectedType;
-        if (selected != null &&
-            draft?.transportType?.id != selected.id) {
-          ref
-              .read(tripDraftProvider.notifier)
-              .updateTransportType(transportType: selected);
-        }
-        if (next.shouldApplyFallback && next.fallbackType != null) {
-          ref.read(tripDraftProvider.notifier).updateTransportType(
-                transportType: next.fallbackType!,
-              );
-          ref.read(transportStepProvider.notifier).markFallbackApplied();
-        }
-      },
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final draft = ref.read(tripDraftProvider);
-      ref
-          .read(transportStepProvider.notifier)
-          .loadTypes(draft?.transportType);
-    });
-  }
+  bool _hasInitialized = false;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(transportStepProvider);
     final draft = ref.watch(tripDraftProvider);
+
+    // Listen to transport type changes and sync to trip draft
+    ref.listen<TransportStepState>(transportStepProvider, (previous, next) {
+      final draft = ref.read(tripDraftProvider);
+      final selected = next.selectedType;
+      if (selected != null && draft?.transportType?.id != selected.id) {
+        ref
+            .read(tripDraftProvider.notifier)
+            .updateTransportType(transportType: selected);
+      }
+      if (next.shouldApplyFallback && next.fallbackType != null) {
+        ref
+            .read(tripDraftProvider.notifier)
+            .updateTransportType(transportType: next.fallbackType!);
+        ref.read(transportStepProvider.notifier).markFallbackApplied();
+      }
+    });
+
+    // Initialize transport types on first build
+    if (!_hasInitialized) {
+      _hasInitialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final draft = ref.read(tripDraftProvider);
+        ref
+            .read(transportStepProvider.notifier)
+            .loadTypes(draft?.transportType);
+      });
+    }
     final numberFormat = NumberFormat.decimalPattern('pt_PT');
-    final canProceed = (state.selectedType ?? draft?.transportType) != null &&
+    final canProceed =
+        (state.selectedType ?? draft?.transportType) != null &&
         draft?.pickupLatitude != null &&
         draft?.destinationLatitude != null;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tipo de transporte'),
-      ),
+      appBar: AppBar(title: const Text('Tipo de transporte')),
       body: Padding(
         padding: const EdgeInsets.all(AppSpacing.s24),
         child: state.isLoading
@@ -82,33 +81,28 @@ class _ClientTripTransportScreenState
                     const SizedBox(height: AppSpacing.s12),
                     Text(
                       state.errorMessage!,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.s16),
                   Expanded(
                     child: state.types.isEmpty
-                        ? _EmptyTransportState(
-                            fallbackType: state.fallbackType,
-                          )
+                        ? _EmptyTransportState(fallbackType: state.fallbackType)
                         : ListView.separated(
                             itemCount: state.types.length,
                             separatorBuilder: (context, index) =>
                                 const SizedBox(height: AppSpacing.s12),
                             itemBuilder: (context, index) {
                               final type = state.types[index];
-                              final multiplierText = numberFormat
-                                  .format(type.multiplier);
+                              final multiplierText = numberFormat.format(
+                                type.multiplier,
+                              );
                               return _TransportTypeCard(
                                 type: type,
                                 multiplierText: multiplierText,
-                                isSelected:
-                                    state.selectedType?.id == type.id,
+                                isSelected: state.selectedType?.id == type.id,
                                 onTap: () {
                                   ref
                                       .read(transportStepProvider.notifier)
@@ -123,8 +117,9 @@ class _ClientTripTransportScreenState
                     label: 'Continuar',
                     onPressed: canProceed
                         ? () {
-                            Navigator.of(context)
-                                .pushNamed('/client/trip/preview');
+                            Navigator.of(
+                              context,
+                            ).pushNamed('/client/trip/preview');
                           }
                         : null,
                   ),
@@ -151,10 +146,10 @@ class _TransportTypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardColor = isSelected ? AppColors.brand : AppColors.surface;
-    final textColor =
-        isSelected ? AppColors.surface : AppColors.textPrimary;
-    final subtitleColor =
-        isSelected ? AppColors.surface : AppColors.textSecondary;
+    final textColor = isSelected ? AppColors.surface : AppColors.textPrimary;
+    final subtitleColor = isSelected
+        ? AppColors.surface
+        : AppColors.textSecondary;
     return Material(
       color: cardColor,
       borderRadius: BorderRadius.circular(AppSpacing.s16),
@@ -171,10 +166,9 @@ class _TransportTypeCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       type.name,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(color: textColor),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: textColor),
                     ),
                   ),
                   Container(
@@ -184,15 +178,13 @@ class _TransportTypeCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.overlay,
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.s12),
+                      borderRadius: BorderRadius.circular(AppSpacing.s12),
                     ),
                     child: Text(
                       'x$multiplierText',
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(color: textColor),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(color: textColor),
                     ),
                   ),
                 ],
@@ -200,10 +192,9 @@ class _TransportTypeCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.s8),
               Text(
                 type.description,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: subtitleColor),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: subtitleColor),
               ),
             ],
           ),

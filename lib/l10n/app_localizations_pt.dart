@@ -369,8 +369,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverExtensionRequestTitle => 'Tempo extra';
 
   @override
-  String get driverExtensionRequestWaiting =>
-      'A aguardar pedido do cliente.';
+  String get driverExtensionRequestWaiting => 'A aguardar pedido do cliente.';
 
   @override
   String get driverExtensionRequestPending =>
@@ -646,6 +645,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get clientTripExtensionRequestError =>
       'Não foi possível pedir tempo extra.';
+
+  @override
+  String get settingsAction => 'Configurações';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -958,6 +960,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripStartTrip => 'Iniciar viagem';
 
   @override
+  String get driverActiveTripArrivedDestination => 'Cheguei ao destino';
+
+  @override
   String get driverActiveTripUpdating => 'A atualizar viagem...';
 
   @override
@@ -982,6 +987,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripStatusInTrip => 'Viagem iniciada';
 
   @override
+  String get driverActiveTripStatusArrivedDestination => 'Chegada ao destino';
+
+  @override
+  String get driverActiveTripStatusExtensionWindow => 'Janela de extensão';
+
+  @override
   String get driverActiveTripMissingDriverId =>
       'Inicie sessão para ver a viagem ativa.';
 
@@ -999,6 +1010,30 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverActiveTripLocationError =>
       'Não foi possível atualizar a localização.';
+
+  @override
+  String get driverExtensionRequestTitle => 'Tempo extra';
+
+  @override
+  String get driverExtensionRequestWaiting => 'A aguardar pedido do cliente.';
+
+  @override
+  String get driverExtensionRequestPending =>
+      'O cliente pediu mais tempo. Pode aceitar ou recusar.';
+
+  @override
+  String get driverExtensionRequestAccepted =>
+      'Tempo extra aceite. A contagem de espera continua.';
+
+  @override
+  String get driverExtensionRequestDeclined =>
+      'Pedido de tempo extra recusado.';
+
+  @override
+  String get driverExtensionRequestAccept => 'Aceitar';
+
+  @override
+  String get driverExtensionRequestDecline => 'Recusar';
 
   @override
   String get adminHomeTitle => 'Área de administração';
@@ -1215,4 +1250,48 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripCurrentDriverLabel => 'Motorista';
+
+  @override
+  String get clientTripExtensionTitle => 'Tempo extra no destino';
+
+  @override
+  String get clientTripExtensionAvailable =>
+      'Podes pedir mais tempo durante a janela ativa.';
+
+  @override
+  String get clientTripExtensionRequested => 'Pedido enviado ao motorista.';
+
+  @override
+  String get clientTripExtensionAccepted =>
+      'Pedido aceite. O motorista vai aguardar.';
+
+  @override
+  String get clientTripExtensionDeclined =>
+      'Pedido recusado. A viagem será concluída.';
+
+  @override
+  String get clientTripExtensionExpired =>
+      'A janela terminou. A viagem será concluída.';
+
+  @override
+  String clientTripExtensionCountdown(Object time) {
+    return 'Tempo restante: $time';
+  }
+
+  @override
+  String get clientTripExtensionRequestButton => 'Pedir mais tempo';
+
+  @override
+  String get clientTripExtensionRequesting => 'A enviar pedido...';
+
+  @override
+  String get clientTripExtensionRequestSuccess =>
+      'Pedido de tempo extra enviado.';
+
+  @override
+  String get clientTripExtensionRequestError =>
+      'Não foi possível pedir tempo extra.';
+
+  @override
+  String get settingsAction => 'Configurações';
 }
