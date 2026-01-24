@@ -1126,6 +1126,101 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAction => 'Configurações';
+
+  @override
+  String get adminReportsHeadline => 'Relatórios operacionais';
+
+  @override
+  String get adminReportsFiltersTitle => 'Filtros';
+
+  @override
+  String get adminReportsTypeLabel => 'Tipo de relatório';
+
+  @override
+  String get adminReportsTypeClient => 'Por cliente';
+
+  @override
+  String get adminReportsTypeDriver => 'Por motorista';
+
+  @override
+  String get adminReportsTypeVehicle => 'Por veículo';
+
+  @override
+  String get adminReportsTypePeriod => 'Por período';
+
+  @override
+  String get adminReportsDateRangeLabel => 'Intervalo de datas';
+
+  @override
+  String get adminReportsDateRangeConfirm => 'Aplicar';
+
+  @override
+  String get adminReportsDateRangeCancel => 'Cancelar';
+
+  @override
+  String get adminReportsResultsTitle => 'Resultados';
+
+  @override
+  String get adminReportsExportAction => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportDialogTitle => 'Exportação CSV';
+
+  @override
+  String get adminReportsExportDismissAction => 'Fechar';
+
+  @override
+  String get adminReportsExportCopyAction => 'Copiar';
+
+  @override
+  String get adminReportsExportCopiedMessage => 'CSV copiado.';
+
+  @override
+  String get adminReportsExportError =>
+      'Não foi possível exportar o relatório.';
+
+  @override
+  String get adminReportsLoadingMessage => 'A carregar relatório...';
+
+  @override
+  String get adminReportsEmptyTitle => 'Sem dados';
+
+  @override
+  String get adminReportsEmptyDescription =>
+      'Não existem viagens no período selecionado.';
+
+  @override
+  String get adminReportsErrorTitle => 'Não foi possível carregar o relatório.';
+
+  @override
+  String get adminReportsErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminReportsColumnTrips => 'Viagens';
+
+  @override
+  String get adminReportsColumnDuration => 'Tempo total';
+
+  @override
+  String get adminReportsColumnDistance => 'Km';
+
+  @override
+  String get adminReportsColumnCost => 'Custos';
+
+  @override
+  String get adminReportsColumnDebt => 'Dívida';
+
+  @override
+  String get adminReportsColumnClient => 'Cliente';
+
+  @override
+  String get adminReportsColumnDriver => 'Motorista';
+
+  @override
+  String get adminReportsColumnVehicle => 'Veículo';
+
+  @override
+  String get adminReportsColumnPeriod => 'Período';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2250,4 +2345,99 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get settingsAction => 'Configurações';
+
+  @override
+  String get adminReportsHeadline => 'Relatórios operacionais';
+
+  @override
+  String get adminReportsFiltersTitle => 'Filtros';
+
+  @override
+  String get adminReportsTypeLabel => 'Tipo de relatório';
+
+  @override
+  String get adminReportsTypeClient => 'Por cliente';
+
+  @override
+  String get adminReportsTypeDriver => 'Por motorista';
+
+  @override
+  String get adminReportsTypeVehicle => 'Por veículo';
+
+  @override
+  String get adminReportsTypePeriod => 'Por período';
+
+  @override
+  String get adminReportsDateRangeLabel => 'Intervalo de datas';
+
+  @override
+  String get adminReportsDateRangeConfirm => 'Aplicar';
+
+  @override
+  String get adminReportsDateRangeCancel => 'Cancelar';
+
+  @override
+  String get adminReportsResultsTitle => 'Resultados';
+
+  @override
+  String get adminReportsExportAction => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportDialogTitle => 'Exportação CSV';
+
+  @override
+  String get adminReportsExportDismissAction => 'Fechar';
+
+  @override
+  String get adminReportsExportCopyAction => 'Copiar';
+
+  @override
+  String get adminReportsExportCopiedMessage => 'CSV copiado.';
+
+  @override
+  String get adminReportsExportError =>
+      'Não foi possível exportar o relatório.';
+
+  @override
+  String get adminReportsLoadingMessage => 'A carregar relatório...';
+
+  @override
+  String get adminReportsEmptyTitle => 'Sem dados';
+
+  @override
+  String get adminReportsEmptyDescription =>
+      'Não existem viagens no período selecionado.';
+
+  @override
+  String get adminReportsErrorTitle => 'Não foi possível carregar o relatório.';
+
+  @override
+  String get adminReportsErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminReportsColumnTrips => 'Viagens';
+
+  @override
+  String get adminReportsColumnDuration => 'Tempo total';
+
+  @override
+  String get adminReportsColumnDistance => 'Km';
+
+  @override
+  String get adminReportsColumnCost => 'Custos';
+
+  @override
+  String get adminReportsColumnDebt => 'Dívida';
+
+  @override
+  String get adminReportsColumnClient => 'Cliente';
+
+  @override
+  String get adminReportsColumnDriver => 'Motorista';
+
+  @override
+  String get adminReportsColumnVehicle => 'Veículo';
+
+  @override
+  String get adminReportsColumnPeriod => 'Período';
 }
