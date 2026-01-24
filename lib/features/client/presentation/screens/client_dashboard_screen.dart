@@ -113,6 +113,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                         'Aceder às reservas do cliente.',
                         name: 'ClientDashboardScreen',
                       );
+                      Navigator.of(context).pushNamed('/client/reservations');
                     },
                     child: Text(l10n.clientDashboardReservationsCta),
                   ),

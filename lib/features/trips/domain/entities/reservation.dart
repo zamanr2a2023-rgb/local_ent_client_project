@@ -1,10 +1,15 @@
 import 'reservation_status.dart';
+import 'trip_location.dart';
+import 'trip_transport_type.dart';
 
 class Reservation {
   final String id;
   final String clientId;
   final DateTime scheduledAt;
   final ReservationStatus status;
+  final TripLocation pickup;
+  final TripLocation destination;
+  final TripTransportType transportType;
   final String? assignedDriverId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -14,6 +19,9 @@ class Reservation {
     required this.clientId,
     required this.scheduledAt,
     required this.status,
+    required this.pickup,
+    required this.destination,
+    required this.transportType,
     this.assignedDriverId,
     this.createdAt,
     this.updatedAt,
