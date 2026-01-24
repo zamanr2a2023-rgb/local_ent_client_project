@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../repositories/notification_event_repository.dart';
 import '../repositories/notification_token_repository.dart';
+import '../usecases/listen_notification_events.dart';
 import '../usecases/register_notification_token.dart';
 
 final notificationTokenRepositoryProvider =
@@ -8,9 +10,21 @@ final notificationTokenRepositoryProvider =
   throw UnimplementedError('NotificationTokenRepository deve ser fornecido.');
 });
 
+final notificationEventRepositoryProvider =
+    Provider<NotificationEventRepository>((ref) {
+  throw UnimplementedError('NotificationEventRepository deve ser fornecido.');
+});
+
 final registerNotificationTokenProvider =
     Provider<RegisterNotificationToken>((ref) {
   return RegisterNotificationToken(
     ref.watch(notificationTokenRepositoryProvider),
+  );
+});
+
+final listenNotificationEventsProvider =
+    Provider<ListenNotificationEvents>((ref) {
+  return ListenNotificationEvents(
+    ref.watch(notificationEventRepositoryProvider),
   );
 });

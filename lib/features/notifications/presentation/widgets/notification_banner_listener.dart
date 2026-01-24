@@ -1,0 +1,168 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/notification_event.dart';
+import '../../domain/entities/notification_event_type.dart';
+import '../../domain/providers/notification_domain_providers.dart';
+
+class NotificationBannerListener extends ConsumerStatefulWidget {
+  const NotificationBannerListener({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<NotificationBannerListener> createState() {
+    return _NotificationBannerListenerState();
+  }
+}
+
+class _NotificationBannerListenerState
+    extends ConsumerState<NotificationBannerListener> {
+  StreamSubscription<NotificationEvent>? _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = ref
+        .read(listenNotificationEventsProvider)()
+        .listen(_handleEvent, onError: _handleError);
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  void _handleEvent(NotificationEvent event) {
+    if (!mounted) {
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) {
+      debugPrint(
+        'NotificationBannerListener: ScaffoldMessenger indisponível.',
+      );
+      return;
+    }
+
+    final banner = _resolveBanner(context, event);
+    if (banner == null) {
+      debugPrint(
+        'NotificationBannerListener: notificação ignorada (sem conteúdo).',
+      );
+      return;
+    }
+
+    debugPrint('NotificationBannerListener: a mostrar banner de notificação.');
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(AppSpacing.s16),
+          content: _NotificationBannerContent(
+            title: banner.title,
+            message: banner.message,
+          ),
+        ),
+      );
+  }
+
+  void _handleError(Object error, StackTrace stackTrace) {
+    debugPrint('NotificationBannerListener: erro ao escutar notificações.');
+    debugPrint('$error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
+  NotificationBannerContent? _resolveBanner(
+    BuildContext context,
+    NotificationEvent event,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    switch (event.type) {
+      case NotificationEventType.driverNewTripAssigned:
+        return NotificationBannerContent(
+          title: l10n.notificationDriverNewTripTitle,
+          message: l10n.notificationDriverNewTripBody,
+        );
+      case NotificationEventType.driverClientExtensionRequested:
+        return NotificationBannerContent(
+          title: l10n.notificationDriverExtensionTitle,
+          message: l10n.notificationDriverExtensionBody,
+        );
+      case NotificationEventType.clientDriverAssigned:
+        return NotificationBannerContent(
+          title: l10n.notificationClientDriverAssignedTitle,
+          message: l10n.notificationClientDriverAssignedBody,
+        );
+      case NotificationEventType.clientDriverArrived:
+        return NotificationBannerContent(
+          title: l10n.notificationClientDriverArrivedTitle,
+          message: l10n.notificationClientDriverArrivedBody,
+        );
+      case NotificationEventType.clientTripUnfulfilled:
+        return NotificationBannerContent(
+          title: l10n.notificationClientTripUnfulfilledTitle,
+          message: l10n.notificationClientTripUnfulfilledBody,
+        );
+      case NotificationEventType.clientTripCompletedCharged:
+        return NotificationBannerContent(
+          title: l10n.notificationClientTripCompletedTitle,
+          message: l10n.notificationClientTripCompletedBody,
+        );
+      case NotificationEventType.unknown:
+        if (event.hasFallbackContent) {
+          return NotificationBannerContent(
+            title: event.title ?? l10n.notificationGenericTitle,
+            message: event.body ?? l10n.notificationGenericBody,
+          );
+        }
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return widget.child;
+  }
+}
+
+class NotificationBannerContent {
+  const NotificationBannerContent({required this.title, required this.message});
+
+  final String title;
+  final String message;
+}
+
+class _NotificationBannerContent extends StatelessWidget {
+  const _NotificationBannerContent({
+    required this.title,
+    required this.message,
+  });
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: AppSpacing.s4),
+        Text(message, style: textTheme.bodySmall),
+      ],
+    );
+  }
+}

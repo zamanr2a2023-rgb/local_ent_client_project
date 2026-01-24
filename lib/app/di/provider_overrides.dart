@@ -25,6 +25,7 @@ import '../../features/fleet/domain/providers/vehicle_domain_providers.dart';
 import '../../features/onboarding/data/providers/onboarding_repository_provider.dart';
 import '../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
 import '../../features/notifications/data/providers/notification_token_repository_provider.dart';
+import '../../features/notifications/data/providers/notification_event_repository_provider.dart';
 import '../../features/notifications/domain/providers/notification_domain_providers.dart';
 import '../../features/pricing/data/providers/pricing_repository_provider.dart';
 import '../../features/pricing/data/providers/current_tariff_repository_provider.dart';
@@ -96,6 +97,9 @@ List<Override> buildProviderOverrides() {
     }),
     notificationTokenRepositoryProvider.overrideWith((ref) {
       return ref.watch(notificationTokenRepositoryImplementationProvider);
+    }),
+    notificationEventRepositoryProvider.overrideWith((ref) {
+      return ref.watch(notificationEventRepositoryImplementationProvider);
     }),
     pricingRepositoryProvider.overrideWith((ref) {
       return ref.watch(pricingRepositoryImplementationProvider);

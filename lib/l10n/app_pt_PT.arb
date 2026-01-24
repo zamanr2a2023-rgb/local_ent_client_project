@@ -386,5 +386,19 @@
   "adminReportsColumnClient": "Cliente",
   "adminReportsColumnDriver": "Motorista",
   "adminReportsColumnVehicle": "Veículo",
-  "adminReportsColumnPeriod": "Período"
+  "adminReportsColumnPeriod": "Período",
+  "notificationDriverNewTripTitle": "Nova viagem atribuída",
+  "notificationDriverNewTripBody": "Foi-lhe atribuída uma nova viagem.",
+  "notificationDriverExtensionTitle": "Pedido de extensão recebido",
+  "notificationDriverExtensionBody": "O cliente pediu mais tempo para a viagem.",
+  "notificationClientDriverAssignedTitle": "Motorista atribuído",
+  "notificationClientDriverAssignedBody": "Um motorista aceitou a sua viagem.",
+  "notificationClientDriverArrivedTitle": "Motorista chegou",
+  "notificationClientDriverArrivedBody": "O motorista chegou ao ponto de recolha.",
+  "notificationClientTripUnfulfilledTitle": "Viagem não concluída",
+  "notificationClientTripUnfulfilledBody": "Não foi possível concluir a viagem.",
+  "notificationClientTripCompletedTitle": "Viagem concluída",
+  "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
+  "notificationGenericTitle": "Atualização da viagem",
+  "notificationGenericBody": "Existe uma atualização na sua viagem."
 }

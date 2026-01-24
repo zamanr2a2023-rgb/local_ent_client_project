@@ -2298,6 +2298,90 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Período'**
   String get adminReportsColumnPeriod;
+
+  /// No description provided for @notificationDriverNewTripTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova viagem atribuída'**
+  String get notificationDriverNewTripTitle;
+
+  /// No description provided for @notificationDriverNewTripBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Foi-lhe atribuída uma nova viagem.'**
+  String get notificationDriverNewTripBody;
+
+  /// No description provided for @notificationDriverExtensionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de extensão recebido'**
+  String get notificationDriverExtensionTitle;
+
+  /// No description provided for @notificationDriverExtensionBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cliente pediu mais tempo para a viagem.'**
+  String get notificationDriverExtensionBody;
+
+  /// No description provided for @notificationClientDriverAssignedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído'**
+  String get notificationClientDriverAssignedTitle;
+
+  /// No description provided for @notificationClientDriverAssignedBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Um motorista aceitou a sua viagem.'**
+  String get notificationClientDriverAssignedBody;
+
+  /// No description provided for @notificationClientDriverArrivedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista chegou'**
+  String get notificationClientDriverArrivedTitle;
+
+  /// No description provided for @notificationClientDriverArrivedBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista chegou ao ponto de recolha.'**
+  String get notificationClientDriverArrivedBody;
+
+  /// No description provided for @notificationClientTripUnfulfilledTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem não concluída'**
+  String get notificationClientTripUnfulfilledTitle;
+
+  /// No description provided for @notificationClientTripUnfulfilledBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível concluir a viagem.'**
+  String get notificationClientTripUnfulfilledBody;
+
+  /// No description provided for @notificationClientTripCompletedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem concluída'**
+  String get notificationClientTripCompletedTitle;
+
+  /// No description provided for @notificationClientTripCompletedBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A viagem foi concluída e o pagamento foi efetuado.'**
+  String get notificationClientTripCompletedBody;
+
+  /// No description provided for @notificationGenericTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualização da viagem'**
+  String get notificationGenericTitle;
+
+  /// No description provided for @notificationGenericBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Existe uma atualização na sua viagem.'**
+  String get notificationGenericBody;
 }
 
 class _AppLocalizationsDelegate
