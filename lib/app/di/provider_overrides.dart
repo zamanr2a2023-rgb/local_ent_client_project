@@ -17,6 +17,9 @@ import '../../features/driver/data/providers/driver_device_location_repository_p
 import '../../features/driver/data/providers/driver_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_status_store_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
+import '../../features/fleet/data/providers/vehicle_id_generator_provider.dart';
+import '../../features/fleet/data/providers/vehicle_repository_provider.dart';
+import '../../features/fleet/domain/providers/vehicle_domain_providers.dart';
 import '../../features/onboarding/data/providers/onboarding_repository_provider.dart';
 import '../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
 import '../../features/notifications/data/providers/notification_token_repository_provider.dart';
@@ -75,6 +78,12 @@ List<Override> buildProviderOverrides() {
     }),
     driverStatusStoreProvider.overrideWith((ref) {
       return ref.watch(driverStatusStoreImplementationProvider);
+    }),
+    vehicleRepositoryProvider.overrideWith((ref) {
+      return ref.watch(vehicleRepositoryImplementationProvider);
+    }),
+    vehicleIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(vehicleIdGeneratorImplementationProvider);
     }),
     onboardingRepositoryProvider.overrideWith((ref) {
       return ref.watch(onboardingRepositoryImplementationProvider);
