@@ -15,43 +15,45 @@ class ClientTripTransportScreen extends ConsumerStatefulWidget {
 
 class _ClientTripTransportScreenState
     extends ConsumerState<ClientTripTransportScreen> {
-  @override
-  void initState() {
-    super.initState();
-    ref.listen<TransportStepState>(
-      transportStepProvider,
-      (previous, next) {
-        final draft = ref.read(tripDraftProvider);
-        final selected = next.selectedType;
-        if (selected != null &&
-            draft?.transportType?.id != selected.id) {
-          ref
-              .read(tripDraftProvider.notifier)
-              .updateTransportType(transportType: selected);
-        }
-        if (next.shouldApplyFallback && next.fallbackType != null) {
-          ref.read(tripDraftProvider.notifier).updateTransportType(
-                transportType: next.fallbackType!,
-              );
-          ref.read(transportStepProvider.notifier).markFallbackApplied();
-        }
-      },
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final draft = ref.read(tripDraftProvider);
-      ref
-          .read(transportStepProvider.notifier)
-          .loadTypes(draft?.transportType);
-    });
-  }
+  bool _hasInitialized = false;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(transportStepProvider);
     final draft = ref.watch(tripDraftProvider);
+
+    // Listen to transport type changes and sync to trip draft
+    ref.listen<TransportStepState>(transportStepProvider, (previous, next) {
+      final draft = ref.read(tripDraftProvider);
+      final selected = next.selectedType;
+      if (selected != null && draft?.transportType?.id != selected.id) {
+        ref
+            .read(tripDraftProvider.notifier)
+            .updateTransportType(transportType: selected);
+      }
+      if (next.shouldApplyFallback && next.fallbackType != null) {
+        ref
+            .read(tripDraftProvider.notifier)
+            .updateTransportType(transportType: next.fallbackType!);
+        ref.read(transportStepProvider.notifier).markFallbackApplied();
+      }
+    });
+
+    // Initialize transport types on first build
+    if (!_hasInitialized) {
+      _hasInitialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final draft = ref.read(tripDraftProvider);
+        ref
+            .read(transportStepProvider.notifier)
+            .loadTypes(draft?.transportType);
+      });
+    }
+
     final canProceed = (state.selectedType ?? draft?.transportType) != null &&
         draft?.pickupLatitude != null &&
         draft?.destinationLatitude != null;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tipo de transporte'),
@@ -73,4 +75,6 @@ class _ClientTripTransportScreenState
       ),
     );
   }
+}
+
 }

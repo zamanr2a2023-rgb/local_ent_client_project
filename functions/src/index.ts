@@ -25,7 +25,7 @@ import * as admin from "firebase-admin";
 // functions should each use functions.runWith({maxInstances: 10}) instead.
 // In the v1 API, each function can only serve one request per container, so
 // this will be the maximum concurrent request count.
-setGlobalOptions({maxInstances: 10});
+setGlobalOptions({ maxInstances: 10 });
 
 if (admin.apps.length === 0) {
   admin.initializeApp();
@@ -98,21 +98,24 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     const clientId = tripData?.clientId?.toString();
 
     if (status !== "REQUESTED") {
-      logger.info("Trip status is not REQUESTED, skipping.", {tripId, status});
+      logger.info("Trip status is not REQUESTED, skipping.", {
+        tripId,
+        status,
+      });
       return;
     }
 
     const pickupLocation = parseCoordinates(tripData?.pickup);
     if (!pickupLocation) {
-      logger.error("Trip pickup location missing or invalid.", {tripId});
+      logger.error("Trip pickup location missing or invalid.", { tripId });
       await markTripUnfulfilled(tripId, clientId, "pickup_missing");
       return;
     }
 
-    logger.info("Finding available drivers for trip.", {tripId});
+    logger.info("Finding available drivers for trip.", { tripId });
     const availableDrivers = await fetchAvailableDrivers();
     if (availableDrivers.length === 0) {
-      logger.warn("No available drivers found.", {tripId});
+      logger.warn("No available drivers found.", { tripId });
       await markTripUnfulfilled(tripId, clientId, "no_drivers");
       return;
     }
@@ -122,7 +125,7 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       pickupLocation,
     );
     if (candidates.length === 0) {
-      logger.warn("No driver locations available.", {tripId});
+      logger.warn("No driver locations available.", { tripId });
       await markTripUnfulfilled(tripId, clientId, "no_locations");
       return;
     }
@@ -145,7 +148,7 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     await notifyDriver(nearestDriver.id, {
       title: "New trip request",
       body: "New trip request",
-      data: {tripId},
+      data: { tripId },
     });
 
     await waitForDriverAcceptance(tripId, clientId);
@@ -259,9 +262,7 @@ async function fetchAvailableDrivers(): Promise<string[]> {
       if (data?.availability === false) {
         return;
       }
-      const status = await firestore
-        .doc(`drivers/${doc.id}/status`)
-        .get();
+      const status = await firestore.doc(`drivers/${doc.id}/status`).get();
       const isAvailable = status.data()?.isAvailable;
       if (isAvailable === false) {
         return;
@@ -270,7 +271,7 @@ async function fetchAvailableDrivers(): Promise<string[]> {
     }),
   );
 
-  logger.info("Available drivers fetched.", {count: driverIds.length});
+  logger.info("Available drivers fetched.", { count: driverIds.length });
   return driverIds;
 }
 
@@ -286,7 +287,7 @@ async function resolveDriverCandidates(
         return;
       }
       const distanceKm = calculateDistanceKm(pickup, location);
-      candidates.push({id: driverId, location, distanceKm});
+      candidates.push({ id: driverId, location, distanceKm });
     }),
   );
 
@@ -314,7 +315,7 @@ async function fetchDriverLocation(
     return firestoreLocation;
   }
 
-  logger.warn("Driver location missing.", {driverId});
+  logger.warn("Driver location missing.", { driverId });
   return null;
 }
 
@@ -324,21 +325,21 @@ function parseCoordinates(payload: unknown): Coordinates | null {
   }
   const record = payload as Record<string, unknown>;
   const latitude =
-    typeof record.latitude === "number" ?
-      record.latitude :
-      typeof record.lat === "number" ?
-        record.lat :
-        null;
+    typeof record.latitude === "number"
+      ? record.latitude
+      : typeof record.lat === "number"
+        ? record.lat
+        : null;
   const longitude =
-    typeof record.longitude === "number" ?
-      record.longitude :
-      typeof record.lng === "number" ?
-        record.lng :
-        null;
+    typeof record.longitude === "number"
+      ? record.longitude
+      : typeof record.lng === "number"
+        ? record.lng
+        : null;
   if (latitude === null || longitude === null) {
     return null;
   }
-  return {latitude, longitude};
+  return { latitude, longitude };
 }
 
 function calculateDistanceKm(origin: Coordinates, target: Coordinates): number {
@@ -492,7 +493,7 @@ async function notifyDriver(
 ): Promise<void> {
   const tokens = await fetchUserTokens(driverId);
   if (tokens.length === 0) {
-    logger.warn("No notification tokens for driver.", {driverId});
+    logger.warn("No notification tokens for driver.", { driverId });
     return;
   }
 
@@ -505,7 +506,7 @@ async function notifyDriver(
     data: message.data,
   });
 
-  logger.info("Driver notification sent.", {driverId, tokens: tokens.length});
+  logger.info("Driver notification sent.", { driverId, tokens: tokens.length });
 }
 
 async function notifyClientUnfulfilled(
@@ -514,7 +515,7 @@ async function notifyClientUnfulfilled(
 ): Promise<void> {
   const tokens = await fetchUserTokens(clientId);
   if (tokens.length === 0) {
-    logger.warn("No notification tokens for client.", {clientId, tripId});
+    logger.warn("No notification tokens for client.", { clientId, tripId });
     return;
   }
 
@@ -524,10 +525,10 @@ async function notifyClientUnfulfilled(
       title: "Pedido de viagem não atribuído",
       body: "Não foi possível encontrar um motorista disponível.",
     },
-    data: {tripId},
+    data: { tripId },
   });
 
-  logger.info("Client unfulfilled notification sent.", {clientId, tripId});
+  logger.info("Client unfulfilled notification sent.", { clientId, tripId });
 }
 
 async function fetchUserTokens(userId: string): Promise<string[]> {
@@ -557,14 +558,14 @@ async function waitForDriverAcceptance(
   tripId: string,
   clientId?: string,
 ): Promise<void> {
-  logger.info("Starting assignment timeout timer.", {tripId});
+  logger.info("Starting assignment timeout timer.", { tripId });
   await new Promise((resolve) => setTimeout(resolve, ASSIGNMENT_TIMEOUT_MS));
 
   const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
   const tripData = tripSnapshot.data();
   const status = tripData?.status?.toString()?.toUpperCase();
   if (status !== "DRIVER_ASSIGNED") {
-    logger.info("Trip no longer waiting for driver.", {tripId, status});
+    logger.info("Trip no longer waiting for driver.", { tripId, status });
     return;
   }
 
@@ -574,7 +575,7 @@ async function waitForDriverAcceptance(
     unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
   });
 
-  logger.warn("Trip marked as unfulfilled.", {tripId});
+  logger.warn("Trip marked as unfulfilled.", { tripId });
   if (clientId) {
     await notifyClientUnfulfilled(clientId, tripId);
   }
@@ -591,7 +592,7 @@ async function markTripUnfulfilled(
     unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledReason: reason,
   });
-  logger.warn("Trip marked as unfulfilled.", {tripId, reason});
+  logger.warn("Trip marked as unfulfilled.", { tripId, reason });
   if (clientId) {
     await notifyClientUnfulfilled(clientId, tripId);
   }

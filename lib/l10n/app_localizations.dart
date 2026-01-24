@@ -1224,6 +1224,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível pedir tempo extra.'**
   String get clientTripExtensionRequestError;
+
+  /// No description provided for @settingsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurações'**
+  String get settingsAction;
 }
 
 class _AppLocalizationsDelegate

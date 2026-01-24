@@ -29,6 +29,23 @@ class ClientDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: AppColors.background,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              developer.log(
+                'Navegar para configurações.',
+                name: 'ClientDashboardScreen',
+              );
+              Navigator.of(context).pushNamed('/settings');
+            },
+            tooltip: l10n.settingsAction,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.s24),
@@ -69,6 +86,9 @@ class ClientDashboardScreen extends ConsumerWidget {
                             'CTA principal acionado.',
                             name: 'ClientDashboardScreen',
                           );
+                          Navigator.of(
+                            context,
+                          ).pushNamed('/client/trip/destination');
                         },
                   child: Text(l10n.clientDashboardPrimaryCta),
                 ),

@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../models/onboarding_navigation_args.dart';
 import '../providers/onboarding_status_provider.dart';
 import '../../domain/providers/onboarding_domain_providers.dart';
 
@@ -52,7 +53,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
     Navigator.of(context).pushNamedAndRemoveUntil(
-      '/welcome',
+      _nextRouteName(),
       (route) => false,
     );
   }
@@ -148,6 +149,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
     );
+  }
+
+  String _nextRouteName() {
+    final args =
+        ModalRoute.of(context)?.settings.arguments as OnboardingNavigationArgs?;
+    final routeName = args?.nextRouteName ?? '/welcome';
+    developer.log(
+      'Destino pós-onboarding: $routeName.',
+      name: 'OnboardingScreen',
+    );
+    return routeName;
   }
 }
 
