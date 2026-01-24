@@ -7,6 +7,7 @@ class ReservationPolicy {
   bool isUpcoming(Reservation reservation, DateTime now) {
     return reservation.scheduledAt.isAfter(now) &&
         reservation.status != ReservationStatus.cancelled &&
+        reservation.status != ReservationStatus.failed &&
         reservation.status != ReservationStatus.completed;
   }
 

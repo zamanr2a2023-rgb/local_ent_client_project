@@ -3,5 +3,6 @@ enum ReservationStatus {
   pending,
   confirmed,
   cancelled,
+  failed,
   completed,
 }

@@ -67,7 +67,7 @@
 ### reservations/{reservationId}
 - clientId (string)
 - scheduledAt (timestamp)
-- status (string: `pending`, `confirmed`, `cancelled`, `completed`)
+- status (string: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`, `completed`)
 - assignedDriverId (string?)
 - createdAt (timestamp)
 - updatedAt (timestamp)

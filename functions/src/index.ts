@@ -9,6 +9,7 @@
 
 import {setGlobalOptions} from "firebase-functions";
 import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
+import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
 
@@ -36,6 +37,8 @@ const realtimeDb = admin.database();
 const messaging = admin.messaging();
 
 const ASSIGNMENT_TIMEOUT_MS = 3 * 60 * 1000;
+const RESERVATION_ACTIVATION_HOUR = 5;
+const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 
 type Coordinates = {
   latitude: number;
@@ -46,6 +49,17 @@ type DriverCandidate = {
   id: string;
   location: Coordinates;
   distanceKm: number;
+};
+
+type TripLocationPayload = {
+  latitude: number;
+  longitude: number;
+  address: string;
+};
+
+type TransportTypePayload = {
+  id: string;
+  name: string;
 };
 
 type TripPricingSnapshot = {
@@ -248,6 +262,128 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
   },
 );
 
+export const activateReservationsForDay = onSchedule(
+  {
+    schedule: "0 5 * * *",
+    timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+    region: "europe-southwest1",
+  },
+  async () => {
+    const now = new Date();
+    if (!isAfterReservationActivation(now, RESERVATION_ACTIVATION_TIMEZONE)) {
+      logger.info("Reservation activation skipped before 05:00.", {
+        now: now.toISOString(),
+      });
+      return;
+    }
+
+    const bounds = getLocalDayBounds(now, RESERVATION_ACTIVATION_TIMEZONE);
+    logger.info("Activating reservations for day.", {
+      start: bounds.start.toISOString(),
+      end: bounds.end.toISOString(),
+    });
+
+    const snapshot = await firestore
+      .collection("reservations")
+      .where("status", "==", "scheduled")
+      .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(bounds.start))
+      .where("scheduledAt", "<", admin.firestore.Timestamp.fromDate(bounds.end))
+      .get();
+
+    if (snapshot.empty) {
+      logger.info("No reservations scheduled for activation window.");
+      return;
+    }
+
+    const availableDrivers = await fetchAvailableDriversWithVehicles();
+    if (availableDrivers.length === 0) {
+      logger.warn("No available drivers with active vehicles.", {
+        reservations: snapshot.size,
+      });
+      await Promise.all(
+        snapshot.docs.map((doc) =>
+          markReservationFailed({
+            reservationId: doc.id,
+            clientId: doc.data().clientId?.toString(),
+            reason: "no_available_resources",
+          }),
+        ),
+      );
+      return;
+    }
+
+    const tariffSnapshot = await fetchCurrentTariffSnapshot();
+    await Promise.all(
+      snapshot.docs.map(async (doc) => {
+        const reservationId = doc.id;
+        const reservationData = doc.data();
+        const clientId = reservationData.clientId?.toString();
+        if (!clientId) {
+          logger.error("Reservation missing clientId.", { reservationId });
+          await markReservationFailed({
+            reservationId,
+            clientId: undefined,
+            reason: "missing_client",
+          });
+          return;
+        }
+
+        const pickup = parseTripLocation(reservationData.pickup);
+        const destination = parseTripLocation(reservationData.destination);
+        const transportType = parseTransportType(reservationData.transportType);
+        if (!pickup || !destination || !transportType) {
+          logger.error("Reservation missing route data.", {
+            reservationId,
+            hasPickup: Boolean(pickup),
+            hasDestination: Boolean(destination),
+            hasTransport: Boolean(transportType),
+          });
+          await markReservationFailed({
+            reservationId,
+            clientId,
+            reason: "missing_route",
+          });
+          return;
+        }
+
+        try {
+          const tripId = await createTripFromReservation({
+            reservationId,
+            clientId,
+            pickup,
+            destination,
+            transportType,
+            tariffSnapshot,
+          });
+          if (!tripId) {
+            logger.info("Reservation activation skipped.", {
+              reservationId,
+              clientId,
+            });
+            return;
+          }
+          logger.info("Reservation activated into trip.", {
+            reservationId,
+            tripId,
+            clientId,
+          });
+        } catch (error) {
+          logger.error("Failed to activate reservation into trip.", {
+            reservationId,
+            clientId,
+            error,
+          });
+          await markReservationFailed({
+            reservationId,
+            clientId,
+            reason: "trip_creation_failed",
+          });
+        }
+      }),
+    );
+  },
+);
+
 async function fetchAvailableDrivers(): Promise<string[]> {
   const snapshot = await firestore
     .collection("users")
@@ -273,6 +409,35 @@ async function fetchAvailableDrivers(): Promise<string[]> {
 
   logger.info("Available drivers fetched.", { count: driverIds.length });
   return driverIds;
+}
+
+async function fetchAvailableDriversWithVehicles(): Promise<string[]> {
+  const availableDrivers = await fetchAvailableDrivers();
+  if (availableDrivers.length === 0) {
+    return [];
+  }
+
+  const vehicleSnapshot = await firestore
+    .collection("vehicles")
+    .where("isActive", "==", true)
+    .get();
+
+  const driverIdsWithVehicles = new Set(
+    vehicleSnapshot.docs
+      .map((doc) => doc.data().driverId)
+      .filter((driverId): driverId is string =>
+        typeof driverId === "string" && driverId.length > 0,
+      ),
+  );
+
+  const eligibleDrivers = availableDrivers.filter((driverId) =>
+    driverIdsWithVehicles.has(driverId),
+  );
+
+  logger.info("Available drivers with vehicles fetched.", {
+    count: eligibleDrivers.length,
+  });
+  return eligibleDrivers;
 }
 
 async function resolveDriverCandidates(
@@ -340,6 +505,32 @@ function parseCoordinates(payload: unknown): Coordinates | null {
     return null;
   }
   return { latitude, longitude };
+}
+
+function parseTripLocation(payload: unknown): TripLocationPayload | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  const coords = parseCoordinates(record);
+  if (!coords) {
+    return null;
+  }
+  const address = typeof record.address === "string" ? record.address : "";
+  return { ...coords, address };
+}
+
+function parseTransportType(payload: unknown): TransportTypePayload | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  const id = typeof record.id === "string" ? record.id : "";
+  const name = typeof record.name === "string" ? record.name : "";
+  if (!id || !name) {
+    return null;
+  }
+  return { id, name };
 }
 
 function calculateDistanceKm(origin: Coordinates, target: Coordinates): number {
@@ -430,6 +621,252 @@ function parseMultiplierMap(value: unknown): Record<string, number> {
 
 function parseNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
+}
+
+async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
+  const fallback = {
+    baseCents: 250,
+    perKmCents: 120,
+    perMinCents: 30,
+    perWaitMinCents: 10,
+    multipliers: {
+      economy: 1,
+      comfort: 1.2,
+      premium: 1.5,
+    },
+  };
+  const snapshot = await firestore.doc("tariffs/default").get();
+  const data = snapshot.data();
+  if (!data) {
+    logger.warn("Tariff snapshot missing, using fallback.");
+    return fallback;
+  }
+
+  const multipliers = parseMultiplierMap(data.multipliers);
+  return {
+    baseCents: parseNumber(data.baseCents, fallback.baseCents),
+    perKmCents: parseNumber(data.perKmCents, fallback.perKmCents),
+    perMinCents: parseNumber(data.perMinCents, fallback.perMinCents),
+    perWaitMinCents: parseNumber(data.perWaitMinCents, fallback.perWaitMinCents),
+    multipliers:
+      Object.keys(multipliers).length > 0 ? multipliers : fallback.multipliers,
+  };
+}
+
+function estimateTripTotalCents(params: {
+  tariff: TripPricingSnapshot;
+  distanceKm: number;
+  durationMinutes: number;
+  transportTypeId: string;
+}): number {
+  const { tariff, distanceKm, durationMinutes, transportTypeId } = params;
+  const base = tariff.baseCents;
+  const perKm = tariff.perKmCents * distanceKm;
+  const perMin = tariff.perMinCents * durationMinutes;
+  const subtotal = base + perKm + perMin;
+  const multiplier = tariff.multipliers[transportTypeId] ?? 1;
+  return Math.ceil(subtotal * multiplier);
+}
+
+async function createTripFromReservation(params: {
+  reservationId: string;
+  clientId: string;
+  pickup: TripLocationPayload;
+  destination: TripLocationPayload;
+  transportType: TransportTypePayload;
+  tariffSnapshot: TripPricingSnapshot;
+}): Promise<string | null> {
+  const {
+    reservationId,
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    tariffSnapshot,
+  } = params;
+
+  const tripId = firestore.collection("trips").doc().id;
+  const reservationRef = firestore.doc(`reservations/${reservationId}`);
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  const eventRef = firestore
+    .collection("tripEvents")
+    .doc(tripId)
+    .collection("events")
+    .doc();
+
+  const distanceKm = calculateDistanceKm(pickup, destination);
+  const averageSpeedKmh = 35;
+  const durationMinutes =
+    distanceKm === 0 ? 0 : Math.ceil((distanceKm / averageSpeedKmh) * 60);
+  const estimatedTotalCents = estimateTripTotalCents({
+    tariff: tariffSnapshot,
+    distanceKm,
+    durationMinutes,
+    transportTypeId: transportType.id,
+  });
+
+  const pricingSnapshot: TripPricingSnapshot = {
+    ...tariffSnapshot,
+    estimatedTotalCents,
+  };
+
+  let createdTripId: string | null = null;
+  await firestore.runTransaction(async (transaction) => {
+    const reservationSnapshot = await transaction.get(reservationRef);
+    const currentStatus = reservationSnapshot.data()?.status?.toString();
+    if (currentStatus !== "scheduled") {
+      logger.info("Reservation no longer scheduled.", {
+        reservationId,
+        currentStatus,
+      });
+      return;
+    }
+
+    transaction.set(tripRef, {
+      clientId,
+      pickup,
+      destination,
+      transportType,
+      status: "REQUESTED",
+      pricingSnapshot,
+      meteringSnapshot: {
+        totalMinutes: 0,
+        totalWaitMinutes: 0,
+        totalDistanceKm: 0,
+        estimatedCostCents: 0,
+      },
+      reservationId,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    transaction.set(eventRef, {
+      fromState: "requested",
+      toState: "requested",
+      actorId: clientId,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    transaction.update(reservationRef, {
+      status: "pending",
+      tripId,
+      activatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    createdTripId = tripId;
+  });
+
+  return createdTripId;
+}
+
+async function markReservationFailed(params: {
+  reservationId: string;
+  clientId?: string;
+  reason: string;
+}): Promise<void> {
+  const { reservationId, clientId, reason } = params;
+  const reservationRef = firestore.doc(`reservations/${reservationId}`);
+  await reservationRef.update({
+    status: "failed",
+    failureReason: reason,
+    failedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  logger.warn("Reservation marked as failed.", { reservationId, reason });
+  if (clientId) {
+    await notifyClientReservationFailed(clientId, reservationId);
+  }
+}
+
+function isAfterReservationActivation(date: Date, timeZone: string): boolean {
+  const parts = getLocalDateParts(date, timeZone);
+  return parts.hour >= RESERVATION_ACTIVATION_HOUR;
+}
+
+function getLocalDayBounds(date: Date, timeZone: string): {
+  start: Date;
+  end: Date;
+} {
+  const parts = getLocalDateParts(date, timeZone);
+  const startBase = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+  const startOffset = getTimeZoneOffsetMinutes(startBase, timeZone);
+  const start = new Date(startBase.getTime() - startOffset * 60 * 1000);
+
+  const nextDay = new Date(date.getTime() + 24 * 60 * 60 * 1000);
+  const nextParts = getLocalDateParts(nextDay, timeZone);
+  const endBase = new Date(
+    Date.UTC(nextParts.year, nextParts.month - 1, nextParts.day),
+  );
+  const endOffset = getTimeZoneOffsetMinutes(endBase, timeZone);
+  const end = new Date(endBase.getTime() - endOffset * 60 * 1000);
+
+  return { start, end };
+}
+
+function getLocalDateParts(date: Date, timeZone: string): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+} {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const parts = formatter.formatToParts(date);
+  const values = parts.reduce<Record<string, number>>((acc, part) => {
+    if (part.type === "literal") {
+      return acc;
+    }
+    acc[part.type] = Number.parseInt(part.value, 10);
+    return acc;
+  }, {});
+
+  return {
+    year: values.year ?? date.getUTCFullYear(),
+    month: values.month ?? date.getUTCMonth() + 1,
+    day: values.day ?? date.getUTCDate(),
+    hour: values.hour ?? date.getUTCHours(),
+    minute: values.minute ?? date.getUTCMinutes(),
+    second: values.second ?? date.getUTCSeconds(),
+  };
+}
+
+function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const parts = formatter.formatToParts(date);
+  const values = parts.reduce<Record<string, string>>((acc, part) => {
+    if (part.type !== "literal") {
+      acc[part.type] = part.value;
+    }
+    return acc;
+  }, {});
+  const utcTime = Date.UTC(
+    Number.parseInt(values.year ?? "0", 10),
+    Number.parseInt(values.month ?? "1", 10) - 1,
+    Number.parseInt(values.day ?? "1", 10),
+    Number.parseInt(values.hour ?? "0", 10),
+    Number.parseInt(values.minute ?? "0", 10),
+    Number.parseInt(values.second ?? "0", 10),
+  );
+  return (utcTime - date.getTime()) / 60000;
 }
 
 function buildChargeBreakdown(
@@ -529,6 +966,34 @@ async function notifyClientUnfulfilled(
   });
 
   logger.info("Client unfulfilled notification sent.", { clientId, tripId });
+}
+
+async function notifyClientReservationFailed(
+  clientId: string,
+  reservationId: string,
+): Promise<void> {
+  const tokens = await fetchUserTokens(clientId);
+  if (tokens.length === 0) {
+    logger.warn("No notification tokens for client reservation.", {
+      clientId,
+      reservationId,
+    });
+    return;
+  }
+
+  await messaging.sendEachForMulticast({
+    tokens,
+    notification: {
+      title: "Reserva falhada",
+      body: "Não foi possível ativar a tua reserva para hoje.",
+    },
+    data: { reservationId },
+  });
+
+  logger.info("Client reservation failed notification sent.", {
+    clientId,
+    reservationId,
+  });
 }
 
 async function fetchUserTokens(userId: string): Promise<string[]> {
