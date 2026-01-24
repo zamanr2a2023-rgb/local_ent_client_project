@@ -1271,6 +1271,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get notificationGenericBody =>
       'Existe uma atualização na sua viagem.';
+
+  @override
+  String get connectivityOfflineTitle => 'Sem ligação à internet.';
+
+  @override
+  String get connectivityOfflineMessage =>
+      'Vamos retomar automaticamente quando a ligação voltar.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2540,4 +2547,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get notificationGenericBody =>
       'Existe uma atualização na sua viagem.';
+
+  @override
+  String get connectivityOfflineTitle => 'Sem ligação à internet.';
+
+  @override
+  String get connectivityOfflineMessage =>
+      'Vamos retomar automaticamente quando a ligação voltar.';
 }

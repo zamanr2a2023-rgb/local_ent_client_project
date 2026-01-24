@@ -30,6 +30,7 @@ import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
+import 'presentation/widgets/connectivity_status_banner.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'presentation/screens/settings_screen.dart';
 import 'theme/app_colors.dart';
@@ -59,8 +60,10 @@ class LocalTransportApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       builder: (context, child) {
-        return NotificationBannerListener(
-          child: child ?? const SizedBox.shrink(),
+        return ConnectivityStatusBanner(
+          child: NotificationBannerListener(
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       initialRoute: '/role-router',

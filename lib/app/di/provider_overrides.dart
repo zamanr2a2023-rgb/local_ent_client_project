@@ -44,9 +44,14 @@ import '../../features/trips/data/providers/reservation_id_generator_provider.da
 import '../../features/trips/data/providers/reservation_repository_provider.dart';
 import '../../features/trips/domain/providers/reservation_domain_providers.dart';
 import '../../features/trips/domain/providers/trips_domain_providers.dart';
+import '../../core/services/providers/connectivity_service_provider.dart';
+import '../../core/data/network/providers/connectivity_service_provider.dart';
 
 List<Override> buildProviderOverrides() {
   return <Override>[
+    connectivityServiceProvider.overrideWith((ref) {
+      return ref.watch(connectivityServiceImplementationProvider);
+    }),
     adminRepositoryProvider.overrideWith((ref) {
       return ref.watch(adminRepositoryImplementationProvider);
     }),

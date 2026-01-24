@@ -1,15 +1,21 @@
 import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/network/queued_write_executor.dart';
 import '../../domain/entities/trip_event.dart';
 import '../../domain/repositories/trip_event_repository.dart';
 import '../mappers/trip_event_firestore_mapper.dart';
 
 class TripEventRepositoryImpl implements TripEventRepository {
-  TripEventRepositoryImpl(this._firestoreService, this._mapper);
+  TripEventRepositoryImpl(
+    this._firestoreService,
+    this._mapper,
+    this._writeExecutor,
+  );
 
   final FirestoreService _firestoreService;
   final TripEventFirestoreMapper _mapper;
+  final QueuedWriteExecutor _writeExecutor;
 
   @override
   Future<TripEvent?> fetchEvent({
@@ -38,10 +44,13 @@ class TripEventRepositoryImpl implements TripEventRepository {
       'A registar evento de viagem em $path.',
       name: 'TripEventRepositoryImpl',
     );
-    return _firestoreService.setDocument(
-      path: path,
-      value: event,
-      toFirestore: _mapper.toCreateJson,
+    return _writeExecutor.execute(
+      description: 'Registar evento $path',
+      action: () => _firestoreService.setDocument(
+        path: path,
+        value: event,
+        toFirestore: _mapper.toCreateJson,
+      ),
     );
   }
 

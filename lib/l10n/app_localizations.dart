@@ -2382,6 +2382,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Existe uma atualização na sua viagem.'**
   String get notificationGenericBody;
+
+  /// No description provided for @connectivityOfflineTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem ligação à internet.'**
+  String get connectivityOfflineTitle;
+
+  /// No description provided for @connectivityOfflineMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vamos retomar automaticamente quando a ligação voltar.'**
+  String get connectivityOfflineMessage;
 }
 
 class _AppLocalizationsDelegate
