@@ -423,6 +423,51 @@ class AppLocalizationsPt extends AppLocalizations {
       'Acompanhe indicadores, equipas e alertas críticos.';
 
   @override
+  String get adminHomeModulesTitle => 'Módulos de gestão';
+
+  @override
+  String get adminUsersTitle => 'Utilizadores';
+
+  @override
+  String get adminUsersDescription =>
+      'Gira perfis, funções e acessos da equipa.';
+
+  @override
+  String get adminFleetTitle => 'Frota';
+
+  @override
+  String get adminFleetDescription =>
+      'Acompanhe veículos, estado e disponibilidade.';
+
+  @override
+  String get adminTariffsTitle => 'Tarifários';
+
+  @override
+  String get adminTariffsDescription =>
+      'Defina preços, regras e ajustes sazonais.';
+
+  @override
+  String get adminBalancesTitle => 'Saldos';
+
+  @override
+  String get adminBalancesDescription =>
+      'Controle saldos, limites e operações pendentes.';
+
+  @override
+  String get adminReportsTitle => 'Relatórios';
+
+  @override
+  String get adminReportsDescription =>
+      'Analise métricas de operação e desempenho.';
+
+  @override
+  String get adminAuditLogTitle => 'Registo de auditoria';
+
+  @override
+  String get adminAuditLogDescription =>
+      'Consulte eventos críticos e histórico de ações.';
+
+  @override
   String get welcomeTitle => 'Bem-vindo.';
 
   @override
@@ -1107,6 +1152,51 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get adminHomeBody =>
       'Acompanhe indicadores, equipas e alertas críticos.';
+
+  @override
+  String get adminHomeModulesTitle => 'Módulos de gestão';
+
+  @override
+  String get adminUsersTitle => 'Utilizadores';
+
+  @override
+  String get adminUsersDescription =>
+      'Gira perfis, funções e acessos da equipa.';
+
+  @override
+  String get adminFleetTitle => 'Frota';
+
+  @override
+  String get adminFleetDescription =>
+      'Acompanhe veículos, estado e disponibilidade.';
+
+  @override
+  String get adminTariffsTitle => 'Tarifários';
+
+  @override
+  String get adminTariffsDescription =>
+      'Defina preços, regras e ajustes sazonais.';
+
+  @override
+  String get adminBalancesTitle => 'Saldos';
+
+  @override
+  String get adminBalancesDescription =>
+      'Controle saldos, limites e operações pendentes.';
+
+  @override
+  String get adminReportsTitle => 'Relatórios';
+
+  @override
+  String get adminReportsDescription =>
+      'Analise métricas de operação e desempenho.';
+
+  @override
+  String get adminAuditLogTitle => 'Registo de auditoria';
+
+  @override
+  String get adminAuditLogDescription =>
+      'Consulte eventos críticos e histórico de ações.';
 
   @override
   String get welcomeTitle => 'Bem-vindo.';

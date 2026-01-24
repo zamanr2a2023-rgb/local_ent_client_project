@@ -829,6 +829,84 @@ abstract class AppLocalizations {
   /// **'Acompanhe indicadores, equipas e alertas críticos.'**
   String get adminHomeBody;
 
+  /// No description provided for @adminHomeModulesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Módulos de gestão'**
+  String get adminHomeModulesTitle;
+
+  /// No description provided for @adminUsersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Utilizadores'**
+  String get adminUsersTitle;
+
+  /// No description provided for @adminUsersDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gira perfis, funções e acessos da equipa.'**
+  String get adminUsersDescription;
+
+  /// No description provided for @adminFleetTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Frota'**
+  String get adminFleetTitle;
+
+  /// No description provided for @adminFleetDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhe veículos, estado e disponibilidade.'**
+  String get adminFleetDescription;
+
+  /// No description provided for @adminTariffsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifários'**
+  String get adminTariffsTitle;
+
+  /// No description provided for @adminTariffsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina preços, regras e ajustes sazonais.'**
+  String get adminTariffsDescription;
+
+  /// No description provided for @adminBalancesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldos'**
+  String get adminBalancesTitle;
+
+  /// No description provided for @adminBalancesDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Controle saldos, limites e operações pendentes.'**
+  String get adminBalancesDescription;
+
+  /// No description provided for @adminReportsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Relatórios'**
+  String get adminReportsTitle;
+
+  /// No description provided for @adminReportsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Analise métricas de operação e desempenho.'**
+  String get adminReportsDescription;
+
+  /// No description provided for @adminAuditLogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Registo de auditoria'**
+  String get adminAuditLogTitle;
+
+  /// No description provided for @adminAuditLogDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Consulte eventos críticos e histórico de ações.'**
+  String get adminAuditLogDescription;
+
   /// No description provided for @welcomeTitle.
   ///
   /// In pt_PT, this message translates to:

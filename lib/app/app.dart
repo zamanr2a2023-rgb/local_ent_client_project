@@ -21,7 +21,13 @@ import '../features/client/presentation/screens/client_trip_pickup_screen.dart';
 import '../features/client/presentation/screens/client_trip_preview_screen.dart';
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
+import '../features/admin/presentation/screens/admin_audit_log_screen.dart';
+import '../features/admin/presentation/screens/admin_balances_screen.dart';
+import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
+import '../features/admin/presentation/screens/admin_reports_screen.dart';
+import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
+import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'presentation/screens/settings_screen.dart';
@@ -53,7 +59,13 @@ class LocalTransportApp extends StatelessWidget {
       theme: AppTheme.light(),
       initialRoute: '/role-router',
       routes: {
+        '/admin/audit-log': (_) => const AdminAuditLogScreen(),
+        '/admin/balances': (_) => const AdminBalancesScreen(),
+        '/admin/fleet': (_) => const AdminFleetScreen(),
         '/admin/home': (_) => const AdminHomeShell(),
+        '/admin/reports': (_) => const AdminReportsScreen(),
+        '/admin/tariffs': (_) => const AdminTariffsScreen(),
+        '/admin/users': (_) => const AdminUsersScreen(),
         '/client/dashboard': (_) => const ClientDashboardScreen(),
         '/client/reservations': (_) => const ClientReservationsScreen(),
         '/client/reservations/new': (_) => const ClientReservationFormScreen(),
