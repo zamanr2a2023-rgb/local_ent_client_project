@@ -25,6 +25,19 @@ class BalanceRepositoryImpl implements BalanceRepository {
   }
 
   @override
+  Stream<Balance?> watchBalance(String clientId) {
+    final path = _balancePath(clientId);
+    developer.log(
+      'A subscrever saldo em $path.',
+      name: 'BalanceRepositoryImpl',
+    );
+    return _firestoreService.streamDocument(
+      path: path,
+      fromFirestore: (json) => _mapper.fromJson(json, clientId: clientId),
+    );
+  }
+
+  @override
   Future<void> saveBalance(Balance balance) {
     final path = _balancePath(balance.clientId);
     developer.log(

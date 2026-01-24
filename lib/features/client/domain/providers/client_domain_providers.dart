@@ -10,6 +10,7 @@ import '../usecases/get_default_transport_type.dart';
 import '../usecases/get_place_details.dart';
 import '../usecases/get_place_suggestions.dart';
 import '../usecases/get_client_balance.dart';
+import '../usecases/watch_client_balance.dart';
 import '../usecases/get_client_status.dart';
 import '../usecases/get_transport_types.dart';
 
@@ -40,6 +41,10 @@ final getClientStatusProvider = Provider<GetClientStatus>((ref) {
 
 final getClientBalanceProvider = Provider<GetClientBalance>((ref) {
   return GetClientBalance(ref.watch(balanceRepositoryProvider));
+});
+
+final watchClientBalanceProvider = Provider<WatchClientBalance>((ref) {
+  return WatchClientBalance(ref.watch(balanceRepositoryProvider));
 });
 
 final getPlaceSuggestionsProvider = Provider<GetPlaceSuggestions>((ref) {

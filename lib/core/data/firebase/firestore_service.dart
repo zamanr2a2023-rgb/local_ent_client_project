@@ -101,6 +101,25 @@ class FirestoreService {
     });
   }
 
+  Stream<T?> streamDocument<T>({
+    required String path,
+    required FromFirestore<T> fromFirestore,
+  }) {
+    debugPrint('FirestoreService: a subscrever documento em $path.');
+    return _firestore.doc(path).snapshots().map((snapshot) {
+      if (!snapshot.exists) {
+        debugPrint('FirestoreService: documento inexistente em $path.');
+        return null;
+      }
+      final data = snapshot.data();
+      if (data == null || data.isEmpty) {
+        debugPrint('FirestoreService: documento vazio em $path.');
+        return null;
+      }
+      return fromFirestore(data);
+    });
+  }
+
   Future<void> updateDocument({
     required String path,
     required Map<String, dynamic> data,
