@@ -30,6 +30,9 @@ import '../../features/trips/data/providers/trip_assignment_repository_provider.
 import '../../features/trips/data/providers/trip_id_generator_provider.dart';
 import '../../features/trips/data/providers/trip_route_repository_provider.dart';
 import '../../features/trips/data/providers/trip_repository_provider.dart';
+import '../../features/trips/data/providers/reservation_id_generator_provider.dart';
+import '../../features/trips/data/providers/reservation_repository_provider.dart';
+import '../../features/trips/domain/providers/reservation_domain_providers.dart';
 import '../../features/trips/domain/providers/trips_domain_providers.dart';
 
 List<Override> buildProviderOverrides() {
@@ -99,6 +102,12 @@ List<Override> buildProviderOverrides() {
     }),
     tripIdGeneratorProvider.overrideWith((ref) {
       return ref.watch(tripIdGeneratorImplementationProvider);
+    }),
+    reservationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(reservationRepositoryImplementationProvider);
+    }),
+    reservationIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(reservationIdGeneratorImplementationProvider);
     }),
   ];
 }

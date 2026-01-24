@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/reservation.dart';
 import '../../domain/entities/reservation_status.dart';
+import '../../domain/entities/trip_location.dart';
+import '../../domain/entities/trip_transport_type.dart';
 
 class ReservationFirestoreMapper {
   const ReservationFirestoreMapper();
@@ -12,6 +14,9 @@ class ReservationFirestoreMapper {
       clientId: json['clientId'] as String? ?? '',
       scheduledAt: _mapDate(json['scheduledAt']) ?? DateTime(1970),
       status: _mapStatus(json['status']),
+      pickup: _mapLocation(json['pickup']),
+      destination: _mapLocation(json['destination']),
+      transportType: _mapTransportType(json['transportType']),
       assignedDriverId: json['assignedDriverId'] as String?,
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
@@ -23,6 +28,9 @@ class ReservationFirestoreMapper {
       'clientId': reservation.clientId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
       'status': _statusToValue(reservation.status),
+      'pickup': _locationToJson(reservation.pickup),
+      'destination': _locationToJson(reservation.destination),
+      'transportType': _transportTypeToJson(reservation.transportType),
       if (reservation.assignedDriverId != null)
         'assignedDriverId': reservation.assignedDriverId,
       'createdAt': FieldValue.serverTimestamp(),
@@ -30,9 +38,24 @@ class ReservationFirestoreMapper {
     };
   }
 
+  Map<String, dynamic> toUpdateJson(Reservation reservation) {
+    return {
+      'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
+      'status': _statusToValue(reservation.status),
+      'pickup': _locationToJson(reservation.pickup),
+      'destination': _locationToJson(reservation.destination),
+      'transportType': _transportTypeToJson(reservation.transportType),
+      if (reservation.assignedDriverId != null)
+        'assignedDriverId': reservation.assignedDriverId,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
   ReservationStatus _mapStatus(Object? value) {
     final raw = value?.toString();
     switch (raw) {
+      case 'scheduled':
+        return ReservationStatus.scheduled;
       case 'confirmed':
         return ReservationStatus.confirmed;
       case 'cancelled':
@@ -47,6 +70,8 @@ class ReservationFirestoreMapper {
 
   String _statusToValue(ReservationStatus status) {
     switch (status) {
+      case ReservationStatus.scheduled:
+        return 'scheduled';
       case ReservationStatus.pending:
         return 'pending';
       case ReservationStatus.confirmed:
@@ -69,5 +94,40 @@ class ReservationFirestoreMapper {
       return DateTime.tryParse(value);
     }
     return null;
+  }
+
+  TripLocation _mapLocation(Object? value) {
+    if (value is Map) {
+      return TripLocation(
+        latitude: (value['latitude'] as num?)?.toDouble() ?? 0,
+        longitude: (value['longitude'] as num?)?.toDouble() ?? 0,
+        address: value['address'] as String? ?? '',
+      );
+    }
+    return const TripLocation(latitude: 0, longitude: 0, address: '');
+  }
+
+  Map<String, dynamic> _locationToJson(TripLocation location) {
+    return {
+      'latitude': location.latitude,
+      'longitude': location.longitude,
+      'address': location.address,
+    };
+  }
+
+  TripTransportType _mapTransportType(Object? value) {
+    if (value is Map) {
+      return TripTransportType(
+        id: value['id'] as String? ?? '',
+        name: value['name'] as String? ?? '',
+      );
+    }
+    return const TripTransportType(id: '', name: '');
+  }
+
+  Map<String, dynamic> _transportTypeToJson(
+    TripTransportType transportType,
+  ) {
+    return {'id': transportType.id, 'name': transportType.name};
   }
 }

@@ -25,6 +25,21 @@ class ReservationRepositoryImpl implements ReservationRepository {
   }
 
   @override
+  Future<List<Reservation>> fetchReservationsForClient(String clientId) {
+    developer.log(
+      'A obter reservas para cliente $clientId.',
+      name: 'ReservationRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: 'reservations',
+      queryBuilder: (collection) => collection
+          .where('clientId', isEqualTo: clientId)
+          .orderBy('scheduledAt', descending: true),
+      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
   Future<void> createReservation(Reservation reservation) {
     final path = _reservationPath(reservation.id);
     developer.log(
@@ -35,6 +50,19 @@ class ReservationRepositoryImpl implements ReservationRepository {
       path: path,
       value: reservation,
       toFirestore: _mapper.toCreateJson,
+    );
+  }
+
+  @override
+  Future<void> updateReservation(Reservation reservation) {
+    final path = _reservationPath(reservation.id);
+    developer.log(
+      'A atualizar reserva em $path.',
+      name: 'ReservationRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: _mapper.toUpdateJson(reservation),
     );
   }
 

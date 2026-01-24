@@ -9,6 +9,11 @@ import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/client/presentation/screens/client_dashboard_screen.dart';
+import '../features/client/presentation/screens/client_reservation_destination_screen.dart';
+import '../features/client/presentation/screens/client_reservation_form_screen.dart';
+import '../features/client/presentation/screens/client_reservation_pickup_screen.dart';
+import '../features/client/presentation/screens/client_reservation_transport_screen.dart';
+import '../features/client/presentation/screens/client_reservations_screen.dart';
 import '../features/client/presentation/screens/client_trip_destination_screen.dart';
 import '../features/client/presentation/screens/client_trip_current_screen.dart';
 import '../features/client/presentation/screens/client_trip_next_step_screen.dart';
@@ -50,6 +55,15 @@ class LocalTransportApp extends StatelessWidget {
       routes: {
         '/admin/home': (_) => const AdminHomeShell(),
         '/client/dashboard': (_) => const ClientDashboardScreen(),
+        '/client/reservations': (_) => const ClientReservationsScreen(),
+        '/client/reservations/new': (_) => const ClientReservationFormScreen(),
+        '/client/reservations/edit': (_) => const ClientReservationFormScreen(),
+        '/client/reservations/pickup': (_) =>
+            const ClientReservationPickupScreen(),
+        '/client/reservations/destination': (_) =>
+            const ClientReservationDestinationScreen(),
+        '/client/reservations/transport': (_) =>
+            const ClientReservationTransportScreen(),
         '/client/trip/current': (_) => const ClientTripCurrentScreen(),
         '/client/trip/destination': (_) => const ClientTripDestinationScreen(),
         '/client/trip/pickup': (_) => const ClientTripPickupScreen(),
