@@ -314,6 +314,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverActiveTripStartTrip => 'Iniciar viagem';
 
   @override
+  String get driverActiveTripCancelButton => 'Cancelar viagem';
+
+  @override
+  String get driverActiveTripCancelTitle => 'Cancelar viagem';
+
+  @override
+  String get driverActiveTripCancelHint =>
+      'Indica o motivo do cancelamento para registo.';
+
+  @override
+  String get driverActiveTripCancelReasonLabel => 'Motivo';
+
+  @override
+  String get driverActiveTripCancelReasonError =>
+      'Indica o motivo para continuar.';
+
+  @override
+  String get driverActiveTripCancelConfirm => 'Confirmar cancelamento';
+
+  @override
+  String get driverActiveTripCancelDismiss => 'Manter viagem';
+
+  @override
   String get driverActiveTripArrivedDestination => 'Cheguei ao destino';
 
   @override
@@ -577,14 +600,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientTripCurrentCancelUnavailable =>
-      'O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.';
+      'O cancelamento só é possível antes do início da viagem. Podem aplicar-se taxas.';
 
   @override
   String get clientTripCurrentCancelConfirmTitle => 'Cancelar viagem';
 
   @override
   String get clientTripCurrentCancelConfirmDescription =>
-      'Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.';
+      'Queres mesmo cancelar esta viagem? Pode aplicar-se uma taxa.';
+
+  @override
+  String get clientTripCurrentCancelFeeLoading =>
+      'A calcular taxa de cancelamento...';
+
+  @override
+  String get clientTripCurrentCancelFeeFree => 'Sem taxa de cancelamento.';
+
+  @override
+  String clientTripCurrentCancelFeeLabel(Object fee) {
+    return 'Taxa de cancelamento: $fee';
+  }
+
+  @override
+  String clientTripCurrentCancelNoShowFeeLabel(Object fee) {
+    return 'Taxa de não comparência: $fee';
+  }
 
   @override
   String get clientTripCurrentCancelConfirmDismiss => 'Manter viagem';
@@ -960,6 +1000,29 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripStartTrip => 'Iniciar viagem';
 
   @override
+  String get driverActiveTripCancelButton => 'Cancelar viagem';
+
+  @override
+  String get driverActiveTripCancelTitle => 'Cancelar viagem';
+
+  @override
+  String get driverActiveTripCancelHint =>
+      'Indica o motivo do cancelamento para registo.';
+
+  @override
+  String get driverActiveTripCancelReasonLabel => 'Motivo';
+
+  @override
+  String get driverActiveTripCancelReasonError =>
+      'Indica o motivo para continuar.';
+
+  @override
+  String get driverActiveTripCancelConfirm => 'Confirmar cancelamento';
+
+  @override
+  String get driverActiveTripCancelDismiss => 'Manter viagem';
+
+  @override
   String get driverActiveTripArrivedDestination => 'Cheguei ao destino';
 
   @override
@@ -1223,14 +1286,31 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripCurrentCancelUnavailable =>
-      'O cancelamento só é possível antes da chegada do motorista. Podem aplicar-se taxas.';
+      'O cancelamento só é possível antes do início da viagem. Podem aplicar-se taxas.';
 
   @override
   String get clientTripCurrentCancelConfirmTitle => 'Cancelar viagem';
 
   @override
   String get clientTripCurrentCancelConfirmDescription =>
-      'Queres mesmo cancelar esta viagem? Podemos aplicar taxas após a chegada do motorista.';
+      'Queres mesmo cancelar esta viagem? Pode aplicar-se uma taxa.';
+
+  @override
+  String get clientTripCurrentCancelFeeLoading =>
+      'A calcular taxa de cancelamento...';
+
+  @override
+  String get clientTripCurrentCancelFeeFree => 'Sem taxa de cancelamento.';
+
+  @override
+  String clientTripCurrentCancelFeeLabel(Object fee) {
+    return 'Taxa de cancelamento: $fee';
+  }
+
+  @override
+  String clientTripCurrentCancelNoShowFeeLabel(Object fee) {
+    return 'Taxa de não comparência: $fee';
+  }
 
   @override
   String get clientTripCurrentCancelConfirmDismiss => 'Manter viagem';

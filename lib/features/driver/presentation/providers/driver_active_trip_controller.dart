@@ -8,6 +8,8 @@ import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../domain/providers/driver_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_cancellation_actor.dart';
+import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -19,6 +21,8 @@ import '../../../trips/domain/usecases/mark_arrived_destination.dart';
 import '../../../trips/domain/usecases/mark_driver_arrived.dart';
 import '../../../trips/domain/usecases/respond_trip_extension.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
+import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
+import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
 import '../../domain/usecases/watch_driver_location.dart';
 
@@ -37,6 +41,7 @@ class DriverActiveTripState {
     required this.trip,
     required this.route,
     required this.driverLocation,
+    required this.canCancelTrip,
     this.errorType,
   });
 
@@ -45,6 +50,7 @@ class DriverActiveTripState {
   final Trip? trip;
   final TripRouteEstimate? route;
   final DriverLocation? driverLocation;
+  final bool canCancelTrip;
   final DriverActiveTripErrorType? errorType;
 
   DriverActiveTripState copyWith({
@@ -56,6 +62,7 @@ class DriverActiveTripState {
     bool clearRoute = false,
     DriverLocation? driverLocation,
     bool clearDriverLocation = false,
+    bool? canCancelTrip,
     DriverActiveTripErrorType? errorType,
     bool clearError = false,
   }) {
@@ -67,6 +74,7 @@ class DriverActiveTripState {
       driverLocation: clearDriverLocation
           ? null
           : driverLocation ?? this.driverLocation,
+      canCancelTrip: canCancelTrip ?? this.canCancelTrip,
       errorType: clearError ? null : errorType ?? this.errorType,
     );
   }
@@ -78,6 +86,7 @@ class DriverActiveTripState {
       trip: null,
       route: null,
       driverLocation: null,
+      canCancelTrip: false,
     );
   }
 }
@@ -93,6 +102,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.respondTripExtension,
     required this.startTrip,
     required this.tripMeteringTracker,
+    required this.canDriverCancelTrip,
+    required this.cancelTrip,
   }) : super(DriverActiveTripState.initial()) {
     _subscribe();
   }
@@ -106,6 +117,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final RespondTripExtension respondTripExtension;
   final StartTrip startTrip;
   final TripMeteringTracker tripMeteringTracker;
+  final CanDriverCancelTrip canDriverCancelTrip;
+  final CancelTrip cancelTrip;
 
   StreamSubscription<Trip?>? _tripSubscription;
   StreamSubscription<DriverLocation?>? _locationSubscription;
@@ -169,6 +182,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
         isLoading: false,
         clearTrip: true,
         clearRoute: true,
+        canCancelTrip: false,
         clearError: true,
       );
       return;
@@ -178,6 +192,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       isLoading: state.driverLocation != null,
       trip: trip,
       clearRoute: isNewTrip,
+      canCancelTrip: canDriverCancelTrip(trip.state),
       clearError: true,
     );
     tripMeteringTracker.handleTripUpdate(trip: trip, actorId: _driverId);
@@ -366,6 +381,36 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     }
   }
 
+  Future<void> cancelActiveTrip({required String reason}) async {
+    final trip = state.trip;
+    if (trip == null || state.isActionLoading) {
+      return;
+    }
+    developer.log(
+      'Motorista a cancelar viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isActionLoading: true, clearError: true);
+    try {
+      await cancelTrip(
+        tripId: trip.id,
+        actor: TripCancellationActor.driver,
+        quote: const TripCancellationQuote.driver(),
+        reason: reason,
+      );
+      state = state.copyWith(isActionLoading: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao cancelar viagem ${trip.id}: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isActionLoading: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
   @override
   void dispose() {
     _tripSubscription?.cancel();
@@ -389,5 +434,7 @@ final driverActiveTripControllerProvider =
     respondTripExtension: ref.watch(respondTripExtensionProvider),
     startTrip: ref.watch(startTripProvider),
     tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
+    canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
+    cancelTrip: ref.watch(cancelTripProvider),
   );
 });

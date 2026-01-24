@@ -7,6 +7,8 @@ import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_extension_status.dart';
+import '../../domain/entities/trip_cancellation_actor.dart';
+import '../../domain/entities/trip_cancellation_type.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
@@ -130,6 +132,35 @@ class TripRepositoryImpl implements TripRepository {
           'chargeAppliedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverDeclined)
           'driverDeclinedAt': FieldValue.serverTimestamp(),
+      },
+    );
+  }
+
+  @override
+  Future<void> cancelTrip({
+    required String tripId,
+    required TripCancellationActor actor,
+    required TripCancellationType type,
+    required int feeCents,
+    String? reason,
+  }) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A cancelar viagem em $path por $actor.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'status': 'CANCELLED',
+        'cancelledAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'cancellation': {
+          'actor': _mapper.cancellationActorToValue(actor),
+          'type': _mapper.cancellationTypeToValue(type),
+          'feeCents': feeCents,
+          if (reason != null && reason.isNotEmpty) 'reason': reason,
+        },
       },
     );
   }

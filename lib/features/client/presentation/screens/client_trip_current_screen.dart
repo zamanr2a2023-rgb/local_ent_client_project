@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../../../app/ui/components/app_bottom_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
@@ -260,30 +262,95 @@ class _TripBody extends ConsumerWidget {
       'A confirmar cancelamento da viagem ${trip.id}.',
       name: 'ClientTripCurrentScreen',
     );
+    final quoteFuture = ref.read(getTripCancellationQuoteProvider)(trip);
     showDialog<void>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.clientTripCurrentCancelConfirmTitle),
-          content: Text(l10n.clientTripCurrentCancelConfirmDescription),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                ref
-                    .read(currentTripActionProvider.notifier)
-                    .cancelTrip(tripId: trip.id);
-              },
-              child: Text(l10n.clientTripCurrentCancelConfirmAction),
-            ),
-          ],
+        return FutureBuilder<TripCancellationQuote>(
+          future: quoteFuture,
+          builder: (context, snapshot) {
+            final isReady =
+                snapshot.connectionState == ConnectionState.done &&
+                    snapshot.hasData;
+            final quote = snapshot.data;
+            return AlertDialog(
+              title: Text(l10n.clientTripCurrentCancelConfirmTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.clientTripCurrentCancelConfirmDescription),
+                  const SizedBox(height: AppSpacing.s12),
+                  if (isReady)
+                    Text(
+                      _formatCancellationFee(
+                        context,
+                        l10n,
+                        quote!,
+                      ),
+                      style: AppTypography.bodySmall,
+                    )
+                  else ...[
+                    Row(
+                      children: [
+                        const SizedBox(
+                          width: AppSpacing.s16,
+                          height: AppSpacing.s16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                        Expanded(
+                          child: Text(
+                            l10n.clientTripCurrentCancelFeeLoading,
+                            style: AppTypography.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.clientTripCurrentCancelConfirmDismiss),
+                ),
+                TextButton(
+                  onPressed: isReady
+                      ? () {
+                          Navigator.of(context).pop();
+                          ref
+                              .read(currentTripActionProvider.notifier)
+                              .cancelTrip(
+                                tripId: trip.id,
+                                quote: quote!,
+                              );
+                        }
+                      : null,
+                  child: Text(l10n.clientTripCurrentCancelConfirmAction),
+                ),
+              ],
+            );
+          },
         );
       },
     );
+  }
+
+  String _formatCancellationFee(
+    BuildContext context,
+    AppLocalizations l10n,
+    TripCancellationQuote quote,
+  ) {
+    if (quote.isFree) {
+      return l10n.clientTripCurrentCancelFeeFree;
+    }
+    final formatter = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final formatted = formatter.format(quote.feeCents / 100);
+    if (quote.isNoShow) {
+      return l10n.clientTripCurrentCancelNoShowFeeLabel(formatted);
+    }
+    return l10n.clientTripCurrentCancelFeeLabel(formatted);
   }
 }
 

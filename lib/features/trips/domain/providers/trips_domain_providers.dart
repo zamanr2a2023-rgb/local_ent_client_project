@@ -5,17 +5,21 @@ import '../repositories/trip_event_repository.dart';
 import '../repositories/trip_repository.dart';
 import '../repositories/trip_assignment_repository.dart';
 import '../repositories/trips_repository.dart';
+import '../repositories/trip_cancellation_settings_repository.dart';
 import '../services/trip_id_generator.dart';
 import '../services/trip_extension_window_policy.dart';
 import '../services/trip_metering_tracker.dart';
 import '../services/trip_state_machine.dart';
+import '../services/trip_cancellation_policy.dart';
 import '../usecases/accept_assigned_trip.dart';
 import '../usecases/cancel_trip.dart';
 import '../usecases/can_cancel_trip.dart';
+import '../usecases/can_driver_cancel_trip.dart';
 import '../usecases/can_request_trip_extension.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/format_extension_countdown.dart';
 import '../usecases/get_extension_window_remaining.dart';
+import '../usecases/get_trip_cancellation_quote.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
 import '../usecases/mark_arrived_destination.dart';
@@ -27,6 +31,7 @@ import '../usecases/start_trip.dart';
 import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
+import '../../../../core/time/providers/clock_provider.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
   throw UnimplementedError('TripsRepository deve ser fornecido.');
@@ -40,6 +45,13 @@ final tripAssignmentRepositoryProvider = Provider<TripAssignmentRepository>((
   ref,
 ) {
   throw UnimplementedError('TripAssignmentRepository deve ser fornecido.');
+});
+
+final tripCancellationSettingsRepositoryProvider =
+    Provider<TripCancellationSettingsRepository>((ref) {
+  throw UnimplementedError(
+    'TripCancellationSettingsRepository deve ser fornecido.',
+  );
 });
 
 final tripEventRepositoryProvider = Provider<TripEventRepository>((ref) {
@@ -60,6 +72,10 @@ final tripExtensionWindowPolicyProvider = Provider<TripExtensionWindowPolicy>(
   },
 );
 
+final tripCancellationPolicyProvider = Provider<TripCancellationPolicy>((ref) {
+  return TripCancellationPolicy(ref.watch(clockProvider));
+});
+
 final getTripsStatusProvider = Provider<GetTripsStatus>((ref) {
   return GetTripsStatus(ref.watch(tripsRepositoryProvider));
 });
@@ -70,6 +86,18 @@ final getTripRouteProvider = Provider<GetTripRoute>((ref) {
 
 final canCancelTripProvider = Provider<CanCancelTrip>((ref) {
   return const CanCancelTrip();
+});
+
+final canDriverCancelTripProvider = Provider<CanDriverCancelTrip>((ref) {
+  return const CanDriverCancelTrip();
+});
+
+final getTripCancellationQuoteProvider =
+    Provider<GetTripCancellationQuote>((ref) {
+  return GetTripCancellationQuote(
+    ref.watch(tripCancellationSettingsRepositoryProvider),
+    ref.watch(tripCancellationPolicyProvider),
+  );
 });
 
 final canRequestTripExtensionProvider = Provider<CanRequestTripExtension>((

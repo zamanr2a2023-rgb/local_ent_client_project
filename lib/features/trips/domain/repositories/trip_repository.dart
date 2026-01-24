@@ -1,6 +1,8 @@
 import '../entities/trip.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
+import '../entities/trip_cancellation_actor.dart';
+import '../entities/trip_cancellation_type.dart';
 
 abstract class TripRepository {
   Future<Trip?> fetchTrip(String tripId);
@@ -17,6 +19,14 @@ abstract class TripRepository {
     String? reason,
     String? assignedDriverId,
     int? assignmentAttempt,
+  });
+
+  Future<void> cancelTrip({
+    required String tripId,
+    required TripCancellationActor actor,
+    required TripCancellationType type,
+    required int feeCents,
+    String? reason,
   });
 
   Future<void> updateTripMeteringSnapshot({
