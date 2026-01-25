@@ -3,16 +3,19 @@ import 'dart:developer' as developer;
 
 import '../entities/driver_location.dart';
 import '../repositories/driver_device_location_repository.dart';
+import '../repositories/driver_heartbeat_store.dart';
 import '../repositories/driver_location_repository.dart';
 
 class DriverLocationStreamer {
   DriverLocationStreamer(
     this._deviceLocationRepository,
     this._locationRepository,
+    this._heartbeatStore,
   );
 
   final DriverDeviceLocationRepository _deviceLocationRepository;
   final DriverLocationRepository _locationRepository;
+  final DriverHeartbeatStore _heartbeatStore;
 
   StreamSubscription<DriverLocation>? _subscription;
   Timer? _timer;
@@ -85,11 +88,12 @@ class DriverLocationStreamer {
       );
       return;
     }
+    final now = DateTime.now();
     final payload = DriverLocation(
       latitude: location.latitude,
       longitude: location.longitude,
-      updatedAt: DateTime.now(),
-      lastUpdatedAt: DateTime.now(),
+      updatedAt: now,
+      lastUpdatedAt: now,
       heading: location.heading,
       speed: location.speed,
     );
@@ -97,7 +101,10 @@ class DriverLocationStreamer {
       'A enviar localização para $driverId.',
       name: 'DriverLocationStreamer',
     );
-    await _locationRepository.updateLocation(driverId, payload);
+    await Future.wait([
+      _locationRepository.updateLocation(driverId, payload),
+      _heartbeatStore.updateLastSeenAt(driverId),
+    ]);
   }
 
   void _sendLocationSafely(DriverLocation location) {
