@@ -6,6 +6,10 @@ class UserProfile {
   final String name;
   final String phone;
   final bool isActive;
+  final double? discountPercentGlobal;
+  final double? discountPercentByTime;
+  final double? discountPercentByDistance;
+  final int? discountFixedCents;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -15,6 +19,10 @@ class UserProfile {
     required this.name,
     required this.phone,
     required this.isActive,
+    this.discountPercentGlobal,
+    this.discountPercentByTime,
+    this.discountPercentByDistance,
+    this.discountFixedCents,
     this.createdAt,
     this.updatedAt,
   });

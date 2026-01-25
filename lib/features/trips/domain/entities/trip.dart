@@ -7,6 +7,7 @@ import 'trip_timestamps.dart';
 import 'trip_transport_type.dart';
 import 'trip_extension_request.dart';
 import 'trip_cancellation_info.dart';
+import 'trip_receipt.dart';
 
 class Trip {
   final String id;
@@ -20,6 +21,7 @@ class Trip {
   final TripMeteringSnapshot? meteringSnapshot;
   final TripExtensionRequest extensionRequest;
   final TripCancellationInfo? cancellationInfo;
+  final TripReceipt? receipt;
 
   const Trip({
     required this.id,
@@ -33,5 +35,6 @@ class Trip {
     this.meteringSnapshot,
     required this.extensionRequest,
     this.cancellationInfo,
+    this.receipt,
   });
 }

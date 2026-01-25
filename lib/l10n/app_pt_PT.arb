@@ -86,6 +86,8 @@
   "clientTripDetailReceiptWaiting": "Espera",
   "clientTripDetailReceiptPenalties": "Penalizações",
   "clientTripDetailReceiptMultiplier": "Multiplicador",
+  "clientTripDetailReceiptSubtotal": "Subtotal",
+  "clientTripDetailReceiptDiscount": "Desconto",
   "clientTripDetailReceiptTotal": "Total",
   "clientTripDetailChargedTitle": "Cobrança",
   "clientTripDetailChargedAmountLabel": "Total cobrado",
