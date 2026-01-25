@@ -172,6 +172,71 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cobrança aplicada';
 
   @override
+  String get clientTripsTitle => 'Viagens';
+
+  @override
+  String get clientTripsFiltersTitle => 'Filtros';
+
+  @override
+  String get clientTripsFilterAll => 'Todas';
+
+  @override
+  String get clientTripsFilterUpcoming => 'Próximas';
+
+  @override
+  String get clientTripsFilterCurrent => 'Em curso';
+
+  @override
+  String get clientTripsFilterCompleted => 'Concluídas';
+
+  @override
+  String get clientTripsFilterDateRange => 'Selecionar datas';
+
+  @override
+  String get clientTripsFilterClearDates => 'Limpar';
+
+  @override
+  String get clientTripsSectionUpcoming => 'Próximas';
+
+  @override
+  String get clientTripsSectionCurrent => 'Em curso';
+
+  @override
+  String get clientTripsSectionCompleted => 'Concluídas';
+
+  @override
+  String get clientTripsFinalCostLabel => 'Custo final';
+
+  @override
+  String get clientTripsDateUnknown => 'Data indisponível';
+
+  @override
+  String get clientTripsEmptyTitle => 'Ainda não existem viagens';
+
+  @override
+  String get clientTripsEmptyBody =>
+      'Assim que existirem viagens, verá aqui o histórico.';
+
+  @override
+  String get clientTripsPickupLabel => 'Recolha';
+
+  @override
+  String get clientTripsDestinationLabel => 'Destino';
+
+  @override
+  String get clientTripDetailTitle => 'Detalhe da viagem';
+
+  @override
+  String get clientTripDetailMissingTitle => 'Viagem indisponível';
+
+  @override
+  String get clientTripDetailMissingBody =>
+      'Não foi possível encontrar esta viagem.';
+
+  @override
+  String get clientTripDetailError => 'Não foi possível carregar a viagem.';
+
+  @override
   String get tripRequestTitle => 'Pedido de viagem';
 
   @override
@@ -1446,6 +1511,71 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientDashboardCurrentTripStatusChargeApplied =>
       'Cobrança aplicada';
+
+  @override
+  String get clientTripsTitle => 'Viagens';
+
+  @override
+  String get clientTripsFiltersTitle => 'Filtros';
+
+  @override
+  String get clientTripsFilterAll => 'Todas';
+
+  @override
+  String get clientTripsFilterUpcoming => 'Próximas';
+
+  @override
+  String get clientTripsFilterCurrent => 'Em curso';
+
+  @override
+  String get clientTripsFilterCompleted => 'Concluídas';
+
+  @override
+  String get clientTripsFilterDateRange => 'Selecionar datas';
+
+  @override
+  String get clientTripsFilterClearDates => 'Limpar';
+
+  @override
+  String get clientTripsSectionUpcoming => 'Próximas';
+
+  @override
+  String get clientTripsSectionCurrent => 'Em curso';
+
+  @override
+  String get clientTripsSectionCompleted => 'Concluídas';
+
+  @override
+  String get clientTripsFinalCostLabel => 'Custo final';
+
+  @override
+  String get clientTripsDateUnknown => 'Data indisponível';
+
+  @override
+  String get clientTripsEmptyTitle => 'Ainda não existem viagens';
+
+  @override
+  String get clientTripsEmptyBody =>
+      'Assim que existirem viagens, verá aqui o histórico.';
+
+  @override
+  String get clientTripsPickupLabel => 'Recolha';
+
+  @override
+  String get clientTripsDestinationLabel => 'Destino';
+
+  @override
+  String get clientTripDetailTitle => 'Detalhe da viagem';
+
+  @override
+  String get clientTripDetailMissingTitle => 'Viagem indisponível';
+
+  @override
+  String get clientTripDetailMissingBody =>
+      'Não foi possível encontrar esta viagem.';
+
+  @override
+  String get clientTripDetailError => 'Não foi possível carregar a viagem.';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';

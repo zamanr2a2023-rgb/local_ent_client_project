@@ -1,3 +1,4 @@
+import '../entities/client_trip_filter.dart';
 import '../entities/trip.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
@@ -41,5 +42,10 @@ abstract class TripRepository {
   Future<void> respondTripExtension({
     required String tripId,
     required bool isAccepted,
+  });
+
+  Future<List<Trip>> fetchTripsForClient({
+    required String clientId,
+    ClientTripFilter? filter,
   });
 }

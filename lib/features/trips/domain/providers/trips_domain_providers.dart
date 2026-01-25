@@ -17,7 +17,11 @@ import '../usecases/can_cancel_trip.dart';
 import '../usecases/can_driver_cancel_trip.dart';
 import '../usecases/can_request_trip_extension.dart';
 import '../usecases/decline_assigned_trip.dart';
+import '../usecases/build_client_trip_overview.dart';
+import '../usecases/build_client_trip_summary.dart';
 import '../usecases/format_extension_countdown.dart';
+import '../usecases/get_client_trips.dart';
+import '../usecases/get_trip_by_id.dart';
 import '../usecases/get_extension_window_remaining.dart';
 import '../usecases/get_trip_cancellation_quote.dart';
 import '../usecases/get_trip_route.dart';
@@ -78,6 +82,22 @@ final tripCancellationPolicyProvider = Provider<TripCancellationPolicy>((ref) {
 
 final getTripsStatusProvider = Provider<GetTripsStatus>((ref) {
   return GetTripsStatus(ref.watch(tripsRepositoryProvider));
+});
+
+final getClientTripsProvider = Provider<GetClientTrips>((ref) {
+  return GetClientTrips(ref.watch(tripRepositoryProvider));
+});
+
+final getTripByIdProvider = Provider<GetTripById>((ref) {
+  return GetTripById(ref.watch(tripRepositoryProvider));
+});
+
+final buildClientTripSummaryProvider = Provider<BuildClientTripSummary>((ref) {
+  return const BuildClientTripSummary();
+});
+
+final buildClientTripOverviewProvider = Provider<BuildClientTripOverview>((ref) {
+  return BuildClientTripOverview(ref.watch(buildClientTripSummaryProvider));
 });
 
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
