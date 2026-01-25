@@ -6,5 +6,7 @@ abstract class TripEventRepository {
     required String eventId,
   });
 
+  Future<List<TripEvent>> fetchEvents({required String tripId});
+
   Future<void> recordEvent(TripEvent event);
 }

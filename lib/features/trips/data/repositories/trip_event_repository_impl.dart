@@ -38,6 +38,25 @@ class TripEventRepositoryImpl implements TripEventRepository {
   }
 
   @override
+  Future<List<TripEvent>> fetchEvents({required String tripId}) {
+    final path = _eventsPath(tripId);
+    developer.log(
+      'A obter eventos da viagem em $path.',
+      name: 'TripEventRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: path,
+      queryBuilder: (collection) =>
+          collection.orderBy('createdAt', descending: false),
+      fromFirestore: (json, id) => _mapper.fromJson(
+        json,
+        id: id,
+        tripId: tripId,
+      ),
+    );
+  }
+
+  @override
   Future<void> recordEvent(TripEvent event) {
     final path = _eventPath(event.tripId, event.id);
     developer.log(
@@ -52,6 +71,10 @@ class TripEventRepositoryImpl implements TripEventRepository {
         toFirestore: _mapper.toCreateJson,
       ),
     );
+  }
+
+  String _eventsPath(String tripId) {
+    return 'tripEvents/$tripId/events';
   }
 
   String _eventPath(String tripId, String eventId) {
