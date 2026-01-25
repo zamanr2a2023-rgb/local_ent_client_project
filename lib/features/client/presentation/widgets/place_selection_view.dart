@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -7,7 +9,7 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 
-class PlaceSearchPanel extends StatelessWidget {
+class PlaceSearchPanel extends StatefulWidget {
   const PlaceSearchPanel({
     required this.controller,
     required this.focusNode,
@@ -38,26 +40,79 @@ class PlaceSearchPanel extends StatelessWidget {
   final String? permissionMessage;
 
   @override
+  State<PlaceSearchPanel> createState() => _PlaceSearchPanelState();
+}
+
+class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_handleFocusChange);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _ensureFocus();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant PlaceSearchPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      oldWidget.focusNode.removeListener(_handleFocusChange);
+      widget.focusNode.addListener(_handleFocusChange);
+    }
+    _ensureFocus();
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_handleFocusChange);
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    developer.log(
+      'Foco no campo de pesquisa: ${widget.focusNode.hasFocus}.',
+      name: 'PlaceSearchPanel',
+    );
+  }
+
+  void _ensureFocus() {
+    if (!mounted) {
+      return;
+    }
+    if (!widget.focusNode.hasFocus) {
+      developer.log(
+        'A solicitar foco para o campo de pesquisa.',
+        name: 'PlaceSearchPanel',
+      );
+      widget.focusNode.requestFocus();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (permissionMessage != null) ...<Widget>[
-            _PermissionRationale(message: permissionMessage!),
+          if (widget.permissionMessage != null) ...<Widget>[
+            _PermissionRationale(message: widget.permissionMessage!),
             const SizedBox(height: AppSpacing.s16),
           ],
           TextField(
-            controller: controller,
-            focusNode: focusNode,
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            autofocus: true,
+            keyboardType: TextInputType.streetAddress,
+            textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              labelText: searchLabel,
-              hintText: searchHint,
+              labelText: widget.searchLabel,
+              hintText: widget.searchHint,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.s12),
               ),
-              suffixIcon: isLoadingSuggestions
+              suffixIcon: widget.isLoadingSuggestions
                   ? const Padding(
                       padding: EdgeInsets.all(AppSpacing.s12),
                       child: SizedBox(
@@ -66,22 +121,22 @@ class PlaceSearchPanel extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     )
-                  : (controller.text.isNotEmpty
+                  : (widget.controller.text.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear),
                           onPressed: () {
-                            controller.clear();
-                            onQueryChanged('');
+                            widget.controller.clear();
+                            widget.onQueryChanged('');
                           },
                         )
                       : null),
             ),
-            onChanged: onQueryChanged,
+            onChanged: widget.onQueryChanged,
           ),
-          if (errorMessage != null) ...<Widget>[
+          if (widget.errorMessage != null) ...<Widget>[
             const SizedBox(height: AppSpacing.s12),
             Text(
-              errorMessage!,
+              widget.errorMessage!,
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
@@ -89,30 +144,30 @@ class PlaceSearchPanel extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.s16),
-          if (isLoadingDetails)
+          if (widget.isLoadingDetails)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.s16),
               child: Center(child: CircularProgressIndicator()),
             )
           else
             Expanded(
-              child: suggestions.isEmpty
+              child: widget.suggestions.isEmpty
                   ? Center(
                       child: Text(
-                        emptyMessage,
+                        widget.emptyMessage,
                         style: Theme.of(context).textTheme.bodyMedium,
                         textAlign: TextAlign.center,
                       ),
                     )
                   : ListView.separated(
-                      itemCount: suggestions.length,
+                      itemCount: widget.suggestions.length,
                       separatorBuilder: (context, index) => const Divider(),
                       itemBuilder: (context, index) {
-                        final suggestion = suggestions[index];
+                        final suggestion = widget.suggestions[index];
                         return ListTile(
                           leading: const Icon(Icons.place_outlined),
                           title: Text(suggestion.description),
-                          onTap: () => onSuggestionSelected(suggestion),
+                          onTap: () => widget.onSuggestionSelected(suggestion),
                         );
                       },
                     ),
