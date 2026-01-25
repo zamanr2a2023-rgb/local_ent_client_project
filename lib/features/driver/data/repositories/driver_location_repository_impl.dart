@@ -10,6 +10,7 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
 
   final RealtimeDbService _realtimeDbService;
   final DriverLocationMapper _mapper;
+  static const _staleThreshold = Duration(minutes: 2);
 
   @override
   Stream<DriverLocation?> watchLocation(String driverId) {
@@ -31,6 +32,25 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
           'Dados de localização inválidos para o condutor $driverId.',
           name: 'DriverLocationRepositoryImpl',
         );
+      }
+      if (location == null) {
+        return null;
+      }
+      final lastUpdate = location.lastUpdatedAt ?? location.updatedAt;
+      if (lastUpdate == null) {
+        developer.log(
+          'Localização sem timestamp para o condutor $driverId.',
+          name: 'DriverLocationRepositoryImpl',
+        );
+        return location;
+      }
+      final now = DateTime.now();
+      if (now.difference(lastUpdate) > _staleThreshold) {
+        developer.log(
+          'Localização do condutor $driverId está desatualizada.',
+          name: 'DriverLocationRepositoryImpl',
+        );
+        return null;
       }
       return location;
     });

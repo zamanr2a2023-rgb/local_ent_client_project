@@ -89,6 +89,7 @@ class DriverLocationStreamer {
       latitude: location.latitude,
       longitude: location.longitude,
       updatedAt: DateTime.now(),
+      lastUpdatedAt: DateTime.now(),
       heading: location.heading,
       speed: location.speed,
     );
