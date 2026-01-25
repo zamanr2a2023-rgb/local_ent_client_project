@@ -11,6 +11,7 @@ import '../usecases/get_driver_status_for_driver.dart';
 import '../usecases/save_driver_status_for_driver.dart';
 import '../usecases/should_share_driver_location.dart';
 import '../usecases/watch_driver_location.dart';
+import '../usecases/cleanup_driver_session.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 
 final driverRepositoryProvider = Provider<DriverRepository>((ref) {
@@ -69,4 +70,13 @@ final driverLocationSharingCoordinatorProvider =
 
 final watchDriverLocationProvider = Provider<WatchDriverLocation>((ref) {
   return WatchDriverLocation(ref.watch(driverLocationRepositoryProvider));
+});
+
+final cleanupDriverSessionProvider = Provider<CleanupDriverSession>((ref) {
+  return CleanupDriverSession(
+    statusStore: ref.watch(driverStatusStoreProvider),
+    locationRepository: ref.watch(driverLocationRepositoryProvider),
+    locationSharingCoordinator:
+        ref.watch(driverLocationSharingCoordinatorProvider),
+  );
 });

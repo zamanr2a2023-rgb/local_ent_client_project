@@ -9,6 +9,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../reports/domain/entities/report_date_range.dart';
 import '../../../reports/domain/entities/report_query.dart';
 import '../../../reports/domain/entities/report_row.dart';
@@ -50,6 +51,9 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminReportsTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
       ),
       body: SafeArea(
         child: Padding(

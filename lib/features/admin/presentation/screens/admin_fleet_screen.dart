@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
 import '../providers/admin_vehicle_action_controller.dart';
@@ -50,6 +51,9 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminFleetTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
       ),
       body: SafeArea(
         child: Padding(

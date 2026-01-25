@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -44,6 +45,7 @@ class DriverHomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.list_alt),
             onPressed: () => Navigator.of(context).pushNamed('/driver/trips'),
           ),
+          SettingsActionButton(tooltip: l10n.settingsAction),
         ],
       ),
       body: SafeArea(

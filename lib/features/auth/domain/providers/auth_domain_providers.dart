@@ -10,6 +10,8 @@ import '../usecases/send_password_reset_email.dart';
 import '../usecases/sign_in_with_email_password.dart';
 import '../usecases/sign_out.dart';
 import '../usecases/watch_auth_status.dart';
+import '../usecases/logout_user.dart';
+import '../../../driver/domain/providers/driver_domain_providers.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   throw UnimplementedError('AuthRepository deve ser fornecido.');
@@ -46,6 +48,15 @@ final signInWithEmailPasswordProvider =
 
 final signOutProvider = Provider<SignOut>((ref) {
   return SignOut(ref.watch(authRepositoryProvider));
+});
+
+final logoutUserProvider = Provider<LogoutUser>((ref) {
+  return LogoutUser(
+    signOut: ref.watch(signOutProvider),
+    getProfileRole: ref.watch(getProfileRoleProvider),
+    getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+    cleanupDriverSession: ref.watch(cleanupDriverSessionProvider),
+  );
 });
 
 final sendPasswordResetEmailProvider = Provider<SendPasswordResetEmail>((ref) {

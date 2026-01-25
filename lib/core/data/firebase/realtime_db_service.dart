@@ -30,6 +30,11 @@ class RealtimeDbService {
     await _database.ref(path).set(value);
   }
 
+  Future<void> clearValue({required String path}) async {
+    debugPrint('RealtimeDbService: a remover dados em $path.');
+    await _database.ref(path).remove();
+  }
+
   Future<Map<String, dynamic>?> fetchValue(String path) async {
     debugPrint('RealtimeDbService: a obter dados em $path.');
     final snapshot = await _database.ref(path).get();
