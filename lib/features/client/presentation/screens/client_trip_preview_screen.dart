@@ -28,6 +28,12 @@ class _ClientTripPreviewScreenState
     extends ConsumerState<ClientTripPreviewScreen> {
   GoogleMapController? _mapController;
   TripRouteEstimate? _lastRoute;
+  double _lastMapPadding = 0;
+  double _sheetExtent = _initialSheetSize;
+
+  static const double _minSheetSize = 0.38;
+  static const double _initialSheetSize = 0.45;
+  static const double _maxSheetSize = 0.88;
 
   @override
   void dispose() {
@@ -39,13 +45,15 @@ class _ClientTripPreviewScreenState
   Widget build(BuildContext context) {
     final draft = ref.watch(tripDraftProvider);
     final previewState = ref.watch(tripPreviewProvider);
-    _fitRouteIfNeeded(previewState.route);
-    final transportTypeName =
-        draft?.transportType?.name ?? 'Tipo por definir';
+    final screenHeight = MediaQuery.of(context).size.height;
+    final safeBottom = MediaQuery.of(context).padding.bottom;
+    final mapBottomPadding =
+        (screenHeight * _sheetExtent) + safeBottom + AppSpacing.s16;
+    _fitRouteIfNeeded(previewState.route, mapBottomPadding);
+    final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
     final distanceFormat = NumberFormat('#0.0', 'pt_PT');
     final minuteFormat = NumberFormat.decimalPattern('pt_PT');
-    final currencyFormat =
-        NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final currencyFormat = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
     final distanceText = previewState.route == null
         ? 'A calcular'
         : '${distanceFormat.format(previewState.route!.distanceKm)} km';
@@ -54,13 +62,10 @@ class _ClientTripPreviewScreenState
         : '${minuteFormat.format(previewState.route!.durationMinutes)} min';
     final priceText = previewState.estimatedTotalCents == null
         ? 'A calcular'
-        : currencyFormat
-            .format(previewState.estimatedTotalCents! / 100);
+        : currencyFormat.format(previewState.estimatedTotalCents! / 100);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pré-visualização da viagem'),
-      ),
+      appBar: AppBar(title: const Text('Pré-visualização da viagem')),
       body: Stack(
         children: <Widget>[
           Positioned.fill(
@@ -69,24 +74,41 @@ class _ClientTripPreviewScreenState
               route: previewState.route,
               isLoading: previewState.isLoading,
               errorMessage: previewState.errorMessage,
+              bottomPadding: mapBottomPadding,
               onMapCreated: _handleMapCreated,
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _PreviewBottomSheet(
-              pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
-              destinationAddress: draft?.destinationAddress ??
-                  'Destino por definir',
-              transportType: transportTypeName,
-              distanceText: distanceText,
-              etaText: etaText,
-              priceText: priceText,
-              errorMessage: previewState.errorMessage,
-              onConfirm: previewState.errorMessage == null &&
-                      previewState.route != null
-                  ? _handleConfirm
-                  : null,
+          NotificationListener<DraggableScrollableNotification>(
+            onNotification: (notification) {
+              if ((notification.extent - _sheetExtent).abs() > 0.01) {
+                setState(() {
+                  _sheetExtent = notification.extent;
+                });
+              }
+              return false;
+            },
+            child: DraggableScrollableSheet(
+              minChildSize: _minSheetSize,
+              initialChildSize: _initialSheetSize,
+              maxChildSize: _maxSheetSize,
+              builder: (context, scrollController) {
+                return _PreviewBottomSheet(
+                  scrollController: scrollController,
+                  pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
+                  destinationAddress:
+                      draft?.destinationAddress ?? 'Destino por definir',
+                  transportType: transportTypeName,
+                  distanceText: distanceText,
+                  etaText: etaText,
+                  priceText: priceText,
+                  errorMessage: previewState.errorMessage,
+                  onConfirm:
+                      previewState.errorMessage == null &&
+                          previewState.route != null
+                      ? _handleConfirm
+                      : null,
+                );
+              },
             ),
           ),
         ],
@@ -96,20 +118,34 @@ class _ClientTripPreviewScreenState
 
   void _handleMapCreated(GoogleMapController controller) {
     _mapController = controller;
+    developer.log(
+      'Mapa criado para pré-visualização da viagem.',
+      name: 'ClientTripPreviewScreen',
+    );
   }
 
-  void _fitRouteIfNeeded(TripRouteEstimate? route) {
-    if (route == null || _mapController == null || route == _lastRoute) {
+  void _fitRouteIfNeeded(TripRouteEstimate? route, double bottomPadding) {
+    if (route == null || _mapController == null) {
+      return;
+    }
+    if (route == _lastRoute &&
+        (bottomPadding - _lastMapPadding).abs() < AppSpacing.s24) {
       return;
     }
     _lastRoute = route;
+    _lastMapPadding = bottomPadding;
     final bounds = _calculateBounds(route);
     if (bounds == null) {
       return;
     }
+    developer.log(
+      'Ajustar câmara para rota com ${route.polylinePoints.length} pontos.',
+      name: 'ClientTripPreviewScreen',
+    );
+    final cameraPadding = math.max(AppSpacing.s48, bottomPadding * 0.55);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _mapController?.animateCamera(
-        CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
+        CameraUpdate.newLatLngBounds(bounds, cameraPadding),
       );
     });
   }
@@ -150,6 +186,7 @@ class _MapView extends StatefulWidget {
     required this.route,
     required this.isLoading,
     required this.errorMessage,
+    required this.bottomPadding,
     required this.onMapCreated,
   });
 
@@ -157,6 +194,7 @@ class _MapView extends StatefulWidget {
   final TripRouteEstimate? route;
   final bool isLoading;
   final String? errorMessage;
+  final double bottomPadding;
   final ValueChanged<GoogleMapController> onMapCreated;
 
   @override
@@ -191,9 +229,7 @@ class _MapViewState extends State<_MapView> {
       );
     }
     if (widget.errorMessage != null) {
-      return _MapPlaceholder(
-        message: widget.errorMessage!,
-      );
+      return _MapPlaceholder(message: widget.errorMessage!);
     }
     if (widget.isLoading || widget.route == null) {
       return const _MapPlaceholder(
@@ -209,12 +245,13 @@ class _MapViewState extends State<_MapView> {
       route: widget.route!,
     );
     return GoogleMap(
-      initialCameraPosition: CameraPosition(
-        target: pickup,
-        zoom: 13,
-      ),
+      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,
+      padding: EdgeInsets.only(
+        bottom: widget.bottomPadding,
+        top: AppSpacing.s12,
+      ),
       markers: _markers,
       polylines: _polylines,
       onMapCreated: widget.onMapCreated,
@@ -226,7 +263,8 @@ class _MapViewState extends State<_MapView> {
     required LatLng destination,
     required TripRouteEstimate route,
   }) {
-    final shouldUpdate = _route != route ||
+    final shouldUpdate =
+        _route != route ||
         _polylinePointCount != route.polylinePoints.length ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_destination, destination);
@@ -283,10 +321,7 @@ class _MapViewState extends State<_MapView> {
 }
 
 class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder({
-    required this.message,
-    this.showLoader = false,
-  });
+  const _MapPlaceholder({required this.message, this.showLoader = false});
 
   final String message;
   final bool showLoader;
@@ -320,6 +355,7 @@ class _MapPlaceholder extends StatelessWidget {
 
 class _PreviewBottomSheet extends StatelessWidget {
   const _PreviewBottomSheet({
+    required this.scrollController,
     required this.pickupAddress,
     required this.destinationAddress,
     required this.transportType,
@@ -330,6 +366,7 @@ class _PreviewBottomSheet extends StatelessWidget {
     required this.onConfirm,
   });
 
+  final ScrollController scrollController;
   final String pickupAddress;
   final String destinationAddress;
   final String transportType;
@@ -345,7 +382,6 @@ class _PreviewBottomSheet extends StatelessWidget {
       top: false,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.s24),
         decoration: const BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(
@@ -359,65 +395,73 @@ class _PreviewBottomSheet extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Resumo da viagem',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            _RouteLineItem(
-              icon: Icons.radio_button_checked,
-              label: 'Recolha',
-              value: pickupAddress,
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            _RouteLineItem(
-              icon: Icons.location_on,
-              label: 'Destino',
-              value: destinationAddress,
-            ),
-            const SizedBox(height: AppSpacing.s16),
-            _InfoRow(
-              label: 'Tipo de transporte',
-              value: transportType,
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            _InfoRow(
-              label: 'Distância estimada',
-              value: distanceText,
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            _InfoRow(
-              label: 'Tempo estimado',
-              value: etaText,
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            _InfoRow(
-              label: 'Preço estimado',
-              value: priceText,
-              valueStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.brand,
+        child: SingleChildScrollView(
+          controller: scrollController,
+          physics: const ClampingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: AppSpacing.s48,
+                    height: AppSpacing.s4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(AppSpacing.s4),
+                    ),
                   ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                Text(
+                  'Resumo da viagem',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _RouteLineItem(
+                  icon: Icons.radio_button_checked,
+                  label: 'Recolha',
+                  value: pickupAddress,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                _RouteLineItem(
+                  icon: Icons.location_on,
+                  label: 'Destino',
+                  value: destinationAddress,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _InfoRow(label: 'Tipo de transporte', value: transportType),
+                const SizedBox(height: AppSpacing.s8),
+                _InfoRow(label: 'Distância estimada', value: distanceText),
+                const SizedBox(height: AppSpacing.s8),
+                _InfoRow(label: 'Tempo estimado', value: etaText),
+                const SizedBox(height: AppSpacing.s8),
+                _InfoRow(
+                  label: 'Preço estimado',
+                  value: priceText,
+                  valueStyle: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
+                ),
+                if (errorMessage != null) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    errorMessage!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: 'Confirmar pedido de viagem',
+                  onPressed: onConfirm,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+              ],
             ),
-            if (errorMessage != null) ...<Widget>[
-              const SizedBox(height: AppSpacing.s12),
-              Text(
-                errorMessage!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.s16),
-            AppPrimaryButton(
-              label: 'Confirmar pedido de viagem',
-              onPressed: onConfirm,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -448,16 +492,12 @@ class _RouteLineItem extends StatelessWidget {
             children: <Widget>[
               Text(
                 label,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
-                    ?.copyWith(color: AppColors.textSecondary),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: AppSpacing.s4),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              Text(value, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
         ),
@@ -467,11 +507,7 @@ class _RouteLineItem extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    this.valueStyle,
-  });
+  const _InfoRow({required this.label, required this.value, this.valueStyle});
 
   final String label;
   final String value;
@@ -485,10 +521,9 @@ class _InfoRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(width: AppSpacing.s12),
