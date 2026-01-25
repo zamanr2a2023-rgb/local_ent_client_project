@@ -17,10 +17,13 @@ class ClientReservationTransportScreen extends ConsumerStatefulWidget {
 
 class _ClientReservationTransportScreenState
     extends ConsumerState<ClientReservationTransportScreen> {
+  late final ProviderSubscription<TransportStepState>
+      _transportStepSubscription;
+
   @override
   void initState() {
     super.initState();
-    ref.listen<TransportStepState>(
+    _transportStepSubscription = ref.listenManual<TransportStepState>(
       transportStepProvider,
       (previous, next) {
         final draft = ref.read(reservationDraftProvider);
@@ -53,6 +56,12 @@ class _ClientReservationTransportScreenState
           .read(transportStepProvider.notifier)
           .loadTypes(currentSelection);
     });
+  }
+
+  @override
+  void dispose() {
+    _transportStepSubscription.close();
+    super.dispose();
   }
 
   @override
