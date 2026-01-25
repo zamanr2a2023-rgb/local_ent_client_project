@@ -550,6 +550,128 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverExtensionRequestDecline => 'Recusar';
 
   @override
+  String get driverTripsTitle => 'Viagens do motorista';
+
+  @override
+  String get driverTripsAction => 'Ver viagens';
+
+  @override
+  String get driverTripsFiltersTitle => 'Filtros';
+
+  @override
+  String get driverTripsFilterToday => 'Hoje';
+
+  @override
+  String get driverTripsFilterResetToday => 'Voltar a hoje';
+
+  @override
+  String get driverTripsEmptyTitle => 'Sem viagens atribuídas';
+
+  @override
+  String get driverTripsEmptyBody =>
+      'As viagens atribuídas aparecerão aqui assim que estiverem disponíveis.';
+
+  @override
+  String get driverTripsRetry => 'Tentar novamente';
+
+  @override
+  String get driverTripsDateUnavailable => 'Data indisponível';
+
+  @override
+  String get driverTripsStatusRequested => 'Pedido recebido';
+
+  @override
+  String get driverTripsStatusAssigned => 'Atribuída';
+
+  @override
+  String get driverTripsStatusAccepted => 'Aceite';
+
+  @override
+  String get driverTripsStatusDeclined => 'Recusada';
+
+  @override
+  String get driverTripsStatusEnRoute => 'A caminho';
+
+  @override
+  String get driverTripsStatusArrived => 'Chegada ao local';
+
+  @override
+  String get driverTripsStatusInTrip => 'Em viagem';
+
+  @override
+  String get driverTripsStatusArrivedDestination => 'Chegada ao destino';
+
+  @override
+  String get driverTripsStatusExtensionWindow => 'Janela de extensão';
+
+  @override
+  String get driverTripsStatusCompleted => 'Concluída';
+
+  @override
+  String get driverTripsStatusChargeApplied => 'Pagamento concluído';
+
+  @override
+  String get driverTripsStatusCancelled => 'Cancelada';
+
+  @override
+  String get driverTripDetailTitle => 'Detalhe da viagem';
+
+  @override
+  String get driverTripDetailLoadError =>
+      'Não foi possível carregar o detalhe da viagem.';
+
+  @override
+  String get driverTripDetailMissingTitle => 'Viagem indisponível';
+
+  @override
+  String get driverTripDetailMissingBody =>
+      'Não foi possível obter os dados desta viagem.';
+
+  @override
+  String get driverTripDetailRouteTitle => 'Percurso';
+
+  @override
+  String get driverTripDetailTotalsTitle => 'Totais';
+
+  @override
+  String get driverTripDetailTotalsTime => 'Tempo total';
+
+  @override
+  String get driverTripDetailTotalsDistance => 'Distância';
+
+  @override
+  String driverTripDetailTotalsDistanceValue(Object distance) {
+    return '$distance km';
+  }
+
+  @override
+  String get driverTripDetailTotalsWaiting => 'Tempo de espera';
+
+  @override
+  String driverTripDetailTotalsDurationValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String driverTripDetailTotalsDurationWithHours(
+    Object hours,
+    Object minutes,
+  ) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String driverTripDetailTotalsDurationHours(Object hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get driverTripDetailTimelineTitle => 'Linha do tempo';
+
+  @override
+  String get driverTripDetailTimelineEmpty => 'Sem eventos registados.';
+
+  @override
   String get adminHomeTitle => 'Área de administração';
 
   @override

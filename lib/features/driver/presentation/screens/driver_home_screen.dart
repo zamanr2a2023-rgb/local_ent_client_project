@@ -38,6 +38,13 @@ class DriverHomeScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.driverHomeTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.driverTripsAction,
+            icon: const Icon(Icons.list_alt),
+            onPressed: () => Navigator.of(context).pushNamed('/driver/trips'),
+          ),
+        ],
       ),
       body: SafeArea(
         child: activeTripState.trip != null

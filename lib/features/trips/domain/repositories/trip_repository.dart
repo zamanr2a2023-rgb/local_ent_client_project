@@ -1,5 +1,6 @@
 import '../entities/client_trip_filter.dart';
 import '../entities/trip.dart';
+import '../entities/trip_date_range.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
 import '../entities/trip_cancellation_actor.dart';
@@ -47,5 +48,10 @@ abstract class TripRepository {
   Future<List<Trip>> fetchTripsForClient({
     required String clientId,
     ClientTripFilter? filter,
+  });
+
+  Future<List<Trip>> fetchTripsForDriver({
+    required String driverId,
+    TripDateRange? dateRange,
   });
 }
