@@ -1120,6 +1120,144 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminAuditLogTimestampUnavailable => 'Hora indisponível';
 
   @override
+  String get adminAuditTitle => 'Auditoria';
+
+  @override
+  String get adminAuditHeadline => 'Auditoria de ações';
+
+  @override
+  String get adminAuditDescription =>
+      'Veja quem ajustou saldos e tarifas, com detalhe antes e depois.';
+
+  @override
+  String get adminAuditFiltersTitle => 'Filtros';
+
+  @override
+  String get adminAuditFiltersActionTypeLabel => 'Tipo de ação';
+
+  @override
+  String get adminAuditFiltersActionTypeAll => 'Todas as ações';
+
+  @override
+  String get adminAuditFiltersActionTypeBalance => 'Ajustes de saldo';
+
+  @override
+  String get adminAuditFiltersActionTypeTariff => 'Edições de tarifa';
+
+  @override
+  String get adminAuditFiltersDateLabel => 'Intervalo de datas';
+
+  @override
+  String get adminAuditFiltersDateConfirm => 'Aplicar';
+
+  @override
+  String get adminAuditFiltersDateCancel => 'Cancelar';
+
+  @override
+  String get adminAuditFiltersAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditFiltersAdminHint => 'ID do administrador';
+
+  @override
+  String get adminAuditResultsTitle => 'Registos';
+
+  @override
+  String get adminAuditLoadingMessage => 'A carregar auditoria...';
+
+  @override
+  String get adminAuditEmptyTitle => 'Sem registos';
+
+  @override
+  String get adminAuditEmptyDescription =>
+      'Não existem ações no período selecionado.';
+
+  @override
+  String get adminAuditErrorTitle => 'Não foi possível carregar a auditoria.';
+
+  @override
+  String get adminAuditErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminAuditActionBalanceAdjustment => 'Ajuste de saldo';
+
+  @override
+  String get adminAuditActionTariffEdit => 'Edição de tarifa';
+
+  @override
+  String get adminAuditDetailTitle => 'Detalhe de auditoria';
+
+  @override
+  String get adminAuditDetailSectionAction => 'Resumo da ação';
+
+  @override
+  String get adminAuditDetailSectionReason => 'Motivo';
+
+  @override
+  String get adminAuditDetailSectionValues => 'Antes e depois';
+
+  @override
+  String get adminAuditDetailFieldLabel => 'Campo';
+
+  @override
+  String get adminAuditDetailBeforeLabel => 'Antes';
+
+  @override
+  String get adminAuditDetailAfterLabel => 'Depois';
+
+  @override
+  String get adminAuditDetailNoValues => 'Sem valores para apresentar.';
+
+  @override
+  String get adminAuditDetailAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditDetailDateLabel => 'Data';
+
+  @override
+  String get adminAuditDetailSubjectLabel => 'Alvo';
+
+  @override
+  String get adminAuditDetailReasonUnavailable => 'Motivo não indicado.';
+
+  @override
+  String get adminAuditAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditSubjectLabel => 'Alvo';
+
+  @override
+  String get adminAuditTimestampUnavailable => 'Hora indisponível';
+
+  @override
+  String get adminAuditFieldBalance => 'Saldo';
+
+  @override
+  String get adminAuditFieldDebtLimit => 'Limite de dívida';
+
+  @override
+  String get adminAuditFieldBaseFare => 'Tarifa base';
+
+  @override
+  String get adminAuditFieldPerKm => 'Preço por km';
+
+  @override
+  String get adminAuditFieldPerMinute => 'Preço por minuto';
+
+  @override
+  String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
+
+  @override
+  String get adminAuditFieldLateCancellation =>
+      'Penalização por cancelamento tardio';
+
+  @override
+  String get adminAuditFieldNoShow => 'Penalização por não comparência';
+
+  @override
+  String get adminAuditFieldMultiplierRules => 'Regras de multiplicador';
+
+  @override
   String get welcomeTitle => 'Bem-vindo.';
 
   @override
@@ -2531,6 +2669,144 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminAuditLogTimestampUnavailable => 'Hora indisponível';
+
+  @override
+  String get adminAuditTitle => 'Auditoria';
+
+  @override
+  String get adminAuditHeadline => 'Auditoria de ações';
+
+  @override
+  String get adminAuditDescription =>
+      'Veja quem ajustou saldos e tarifas, com detalhe antes e depois.';
+
+  @override
+  String get adminAuditFiltersTitle => 'Filtros';
+
+  @override
+  String get adminAuditFiltersActionTypeLabel => 'Tipo de ação';
+
+  @override
+  String get adminAuditFiltersActionTypeAll => 'Todas as ações';
+
+  @override
+  String get adminAuditFiltersActionTypeBalance => 'Ajustes de saldo';
+
+  @override
+  String get adminAuditFiltersActionTypeTariff => 'Edições de tarifa';
+
+  @override
+  String get adminAuditFiltersDateLabel => 'Intervalo de datas';
+
+  @override
+  String get adminAuditFiltersDateConfirm => 'Aplicar';
+
+  @override
+  String get adminAuditFiltersDateCancel => 'Cancelar';
+
+  @override
+  String get adminAuditFiltersAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditFiltersAdminHint => 'ID do administrador';
+
+  @override
+  String get adminAuditResultsTitle => 'Registos';
+
+  @override
+  String get adminAuditLoadingMessage => 'A carregar auditoria...';
+
+  @override
+  String get adminAuditEmptyTitle => 'Sem registos';
+
+  @override
+  String get adminAuditEmptyDescription =>
+      'Não existem ações no período selecionado.';
+
+  @override
+  String get adminAuditErrorTitle => 'Não foi possível carregar a auditoria.';
+
+  @override
+  String get adminAuditErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminAuditActionBalanceAdjustment => 'Ajuste de saldo';
+
+  @override
+  String get adminAuditActionTariffEdit => 'Edição de tarifa';
+
+  @override
+  String get adminAuditDetailTitle => 'Detalhe de auditoria';
+
+  @override
+  String get adminAuditDetailSectionAction => 'Resumo da ação';
+
+  @override
+  String get adminAuditDetailSectionReason => 'Motivo';
+
+  @override
+  String get adminAuditDetailSectionValues => 'Antes e depois';
+
+  @override
+  String get adminAuditDetailFieldLabel => 'Campo';
+
+  @override
+  String get adminAuditDetailBeforeLabel => 'Antes';
+
+  @override
+  String get adminAuditDetailAfterLabel => 'Depois';
+
+  @override
+  String get adminAuditDetailNoValues => 'Sem valores para apresentar.';
+
+  @override
+  String get adminAuditDetailAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditDetailDateLabel => 'Data';
+
+  @override
+  String get adminAuditDetailSubjectLabel => 'Alvo';
+
+  @override
+  String get adminAuditDetailReasonUnavailable => 'Motivo não indicado.';
+
+  @override
+  String get adminAuditAdminLabel => 'Administrador';
+
+  @override
+  String get adminAuditSubjectLabel => 'Alvo';
+
+  @override
+  String get adminAuditTimestampUnavailable => 'Hora indisponível';
+
+  @override
+  String get adminAuditFieldBalance => 'Saldo';
+
+  @override
+  String get adminAuditFieldDebtLimit => 'Limite de dívida';
+
+  @override
+  String get adminAuditFieldBaseFare => 'Tarifa base';
+
+  @override
+  String get adminAuditFieldPerKm => 'Preço por km';
+
+  @override
+  String get adminAuditFieldPerMinute => 'Preço por minuto';
+
+  @override
+  String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
+
+  @override
+  String get adminAuditFieldLateCancellation =>
+      'Penalização por cancelamento tardio';
+
+  @override
+  String get adminAuditFieldNoShow => 'Penalização por não comparência';
+
+  @override
+  String get adminAuditFieldMultiplierRules => 'Regras de multiplicador';
 
   @override
   String get welcomeTitle => 'Bem-vindo.';

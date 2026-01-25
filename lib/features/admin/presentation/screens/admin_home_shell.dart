@@ -45,9 +45,9 @@ class AdminHomeShell extends StatelessWidget {
         icon: Icons.analytics_outlined,
       ),
       _AdminModuleItem(
-        title: l10n.adminAuditLogTitle,
-        description: l10n.adminAuditLogDescription,
-        routeName: '/admin/audit-log',
+        title: l10n.adminAuditTitle,
+        description: l10n.adminAuditDescription,
+        routeName: '/admin/audit',
         icon: Icons.receipt_long_outlined,
       ),
     ];

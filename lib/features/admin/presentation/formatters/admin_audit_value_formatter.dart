@@ -1,0 +1,149 @@
+import 'package:intl/intl.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/audit_action_type.dart';
+import '../../domain/entities/audit_entry.dart';
+
+class AdminAuditValueFormatter {
+  AdminAuditValueFormatter({
+    required this.l10n,
+    required String locale,
+  }) : _currency = NumberFormat.simpleCurrency(locale: locale);
+
+  final AppLocalizations l10n;
+  final NumberFormat _currency;
+
+  List<AuditValueChange> buildChanges(AuditEntry entry) {
+    final definitions = _definitionsFor(entry.actionType);
+    final beforeKeys = entry.beforeValues.keys.toSet();
+    final afterKeys = entry.afterValues.keys.toSet();
+    final allKeys = {...beforeKeys, ...afterKeys};
+
+    final orderedKeys = <String>[];
+    orderedKeys.addAll(
+      definitions.keys.where(allKeys.contains),
+    );
+    orderedKeys.addAll(
+      allKeys.where((key) => !orderedKeys.contains(key)).toList()..sort(),
+    );
+
+    return orderedKeys
+        .map((key) {
+          final definition = definitions[key];
+          final label = definition?.label ?? key;
+          final beforeValue = definition?.formatter(entry.beforeValues[key]) ??
+              _formatValue(entry.beforeValues[key]);
+          final afterValue = definition?.formatter(entry.afterValues[key]) ??
+              _formatValue(entry.afterValues[key]);
+          return AuditValueChange(
+            label: label,
+            beforeValue: beforeValue,
+            afterValue: afterValue,
+          );
+        })
+        .where(
+          (change) =>
+              change.beforeValue.isNotEmpty || change.afterValue.isNotEmpty,
+        )
+        .toList();
+  }
+
+  Map<String, _AuditFieldDefinition> _definitionsFor(
+    AuditActionType type,
+  ) {
+    switch (type) {
+      case AuditActionType.balanceAdjustment:
+        return {
+          'balanceCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldBalance,
+            formatter: _formatCurrency,
+          ),
+          'debtLimitCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldDebtLimit,
+            formatter: _formatCurrency,
+          ),
+        };
+      case AuditActionType.tariffEdit:
+        return {
+          'baseCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldBaseFare,
+            formatter: _formatCurrency,
+          ),
+          'perKmCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldPerKm,
+            formatter: _formatCurrency,
+          ),
+          'perMinCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldPerMinute,
+            formatter: _formatCurrency,
+          ),
+          'perWaitMinCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldPerWaitMinute,
+            formatter: _formatCurrency,
+          ),
+          'lateCancellationCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldLateCancellation,
+            formatter: _formatCurrency,
+          ),
+          'noShowCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldNoShow,
+            formatter: _formatCurrency,
+          ),
+          'multiplierRules': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldMultiplierRules,
+            formatter: _formatValue,
+          ),
+        };
+    }
+  }
+
+  String _formatCurrency(Object? value) {
+    final amount = _toDouble(value);
+    if (amount == null) {
+      return '';
+    }
+    return _currency.format(amount / 100);
+  }
+
+  String _formatValue(Object? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.toString();
+  }
+
+  double? _toDouble(Object? value) {
+    if (value is int) {
+      return value.toDouble();
+    }
+    if (value is double) {
+      return value;
+    }
+    if (value is String) {
+      return double.tryParse(value);
+    }
+    return null;
+  }
+}
+
+class AuditValueChange {
+  const AuditValueChange({
+    required this.label,
+    required this.beforeValue,
+    required this.afterValue,
+  });
+
+  final String label;
+  final String beforeValue;
+  final String afterValue;
+}
+
+class _AuditFieldDefinition {
+  const _AuditFieldDefinition({
+    required this.label,
+    required this.formatter,
+  });
+
+  final String label;
+  final String Function(Object? value) formatter;
+}
