@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../features/auth/presentation/providers/auth_status_provider.dart';
+import '../navigation/app_navigator_key.dart';
 
 class AuthStateRedirector extends ConsumerStatefulWidget {
   const AuthStateRedirector({super.key, required this.child});
@@ -37,10 +38,15 @@ class _AuthStateRedirectorState extends ConsumerState<AuthStateRedirector> {
       if (!mounted) {
         return;
       }
-      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
-        '/role-router',
-        (route) => false,
-      );
+      final navigator = AppNavigatorKey.root.currentState;
+      if (navigator == null) {
+        developer.log(
+          'Navegador raiz indisponível. A navegação foi ignorada.',
+          name: 'AuthStateRedirector',
+        );
+        return;
+      }
+      navigator.pushNamedAndRemoveUntil('/role-router', (route) => false);
     });
     return widget.child;
   }
