@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -864,7 +866,7 @@ class _ActiveTripBody extends StatelessWidget {
   }
 }
 
-class _ActiveTripMapView extends StatelessWidget {
+class _ActiveTripMapView extends StatefulWidget {
   const _ActiveTripMapView({
     required this.trip,
     required this.route,
@@ -880,6 +882,18 @@ class _ActiveTripMapView extends StatelessWidget {
   final String? errorMessage;
 
   @override
+  State<_ActiveTripMapView> createState() => _ActiveTripMapViewState();
+}
+
+class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
+  Set<Marker> _markers = const {};
+  Set<Polyline> _polylines = const {};
+  TripRouteEstimate? _route;
+  int? _polylinePointCount;
+  LatLng? _pickup;
+  LatLng? _driver;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
@@ -887,17 +901,55 @@ class _ActiveTripMapView extends StatelessWidget {
         message: l10n.driverActiveTripMapMissingKey,
       );
     }
-    if (errorMessage != null) {
-      return _MapPlaceholder(message: errorMessage!);
+    if (widget.errorMessage != null) {
+      return _MapPlaceholder(message: widget.errorMessage!);
     }
-    if (isLoading || route == null) {
+    if (widget.isLoading || widget.route == null) {
       return _MapPlaceholder(
         message: l10n.driverActiveTripMapLoading,
         showLoader: true,
       );
     }
-    final pickup = LatLng(trip.pickup.latitude, trip.pickup.longitude);
-    final markers = <Marker>{
+    final pickup = LatLng(
+      widget.trip.pickup.latitude,
+      widget.trip.pickup.longitude,
+    );
+    _updateOverlaysIfNeeded(
+      l10n: l10n,
+      pickup: pickup,
+      driverLocation: widget.driverLocation,
+      route: widget.route!,
+    );
+    return GoogleMap(
+      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
+      myLocationButtonEnabled: false,
+      zoomControlsEnabled: false,
+      markers: _markers,
+      polylines: _polylines,
+    );
+  }
+
+  void _updateOverlaysIfNeeded({
+    required AppLocalizations l10n,
+    required LatLng pickup,
+    required DriverLocation? driverLocation,
+    required TripRouteEstimate route,
+  }) {
+    final driver = driverLocation == null
+        ? null
+        : LatLng(driverLocation.latitude, driverLocation.longitude);
+    final shouldUpdate = _route != route ||
+        _polylinePointCount != route.polylinePoints.length ||
+        !_samePosition(_pickup, pickup) ||
+        !_samePosition(_driver, driver);
+    if (!shouldUpdate) {
+      return;
+    }
+    _route = route;
+    _polylinePointCount = route.polylinePoints.length;
+    _pickup = pickup;
+    _driver = driver;
+    _markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
@@ -905,37 +957,40 @@ class _ActiveTripMapView extends StatelessWidget {
           title: l10n.driverActiveTripPickupMarker,
         ),
       ),
-    };
-    final driver = driverLocation;
-    if (driver != null) {
-      markers.add(
+      if (driver != null)
         Marker(
           markerId: const MarkerId('driver'),
-          position: LatLng(driver.latitude, driver.longitude),
+          position: driver,
           infoWindow: InfoWindow(
             title: l10n.driverActiveTripDriverMarker,
           ),
         ),
-      );
-    }
-    final polylinePoints = route!.polylinePoints
-        .map((point) => LatLng(point.latitude, point.longitude))
-        .toList();
-    final polylines = <Polyline>{
+    };
+    _polylines = <Polyline>{
       Polyline(
         polylineId: const PolylineId('route'),
-        points: polylinePoints,
+        points: route.polylinePoints
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList(),
         color: AppColors.brand,
         width: 4,
       ),
     };
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      markers: markers,
-      polylines: polylines,
+    developer.log(
+      'Overlays recomputed for trip ${widget.trip.id} (points: ${route.polylinePoints.length}).',
+      name: '_ActiveTripMapView',
     );
+  }
+
+  bool _samePosition(LatLng? first, LatLng? second) {
+    if (first == null && second == null) {
+      return true;
+    }
+    if (first == null || second == null) {
+      return false;
+    }
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude;
   }
 }
 

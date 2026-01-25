@@ -50,12 +50,10 @@ class _ClientTripPreviewScreenState
     final mapBottomPadding =
         (screenHeight * _sheetExtent) + safeBottom + AppSpacing.s16;
     _fitRouteIfNeeded(previewState.route, mapBottomPadding);
-    final transportTypeName =
-        draft?.transportType?.name ?? 'Tipo por definir';
+    final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
     final distanceFormat = NumberFormat('#0.0', 'pt_PT');
     final minuteFormat = NumberFormat.decimalPattern('pt_PT');
-    final currencyFormat =
-        NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final currencyFormat = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
     final distanceText = previewState.route == null
         ? 'A calcular'
         : '${distanceFormat.format(previewState.route!.distanceKm)} km';
@@ -64,13 +62,10 @@ class _ClientTripPreviewScreenState
         : '${minuteFormat.format(previewState.route!.durationMinutes)} min';
     final priceText = previewState.estimatedTotalCents == null
         ? 'A calcular'
-        : currencyFormat
-            .format(previewState.estimatedTotalCents! / 100);
+        : currencyFormat.format(previewState.estimatedTotalCents! / 100);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pré-visualização da viagem'),
-      ),
+      appBar: AppBar(title: const Text('Pré-visualização da viagem')),
       body: Stack(
         children: <Widget>[
           Positioned.fill(
@@ -100,14 +95,15 @@ class _ClientTripPreviewScreenState
                 return _PreviewBottomSheet(
                   scrollController: scrollController,
                   pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
-                  destinationAddress: draft?.destinationAddress ??
-                      'Destino por definir',
+                  destinationAddress:
+                      draft?.destinationAddress ?? 'Destino por definir',
                   transportType: transportTypeName,
                   distanceText: distanceText,
                   etaText: etaText,
                   priceText: priceText,
                   errorMessage: previewState.errorMessage,
-                  onConfirm: previewState.errorMessage == null &&
+                  onConfirm:
+                      previewState.errorMessage == null &&
                           previewState.route != null
                       ? _handleConfirm
                       : null,
@@ -146,10 +142,7 @@ class _ClientTripPreviewScreenState
       'Ajustar câmara para rota com ${route.polylinePoints.length} pontos.',
       name: 'ClientTripPreviewScreen',
     );
-    final cameraPadding = math.max(
-      AppSpacing.s48,
-      bottomPadding * 0.55,
-    );
+    final cameraPadding = math.max(AppSpacing.s48, bottomPadding * 0.55);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _mapController?.animateCamera(
         CameraUpdate.newLatLngBounds(bounds, cameraPadding),
@@ -187,7 +180,7 @@ class _ClientTripPreviewScreenState
   }
 }
 
-class _MapView extends StatelessWidget {
+class _MapView extends StatefulWidget {
   const _MapView({
     required this.draft,
     required this.route,
@@ -205,11 +198,23 @@ class _MapView extends StatelessWidget {
   final ValueChanged<GoogleMapController> onMapCreated;
 
   @override
+  State<_MapView> createState() => _MapViewState();
+}
+
+class _MapViewState extends State<_MapView> {
+  Set<Marker> _markers = const {};
+  Set<Polyline> _polylines = const {};
+  TripRouteEstimate? _route;
+  int? _polylinePointCount;
+  LatLng? _pickup;
+  LatLng? _destination;
+
+  @override
   Widget build(BuildContext context) {
-    final pickupLat = draft?.pickupLatitude;
-    final pickupLng = draft?.pickupLongitude;
-    final destinationLat = draft?.destinationLatitude;
-    final destinationLng = draft?.destinationLongitude;
+    final pickupLat = widget.draft?.pickupLatitude;
+    final pickupLng = widget.draft?.pickupLongitude;
+    final destinationLat = widget.draft?.destinationLatitude;
+    final destinationLng = widget.draft?.destinationLongitude;
     if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
       return const _MapPlaceholder(
         message: 'Mapa indisponível sem chave Google Maps.',
@@ -223,12 +228,10 @@ class _MapView extends StatelessWidget {
         message: 'Confirma a recolha e o destino para ver o mapa.',
       );
     }
-    if (errorMessage != null) {
-      return _MapPlaceholder(
-        message: errorMessage!,
-      );
+    if (widget.errorMessage != null) {
+      return _MapPlaceholder(message: widget.errorMessage!);
     }
-    if (isLoading || route == null) {
+    if (widget.isLoading || widget.route == null) {
       return const _MapPlaceholder(
         message: 'A carregar rota…',
         showLoader: true,
@@ -236,7 +239,43 @@ class _MapView extends StatelessWidget {
     }
     final pickup = LatLng(pickupLat, pickupLng);
     final destination = LatLng(destinationLat, destinationLng);
-    final markers = <Marker>{
+    _updateOverlaysIfNeeded(
+      pickup: pickup,
+      destination: destination,
+      route: widget.route!,
+    );
+    return GoogleMap(
+      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
+      myLocationButtonEnabled: false,
+      zoomControlsEnabled: false,
+      padding: EdgeInsets.only(
+        bottom: widget.bottomPadding,
+        top: AppSpacing.s12,
+      ),
+      markers: _markers,
+      polylines: _polylines,
+      onMapCreated: widget.onMapCreated,
+    );
+  }
+
+  void _updateOverlaysIfNeeded({
+    required LatLng pickup,
+    required LatLng destination,
+    required TripRouteEstimate route,
+  }) {
+    final shouldUpdate =
+        _route != route ||
+        _polylinePointCount != route.polylinePoints.length ||
+        !_samePosition(_pickup, pickup) ||
+        !_samePosition(_destination, destination);
+    if (!shouldUpdate) {
+      return;
+    }
+    _route = route;
+    _polylinePointCount = route.polylinePoints.length;
+    _pickup = pickup;
+    _destination = destination;
+    _markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
@@ -248,40 +287,41 @@ class _MapView extends StatelessWidget {
         infoWindow: const InfoWindow(title: 'Destino'),
       ),
     };
-    final polylinePoints = route!.polylinePoints
-        .map((point) => LatLng(point.latitude, point.longitude))
-        .toList();
-    final polylines = <Polyline>{
+    _polylines = <Polyline>{
       Polyline(
         polylineId: const PolylineId('route'),
-        points: polylinePoints,
+        points: route.polylinePoints
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList(),
         color: AppColors.brand,
         width: 4,
       ),
     };
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(
-        target: pickup,
-        zoom: 13,
-      ),
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      padding: EdgeInsets.only(
-        bottom: bottomPadding,
-        top: AppSpacing.s12,
-      ),
-      markers: markers,
-      polylines: polylines,
-      onMapCreated: onMapCreated,
+    developer.log(
+      'Overlays recomputed for route ${_routeLabel(pickup, destination)} (points: ${route.polylinePoints.length}).',
+      name: '_MapView',
     );
+  }
+
+  String _routeLabel(LatLng pickup, LatLng destination) {
+    return '${pickup.latitude},${pickup.longitude}'
+        '→${destination.latitude},${destination.longitude}';
+  }
+
+  bool _samePosition(LatLng? first, LatLng? second) {
+    if (first == null && second == null) {
+      return true;
+    }
+    if (first == null || second == null) {
+      return false;
+    }
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude;
   }
 }
 
 class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder({
-    required this.message,
-    this.showLoader = false,
-  });
+  const _MapPlaceholder({required this.message, this.showLoader = false});
 
   final String message;
   final bool showLoader;
@@ -391,36 +431,26 @@ class _PreviewBottomSheet extends StatelessWidget {
                   value: destinationAddress,
                 ),
                 const SizedBox(height: AppSpacing.s16),
-                _InfoRow(
-                  label: 'Tipo de transporte',
-                  value: transportType,
-                ),
+                _InfoRow(label: 'Tipo de transporte', value: transportType),
                 const SizedBox(height: AppSpacing.s8),
-                _InfoRow(
-                  label: 'Distância estimada',
-                  value: distanceText,
-                ),
+                _InfoRow(label: 'Distância estimada', value: distanceText),
                 const SizedBox(height: AppSpacing.s8),
-                _InfoRow(
-                  label: 'Tempo estimado',
-                  value: etaText,
-                ),
+                _InfoRow(label: 'Tempo estimado', value: etaText),
                 const SizedBox(height: AppSpacing.s8),
                 _InfoRow(
                   label: 'Preço estimado',
                   value: priceText,
-                  valueStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.brand,
-                      ),
+                  valueStyle: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
                 ),
                 if (errorMessage != null) ...<Widget>[
                   const SizedBox(height: AppSpacing.s12),
                   Text(
                     errorMessage!,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: Theme.of(context).colorScheme.error),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.s16),
@@ -462,16 +492,12 @@ class _RouteLineItem extends StatelessWidget {
             children: <Widget>[
               Text(
                 label,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
-                    ?.copyWith(color: AppColors.textSecondary),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: AppSpacing.s4),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              Text(value, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
         ),
@@ -481,11 +507,7 @@ class _RouteLineItem extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    this.valueStyle,
-  });
+  const _InfoRow({required this.label, required this.value, this.valueStyle});
 
   final String label;
   final String value;
@@ -499,10 +521,9 @@ class _InfoRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(width: AppSpacing.s12),
