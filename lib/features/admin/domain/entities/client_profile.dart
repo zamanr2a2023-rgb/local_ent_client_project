@@ -5,6 +5,10 @@ class ClientProfile {
     required this.phone,
     required this.email,
     required this.isActive,
+    this.discountPercentGlobal,
+    this.discountPercentByTime,
+    this.discountPercentByDistance,
+    this.discountFixedCents,
   });
 
   final String id;
@@ -12,4 +16,8 @@ class ClientProfile {
   final String phone;
   final String email;
   final bool isActive;
+  final double? discountPercentGlobal;
+  final double? discountPercentByTime;
+  final double? discountPercentByDistance;
+  final int? discountFixedCents;
 }

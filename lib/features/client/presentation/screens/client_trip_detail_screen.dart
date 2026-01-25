@@ -106,6 +106,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   waiting: l10n.clientTripDetailReceiptWaiting,
                   penalties: l10n.clientTripDetailReceiptPenalties,
                   multiplier: l10n.clientTripDetailReceiptMultiplier,
+                  subtotal: l10n.clientTripDetailReceiptSubtotal,
+                  discount: l10n.clientTripDetailReceiptDiscount,
                   total: l10n.clientTripDetailReceiptTotal,
                   noMetering: l10n.clientTripDetailReceiptNoMetering,
                 ),
@@ -563,6 +565,9 @@ class _TripReceiptSection extends StatelessWidget {
     final multiplierLabel =
         '${labels.multiplier} (x${receipt.multiplier.toStringAsFixed(2)})';
     final totalLabel = labels.total;
+    final discountValue = receipt.discountCents > 0
+        ? '-${currencyFormat.format(receipt.discountCents / 100)}'
+        : currencyFormat.format(receipt.discountCents / 100);
 
     return _SectionCard(
       title: title,
@@ -601,6 +606,16 @@ class _TripReceiptSection extends StatelessWidget {
           _ReceiptLineItem(
             label: multiplierLabel,
             value: currencyFormat.format(receipt.multiplierChargeCents / 100),
+          ),
+          const Divider(height: AppSpacing.s24),
+          _ReceiptLineItem(
+            label: labels.subtotal,
+            value: currencyFormat.format(receipt.subtotalCents / 100),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ReceiptLineItem(
+            label: labels.discount,
+            value: discountValue,
           ),
           const Divider(height: AppSpacing.s24),
           _ReceiptLineItem(
@@ -692,6 +707,8 @@ class _ReceiptLabels {
     required this.waiting,
     required this.penalties,
     required this.multiplier,
+    required this.subtotal,
+    required this.discount,
     required this.total,
     required this.noMetering,
   });
@@ -702,6 +719,8 @@ class _ReceiptLabels {
   final String waiting;
   final String penalties;
   final String multiplier;
+  final String subtotal;
+  final String discount;
   final String total;
   final String noMetering;
 }

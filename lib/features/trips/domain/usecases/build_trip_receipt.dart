@@ -7,6 +7,10 @@ class BuildTripReceipt {
   const BuildTripReceipt();
 
   TripReceipt call(Trip trip) {
+    final storedReceipt = trip.receipt;
+    if (storedReceipt != null) {
+      return storedReceipt;
+    }
     final pricing = trip.pricingSnapshot;
     final metering = trip.meteringSnapshot;
     final totalDistanceKm = metering?.totalDistanceKm ?? 0;
@@ -18,14 +22,16 @@ class BuildTripReceipt {
     final timeChargeCents = pricing.perMinCents * totalMinutes;
     final waitChargeCents = pricing.perWaitMinCents * totalWaitMinutes;
     final penaltiesCents = trip.cancellationInfo?.feeCents ?? 0;
-    final subtotalCents = baseCents +
+    final baseSubtotalCents = baseCents +
         distanceChargeCents +
         timeChargeCents +
         waitChargeCents +
         penaltiesCents;
     final multiplier = _resolveMultiplier(trip);
-    final totalCents = (subtotalCents * multiplier).round();
-    final multiplierChargeCents = totalCents - subtotalCents;
+    final subtotalCents = (baseSubtotalCents * multiplier).round();
+    final discountCents = 0;
+    final totalCents = subtotalCents - discountCents;
+    final multiplierChargeCents = subtotalCents - baseSubtotalCents;
 
     if (metering?.estimatedCostCents != null &&
         metering!.estimatedCostCents != totalCents) {
@@ -42,6 +48,8 @@ class BuildTripReceipt {
       timeChargeCents: timeChargeCents,
       waitChargeCents: waitChargeCents,
       penaltiesCents: penaltiesCents,
+      subtotalCents: subtotalCents,
+      discountCents: discountCents,
       multiplier: multiplier,
       multiplierChargeCents: multiplierChargeCents,
       totalCents: totalCents,

@@ -13,6 +13,8 @@ import '../../domain/entities/trip_transport_type.dart';
 import '../../domain/entities/trip_cancellation_info.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
+import '../../domain/entities/trip_receipt.dart';
+import '../../domain/entities/trip_discount_breakdown.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -31,6 +33,7 @@ class TripFirestoreMapper {
       timestamps: _mapTimestamps(json),
       extensionRequest: _mapExtensionRequest(json),
       cancellationInfo: _mapCancellationInfo(json),
+      receipt: _mapReceipt(json['receipt']),
     );
   }
 
@@ -206,6 +209,65 @@ class TripFirestoreMapper {
       );
     }
     return const TripLocation(latitude: 0, longitude: 0, address: '');
+  }
+
+  TripReceipt? _mapReceipt(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    final baseCents = value['baseCents'] as int? ?? 0;
+    final distanceCents = value['distanceCents'] as int? ?? 0;
+    final timeCents = value['timeCents'] as int? ?? 0;
+    final waitCents = value['waitCents'] as int? ?? 0;
+    final penaltiesCents = value['penaltiesCents'] as int? ?? 0;
+    final subtotalCents = value['subtotalCents'] as int? ?? 0;
+    final discountCents = value['discountCents'] as int? ?? 0;
+    final multiplierValue = (value['multiplierValue'] as num?)?.toDouble() ?? 1;
+    final multiplierChargeCents = value['multiplierChargeCents'] as int? ?? 0;
+    final totalCents = value['totalCents'] as int? ?? 0;
+    final totalDistanceKm = (value['totalDistanceKm'] as num?)?.toDouble() ?? 0;
+    final totalMinutes = value['totalMinutes'] as int? ?? 0;
+    final totalWaitMinutes = value['totalWaitMinutes'] as int? ?? 0;
+    final hasMeteringData = value['hasMeteringData'] as bool? ?? false;
+    final discountBreakdown = _mapDiscountBreakdown(value['discountBreakdown']);
+    return TripReceipt(
+      baseCents: baseCents,
+      distanceChargeCents: distanceCents,
+      timeChargeCents: timeCents,
+      waitChargeCents: waitCents,
+      penaltiesCents: penaltiesCents,
+      subtotalCents: subtotalCents,
+      discountCents: discountCents,
+      multiplier: multiplierValue,
+      multiplierChargeCents: multiplierChargeCents,
+      totalCents: totalCents,
+      totalDistanceKm: totalDistanceKm,
+      totalMinutes: totalMinutes,
+      totalWaitMinutes: totalWaitMinutes,
+      hasMeteringData: hasMeteringData,
+      discountBreakdown: discountBreakdown,
+    );
+  }
+
+  TripDiscountBreakdown? _mapDiscountBreakdown(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    return TripDiscountBreakdown(
+      discountPercentGlobal:
+          (value['discountPercentGlobal'] as num?)?.toDouble(),
+      discountPercentByTime:
+          (value['discountPercentByTime'] as num?)?.toDouble(),
+      discountPercentByDistance:
+          (value['discountPercentByDistance'] as num?)?.toDouble(),
+      discountFixedCents: value['discountFixedCents'] as int?,
+      discountGlobalCents: value['discountGlobalCents'] as int? ?? 0,
+      discountTimeCents: value['discountTimeCents'] as int? ?? 0,
+      discountDistanceCents: value['discountDistanceCents'] as int? ?? 0,
+      discountFixedCentsApplied:
+          value['discountFixedCentsApplied'] as int? ?? 0,
+      discountTotalCents: value['discountTotalCents'] as int? ?? 0,
+    );
   }
 
   Map<String, dynamic> _locationToJson(TripLocation location) {

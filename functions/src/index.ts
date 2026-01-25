@@ -106,18 +106,42 @@ type TripMeteringSnapshot = {
   activeMultiplierId?: string;
 };
 
+type ClientDiscountConfig = {
+  discountPercentGlobal?: number;
+  discountPercentByTime?: number;
+  discountPercentByDistance?: number;
+  discountFixedCents?: number;
+};
+
+type TripChargeDiscountBreakdown = {
+  discountPercentGlobal?: number;
+  discountPercentByTime?: number;
+  discountPercentByDistance?: number;
+  discountFixedCents?: number;
+  discountGlobalCents: number;
+  discountTimeCents: number;
+  discountDistanceCents: number;
+  discountFixedCentsApplied: number;
+  discountTotalCents: number;
+};
+
 type TripChargeBreakdown = {
   baseCents: number;
   distanceCents: number;
   timeCents: number;
   waitCents: number;
+  penaltiesCents: number;
   subtotalCents: number;
   multiplierId?: string;
   multiplierValue: number;
+  multiplierChargeCents: number;
+  discountCents: number;
+  discountBreakdown: TripChargeDiscountBreakdown;
   totalCents: number;
   totalDistanceKm: number;
   totalMinutes: number;
   totalWaitMinutes: number;
+  hasMeteringData: boolean;
   calculatedFrom: "metering" | "estimate";
 };
 
@@ -280,9 +304,14 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
 
       const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
       const meteringSnapshot = parseMeteringSnapshot(tripData.meteringSnapshot);
+      const discountConfig = await fetchClientDiscountConfig({
+        transaction,
+        clientId,
+      });
       const chargeBreakdown = buildChargeBreakdown(
         pricingSnapshot,
         meteringSnapshot,
+        discountConfig,
       );
 
       const balanceSnapshot = await transaction.get(balanceRef);
@@ -1159,25 +1188,138 @@ function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
   return (utcTime - date.getTime()) / 60000;
 }
 
+async function fetchClientDiscountConfig(params: {
+  transaction: admin.firestore.Transaction;
+  clientId: string;
+}): Promise<ClientDiscountConfig> {
+  const { transaction, clientId } = params;
+  const userSnapshot = await transaction.get(firestore.doc(`users/${clientId}`));
+  const userData = userSnapshot.data();
+  if (userData) {
+    return parseDiscountConfig(userData);
+  }
+  logger.warn("Client profile missing for discount lookup.", { clientId });
+  return {};
+}
+
+function parseDiscountConfig(
+  data: FirebaseFirestore.DocumentData,
+): ClientDiscountConfig {
+  return {
+    discountPercentGlobal: parseOptionalPercent(data.discountPercentGlobal),
+    discountPercentByTime: parseOptionalPercent(data.discountPercentByTime),
+    discountPercentByDistance: parseOptionalPercent(data.discountPercentByDistance),
+    discountFixedCents: parseOptionalCents(data.discountFixedCents),
+  };
+}
+
+function parseOptionalPercent(value: unknown): number | undefined {
+  const parsed = typeof value === "number" ? value : Number.parseFloat(`${value}`);
+  if (Number.isNaN(parsed) || parsed <= 0) {
+    return undefined;
+  }
+  return Math.min(parsed, 100);
+}
+
+function parseOptionalCents(value: unknown): number | undefined {
+  const parsed = parseNumber(value);
+  if (parsed <= 0) {
+    return undefined;
+  }
+  return parsed;
+}
+
+function applyDiscounts(params: {
+  discountConfig: ClientDiscountConfig;
+  subtotalCents: number;
+  timeEligibleCents: number;
+  distanceEligibleCents: number;
+}): {
+  discountCents: number;
+  breakdown: TripChargeDiscountBreakdown;
+} {
+  const { discountConfig, subtotalCents, timeEligibleCents, distanceEligibleCents } =
+    params;
+  const percentGlobal = discountConfig.discountPercentGlobal;
+  const percentByTime = discountConfig.discountPercentByTime;
+  const percentByDistance = discountConfig.discountPercentByDistance;
+  const fixedCents = discountConfig.discountFixedCents;
+  let remaining = subtotalCents;
+
+  const globalDiscountCents =
+    percentGlobal != null ?
+      Math.min(remaining, Math.round(subtotalCents * (percentGlobal / 100))) :
+      0;
+  remaining -= globalDiscountCents;
+
+  const timeDiscountCents =
+    percentByTime != null ?
+      Math.min(remaining, Math.round(timeEligibleCents * (percentByTime / 100))) :
+      0;
+  remaining -= timeDiscountCents;
+
+  const distanceDiscountCents =
+    percentByDistance != null ?
+      Math.min(
+        remaining,
+        Math.round(distanceEligibleCents * (percentByDistance / 100)),
+      ) :
+      0;
+  remaining -= distanceDiscountCents;
+
+  const fixedDiscountCents =
+    fixedCents != null ? Math.min(remaining, fixedCents) : 0;
+  remaining -= fixedDiscountCents;
+
+  const discountTotalCents = subtotalCents - remaining;
+  return {
+    discountCents: discountTotalCents,
+    breakdown: {
+      discountPercentGlobal: percentGlobal,
+      discountPercentByTime: percentByTime,
+      discountPercentByDistance: percentByDistance,
+      discountFixedCents: fixedCents,
+      discountGlobalCents: globalDiscountCents,
+      discountTimeCents: timeDiscountCents,
+      discountDistanceCents: distanceDiscountCents,
+      discountFixedCentsApplied: fixedDiscountCents,
+      discountTotalCents,
+    },
+  };
+}
+
 function buildChargeBreakdown(
   pricing: TripPricingSnapshot,
   metering: TripMeteringSnapshot | null,
+  discountConfig: ClientDiscountConfig,
 ): TripChargeBreakdown {
   if (!metering) {
-    const totalCents = pricing.estimatedTotalCents ?? 0;
-    logger.warn("Metering snapshot missing, using estimate.", {totalCents});
+    const subtotalCents = pricing.estimatedTotalCents ?? 0;
+    logger.warn("Metering snapshot missing, using estimate.", {subtotalCents});
+    const { discountCents, breakdown } = applyDiscounts({
+      discountConfig,
+      subtotalCents,
+      timeEligibleCents: 0,
+      distanceEligibleCents: 0,
+    });
+    const totalCents = Math.max(subtotalCents - discountCents, 0);
     return {
       baseCents: pricing.baseCents,
       distanceCents: 0,
       timeCents: 0,
       waitCents: 0,
-      subtotalCents: totalCents,
+      penaltiesCents: 0,
+      subtotalCents,
       multiplierId: undefined,
       multiplierValue: 1,
+      multiplierChargeCents: 0,
+      discountCents,
+      discountBreakdown: breakdown,
       totalCents,
       totalDistanceKm: 0,
       totalMinutes: 0,
       totalWaitMinutes: 0,
+      hasMeteringData: false,
       calculatedFrom: "estimate",
     };
   }
@@ -1185,27 +1327,49 @@ function buildChargeBreakdown(
   const distanceCents = Math.round(pricing.perKmCents * metering.totalDistanceKm);
   const timeCents = pricing.perMinCents * metering.totalMinutes;
   const waitCents = pricing.perWaitMinCents * metering.totalWaitMinutes;
-  const subtotalCents =
+  const baseSubtotalCents =
     pricing.baseCents + distanceCents + timeCents + waitCents;
 
   const multiplierValue =
     metering.activeMultiplierId ?
       pricing.multipliers[metering.activeMultiplierId] ?? 1 :
       1;
-  const totalCents = Math.round(subtotalCents * multiplierValue);
+  const subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
+  const multiplierChargeCents = subtotalCents - baseSubtotalCents;
+  const { discountCents, breakdown } = applyDiscounts({
+    discountConfig,
+    subtotalCents,
+    timeEligibleCents: Math.round((timeCents + waitCents) * multiplierValue),
+    distanceEligibleCents: Math.round(distanceCents * multiplierValue),
+  });
+  const totalCents = Math.max(subtotalCents - discountCents, 0);
+
+  if (discountCents > 0) {
+    logger.info("Trip discount applied.", {
+      discountCents,
+      subtotalCents,
+      totalCents,
+      discountConfig,
+    });
+  }
 
   return {
     baseCents: pricing.baseCents,
     distanceCents,
     timeCents,
     waitCents,
+    penaltiesCents: 0,
     subtotalCents,
     multiplierId: metering.activeMultiplierId,
     multiplierValue,
+    multiplierChargeCents,
+    discountCents,
+    discountBreakdown: breakdown,
     totalCents,
     totalDistanceKm: metering.totalDistanceKm,
     totalMinutes: metering.totalMinutes,
     totalWaitMinutes: metering.totalWaitMinutes,
+    hasMeteringData: true,
     calculatedFrom: "metering",
   };
 }

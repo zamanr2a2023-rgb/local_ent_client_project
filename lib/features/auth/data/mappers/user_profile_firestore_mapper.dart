@@ -21,6 +21,13 @@ class UserProfileFirestoreMapper {
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       isActive: json['isActive'] as bool? ?? false,
+      discountPercentGlobal:
+          (json['discountPercentGlobal'] as num?)?.toDouble(),
+      discountPercentByTime:
+          (json['discountPercentByTime'] as num?)?.toDouble(),
+      discountPercentByDistance:
+          (json['discountPercentByDistance'] as num?)?.toDouble(),
+      discountFixedCents: json['discountFixedCents'] as int?,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -32,6 +39,14 @@ class UserProfileFirestoreMapper {
       'name': profile.name,
       'phone': profile.phone,
       'isActive': profile.isActive,
+      if (profile.discountPercentGlobal != null)
+        'discountPercentGlobal': profile.discountPercentGlobal,
+      if (profile.discountPercentByTime != null)
+        'discountPercentByTime': profile.discountPercentByTime,
+      if (profile.discountPercentByDistance != null)
+        'discountPercentByDistance': profile.discountPercentByDistance,
+      if (profile.discountFixedCents != null)
+        'discountFixedCents': profile.discountFixedCents,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -43,6 +58,14 @@ class UserProfileFirestoreMapper {
       'name': profile.name,
       'phone': profile.phone,
       'isActive': profile.isActive,
+      if (profile.discountPercentGlobal != null)
+        'discountPercentGlobal': profile.discountPercentGlobal,
+      if (profile.discountPercentByTime != null)
+        'discountPercentByTime': profile.discountPercentByTime,
+      if (profile.discountPercentByDistance != null)
+        'discountPercentByDistance': profile.discountPercentByDistance,
+      if (profile.discountFixedCents != null)
+        'discountFixedCents': profile.discountFixedCents,
       if (profile.createdAt != null)
         'createdAt': Timestamp.fromDate(profile.createdAt!),
       'updatedAt': FieldValue.serverTimestamp(),
