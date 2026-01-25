@@ -14,6 +14,7 @@ class DriverLocationMapper {
       latitude: latitude,
       longitude: longitude,
       updatedAt: _asDateTime(data['updatedAt'] ?? data['timestamp']),
+      lastUpdatedAt: _asDateTime(data['lastUpdatedAt']),
       heading: _asDouble(data['heading']),
       speed: _asDouble(data['speed']),
     );
@@ -27,6 +28,8 @@ class DriverLocationMapper {
       if (location.speed != null) 'speed': location.speed,
       if (location.updatedAt != null)
         'updatedAt': location.updatedAt!.millisecondsSinceEpoch,
+      if (location.lastUpdatedAt != null)
+        'lastUpdatedAt': location.lastUpdatedAt!.millisecondsSinceEpoch,
     };
   }
 

@@ -33,6 +33,7 @@ import '../usecases/get_trips_status.dart';
 import '../usecases/get_trip_events.dart';
 import '../usecases/get_trip_path_route.dart';
 import '../usecases/build_trip_receipt.dart';
+import '../usecases/is_active_trip_state.dart';
 import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
 import '../usecases/request_trip_extension.dart';
@@ -143,6 +144,10 @@ final canCancelTripProvider = Provider<CanCancelTrip>((ref) {
 
 final canDriverCancelTripProvider = Provider<CanDriverCancelTrip>((ref) {
   return const CanDriverCancelTrip();
+});
+
+final isActiveTripStateProvider = Provider<IsActiveTripState>((ref) {
+  return const IsActiveTripState();
 });
 
 final getTripCancellationQuoteProvider = Provider<GetTripCancellationQuote>((

@@ -7,6 +7,8 @@ import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../domain/providers/driver_domain_providers.dart';
+import '../../domain/services/driver_location_sharing_coordinator.dart';
+import '../../domain/usecases/get_driver_status_for_driver.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_actor.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
@@ -107,6 +109,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.tripPathRecorder,
     required this.canDriverCancelTrip,
     required this.cancelTrip,
+    required this.getDriverStatusForDriver,
+    required this.locationSharingCoordinator,
   }) : super(DriverActiveTripState.initial()) {
     _subscribe();
   }
@@ -123,6 +127,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final TripPathRecorder tripPathRecorder;
   final CanDriverCancelTrip canDriverCancelTrip;
   final CancelTrip cancelTrip;
+  final GetDriverStatusForDriver getDriverStatusForDriver;
+  final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   StreamSubscription<Trip?>? _tripSubscription;
   StreamSubscription<DriverLocation?>? _locationSubscription;
@@ -148,6 +154,15 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       'A observar viagem ativa do motorista $driverId.',
       name: 'DriverActiveTripController',
     );
+    locationSharingCoordinator.setDriverContext(driverId).catchError((error) {
+      developer.log(
+        'Erro ao iniciar coordenação de localização: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        errorType: DriverActiveTripErrorType.locationFailed,
+      );
+    });
     _tripSubscription?.cancel();
     _tripSubscription = watchActiveTripForDriver(driverId).listen(
       _handleTrip,
@@ -181,6 +196,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     if (trip == null) {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
+      _syncLocationSharing(null);
       tripMeteringTracker.handleTripUpdate(trip: null, actorId: _driverId);
       tripPathRecorder.handleTripUpdate(trip: null);
       state = state.copyWith(
@@ -200,6 +216,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       canCancelTrip: canDriverCancelTrip(trip.state),
       clearError: true,
     );
+    _syncLocationSharing(trip);
     tripMeteringTracker.handleTripUpdate(trip: trip, actorId: _driverId);
     tripPathRecorder.handleTripUpdate(trip: trip);
     _refreshRoute(trip, state.driverLocation);
@@ -225,6 +242,32 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
         );
       }
       _refreshRoute(trip, location);
+    }
+  }
+
+  Future<void> _syncLocationSharing(Trip? trip) async {
+    final driverId = _driverId;
+    if (driverId == null) {
+      return;
+    }
+    try {
+      if (trip == null) {
+        final status = await getDriverStatusForDriver(driverId);
+        await locationSharingCoordinator.updateAvailability(
+          status?.isAvailable ?? false,
+        );
+        await locationSharingCoordinator.updateTripState(null);
+        return;
+      }
+      await locationSharingCoordinator.updateTripState(trip.state);
+    } catch (error) {
+      developer.log(
+        'Erro ao sincronizar partilha de localização: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        errorType: DriverActiveTripErrorType.locationFailed,
+      );
     }
   }
 
@@ -432,18 +475,21 @@ final driverActiveTripControllerProvider =
     StateNotifierProvider<DriverActiveTripController, DriverActiveTripState>((
       ref,
     ) {
-      return DriverActiveTripController(
-        getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-        watchActiveTripForDriver: ref.watch(watchActiveTripForDriverProvider),
-        watchDriverLocation: ref.watch(watchDriverLocationProvider),
+  return DriverActiveTripController(
+    getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+    watchActiveTripForDriver: ref.watch(watchActiveTripForDriverProvider),
+    watchDriverLocation: ref.watch(watchDriverLocationProvider),
         getTripRoute: ref.watch(getTripRouteProvider),
         markDriverArrived: ref.watch(markDriverArrivedProvider),
         markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
         respondTripExtension: ref.watch(respondTripExtensionProvider),
         startTrip: ref.watch(startTripProvider),
-        tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
-        tripPathRecorder: ref.watch(tripPathRecorderProvider),
-        canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
-        cancelTrip: ref.watch(cancelTripProvider),
-      );
-    });
+    tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
+    tripPathRecorder: ref.watch(tripPathRecorderProvider),
+    canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
+    cancelTrip: ref.watch(cancelTripProvider),
+    getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
+    locationSharingCoordinator:
+        ref.watch(driverLocationSharingCoordinatorProvider),
+  );
+});

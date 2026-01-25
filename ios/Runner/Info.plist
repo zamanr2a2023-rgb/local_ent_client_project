@@ -25,7 +25,11 @@
 	<key>GMSApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>We use your location to show nearby drivers and trip progress.</string>
+	<string>Usamos a tua localização para mostrar motoristas próximos e o progresso da viagem.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Permitimos localização em segundo plano para manter a viagem atualizada.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Permitimos localização em segundo plano para manter a viagem atualizada.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -49,5 +53,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 </dict>
 </plist>

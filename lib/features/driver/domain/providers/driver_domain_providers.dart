@@ -4,11 +4,14 @@ import '../repositories/driver_repository.dart';
 import '../repositories/driver_device_location_repository.dart';
 import '../repositories/driver_location_repository.dart';
 import '../repositories/driver_status_store.dart';
+import '../services/driver_location_sharing_coordinator.dart';
 import '../usecases/driver_location_streamer.dart';
 import '../usecases/get_driver_status.dart';
 import '../usecases/get_driver_status_for_driver.dart';
 import '../usecases/save_driver_status_for_driver.dart';
+import '../usecases/should_share_driver_location.dart';
 import '../usecases/watch_driver_location.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
 
 final driverRepositoryProvider = Provider<DriverRepository>((ref) {
   throw UnimplementedError('DriverRepository deve ser fornecido.');
@@ -48,6 +51,19 @@ final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
   return DriverLocationStreamer(
     ref.watch(driverDeviceLocationRepositoryProvider),
     ref.watch(driverLocationRepositoryProvider),
+  );
+});
+
+final shouldShareDriverLocationProvider =
+    Provider<ShouldShareDriverLocation>((ref) {
+  return ShouldShareDriverLocation(ref.watch(isActiveTripStateProvider));
+});
+
+final driverLocationSharingCoordinatorProvider =
+    Provider<DriverLocationSharingCoordinator>((ref) {
+  return DriverLocationSharingCoordinator(
+    streamer: ref.watch(driverLocationStreamerProvider),
+    shouldShareDriverLocation: ref.watch(shouldShareDriverLocationProvider),
   );
 });
 

@@ -6,7 +6,7 @@ import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_status.dart';
 import '../../domain/providers/driver_domain_providers.dart';
-import '../../domain/usecases/driver_location_streamer.dart';
+import '../../domain/services/driver_location_sharing_coordinator.dart';
 import '../../domain/usecases/get_driver_status_for_driver.dart';
 import '../../domain/usecases/save_driver_status_for_driver.dart';
 
@@ -59,7 +59,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     required this.getCurrentUserId,
     required this.getDriverStatusForDriver,
     required this.saveDriverStatusForDriver,
-    required this.locationStreamer,
+    required this.locationSharingCoordinator,
   }) : super(DriverHomeState.initial()) {
     _loadInitialState();
   }
@@ -67,7 +67,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   final GetCurrentUserId getCurrentUserId;
   final GetDriverStatusForDriver getDriverStatusForDriver;
   final SaveDriverStatusForDriver saveDriverStatusForDriver;
-  final DriverLocationStreamer locationStreamer;
+  final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   String? _driverId;
 
@@ -91,16 +91,16 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     }
     _driverId = driverId;
     try {
+      await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
+      await locationSharingCoordinator.updateAvailability(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
         clearError: true,
+        isStreaming: locationSharingCoordinator.isStreaming,
       );
-      if (isAvailable) {
-        await _startStreaming(driverId);
-      }
     } catch (error) {
       developer.log(
         'Erro ao carregar estado do motorista: $error',
@@ -132,15 +132,11 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         driverId,
         DriverStatus(isAvailable: isAvailable),
       );
-      if (isAvailable) {
-        await _startStreaming(driverId);
-      } else {
-        await locationStreamer.stop();
-      }
+      await locationSharingCoordinator.updateAvailability(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
-        isStreaming: locationStreamer.isRunning,
+        isStreaming: locationSharingCoordinator.isStreaming,
       );
     } catch (error) {
       developer.log(
@@ -153,26 +149,6 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       );
     }
   }
-
-  Future<void> _startStreaming(String driverId) async {
-    try {
-      await locationStreamer.start(
-        driverId: driverId,
-        interval: const Duration(seconds: 30),
-        distanceThresholdMeters: 25,
-      );
-      state = state.copyWith(isStreaming: true);
-    } catch (error) {
-      developer.log(
-        'Erro ao iniciar streaming de localização: $error',
-        name: 'DriverHomeController',
-      );
-      state = state.copyWith(
-        isStreaming: false,
-        errorType: DriverHomeErrorType.locationFailed,
-      );
-    }
-  }
 }
 
 final driverHomeControllerProvider =
@@ -181,6 +157,7 @@ final driverHomeControllerProvider =
     getCurrentUserId: ref.watch(getCurrentUserIdProvider),
     getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
     saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
-    locationStreamer: ref.watch(driverLocationStreamerProvider),
+    locationSharingCoordinator:
+        ref.watch(driverLocationSharingCoordinatorProvider),
   );
 });
