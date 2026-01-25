@@ -20,7 +20,6 @@ const users = {
     name: 'Motorista QA 1',
     phone: '+351910000011',
     isActive: true,
-    availability: true,
   },
   driverTwo: {
     email: 'driver2.qa@localtransport.test',
@@ -29,7 +28,6 @@ const users = {
     name: 'Motorista QA 2',
     phone: '+351910000022',
     isActive: true,
-    availability: true,
   },
   clientOne: {
     email: 'cliente1.qa@localtransport.test',
@@ -74,21 +72,10 @@ const balances = {
 const vehicle = {
   id: 'vehicle_mvp_1',
   plate: 'AA-00-BB',
-  model: 'Dacia Sandero',
-  capacity: 4,
+  make: 'Dacia',
+  model: 'Sandero',
+  color: 'Branco',
   isActive: true,
-  notes: 'Veículo MVP QA',
-  defaultTransportType: {
-    id: 'economy',
-    name: 'Economy',
-  },
-};
-
-const cancellationPolicy = {
-  preArrivalFeeCents: 150,
-  postArrivalFeeCents: 300,
-  noShowFeeCents: 500,
-  noShowMinutes: 8,
 };
 
 function resolveProjectId() {
@@ -139,13 +126,6 @@ function resolveDatabaseUrl(projectId) {
   return undefined;
 }
 
-function formatDate(date) {
-  const year = date.getUTCFullYear().toString().padStart(4, '0');
-  const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
-  const day = date.getUTCDate().toString().padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 async function ensureUser(profile) {
   let userRecord;
   try {
@@ -186,25 +166,17 @@ async function upsertUserProfile(uid, profile) {
   const createdAt = existing?.createdAt || admin.firestore.FieldValue.serverTimestamp();
 
   const payload = {
+    uid,
     role: profile.role,
     name: profile.name,
     phone: profile.phone,
     isActive: profile.isActive,
-    availability: profile.availability,
     createdAt,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   };
 
   await userRef.set(payload, { merge: true });
   console.log(`Seed MVP: perfil gravado para ${uid}.`);
-}
-
-async function upsertDriverStatus(driverId) {
-  await admin
-    .firestore()
-    .doc(`drivers/${driverId}/status`)
-    .set({ isAvailable: true }, { merge: true });
-  console.log(`Seed MVP: estado do motorista ${driverId} atualizado.`);
 }
 
 async function upsertBalance(clientId, balance) {
@@ -220,16 +192,20 @@ async function upsertBalance(clientId, balance) {
 }
 
 async function upsertVehicle(driverId) {
+  const vehicleRef = admin.firestore().doc(`vehicles/${vehicle.id}`);
+  const snapshot = await vehicleRef.get();
+  const existing = snapshot.data();
+  const createdAt = existing?.createdAt || admin.firestore.FieldValue.serverTimestamp();
+
   await admin.firestore().doc(`vehicles/${vehicle.id}`).set(
     {
       driverId,
       plate: vehicle.plate,
+      make: vehicle.make,
       model: vehicle.model,
-      capacity: vehicle.capacity,
+      color: vehicle.color,
       isActive: vehicle.isActive,
-      notes: vehicle.notes,
-      defaultTransportType: vehicle.defaultTransportType,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
     { merge: true },
@@ -237,46 +213,38 @@ async function upsertVehicle(driverId) {
   console.log(`Seed MVP: veículo ${vehicle.id} gravado.`);
 }
 
+async function upsertDriverVehicleAssignment(driverId) {
+  await admin.firestore().doc(`driverVehicleAssignments/${driverId}`).set(
+    {
+      vehicleId: vehicle.id,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  console.log(`Seed MVP: associação veículo-motorista gravada para ${driverId}.`);
+}
+
 async function upsertTariff() {
-  const holidayDate = formatDate(new Date());
-  await admin.firestore().doc('tariffs/default').set(
+  const tariffRef = admin.firestore().doc('tariffs/default');
+  const snapshot = await tariffRef.get();
+  const existing = snapshot.data();
+  const createdAt = existing?.createdAt || admin.firestore.FieldValue.serverTimestamp();
+
+  await tariffRef.set(
     {
       baseCents: 250,
       perKmCents: 120,
       perMinCents: 30,
       perWaitMinCents: 10,
-      penaltyFees: {
-        lateCancellationCents: 250,
-        noShowCents: 500,
+      multipliers: {
+        holiday: 1.5,
       },
-      multiplierRules: [
-        {
-          id: 'holiday',
-          type: 'holiday',
-          multiplier: 1.5,
-          holidayDates: [holidayDate],
-        },
-      ],
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
     { merge: true },
   );
-  console.log(`Seed MVP: tarifa default com feriado ${holidayDate} gravada.`);
-}
-
-async function upsertCancellationPolicy() {
-  await admin
-    .firestore()
-    .doc('config/cancellation_policy')
-    .set(
-      {
-        ...cancellationPolicy,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  console.log('Seed MVP: política de cancelamento gravada.');
+  console.log('Seed MVP: tarifa default gravada.');
 }
 
 async function upsertDriverLocations(driverIds) {
@@ -294,19 +262,9 @@ async function upsertDriverLocations(driverIds) {
     Object.entries(driverIds).map(async ([key, driverId]) => {
       const location = driverLocations[key];
       if (!location) {
+        console.warn(`Seed MVP: localização não definida para ${key}.`);
         return;
       }
-      await admin
-        .firestore()
-        .doc(`driverLocations/${driverId}`)
-        .set(
-          {
-            latitude: location.lat,
-            longitude: location.lng,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
 
       if (realtimeDb) {
         await realtimeDb.ref(`driverLocations/${driverId}`).set({
@@ -345,15 +303,12 @@ async function run() {
   await upsertUserProfile(clientOneId, users.clientOne);
   await upsertUserProfile(clientTwoId, users.clientTwo);
 
-  await upsertDriverStatus(driverOneId);
-  await upsertDriverStatus(driverTwoId);
-
   await upsertBalance(clientOneId, balances.clientOne);
   await upsertBalance(clientTwoId, balances.clientTwo);
 
   await upsertVehicle(driverOneId);
+  await upsertDriverVehicleAssignment(driverOneId);
   await upsertTariff();
-  await upsertCancellationPolicy();
 
   await upsertDriverLocations({
     driverOne: driverOneId,
