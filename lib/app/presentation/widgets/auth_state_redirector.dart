@@ -19,8 +19,7 @@ class _AuthStateRedirectorState extends ConsumerState<AuthStateRedirector> {
   bool _hasRedirected = false;
 
   @override
-  void initState() {
-    super.initState();
+  Widget build(BuildContext context) {
     ref.listen(authStatusProvider, (previous, next) {
       final status = next.asData?.value;
       if (status == null || status.isAvailable) {
@@ -43,10 +42,6 @@ class _AuthStateRedirectorState extends ConsumerState<AuthStateRedirector> {
         (route) => false,
       );
     });
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return widget.child;
   }
 }
