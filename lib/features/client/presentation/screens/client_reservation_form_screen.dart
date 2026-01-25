@@ -33,15 +33,28 @@ class _ClientReservationFormScreenState
       return;
     }
     _initialized = true;
-    final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is Reservation) {
-      _editingReservation = args;
-      ref
-          .read(reservationDraftProvider.notifier)
-          .loadFromReservation(args);
-    } else {
-      ref.read(reservationDraftProvider.notifier).clear();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Reservation) {
+        _editingReservation = args;
+        ref
+            .read(reservationDraftProvider.notifier)
+            .loadFromReservation(args);
+        developer.log(
+          'Rascunho de reserva carregado para edição.',
+          name: 'ClientReservationFormScreen',
+        );
+      } else {
+        ref.read(reservationDraftProvider.notifier).clear();
+        developer.log(
+          'Rascunho de reserva iniciado para nova reserva.',
+          name: 'ClientReservationFormScreen',
+        );
+      }
+    });
   }
 
   @override
