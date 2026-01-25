@@ -41,6 +41,8 @@ const RESERVATION_ACTIVATION_HOUR = 5;
 const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
+const EVENT_REMINDER_WINDOW_MINUTES = 30;
+const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
 const ACTIVE_TRIP_STATUSES = [
   "DRIVER_ASSIGNED",
   "DRIVER_ACCEPTED",
@@ -143,6 +145,17 @@ type TripChargeBreakdown = {
   totalWaitMinutes: number;
   hasMeteringData: boolean;
   calculatedFrom: "metering" | "estimate";
+};
+
+type ScheduledEventSnapshot = {
+  targetType?: string;
+  targetId?: string;
+  title?: string;
+  message?: string;
+  scheduledAt?: admin.firestore.Timestamp;
+  status?: string;
+  reminder30SentAt?: admin.firestore.Timestamp;
+  reminder15SentAt?: admin.firestore.Timestamp;
 };
 
 export const assignDriverOnTripCreation = onDocumentCreated(
@@ -544,6 +557,114 @@ export const activateReservationsForDay = onSchedule(
           reason: "trip_creation_failed",
         });
       }
+    }
+  },
+);
+
+export const sendScheduledEventNotifications = onSchedule(
+  {
+    schedule: "* * * * *",
+    timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+    region: "europe-southwest1",
+  },
+  async () => {
+    const now = new Date();
+    const windowEnd = new Date(
+      now.getTime() + EVENT_REMINDER_WINDOW_MINUTES * 60 * 1000,
+    );
+    logger.info("Checking scheduled events for reminders.", {
+      now: now.toISOString(),
+      windowEnd: windowEnd.toISOString(),
+    });
+
+    const snapshot = await firestore
+      .collection("events")
+      .where("status", "==", "scheduled")
+      .where(
+        "scheduledAt",
+        ">=",
+        admin.firestore.Timestamp.fromDate(now),
+      )
+      .where(
+        "scheduledAt",
+        "<=",
+        admin.firestore.Timestamp.fromDate(windowEnd),
+      )
+      .get();
+
+    if (snapshot.empty) {
+      logger.info("No scheduled events within reminder window.");
+      return;
+    }
+
+    const driverIds = await fetchDriverIdsForAlerts();
+
+    for (const doc of snapshot.docs) {
+      const eventId = doc.id;
+      const data = doc.data() as ScheduledEventSnapshot;
+      const scheduledAt = data.scheduledAt?.toDate?.();
+      if (!scheduledAt) {
+        logger.warn("Scheduled event missing date.", { eventId });
+        continue;
+      }
+      const diffMinutes =
+        (scheduledAt.getTime() - now.getTime()) / (1000 * 60);
+      if (diffMinutes <= 0) {
+        continue;
+      }
+
+      const shouldSend30 =
+        diffMinutes <= EVENT_REMINDER_WINDOW_MINUTES &&
+        diffMinutes > EVENT_REMINDER_SECOND_WINDOW_MINUTES &&
+        !data.reminder30SentAt;
+      const shouldSend15 =
+        diffMinutes <= EVENT_REMINDER_SECOND_WINDOW_MINUTES &&
+        !data.reminder15SentAt;
+
+      if (!shouldSend30 && !shouldSend15) {
+        continue;
+      }
+
+      const title = data.title ?? "Evento agendado";
+      const body = data.message ?? "Tens um evento agendado em breve.";
+
+      if (data.targetType === "broadcast") {
+        await notifyDrivers(driverIds, {
+          title,
+          body,
+          data: { eventId },
+        });
+      } else if (data.targetType === "driver" && data.targetId) {
+        await notifyDriver(data.targetId, {
+          title,
+          body,
+          data: { eventId },
+        });
+      } else {
+        logger.info("Scheduled event target not supported for reminders.", {
+          eventId,
+          targetType: data.targetType,
+        });
+        continue;
+      }
+
+      const updates: Record<string, admin.firestore.FieldValue> = {};
+      if (shouldSend30) {
+        updates.reminder30SentAt =
+          admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (shouldSend15) {
+        updates.reminder15SentAt =
+          admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (Object.keys(updates).length > 0) {
+        await firestore.doc(`events/${eventId}`).update(updates);
+      }
+      logger.info("Event reminder sent.", {
+        eventId,
+        reminder30: shouldSend30,
+        reminder15: shouldSend15,
+      });
     }
   },
 );
@@ -1400,6 +1521,23 @@ async function notifyDriver(
   logger.info("Driver notification sent.", { driverId, tokens: tokens.length });
 }
 
+async function notifyDrivers(
+  driverIds: string[],
+  message: {
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+  },
+): Promise<void> {
+  if (driverIds.length === 0) {
+    logger.warn("No drivers found for broadcast notification.");
+    return;
+  }
+  await Promise.all(
+    driverIds.map((driverId) => notifyDriver(driverId, message)),
+  );
+}
+
 async function notifyClientUnfulfilled(
   clientId: string,
   tripId: string,
@@ -1448,6 +1586,18 @@ async function notifyClientReservationFailed(
     clientId,
     reservationId,
   });
+}
+
+async function fetchDriverIdsForAlerts(): Promise<string[]> {
+  const snapshot = await firestore
+    .collection("users")
+    .where("role", "==", "driver")
+    .get();
+  if (snapshot.empty) {
+    logger.warn("No drivers found for alerts.");
+    return [];
+  }
+  return snapshot.docs.map((doc) => doc.id);
 }
 
 async function fetchUserTokens(userId: string): Promise<string[]> {

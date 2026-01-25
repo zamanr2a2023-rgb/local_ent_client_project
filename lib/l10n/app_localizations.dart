@@ -3156,6 +3156,138 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Sem eventos registados.'**
   String get driverTripDetailTimelineEmpty;
+
+  /// No description provided for @driverDailyEventsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Eventos do dia'**
+  String get driverDailyEventsTitle;
+
+  /// No description provided for @driverDailyEventsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agenda de hoje'**
+  String get driverDailyEventsHeadline;
+
+  /// No description provided for @driverDailyEventsEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem eventos para hoje'**
+  String get driverDailyEventsEmptyTitle;
+
+  /// No description provided for @driverDailyEventsEmptyBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Assim que existirem eventos ou reservas atribuídas, aparecem aqui.'**
+  String get driverDailyEventsEmptyBody;
+
+  /// No description provided for @driverDailyEventsSectionEvents.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Eventos'**
+  String get driverDailyEventsSectionEvents;
+
+  /// No description provided for @driverDailyEventsSectionReservations.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reservas'**
+  String get driverDailyEventsSectionReservations;
+
+  /// No description provided for @driverDailyEventsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver eventos do dia'**
+  String get driverDailyEventsAction;
+
+  /// No description provided for @adminEventsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Eventos e alertas'**
+  String get adminEventsTitle;
+
+  /// No description provided for @adminEventsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Envie lembretes e avisos para motoristas.'**
+  String get adminEventsDescription;
+
+  /// No description provided for @adminEventsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Criar evento'**
+  String get adminEventsHeadline;
+
+  /// No description provided for @adminEventsTargetLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino do alerta'**
+  String get adminEventsTargetLabel;
+
+  /// No description provided for @adminEventsTargetBroadcast.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todos os motoristas'**
+  String get adminEventsTargetBroadcast;
+
+  /// No description provided for @adminEventsTargetDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista específico'**
+  String get adminEventsTargetDriver;
+
+  /// No description provided for @adminEventsDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar motorista'**
+  String get adminEventsDriverLabel;
+
+  /// No description provided for @adminEventsTitleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Título'**
+  String get adminEventsTitleLabel;
+
+  /// No description provided for @adminEventsMessageLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mensagem'**
+  String get adminEventsMessageLabel;
+
+  /// No description provided for @adminEventsScheduleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agendar envio'**
+  String get adminEventsScheduleLabel;
+
+  /// No description provided for @adminEventsSubmitLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar alerta'**
+  String get adminEventsSubmitLabel;
+
+  /// No description provided for @adminEventsLoadingDrivers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar motoristas...'**
+  String get adminEventsLoadingDrivers;
+
+  /// No description provided for @adminEventsDriversLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os motoristas.'**
+  String get adminEventsDriversLoadError;
+
+  /// No description provided for @adminEventsSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Evento agendado com sucesso.'**
+  String get adminEventsSuccess;
+
+  /// No description provided for @retryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get retryAction;
 }
 
 class _AppLocalizationsDelegate

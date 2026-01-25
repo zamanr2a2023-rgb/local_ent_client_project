@@ -45,6 +45,12 @@ class DriverHomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.list_alt),
             onPressed: () => Navigator.of(context).pushNamed('/driver/trips'),
           ),
+          IconButton(
+            tooltip: l10n.driverDailyEventsAction,
+            icon: const Icon(Icons.event_note),
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/driver/daily-events'),
+          ),
           SettingsActionButton(tooltip: l10n.settingsAction),
         ],
       ),

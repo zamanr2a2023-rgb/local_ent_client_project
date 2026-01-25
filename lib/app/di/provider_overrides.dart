@@ -21,6 +21,9 @@ import '../../features/driver/data/providers/driver_device_location_repository_p
 import '../../features/driver/data/providers/driver_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_status_store_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
+import '../../features/events/data/providers/scheduled_event_id_generator_provider.dart';
+import '../../features/events/data/providers/scheduled_event_repository_provider.dart';
+import '../../features/events/domain/providers/events_domain_providers.dart';
 import '../../features/fleet/data/providers/vehicle_id_generator_provider.dart';
 import '../../features/fleet/data/providers/vehicle_repository_provider.dart';
 import '../../features/fleet/domain/providers/vehicle_domain_providers.dart';
@@ -98,6 +101,12 @@ List<Override> buildProviderOverrides() {
     }),
     driverStatusStoreProvider.overrideWith((ref) {
       return ref.watch(driverStatusStoreImplementationProvider);
+    }),
+    scheduledEventRepositoryProvider.overrideWith((ref) {
+      return ref.watch(scheduledEventRepositoryImplementationProvider);
+    }),
+    scheduledEventIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(scheduledEventIdGeneratorImplementationProvider);
     }),
     vehicleRepositoryProvider.overrideWith((ref) {
       return ref.watch(vehicleRepositoryImplementationProvider);

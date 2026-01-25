@@ -12,4 +12,6 @@ class AppColors {
   static const Color divider = Color(0xFFE3E8ED);
   static const Color icon = Color(0xFF1C2A33);
   static const Color overlay = Color(0x1A1C2A33);
+  static const Color error = Color(0xFFE53935);
+  static const Color success = Color(0xFF2E7D32);
 }

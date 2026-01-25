@@ -23,10 +23,12 @@ import '../features/client/presentation/screens/client_trip_preview_screen.dart'
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
 import '../features/client/presentation/screens/client_trips_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
+import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
 import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
 import '../features/driver/presentation/screens/driver_trips_screen.dart';
 import '../features/admin/presentation/screens/admin_audit_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
+import '../features/admin/presentation/screens/admin_events_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
 import '../features/admin/presentation/screens/admin_reports_screen.dart';
@@ -99,6 +101,7 @@ class LocalTransportApp extends StatelessWidget {
       routes: {
         '/admin/audit': (_) => const AdminAuditScreen(),
         '/admin/balances': (_) => const AdminBalancesScreen(),
+        '/admin/events': (_) => const AdminEventsScreen(),
         '/admin/fleet': (_) => const AdminFleetScreen(),
         '/admin/home': (_) => const AdminHomeShell(),
         '/admin/reports': (_) => const AdminReportsScreen(),
@@ -121,6 +124,7 @@ class LocalTransportApp extends StatelessWidget {
         '/client/trip/transport': (_) => const ClientTripTransportScreen(),
         '/client/trip/preview': (_) => const ClientTripPreviewScreen(),
         '/client/trip/confirm': (_) => const ClientTripNextStepScreen(),
+        '/driver/daily-events': (_) => const DriverDailyEventsScreen(),
         '/driver/home': (_) => const DriverHomeScreen(),
         '/driver/trips': (_) => const DriverTripsScreen(),
         '/onboarding': (_) => const OnboardingScreen(),

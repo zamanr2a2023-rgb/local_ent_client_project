@@ -550,5 +550,27 @@
     }
   },
   "driverTripDetailTimelineTitle": "Linha do tempo",
-  "driverTripDetailTimelineEmpty": "Sem eventos registados."
+  "driverTripDetailTimelineEmpty": "Sem eventos registados.",
+  "driverDailyEventsTitle": "Eventos do dia",
+  "driverDailyEventsHeadline": "Agenda de hoje",
+  "driverDailyEventsEmptyTitle": "Sem eventos para hoje",
+  "driverDailyEventsEmptyBody": "Assim que existirem eventos ou reservas atribuídas, aparecem aqui.",
+  "driverDailyEventsSectionEvents": "Eventos",
+  "driverDailyEventsSectionReservations": "Reservas",
+  "driverDailyEventsAction": "Ver eventos do dia",
+  "adminEventsTitle": "Eventos e alertas",
+  "adminEventsDescription": "Envie lembretes e avisos para motoristas.",
+  "adminEventsHeadline": "Criar evento",
+  "adminEventsTargetLabel": "Destino do alerta",
+  "adminEventsTargetBroadcast": "Todos os motoristas",
+  "adminEventsTargetDriver": "Motorista específico",
+  "adminEventsDriverLabel": "Selecionar motorista",
+  "adminEventsTitleLabel": "Título",
+  "adminEventsMessageLabel": "Mensagem",
+  "adminEventsScheduleLabel": "Agendar envio",
+  "adminEventsSubmitLabel": "Enviar alerta",
+  "adminEventsLoadingDrivers": "A carregar motoristas...",
+  "adminEventsDriversLoadError": "Não foi possível carregar os motoristas.",
+  "adminEventsSuccess": "Evento agendado com sucesso.",
+  "retryAction": "Tentar novamente"
 }
