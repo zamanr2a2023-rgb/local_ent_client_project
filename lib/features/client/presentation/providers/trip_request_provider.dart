@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../pricing/domain/entities/tariff.dart';
-import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
+import '../../../pricing/domain/usecases/resolve_pricing_multiplier.dart';
 import '../../../trips/domain/entities/trip_location.dart';
 import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
 import '../../../trips/domain/entities/trip_request.dart';
@@ -42,15 +42,15 @@ class TripRequestController extends StateNotifier<TripRequestState> {
   TripRequestController({
     required RequestTrip requestTrip,
     required GetCurrentUserId getCurrentUserId,
-    required ResolveTariffMultiplier resolveTariffMultiplier,
+    required ResolvePricingMultiplier resolvePricingMultiplier,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
-       _resolveTariffMultiplier = resolveTariffMultiplier,
+       _resolvePricingMultiplier = resolvePricingMultiplier,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
   final GetCurrentUserId _getCurrentUserId;
-  final ResolveTariffMultiplier _resolveTariffMultiplier;
+  final ResolvePricingMultiplier _resolvePricingMultiplier;
 
   Future<void> submit({
     required TripDraft? draft,
@@ -99,9 +99,9 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       'A submeter pedido de viagem.',
       name: 'TripRequestController',
     );
-    final multiplierSelection = _resolveTariffMultiplier(
-      rules: tariff.multiplierRules,
+    final pricingMultiplier = await _resolvePricingMultiplier(
       tripStart: DateTime.now(),
+      transportMultiplier: draft.transportType!.multiplier,
     );
     final request = TripRequest(
       clientId: clientId,
@@ -126,8 +126,11 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         perWaitMinCents: tariff.perWaitMinCents,
         lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
         noShowFeeCents: tariff.penaltyFees.noShowCents,
-        appliedMultiplierId: multiplierSelection.id,
-        appliedMultiplier: multiplierSelection.multiplier,
+        appliedMultiplierId: pricingMultiplier.appliedRuleId ??
+            draft.transportType!.id,
+        appliedMultiplier: pricingMultiplier.effectiveMultiplier,
+        pricingScheduleId: pricingMultiplier.pricingScheduleId,
+        specialDayId: pricingMultiplier.specialDayId,
         estimatedTotalCents: estimatedTotalCents,
       ),
     );
@@ -155,6 +158,6 @@ final tripRequestProvider =
       return TripRequestController(
         requestTrip: ref.watch(requestTripProvider),
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-        resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
+        resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
       );
     });

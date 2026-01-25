@@ -7,6 +7,7 @@ import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/providers/pricing_domain_providers.dart';
 import '../../../pricing/domain/usecases/estimate_trip_price.dart';
 import '../../../pricing/domain/usecases/get_current_tariff.dart';
+import '../../../pricing/domain/usecases/resolve_pricing_multiplier.dart';
 import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
@@ -52,12 +53,12 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     required GetTripRoute getTripRoute,
     required GetCurrentTariff getCurrentTariff,
     required EstimateTripPrice estimateTripPrice,
-    required ResolveTariffMultiplier resolveTariffMultiplier,
+    required ResolvePricingMultiplier resolvePricingMultiplier,
     required TripDraft? draft,
   })  : _getTripRoute = getTripRoute,
         _getCurrentTariff = getCurrentTariff,
         _estimateTripPrice = estimateTripPrice,
-        _resolveTariffMultiplier = resolveTariffMultiplier,
+        _resolvePricingMultiplier = resolvePricingMultiplier,
         super(const TripPreviewState()) {
     unawaited(loadPreview(draft));
   }
@@ -65,7 +66,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
   final GetTripRoute _getTripRoute;
   final GetCurrentTariff _getCurrentTariff;
   final EstimateTripPrice _estimateTripPrice;
-  final ResolveTariffMultiplier _resolveTariffMultiplier;
+  final ResolvePricingMultiplier _resolvePricingMultiplier;
 
   Future<void> loadPreview(TripDraft? draft) async {
     if (draft == null ||
@@ -104,9 +105,13 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         ),
       );
       final tariff = await _getCurrentTariff();
-      final multiplierSelection = _resolveTariffMultiplier(
-        rules: tariff.multiplierRules,
+      final pricingMultiplier = await _resolvePricingMultiplier(
         tripStart: DateTime.now(),
+        transportMultiplier: draft.transportType!.multiplier,
+      );
+      final multiplierSelection = TariffMultiplierSelection(
+        id: pricingMultiplier.appliedRuleId,
+        multiplier: pricingMultiplier.effectiveMultiplier,
       );
       final estimatedTotalCents = _estimateTripPrice(
         tariff: tariff,
@@ -147,7 +152,7 @@ final tripPreviewProvider =
     getTripRoute: ref.watch(getTripRouteProvider),
     getCurrentTariff: ref.watch(getCurrentTariffProvider),
     estimateTripPrice: ref.watch(estimateTripPriceProvider),
-    resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
+    resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
     draft: draft,
   );
   ref.listen<TripDraft?>(tripDraftProvider, (previous, next) {

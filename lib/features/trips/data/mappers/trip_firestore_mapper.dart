@@ -74,6 +74,8 @@ class TripFirestoreMapper {
         appliedMultiplierId: value['appliedMultiplierId'] as String?,
         appliedMultiplier:
             (value['appliedMultiplier'] as num?)?.toDouble() ?? 1,
+        pricingScheduleId: value['pricingScheduleId'] as String?,
+        specialDayId: value['specialDayId'] as String?,
         multipliers: _mapMultipliers(value['multipliers']),
         estimatedTotalCents: value['estimatedTotalCents'] as int?,
       );
@@ -170,6 +172,10 @@ class TripFirestoreMapper {
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
+      if (snapshot.pricingScheduleId != null)
+        'pricingScheduleId': snapshot.pricingScheduleId,
+      if (snapshot.specialDayId != null)
+        'specialDayId': snapshot.specialDayId,
       'multipliers': snapshot.multipliers,
       if (snapshot.estimatedTotalCents != null)
         'estimatedTotalCents': snapshot.estimatedTotalCents,
