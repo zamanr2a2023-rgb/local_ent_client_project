@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/driver_repository.dart';
 import '../repositories/driver_device_location_repository.dart';
+import '../repositories/driver_heartbeat_store.dart';
 import '../repositories/driver_location_repository.dart';
 import '../repositories/driver_status_store.dart';
 import '../services/driver_location_sharing_coordinator.dart';
@@ -22,6 +23,10 @@ final driverLocationRepositoryProvider = Provider<DriverLocationRepository>((
   ref,
 ) {
   throw UnimplementedError('DriverLocationRepository deve ser fornecido.');
+});
+
+final driverHeartbeatStoreProvider = Provider<DriverHeartbeatStore>((ref) {
+  throw UnimplementedError('DriverHeartbeatStore deve ser fornecido.');
 });
 
 final driverDeviceLocationRepositoryProvider =
@@ -52,6 +57,7 @@ final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
   return DriverLocationStreamer(
     ref.watch(driverDeviceLocationRepositoryProvider),
     ref.watch(driverLocationRepositoryProvider),
+    ref.watch(driverHeartbeatStoreProvider),
   );
 });
 

@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/driver_status.dart';
 import '../../domain/repositories/driver_status_store.dart';
@@ -35,6 +37,7 @@ class DriverStatusStoreImpl implements DriverStatusStore {
       path: path,
       value: status,
       toFirestore: _mapper.toJson,
+      options: SetOptions(merge: true),
     );
   }
 

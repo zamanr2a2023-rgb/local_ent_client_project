@@ -43,6 +43,7 @@ const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const EVENT_REMINDER_WINDOW_MINUTES = 30;
 const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
+const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
 const ACTIVE_TRIP_STATUSES = [
   "DRIVER_ASSIGNED",
   "DRIVER_ACCEPTED",
@@ -157,6 +158,22 @@ type ScheduledEventSnapshot = {
   reminder30SentAt?: admin.firestore.Timestamp;
   reminder15SentAt?: admin.firestore.Timestamp;
 };
+
+function parseTimestampToDate(value: unknown): Date | null {
+  if (value instanceof admin.firestore.Timestamp) {
+    return value.toDate();
+  }
+  if (value instanceof Date) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed;
+    }
+  }
+  return null;
+}
 
 export const assignDriverOnTripCreation = onDocumentCreated(
   {
@@ -665,6 +682,72 @@ export const sendScheduledEventNotifications = onSchedule(
         reminder30: shouldSend30,
         reminder15: shouldSend15,
       });
+    }
+  },
+);
+
+export const monitorDriverHeartbeat = onSchedule(
+  {
+    schedule: "* * * * *",
+    timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+    region: "europe-southwest1",
+  },
+  async () => {
+    const cutoff = new Date(Date.now() - DRIVER_HEARTBEAT_STALE_MS);
+    logger.info("Checking driver heartbeat status.", {
+      cutoff: cutoff.toISOString(),
+    });
+
+    const snapshot = await firestore
+      .collection("users")
+      .where("role", "==", "driver")
+      .where("isActive", "==", true)
+      .where("availability", "==", true)
+      .get();
+
+    if (snapshot.empty) {
+      logger.info("No available drivers found for heartbeat monitoring.");
+      return;
+    }
+
+    for (const doc of snapshot.docs) {
+      const driverId = doc.id;
+      const statusSnapshot = await firestore.doc(`drivers/${driverId}/status`).get();
+      const statusData = statusSnapshot.data() ?? {};
+      const lastSeenValue = statusData.lastSeenAt;
+      const alertedAtValue = statusData.lastHeartbeatAlertAt;
+
+      const lastSeenAt = parseTimestampToDate(lastSeenValue);
+      const lastAlertAt = parseTimestampToDate(alertedAtValue);
+
+      if (lastAlertAt && lastAlertAt > cutoff) {
+        continue;
+      }
+
+      const isStale = !lastSeenAt || lastSeenAt < cutoff;
+      if (!isStale) {
+        continue;
+      }
+
+      logger.warn("Driver heartbeat is stale.", {
+        driverId,
+        lastSeenAt: lastSeenAt?.toISOString?.(),
+      });
+
+      await createDriverHeartbeatAlert(driverId);
+      await notifyDriver(driverId, {
+        title: "Problema de ligação",
+        body: "Estamos a perder a tua localização. Confirma a ligação.",
+        data: { driverId },
+      });
+
+      await firestore.doc(`drivers/${driverId}/status`).set(
+        {
+          lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
     }
   },
 );
@@ -1493,6 +1576,25 @@ function buildChargeBreakdown(
     hasMeteringData: true,
     calculatedFrom: "metering",
   };
+}
+
+async function createDriverHeartbeatAlert(driverId: string): Promise<void> {
+  const eventRef = firestore.collection("events").doc();
+  await eventRef.set({
+    targetType: "driver",
+    targetId: driverId,
+    title: "Ligação instável",
+    message: "O condutor deixou de atualizar a localização.",
+    scheduledAt: admin.firestore.Timestamp.fromDate(new Date()),
+    createdByAdminId: "system",
+    status: "scheduled",
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  logger.info("Driver heartbeat alert event created.", {
+    driverId,
+    eventId: eventRef.id,
+  });
 }
 
 async function notifyDriver(
