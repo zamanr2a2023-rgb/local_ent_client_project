@@ -1,0 +1,4 @@
+enum AuditActionType {
+  balanceAdjustment,
+  tariffEdit,
+}

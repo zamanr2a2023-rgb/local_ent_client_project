@@ -25,7 +25,7 @@ import '../features/client/presentation/screens/client_trips_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
 import '../features/driver/presentation/screens/driver_trips_screen.dart';
-import '../features/admin/presentation/screens/admin_audit_log_screen.dart';
+import '../features/admin/presentation/screens/admin_audit_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
@@ -94,7 +94,7 @@ class LocalTransportApp extends StatelessWidget {
       },
       initialRoute: '/role-router',
       routes: {
-        '/admin/audit-log': (_) => const AdminAuditLogScreen(),
+        '/admin/audit': (_) => const AdminAuditScreen(),
         '/admin/balances': (_) => const AdminBalancesScreen(),
         '/admin/fleet': (_) => const AdminFleetScreen(),
         '/admin/home': (_) => const AdminHomeShell(),

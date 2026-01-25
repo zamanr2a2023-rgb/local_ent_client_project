@@ -2128,6 +2128,276 @@ abstract class AppLocalizations {
   /// **'Hora indisponível'**
   String get adminAuditLogTimestampUnavailable;
 
+  /// No description provided for @adminAuditTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Auditoria'**
+  String get adminAuditTitle;
+
+  /// No description provided for @adminAuditHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Auditoria de ações'**
+  String get adminAuditHeadline;
+
+  /// No description provided for @adminAuditDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veja quem ajustou saldos e tarifas, com detalhe antes e depois.'**
+  String get adminAuditDescription;
+
+  /// No description provided for @adminAuditFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get adminAuditFiltersTitle;
+
+  /// No description provided for @adminAuditFiltersActionTypeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de ação'**
+  String get adminAuditFiltersActionTypeLabel;
+
+  /// No description provided for @adminAuditFiltersActionTypeAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas as ações'**
+  String get adminAuditFiltersActionTypeAll;
+
+  /// No description provided for @adminAuditFiltersActionTypeBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustes de saldo'**
+  String get adminAuditFiltersActionTypeBalance;
+
+  /// No description provided for @adminAuditFiltersActionTypeTariff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Edições de tarifa'**
+  String get adminAuditFiltersActionTypeTariff;
+
+  /// No description provided for @adminAuditFiltersDateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Intervalo de datas'**
+  String get adminAuditFiltersDateLabel;
+
+  /// No description provided for @adminAuditFiltersDateConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar'**
+  String get adminAuditFiltersDateConfirm;
+
+  /// No description provided for @adminAuditFiltersDateCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get adminAuditFiltersDateCancel;
+
+  /// No description provided for @adminAuditFiltersAdminLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Administrador'**
+  String get adminAuditFiltersAdminLabel;
+
+  /// No description provided for @adminAuditFiltersAdminHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ID do administrador'**
+  String get adminAuditFiltersAdminHint;
+
+  /// No description provided for @adminAuditResultsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Registos'**
+  String get adminAuditResultsTitle;
+
+  /// No description provided for @adminAuditLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar auditoria...'**
+  String get adminAuditLoadingMessage;
+
+  /// No description provided for @adminAuditEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem registos'**
+  String get adminAuditEmptyTitle;
+
+  /// No description provided for @adminAuditEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem ações no período selecionado.'**
+  String get adminAuditEmptyDescription;
+
+  /// No description provided for @adminAuditErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a auditoria.'**
+  String get adminAuditErrorTitle;
+
+  /// No description provided for @adminAuditErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminAuditErrorAction;
+
+  /// No description provided for @adminAuditActionBalanceAdjustment.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste de saldo'**
+  String get adminAuditActionBalanceAdjustment;
+
+  /// No description provided for @adminAuditActionTariffEdit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Edição de tarifa'**
+  String get adminAuditActionTariffEdit;
+
+  /// No description provided for @adminAuditDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe de auditoria'**
+  String get adminAuditDetailTitle;
+
+  /// No description provided for @adminAuditDetailSectionAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo da ação'**
+  String get adminAuditDetailSectionAction;
+
+  /// No description provided for @adminAuditDetailSectionReason.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get adminAuditDetailSectionReason;
+
+  /// No description provided for @adminAuditDetailSectionValues.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Antes e depois'**
+  String get adminAuditDetailSectionValues;
+
+  /// No description provided for @adminAuditDetailFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Campo'**
+  String get adminAuditDetailFieldLabel;
+
+  /// No description provided for @adminAuditDetailBeforeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Antes'**
+  String get adminAuditDetailBeforeLabel;
+
+  /// No description provided for @adminAuditDetailAfterLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Depois'**
+  String get adminAuditDetailAfterLabel;
+
+  /// No description provided for @adminAuditDetailNoValues.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem valores para apresentar.'**
+  String get adminAuditDetailNoValues;
+
+  /// No description provided for @adminAuditDetailAdminLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Administrador'**
+  String get adminAuditDetailAdminLabel;
+
+  /// No description provided for @adminAuditDetailDateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data'**
+  String get adminAuditDetailDateLabel;
+
+  /// No description provided for @adminAuditDetailSubjectLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alvo'**
+  String get adminAuditDetailSubjectLabel;
+
+  /// No description provided for @adminAuditDetailReasonUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo não indicado.'**
+  String get adminAuditDetailReasonUnavailable;
+
+  /// No description provided for @adminAuditAdminLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Administrador'**
+  String get adminAuditAdminLabel;
+
+  /// No description provided for @adminAuditSubjectLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alvo'**
+  String get adminAuditSubjectLabel;
+
+  /// No description provided for @adminAuditTimestampUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hora indisponível'**
+  String get adminAuditTimestampUnavailable;
+
+  /// No description provided for @adminAuditFieldBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo'**
+  String get adminAuditFieldBalance;
+
+  /// No description provided for @adminAuditFieldDebtLimit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de dívida'**
+  String get adminAuditFieldDebtLimit;
+
+  /// No description provided for @adminAuditFieldBaseFare.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa base'**
+  String get adminAuditFieldBaseFare;
+
+  /// No description provided for @adminAuditFieldPerKm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço por km'**
+  String get adminAuditFieldPerKm;
+
+  /// No description provided for @adminAuditFieldPerMinute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço por minuto'**
+  String get adminAuditFieldPerMinute;
+
+  /// No description provided for @adminAuditFieldPerWaitMinute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço por minuto de espera'**
+  String get adminAuditFieldPerWaitMinute;
+
+  /// No description provided for @adminAuditFieldLateCancellation.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalização por cancelamento tardio'**
+  String get adminAuditFieldLateCancellation;
+
+  /// No description provided for @adminAuditFieldNoShow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalização por não comparência'**
+  String get adminAuditFieldNoShow;
+
+  /// No description provided for @adminAuditFieldMultiplierRules.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Regras de multiplicador'**
+  String get adminAuditFieldMultiplierRules;
+
   /// No description provided for @welcomeTitle.
   ///
   /// In pt_PT, this message translates to:
