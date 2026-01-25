@@ -6,6 +6,7 @@ class TripReceipt {
   final int timeChargeCents;
   final int waitChargeCents;
   final int penaltiesCents;
+  final int surchargeCents;
   final int subtotalCents;
   final int discountCents;
   final double multiplier;
@@ -23,6 +24,7 @@ class TripReceipt {
     required this.timeChargeCents,
     required this.waitChargeCents,
     required this.penaltiesCents,
+    required this.surchargeCents,
     required this.subtotalCents,
     required this.discountCents,
     required this.multiplier,

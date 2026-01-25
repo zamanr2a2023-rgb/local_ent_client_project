@@ -13,6 +13,8 @@ import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_extension_status.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
+import '../../domain/entities/trip_surcharge_status.dart';
+import '../../domain/entities/trip_event_type.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
@@ -239,6 +241,157 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
+  Future<void> proposeTripSurcharge({
+    required Trip trip,
+    required String driverId,
+    required int amountCents,
+    required String reason,
+  }) {
+    final tripId = trip.id;
+    developer.log(
+      'A propor sobretaxa na viagem $tripId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Propor sobretaxa $tripId',
+      action: () => _firestoreService.runBatch((batch) async {
+        final tripRef = _firestoreService.document(_tripPath(tripId));
+        final eventId =
+            _firestoreService.generateDocumentId('tripEvents/$tripId/events');
+        final eventRef = _firestoreService.document(
+          _eventPath(tripId, eventId),
+        );
+        final auditId = _firestoreService.generateDocumentId('audit');
+        final auditRef = _firestoreService.document('audit/$auditId');
+        final beforeValues = {
+          'status': _surchargeStatusToValue(trip.surchargeRequest.status),
+          'amountCents': trip.surchargeRequest.amountCents,
+        };
+        final afterValues = {
+          'status': _surchargeStatusToValue(TripSurchargeStatus.requested),
+          'amountCents': amountCents,
+        };
+
+        batch.update(tripRef, {
+          'manualSurcharge': {
+            'status': _surchargeStatusToValue(TripSurchargeStatus.requested),
+            'amountCents': amountCents,
+            'reason': reason,
+            'requestedAt': FieldValue.serverTimestamp(),
+            'respondedAt': FieldValue.delete(),
+            'requestedBy': driverId,
+            'respondedBy': FieldValue.delete(),
+          },
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        batch.set(eventRef, {
+          'fromState': _eventStateToValue(trip.state),
+          'toState': _eventStateToValue(trip.state),
+          'actorId': driverId,
+          'eventType': _eventTypeToValue(TripEventType.surchargeProposed),
+          'metadata': {
+            'amountCents': amountCents,
+            'reason': reason,
+          },
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        batch.set(auditRef, {
+          'actionType': 'trip_surcharge',
+          'adminId': driverId,
+          'adminName': driverId,
+          'reason': reason,
+          'before': beforeValues,
+          'after': afterValues,
+          'subject': tripId,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }),
+    );
+  }
+
+  @override
+  Future<void> respondTripSurcharge({
+    required Trip trip,
+    required String clientId,
+    required bool isApproved,
+  }) {
+    final tripId = trip.id;
+    final status = isApproved
+        ? TripSurchargeStatus.approved
+        : TripSurchargeStatus.rejected;
+    developer.log(
+      'Cliente a responder à sobretaxa na viagem $tripId com $status.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Responder sobretaxa $tripId',
+      action: () => _firestoreService.runBatch((batch) async {
+        final tripRef = _firestoreService.document(_tripPath(tripId));
+        final eventId =
+            _firestoreService.generateDocumentId('tripEvents/$tripId/events');
+        final eventRef = _firestoreService.document(
+          _eventPath(tripId, eventId),
+        );
+        final auditId = _firestoreService.generateDocumentId('audit');
+        final auditRef = _firestoreService.document('audit/$auditId');
+        final beforeValues = {
+          'status': _surchargeStatusToValue(trip.surchargeRequest.status),
+          'amountCents': trip.surchargeRequest.amountCents,
+        };
+        final afterValues = {
+          'status': _surchargeStatusToValue(status),
+          'amountCents': trip.surchargeRequest.amountCents,
+        };
+        final reason = isApproved
+            ? 'Aprovado pelo cliente'
+            : 'Rejeitado pelo cliente';
+
+        batch.update(tripRef, {
+          'manualSurcharge': {
+            'status': _surchargeStatusToValue(status),
+            'amountCents': trip.surchargeRequest.amountCents,
+            if (trip.surchargeRequest.reason != null)
+              'reason': trip.surchargeRequest.reason,
+            if (trip.surchargeRequest.requestedAt != null)
+              'requestedAt': trip.surchargeRequest.requestedAt,
+            'respondedAt': FieldValue.serverTimestamp(),
+            if (trip.surchargeRequest.requestedBy != null)
+              'requestedBy': trip.surchargeRequest.requestedBy,
+            'respondedBy': clientId,
+          },
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        batch.set(eventRef, {
+          'fromState': _eventStateToValue(trip.state),
+          'toState': _eventStateToValue(trip.state),
+          'actorId': clientId,
+          'eventType': _eventTypeToValue(
+            isApproved
+                ? TripEventType.surchargeApproved
+                : TripEventType.surchargeRejected,
+          ),
+          'metadata': {
+            'amountCents': trip.surchargeRequest.amountCents,
+            'reason': trip.surchargeRequest.reason,
+            'approved': isApproved,
+          },
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        batch.set(auditRef, {
+          'actionType': 'trip_surcharge',
+          'adminId': clientId,
+          'adminName': clientId,
+          'reason': reason,
+          'before': beforeValues,
+          'after': afterValues,
+          'subject': tripId,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }),
+    );
+  }
+
+  @override
   Future<List<Trip>> fetchTripsForClient({
     required String clientId,
     ClientTripFilter? filter,
@@ -344,5 +497,62 @@ class TripRepositoryImpl implements TripRepository {
 
   String _tripPath(String tripId) {
     return 'trips/$tripId';
+  }
+
+  String _eventPath(String tripId, String eventId) {
+    return 'tripEvents/$tripId/events/$eventId';
+  }
+
+  String _surchargeStatusToValue(TripSurchargeStatus status) {
+    switch (status) {
+      case TripSurchargeStatus.none:
+        return 'none';
+      case TripSurchargeStatus.requested:
+        return 'requested';
+      case TripSurchargeStatus.approved:
+        return 'approved';
+      case TripSurchargeStatus.rejected:
+        return 'rejected';
+    }
+  }
+
+  String _eventTypeToValue(TripEventType type) {
+    switch (type) {
+      case TripEventType.stateTransition:
+        return 'state_transition';
+      case TripEventType.surchargeProposed:
+        return 'surcharge_proposed';
+      case TripEventType.surchargeApproved:
+        return 'surcharge_approved';
+      case TripEventType.surchargeRejected:
+        return 'surcharge_rejected';
+    }
+  }
+
+  String _eventStateToValue(TripState state) {
+    switch (state) {
+      case TripState.requested:
+        return 'requested';
+      case TripState.driverAssigned:
+        return 'driver_assigned';
+      case TripState.driverAccepted:
+        return 'driver_accepted';
+      case TripState.driverEnRoute:
+        return 'driver_en_route';
+      case TripState.driverDeclined:
+        return 'driver_declined';
+      case TripState.driverArrived:
+        return 'driver_arrived';
+      case TripState.inTrip:
+        return 'in_trip';
+      case TripState.arrivedDestination:
+        return 'arrived_destination';
+      case TripState.extensionWindow:
+        return 'extension_window';
+      case TripState.completed:
+        return 'completed';
+      case TripState.chargeApplied:
+        return 'charge_applied';
+    }
   }
 }

@@ -135,6 +135,19 @@ class FirestoreService {
     await _firestore.doc(path).delete();
   }
 
+  Future<void> runBatch(
+    Future<void> Function(WriteBatch batch) action,
+  ) async {
+    final batch = _firestore.batch();
+    await action(batch);
+    debugPrint('FirestoreService: a confirmar batch.');
+    await batch.commit();
+  }
+
+  DocumentReference<Map<String, dynamic>> document(String path) {
+    return _firestore.doc(path);
+  }
+
   String generateDocumentId(String collectionPath) {
     debugPrint('FirestoreService: a gerar id em $collectionPath.');
     return _firestore.collection(collectionPath).doc().id;

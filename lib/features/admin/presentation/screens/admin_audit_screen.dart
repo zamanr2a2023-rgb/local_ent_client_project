@@ -228,20 +228,24 @@ class _AuditFiltersCard extends StatelessWidget {
                     labelText: l10n.adminAuditFiltersActionTypeLabel,
                     border: const OutlineInputBorder(),
                   ),
-                  items: [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text(l10n.adminAuditFiltersActionTypeAll),
-                    ),
-                    DropdownMenuItem(
-                      value: AuditActionType.balanceAdjustment,
-                      child: Text(l10n.adminAuditFiltersActionTypeBalance),
-                    ),
-                    DropdownMenuItem(
-                      value: AuditActionType.tariffEdit,
-                      child: Text(l10n.adminAuditFiltersActionTypeTariff),
-                    ),
-                  ],
+                    items: [
+                      DropdownMenuItem(
+                        value: null,
+                        child: Text(l10n.adminAuditFiltersActionTypeAll),
+                      ),
+                      DropdownMenuItem(
+                        value: AuditActionType.balanceAdjustment,
+                        child: Text(l10n.adminAuditFiltersActionTypeBalance),
+                      ),
+                      DropdownMenuItem(
+                        value: AuditActionType.tariffEdit,
+                        child: Text(l10n.adminAuditFiltersActionTypeTariff),
+                      ),
+                      DropdownMenuItem(
+                        value: AuditActionType.tripSurcharge,
+                        child: Text(l10n.adminAuditFiltersActionTypeSurcharge),
+                      ),
+                    ],
                   onChanged: onActionTypeChanged,
                 ),
               ),

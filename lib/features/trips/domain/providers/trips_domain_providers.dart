@@ -36,9 +36,11 @@ import '../usecases/build_trip_receipt.dart';
 import '../usecases/is_active_trip_state.dart';
 import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
+import '../usecases/propose_trip_surcharge.dart';
 import '../usecases/request_trip_extension.dart';
 import '../usecases/request_trip.dart';
 import '../usecases/respond_trip_extension.dart';
+import '../usecases/respond_trip_surcharge.dart';
 import '../usecases/start_trip.dart';
 import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
@@ -237,6 +239,14 @@ final respondTripExtensionProvider = Provider<RespondTripExtension>((ref) {
     ref.watch(tripRepositoryProvider),
     ref.watch(transitionTripStateProvider),
   );
+});
+
+final proposeTripSurchargeProvider = Provider<ProposeTripSurcharge>((ref) {
+  return ProposeTripSurcharge(ref.watch(tripRepositoryProvider));
+});
+
+final respondTripSurchargeProvider = Provider<RespondTripSurcharge>((ref) {
+  return RespondTripSurcharge(ref.watch(tripRepositoryProvider));
 });
 
 final transitionTripStateProvider = Provider<TransitionTripState>((ref) {

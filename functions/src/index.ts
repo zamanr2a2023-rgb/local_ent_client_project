@@ -134,6 +134,7 @@ type TripChargeBreakdown = {
   timeCents: number;
   waitCents: number;
   penaltiesCents: number;
+  surchargeCents: number;
   subtotalCents: number;
   multiplierId?: string;
   multiplierValue: number;
@@ -338,10 +339,18 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
         transaction,
         clientId,
       });
+      const surchargeCents = resolveApprovedSurchargeCents(tripData);
+      if (surchargeCents > 0) {
+        logger.info("Manual surcharge approved for trip.", {
+          tripId,
+          surchargeCents,
+        });
+      }
       const chargeBreakdown = buildChargeBreakdown(
         pricingSnapshot,
         meteringSnapshot,
         discountConfig,
+        surchargeCents,
       );
 
       const balanceSnapshot = await transaction.get(balanceRef);
@@ -1120,6 +1129,21 @@ function parseMeteringSnapshot(value: unknown): TripMeteringSnapshot | null {
   };
 }
 
+function resolveApprovedSurchargeCents(
+  tripData: Record<string, unknown>,
+): number {
+  const raw = tripData.manualSurcharge;
+  if (!raw || typeof raw !== "object") {
+    return 0;
+  }
+  const record = raw as Record<string, unknown>;
+  const status = record.status?.toString()?.toLowerCase();
+  if (status !== "approved") {
+    return 0;
+  }
+  return parseNumber(record.amountCents);
+}
+
 function parseMultiplierMap(value: unknown): Record<string, number> {
   if (!value || typeof value !== "object") {
     return {};
@@ -1496,6 +1520,7 @@ function buildChargeBreakdown(
   pricing: TripPricingSnapshot,
   metering: TripMeteringSnapshot | null,
   discountConfig: ClientDiscountConfig,
+  surchargeCents: number,
 ): TripChargeBreakdown {
   if (!metering) {
     const subtotalCents = pricing.estimatedTotalCents ?? 0;
@@ -1506,13 +1531,15 @@ function buildChargeBreakdown(
       timeEligibleCents: 0,
       distanceEligibleCents: 0,
     });
-    const totalCents = Math.max(subtotalCents - discountCents, 0);
+    const totalCents =
+      Math.max(subtotalCents - discountCents, 0) + surchargeCents;
     return {
       baseCents: pricing.baseCents,
       distanceCents: 0,
       timeCents: 0,
       waitCents: 0,
       penaltiesCents: 0,
+      surchargeCents,
       subtotalCents,
       multiplierId: undefined,
       multiplierValue: 1,
@@ -1546,7 +1573,8 @@ function buildChargeBreakdown(
     timeEligibleCents: Math.round((timeCents + waitCents) * multiplierValue),
     distanceEligibleCents: Math.round(distanceCents * multiplierValue),
   });
-  const totalCents = Math.max(subtotalCents - discountCents, 0);
+  const totalCents =
+    Math.max(subtotalCents - discountCents, 0) + surchargeCents;
 
   if (discountCents > 0) {
     logger.info("Trip discount applied.", {
@@ -1563,6 +1591,7 @@ function buildChargeBreakdown(
     timeCents,
     waitCents,
     penaltiesCents: 0,
+    surchargeCents,
     subtotalCents,
     multiplierId: metering.activeMultiplierId,
     multiplierValue,

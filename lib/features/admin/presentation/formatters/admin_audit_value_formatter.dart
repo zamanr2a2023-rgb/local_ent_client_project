@@ -94,6 +94,17 @@ class AdminAuditValueFormatter {
             formatter: _formatValue,
           ),
         };
+      case AuditActionType.tripSurcharge:
+        return {
+          'status': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldTripSurchargeStatus,
+            formatter: _formatSurchargeStatus,
+          ),
+          'amountCents': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldTripSurchargeAmount,
+            formatter: _formatCurrency,
+          ),
+        };
     }
   }
 
@@ -110,6 +121,21 @@ class AdminAuditValueFormatter {
       return '';
     }
     return value.toString();
+  }
+
+  String _formatSurchargeStatus(Object? value) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'requested':
+        return l10n.adminAuditTripSurchargeStatusRequested;
+      case 'approved':
+        return l10n.adminAuditTripSurchargeStatusApproved;
+      case 'rejected':
+        return l10n.adminAuditTripSurchargeStatusRejected;
+      case 'none':
+        return l10n.adminAuditTripSurchargeStatusNone;
+    }
+    return _formatValue(value);
   }
 
   double? _toDouble(Object? value) {

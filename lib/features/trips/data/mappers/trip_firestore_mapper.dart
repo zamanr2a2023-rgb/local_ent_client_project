@@ -15,6 +15,8 @@ import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
 import '../../domain/entities/trip_receipt.dart';
 import '../../domain/entities/trip_discount_breakdown.dart';
+import '../../domain/entities/trip_surcharge_request.dart';
+import '../../domain/entities/trip_surcharge_status.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -33,6 +35,7 @@ class TripFirestoreMapper {
       timestamps: _mapTimestamps(json),
       extensionRequest: _mapExtensionRequest(json),
       cancellationInfo: _mapCancellationInfo(json),
+      surchargeRequest: _mapSurchargeRequest(json['manualSurcharge']),
       receipt: _mapReceipt(json['receipt']),
     );
   }
@@ -220,6 +223,7 @@ class TripFirestoreMapper {
     final timeCents = value['timeCents'] as int? ?? 0;
     final waitCents = value['waitCents'] as int? ?? 0;
     final penaltiesCents = value['penaltiesCents'] as int? ?? 0;
+    final surchargeCents = value['surchargeCents'] as int? ?? 0;
     final subtotalCents = value['subtotalCents'] as int? ?? 0;
     final discountCents = value['discountCents'] as int? ?? 0;
     final multiplierValue = (value['multiplierValue'] as num?)?.toDouble() ?? 1;
@@ -236,6 +240,7 @@ class TripFirestoreMapper {
       timeChargeCents: timeCents,
       waitChargeCents: waitCents,
       penaltiesCents: penaltiesCents,
+      surchargeCents: surchargeCents,
       subtotalCents: subtotalCents,
       discountCents: discountCents,
       multiplier: multiplierValue,
@@ -247,6 +252,35 @@ class TripFirestoreMapper {
       hasMeteringData: hasMeteringData,
       discountBreakdown: discountBreakdown,
     );
+  }
+
+  TripSurchargeRequest _mapSurchargeRequest(Object? value) {
+    if (value is! Map) {
+      return const TripSurchargeRequest.none();
+    }
+    return TripSurchargeRequest(
+      status: _mapSurchargeStatus(value['status']),
+      amountCents: value['amountCents'] as int? ?? 0,
+      reason: value['reason'] as String?,
+      requestedAt: _mapDate(value['requestedAt']),
+      respondedAt: _mapDate(value['respondedAt']),
+      requestedBy: value['requestedBy'] as String?,
+      respondedBy: value['respondedBy'] as String?,
+    );
+  }
+
+  TripSurchargeStatus _mapSurchargeStatus(Object? value) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'requested':
+        return TripSurchargeStatus.requested;
+      case 'approved':
+        return TripSurchargeStatus.approved;
+      case 'rejected':
+        return TripSurchargeStatus.rejected;
+      default:
+        return TripSurchargeStatus.none;
+    }
   }
 
   TripDiscountBreakdown? _mapDiscountBreakdown(Object? value) {

@@ -288,6 +288,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripDetailReceiptPenalties => 'Penalizações';
 
   @override
+  String get clientTripDetailReceiptSurcharge => 'Sobretaxa manual';
+
+  @override
   String get clientTripDetailReceiptMultiplier => 'Multiplicador';
 
   @override
@@ -478,6 +481,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get driverActiveTripCancelDismiss => 'Manter viagem';
+
+  @override
+  String get driverActiveTripSurchargeAction => 'Adicionar sobretaxa';
+
+  @override
+  String get driverActiveTripSurchargeTitle => 'Adicionar sobretaxa';
+
+  @override
+  String get driverActiveTripSurchargeHint =>
+      'Indica o valor e o motivo para pedir aprovação ao cliente.';
+
+  @override
+  String get driverActiveTripSurchargeAmountLabel => 'Valor (€)';
+
+  @override
+  String get driverActiveTripSurchargeReasonLabel => 'Motivo';
+
+  @override
+  String get driverActiveTripSurchargeAmountError => 'Introduz um valor válido.';
+
+  @override
+  String get driverActiveTripSurchargeReasonError =>
+      'Indica o motivo da sobretaxa.';
+
+  @override
+  String get driverActiveTripSurchargeSubmit => 'Enviar para aprovação';
+
+  @override
+  String get driverActiveTripSurchargeDismiss => 'Cancelar';
+
+  @override
+  String get driverActiveTripSurchargeSubmitting => 'A enviar sobretaxa...';
 
   @override
   String get driverActiveTripArrivedDestination => 'Cheguei ao destino';
@@ -1029,6 +1064,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminAuditFiltersActionTypeTariff => 'Edições de tarifa';
 
   @override
+  String get adminAuditFiltersActionTypeSurcharge => 'Sobretaxas de viagem';
+
+  @override
   String get adminAuditFiltersDateLabel => 'Intervalo de datas';
 
   @override
@@ -1067,6 +1105,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminAuditActionTariffEdit => 'Edição de tarifa';
+
+  @override
+  String get adminAuditActionTripSurcharge => 'Sobretaxa de viagem';
 
   @override
   String get adminAuditDetailTitle => 'Detalhe de auditoria';
@@ -1140,6 +1181,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminAuditFieldMultiplierRules => 'Regras de multiplicador';
+
+  @override
+  String get adminAuditFieldTripSurchargeStatus => 'Estado da sobretaxa';
+
+  @override
+  String get adminAuditFieldTripSurchargeAmount => 'Valor da sobretaxa';
+
+  @override
+  String get adminAuditTripSurchargeStatusRequested => 'Pendente';
+
+  @override
+  String get adminAuditTripSurchargeStatusApproved => 'Aprovada';
+
+  @override
+  String get adminAuditTripSurchargeStatusRejected => 'Rejeitada';
+
+  @override
+  String get adminAuditTripSurchargeStatusNone => 'Sem sobretaxa';
 
   @override
   String get welcomeTitle => 'Bem-vindo.';
@@ -1404,6 +1463,39 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get clientTripExtensionRequestError =>
       'Não foi possível pedir tempo extra.';
+
+  @override
+  String get clientTripSurchargeApprovalTitle => 'Sobretaxa proposta';
+
+  @override
+  String clientTripSurchargeApprovalDescription(
+    String amount,
+    String reason,
+  ) {
+    return 'O motorista propôs uma sobretaxa de $amount por: $reason.';
+  }
+
+  @override
+  String get clientTripSurchargeApprove => 'Aprovar';
+
+  @override
+  String get clientTripSurchargeReject => 'Rejeitar';
+
+  @override
+  String get clientTripSurchargeApprovedSuccess => 'Sobretaxa aprovada.';
+
+  @override
+  String get clientTripSurchargeRejectedSuccess => 'Sobretaxa rejeitada.';
+
+  @override
+  String get clientTripSurchargeResponseError =>
+      'Não foi possível responder à sobretaxa.';
+
+  @override
+  String get clientTripSurchargeReasonUnavailable => 'Motivo não indicado.';
+
+  @override
+  String get clientTripSurchargeSubmitting => 'A enviar resposta...';
 
   @override
   String get settingsAction => 'Configurações';
@@ -2031,6 +2123,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripDetailReceiptPenalties => 'Penalizações';
 
   @override
+  String get clientTripDetailReceiptSurcharge => 'Sobretaxa manual';
+
+  @override
   String get clientTripDetailReceiptMultiplier => 'Multiplicador';
 
   @override
@@ -2221,6 +2316,38 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverActiveTripCancelDismiss => 'Manter viagem';
+
+  @override
+  String get driverActiveTripSurchargeAction => 'Adicionar sobretaxa';
+
+  @override
+  String get driverActiveTripSurchargeTitle => 'Adicionar sobretaxa';
+
+  @override
+  String get driverActiveTripSurchargeHint =>
+      'Indica o valor e o motivo para pedir aprovação ao cliente.';
+
+  @override
+  String get driverActiveTripSurchargeAmountLabel => 'Valor (€)';
+
+  @override
+  String get driverActiveTripSurchargeReasonLabel => 'Motivo';
+
+  @override
+  String get driverActiveTripSurchargeAmountError => 'Introduz um valor válido.';
+
+  @override
+  String get driverActiveTripSurchargeReasonError =>
+      'Indica o motivo da sobretaxa.';
+
+  @override
+  String get driverActiveTripSurchargeSubmit => 'Enviar para aprovação';
+
+  @override
+  String get driverActiveTripSurchargeDismiss => 'Cancelar';
+
+  @override
+  String get driverActiveTripSurchargeSubmitting => 'A enviar sobretaxa...';
 
   @override
   String get driverActiveTripArrivedDestination => 'Cheguei ao destino';
@@ -2772,6 +2899,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminAuditFiltersActionTypeTariff => 'Edições de tarifa';
 
   @override
+  String get adminAuditFiltersActionTypeSurcharge => 'Sobretaxas de viagem';
+
+  @override
   String get adminAuditFiltersDateLabel => 'Intervalo de datas';
 
   @override
@@ -2810,6 +2940,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminAuditActionTariffEdit => 'Edição de tarifa';
+
+  @override
+  String get adminAuditActionTripSurcharge => 'Sobretaxa de viagem';
 
   @override
   String get adminAuditDetailTitle => 'Detalhe de auditoria';
@@ -2883,6 +3016,24 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminAuditFieldMultiplierRules => 'Regras de multiplicador';
+
+  @override
+  String get adminAuditFieldTripSurchargeStatus => 'Estado da sobretaxa';
+
+  @override
+  String get adminAuditFieldTripSurchargeAmount => 'Valor da sobretaxa';
+
+  @override
+  String get adminAuditTripSurchargeStatusRequested => 'Pendente';
+
+  @override
+  String get adminAuditTripSurchargeStatusApproved => 'Aprovada';
+
+  @override
+  String get adminAuditTripSurchargeStatusRejected => 'Rejeitada';
+
+  @override
+  String get adminAuditTripSurchargeStatusNone => 'Sem sobretaxa';
 
   @override
   String get welcomeTitle => 'Bem-vindo.';
@@ -3147,6 +3298,39 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientTripExtensionRequestError =>
       'Não foi possível pedir tempo extra.';
+
+  @override
+  String get clientTripSurchargeApprovalTitle => 'Sobretaxa proposta';
+
+  @override
+  String clientTripSurchargeApprovalDescription(
+    String amount,
+    String reason,
+  ) {
+    return 'O motorista propôs uma sobretaxa de $amount por: $reason.';
+  }
+
+  @override
+  String get clientTripSurchargeApprove => 'Aprovar';
+
+  @override
+  String get clientTripSurchargeReject => 'Rejeitar';
+
+  @override
+  String get clientTripSurchargeApprovedSuccess => 'Sobretaxa aprovada.';
+
+  @override
+  String get clientTripSurchargeRejectedSuccess => 'Sobretaxa rejeitada.';
+
+  @override
+  String get clientTripSurchargeResponseError =>
+      'Não foi possível responder à sobretaxa.';
+
+  @override
+  String get clientTripSurchargeReasonUnavailable => 'Motivo não indicado.';
+
+  @override
+  String get clientTripSurchargeSubmitting => 'A enviar resposta...';
 
   @override
   String get settingsAction => 'Configurações';

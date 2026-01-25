@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import '../entities/trip.dart';
 import '../entities/trip_event.dart';
+import '../entities/trip_event_type.dart';
 import '../entities/trip_state.dart';
 import '../entities/trip_timeline_entry.dart';
 
@@ -15,7 +16,11 @@ class BuildTripTimeline {
       name: 'BuildTripTimeline',
     );
     final entries = events
-        .where((event) => event.createdAt != null)
+        .where(
+          (event) =>
+              event.createdAt != null &&
+              event.type == TripEventType.stateTransition,
+        )
         .map(
           (event) => TripTimelineEntry(
             state: event.toState,

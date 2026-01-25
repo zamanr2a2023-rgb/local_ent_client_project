@@ -607,6 +607,12 @@ abstract class AppLocalizations {
   /// **'Penalizações'**
   String get clientTripDetailReceiptPenalties;
 
+  /// No description provided for @clientTripDetailReceiptSurcharge.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobretaxa manual'**
+  String get clientTripDetailReceiptSurcharge;
+
   /// No description provided for @clientTripDetailReceiptMultiplier.
   ///
   /// In pt_PT, this message translates to:
@@ -948,6 +954,66 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Manter viagem'**
   String get driverActiveTripCancelDismiss;
+
+  /// No description provided for @driverActiveTripSurchargeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar sobretaxa'**
+  String get driverActiveTripSurchargeAction;
+
+  /// No description provided for @driverActiveTripSurchargeTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar sobretaxa'**
+  String get driverActiveTripSurchargeTitle;
+
+  /// No description provided for @driverActiveTripSurchargeHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indica o valor e o motivo para pedir aprovação ao cliente.'**
+  String get driverActiveTripSurchargeHint;
+
+  /// No description provided for @driverActiveTripSurchargeAmountLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor (€)'**
+  String get driverActiveTripSurchargeAmountLabel;
+
+  /// No description provided for @driverActiveTripSurchargeReasonLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get driverActiveTripSurchargeReasonLabel;
+
+  /// No description provided for @driverActiveTripSurchargeAmountError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduz um valor válido.'**
+  String get driverActiveTripSurchargeAmountError;
+
+  /// No description provided for @driverActiveTripSurchargeReasonError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indica o motivo da sobretaxa.'**
+  String get driverActiveTripSurchargeReasonError;
+
+  /// No description provided for @driverActiveTripSurchargeSubmit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar para aprovação'**
+  String get driverActiveTripSurchargeSubmit;
+
+  /// No description provided for @driverActiveTripSurchargeDismiss.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get driverActiveTripSurchargeDismiss;
+
+  /// No description provided for @driverActiveTripSurchargeSubmitting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar sobretaxa...'**
+  String get driverActiveTripSurchargeSubmitting;
 
   /// No description provided for @driverActiveTripArrivedDestination.
   ///
@@ -1969,6 +2035,12 @@ abstract class AppLocalizations {
   /// **'Edições de tarifa'**
   String get adminAuditFiltersActionTypeTariff;
 
+  /// No description provided for @adminAuditFiltersActionTypeSurcharge.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobretaxas de viagem'**
+  String get adminAuditFiltersActionTypeSurcharge;
+
   /// No description provided for @adminAuditFiltersDateLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -2046,6 +2118,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Edição de tarifa'**
   String get adminAuditActionTariffEdit;
+
+  /// No description provided for @adminAuditActionTripSurcharge.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobretaxa de viagem'**
+  String get adminAuditActionTripSurcharge;
 
   /// No description provided for @adminAuditDetailTitle.
   ///
@@ -2190,6 +2268,42 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Regras de multiplicador'**
   String get adminAuditFieldMultiplierRules;
+
+  /// No description provided for @adminAuditFieldTripSurchargeStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado da sobretaxa'**
+  String get adminAuditFieldTripSurchargeStatus;
+
+  /// No description provided for @adminAuditFieldTripSurchargeAmount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor da sobretaxa'**
+  String get adminAuditFieldTripSurchargeAmount;
+
+  /// No description provided for @adminAuditTripSurchargeStatusRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pendente'**
+  String get adminAuditTripSurchargeStatusRequested;
+
+  /// No description provided for @adminAuditTripSurchargeStatusApproved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovada'**
+  String get adminAuditTripSurchargeStatusApproved;
+
+  /// No description provided for @adminAuditTripSurchargeStatusRejected.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rejeitada'**
+  String get adminAuditTripSurchargeStatusRejected;
+
+  /// No description provided for @adminAuditTripSurchargeStatusNone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem sobretaxa'**
+  String get adminAuditTripSurchargeStatusNone;
 
   /// No description provided for @welcomeTitle.
   ///
@@ -2652,6 +2766,60 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível pedir tempo extra.'**
   String get clientTripExtensionRequestError;
+
+  /// No description provided for @clientTripSurchargeApprovalTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobretaxa proposta'**
+  String get clientTripSurchargeApprovalTitle;
+
+  /// No description provided for @clientTripSurchargeApprovalDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista propôs uma sobretaxa de {amount} por: {reason}.'**
+  String clientTripSurchargeApprovalDescription(String amount, String reason);
+
+  /// No description provided for @clientTripSurchargeApprove.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovar'**
+  String get clientTripSurchargeApprove;
+
+  /// No description provided for @clientTripSurchargeReject.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rejeitar'**
+  String get clientTripSurchargeReject;
+
+  /// No description provided for @clientTripSurchargeApprovedSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobretaxa aprovada.'**
+  String get clientTripSurchargeApprovedSuccess;
+
+  /// No description provided for @clientTripSurchargeRejectedSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sobretaxa rejeitada.'**
+  String get clientTripSurchargeRejectedSuccess;
+
+  /// No description provided for @clientTripSurchargeResponseError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível responder à sobretaxa.'**
+  String get clientTripSurchargeResponseError;
+
+  /// No description provided for @clientTripSurchargeReasonUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo não indicado.'**
+  String get clientTripSurchargeReasonUnavailable;
+
+  /// No description provided for @clientTripSurchargeSubmitting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar resposta...'**
+  String get clientTripSurchargeSubmitting;
 
   /// No description provided for @settingsAction.
   ///
