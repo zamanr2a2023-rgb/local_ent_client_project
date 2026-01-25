@@ -18,6 +18,7 @@ import '../usecases/cancel_trip.dart';
 import '../usecases/can_cancel_trip.dart';
 import '../usecases/can_driver_cancel_trip.dart';
 import '../usecases/can_request_trip_extension.dart';
+import '../usecases/calculate_route_bounds.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/build_client_trip_overview.dart';
 import '../usecases/build_client_trip_summary.dart';
@@ -122,6 +123,10 @@ final buildClientTripOverviewProvider = Provider<BuildClientTripOverview>((
 
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
+});
+
+final calculateRouteBoundsProvider = Provider<CalculateRouteBounds>((ref) {
+  return const CalculateRouteBounds();
 });
 
 final getTripPathRouteProvider = Provider<GetTripPathRoute>((ref) {

@@ -9,9 +9,11 @@ import '../../../pricing/domain/usecases/estimate_trip_price.dart';
 import '../../../pricing/domain/usecases/get_current_tariff.dart';
 import '../../../pricing/domain/usecases/resolve_pricing_multiplier.dart';
 import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
+import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/calculate_route_bounds.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
 import '../../domain/entities/trip_draft.dart';
 import 'trip_draft_provider.dart';
@@ -20,6 +22,7 @@ class TripPreviewState {
   final bool isLoading;
   final String? errorMessage;
   final TripRouteEstimate? route;
+  final GeoBounds? routeBounds;
   final Tariff? tariff;
   final int? estimatedTotalCents;
 
@@ -27,6 +30,7 @@ class TripPreviewState {
     this.isLoading = false,
     this.errorMessage,
     this.route,
+    this.routeBounds,
     this.tariff,
     this.estimatedTotalCents,
   });
@@ -35,6 +39,7 @@ class TripPreviewState {
     bool? isLoading,
     String? errorMessage,
     TripRouteEstimate? route,
+    GeoBounds? routeBounds,
     Tariff? tariff,
     int? estimatedTotalCents,
   }) {
@@ -42,6 +47,7 @@ class TripPreviewState {
       isLoading: isLoading ?? this.isLoading,
       errorMessage: errorMessage,
       route: route ?? this.route,
+      routeBounds: routeBounds ?? this.routeBounds,
       tariff: tariff ?? this.tariff,
       estimatedTotalCents: estimatedTotalCents ?? this.estimatedTotalCents,
     );
@@ -54,11 +60,13 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     required GetCurrentTariff getCurrentTariff,
     required EstimateTripPrice estimateTripPrice,
     required ResolvePricingMultiplier resolvePricingMultiplier,
+    required CalculateRouteBounds calculateRouteBounds,
     required TripDraft? draft,
   })  : _getTripRoute = getTripRoute,
         _getCurrentTariff = getCurrentTariff,
         _estimateTripPrice = estimateTripPrice,
         _resolvePricingMultiplier = resolvePricingMultiplier,
+        _calculateRouteBounds = calculateRouteBounds,
         super(const TripPreviewState()) {
     unawaited(loadPreview(draft));
   }
@@ -67,6 +75,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
   final GetCurrentTariff _getCurrentTariff;
   final EstimateTripPrice _estimateTripPrice;
   final ResolvePricingMultiplier _resolvePricingMultiplier;
+  final CalculateRouteBounds _calculateRouteBounds;
 
   Future<void> loadPreview(TripDraft? draft) async {
     if (draft == null ||
@@ -83,6 +92,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         errorMessage:
             'Confirma a recolha e o tipo de transporte para continuar.',
         route: null,
+        routeBounds: null,
         tariff: null,
         estimatedTotalCents: null,
       );
@@ -104,6 +114,9 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
           longitude: draft.destinationLongitude,
         ),
       );
+      final routeBounds = route.polylinePoints.isEmpty
+          ? null
+          : _calculateRouteBounds(route);
       final tariff = await _getCurrentTariff();
       final pricingMultiplier = await _resolvePricingMultiplier(
         tripStart: DateTime.now(),
@@ -122,6 +135,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
       state = state.copyWith(
         isLoading: false,
         route: route,
+        routeBounds: routeBounds,
         tariff: tariff,
         estimatedTotalCents: estimatedTotalCents,
       );
@@ -139,6 +153,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         isLoading: false,
         errorMessage:
             'Não foi possível calcular a viagem. Tenta novamente.',
+        routeBounds: null,
       );
     }
   }
@@ -153,6 +168,7 @@ final tripPreviewProvider =
     getCurrentTariff: ref.watch(getCurrentTariffProvider),
     estimateTripPrice: ref.watch(estimateTripPriceProvider),
     resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
+    calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
     draft: draft,
   );
   ref.listen<TripDraft?>(tripDraftProvider, (previous, next) {

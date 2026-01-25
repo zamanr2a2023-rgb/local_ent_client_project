@@ -1,6 +1,4 @@
 import 'dart:developer' as developer;
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -15,14 +13,15 @@ import '../../../client/domain/entities/balance.dart';
 import '../../../client/domain/entities/balance_impact.dart';
 import '../../../client/domain/providers/client_domain_providers.dart';
 import '../../../client/presentation/providers/client_balance_provider.dart';
+import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_event.dart';
 import '../../../trips/domain/entities/trip_location.dart';
 import '../../../trips/domain/entities/trip_receipt.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
-import '../providers/client_trip_detail_provider.dart';
 import '../providers/client_trip_events_provider.dart';
+import '../providers/client_trip_detail_provider.dart';
 import '../providers/client_trip_route_provider.dart';
 
 class ClientTripDetailScreen extends ConsumerWidget {
@@ -286,7 +285,7 @@ class _TripMapSection extends StatelessWidget {
   final String title;
   final TripLocation pickup;
   final TripLocation destination;
-  final AsyncValue<TripRouteEstimate?> routeState;
+  final AsyncValue<ClientTripRouteSnapshot?> routeState;
   final String emptyMessage;
   final String loadingMessage;
   final String errorMessage;
@@ -328,7 +327,7 @@ class _TripMapContent extends StatelessWidget {
 
   final TripLocation pickup;
   final TripLocation destination;
-  final AsyncValue<TripRouteEstimate?> routeState;
+  final AsyncValue<ClientTripRouteSnapshot?> routeState;
   final String emptyMessage;
   final String loadingMessage;
   final String errorMessage;
@@ -340,14 +339,15 @@ class _TripMapContent extends StatelessWidget {
       return _MapPlaceholder(message: noKeyMessage);
     }
     return routeState.when(
-      data: (route) {
-        if (route == null) {
+      data: (routeSnapshot) {
+        if (routeSnapshot == null) {
           return _MapPlaceholder(message: emptyMessage);
         }
         return _TripMapSnapshot(
           pickup: pickup,
           destination: destination,
-          route: route,
+          route: routeSnapshot.route,
+          routeBounds: routeSnapshot.routeBounds,
         );
       },
       loading: () => _MapPlaceholder(
@@ -371,11 +371,13 @@ class _TripMapSnapshot extends StatefulWidget {
     required this.pickup,
     required this.destination,
     required this.route,
+    required this.routeBounds,
   });
 
   final TripLocation pickup;
   final TripLocation destination;
   final TripRouteEstimate route;
+  final GeoBounds? routeBounds;
 
   @override
   State<_TripMapSnapshot> createState() => _TripMapSnapshotState();
@@ -388,7 +390,7 @@ class _TripMapSnapshotState extends State<_TripMapSnapshot> {
   @override
   void didUpdateWidget(_TripMapSnapshot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _fitRouteIfNeeded(widget.route);
+    _fitRouteIfNeeded(widget.route, widget.routeBounds);
   }
 
   @override
@@ -444,44 +446,23 @@ class _TripMapSnapshotState extends State<_TripMapSnapshot> {
 
   void _handleMapCreated(GoogleMapController controller) {
     _mapController = controller;
-    _fitRouteIfNeeded(widget.route);
+    _fitRouteIfNeeded(widget.route, widget.routeBounds);
   }
 
-  void _fitRouteIfNeeded(TripRouteEstimate route) {
-    if (_mapController == null || route == _lastRoute) {
+  void _fitRouteIfNeeded(TripRouteEstimate route, GeoBounds? routeBounds) {
+    if (_mapController == null || route == _lastRoute || routeBounds == null) {
       return;
     }
     _lastRoute = route;
-    final bounds = _calculateBounds(route);
-    if (bounds == null) {
-      return;
-    }
+    final bounds = LatLngBounds(
+      southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
+      northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _mapController?.moveCamera(
         CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
       );
     });
-  }
-
-  LatLngBounds? _calculateBounds(TripRouteEstimate route) {
-    final points = route.polylinePoints;
-    if (points.isEmpty) {
-      return null;
-    }
-    double minLat = points.first.latitude;
-    double maxLat = points.first.latitude;
-    double minLng = points.first.longitude;
-    double maxLng = points.first.longitude;
-    for (final point in points.skip(1)) {
-      minLat = math.min(minLat, point.latitude);
-      maxLat = math.max(maxLat, point.latitude);
-      minLng = math.min(minLng, point.longitude);
-      maxLng = math.max(maxLng, point.longitude);
-    }
-    return LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
   }
 }
 
