@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -26,6 +27,9 @@ class DriverTripDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.driverTripDetailTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
       ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),

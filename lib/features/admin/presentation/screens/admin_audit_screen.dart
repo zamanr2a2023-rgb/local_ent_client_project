@@ -8,6 +8,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
 import '../providers/admin_audit_entries_provider.dart';
@@ -56,6 +57,9 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminAuditTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
       ),
       body: SafeArea(
         child: Padding(

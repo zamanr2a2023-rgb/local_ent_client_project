@@ -7,6 +7,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../domain/entities/client_balance_summary.dart';
 import '../providers/admin_balance_adjustment_controller.dart';
 import '../providers/admin_balance_adjustment_state.dart';
@@ -47,6 +48,9 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminBalancesTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
       ),
       body: SafeArea(
         child: Padding(

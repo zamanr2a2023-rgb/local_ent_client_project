@@ -38,6 +38,17 @@ class DriverLocationSharingCoordinator {
     await _refreshStreaming();
   }
 
+  Future<void> stopAndReset() async {
+    developer.log(
+      'A terminar partilha de localização e a limpar contexto.',
+      name: 'DriverLocationSharingCoordinator',
+    );
+    await _streamer.stop();
+    _driverId = null;
+    _isAvailable = false;
+    _tripState = null;
+  }
+
   Future<void> _refreshStreaming() async {
     final driverId = _driverId;
     if (driverId == null || driverId.isEmpty) {

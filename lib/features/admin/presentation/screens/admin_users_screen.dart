@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
@@ -49,6 +50,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminUsersTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
       ),
       body: SafeArea(
         child: Padding(

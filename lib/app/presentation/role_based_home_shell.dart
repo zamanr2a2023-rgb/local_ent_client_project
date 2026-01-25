@@ -65,15 +65,9 @@ class RoleBasedHomeShell extends ConsumerWidget {
       name: 'RoleBasedHomeShell',
     );
     try {
-      await ref.read(signOutProvider)();
+      await ref.read(logoutUserProvider)();
       ref.invalidate(authStatusProvider);
       ref.invalidate(authDestinationProvider);
-      if (context.mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          '/welcome',
-          (route) => false,
-        );
-      }
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao terminar sessão.',

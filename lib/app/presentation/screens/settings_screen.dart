@@ -91,17 +91,13 @@ class SettingsScreen extends ConsumerWidget {
       },
     );
     try {
-      await ref.read(signOutProvider)();
+      await ref.read(logoutUserProvider)();
       ref.invalidate(authStatusProvider);
       ref.invalidate(authDestinationProvider);
       if (!context.mounted) {
         return;
       }
       Navigator.of(context, rootNavigator: true).pop();
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/welcome',
-        (route) => false,
-      );
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao terminar sessão.',
