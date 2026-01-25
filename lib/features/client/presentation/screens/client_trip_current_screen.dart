@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_motion.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
@@ -17,12 +18,14 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
+import '../providers/current_trip_surcharge_response_controller.dart';
 
 class ClientTripCurrentScreen extends ConsumerStatefulWidget {
   const ClientTripCurrentScreen({super.key});
@@ -36,6 +39,8 @@ class ClientTripCurrentScreen extends ConsumerStatefulWidget {
 class _ClientTripCurrentScreenState
     extends ConsumerState<ClientTripCurrentScreen> {
   GoogleMapController? _mapController;
+  DateTime? _lastSurchargePromptAt;
+  bool _isSurchargeSheetOpen = false;
 
   @override
   void dispose() {
@@ -84,6 +89,46 @@ class _ClientTripCurrentScreenState
         ref.read(tripExtensionRequestProvider.notifier).clearOutcome();
       }
     });
+    ref.listen<TripSurchargeResponseState>(tripSurchargeResponseProvider, (
+      previous,
+      next,
+    ) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.clientTripSurchargeResponseError)),
+        );
+        ref.read(tripSurchargeResponseProvider.notifier).clearOutcome();
+      }
+      if (next.didRespond && next.didRespond != previous?.didRespond) {
+        final message = next.isApproved == true
+            ? l10n.clientTripSurchargeApprovedSuccess
+            : l10n.clientTripSurchargeRejectedSuccess;
+        if (_isSurchargeSheetOpen && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+        ref.read(tripSurchargeResponseProvider.notifier).clearOutcome();
+      }
+    });
+    ref.listen<Trip?>(currentTripProvider, (previous, next) {
+      if (next == null) {
+        return;
+      }
+      final surcharge = next.surchargeRequest;
+      if (surcharge.status != TripSurchargeStatus.requested ||
+          _isSurchargeSheetOpen) {
+        return;
+      }
+      if (surcharge.requestedAt != null &&
+          surcharge.requestedAt == _lastSurchargePromptAt) {
+        return;
+      }
+      _lastSurchargePromptAt = surcharge.requestedAt;
+      _showSurchargeSheet(context, next);
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -103,6 +148,46 @@ class _ClientTripCurrentScreenState
 
   void _handleMapCreated(GoogleMapController controller) {
     _mapController = controller;
+  }
+
+  Future<void> _showSurchargeSheet(BuildContext context, Trip trip) async {
+    if (_isSurchargeSheetOpen) {
+      return;
+    }
+    _isSurchargeSheetOpen = true;
+    final l10n = AppLocalizations.of(context);
+    final surcharge = trip.surchargeRequest;
+    final formatter = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final amountLabel = formatter.format(surcharge.amountCents / 100);
+    final reason = surcharge.reason?.trim().isNotEmpty == true
+        ? surcharge.reason!.trim()
+        : l10n.clientTripSurchargeReasonUnavailable;
+    developer.log(
+      'A mostrar aprovação de sobretaxa para a viagem ${trip.id}.',
+      name: 'ClientTripCurrentScreen',
+    );
+    await showModalBottomSheet<void>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.s24),
+        ),
+      ),
+      builder: (context) {
+        return _SurchargeApprovalSheet(
+          title: l10n.clientTripSurchargeApprovalTitle,
+          description:
+              l10n.clientTripSurchargeApprovalDescription(amountLabel, reason),
+          approveLabel: l10n.clientTripSurchargeApprove,
+          rejectLabel: l10n.clientTripSurchargeReject,
+          trip: trip,
+        );
+      },
+    );
+    _isSurchargeSheetOpen = false;
   }
 }
 
@@ -435,6 +520,88 @@ class _StatusBanner extends StatelessWidget {
             statusLabel,
             style: AppTypography.title.copyWith(color: AppColors.brand),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SurchargeApprovalSheet extends ConsumerWidget {
+  const _SurchargeApprovalSheet({
+    required this.title,
+    required this.description,
+    required this.approveLabel,
+    required this.rejectLabel,
+    required this.trip,
+  });
+
+  final String title;
+  final String description;
+  final String approveLabel;
+  final String rejectLabel;
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final responseState = ref.watch(tripSurchargeResponseProvider);
+    final controller = ref.read(tripSurchargeResponseProvider.notifier);
+    final isLoading = responseState.isSubmitting;
+
+    return AnimatedPadding(
+      duration: AppMotion.regular,
+      curve: AppMotion.standardCurve,
+      padding: EdgeInsets.only(
+        left: AppSpacing.s24,
+        right: AppSpacing.s24,
+        top: AppSpacing.s24,
+        bottom: AppSpacing.s24 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: AppTypography.headline),
+          const SizedBox(height: AppSpacing.s8),
+          Text(description, style: AppTypography.body),
+          const SizedBox(height: AppSpacing.s24),
+          AppPrimaryButton(
+            label: approveLabel,
+            onPressed: isLoading
+                ? null
+                : () {
+                    controller.respond(trip: trip, isApproved: true);
+                  },
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: isLoading
+                  ? null
+                  : () {
+                      controller.respond(trip: trip, isApproved: false);
+                    },
+              child: Text(rejectLabel),
+            ),
+          ),
+          if (isLoading) ...[
+            const SizedBox(height: AppSpacing.s12),
+            Row(
+              children: [
+                const SizedBox(
+                  width: AppSpacing.s16,
+                  height: AppSpacing.s16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Text(
+                  AppLocalizations.of(context)
+                      .clientTripSurchargeSubmitting,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

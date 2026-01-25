@@ -105,6 +105,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   time: l10n.clientTripDetailReceiptTime,
                   waiting: l10n.clientTripDetailReceiptWaiting,
                   penalties: l10n.clientTripDetailReceiptPenalties,
+                  surcharge: l10n.clientTripDetailReceiptSurcharge,
                   multiplier: l10n.clientTripDetailReceiptMultiplier,
                   subtotal: l10n.clientTripDetailReceiptSubtotal,
                   discount: l10n.clientTripDetailReceiptDiscount,
@@ -602,6 +603,13 @@ class _TripReceiptSection extends StatelessWidget {
             label: labels.penalties,
             value: currencyFormat.format(receipt.penaltiesCents / 100),
           ),
+          if (receipt.surchargeCents > 0) ...[
+            const SizedBox(height: AppSpacing.s8),
+            _ReceiptLineItem(
+              label: labels.surcharge,
+              value: currencyFormat.format(receipt.surchargeCents / 100),
+            ),
+          ],
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: multiplierLabel,
@@ -706,6 +714,7 @@ class _ReceiptLabels {
     required this.time,
     required this.waiting,
     required this.penalties,
+    required this.surcharge,
     required this.multiplier,
     required this.subtotal,
     required this.discount,
@@ -718,6 +727,7 @@ class _ReceiptLabels {
   final String time;
   final String waiting;
   final String penalties;
+  final String surcharge;
   final String multiplier;
   final String subtotal;
   final String discount;

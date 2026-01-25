@@ -23,6 +23,7 @@ import '../../../trips/domain/services/trip_path_recorder.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
 import '../../../trips/domain/usecases/mark_arrived_destination.dart';
 import '../../../trips/domain/usecases/mark_driver_arrived.dart';
+import '../../../trips/domain/usecases/propose_trip_surcharge.dart';
 import '../../../trips/domain/usecases/respond_trip_extension.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
@@ -42,6 +43,7 @@ class DriverActiveTripState {
   const DriverActiveTripState({
     required this.isLoading,
     required this.isActionLoading,
+    required this.isSurchargeSubmitting,
     required this.trip,
     required this.route,
     required this.driverLocation,
@@ -51,6 +53,7 @@ class DriverActiveTripState {
 
   final bool isLoading;
   final bool isActionLoading;
+  final bool isSurchargeSubmitting;
   final Trip? trip;
   final TripRouteEstimate? route;
   final DriverLocation? driverLocation;
@@ -60,6 +63,7 @@ class DriverActiveTripState {
   DriverActiveTripState copyWith({
     bool? isLoading,
     bool? isActionLoading,
+    bool? isSurchargeSubmitting,
     Trip? trip,
     bool clearTrip = false,
     TripRouteEstimate? route,
@@ -73,6 +77,8 @@ class DriverActiveTripState {
     return DriverActiveTripState(
       isLoading: isLoading ?? this.isLoading,
       isActionLoading: isActionLoading ?? this.isActionLoading,
+      isSurchargeSubmitting:
+          isSurchargeSubmitting ?? this.isSurchargeSubmitting,
       trip: clearTrip ? null : trip ?? this.trip,
       route: clearRoute ? null : route ?? this.route,
       driverLocation: clearDriverLocation
@@ -87,6 +93,7 @@ class DriverActiveTripState {
     return const DriverActiveTripState(
       isLoading: true,
       isActionLoading: false,
+      isSurchargeSubmitting: false,
       trip: null,
       route: null,
       driverLocation: null,
@@ -105,6 +112,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.markArrivedDestinationAction,
     required this.respondTripExtension,
     required this.startTrip,
+    required this.proposeTripSurcharge,
     required this.tripMeteringTracker,
     required this.tripPathRecorder,
     required this.canDriverCancelTrip,
@@ -123,6 +131,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final MarkArrivedDestination markArrivedDestinationAction;
   final RespondTripExtension respondTripExtension;
   final StartTrip startTrip;
+  final ProposeTripSurcharge proposeTripSurcharge;
   final TripMeteringTracker tripMeteringTracker;
   final TripPathRecorder tripPathRecorder;
   final CanDriverCancelTrip canDriverCancelTrip;
@@ -201,6 +210,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       tripPathRecorder.handleTripUpdate(trip: null);
       state = state.copyWith(
         isLoading: false,
+        isSurchargeSubmitting: false,
         clearTrip: true,
         clearRoute: true,
         canCancelTrip: false,
@@ -211,6 +221,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     final isNewTrip = _lastRouteTripId != trip.id;
     state = state.copyWith(
       isLoading: state.driverLocation != null,
+      isSurchargeSubmitting: false,
       trip: trip,
       clearRoute: isNewTrip,
       canCancelTrip: canDriverCancelTrip(trip.state),
@@ -461,6 +472,40 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     }
   }
 
+  Future<void> proposeSurcharge({
+    required int amountCents,
+    required String reason,
+  }) async {
+    final trip = state.trip;
+    final driverId = _driverId;
+    if (trip == null || driverId == null || state.isSurchargeSubmitting) {
+      return;
+    }
+    developer.log(
+      'Motorista a propor sobretaxa na viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isSurchargeSubmitting: true, clearError: true);
+    try {
+      await proposeTripSurcharge(
+        trip: trip,
+        driverId: driverId,
+        amountCents: amountCents,
+        reason: reason,
+      );
+      state = state.copyWith(isSurchargeSubmitting: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao propor sobretaxa ${trip.id}: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isSurchargeSubmitting: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
   @override
   void dispose() {
     _tripSubscription?.cancel();
@@ -484,6 +529,7 @@ final driverActiveTripControllerProvider =
         markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
         respondTripExtension: ref.watch(respondTripExtensionProvider),
         startTrip: ref.watch(startTripProvider),
+        proposeTripSurcharge: ref.watch(proposeTripSurchargeProvider),
     tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
     tripPathRecorder: ref.watch(tripPathRecorderProvider),
     canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),

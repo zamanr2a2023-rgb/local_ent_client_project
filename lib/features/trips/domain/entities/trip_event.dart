@@ -1,4 +1,5 @@
 import 'trip_state.dart';
+import 'trip_event_type.dart';
 
 class TripEvent {
   final String id;
@@ -7,6 +8,8 @@ class TripEvent {
   final TripState toState;
   final String actorId;
   final DateTime? createdAt;
+  final TripEventType type;
+  final Map<String, dynamic> metadata;
 
   const TripEvent({
     required this.id,
@@ -15,5 +18,7 @@ class TripEvent {
     required this.toState,
     required this.actorId,
     this.createdAt,
+    this.type = TripEventType.stateTransition,
+    this.metadata = const {},
   });
 }

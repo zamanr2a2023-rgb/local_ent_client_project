@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/trip_event.dart';
+import '../../domain/entities/trip_event_type.dart';
 import '../../domain/entities/trip_state.dart';
 
 class TripEventFirestoreMapper {
@@ -18,6 +19,8 @@ class TripEventFirestoreMapper {
       toState: _mapState(json['toState']),
       actorId: json['actorId'] as String? ?? '',
       createdAt: _mapDate(json['createdAt']),
+      type: _mapEventType(json['eventType']),
+      metadata: _mapMetadata(json['metadata']),
     );
   }
 
@@ -26,6 +29,8 @@ class TripEventFirestoreMapper {
       'fromState': _stateToValue(event.fromState),
       'toState': _stateToValue(event.toState),
       'actorId': event.actorId,
+      'eventType': _eventTypeToValue(event.type),
+      if (event.metadata.isNotEmpty) 'metadata': event.metadata,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
@@ -93,6 +98,41 @@ class TripEventFirestoreMapper {
       case TripState.chargeApplied:
         return 'charge_applied';
     }
+  }
+
+  TripEventType _mapEventType(Object? value) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'surcharge_proposed':
+        return TripEventType.surchargeProposed;
+      case 'surcharge_approved':
+        return TripEventType.surchargeApproved;
+      case 'surcharge_rejected':
+        return TripEventType.surchargeRejected;
+      case 'state_transition':
+      default:
+        return TripEventType.stateTransition;
+    }
+  }
+
+  String _eventTypeToValue(TripEventType type) {
+    switch (type) {
+      case TripEventType.stateTransition:
+        return 'state_transition';
+      case TripEventType.surchargeProposed:
+        return 'surcharge_proposed';
+      case TripEventType.surchargeApproved:
+        return 'surcharge_approved';
+      case TripEventType.surchargeRejected:
+        return 'surcharge_rejected';
+    }
+  }
+
+  Map<String, dynamic> _mapMetadata(Object? value) {
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
+    }
+    return const {};
   }
 
   DateTime? _mapDate(Object? value) {

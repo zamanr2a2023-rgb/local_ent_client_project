@@ -87,6 +87,8 @@ class AdminAuditEntryCard extends StatelessWidget {
         return l10n.adminAuditActionBalanceAdjustment;
       case AuditActionType.tariffEdit:
         return l10n.adminAuditActionTariffEdit;
+      case AuditActionType.tripSurcharge:
+        return l10n.adminAuditActionTripSurcharge;
     }
   }
 }

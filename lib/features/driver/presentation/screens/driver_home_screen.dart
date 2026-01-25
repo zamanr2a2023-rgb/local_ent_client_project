@@ -15,6 +15,7 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
@@ -65,6 +66,12 @@ class DriverHomeScreen extends ConsumerWidget {
                 onRespondExtension: (isAccepted) =>
                     activeTripController.respondToExtension(
                   isAccepted: isAccepted,
+                ),
+                onOpenSurcharge: () => _handleDriverSurcharge(
+                  context,
+                  l10n,
+                  activeTripState,
+                  activeTripController,
                 ),
                 onCancelTrip: () => _handleDriverCancelTrip(
                   context,
@@ -255,6 +262,93 @@ class DriverHomeScreen extends ConsumerWidget {
                     controller.cancelActiveTrip(reason: reason);
                   },
                   child: Text(l10n.driverActiveTripCancelConfirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _handleDriverSurcharge(
+    BuildContext context,
+    AppLocalizations l10n,
+    DriverActiveTripState tripState,
+    DriverActiveTripController controller,
+  ) {
+    final trip = tripState.trip;
+    if (trip == null) {
+      return;
+    }
+    final amountController = TextEditingController();
+    final reasonController = TextEditingController();
+    var showAmountError = false;
+    var showReasonError = false;
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text(l10n.driverActiveTripSurchargeTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.driverActiveTripSurchargeHint),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextField(
+                    controller: amountController,
+                    decoration: InputDecoration(
+                      labelText: l10n.driverActiveTripSurchargeAmountLabel,
+                      errorText: showAmountError
+                          ? l10n.driverActiveTripSurchargeAmountError
+                          : null,
+                    ),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextField(
+                    controller: reasonController,
+                    decoration: InputDecoration(
+                      labelText: l10n.driverActiveTripSurchargeReasonLabel,
+                      errorText: showReasonError
+                          ? l10n.driverActiveTripSurchargeReasonError
+                          : null,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    maxLines: 2,
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.driverActiveTripSurchargeDismiss),
+                ),
+                TextButton(
+                  onPressed: () {
+                    final rawAmount = amountController.text.trim();
+                    final normalized = rawAmount.replaceAll(',', '.');
+                    final amountValue = double.tryParse(normalized);
+                    final reason = reasonController.text.trim();
+                    setState(() {
+                      showAmountError = amountValue == null || amountValue <= 0;
+                      showReasonError = reason.isEmpty;
+                    });
+                    if (showAmountError || showReasonError) {
+                      return;
+                    }
+                    Navigator.of(context).pop();
+                    controller.proposeSurcharge(
+                      amountCents: (amountValue! * 100).round(),
+                      reason: reason,
+                    );
+                  },
+                  child: Text(l10n.driverActiveTripSurchargeSubmit),
                 ),
               ],
             );
@@ -576,6 +670,7 @@ class _ActiveTripBody extends StatelessWidget {
     required this.onStartTrip,
     required this.onMarkArrivedDestination,
     required this.onRespondExtension,
+    required this.onOpenSurcharge,
     required this.onCancelTrip,
     required this.errorMessage,
   });
@@ -585,6 +680,7 @@ class _ActiveTripBody extends StatelessWidget {
   final VoidCallback onStartTrip;
   final VoidCallback onMarkArrivedDestination;
   final ValueChanged<bool> onRespondExtension;
+  final VoidCallback onOpenSurcharge;
   final VoidCallback onCancelTrip;
   final String? errorMessage;
 
@@ -609,6 +705,9 @@ class _ActiveTripBody extends StatelessWidget {
     final canStartTrip = trip.state == TripState.driverArrived;
     final canMarkArrivedDestination = trip.state == TripState.inTrip;
     final canCancelTrip = tripState.canCancelTrip;
+    final canProposeSurcharge =
+        trip.surchargeRequest.status == TripSurchargeStatus.none ||
+            trip.surchargeRequest.status == TripSurchargeStatus.rejected;
     final isActionLoading = tripState.isActionLoading;
     final extensionStatus = trip.extensionRequest.status;
     final showExtensionCard = trip.state == TripState.extensionWindow;
@@ -688,6 +787,17 @@ class _ActiveTripBody extends StatelessWidget {
                     ),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.s12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: tripState.isSurchargeSubmitting ||
+                            !canProposeSurcharge
+                        ? null
+                        : onOpenSurcharge,
+                    child: Text(l10n.driverActiveTripSurchargeAction),
+                  ),
+                ),
                 if (trip.state == TripState.inTrip ||
                     trip.state == TripState.extensionWindow) ...[
                   const SizedBox(height: AppSpacing.s12),
@@ -710,6 +820,23 @@ class _ActiveTripBody extends StatelessWidget {
                       const SizedBox(width: AppSpacing.s8),
                       Text(
                         l10n.driverActiveTripUpdating,
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
+                ],
+                if (tripState.isSurchargeSubmitting) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: AppSpacing.s16,
+                        height: AppSpacing.s16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Text(
+                        l10n.driverActiveTripSurchargeSubmitting,
                         style: AppTypography.bodySmall,
                       ),
                     ],

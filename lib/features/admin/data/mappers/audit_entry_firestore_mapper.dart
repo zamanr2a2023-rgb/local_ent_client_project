@@ -29,6 +29,8 @@ class AuditEntryFirestoreMapper {
         return 'balance_adjustment';
       case AuditActionType.tariffEdit:
         return 'tariff_edit';
+      case AuditActionType.tripSurcharge:
+        return 'trip_surcharge';
     }
   }
 
@@ -38,6 +40,8 @@ class AuditEntryFirestoreMapper {
         return AuditActionType.balanceAdjustment;
       case 'tariff_edit':
         return AuditActionType.tariffEdit;
+      case 'trip_surcharge':
+        return AuditActionType.tripSurcharge;
     }
     return AuditActionType.balanceAdjustment;
   }

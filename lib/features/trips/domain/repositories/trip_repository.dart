@@ -45,6 +45,19 @@ abstract class TripRepository {
     required bool isAccepted,
   });
 
+  Future<void> proposeTripSurcharge({
+    required Trip trip,
+    required String driverId,
+    required int amountCents,
+    required String reason,
+  });
+
+  Future<void> respondTripSurcharge({
+    required Trip trip,
+    required String clientId,
+    required bool isApproved,
+  });
+
   Future<List<Trip>> fetchTripsForClient({
     required String clientId,
     ClientTripFilter? filter,

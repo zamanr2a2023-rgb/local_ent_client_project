@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import '../entities/trip.dart';
 import '../entities/trip_receipt.dart';
+import '../entities/trip_surcharge_status.dart';
 
 class BuildTripReceipt {
   const BuildTripReceipt();
@@ -22,6 +23,10 @@ class BuildTripReceipt {
     final timeChargeCents = pricing.perMinCents * totalMinutes;
     final waitChargeCents = pricing.perWaitMinCents * totalWaitMinutes;
     final penaltiesCents = trip.cancellationInfo?.feeCents ?? 0;
+    final surchargeCents =
+        trip.surchargeRequest.status == TripSurchargeStatus.approved
+            ? trip.surchargeRequest.amountCents
+            : 0;
     final baseSubtotalCents = baseCents +
         distanceChargeCents +
         timeChargeCents +
@@ -30,7 +35,7 @@ class BuildTripReceipt {
     final multiplier = _resolveMultiplier(trip);
     final subtotalCents = (baseSubtotalCents * multiplier).round();
     final discountCents = 0;
-    final totalCents = subtotalCents - discountCents;
+    final totalCents = subtotalCents - discountCents + surchargeCents;
     final multiplierChargeCents = subtotalCents - baseSubtotalCents;
 
     if (metering?.estimatedCostCents != null &&
@@ -48,6 +53,7 @@ class BuildTripReceipt {
       timeChargeCents: timeChargeCents,
       waitChargeCents: waitChargeCents,
       penaltiesCents: penaltiesCents,
+      surchargeCents: surchargeCents,
       subtotalCents: subtotalCents,
       discountCents: discountCents,
       multiplier: multiplier,
