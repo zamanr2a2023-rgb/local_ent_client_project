@@ -72,103 +72,111 @@ class _ClientReservationFormScreenState
       appBar: AppBar(
         title: Text(isEditing ? 'Editar reserva' : 'Nova reserva'),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.s24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _SectionTitle(label: 'Detalhes'),
-                    const SizedBox(height: AppSpacing.s8),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.calendar_today_outlined),
-                      title: const Text('Data e hora'),
-                      subtitle: Text(
-                        '${dateFormat.format(scheduledAt)} · '
-                        '${timeFormat.format(scheduledAt)}',
-                      ),
-                      onTap: actionState.isSubmitting
-                          ? null
-                          : () => _pickDateTime(context, scheduledAt),
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.s24),
+                children: <Widget>[
+                  _SectionTitle(label: 'Detalhes'),
+                  const SizedBox(height: AppSpacing.s8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.calendar_today_outlined),
+                    title: const Text('Data e hora'),
+                    subtitle: Text(
+                      '${dateFormat.format(scheduledAt)} · '
+                      '${timeFormat.format(scheduledAt)}',
                     ),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.my_location_outlined),
-                      title: const Text('Recolha'),
-                      subtitle: Text(
-                        draft?.pickup?.address ?? 'Selecionar recolha',
-                      ),
-                      onTap: actionState.isSubmitting
-                          ? null
-                          : () {
-                              Navigator.of(context).pushNamed(
-                                '/client/reservations/pickup',
-                              );
-                            },
+                    onTap: actionState.isSubmitting
+                        ? null
+                        : () => _pickDateTime(context, scheduledAt),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.my_location_outlined),
+                    title: const Text('Recolha'),
+                    subtitle: Text(
+                      draft?.pickup?.address ?? 'Selecionar recolha',
                     ),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.place_outlined),
-                      title: const Text('Destino'),
-                      subtitle: Text(
-                        draft?.destination?.address ?? 'Selecionar destino',
-                      ),
-                      onTap: actionState.isSubmitting
-                          ? null
-                          : () {
-                              Navigator.of(context).pushNamed(
-                                '/client/reservations/destination',
-                              );
-                            },
+                    onTap: actionState.isSubmitting
+                        ? null
+                        : () {
+                            Navigator.of(context).pushNamed(
+                              '/client/reservations/pickup',
+                            );
+                          },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.place_outlined),
+                    title: const Text('Destino'),
+                    subtitle: Text(
+                      draft?.destination?.address ?? 'Selecionar destino',
                     ),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.directions_car_outlined),
-                      title: const Text('Tipo de transporte'),
-                      subtitle: Text(
-                        draft?.transportType?.name ?? 'Selecionar tipo',
-                      ),
-                      onTap: actionState.isSubmitting
-                          ? null
-                          : () {
-                              Navigator.of(context).pushNamed(
-                                '/client/reservations/transport',
-                              );
-                            },
+                    onTap: actionState.isSubmitting
+                        ? null
+                        : () {
+                            Navigator.of(context).pushNamed(
+                              '/client/reservations/destination',
+                            );
+                          },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.directions_car_outlined),
+                    title: const Text('Tipo de transporte'),
+                    subtitle: Text(
+                      draft?.transportType?.name ?? 'Selecionar tipo',
                     ),
-                    const Spacer(),
-                    if (actionState.failure ==
-                        ReservationActionFailure.missingData)
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: AppSpacing.s12),
-                        child: Text(
-                          'Preenche todos os campos para continuar.',
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.error,
-                                  ),
-                        ),
-                      ),
-                    AppPrimaryButton(
-                      label:
-                          isEditing ? 'Guardar alterações' : 'Agendar reserva',
-                      onPressed: actionState.isSubmitting || !canSubmit
-                          ? null
-                          : () => _handleSubmit(context, draft, isEditing),
-                    ),
-                  ],
-                ),
+                    onTap: actionState.isSubmitting
+                        ? null
+                        : () {
+                            Navigator.of(context).pushNamed(
+                              '/client/reservations/transport',
+                            );
+                          },
+                  ),
+                ],
               ),
             ),
-          );
-        },
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s24,
+                AppSpacing.s8,
+                AppSpacing.s24,
+                AppSpacing.s24,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (actionState.failure ==
+                      ReservationActionFailure.missingData)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                      child: Text(
+                        'Preenche todos os campos para continuar.',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                      ),
+                    ),
+                  AppPrimaryButton(
+                    label:
+                        isEditing ? 'Guardar alterações' : 'Agendar reserva',
+                    onPressed: actionState.isSubmitting || !canSubmit
+                        ? null
+                        : () => _handleSubmit(context, draft, isEditing),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
