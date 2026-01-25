@@ -1,6 +1,13 @@
 enum AdminUserActionStatus { idle, loading, success, error }
 
-enum AdminUserActionError { missingFields, requestFailed }
+enum AdminUserActionError {
+  missingFields,
+  emailInUse,
+  weakPassword,
+  invalidEmail,
+  operationNotAllowed,
+  requestFailed,
+}
 
 enum AdminUserActionType { create, update }
 

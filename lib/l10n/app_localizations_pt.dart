@@ -675,6 +675,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminUsersMissingFieldsError => 'Preencha os campos obrigatórios.';
 
   @override
+  String get adminUsersEmailInUseError =>
+      'Este email já está associado a uma conta.';
+
+  @override
+  String get adminUsersWeakPasswordError =>
+      'A palavra-passe deve ter pelo menos 6 caracteres.';
+
+  @override
+  String get adminUsersInvalidEmailError => 'O email introduzido não é válido.';
+
+  @override
+  String get adminUsersOperationNotAllowedError =>
+      'Não é possível criar contas neste momento. Contacte o suporte.';
+
+  @override
   String get adminUsersRequestFailedError =>
       'Não foi possível guardar. Tente novamente.';
 
@@ -2506,6 +2521,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminUsersMissingFieldsError => 'Preencha os campos obrigatórios.';
+
+  @override
+  String get adminUsersEmailInUseError =>
+      'Este email já está associado a uma conta.';
+
+  @override
+  String get adminUsersWeakPasswordError =>
+      'A palavra-passe deve ter pelo menos 6 caracteres.';
+
+  @override
+  String get adminUsersInvalidEmailError => 'O email introduzido não é válido.';
+
+  @override
+  String get adminUsersOperationNotAllowedError =>
+      'Não é possível criar contas neste momento. Contacte o suporte.';
 
   @override
   String get adminUsersRequestFailedError =>
