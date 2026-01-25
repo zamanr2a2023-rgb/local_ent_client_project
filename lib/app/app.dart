@@ -15,11 +15,13 @@ import '../features/client/presentation/screens/client_reservation_pickup_screen
 import '../features/client/presentation/screens/client_reservation_transport_screen.dart';
 import '../features/client/presentation/screens/client_reservations_screen.dart';
 import '../features/client/presentation/screens/client_trip_destination_screen.dart';
+import '../features/client/presentation/screens/client_trip_detail_screen.dart';
 import '../features/client/presentation/screens/client_trip_current_screen.dart';
 import '../features/client/presentation/screens/client_trip_next_step_screen.dart';
 import '../features/client/presentation/screens/client_trip_pickup_screen.dart';
 import '../features/client/presentation/screens/client_trip_preview_screen.dart';
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
+import '../features/client/presentation/screens/client_trips_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/admin/presentation/screens/admin_audit_log_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
@@ -66,6 +68,19 @@ class LocalTransportApp extends StatelessWidget {
           ),
         );
       },
+      onGenerateRoute: (settings) {
+        final name = settings.name;
+        if (name != null && name.startsWith('/client/trips/')) {
+          final tripId = name.replaceFirst('/client/trips/', '');
+          if (tripId.isNotEmpty) {
+            return MaterialPageRoute(
+              builder: (_) => ClientTripDetailScreen(tripId: tripId),
+              settings: settings,
+            );
+          }
+        }
+        return null;
+      },
       initialRoute: '/role-router',
       routes: {
         '/admin/audit-log': (_) => const AdminAuditLogScreen(),
@@ -85,6 +100,7 @@ class LocalTransportApp extends StatelessWidget {
             const ClientReservationDestinationScreen(),
         '/client/reservations/transport': (_) =>
             const ClientReservationTransportScreen(),
+        '/client/trips': (_) => const ClientTripsScreen(),
         '/client/trip/current': (_) => const ClientTripCurrentScreen(),
         '/client/trip/destination': (_) => const ClientTripDestinationScreen(),
         '/client/trip/pickup': (_) => const ClientTripPickupScreen(),

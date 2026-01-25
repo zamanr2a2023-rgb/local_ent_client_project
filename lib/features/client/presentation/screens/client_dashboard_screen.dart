@@ -104,6 +104,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                         'Aceder às viagens do cliente.',
                         name: 'ClientDashboardScreen',
                       );
+                      Navigator.of(context).pushNamed('/client/trips');
                     },
                     child: Text(l10n.clientDashboardTripsCta),
                   ),

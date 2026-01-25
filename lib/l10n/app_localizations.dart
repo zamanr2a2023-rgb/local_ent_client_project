@@ -385,6 +385,132 @@ abstract class AppLocalizations {
   /// **'Cobrança aplicada'**
   String get clientDashboardCurrentTripStatusChargeApplied;
 
+  /// No description provided for @clientTripsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens'**
+  String get clientTripsTitle;
+
+  /// No description provided for @clientTripsFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get clientTripsFiltersTitle;
+
+  /// No description provided for @clientTripsFilterAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas'**
+  String get clientTripsFilterAll;
+
+  /// No description provided for @clientTripsFilterUpcoming.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Próximas'**
+  String get clientTripsFilterUpcoming;
+
+  /// No description provided for @clientTripsFilterCurrent.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em curso'**
+  String get clientTripsFilterCurrent;
+
+  /// No description provided for @clientTripsFilterCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluídas'**
+  String get clientTripsFilterCompleted;
+
+  /// No description provided for @clientTripsFilterDateRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar datas'**
+  String get clientTripsFilterDateRange;
+
+  /// No description provided for @clientTripsFilterClearDates.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar'**
+  String get clientTripsFilterClearDates;
+
+  /// No description provided for @clientTripsSectionUpcoming.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Próximas'**
+  String get clientTripsSectionUpcoming;
+
+  /// No description provided for @clientTripsSectionCurrent.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em curso'**
+  String get clientTripsSectionCurrent;
+
+  /// No description provided for @clientTripsSectionCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluídas'**
+  String get clientTripsSectionCompleted;
+
+  /// No description provided for @clientTripsFinalCostLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Custo final'**
+  String get clientTripsFinalCostLabel;
+
+  /// No description provided for @clientTripsDateUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data indisponível'**
+  String get clientTripsDateUnknown;
+
+  /// No description provided for @clientTripsEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem viagens'**
+  String get clientTripsEmptyTitle;
+
+  /// No description provided for @clientTripsEmptyBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Assim que existirem viagens, verá aqui o histórico.'**
+  String get clientTripsEmptyBody;
+
+  /// No description provided for @clientTripsPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get clientTripsPickupLabel;
+
+  /// No description provided for @clientTripsDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get clientTripsDestinationLabel;
+
+  /// No description provided for @clientTripDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe da viagem'**
+  String get clientTripDetailTitle;
+
+  /// No description provided for @clientTripDetailMissingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem indisponível'**
+  String get clientTripDetailMissingTitle;
+
+  /// No description provided for @clientTripDetailMissingBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível encontrar esta viagem.'**
+  String get clientTripDetailMissingBody;
+
+  /// No description provided for @clientTripDetailError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a viagem.'**
+  String get clientTripDetailError;
+
   /// No description provided for @tripRequestTitle.
   ///
   /// In pt_PT, this message translates to:
