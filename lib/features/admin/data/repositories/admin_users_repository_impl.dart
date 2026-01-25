@@ -54,6 +54,10 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         value: _mapper.toCreateJson(draft),
         toFirestore: (value) => value,
       );
+      developer.log(
+        'Utilizador ${user.uid} guardado no Firestore.',
+        name: 'AdminUsersRepositoryImpl',
+      );
     } on FirebaseAuthException catch (error, stackTrace) {
       developer.log(
         'Falha ao criar utilizador na autenticação.',
