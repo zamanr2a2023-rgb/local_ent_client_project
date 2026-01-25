@@ -7,9 +7,12 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-import {setGlobalOptions} from "firebase-functions";
-import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/v2/firestore";
-import {onSchedule} from "firebase-functions/v2/scheduler";
+import { setGlobalOptions } from "firebase-functions";
+import {
+  onDocumentCreated,
+  onDocumentUpdated,
+} from "firebase-functions/v2/firestore";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
 
@@ -297,11 +300,11 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
     const tripId = event.params.tripId;
     const clientId = afterData?.clientId?.toString();
     if (!clientId) {
-      logger.error("Completed trip missing clientId.", {tripId});
+      logger.error("Completed trip missing clientId.", { tripId });
       return;
     }
 
-    logger.info("Finalizing completed trip.", {tripId, clientId});
+    logger.info("Finalizing completed trip.", { tripId, clientId });
     const tripRef = firestore.doc(`trips/${tripId}`);
     const balanceRef = firestore.doc(`balances/${clientId}`);
     const ledgerRef = firestore.doc(`balance_adjustments/trip_${tripId}`);
@@ -315,7 +318,7 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
       const tripSnapshot = await transaction.get(tripRef);
       const tripData = tripSnapshot.data();
       if (!tripData) {
-        logger.warn("Trip missing during finalize transaction.", {tripId});
+        logger.warn("Trip missing during finalize transaction.", { tripId });
         return;
       }
 
@@ -329,7 +332,7 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
       }
 
       if (hasChargeApplied(tripData)) {
-        logger.info("Trip already charged, skipping.", {tripId});
+        logger.info("Trip already charged, skipping.", { tripId });
         return;
       }
 
@@ -368,7 +371,7 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
           debtLimitCents,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         },
-        {merge: true},
+        { merge: true },
       );
 
       transaction.update(tripRef, {
@@ -415,7 +418,7 @@ export const activateReservationsForDay = onSchedule(
   {
     schedule: "0 5 * * *",
     timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-    region: "europe-southwest1",
+    region: "europe-west1",
   },
   async () => {
     const now = new Date();
@@ -435,7 +438,11 @@ export const activateReservationsForDay = onSchedule(
     const snapshot = await firestore
       .collection("reservations")
       .where("status", "==", "scheduled")
-      .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(bounds.start))
+      .where(
+        "scheduledAt",
+        ">=",
+        admin.firestore.Timestamp.fromDate(bounds.start),
+      )
       .where("scheduledAt", "<", admin.firestore.Timestamp.fromDate(bounds.end))
       .get();
 
@@ -591,7 +598,7 @@ export const sendScheduledEventNotifications = onSchedule(
   {
     schedule: "* * * * *",
     timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-    region: "europe-southwest1",
+    region: "europe-west1",
   },
   async () => {
     const now = new Date();
@@ -606,16 +613,8 @@ export const sendScheduledEventNotifications = onSchedule(
     const snapshot = await firestore
       .collection("events")
       .where("status", "==", "scheduled")
-      .where(
-        "scheduledAt",
-        ">=",
-        admin.firestore.Timestamp.fromDate(now),
-      )
-      .where(
-        "scheduledAt",
-        "<=",
-        admin.firestore.Timestamp.fromDate(windowEnd),
-      )
+      .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(now))
+      .where("scheduledAt", "<=", admin.firestore.Timestamp.fromDate(windowEnd))
       .get();
 
     if (snapshot.empty) {
@@ -633,8 +632,7 @@ export const sendScheduledEventNotifications = onSchedule(
         logger.warn("Scheduled event missing date.", { eventId });
         continue;
       }
-      const diffMinutes =
-        (scheduledAt.getTime() - now.getTime()) / (1000 * 60);
+      const diffMinutes = (scheduledAt.getTime() - now.getTime()) / (1000 * 60);
       if (diffMinutes <= 0) {
         continue;
       }
@@ -676,12 +674,10 @@ export const sendScheduledEventNotifications = onSchedule(
 
       const updates: Record<string, admin.firestore.FieldValue> = {};
       if (shouldSend30) {
-        updates.reminder30SentAt =
-          admin.firestore.FieldValue.serverTimestamp();
+        updates.reminder30SentAt = admin.firestore.FieldValue.serverTimestamp();
       }
       if (shouldSend15) {
-        updates.reminder15SentAt =
-          admin.firestore.FieldValue.serverTimestamp();
+        updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
       }
       if (Object.keys(updates).length > 0) {
         await firestore.doc(`events/${eventId}`).update(updates);
@@ -699,7 +695,7 @@ export const monitorDriverHeartbeat = onSchedule(
   {
     schedule: "* * * * *",
     timeZone: RESERVATION_ACTIVATION_TIMEZONE,
-    region: "europe-southwest1",
+    region: "europe-west1",
   },
   async () => {
     const cutoff = new Date(Date.now() - DRIVER_HEARTBEAT_STALE_MS);
@@ -721,7 +717,9 @@ export const monitorDriverHeartbeat = onSchedule(
 
     for (const doc of snapshot.docs) {
       const driverId = doc.id;
-      const statusSnapshot = await firestore.doc(`drivers/${driverId}/status`).get();
+      const statusSnapshot = await firestore
+        .doc(`drivers/${driverId}/status`)
+        .get();
       const statusData = statusSnapshot.data() ?? {};
       const lastSeenValue = statusData.lastSeenAt;
       const alertedAtValue = statusData.lastHeartbeatAlertAt;
@@ -822,7 +820,9 @@ async function selectDriverVehicleCandidate(params: {
       });
       continue;
     }
-    if (isReservedInMemory(reservedAssignments, candidate.id, vehicleId, window)) {
+    if (
+      isReservedInMemory(reservedAssignments, candidate.id, vehicleId, window)
+    ) {
       logger.info("Driver or vehicle already reserved in activation batch.", {
         driverId: candidate.id,
         vehicleId,
@@ -927,8 +927,16 @@ async function hasOverlappingReservations(params: {
     .collection("reservations")
     .where("assignedDriverId", "==", driverId)
     .where("status", "in", ACTIVE_RESERVATION_STATUSES)
-    .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(dayBounds.start))
-    .where("scheduledAt", "<", admin.firestore.Timestamp.fromDate(dayBounds.end))
+    .where(
+      "scheduledAt",
+      ">=",
+      admin.firestore.Timestamp.fromDate(dayBounds.start),
+    )
+    .where(
+      "scheduledAt",
+      "<",
+      admin.firestore.Timestamp.fromDate(dayBounds.end),
+    )
     .get();
 
   for (const doc of snapshot.docs) {
@@ -1106,9 +1114,9 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
     perWaitMinCents: parseNumber(record.perWaitMinCents),
     multipliers: parseMultiplierMap(record.multipliers),
     estimatedTotalCents:
-      typeof record.estimatedTotalCents === "number" ?
-        record.estimatedTotalCents :
-        undefined,
+      typeof record.estimatedTotalCents === "number"
+        ? record.estimatedTotalCents
+        : undefined,
   };
 }
 
@@ -1123,9 +1131,9 @@ function parseMeteringSnapshot(value: unknown): TripMeteringSnapshot | null {
     totalDistanceKm: parseNumber(record.totalDistanceKm),
     estimatedCostCents: parseNumber(record.estimatedCostCents),
     activeMultiplierId:
-      typeof record.activeMultiplierId === "string" ?
-        record.activeMultiplierId :
-        undefined,
+      typeof record.activeMultiplierId === "string"
+        ? record.activeMultiplierId
+        : undefined,
   };
 }
 
@@ -1187,7 +1195,10 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
     baseCents: parseNumber(data.baseCents, fallback.baseCents),
     perKmCents: parseNumber(data.perKmCents, fallback.perKmCents),
     perMinCents: parseNumber(data.perMinCents, fallback.perMinCents),
-    perWaitMinCents: parseNumber(data.perWaitMinCents, fallback.perWaitMinCents),
+    perWaitMinCents: parseNumber(
+      data.perWaitMinCents,
+      fallback.perWaitMinCents,
+    ),
     multipliers:
       Object.keys(multipliers).length > 0 ? multipliers : fallback.multipliers,
   };
@@ -1330,7 +1341,10 @@ function isAfterReservationActivation(date: Date, timeZone: string): boolean {
   return parts.hour >= RESERVATION_ACTIVATION_HOUR;
 }
 
-function getLocalDayBounds(date: Date, timeZone: string): {
+function getLocalDayBounds(
+  date: Date,
+  timeZone: string,
+): {
   start: Date;
   end: Date;
 } {
@@ -1350,7 +1364,10 @@ function getLocalDayBounds(date: Date, timeZone: string): {
   return { start, end };
 }
 
-function getLocalDateParts(date: Date, timeZone: string): {
+function getLocalDateParts(
+  date: Date,
+  timeZone: string,
+): {
   year: number;
   month: number;
   day: number;
@@ -1421,7 +1438,9 @@ async function fetchClientDiscountConfig(params: {
   clientId: string;
 }): Promise<ClientDiscountConfig> {
   const { transaction, clientId } = params;
-  const userSnapshot = await transaction.get(firestore.doc(`users/${clientId}`));
+  const userSnapshot = await transaction.get(
+    firestore.doc(`users/${clientId}`),
+  );
   const userData = userSnapshot.data();
   if (userData) {
     return parseDiscountConfig(userData);
@@ -1436,13 +1455,16 @@ function parseDiscountConfig(
   return {
     discountPercentGlobal: parseOptionalPercent(data.discountPercentGlobal),
     discountPercentByTime: parseOptionalPercent(data.discountPercentByTime),
-    discountPercentByDistance: parseOptionalPercent(data.discountPercentByDistance),
+    discountPercentByDistance: parseOptionalPercent(
+      data.discountPercentByDistance,
+    ),
     discountFixedCents: parseOptionalCents(data.discountFixedCents),
   };
 }
 
 function parseOptionalPercent(value: unknown): number | undefined {
-  const parsed = typeof value === "number" ? value : Number.parseFloat(`${value}`);
+  const parsed =
+    typeof value === "number" ? value : Number.parseFloat(`${value}`);
   if (Number.isNaN(parsed) || parsed <= 0) {
     return undefined;
   }
@@ -1466,8 +1488,12 @@ function applyDiscounts(params: {
   discountCents: number;
   breakdown: TripChargeDiscountBreakdown;
 } {
-  const { discountConfig, subtotalCents, timeEligibleCents, distanceEligibleCents } =
-    params;
+  const {
+    discountConfig,
+    subtotalCents,
+    timeEligibleCents,
+    distanceEligibleCents,
+  } = params;
   const percentGlobal = discountConfig.discountPercentGlobal;
   const percentByTime = discountConfig.discountPercentByTime;
   const percentByDistance = discountConfig.discountPercentByDistance;
@@ -1475,24 +1501,27 @@ function applyDiscounts(params: {
   let remaining = subtotalCents;
 
   const globalDiscountCents =
-    percentGlobal != null ?
-      Math.min(remaining, Math.round(subtotalCents * (percentGlobal / 100))) :
-      0;
+    percentGlobal != null
+      ? Math.min(remaining, Math.round(subtotalCents * (percentGlobal / 100)))
+      : 0;
   remaining -= globalDiscountCents;
 
   const timeDiscountCents =
-    percentByTime != null ?
-      Math.min(remaining, Math.round(timeEligibleCents * (percentByTime / 100))) :
-      0;
+    percentByTime != null
+      ? Math.min(
+          remaining,
+          Math.round(timeEligibleCents * (percentByTime / 100)),
+        )
+      : 0;
   remaining -= timeDiscountCents;
 
   const distanceDiscountCents =
-    percentByDistance != null ?
-      Math.min(
-        remaining,
-        Math.round(distanceEligibleCents * (percentByDistance / 100)),
-      ) :
-      0;
+    percentByDistance != null
+      ? Math.min(
+          remaining,
+          Math.round(distanceEligibleCents * (percentByDistance / 100)),
+        )
+      : 0;
   remaining -= distanceDiscountCents;
 
   const fixedDiscountCents =
@@ -1524,7 +1553,9 @@ function buildChargeBreakdown(
 ): TripChargeBreakdown {
   if (!metering) {
     const subtotalCents = pricing.estimatedTotalCents ?? 0;
-    logger.warn("Metering snapshot missing, using estimate.", {subtotalCents});
+    logger.warn("Metering snapshot missing, using estimate.", {
+      subtotalCents,
+    });
     const { discountCents, breakdown } = applyDiscounts({
       discountConfig,
       subtotalCents,
@@ -1555,16 +1586,17 @@ function buildChargeBreakdown(
     };
   }
 
-  const distanceCents = Math.round(pricing.perKmCents * metering.totalDistanceKm);
+  const distanceCents = Math.round(
+    pricing.perKmCents * metering.totalDistanceKm,
+  );
   const timeCents = pricing.perMinCents * metering.totalMinutes;
   const waitCents = pricing.perWaitMinCents * metering.totalWaitMinutes;
   const baseSubtotalCents =
     pricing.baseCents + distanceCents + timeCents + waitCents;
 
-  const multiplierValue =
-    metering.activeMultiplierId ?
-      pricing.multipliers[metering.activeMultiplierId] ?? 1 :
-      1;
+  const multiplierValue = metering.activeMultiplierId
+    ? (pricing.multipliers[metering.activeMultiplierId] ?? 1)
+    : 1;
   const subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
   const multiplierChargeCents = subtotalCents - baseSubtotalCents;
   const { discountCents, breakdown } = applyDiscounts({

@@ -499,7 +499,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverActiveTripSurchargeReasonLabel => 'Motivo';
 
   @override
-  String get driverActiveTripSurchargeAmountError => 'Introduz um valor válido.';
+  String get driverActiveTripSurchargeAmountError =>
+      'Introduz um valor válido.';
 
   @override
   String get driverActiveTripSurchargeReasonError =>
@@ -1468,10 +1469,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripSurchargeApprovalTitle => 'Sobretaxa proposta';
 
   @override
-  String clientTripSurchargeApprovalDescription(
-    String amount,
-    String reason,
-  ) {
+  String clientTripSurchargeApprovalDescription(Object amount, Object reason) {
     return 'O motorista propôs uma sobretaxa de $amount por: $reason.';
   }
 
@@ -2334,7 +2332,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripSurchargeReasonLabel => 'Motivo';
 
   @override
-  String get driverActiveTripSurchargeAmountError => 'Introduz um valor válido.';
+  String get driverActiveTripSurchargeAmountError =>
+      'Introduz um valor válido.';
 
   @override
   String get driverActiveTripSurchargeReasonError =>
@@ -3303,10 +3302,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripSurchargeApprovalTitle => 'Sobretaxa proposta';
 
   @override
-  String clientTripSurchargeApprovalDescription(
-    String amount,
-    String reason,
-  ) {
+  String clientTripSurchargeApprovalDescription(Object amount, Object reason) {
     return 'O motorista propôs uma sobretaxa de $amount por: $reason.';
   }
 

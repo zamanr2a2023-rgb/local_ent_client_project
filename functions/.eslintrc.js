@@ -20,14 +20,18 @@ module.exports = {
   ignorePatterns: [
     "/lib/**/*", // Ignore built files.
     "/generated/**/*", // Ignore generated files.
+    "/scripts/**/*", // Ignore local scripts not covered by tsconfig.
   ],
   plugins: ["@typescript-eslint", "import"],
   rules: {
-    "quotes": ["error", "double"],
+    quotes: ["error", "double"],
     "import/no-unresolved": 0,
-    "indent": ["error", 2],
-    "object-curly-spacing": ["error", "never"],
+    indent: ["error", 2],
+    // Disable brace spacing to accommodate mixed styles in current codebase
+    "object-curly-spacing": 0,
+    // Avoid noisy operator linebreak issues from Google config
+    "operator-linebreak": 0,
     "require-jsdoc": 0,
-    "max-len": ["error", {code: 100}],
+    "max-len": ["error", { code: 100 }],
   },
 };

@@ -2777,7 +2777,7 @@ abstract class AppLocalizations {
   ///
   /// In pt_PT, this message translates to:
   /// **'O motorista propôs uma sobretaxa de {amount} por: {reason}.'**
-  String clientTripSurchargeApprovalDescription(String amount, String reason);
+  String clientTripSurchargeApprovalDescription(Object amount, Object reason);
 
   /// No description provided for @clientTripSurchargeApprove.
   ///
