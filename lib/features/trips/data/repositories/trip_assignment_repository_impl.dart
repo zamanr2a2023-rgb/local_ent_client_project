@@ -28,6 +28,23 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   final TripEventFirestoreMapper _eventMapper;
   final TripStateMachine _stateMachine;
 
+  static const _activeTripStatuses = <String>[
+    'DRIVER_ASSIGNED',
+    'DRIVER_ACCEPTED',
+    'DRIVER_EN_ROUTE',
+    'DRIVER_ARRIVED',
+    'IN_TRIP',
+    'ARRIVED_DESTINATION',
+    'EXTENSION_WINDOW',
+  ];
+  static const _activeReservationStatuses = <String>[
+    'scheduled',
+    'pending',
+    'confirmed',
+  ];
+  static const _averageSpeedKmh = 35.0;
+  static const _minReservationWindowMinutes = 15;
+
   @override
   Future<String?> reassignTrip({
     required Trip trip,
@@ -73,6 +90,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         path: _tripPath(trip.id),
         data: {
           'assignedDriverId': candidate.id,
+          'vehicleId': candidate.vehicleId,
           'status': _mapper.stateToValue(TripState.driverAssigned),
           'updatedAt': FieldValue.serverTimestamp(),
           'driverAssignedAt': FieldValue.serverTimestamp(),
@@ -106,9 +124,30 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     if (availableDrivers.isEmpty) {
       return <_DriverCandidate>[];
     }
+    final tripWindow = _buildTripWindow(trip);
     final candidates = <_DriverCandidate>[];
     for (final driverId in availableDrivers) {
       if (driverId == declinedDriverId) {
+        continue;
+      }
+      final vehicleId = await _fetchActiveVehicleId(driverId);
+      if (vehicleId == null) {
+        developer.log(
+          'Motorista $driverId sem viatura ativa.',
+          name: 'TripAssignmentRepositoryImpl',
+        );
+        continue;
+      }
+      final isAvailable = await _isVehicleAvailableForWindow(
+        driverId: driverId,
+        vehicleId: vehicleId,
+        window: tripWindow,
+      );
+      if (!isAvailable) {
+        developer.log(
+          'Viatura $vehicleId indisponível para $driverId.',
+          name: 'TripAssignmentRepositoryImpl',
+        );
         continue;
       }
       final location = await _fetchDriverLocation(driverId);
@@ -124,6 +163,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       candidates.add(
         _DriverCandidate(
           id: driverId,
+          vehicleId: vehicleId,
           latitude: location.latitude,
           longitude: location.longitude,
           distanceKm: distanceKm,
@@ -167,6 +207,115 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     return available;
   }
 
+  Future<String?> _fetchActiveVehicleId(String driverId) async {
+    final assignment = await _firestoreService.getDocument<Map<String, dynamic>>(
+      path: 'driverVehicleAssignments/$driverId',
+      fromFirestore: (json) => json,
+    );
+    final assignmentVehicleId = assignment?['vehicleId'] as String?;
+    final profile = await _firestoreService.getDocument<Map<String, dynamic>>(
+      path: 'users/$driverId',
+      fromFirestore: (json) => json,
+    );
+    final profileVehicleId = profile?['vehicleId'] as String?;
+    final candidateIds = <String>[
+      if (assignmentVehicleId != null && assignmentVehicleId.isNotEmpty)
+        assignmentVehicleId,
+      if (profileVehicleId != null && profileVehicleId.isNotEmpty)
+        profileVehicleId,
+    ];
+    for (final vehicleId in candidateIds) {
+      final vehicle = await _firestoreService.getDocument<Map<String, dynamic>>(
+        path: 'vehicles/$vehicleId',
+        fromFirestore: (json) => json,
+      );
+      if (vehicle?['isActive'] == true) {
+        return vehicleId;
+      }
+    }
+    final fallback = await _firestoreService.getCollectionQuery<String>(
+      path: 'vehicles',
+      queryBuilder: (collection) => collection
+          .where('driverId', isEqualTo: driverId)
+          .where('isActive', isEqualTo: true)
+          .limit(1),
+      fromFirestore: (json, id) => id,
+    );
+    if (fallback.isEmpty) {
+      return null;
+    }
+    return fallback.first;
+  }
+
+  Future<bool> _isVehicleAvailableForWindow({
+    required String driverId,
+    required String vehicleId,
+    required _ReservationWindow window,
+  }) async {
+    final activeTrips = await _firestoreService.getCollectionQuery<String>(
+      path: 'trips',
+      queryBuilder: (collection) => collection
+          .where('vehicleId', isEqualTo: vehicleId)
+          .where('status', whereIn: _activeTripStatuses)
+          .limit(1),
+      fromFirestore: (json, id) => id,
+    );
+    if (activeTrips.isNotEmpty) {
+      return false;
+    }
+    final hasOverlap = await _hasOverlappingReservations(driverId, window);
+    return !hasOverlap;
+  }
+
+  Future<bool> _hasOverlappingReservations(
+    String driverId,
+    _ReservationWindow window,
+  ) async {
+    final dayBounds = _dayBounds(window.start);
+    final reservations =
+        await _firestoreService.getCollectionQuery<_ReservationSnapshot>(
+      path: 'reservations',
+      queryBuilder: (collection) => collection
+          .where('assignedDriverId', isEqualTo: driverId)
+          .where('status', whereIn: _activeReservationStatuses)
+          .where('scheduledAt', isGreaterThanOrEqualTo: dayBounds.start)
+          .where('scheduledAt', isLessThan: dayBounds.end),
+      fromFirestore: (json, id) => _ReservationSnapshot(
+        id: id,
+        scheduledAt: _parseTimestamp(json['scheduledAt']),
+        pickup: json['pickup'] as Map<String, dynamic>?,
+        destination: json['destination'] as Map<String, dynamic>?,
+      ),
+    );
+    for (final reservation in reservations) {
+      if (reservation.scheduledAt == null) {
+        developer.log(
+          'Reserva ${reservation.id} sem horário, bloqueada.',
+          name: 'TripAssignmentRepositoryImpl',
+        );
+        return true;
+      }
+      final pickup = _parseReservationLocation(reservation.pickup);
+      final destination = _parseReservationLocation(reservation.destination);
+      if (pickup == null || destination == null) {
+        developer.log(
+          'Reserva ${reservation.id} sem rota, bloqueada.',
+          name: 'TripAssignmentRepositoryImpl',
+        );
+        return true;
+      }
+      final reservationWindow = _buildReservationWindow(
+        start: reservation.scheduledAt!,
+        pickup: pickup,
+        destination: destination,
+      );
+      if (_windowsOverlap(window, reservationWindow)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<_DriverLocation?> _fetchDriverLocation(String driverId) async {
     final realtimePath = 'driverLocations/$driverId';
     final realtimeData = await _realtimeDbService.fetchValue(realtimePath);
@@ -192,6 +341,85 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         latitude: latitude.toDouble(),
         longitude: longitude.toDouble(),
       );
+    }
+    return null;
+  }
+
+  _ReservationWindow _buildTripWindow(Trip trip) {
+    final start =
+        trip.timestamps.requestedAt ?? trip.timestamps.createdAt ?? DateTime.now();
+    return _buildReservationWindow(
+      start: start,
+      pickup: _TripCoordinates(
+        latitude: trip.pickup.latitude,
+        longitude: trip.pickup.longitude,
+      ),
+      destination: _TripCoordinates(
+        latitude: trip.destination.latitude,
+        longitude: trip.destination.longitude,
+      ),
+    );
+  }
+
+  _ReservationWindow _buildReservationWindow({
+    required DateTime start,
+    required _TripCoordinates pickup,
+    required _TripCoordinates destination,
+  }) {
+    final durationMinutes = _estimateDurationMinutes(pickup, destination);
+    final end = start.add(Duration(minutes: durationMinutes));
+    return _ReservationWindow(start: start, end: end);
+  }
+
+  int _estimateDurationMinutes(
+    _TripCoordinates pickup,
+    _TripCoordinates destination,
+  ) {
+    final distanceKm = _haversineKm(
+      pickup.latitude,
+      pickup.longitude,
+      destination.latitude,
+      destination.longitude,
+    );
+    final durationMinutes =
+        distanceKm == 0 ? 0 : ((distanceKm / _averageSpeedKmh) * 60).ceil();
+    return math.max(durationMinutes, _minReservationWindowMinutes);
+  }
+
+  _ReservationWindow _dayBounds(DateTime date) {
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    return _ReservationWindow(start: start, end: end);
+  }
+
+  bool _windowsOverlap(_ReservationWindow a, _ReservationWindow b) {
+    return a.start.isBefore(b.end) && b.start.isBefore(a.end);
+  }
+
+  _TripCoordinates? _parseReservationLocation(Map<String, dynamic>? payload) {
+    if (payload == null) {
+      return null;
+    }
+    final latitude = payload['latitude'] ?? payload['lat'];
+    final longitude = payload['longitude'] ?? payload['lng'];
+    if (latitude is num && longitude is num) {
+      return _TripCoordinates(
+        latitude: latitude.toDouble(),
+        longitude: longitude.toDouble(),
+      );
+    }
+    return null;
+  }
+
+  DateTime? _parseTimestamp(Object? value) {
+    if (value is Timestamp) {
+      return value.toDate();
+    }
+    if (value is DateTime) {
+      return value;
+    }
+    if (value is String) {
+      return DateTime.tryParse(value);
     }
     return null;
   }
@@ -260,15 +488,48 @@ class _DriverSnapshot {
 class _DriverCandidate {
   const _DriverCandidate({
     required this.id,
+    required this.vehicleId,
     required this.latitude,
     required this.longitude,
     required this.distanceKm,
   });
 
   final String id;
+  final String vehicleId;
   final double latitude;
   final double longitude;
   final double distanceKm;
+}
+
+class _ReservationWindow {
+  const _ReservationWindow({required this.start, required this.end});
+
+  final DateTime start;
+  final DateTime end;
+}
+
+class _TripCoordinates {
+  const _TripCoordinates({
+    required this.latitude,
+    required this.longitude,
+  });
+
+  final double latitude;
+  final double longitude;
+}
+
+class _ReservationSnapshot {
+  const _ReservationSnapshot({
+    required this.id,
+    required this.scheduledAt,
+    required this.pickup,
+    required this.destination,
+  });
+
+  final String id;
+  final DateTime? scheduledAt;
+  final Map<String, dynamic>? pickup;
+  final Map<String, dynamic>? destination;
 }
 
 class _DriverLocation {

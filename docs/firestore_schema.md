@@ -21,6 +21,10 @@
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
+### driverVehicleAssignments/{driverId}
+- vehicleId (string)
+- updatedAt (timestamp)
+
 ### tariffs/{tariffId}
 - baseCents (int)
 - perKmCents (int)
