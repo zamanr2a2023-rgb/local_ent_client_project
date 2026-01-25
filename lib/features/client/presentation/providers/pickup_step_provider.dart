@@ -97,6 +97,14 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     );
     try {
       final place = await _getCurrentLocationPlace();
+      if (state.isManualEntry) {
+        developer.log(
+          'Localização atual ignorada por entrada manual ativa.',
+          name: 'PickupStepController',
+        );
+        state = state.copyWith(isLoadingCurrentLocation: false);
+        return;
+      }
       state = state.copyWith(
         isLoadingCurrentLocation: false,
         selectedPlace: place,

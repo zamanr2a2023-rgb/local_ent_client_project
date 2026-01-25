@@ -46,7 +46,9 @@ class _ClientTripPickupScreenState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(pickupStepProvider);
-    if (state.selectedPlace != null && _controller.text.isEmpty) {
+    if (state.selectedPlace != null &&
+        _controller.text.isEmpty &&
+        !state.isManualEntry) {
       _controller.text = state.selectedPlace!.formattedAddress;
     }
     return Scaffold(
