@@ -166,7 +166,7 @@ class _MapView extends StatefulWidget {
 class _MapViewState extends State<_MapView> {
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
-  String? _routeKey;
+  TripRouteEstimate? _route;
   int? _polylinePointCount;
   LatLng? _pickup;
   LatLng? _destination;
@@ -226,15 +226,14 @@ class _MapViewState extends State<_MapView> {
     required LatLng destination,
     required TripRouteEstimate route,
   }) {
-    final routeKey = route.hashCode.toString();
-    final shouldUpdate = routeKey != _routeKey ||
+    final shouldUpdate = _route != route ||
         _polylinePointCount != route.polylinePoints.length ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_destination, destination);
     if (!shouldUpdate) {
       return;
     }
-    _routeKey = routeKey;
+    _route = route;
     _polylinePointCount = route.polylinePoints.length;
     _pickup = pickup;
     _destination = destination;
@@ -261,9 +260,14 @@ class _MapViewState extends State<_MapView> {
       ),
     };
     developer.log(
-      'Overlays recomputed for route $routeKey (points: ${route.polylinePoints.length}).',
+      'Overlays recomputed for route ${_routeLabel(pickup, destination)} (points: ${route.polylinePoints.length}).',
       name: '_MapView',
     );
+  }
+
+  String _routeLabel(LatLng pickup, LatLng destination) {
+    return '${pickup.latitude},${pickup.longitude}'
+        '→${destination.latitude},${destination.longitude}';
   }
 
   bool _samePosition(LatLng? first, LatLng? second) {

@@ -888,7 +888,7 @@ class _ActiveTripMapView extends StatefulWidget {
 class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
-  String? _routeKey;
+  TripRouteEstimate? _route;
   int? _polylinePointCount;
   LatLng? _pickup;
   LatLng? _driver;
@@ -938,15 +938,14 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     final driver = driverLocation == null
         ? null
         : LatLng(driverLocation.latitude, driverLocation.longitude);
-    final routeKey = '${widget.trip.id}-${route.hashCode}';
-    final shouldUpdate = routeKey != _routeKey ||
+    final shouldUpdate = _route != route ||
         _polylinePointCount != route.polylinePoints.length ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_driver, driver);
     if (!shouldUpdate) {
       return;
     }
-    _routeKey = routeKey;
+    _route = route;
     _polylinePointCount = route.polylinePoints.length;
     _pickup = pickup;
     _driver = driver;
@@ -978,7 +977,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       ),
     };
     developer.log(
-      'Overlays recomputed for route $routeKey (points: ${route.polylinePoints.length}).',
+      'Overlays recomputed for trip ${widget.trip.id} (points: ${route.polylinePoints.length}).',
       name: '_ActiveTripMapView',
     );
   }
