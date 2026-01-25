@@ -15,14 +15,9 @@ class ClientTripTransportScreen extends ConsumerStatefulWidget {
 
 class _ClientTripTransportScreenState
     extends ConsumerState<ClientTripTransportScreen> {
-  bool _hasInitialized = false;
-
   @override
-  Widget build(BuildContext context) {
-    final state = ref.watch(transportStepProvider);
-    final draft = ref.watch(tripDraftProvider);
-
-    // Listen to transport type changes and sync to trip draft
+  void initState() {
+    super.initState();
     ref.listen<TransportStepState>(transportStepProvider, (previous, next) {
       final draft = ref.read(tripDraftProvider);
       final selected = next.selectedType;
@@ -38,17 +33,18 @@ class _ClientTripTransportScreenState
         ref.read(transportStepProvider.notifier).markFallbackApplied();
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final draft = ref.read(tripDraftProvider);
+      ref
+          .read(transportStepProvider.notifier)
+          .loadTypes(draft?.transportType);
+    });
+  }
 
-    // Initialize transport types on first build
-    if (!_hasInitialized) {
-      _hasInitialized = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final draft = ref.read(tripDraftProvider);
-        ref
-            .read(transportStepProvider.notifier)
-            .loadTypes(draft?.transportType);
-      });
-    }
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(transportStepProvider);
+    final draft = ref.watch(tripDraftProvider);
 
     final canProceed = (state.selectedType ?? draft?.transportType) != null &&
         draft?.pickupLatitude != null &&
