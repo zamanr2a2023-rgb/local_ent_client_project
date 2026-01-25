@@ -23,6 +23,8 @@ import '../features/client/presentation/screens/client_trip_preview_screen.dart'
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
 import '../features/client/presentation/screens/client_trips_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
+import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
+import '../features/driver/presentation/screens/driver_trips_screen.dart';
 import '../features/admin/presentation/screens/admin_audit_log_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
@@ -79,6 +81,15 @@ class LocalTransportApp extends StatelessWidget {
             );
           }
         }
+        if (name != null && name.startsWith('/driver/trips/')) {
+          final tripId = name.replaceFirst('/driver/trips/', '');
+          if (tripId.isNotEmpty) {
+            return MaterialPageRoute(
+              builder: (_) => DriverTripDetailScreen(tripId: tripId),
+              settings: settings,
+            );
+          }
+        }
         return null;
       },
       initialRoute: '/role-router',
@@ -108,6 +119,7 @@ class LocalTransportApp extends StatelessWidget {
         '/client/trip/preview': (_) => const ClientTripPreviewScreen(),
         '/client/trip/confirm': (_) => const ClientTripNextStepScreen(),
         '/driver/home': (_) => const DriverHomeScreen(),
+        '/driver/trips': (_) => const DriverTripsScreen(),
         '/onboarding': (_) => const OnboardingScreen(),
         '/welcome': (_) => const WelcomeScreen(),
         '/login': (_) => const LoginScreen(),

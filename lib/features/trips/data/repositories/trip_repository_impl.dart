@@ -7,6 +7,7 @@ import '../../../../core/data/network/queued_write_executor.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
+import '../../domain/entities/trip_date_range.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_extension_status.dart';
@@ -267,6 +268,39 @@ class TripRepositoryImpl implements TripRepository {
           query = query.where(
             'createdAt',
             isLessThanOrEqualTo: range!.end,
+          );
+        }
+        return query;
+      },
+      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<List<Trip>> fetchTripsForDriver({
+    required String driverId,
+    TripDateRange? dateRange,
+  }) {
+    developer.log(
+      'A obter viagens atribuídas ao motorista $driverId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: 'trips',
+      queryBuilder: (collection) {
+        Query<Map<String, dynamic>> query = collection
+            .where('assignedDriverId', isEqualTo: driverId)
+            .orderBy('createdAt', descending: true);
+        if (dateRange?.start != null) {
+          query = query.where(
+            'createdAt',
+            isGreaterThanOrEqualTo: dateRange!.start,
+          );
+        }
+        if (dateRange?.end != null) {
+          query = query.where(
+            'createdAt',
+            isLessThanOrEqualTo: dateRange!.end,
           );
         }
         return query;

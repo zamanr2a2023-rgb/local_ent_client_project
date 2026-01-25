@@ -446,5 +446,62 @@
   "notificationGenericTitle": "Atualização da viagem",
   "notificationGenericBody": "Existe uma atualização na sua viagem.",
   "connectivityOfflineTitle": "Sem ligação à internet.",
-  "connectivityOfflineMessage": "Vamos retomar automaticamente quando a ligação voltar."
+  "connectivityOfflineMessage": "Vamos retomar automaticamente quando a ligação voltar.",
+  "driverTripsTitle": "Viagens do motorista",
+  "driverTripsAction": "Ver viagens",
+  "driverTripsFiltersTitle": "Filtros",
+  "driverTripsFilterToday": "Hoje",
+  "driverTripsFilterResetToday": "Voltar a hoje",
+  "driverTripsEmptyTitle": "Sem viagens atribuídas",
+  "driverTripsEmptyBody": "As viagens atribuídas aparecerão aqui assim que estiverem disponíveis.",
+  "driverTripsRetry": "Tentar novamente",
+  "driverTripsDateUnavailable": "Data indisponível",
+  "driverTripsStatusRequested": "Pedido recebido",
+  "driverTripsStatusAssigned": "Atribuída",
+  "driverTripsStatusAccepted": "Aceite",
+  "driverTripsStatusDeclined": "Recusada",
+  "driverTripsStatusEnRoute": "A caminho",
+  "driverTripsStatusArrived": "Chegada ao local",
+  "driverTripsStatusInTrip": "Em viagem",
+  "driverTripsStatusArrivedDestination": "Chegada ao destino",
+  "driverTripsStatusExtensionWindow": "Janela de extensão",
+  "driverTripsStatusCompleted": "Concluída",
+  "driverTripsStatusChargeApplied": "Pagamento concluído",
+  "driverTripsStatusCancelled": "Cancelada",
+  "driverTripDetailTitle": "Detalhe da viagem",
+  "driverTripDetailLoadError": "Não foi possível carregar o detalhe da viagem.",
+  "driverTripDetailMissingTitle": "Viagem indisponível",
+  "driverTripDetailMissingBody": "Não foi possível obter os dados desta viagem.",
+  "driverTripDetailRouteTitle": "Percurso",
+  "driverTripDetailTotalsTitle": "Totais",
+  "driverTripDetailTotalsTime": "Tempo total",
+  "driverTripDetailTotalsDistance": "Distância",
+  "driverTripDetailTotalsDistanceValue": "{distance} km",
+  "@driverTripDetailTotalsDistanceValue": {
+    "placeholders": {
+      "distance": {}
+    }
+  },
+  "driverTripDetailTotalsWaiting": "Tempo de espera",
+  "driverTripDetailTotalsDurationValue": "{minutes} min",
+  "@driverTripDetailTotalsDurationValue": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "driverTripDetailTotalsDurationWithHours": "{hours} h {minutes} min",
+  "@driverTripDetailTotalsDurationWithHours": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "driverTripDetailTotalsDurationHours": "{hours} h",
+  "@driverTripDetailTotalsDurationHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "driverTripDetailTimelineTitle": "Linha do tempo",
+  "driverTripDetailTimelineEmpty": "Sem eventos registados."
 }

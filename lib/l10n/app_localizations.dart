@@ -1075,6 +1075,225 @@ abstract class AppLocalizations {
   /// **'Recusar'**
   String get driverExtensionRequestDecline;
 
+  /// No description provided for @driverTripsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens do motorista'**
+  String get driverTripsTitle;
+
+  /// No description provided for @driverTripsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver viagens'**
+  String get driverTripsAction;
+
+  /// No description provided for @driverTripsFiltersTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtros'**
+  String get driverTripsFiltersTitle;
+
+  /// No description provided for @driverTripsFilterToday.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hoje'**
+  String get driverTripsFilterToday;
+
+  /// No description provided for @driverTripsFilterResetToday.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar a hoje'**
+  String get driverTripsFilterResetToday;
+
+  /// No description provided for @driverTripsEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagens atribuídas'**
+  String get driverTripsEmptyTitle;
+
+  /// No description provided for @driverTripsEmptyBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As viagens atribuídas aparecerão aqui assim que estiverem disponíveis.'**
+  String get driverTripsEmptyBody;
+
+  /// No description provided for @driverTripsRetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get driverTripsRetry;
+
+  /// No description provided for @driverTripsDateUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data indisponível'**
+  String get driverTripsDateUnavailable;
+
+  /// No description provided for @driverTripsStatusRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido recebido'**
+  String get driverTripsStatusRequested;
+
+  /// No description provided for @driverTripsStatusAssigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuída'**
+  String get driverTripsStatusAssigned;
+
+  /// No description provided for @driverTripsStatusAccepted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceite'**
+  String get driverTripsStatusAccepted;
+
+  /// No description provided for @driverTripsStatusDeclined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusada'**
+  String get driverTripsStatusDeclined;
+
+  /// No description provided for @driverTripsStatusEnRoute.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A caminho'**
+  String get driverTripsStatusEnRoute;
+
+  /// No description provided for @driverTripsStatusArrived.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada ao local'**
+  String get driverTripsStatusArrived;
+
+  /// No description provided for @driverTripsStatusInTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em viagem'**
+  String get driverTripsStatusInTrip;
+
+  /// No description provided for @driverTripsStatusArrivedDestination.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Chegada ao destino'**
+  String get driverTripsStatusArrivedDestination;
+
+  /// No description provided for @driverTripsStatusExtensionWindow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela de extensão'**
+  String get driverTripsStatusExtensionWindow;
+
+  /// No description provided for @driverTripsStatusCompleted.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Concluída'**
+  String get driverTripsStatusCompleted;
+
+  /// No description provided for @driverTripsStatusChargeApplied.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pagamento concluído'**
+  String get driverTripsStatusChargeApplied;
+
+  /// No description provided for @driverTripsStatusCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelada'**
+  String get driverTripsStatusCancelled;
+
+  /// No description provided for @driverTripDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe da viagem'**
+  String get driverTripDetailTitle;
+
+  /// No description provided for @driverTripDetailLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o detalhe da viagem.'**
+  String get driverTripDetailLoadError;
+
+  /// No description provided for @driverTripDetailMissingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem indisponível'**
+  String get driverTripDetailMissingTitle;
+
+  /// No description provided for @driverTripDetailMissingBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível obter os dados desta viagem.'**
+  String get driverTripDetailMissingBody;
+
+  /// No description provided for @driverTripDetailRouteTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Percurso'**
+  String get driverTripDetailRouteTitle;
+
+  /// No description provided for @driverTripDetailTotalsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Totais'**
+  String get driverTripDetailTotalsTitle;
+
+  /// No description provided for @driverTripDetailTotalsTime.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo total'**
+  String get driverTripDetailTotalsTime;
+
+  /// No description provided for @driverTripDetailTotalsDistance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância'**
+  String get driverTripDetailTotalsDistance;
+
+  /// No description provided for @driverTripDetailTotalsDistanceValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distance} km'**
+  String driverTripDetailTotalsDistanceValue(Object distance);
+
+  /// No description provided for @driverTripDetailTotalsWaiting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo de espera'**
+  String get driverTripDetailTotalsWaiting;
+
+  /// No description provided for @driverTripDetailTotalsDurationValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String driverTripDetailTotalsDurationValue(Object minutes);
+
+  /// No description provided for @driverTripDetailTotalsDurationWithHours.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String driverTripDetailTotalsDurationWithHours(
+    Object hours,
+    Object minutes,
+  );
+
+  /// No description provided for @driverTripDetailTotalsDurationHours.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{hours} h'**
+  String driverTripDetailTotalsDurationHours(Object hours);
+
+  /// No description provided for @driverTripDetailTimelineTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Linha do tempo'**
+  String get driverTripDetailTimelineTitle;
+
+  /// No description provided for @driverTripDetailTimelineEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem eventos registados.'**
+  String get driverTripDetailTimelineEmpty;
+
   /// No description provided for @adminHomeTitle.
   ///
   /// In pt_PT, this message translates to:
