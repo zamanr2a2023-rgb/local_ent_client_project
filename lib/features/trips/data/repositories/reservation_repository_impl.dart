@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/repositories/reservation_repository.dart';
@@ -35,6 +37,33 @@ class ReservationRepositoryImpl implements ReservationRepository {
       queryBuilder: (collection) => collection
           .where('clientId', isEqualTo: clientId)
           .orderBy('scheduledAt', descending: true),
+      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<List<Reservation>> fetchReservationsForDriver({
+    required String driverId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    developer.log(
+      'A obter reservas para motorista $driverId.',
+      name: 'ReservationRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: 'reservations',
+      queryBuilder: (collection) => collection
+          .where('assignedDriverId', isEqualTo: driverId)
+          .where(
+            'scheduledAt',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+          )
+          .where(
+            'scheduledAt',
+            isLessThanOrEqualTo: Timestamp.fromDate(end),
+          )
+          .orderBy('scheduledAt', descending: false),
       fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
     );
   }

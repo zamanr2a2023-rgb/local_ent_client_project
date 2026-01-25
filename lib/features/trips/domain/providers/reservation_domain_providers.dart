@@ -8,6 +8,7 @@ import '../usecases/build_reservation_overview.dart';
 import '../usecases/cancel_reservation.dart';
 import '../usecases/create_reservation.dart';
 import '../usecases/get_client_reservations.dart';
+import '../usecases/get_driver_daily_reservations.dart';
 import '../usecases/update_reservation.dart';
 
 final reservationRepositoryProvider = Provider<ReservationRepository>((ref) {
@@ -24,6 +25,11 @@ final reservationPolicyProvider = Provider<ReservationPolicy>((ref) {
 
 final getClientReservationsProvider = Provider<GetClientReservations>((ref) {
   return GetClientReservations(ref.watch(reservationRepositoryProvider));
+});
+
+final getDriverDailyReservationsProvider =
+    Provider<GetDriverDailyReservations>((ref) {
+  return GetDriverDailyReservations(ref.watch(reservationRepositoryProvider));
 });
 
 final createReservationProvider = Provider<CreateReservation>((ref) {

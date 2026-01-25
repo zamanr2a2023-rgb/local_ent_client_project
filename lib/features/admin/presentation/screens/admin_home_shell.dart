@@ -22,6 +22,12 @@ class AdminHomeShell extends StatelessWidget {
         icon: Icons.people_outline,
       ),
       _AdminModuleItem(
+        title: l10n.adminEventsTitle,
+        description: l10n.adminEventsDescription,
+        routeName: '/admin/events',
+        icon: Icons.campaign_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminFleetTitle,
         description: l10n.adminFleetDescription,
         routeName: '/admin/fleet',

@@ -69,6 +69,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /events/{eventId} {
+      allow read: if isAdmin()
+        || (isSignedIn()
+          && (resource.data.targetType == 'broadcast'
+            || (resource.data.targetType == 'driver'
+              && resource.data.targetId == request.auth.uid)
+            || (resource.data.targetType == 'client'
+              && resource.data.targetId == request.auth.uid)));
+      allow create: if isAdmin() || isFunction();
+      allow update: if isAdmin() || isFunction();
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1676,6 +1676,75 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get driverTripDetailTimelineEmpty => 'Sem eventos registados.';
+
+  @override
+  String get driverDailyEventsTitle => 'Eventos do dia';
+
+  @override
+  String get driverDailyEventsHeadline => 'Agenda de hoje';
+
+  @override
+  String get driverDailyEventsEmptyTitle => 'Sem eventos para hoje';
+
+  @override
+  String get driverDailyEventsEmptyBody =>
+      'Assim que existirem eventos ou reservas atribuídas, aparecem aqui.';
+
+  @override
+  String get driverDailyEventsSectionEvents => 'Eventos';
+
+  @override
+  String get driverDailyEventsSectionReservations => 'Reservas';
+
+  @override
+  String get driverDailyEventsAction => 'Ver eventos do dia';
+
+  @override
+  String get adminEventsTitle => 'Eventos e alertas';
+
+  @override
+  String get adminEventsDescription =>
+      'Envie lembretes e avisos para motoristas.';
+
+  @override
+  String get adminEventsHeadline => 'Criar evento';
+
+  @override
+  String get adminEventsTargetLabel => 'Destino do alerta';
+
+  @override
+  String get adminEventsTargetBroadcast => 'Todos os motoristas';
+
+  @override
+  String get adminEventsTargetDriver => 'Motorista específico';
+
+  @override
+  String get adminEventsDriverLabel => 'Selecionar motorista';
+
+  @override
+  String get adminEventsTitleLabel => 'Título';
+
+  @override
+  String get adminEventsMessageLabel => 'Mensagem';
+
+  @override
+  String get adminEventsScheduleLabel => 'Agendar envio';
+
+  @override
+  String get adminEventsSubmitLabel => 'Enviar alerta';
+
+  @override
+  String get adminEventsLoadingDrivers => 'A carregar motoristas...';
+
+  @override
+  String get adminEventsDriversLoadError =>
+      'Não foi possível carregar os motoristas.';
+
+  @override
+  String get adminEventsSuccess => 'Evento agendado com sucesso.';
+
+  @override
+  String get retryAction => 'Tentar novamente';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -3350,4 +3419,73 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverTripDetailTimelineEmpty => 'Sem eventos registados.';
+
+  @override
+  String get driverDailyEventsTitle => 'Eventos do dia';
+
+  @override
+  String get driverDailyEventsHeadline => 'Agenda de hoje';
+
+  @override
+  String get driverDailyEventsEmptyTitle => 'Sem eventos para hoje';
+
+  @override
+  String get driverDailyEventsEmptyBody =>
+      'Assim que existirem eventos ou reservas atribuídas, aparecem aqui.';
+
+  @override
+  String get driverDailyEventsSectionEvents => 'Eventos';
+
+  @override
+  String get driverDailyEventsSectionReservations => 'Reservas';
+
+  @override
+  String get driverDailyEventsAction => 'Ver eventos do dia';
+
+  @override
+  String get adminEventsTitle => 'Eventos e alertas';
+
+  @override
+  String get adminEventsDescription =>
+      'Envie lembretes e avisos para motoristas.';
+
+  @override
+  String get adminEventsHeadline => 'Criar evento';
+
+  @override
+  String get adminEventsTargetLabel => 'Destino do alerta';
+
+  @override
+  String get adminEventsTargetBroadcast => 'Todos os motoristas';
+
+  @override
+  String get adminEventsTargetDriver => 'Motorista específico';
+
+  @override
+  String get adminEventsDriverLabel => 'Selecionar motorista';
+
+  @override
+  String get adminEventsTitleLabel => 'Título';
+
+  @override
+  String get adminEventsMessageLabel => 'Mensagem';
+
+  @override
+  String get adminEventsScheduleLabel => 'Agendar envio';
+
+  @override
+  String get adminEventsSubmitLabel => 'Enviar alerta';
+
+  @override
+  String get adminEventsLoadingDrivers => 'A carregar motoristas...';
+
+  @override
+  String get adminEventsDriversLoadError =>
+      'Não foi possível carregar os motoristas.';
+
+  @override
+  String get adminEventsSuccess => 'Evento agendado com sucesso.';
+
+  @override
+  String get retryAction => 'Tentar novamente';
 }
