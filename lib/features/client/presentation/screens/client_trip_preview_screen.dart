@@ -144,7 +144,7 @@ class _ClientTripPreviewScreenState
   }
 }
 
-class _MapView extends StatelessWidget {
+class _MapView extends StatefulWidget {
   const _MapView({
     required this.draft,
     required this.route,
@@ -160,11 +160,23 @@ class _MapView extends StatelessWidget {
   final ValueChanged<GoogleMapController> onMapCreated;
 
   @override
+  State<_MapView> createState() => _MapViewState();
+}
+
+class _MapViewState extends State<_MapView> {
+  Set<Marker> _markers = const {};
+  Set<Polyline> _polylines = const {};
+  String? _routeKey;
+  int? _polylinePointCount;
+  LatLng? _pickup;
+  LatLng? _destination;
+
+  @override
   Widget build(BuildContext context) {
-    final pickupLat = draft?.pickupLatitude;
-    final pickupLng = draft?.pickupLongitude;
-    final destinationLat = draft?.destinationLatitude;
-    final destinationLng = draft?.destinationLongitude;
+    final pickupLat = widget.draft?.pickupLatitude;
+    final pickupLng = widget.draft?.pickupLongitude;
+    final destinationLat = widget.draft?.destinationLatitude;
+    final destinationLng = widget.draft?.destinationLongitude;
     if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
       return const _MapPlaceholder(
         message: 'Mapa indisponível sem chave Google Maps.',
@@ -178,12 +190,12 @@ class _MapView extends StatelessWidget {
         message: 'Confirma a recolha e o destino para ver o mapa.',
       );
     }
-    if (errorMessage != null) {
+    if (widget.errorMessage != null) {
       return _MapPlaceholder(
-        message: errorMessage!,
+        message: widget.errorMessage!,
       );
     }
-    if (isLoading || route == null) {
+    if (widget.isLoading || widget.route == null) {
       return const _MapPlaceholder(
         message: 'A carregar rota…',
         showLoader: true,
@@ -191,7 +203,42 @@ class _MapView extends StatelessWidget {
     }
     final pickup = LatLng(pickupLat, pickupLng);
     final destination = LatLng(destinationLat, destinationLng);
-    final markers = <Marker>{
+    _updateOverlaysIfNeeded(
+      pickup: pickup,
+      destination: destination,
+      route: widget.route!,
+    );
+    return GoogleMap(
+      initialCameraPosition: CameraPosition(
+        target: pickup,
+        zoom: 13,
+      ),
+      myLocationButtonEnabled: false,
+      zoomControlsEnabled: false,
+      markers: _markers,
+      polylines: _polylines,
+      onMapCreated: widget.onMapCreated,
+    );
+  }
+
+  void _updateOverlaysIfNeeded({
+    required LatLng pickup,
+    required LatLng destination,
+    required TripRouteEstimate route,
+  }) {
+    final routeKey = route.hashCode.toString();
+    final shouldUpdate = routeKey != _routeKey ||
+        _polylinePointCount != route.polylinePoints.length ||
+        !_samePosition(_pickup, pickup) ||
+        !_samePosition(_destination, destination);
+    if (!shouldUpdate) {
+      return;
+    }
+    _routeKey = routeKey;
+    _polylinePointCount = route.polylinePoints.length;
+    _pickup = pickup;
+    _destination = destination;
+    _markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
@@ -203,28 +250,31 @@ class _MapView extends StatelessWidget {
         infoWindow: const InfoWindow(title: 'Destino'),
       ),
     };
-    final polylinePoints = route!.polylinePoints
-        .map((point) => LatLng(point.latitude, point.longitude))
-        .toList();
-    final polylines = <Polyline>{
+    _polylines = <Polyline>{
       Polyline(
         polylineId: const PolylineId('route'),
-        points: polylinePoints,
+        points: route.polylinePoints
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList(),
         color: AppColors.brand,
         width: 4,
       ),
     };
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(
-        target: pickup,
-        zoom: 13,
-      ),
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      markers: markers,
-      polylines: polylines,
-      onMapCreated: onMapCreated,
+    developer.log(
+      'Overlays recomputed for route $routeKey (points: ${route.polylinePoints.length}).',
+      name: '_MapView',
     );
+  }
+
+  bool _samePosition(LatLng? first, LatLng? second) {
+    if (first == null && second == null) {
+      return true;
+    }
+    if (first == null || second == null) {
+      return false;
+    }
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude;
   }
 }
 
