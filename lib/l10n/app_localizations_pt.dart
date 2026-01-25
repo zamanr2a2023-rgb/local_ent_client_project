@@ -237,6 +237,78 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripDetailError => 'Não foi possível carregar a viagem.';
 
   @override
+  String get clientTripDetailMapTitle => 'Mapa da viagem';
+
+  @override
+  String get clientTripDetailMapUnavailable =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripDetailMapLoading => 'A carregar rota…';
+
+  @override
+  String get clientTripDetailMapEmpty => 'Rota indisponível para esta viagem.';
+
+  @override
+  String get clientTripDetailMapError => 'Não foi possível carregar o mapa.';
+
+  @override
+  String get clientTripDetailTimelineTitle => 'Linha temporal';
+
+  @override
+  String get clientTripDetailTimelineLoading => 'A carregar eventos…';
+
+  @override
+  String get clientTripDetailTimelineEmpty => 'Sem eventos registados.';
+
+  @override
+  String get clientTripDetailTimelineError =>
+      'Não foi possível carregar a linha temporal.';
+
+  @override
+  String get clientTripDetailReceiptTitle => 'Recibo';
+
+  @override
+  String get clientTripDetailReceiptNoMetering =>
+      'Detalhes de medição indisponíveis.';
+
+  @override
+  String get clientTripDetailReceiptBase => 'Base';
+
+  @override
+  String get clientTripDetailReceiptDistance => 'Distância';
+
+  @override
+  String get clientTripDetailReceiptTime => 'Tempo';
+
+  @override
+  String get clientTripDetailReceiptWaiting => 'Espera';
+
+  @override
+  String get clientTripDetailReceiptPenalties => 'Penalizações';
+
+  @override
+  String get clientTripDetailReceiptMultiplier => 'Multiplicador';
+
+  @override
+  String get clientTripDetailReceiptTotal => 'Total';
+
+  @override
+  String get clientTripDetailChargedTitle => 'Cobrança';
+
+  @override
+  String get clientTripDetailChargedAmountLabel => 'Total cobrado';
+
+  @override
+  String get clientTripDetailBalanceUpdatedLabel => 'Saldo após cobrança';
+
+  @override
+  String get clientTripDetailBalanceLoading => 'A calcular saldo…';
+
+  @override
+  String get clientTripDetailBalanceUnavailable => 'Saldo indisponível';
+
+  @override
   String get tripRequestTitle => 'Pedido de viagem';
 
   @override
@@ -1576,6 +1648,78 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripDetailError => 'Não foi possível carregar a viagem.';
+
+  @override
+  String get clientTripDetailMapTitle => 'Mapa da viagem';
+
+  @override
+  String get clientTripDetailMapUnavailable =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripDetailMapLoading => 'A carregar rota…';
+
+  @override
+  String get clientTripDetailMapEmpty => 'Rota indisponível para esta viagem.';
+
+  @override
+  String get clientTripDetailMapError => 'Não foi possível carregar o mapa.';
+
+  @override
+  String get clientTripDetailTimelineTitle => 'Linha temporal';
+
+  @override
+  String get clientTripDetailTimelineLoading => 'A carregar eventos…';
+
+  @override
+  String get clientTripDetailTimelineEmpty => 'Sem eventos registados.';
+
+  @override
+  String get clientTripDetailTimelineError =>
+      'Não foi possível carregar a linha temporal.';
+
+  @override
+  String get clientTripDetailReceiptTitle => 'Recibo';
+
+  @override
+  String get clientTripDetailReceiptNoMetering =>
+      'Detalhes de medição indisponíveis.';
+
+  @override
+  String get clientTripDetailReceiptBase => 'Base';
+
+  @override
+  String get clientTripDetailReceiptDistance => 'Distância';
+
+  @override
+  String get clientTripDetailReceiptTime => 'Tempo';
+
+  @override
+  String get clientTripDetailReceiptWaiting => 'Espera';
+
+  @override
+  String get clientTripDetailReceiptPenalties => 'Penalizações';
+
+  @override
+  String get clientTripDetailReceiptMultiplier => 'Multiplicador';
+
+  @override
+  String get clientTripDetailReceiptTotal => 'Total';
+
+  @override
+  String get clientTripDetailChargedTitle => 'Cobrança';
+
+  @override
+  String get clientTripDetailChargedAmountLabel => 'Total cobrado';
+
+  @override
+  String get clientTripDetailBalanceUpdatedLabel => 'Saldo após cobrança';
+
+  @override
+  String get clientTripDetailBalanceLoading => 'A calcular saldo…';
+
+  @override
+  String get clientTripDetailBalanceUnavailable => 'Saldo indisponível';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';

@@ -13,6 +13,7 @@ import '../usecases/get_client_balance.dart';
 import '../usecases/watch_client_balance.dart';
 import '../usecases/get_client_status.dart';
 import '../usecases/get_transport_types.dart';
+import '../usecases/compute_balance_impact.dart';
 
 final clientRepositoryProvider = Provider<ClientRepository>((ref) {
   throw UnimplementedError('ClientRepository deve ser fornecido.');
@@ -41,6 +42,10 @@ final getClientStatusProvider = Provider<GetClientStatus>((ref) {
 
 final getClientBalanceProvider = Provider<GetClientBalance>((ref) {
   return GetClientBalance(ref.watch(balanceRepositoryProvider));
+});
+
+final computeBalanceImpactProvider = Provider<ComputeBalanceImpact>((ref) {
+  return const ComputeBalanceImpact();
 });
 
 final watchClientBalanceProvider = Provider<WatchClientBalance>((ref) {

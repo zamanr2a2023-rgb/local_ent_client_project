@@ -319,10 +319,10 @@ class _StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s12,
-        vertical: AppSpacing.s6,
+        vertical: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.1),
+        color: AppColors.brand.withAlpha(26),
         borderRadius: BorderRadius.circular(AppSpacing.s12),
       ),
       child: Text(
@@ -330,7 +330,7 @@ class _StatusPill extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .bodySmall
-            ?.copyWith(color: AppColors.primary),
+            ?.copyWith(color: AppColors.brand),
       ),
     );
   }

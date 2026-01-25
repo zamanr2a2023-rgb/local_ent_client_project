@@ -511,6 +511,144 @@ abstract class AppLocalizations {
   /// **'Não foi possível carregar a viagem.'**
   String get clientTripDetailError;
 
+  /// No description provided for @clientTripDetailMapTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa da viagem'**
+  String get clientTripDetailMapTitle;
+
+  /// No description provided for @clientTripDetailMapUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa indisponível sem chave Google Maps.'**
+  String get clientTripDetailMapUnavailable;
+
+  /// No description provided for @clientTripDetailMapLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar rota…'**
+  String get clientTripDetailMapLoading;
+
+  /// No description provided for @clientTripDetailMapEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rota indisponível para esta viagem.'**
+  String get clientTripDetailMapEmpty;
+
+  /// No description provided for @clientTripDetailMapError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o mapa.'**
+  String get clientTripDetailMapError;
+
+  /// No description provided for @clientTripDetailTimelineTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Linha temporal'**
+  String get clientTripDetailTimelineTitle;
+
+  /// No description provided for @clientTripDetailTimelineLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar eventos…'**
+  String get clientTripDetailTimelineLoading;
+
+  /// No description provided for @clientTripDetailTimelineEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem eventos registados.'**
+  String get clientTripDetailTimelineEmpty;
+
+  /// No description provided for @clientTripDetailTimelineError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a linha temporal.'**
+  String get clientTripDetailTimelineError;
+
+  /// No description provided for @clientTripDetailReceiptTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recibo'**
+  String get clientTripDetailReceiptTitle;
+
+  /// No description provided for @clientTripDetailReceiptNoMetering.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes de medição indisponíveis.'**
+  String get clientTripDetailReceiptNoMetering;
+
+  /// No description provided for @clientTripDetailReceiptBase.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Base'**
+  String get clientTripDetailReceiptBase;
+
+  /// No description provided for @clientTripDetailReceiptDistance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância'**
+  String get clientTripDetailReceiptDistance;
+
+  /// No description provided for @clientTripDetailReceiptTime.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo'**
+  String get clientTripDetailReceiptTime;
+
+  /// No description provided for @clientTripDetailReceiptWaiting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera'**
+  String get clientTripDetailReceiptWaiting;
+
+  /// No description provided for @clientTripDetailReceiptPenalties.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalizações'**
+  String get clientTripDetailReceiptPenalties;
+
+  /// No description provided for @clientTripDetailReceiptMultiplier.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador'**
+  String get clientTripDetailReceiptMultiplier;
+
+  /// No description provided for @clientTripDetailReceiptTotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total'**
+  String get clientTripDetailReceiptTotal;
+
+  /// No description provided for @clientTripDetailChargedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cobrança'**
+  String get clientTripDetailChargedTitle;
+
+  /// No description provided for @clientTripDetailChargedAmountLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total cobrado'**
+  String get clientTripDetailChargedAmountLabel;
+
+  /// No description provided for @clientTripDetailBalanceUpdatedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo após cobrança'**
+  String get clientTripDetailBalanceUpdatedLabel;
+
+  /// No description provided for @clientTripDetailBalanceLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular saldo…'**
+  String get clientTripDetailBalanceLoading;
+
+  /// No description provided for @clientTripDetailBalanceUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo indisponível'**
+  String get clientTripDetailBalanceUnavailable;
+
   /// No description provided for @tripRequestTitle.
   ///
   /// In pt_PT, this message translates to:
