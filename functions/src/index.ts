@@ -39,6 +39,18 @@ const messaging = admin.messaging();
 const ASSIGNMENT_TIMEOUT_MS = 3 * 60 * 1000;
 const RESERVATION_ACTIVATION_HOUR = 5;
 const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
+const AVERAGE_SPEED_KMH = 35;
+const MIN_RESERVATION_WINDOW_MINUTES = 15;
+const ACTIVE_TRIP_STATUSES = [
+  "DRIVER_ASSIGNED",
+  "DRIVER_ACCEPTED",
+  "DRIVER_EN_ROUTE",
+  "DRIVER_ARRIVED",
+  "IN_TRIP",
+  "ARRIVED_DESTINATION",
+  "EXTENSION_WINDOW",
+];
+const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 type Coordinates = {
   latitude: number;
@@ -49,6 +61,21 @@ type DriverCandidate = {
   id: string;
   location: Coordinates;
   distanceKm: number;
+};
+
+type DriverVehicleCandidate = DriverCandidate & {
+  vehicleId: string;
+};
+
+type ReservationWindow = {
+  start: Date;
+  end: Date;
+};
+
+type ReservedAssignment = {
+  driverId: string;
+  vehicleId: string;
+  window: ReservationWindow;
 };
 
 type TripLocationPayload = {
@@ -126,6 +153,13 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       return;
     }
 
+    const destinationLocation = parseCoordinates(tripData?.destination);
+    if (!destinationLocation) {
+      logger.error("Trip destination location missing or invalid.", { tripId });
+      await markTripUnfulfilled(tripId, clientId, "destination_missing");
+      return;
+    }
+
     logger.info("Finding available drivers for trip.", { tripId });
     const availableDrivers = await fetchAvailableDrivers();
     if (availableDrivers.length === 0) {
@@ -144,22 +178,39 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       return;
     }
 
-    const nearestDriver = candidates[0];
-    logger.info("Assigning nearest driver.", {
+    const tripWindow = buildReservationWindow({
+      start: new Date(),
+      pickup: pickupLocation,
+      destination: destinationLocation,
+    });
+    const assignedCandidate = await selectDriverVehicleCandidate({
+      candidates,
+      window: tripWindow,
+      reservedAssignments: [],
+    });
+    if (!assignedCandidate) {
+      logger.warn("No available vehicle for trip.", { tripId });
+      await markTripUnfulfilled(tripId, clientId, "no_vehicles");
+      return;
+    }
+
+    logger.info("Assigning nearest driver with vehicle.", {
       tripId,
-      driverId: nearestDriver.id,
-      distanceKm: nearestDriver.distanceKm,
+      driverId: assignedCandidate.id,
+      vehicleId: assignedCandidate.vehicleId,
+      distanceKm: assignedCandidate.distanceKm,
     });
 
     const tripRef = firestore.doc(`trips/${tripId}`);
     await tripRef.update({
-      assignedDriverId: nearestDriver.id,
+      assignedDriverId: assignedCandidate.id,
+      vehicleId: assignedCandidate.vehicleId,
       status: "DRIVER_ASSIGNED",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    await notifyDriver(nearestDriver.id, {
+    await notifyDriver(assignedCandidate.id, {
       title: "New trip request",
       body: "New trip request",
       data: { tripId },
@@ -295,9 +346,9 @@ export const activateReservationsForDay = onSchedule(
       return;
     }
 
-    const availableDrivers = await fetchAvailableDriversWithVehicles();
+    const availableDrivers = await fetchAvailableDrivers();
     if (availableDrivers.length === 0) {
-      logger.warn("No available drivers with active vehicles.", {
+      logger.warn("No available drivers found.", {
         reservations: snapshot.size,
       });
       await Promise.all(
@@ -312,75 +363,129 @@ export const activateReservationsForDay = onSchedule(
       return;
     }
 
+    const reservedAssignments: ReservedAssignment[] = [];
+
     const tariffSnapshot = await fetchCurrentTariffSnapshot();
-    await Promise.all(
-      snapshot.docs.map(async (doc) => {
-        const reservationId = doc.id;
-        const reservationData = doc.data();
-        const clientId = reservationData.clientId?.toString();
-        if (!clientId) {
-          logger.error("Reservation missing clientId.", { reservationId });
-          await markReservationFailed({
-            reservationId,
-            clientId: undefined,
-            reason: "missing_client",
-          });
-          return;
-        }
+    for (const doc of snapshot.docs) {
+      const reservationId = doc.id;
+      const reservationData = doc.data();
+      const clientId = reservationData.clientId?.toString();
+      if (!clientId) {
+        logger.error("Reservation missing clientId.", { reservationId });
+        await markReservationFailed({
+          reservationId,
+          clientId: undefined,
+          reason: "missing_client",
+        });
+        continue;
+      }
 
-        const pickup = parseTripLocation(reservationData.pickup);
-        const destination = parseTripLocation(reservationData.destination);
-        const transportType = parseTransportType(reservationData.transportType);
-        if (!pickup || !destination || !transportType) {
-          logger.error("Reservation missing route data.", {
-            reservationId,
-            hasPickup: Boolean(pickup),
-            hasDestination: Boolean(destination),
-            hasTransport: Boolean(transportType),
-          });
-          await markReservationFailed({
-            reservationId,
-            clientId,
-            reason: "missing_route",
-          });
-          return;
-        }
+      const pickup = parseTripLocation(reservationData.pickup);
+      const destination = parseTripLocation(reservationData.destination);
+      const transportType = parseTransportType(reservationData.transportType);
+      if (!pickup || !destination || !transportType) {
+        logger.error("Reservation missing route data.", {
+          reservationId,
+          hasPickup: Boolean(pickup),
+          hasDestination: Boolean(destination),
+          hasTransport: Boolean(transportType),
+        });
+        await markReservationFailed({
+          reservationId,
+          clientId,
+          reason: "missing_route",
+        });
+        continue;
+      }
 
-        try {
-          const tripId = await createTripFromReservation({
+      const scheduledAt = reservationData.scheduledAt?.toDate?.();
+      if (!(scheduledAt instanceof Date)) {
+        logger.error("Reservation missing scheduledAt.", { reservationId });
+        await markReservationFailed({
+          reservationId,
+          clientId,
+          reason: "missing_schedule",
+        });
+        continue;
+      }
+
+      try {
+        const reservationWindow = buildReservationWindow({
+          start: scheduledAt,
+          pickup,
+          destination,
+        });
+        const candidates = await resolveDriverCandidates(
+          availableDrivers,
+          pickup,
+        );
+        if (candidates.length === 0) {
+          logger.warn("No driver locations available for reservation.", {
             reservationId,
-            clientId,
-            pickup,
-            destination,
-            transportType,
-            tariffSnapshot,
-          });
-          if (!tripId) {
-            logger.info("Reservation activation skipped.", {
-              reservationId,
-              clientId,
-            });
-            return;
-          }
-          logger.info("Reservation activated into trip.", {
-            reservationId,
-            tripId,
-            clientId,
-          });
-        } catch (error) {
-          logger.error("Failed to activate reservation into trip.", {
-            reservationId,
-            clientId,
-            error,
           });
           await markReservationFailed({
             reservationId,
             clientId,
-            reason: "trip_creation_failed",
+            reason: "no_available_resources",
           });
+          continue;
         }
-      }),
-    );
+        const assignment = await selectDriverVehicleCandidate({
+          candidates,
+          window: reservationWindow,
+          reservedAssignments,
+        });
+        if (!assignment) {
+          logger.warn("No available driver/vehicle for reservation.", {
+            reservationId,
+          });
+          await markReservationFailed({
+            reservationId,
+            clientId,
+            reason: "no_available_resources",
+          });
+          continue;
+        }
+        const tripId = await createTripFromReservation({
+          reservationId,
+          clientId,
+          pickup,
+          destination,
+          transportType,
+          tariffSnapshot,
+          assignedDriverId: assignment.id,
+          vehicleId: assignment.vehicleId,
+        });
+        if (!tripId) {
+          logger.info("Reservation activation skipped.", {
+            reservationId,
+            clientId,
+          });
+          continue;
+        }
+        reservedAssignments.push({
+          driverId: assignment.id,
+          vehicleId: assignment.vehicleId,
+          window: reservationWindow,
+        });
+        logger.info("Reservation activated into trip.", {
+          reservationId,
+          tripId,
+          clientId,
+        });
+      } catch (error) {
+        logger.error("Failed to activate reservation into trip.", {
+          reservationId,
+          clientId,
+          error,
+        });
+        await markReservationFailed({
+          reservationId,
+          clientId,
+          reason: "trip_creation_failed",
+        });
+      }
+    }
   },
 );
 
@@ -411,35 +516,6 @@ async function fetchAvailableDrivers(): Promise<string[]> {
   return driverIds;
 }
 
-async function fetchAvailableDriversWithVehicles(): Promise<string[]> {
-  const availableDrivers = await fetchAvailableDrivers();
-  if (availableDrivers.length === 0) {
-    return [];
-  }
-
-  const vehicleSnapshot = await firestore
-    .collection("vehicles")
-    .where("isActive", "==", true)
-    .get();
-
-  const driverIdsWithVehicles = new Set(
-    vehicleSnapshot.docs
-      .map((doc) => doc.data().driverId)
-      .filter((driverId): driverId is string =>
-        typeof driverId === "string" && driverId.length > 0,
-      ),
-  );
-
-  const eligibleDrivers = availableDrivers.filter((driverId) =>
-    driverIdsWithVehicles.has(driverId),
-  );
-
-  logger.info("Available drivers with vehicles fetched.", {
-    count: eligibleDrivers.length,
-  });
-  return eligibleDrivers;
-}
-
 async function resolveDriverCandidates(
   driverIds: string[],
   pickup: Coordinates,
@@ -458,6 +534,47 @@ async function resolveDriverCandidates(
 
   candidates.sort((a, b) => a.distanceKm - b.distanceKm);
   return candidates;
+}
+
+async function selectDriverVehicleCandidate(params: {
+  candidates: DriverCandidate[];
+  window: ReservationWindow;
+  reservedAssignments: ReservedAssignment[];
+}): Promise<DriverVehicleCandidate | null> {
+  const { candidates, window, reservedAssignments } = params;
+  for (const candidate of candidates) {
+    const vehicleId = await fetchActiveVehicleIdForDriver(candidate.id);
+    if (!vehicleId) {
+      logger.info("Driver missing active vehicle assignment.", {
+        driverId: candidate.id,
+      });
+      continue;
+    }
+    if (isReservedInMemory(reservedAssignments, candidate.id, vehicleId, window)) {
+      logger.info("Driver or vehicle already reserved in activation batch.", {
+        driverId: candidate.id,
+        vehicleId,
+      });
+      continue;
+    }
+    const hasActiveTrip = await hasActiveTripForVehicle(vehicleId);
+    if (hasActiveTrip) {
+      logger.info("Vehicle has active trip, skipping.", { vehicleId });
+      continue;
+    }
+    const hasReservationConflict = await hasOverlappingReservations({
+      driverId: candidate.id,
+      window,
+    });
+    if (hasReservationConflict) {
+      logger.info("Driver has overlapping reservation window.", {
+        driverId: candidate.id,
+      });
+      continue;
+    }
+    return { ...candidate, vehicleId };
+  }
+  return null;
 }
 
 async function fetchDriverLocation(
@@ -482,6 +599,142 @@ async function fetchDriverLocation(
 
   logger.warn("Driver location missing.", { driverId });
   return null;
+}
+
+async function fetchActiveVehicleIdForDriver(
+  driverId: string,
+): Promise<string | null> {
+  const assignmentSnapshot = await firestore
+    .doc(`driverVehicleAssignments/${driverId}`)
+    .get();
+  const assignmentVehicleId = assignmentSnapshot.data()?.vehicleId;
+  const profileSnapshot = await firestore.doc(`users/${driverId}`).get();
+  const profileVehicleId = profileSnapshot.data()?.vehicleId;
+  const candidateIds = [assignmentVehicleId, profileVehicleId].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+
+  for (const vehicleId of candidateIds) {
+    const vehicleSnapshot = await firestore.doc(`vehicles/${vehicleId}`).get();
+    const vehicleData = vehicleSnapshot.data();
+    if (vehicleData?.isActive === true) {
+      return vehicleId;
+    }
+  }
+
+  const fallbackSnapshot = await firestore
+    .collection("vehicles")
+    .where("driverId", "==", driverId)
+    .where("isActive", "==", true)
+    .limit(1)
+    .get();
+  if (!fallbackSnapshot.empty) {
+    return fallbackSnapshot.docs[0].id;
+  }
+
+  return null;
+}
+
+async function hasActiveTripForVehicle(vehicleId: string): Promise<boolean> {
+  const snapshot = await firestore
+    .collection("trips")
+    .where("vehicleId", "==", vehicleId)
+    .where("status", "in", ACTIVE_TRIP_STATUSES)
+    .limit(1)
+    .get();
+  return !snapshot.empty;
+}
+
+async function hasOverlappingReservations(params: {
+  driverId: string;
+  window: ReservationWindow;
+}): Promise<boolean> {
+  const { driverId, window } = params;
+  const dayBounds = getDayBounds(window.start);
+  const snapshot = await firestore
+    .collection("reservations")
+    .where("assignedDriverId", "==", driverId)
+    .where("status", "in", ACTIVE_RESERVATION_STATUSES)
+    .where("scheduledAt", ">=", admin.firestore.Timestamp.fromDate(dayBounds.start))
+    .where("scheduledAt", "<", admin.firestore.Timestamp.fromDate(dayBounds.end))
+    .get();
+
+  for (const doc of snapshot.docs) {
+    const reservationData = doc.data();
+    const scheduledAt = reservationData.scheduledAt?.toDate?.();
+    if (!(scheduledAt instanceof Date)) {
+      logger.warn("Reservation missing scheduledAt, blocking availability.", {
+        reservationId: doc.id,
+        driverId,
+      });
+      return true;
+    }
+    const pickup = parseCoordinates(reservationData.pickup);
+    const destination = parseCoordinates(reservationData.destination);
+    if (!pickup || !destination) {
+      logger.warn("Reservation missing coordinates, blocking availability.", {
+        reservationId: doc.id,
+        driverId,
+      });
+      return true;
+    }
+    const reservationWindow = buildReservationWindow({
+      start: scheduledAt,
+      pickup,
+      destination,
+    });
+    if (windowsOverlap(window, reservationWindow)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function buildReservationWindow(params: {
+  start: Date;
+  pickup: Coordinates;
+  destination: Coordinates;
+}): ReservationWindow {
+  const { start, pickup, destination } = params;
+  const durationMinutes = estimateDurationMinutes(pickup, destination);
+  const end = new Date(start.getTime() + durationMinutes * 60 * 1000);
+  return { start, end };
+}
+
+function estimateDurationMinutes(
+  pickup: Coordinates,
+  destination: Coordinates,
+): number {
+  const distanceKm = calculateDistanceKm(pickup, destination);
+  const durationMinutes =
+    distanceKm === 0 ? 0 : Math.ceil((distanceKm / AVERAGE_SPEED_KMH) * 60);
+  return Math.max(durationMinutes, MIN_RESERVATION_WINDOW_MINUTES);
+}
+
+function windowsOverlap(a: ReservationWindow, b: ReservationWindow): boolean {
+  return a.start < b.end && b.start < a.end;
+}
+
+function isReservedInMemory(
+  assignments: ReservedAssignment[],
+  driverId: string,
+  vehicleId: string,
+  window: ReservationWindow,
+): boolean {
+  return assignments.some(
+    (assignment) =>
+      (assignment.driverId === driverId ||
+        assignment.vehicleId === vehicleId) &&
+      windowsOverlap(assignment.window, window),
+  );
+}
+
+function getDayBounds(date: Date): ReservationWindow {
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 1);
+  return { start, end };
 }
 
 function parseCoordinates(payload: unknown): Coordinates | null {
@@ -675,6 +928,8 @@ async function createTripFromReservation(params: {
   destination: TripLocationPayload;
   transportType: TransportTypePayload;
   tariffSnapshot: TripPricingSnapshot;
+  assignedDriverId: string;
+  vehicleId: string;
 }): Promise<string | null> {
   const {
     reservationId,
@@ -683,6 +938,8 @@ async function createTripFromReservation(params: {
     destination,
     transportType,
     tariffSnapshot,
+    assignedDriverId,
+    vehicleId,
   } = params;
 
   const tripId = firestore.collection("trips").doc().id;
@@ -695,9 +952,8 @@ async function createTripFromReservation(params: {
     .doc();
 
   const distanceKm = calculateDistanceKm(pickup, destination);
-  const averageSpeedKmh = 35;
   const durationMinutes =
-    distanceKm === 0 ? 0 : Math.ceil((distanceKm / averageSpeedKmh) * 60);
+    distanceKm === 0 ? 0 : Math.ceil((distanceKm / AVERAGE_SPEED_KMH) * 60);
   const estimatedTotalCents = estimateTripTotalCents({
     tariff: tariffSnapshot,
     distanceKm,
@@ -727,7 +983,9 @@ async function createTripFromReservation(params: {
       pickup,
       destination,
       transportType,
-      status: "REQUESTED",
+      status: "DRIVER_ASSIGNED",
+      assignedDriverId,
+      vehicleId,
       pricingSnapshot,
       meteringSnapshot: {
         totalMinutes: 0,
@@ -737,18 +995,20 @@ async function createTripFromReservation(params: {
       },
       reservationId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
     transaction.set(eventRef, {
       fromState: "requested",
-      toState: "requested",
-      actorId: clientId,
+      toState: "driver_assigned",
+      actorId: assignedDriverId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
     transaction.update(reservationRef, {
       status: "pending",
       tripId,
+      assignedDriverId,
       activatedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });

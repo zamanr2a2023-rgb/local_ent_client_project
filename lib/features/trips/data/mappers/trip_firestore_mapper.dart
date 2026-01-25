@@ -45,6 +45,8 @@ class TripFirestoreMapper {
       if (trip.meteringSnapshot != null)
         'meteringSnapshot': toMeteringSnapshotJson(trip.meteringSnapshot!),
       'assignedDriverId': trip.participants.driverId,
+      if (trip.participants.vehicleId != null)
+        'vehicleId': trip.participants.vehicleId,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
