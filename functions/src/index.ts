@@ -249,6 +249,12 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
     logger.info("Finalizing completed trip.", {tripId, clientId});
     const tripRef = firestore.doc(`trips/${tripId}`);
     const balanceRef = firestore.doc(`balances/${clientId}`);
+    const ledgerRef = firestore.doc(`balance_adjustments/trip_${tripId}`);
+    const chargeEventRef = firestore
+      .collection("tripEvents")
+      .doc(tripId)
+      .collection("events")
+      .doc("charge_applied");
 
     await firestore.runTransaction(async (transaction) => {
       const tripSnapshot = await transaction.get(tripRef);
@@ -284,6 +290,8 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
       const balanceCents = parseNumber(balanceData.balanceCents);
       const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
       const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
+      const ledgerSnapshot = await transaction.get(ledgerRef);
+      const chargeEventSnapshot = await transaction.get(chargeEventRef);
 
       transaction.set(
         balanceRef,
@@ -303,11 +311,33 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
+      if (!ledgerSnapshot.exists) {
+        transaction.set(ledgerRef, {
+          clientId,
+          adminId: "system",
+          deltaCents: -chargeBreakdown.totalCents,
+          reason: "Cobrança da viagem",
+          tripId,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+
+      if (!chargeEventSnapshot.exists) {
+        transaction.set(chargeEventRef, {
+          fromState: "completed",
+          toState: "charged",
+          actorId: "system",
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+
       logger.info("Trip charged and balance updated.", {
         tripId,
         clientId,
         totalCents: chargeBreakdown.totalCents,
         updatedBalanceCents,
+        ledgerRecorded: !ledgerSnapshot.exists,
+        tripEventRecorded: !chargeEventSnapshot.exists,
       });
     });
   },
