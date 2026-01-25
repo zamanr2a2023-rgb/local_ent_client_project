@@ -6,7 +6,6 @@ import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
-import '../../../trips/domain/usecases/calculate_route_bounds.dart';
 import 'client_trip_detail_provider.dart';
 
 class ClientTripRouteSnapshot {
