@@ -230,7 +230,8 @@ class _ClientReservationFormScreenState
       if (!context.mounted) {
         return;
       }
-      if (ref.read(reservationActionProvider).failure == null) {
+      final failure = ref.read(reservationActionProvider).failure;
+      if (failure == null) {
         await ref.read(reservationOverviewProvider.notifier).load();
         if (!context.mounted) {
           return;
@@ -240,6 +241,8 @@ class _ClientReservationFormScreenState
         messenger.showSnackBar(
           const SnackBar(content: Text('Reserva atualizada.')),
         );
+      } else {
+        _showActionFailure(context, failure);
       }
       return;
     }
@@ -258,7 +261,41 @@ class _ClientReservationFormScreenState
       messenger.showSnackBar(
         const SnackBar(content: Text('Reserva criada.')),
       );
+    } else {
+      final failure = ref.read(reservationActionProvider).failure;
+      if (failure != null) {
+        _showActionFailure(context, failure);
+      } else {
+        developer.log(
+          'Reserva não criada e sem falha reportada.',
+          name: 'ClientReservationFormScreen',
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível criar a reserva.'),
+          ),
+        );
+      }
     }
+  }
+
+  void _showActionFailure(
+    BuildContext context,
+    ReservationActionFailure failure,
+  ) {
+    final message = switch (failure) {
+      ReservationActionFailure.missingData =>
+        'Preenche todos os campos para continuar.',
+      ReservationActionFailure.failed =>
+        'Não foi possível concluir a reserva.',
+    };
+    developer.log(
+      'Falha ao submeter reserva: $failure.',
+      name: 'ClientReservationFormScreen',
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   Reservation? _buildUpdatedReservation(ReservationDraft? draft) {
