@@ -7,6 +7,8 @@ class TripPricingSnapshot {
   final int noShowFeeCents;
   final String? appliedMultiplierId;
   final double appliedMultiplier;
+  final String? pricingScheduleId;
+  final String? specialDayId;
   final Map<String, double> multipliers;
   final int? estimatedTotalCents;
 
@@ -19,6 +21,8 @@ class TripPricingSnapshot {
     required this.noShowFeeCents,
     this.appliedMultiplierId,
     this.appliedMultiplier = 1,
+    this.pricingScheduleId,
+    this.specialDayId,
     this.multipliers = const {},
     this.estimatedTotalCents,
   });

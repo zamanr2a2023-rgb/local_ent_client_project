@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/current_tariff_repository.dart';
 import '../repositories/pricing_repository.dart';
+import '../repositories/pricing_schedule_repository.dart';
+import '../repositories/special_day_repository.dart';
 import '../repositories/tariff_repository.dart';
 import '../usecases/estimate_trip_price.dart';
 import '../usecases/get_current_tariff.dart';
 import '../usecases/get_pricing_status.dart';
+import '../usecases/resolve_pricing_multiplier.dart';
 import '../usecases/resolve_tariff_multiplier.dart';
 import '../usecases/save_tariff.dart';
 
@@ -19,6 +22,15 @@ final currentTariffRepositoryProvider = Provider<CurrentTariffRepository>((ref) 
 
 final tariffRepositoryProvider = Provider<TariffRepository>((ref) {
   throw UnimplementedError('TariffRepository deve ser fornecido.');
+});
+
+final pricingScheduleRepositoryProvider =
+    Provider<PricingScheduleRepository>((ref) {
+  throw UnimplementedError('PricingScheduleRepository deve ser fornecido.');
+});
+
+final specialDayRepositoryProvider = Provider<SpecialDayRepository>((ref) {
+  throw UnimplementedError('SpecialDayRepository deve ser fornecido.');
 });
 
 final getPricingStatusProvider = Provider<GetPricingStatus>((ref) {
@@ -35,6 +47,14 @@ final estimateTripPriceProvider = Provider<EstimateTripPrice>((ref) {
 
 final resolveTariffMultiplierProvider = Provider<ResolveTariffMultiplier>((ref) {
   return const ResolveTariffMultiplier();
+});
+
+final resolvePricingMultiplierProvider =
+    Provider<ResolvePricingMultiplier>((ref) {
+  return ResolvePricingMultiplier(
+    ref.watch(pricingScheduleRepositoryProvider),
+    ref.watch(specialDayRepositoryProvider),
+  );
 });
 
 final saveTariffProvider = Provider<SaveTariff>((ref) {

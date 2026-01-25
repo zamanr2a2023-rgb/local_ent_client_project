@@ -30,7 +30,9 @@ import '../../features/notifications/data/providers/notification_token_repositor
 import '../../features/notifications/data/providers/notification_event_repository_provider.dart';
 import '../../features/notifications/domain/providers/notification_domain_providers.dart';
 import '../../features/pricing/data/providers/pricing_repository_provider.dart';
+import '../../features/pricing/data/providers/pricing_schedule_repository_provider.dart';
 import '../../features/pricing/data/providers/current_tariff_repository_provider.dart';
+import '../../features/pricing/data/providers/special_day_repository_provider.dart';
 import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/domain/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
@@ -114,6 +116,12 @@ List<Override> buildProviderOverrides() {
     }),
     pricingRepositoryProvider.overrideWith((ref) {
       return ref.watch(pricingRepositoryImplementationProvider);
+    }),
+    pricingScheduleRepositoryProvider.overrideWith((ref) {
+      return ref.watch(pricingScheduleRepositoryImplementationProvider);
+    }),
+    specialDayRepositoryProvider.overrideWith((ref) {
+      return ref.watch(specialDayRepositoryImplementationProvider);
     }),
     tariffRepositoryProvider.overrideWith((ref) {
       return ref.watch(tariffRepositoryImplementationProvider);
