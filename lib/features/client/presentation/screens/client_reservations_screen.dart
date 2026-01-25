@@ -64,33 +64,87 @@ class ClientReservationsScreen extends ConsumerWidget {
     }
     return RefreshIndicator(
       onRefresh: () => ref.read(reservationOverviewProvider.notifier).load(),
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.s24),
-        children: <Widget>[
+      child: CustomScrollView(
+        slivers: <Widget>[
           if (state.upcoming.isNotEmpty)
-            _ReservationSection(
+            ..._buildReservationSectionSlivers(
+              context: context,
               title: 'Próximas',
               reservations: state.upcoming,
-              onEdit: (reservation) =>
-                  _handleEdit(context, reservation),
+              onEdit: (reservation) => _handleEdit(context, reservation),
               onCancel: actionState.isSubmitting
                   ? null
-                  : (reservation) =>
-                      _handleCancel(context, ref, reservation),
+                  : (reservation) => _handleCancel(context, ref, reservation),
+              includeTopPadding: true,
             ),
           if (state.past.isNotEmpty) ...<Widget>[
             if (state.upcoming.isNotEmpty)
-              const SizedBox(height: AppSpacing.s24),
-            _ReservationSection(
+              const SliverToBoxAdapter(
+                child: SizedBox(height: AppSpacing.s24),
+              ),
+            ..._buildReservationSectionSlivers(
+              context: context,
               title: 'Passadas',
               reservations: state.past,
               onEdit: null,
               onCancel: null,
+              includeTopPadding: state.upcoming.isEmpty,
             ),
           ],
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSpacing.s24),
+          ),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildReservationSectionSlivers({
+    required BuildContext context,
+    required String title,
+    required List<ReservationOverview> reservations,
+    required ValueChanged<Reservation>? onEdit,
+    required ValueChanged<Reservation>? onCancel,
+    required bool includeTopPadding,
+  }) {
+    return <Widget>[
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.s24,
+          includeTopPadding ? AppSpacing.s24 : 0,
+          AppSpacing.s24,
+          0,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ),
+      const SliverToBoxAdapter(
+        child: SizedBox(height: AppSpacing.s12),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final overview = reservations[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                child: _ReservationCard(
+                  overview: overview,
+                  onEdit: overview.canEdit ? onEdit : null,
+                  onCancel: overview.canCancel ? onCancel : null,
+                ),
+              );
+            },
+            childCount: reservations.length,
+          ),
+        ),
+      ),
+    ];
   }
 
   void _handleEdit(BuildContext context, Reservation reservation) {
@@ -146,44 +200,6 @@ class ClientReservationsScreen extends ConsumerWidget {
       );
       await ref.read(reservationOverviewProvider.notifier).load();
     }
-  }
-}
-
-class _ReservationSection extends StatelessWidget {
-  const _ReservationSection({
-    required this.title,
-    required this.reservations,
-    required this.onEdit,
-    required this.onCancel,
-  });
-
-  final String title;
-  final List<ReservationOverview> reservations;
-  final ValueChanged<Reservation>? onEdit;
-  final ValueChanged<Reservation>? onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: AppSpacing.s12),
-        ...reservations.map((overview) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-            child: _ReservationCard(
-              overview: overview,
-              onEdit: overview.canEdit ? onEdit : null,
-              onCancel: overview.canCancel ? onCancel : null,
-            ),
-          );
-        }),
-      ],
-    );
   }
 }
 

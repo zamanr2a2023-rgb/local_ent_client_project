@@ -57,35 +57,96 @@ class DriverDailyEventsScreen extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () => ref.read(driverDailyEventsProvider.notifier).load(),
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.s24),
-        children: <Widget>[
-          const _DayHeader(),
-          if (state.events.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.s24),
-            _SectionTitle(title: l10n.driverDailyEventsSectionEvents),
-            const SizedBox(height: AppSpacing.s12),
-            ...state.events.map(
-              (event) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                child: _EventCard(event: event),
-              ),
-            ),
-          ],
-          if (state.reservations.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.s24),
-            _SectionTitle(title: l10n.driverDailyEventsSectionReservations),
-            const SizedBox(height: AppSpacing.s12),
-            ...state.reservations.map(
-              (reservation) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                child: _ReservationCard(reservation: reservation),
-              ),
-            ),
-          ],
-        ],
+      child: CustomScrollView(
+        slivers: _buildSlivers(state, l10n),
       ),
     );
+  }
+
+  List<Widget> _buildSlivers(
+    DriverDailyEventsState state,
+    AppLocalizations l10n,
+  ) {
+    final slivers = <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s24,
+          AppSpacing.s24,
+          AppSpacing.s24,
+          0,
+        ),
+        sliver: const SliverToBoxAdapter(
+          child: _DayHeader(),
+        ),
+      ),
+    ];
+
+    if (state.events.isNotEmpty) {
+      slivers.addAll(
+        _buildSectionSlivers(
+          title: l10n.driverDailyEventsSectionEvents,
+          itemCount: state.events.length,
+          itemBuilder: (context, index) {
+            return _EventCard(event: state.events[index]);
+          },
+        ),
+      );
+    }
+
+    if (state.reservations.isNotEmpty) {
+      slivers.addAll(
+        _buildSectionSlivers(
+          title: l10n.driverDailyEventsSectionReservations,
+          itemCount: state.reservations.length,
+          itemBuilder: (context, index) {
+            return _ReservationCard(reservation: state.reservations[index]);
+          },
+        ),
+      );
+    }
+
+    slivers.add(
+      const SliverToBoxAdapter(
+        child: SizedBox(height: AppSpacing.s24),
+      ),
+    );
+
+    return slivers;
+  }
+
+  List<Widget> _buildSectionSlivers({
+    required String title,
+    required int itemCount,
+    required IndexedWidgetBuilder itemBuilder,
+  }) {
+    return <Widget>[
+      const SliverToBoxAdapter(
+        child: SizedBox(height: AppSpacing.s24),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        sliver: SliverToBoxAdapter(
+          child: _SectionTitle(title: title),
+        ),
+      ),
+      const SliverToBoxAdapter(
+        child: SizedBox(height: AppSpacing.s12),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                child: itemBuilder(context, index),
+              );
+            },
+            childCount: itemCount,
+          ),
+        ),
+      ),
+    ];
   }
 }
 

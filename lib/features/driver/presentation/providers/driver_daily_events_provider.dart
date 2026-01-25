@@ -81,10 +81,16 @@ class DriverDailyEventsController
         _getDriverDailyEvents(driverId: driverId, date: today),
         _getDriverDailyReservations(driverId: driverId, date: today),
       ]);
+      final events = results[0] as List<ScheduledEvent>;
+      final reservations = results[1] as List<Reservation>;
+      developer.log(
+        'Eventos diários carregados: ${events.length}, reservas: ${reservations.length}.',
+        name: 'DriverDailyEventsController',
+      );
       state = state.copyWith(
         isLoading: false,
-        events: results[0] as List<ScheduledEvent>,
-        reservations: results[1] as List<Reservation>,
+        events: events,
+        reservations: reservations,
       );
     } catch (error, stackTrace) {
       developer.log(

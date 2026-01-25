@@ -76,6 +76,10 @@ class ReservationOverviewController
     try {
       final reservations = await _getClientReservations(clientId);
       final overview = _buildOverview(reservations);
+      developer.log(
+        'Reservas carregadas: próximas ${overview.upcoming.length}, passadas ${overview.past.length}.',
+        name: 'ReservationOverviewController',
+      );
       state = state.copyWith(
         isLoading: false,
         upcoming: overview.upcoming,

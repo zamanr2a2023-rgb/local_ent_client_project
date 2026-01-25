@@ -48,21 +48,58 @@ class DriverTripsScreen extends ConsumerWidget {
     }
     return RefreshIndicator(
       onRefresh: () => ref.read(driverTripsOverviewProvider.notifier).load(),
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.s24),
-        children: <Widget>[
-          _FiltersSection(state: state),
-          const SizedBox(height: AppSpacing.s24),
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s24,
+              AppSpacing.s24,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: <Widget>[
+                  _FiltersSection(state: state),
+                  const SizedBox(height: AppSpacing.s24),
+                ],
+              ),
+            ),
+          ),
           if (state.trips.isEmpty)
-            _EmptyState(
-              title: AppLocalizations.of(context).driverTripsEmptyTitle,
-              description: AppLocalizations.of(context).driverTripsEmptyBody,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s24,
+                0,
+                AppSpacing.s24,
+                AppSpacing.s24,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: _EmptyState(
+                  title: AppLocalizations.of(context).driverTripsEmptyTitle,
+                  description: AppLocalizations.of(context).driverTripsEmptyBody,
+                ),
+              ),
             )
           else
-            ...state.trips.map(
-              (trip) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                child: _TripCard(trip: trip),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s24,
+                0,
+                AppSpacing.s24,
+                AppSpacing.s24,
+              ),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final trip = state.trips[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                      child: _TripCard(trip: trip),
+                    );
+                  },
+                  childCount: state.trips.length,
+                ),
               ),
             ),
         ],

@@ -46,26 +46,96 @@ class ClientTripsScreen extends ConsumerWidget {
     final isEmpty = state.sections.isEmpty;
     return RefreshIndicator(
       onRefresh: () => ref.read(clientTripsOverviewProvider.notifier).load(),
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.s24),
-        children: <Widget>[
-          _FiltersSection(state: state),
-          const SizedBox(height: AppSpacing.s24),
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s24,
+              AppSpacing.s24,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: <Widget>[
+                  _FiltersSection(state: state),
+                  const SizedBox(height: AppSpacing.s24),
+                ],
+              ),
+            ),
+          ),
           if (isEmpty)
-            _EmptyState(
-              title: AppLocalizations.of(context).clientTripsEmptyTitle,
-              description: AppLocalizations.of(context).clientTripsEmptyBody,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s24,
+                0,
+                AppSpacing.s24,
+                AppSpacing.s24,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: _EmptyState(
+                  title: AppLocalizations.of(context).clientTripsEmptyTitle,
+                  description: AppLocalizations.of(context).clientTripsEmptyBody,
+                ),
+              ),
             )
           else
-            ...state.sections.map((section) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s24),
-                child: _TripSection(section: section),
-              );
-            }),
+            ...state.sections.expand(
+              (section) => _buildSectionSlivers(context, section),
+            ),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildSectionSlivers(
+    BuildContext context,
+    ClientTripSection section,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    return <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        sliver: SliverToBoxAdapter(
+          child: Text(
+            _sectionTitle(l10n, section.status),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ),
+      const SliverToBoxAdapter(
+        child: SizedBox(height: AppSpacing.s12),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final item = section.trips[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                child: _TripCard(item: item),
+              );
+            },
+            childCount: section.trips.length,
+          ),
+        ),
+      ),
+      const SliverToBoxAdapter(
+        child: SizedBox(height: AppSpacing.s24),
+      ),
+    ];
+  }
+
+  String _sectionTitle(AppLocalizations l10n, ClientTripStatus status) {
+    switch (status) {
+      case ClientTripStatus.upcoming:
+        return l10n.clientTripsSectionUpcoming;
+      case ClientTripStatus.current:
+        return l10n.clientTripsSectionCurrent;
+      case ClientTripStatus.completed:
+        return l10n.clientTripsSectionCompleted;
+    }
   }
 }
 
@@ -167,44 +237,6 @@ class _FiltersSection extends ConsumerWidget {
     }
     final format = DateFormat.yMMMMd('pt_PT');
     return '${format.format(range!.start!)} - ${format.format(range.end!)}';
-  }
-}
-
-class _TripSection extends StatelessWidget {
-  const _TripSection({required this.section});
-
-  final ClientTripSection section;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          _sectionTitle(l10n, section.status),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: AppSpacing.s12),
-        ...section.trips.map((item) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-            child: _TripCard(item: item),
-          );
-        }),
-      ],
-    );
-  }
-
-  String _sectionTitle(AppLocalizations l10n, ClientTripStatus status) {
-    switch (status) {
-      case ClientTripStatus.upcoming:
-        return l10n.clientTripsSectionUpcoming;
-      case ClientTripStatus.current:
-        return l10n.clientTripsSectionCurrent;
-      case ClientTripStatus.completed:
-        return l10n.clientTripsSectionCompleted;
-    }
   }
 }
 
