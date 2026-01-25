@@ -1309,6 +1309,30 @@ abstract class AppLocalizations {
   /// **'Preencha os campos obrigatórios.'**
   String get adminUsersMissingFieldsError;
 
+  /// No description provided for @adminUsersEmailInUseError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Este email já está associado a uma conta.'**
+  String get adminUsersEmailInUseError;
+
+  /// No description provided for @adminUsersWeakPasswordError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A palavra-passe deve ter pelo menos 6 caracteres.'**
+  String get adminUsersWeakPasswordError;
+
+  /// No description provided for @adminUsersInvalidEmailError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O email introduzido não é válido.'**
+  String get adminUsersInvalidEmailError;
+
+  /// No description provided for @adminUsersOperationNotAllowedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não é possível criar contas neste momento. Contacte o suporte.'**
+  String get adminUsersOperationNotAllowedError;
+
   /// No description provided for @adminUsersRequestFailedError.
   ///
   /// In pt_PT, this message translates to:

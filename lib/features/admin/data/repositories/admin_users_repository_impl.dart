@@ -1,10 +1,13 @@
 import 'dart:developer' as developer;
 
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../../../core/data/firebase/admin_user_auth_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
+import '../../domain/exceptions/admin_user_exceptions.dart';
 import '../../domain/repositories/admin_users_repository.dart';
 import '../mappers/admin_user_firestore_mapper.dart';
 
@@ -35,19 +38,47 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       'A criar utilizador ${draft.email}.',
       name: 'AdminUsersRepositoryImpl',
     );
-    final credential = await _authService.createUser(
-      email: draft.email,
-      password: draft.password,
-    );
-    final user = credential.user;
-    if (user == null) {
-      throw StateError('Credenciais sem utilizador.');
+    try {
+      final credential = await _authService.createUser(
+        email: draft.email,
+        password: draft.password,
+      );
+      final user = credential.user;
+      if (user == null) {
+        throw const AdminUserCreationFailedException(
+          'Credenciais sem utilizador.',
+        );
+      }
+      await _firestoreService.setDocument<Map<String, dynamic>>(
+        path: 'users/${user.uid}',
+        value: _mapper.toCreateJson(draft),
+        toFirestore: (value) => value,
+      );
+    } on FirebaseAuthException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao criar utilizador na autenticação.',
+        name: 'AdminUsersRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      throw _mapAuthException(error, draft.email);
+    } on FirebaseException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao guardar utilizador no Firestore.',
+        name: 'AdminUsersRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      throw const AdminUserCreationFailedException();
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha inesperada ao criar utilizador.',
+        name: 'AdminUsersRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      throw const AdminUserCreationFailedException();
     }
-    await _firestoreService.setDocument<Map<String, dynamic>>(
-      path: 'users/${user.uid}',
-      value: _mapper.toCreateJson(draft),
-      toFirestore: (value) => value,
-    );
   }
 
   @override
@@ -60,5 +91,27 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       path: 'users/${update.id}',
       data: _mapper.toUpdateJson(update),
     );
+  }
+
+  AdminUserCreationException _mapAuthException(
+    FirebaseAuthException error,
+    String email,
+  ) {
+    switch (error.code) {
+      case 'email-already-in-use':
+        return AdminUserEmailInUseException(email);
+      case 'invalid-email':
+        return AdminUserInvalidEmailException(email);
+      case 'weak-password':
+        return AdminUserWeakPasswordException(
+          error.message ?? 'Palavra-passe fraca.',
+        );
+      case 'operation-not-allowed':
+        return const AdminUserOperationNotAllowedException();
+      default:
+        return AdminUserCreationFailedException(
+          error.message ?? 'Falha desconhecida na autenticação.',
+        );
+    }
   }
 }

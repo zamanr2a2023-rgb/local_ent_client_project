@@ -39,9 +39,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         ref.read(adminUserActionControllerProvider.notifier).reset();
       }
       if (next.status == AdminUserActionStatus.error) {
-        final message = next.error == AdminUserActionError.missingFields
-            ? l10n.adminUsersMissingFieldsError
-            : l10n.adminUsersRequestFailedError;
+        final message = _errorMessage(next.error, l10n);
         _showSnackBar(context, message, isError: true);
       }
     });
@@ -239,13 +237,28 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       return null;
     }
     final l10n = AppLocalizations.of(context);
-    switch (actionState.error) {
+    return _errorMessage(actionState.error, l10n);
+  }
+
+  String _errorMessage(
+    AdminUserActionError? error,
+    AppLocalizations l10n,
+  ) {
+    switch (error) {
       case AdminUserActionError.missingFields:
         return l10n.adminUsersMissingFieldsError;
+      case AdminUserActionError.emailInUse:
+        return l10n.adminUsersEmailInUseError;
+      case AdminUserActionError.weakPassword:
+        return l10n.adminUsersWeakPasswordError;
+      case AdminUserActionError.invalidEmail:
+        return l10n.adminUsersInvalidEmailError;
+      case AdminUserActionError.operationNotAllowed:
+        return l10n.adminUsersOperationNotAllowedError;
       case AdminUserActionError.requestFailed:
         return l10n.adminUsersRequestFailedError;
       case null:
-        return null;
+        return l10n.adminUsersRequestFailedError;
     }
   }
 

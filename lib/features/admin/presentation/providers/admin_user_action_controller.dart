@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
+import '../../domain/exceptions/admin_user_exceptions.dart';
 import '../../domain/providers/admin_users_domain_providers.dart';
 import '../../domain/usecases/create_admin_user.dart';
 import '../../domain/usecases/update_admin_user.dart';
@@ -66,6 +67,11 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
       );
       return true;
     } catch (error, stackTrace) {
+      final actionError = _resolveError(error);
+      developer.log(
+        'Erro mapeado ao criar utilizador: $actionError.',
+        name: 'AdminUserActionController',
+      );
       developer.log(
         'Falha ao criar utilizador.',
         name: 'AdminUserActionController',
@@ -74,7 +80,7 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
       );
       state = state.copyWith(
         status: AdminUserActionStatus.error,
-        error: AdminUserActionError.requestFailed,
+        error: actionError,
         action: AdminUserActionType.create,
       );
       return false;
@@ -127,5 +133,21 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
       name: 'AdminUserActionController',
     );
     state = const AdminUserActionState.idle();
+  }
+
+  AdminUserActionError _resolveError(Object error) {
+    if (error is AdminUserEmailInUseException) {
+      return AdminUserActionError.emailInUse;
+    }
+    if (error is AdminUserWeakPasswordException) {
+      return AdminUserActionError.weakPassword;
+    }
+    if (error is AdminUserInvalidEmailException) {
+      return AdminUserActionError.invalidEmail;
+    }
+    if (error is AdminUserOperationNotAllowedException) {
+      return AdminUserActionError.operationNotAllowed;
+    }
+    return AdminUserActionError.requestFailed;
   }
 }
