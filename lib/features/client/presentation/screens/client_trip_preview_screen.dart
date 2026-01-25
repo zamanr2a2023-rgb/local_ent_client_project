@@ -11,6 +11,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../domain/entities/trip_draft.dart';
+import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_preview_provider.dart';
@@ -49,7 +50,11 @@ class _ClientTripPreviewScreenState
     final safeBottom = MediaQuery.of(context).padding.bottom;
     final mapBottomPadding =
         (screenHeight * _sheetExtent) + safeBottom + AppSpacing.s16;
-    _fitRouteIfNeeded(previewState.route, mapBottomPadding);
+    _fitRouteIfNeeded(
+      previewState.route,
+      previewState.routeBounds,
+      mapBottomPadding,
+    );
     final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
     final distanceFormat = NumberFormat('#0.0', 'pt_PT');
     final minuteFormat = NumberFormat.decimalPattern('pt_PT');
@@ -124,8 +129,12 @@ class _ClientTripPreviewScreenState
     );
   }
 
-  void _fitRouteIfNeeded(TripRouteEstimate? route, double bottomPadding) {
-    if (route == null || _mapController == null) {
+  void _fitRouteIfNeeded(
+    TripRouteEstimate? route,
+    GeoBounds? routeBounds,
+    double bottomPadding,
+  ) {
+    if (route == null || routeBounds == null || _mapController == null) {
       return;
     }
     if (route == _lastRoute &&
@@ -134,10 +143,10 @@ class _ClientTripPreviewScreenState
     }
     _lastRoute = route;
     _lastMapPadding = bottomPadding;
-    final bounds = _calculateBounds(route);
-    if (bounds == null) {
-      return;
-    }
+    final bounds = LatLngBounds(
+      southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
+      northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
+    );
     developer.log(
       'Ajustar câmara para rota com ${route.polylinePoints.length} pontos.',
       name: 'ClientTripPreviewScreen',
@@ -148,27 +157,6 @@ class _ClientTripPreviewScreenState
         CameraUpdate.newLatLngBounds(bounds, cameraPadding),
       );
     });
-  }
-
-  LatLngBounds? _calculateBounds(TripRouteEstimate route) {
-    final points = route.polylinePoints;
-    if (points.isEmpty) {
-      return null;
-    }
-    double minLat = points.first.latitude;
-    double maxLat = points.first.latitude;
-    double minLng = points.first.longitude;
-    double maxLng = points.first.longitude;
-    for (final point in points.skip(1)) {
-      minLat = math.min(minLat, point.latitude);
-      maxLat = math.max(maxLat, point.latitude);
-      minLng = math.min(minLng, point.longitude);
-      maxLng = math.max(maxLng, point.longitude);
-    }
-    return LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
   }
 
   void _handleConfirm() {
