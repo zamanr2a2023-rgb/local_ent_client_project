@@ -76,6 +76,10 @@ class DriverTripsOverviewController
         driverId: driverId,
         dateRange: state.dateRange,
       );
+      developer.log(
+        'Viagens carregadas: ${trips.length}.',
+        name: 'DriverTripsOverviewController',
+      );
       state = state.copyWith(isLoading: false, trips: trips);
     } catch (error, stackTrace) {
       developer.log(

@@ -92,6 +92,13 @@ class ClientTripsOverviewController
         ),
       );
       final overview = _buildOverview(trips);
+      final sectionSummary = overview
+          .map((section) => '${section.status.name}:${section.trips.length}')
+          .join(', ');
+      developer.log(
+        'Viagens carregadas por secção: $sectionSummary.',
+        name: 'ClientTripsOverviewController',
+      );
       state = state.copyWith(
         isLoading: false,
         sections: overview,
