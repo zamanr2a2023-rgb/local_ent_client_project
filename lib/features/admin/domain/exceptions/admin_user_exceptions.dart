@@ -13,7 +13,7 @@ class AdminUserEmailInUseException extends AdminUserCreationException {
 }
 
 class AdminUserWeakPasswordException extends AdminUserCreationException {
-  const AdminUserWeakPasswordException(String message) : super(message);
+  const AdminUserWeakPasswordException(super.message);
 }
 
 class AdminUserInvalidEmailException extends AdminUserCreationException {
