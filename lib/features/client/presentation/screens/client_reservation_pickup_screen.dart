@@ -55,7 +55,12 @@ class _ClientReservationPickupScreenState
       appBar: AppBar(
         title: const Text('Local de recolha'),
         actions: <Widget>[
-          if (state.selectedPlace != null)
+          if (state.isManualEntry && state.selectedPlace != null)
+            IconButton(
+              icon: const Icon(Icons.map_outlined),
+              onPressed: _handleReturnToMap,
+            ),
+          if (!state.isManualEntry && state.selectedPlace != null)
             IconButton(
               icon: const Icon(Icons.edit_location_alt),
               onPressed: () {
@@ -103,8 +108,21 @@ class _ClientReservationPickupScreenState
       mapTarget: _mapTarget,
       onMapCreated: _handleMapCreated,
       onCameraMove: _handleCameraMove,
+      onCameraIdle: () => _handleCameraIdle(state),
       onConfirm: () => _handleConfirm(state.selectedPlace!),
       confirmLabel: 'Confirmar recolha',
+    );
+  }
+
+  void _handleReturnToMap() {
+    ref.read(pickupStepProvider.notifier).disableManualEntry();
+    final selectedPlace = ref.read(pickupStepProvider).selectedPlace;
+    if (selectedPlace != null) {
+      _controller.text = selectedPlace.formattedAddress;
+    }
+    developer.log(
+      'Retorno ao mapa da recolha.',
+      name: 'ClientReservationPickupScreen',
     );
   }
 
@@ -114,6 +132,17 @@ class _ClientReservationPickupScreenState
 
   void _handleCameraMove(CameraPosition position) {
     _mapTarget = position.target;
+  }
+
+  void _handleCameraIdle(PickupStepState state) {
+    final target = _mapTarget;
+    if (target == null) {
+      return;
+    }
+    ref.read(pickupStepProvider.notifier).updatePlaceFromPin(
+          latitude: target.latitude,
+          longitude: target.longitude,
+        );
   }
 
   void _handleConfirm(PlaceDetails placeDetails) {

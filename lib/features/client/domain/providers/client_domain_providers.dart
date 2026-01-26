@@ -8,6 +8,7 @@ import '../repositories/transport_type_repository.dart';
 import '../usecases/get_current_location_place.dart';
 import '../usecases/get_default_transport_type.dart';
 import '../usecases/get_place_details.dart';
+import '../usecases/get_place_details_from_coordinates.dart';
 import '../usecases/get_place_suggestions.dart';
 import '../usecases/get_client_balance.dart';
 import '../usecases/watch_client_balance.dart';
@@ -58,6 +59,11 @@ final getPlaceSuggestionsProvider = Provider<GetPlaceSuggestions>((ref) {
 
 final getPlaceDetailsProvider = Provider<GetPlaceDetails>((ref) {
   return GetPlaceDetails(ref.watch(placesRepositoryProvider));
+});
+
+final getPlaceDetailsFromCoordinatesProvider =
+    Provider<GetPlaceDetailsFromCoordinates>((ref) {
+  return GetPlaceDetailsFromCoordinates(ref.watch(placesRepositoryProvider));
 });
 
 final getCurrentLocationPlaceProvider =

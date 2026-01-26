@@ -87,6 +87,7 @@ class _ClientTripDestinationScreenState
               mapTarget: _mapTarget,
               onMapCreated: _handleMapCreated,
               onCameraMove: _handleCameraMove,
+              onCameraIdle: () => _handleCameraIdle(state),
               onConfirm: () => _handleConfirm(state.selectedPlace!),
               confirmLabel: 'Confirmar destino',
             ),
@@ -99,6 +100,17 @@ class _ClientTripDestinationScreenState
 
   void _handleCameraMove(CameraPosition position) {
     _mapTarget = position.target;
+  }
+
+  void _handleCameraIdle(DestinationStepState state) {
+    final target = _mapTarget;
+    if (target == null) {
+      return;
+    }
+    ref.read(destinationStepProvider.notifier).updatePlaceFromPin(
+          latitude: target.latitude,
+          longitude: target.longitude,
+        );
   }
 
   void _handleConfirm(PlaceDetails placeDetails) {
