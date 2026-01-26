@@ -46,6 +46,7 @@ import '../usecases/respond_trip_extension.dart';
 import '../usecases/respond_trip_surcharge.dart';
 import '../usecases/start_trip.dart';
 import '../usecases/transition_trip_state.dart';
+import '../usecases/watch_active_trip_for_client.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
 import '../../../../core/time/providers/clock_provider.dart';
@@ -210,6 +211,12 @@ final watchActiveTripForDriverProvider = Provider<WatchActiveTripForDriver>((
   ref,
 ) {
   return WatchActiveTripForDriver(ref.watch(tripRepositoryProvider));
+});
+
+final watchActiveTripForClientProvider = Provider<WatchActiveTripForClient>((
+  ref,
+) {
+  return WatchActiveTripForClient(ref.watch(tripRepositoryProvider));
 });
 
 final acceptAssignedTripProvider = Provider<AcceptAssignedTrip>((ref) {

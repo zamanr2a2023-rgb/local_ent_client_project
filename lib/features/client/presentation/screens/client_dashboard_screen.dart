@@ -13,6 +13,7 @@ import '../../domain/entities/balance.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
+import '../providers/client_active_trip_provider.dart';
 import '../providers/client_balance_provider.dart';
 
 class ClientDashboardScreen extends ConsumerWidget {
@@ -25,6 +26,7 @@ class ClientDashboardScreen extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
 
     final balanceState = ref.watch(clientBalanceProvider);
+    ref.watch(clientActiveTripProvider);
     final currentTrip = ref.watch(currentTripProvider);
 
     final isBlocked = balanceState.maybeWhen(
