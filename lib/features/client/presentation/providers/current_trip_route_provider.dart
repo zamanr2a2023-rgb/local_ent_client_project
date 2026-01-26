@@ -128,7 +128,7 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
       }
       final boundsList = routes
           .where((route) => route.polylinePoints.isNotEmpty)
-          .map(_calculateRouteBounds)
+          .map((route) => _calculateRouteBounds(route))
           .toList();
       final mergedBounds = _mergeGeoBounds(boundsList);
       state = state.copyWith(

@@ -4,15 +4,17 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/watch_active_trip_for_client.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 
 class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   ClientActiveTripController({
     required WatchActiveTripForClient watchActiveTripForClient,
-    required String? Function() getCurrentUserId,
+    required GetCurrentUserId getCurrentUserId,
     required CurrentTripController currentTripController,
   })  : _watchActiveTripForClient = watchActiveTripForClient,
         _getCurrentUserId = getCurrentUserId,
@@ -22,7 +24,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   }
 
   final WatchActiveTripForClient _watchActiveTripForClient;
-  final String? Function() _getCurrentUserId;
+  final GetCurrentUserId _getCurrentUserId;
   final CurrentTripController _currentTripController;
 
   StreamSubscription<Trip?>? _subscription;
