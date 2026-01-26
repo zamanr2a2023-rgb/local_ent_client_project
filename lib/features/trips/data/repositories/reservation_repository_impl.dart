@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/reservation.dart';
+import '../../domain/exceptions/reservation_fetch_exceptions.dart';
 import '../../domain/repositories/reservation_repository.dart';
 import '../mappers/reservation_firestore_mapper.dart';
 
@@ -27,18 +28,43 @@ class ReservationRepositoryImpl implements ReservationRepository {
   }
 
   @override
-  Future<List<Reservation>> fetchReservationsForClient(String clientId) {
+  Future<List<Reservation>> fetchReservationsForClient(String clientId) async {
     developer.log(
       'A obter reservas para cliente $clientId.',
       name: 'ReservationRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
-      path: 'reservations',
-      queryBuilder: (collection) => collection
-          .where('clientId', isEqualTo: clientId)
-          .orderBy('scheduledAt', descending: true),
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-    );
+    try {
+      return await _firestoreService.getCollectionQuery(
+        path: 'reservations',
+        queryBuilder: (collection) => collection
+            .where('clientId', isEqualTo: clientId)
+            .orderBy('scheduledAt', descending: true),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao obter reservas do cliente $clientId.',
+        name: 'ReservationRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (error.code == 'permission-denied') {
+        throw const ReservationAccessDeniedException();
+      }
+      throw ReservationFetchFailedException(
+        error.message ?? 'Falha ao obter reservas.',
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha inesperada ao obter reservas do cliente $clientId.',
+        name: 'ReservationRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      throw const ReservationFetchFailedException(
+        'Falha inesperada ao obter reservas.',
+      );
+    }
   }
 
   @override
