@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'app_colors.dart';
 
 class AppTypography {
@@ -7,21 +6,22 @@ class AppTypography {
 
   static const String fontFamily = 'WorkSans';
 
+  // Use slightly tighter letterSpacing on large sizes (more premium).
   static const TextStyle display = TextStyle(
     fontFamily: fontFamily,
     fontWeight: FontWeight.w700,
-    fontSize: 32,
-    letterSpacing: 0.2,
-    height: 1.15,
+    fontSize: 34,
+    height: 1.12,
+    letterSpacing: -0.3,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle headline = TextStyle(
     fontFamily: fontFamily,
     fontWeight: FontWeight.w700,
-    fontSize: 24,
-    letterSpacing: 0.15,
-    height: 1.2,
+    fontSize: 26,
+    height: 1.18,
+    letterSpacing: -0.2,
     color: AppColors.textPrimary,
   );
 
@@ -29,8 +29,8 @@ class AppTypography {
     fontFamily: fontFamily,
     fontWeight: FontWeight.w600,
     fontSize: 18,
-    letterSpacing: 0.1,
     height: 1.25,
+    letterSpacing: -0.05,
     color: AppColors.textPrimary,
   );
 
@@ -38,8 +38,8 @@ class AppTypography {
     fontFamily: fontFamily,
     fontWeight: FontWeight.w400,
     fontSize: 16,
-    letterSpacing: 0.1,
     height: 1.5,
+    letterSpacing: 0.0,
     color: AppColors.textSecondary,
   );
 
@@ -47,18 +47,18 @@ class AppTypography {
     fontFamily: fontFamily,
     fontWeight: FontWeight.w400,
     fontSize: 14,
-    letterSpacing: 0.1,
     height: 1.45,
+    letterSpacing: 0.0,
     color: AppColors.textSecondary,
   );
 
-  static const TextStyle caption = TextStyle(
+  static const TextStyle label = TextStyle(
     fontFamily: fontFamily,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w600,
     fontSize: 12,
-    letterSpacing: 0.2,
-    height: 1.4,
-    color: AppColors.textSecondary,
+    height: 1.3,
+    letterSpacing: 0.1,
+    color: AppColors.textTertiary,
   );
 
   static const TextTheme textTheme = TextTheme(
@@ -68,7 +68,7 @@ class AppTypography {
     titleMedium: title,
     bodyLarge: body,
     bodyMedium: bodySmall,
-    bodySmall: caption,
     labelLarge: bodySmall,
+    bodySmall: label,
   );
 }
