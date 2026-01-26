@@ -40,6 +40,7 @@ class _ClientTripNextStepScreenState
       if (trip != null && trip != previous?.trip) {
         ref.read(currentTripProvider.notifier).setTrip(trip);
         ref.read(tripDraftProvider.notifier).clear();
+        _navigateToCurrentTrip();
       }
     });
     ref.listen<TripPreviewState>(tripPreviewProvider, (previous, next) {
@@ -88,10 +89,10 @@ class _ClientTripNextStepScreenState
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 AppPrimaryButton(
-                  label: l10n.tripRequestBackToDashboard,
+                  label: l10n.tripRequestTrackTrip,
                   onPressed: () {
                     Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/client/dashboard',
+                      '/client/trip/current',
                       (route) => false,
                     );
                   },
@@ -134,6 +135,21 @@ class _ClientTripNextStepScreenState
           tariff: previewState.tariff,
           estimatedTotalCents: previewState.estimatedTotalCents,
         );
+  }
+
+  void _navigateToCurrentTrip() {
+    if (!mounted) {
+      return;
+    }
+    developer.log(
+      'CRITICAL: A navegar para /client/trip/current após o pedido de viagem.',
+      name: 'ClientTripNextStepScreen',
+      level: 1000,
+    );
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/client/trip/current',
+      (route) => false,
+    );
   }
 
   String? _failureMessage(AppLocalizations l10n, TripRequestFailure? failure) {

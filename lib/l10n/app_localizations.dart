@@ -682,7 +682,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripRequestSuccess.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pedido criado. Já podes acompanhar a viagem.'**
+  /// **'A ligar ao condutor. Já podes acompanhar a viagem.'**
   String get tripRequestSuccess;
 
   /// No description provided for @tripRequestError.
@@ -702,6 +702,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Tentar novamente'**
   String get tripRequestRetry;
+
+  /// No description provided for @tripRequestTrackTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhar viagem'**
+  String get tripRequestTrackTrip;
 
   /// No description provided for @tripRequestBackToDashboard.
   ///
