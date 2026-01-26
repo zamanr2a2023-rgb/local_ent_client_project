@@ -77,7 +77,11 @@ service cloud.firestore {
 
     match /trips/{tripId} {
       allow read: if isAdmin() || isTripClient() || isTripDriver();
-      allow write: if isAdmin();
+      allow create: if isClient()
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.status == 'REQUESTED';
+      allow update: if isAdmin() || isTripClient() || isTripDriver();
+      allow delete: if isAdmin();
     }
 
     match /tariffs/{tariffId} {
@@ -108,7 +112,7 @@ service cloud.firestore {
 
     match /tripEvents/{tripId}/events/{eventId} {
       allow read: if isAdmin() || isTripParticipant(tripId);
-      allow create: if isAdmin();
+      allow create: if isAdmin() || isTripParticipant(tripId);
       allow update, delete: if false;
     }
 
