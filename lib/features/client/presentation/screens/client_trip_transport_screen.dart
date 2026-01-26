@@ -18,21 +18,6 @@ class _ClientTripTransportScreenState
   @override
   void initState() {
     super.initState();
-    ref.listen<TransportStepState>(transportStepProvider, (previous, next) {
-      final draft = ref.read(tripDraftProvider);
-      final selected = next.selectedType;
-      if (selected != null && draft?.transportType?.id != selected.id) {
-        ref
-            .read(tripDraftProvider.notifier)
-            .updateTransportType(transportType: selected);
-      }
-      if (next.shouldApplyFallback && next.fallbackType != null) {
-        ref
-            .read(tripDraftProvider.notifier)
-            .updateTransportType(transportType: next.fallbackType!);
-        ref.read(transportStepProvider.notifier).markFallbackApplied();
-      }
-    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final draft = ref.read(tripDraftProvider);
       ref
@@ -43,6 +28,25 @@ class _ClientTripTransportScreenState
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<TransportStepState>(transportStepProvider, (previous, next) {
+      final draft = ref.read(tripDraftProvider);
+      final selected = next.selectedType;
+      if (selected != null && draft?.transportType?.id != selected.id) {
+        debugPrint(
+          'ClientTripTransportScreen: sincronizar tipo selecionado: ${selected.id}',
+        );
+        ref
+            .read(tripDraftProvider.notifier)
+            .updateTransportType(transportType: selected);
+      }
+      if (next.shouldApplyFallback && next.fallbackType != null) {
+        debugPrint('ClientTripTransportScreen: aplicar fallback de transporte');
+        ref
+            .read(tripDraftProvider.notifier)
+            .updateTransportType(transportType: next.fallbackType!);
+        ref.read(transportStepProvider.notifier).markFallbackApplied();
+      }
+    });
     final state = ref.watch(transportStepProvider);
     final draft = ref.watch(tripDraftProvider);
 
