@@ -18,7 +18,7 @@ class FrostedBottomBar extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.surface.withOpacity(0.86),
+            color: AppColors.surface.withValues(alpha: 0.86),
             border: Border(top: BorderSide(color: AppColors.divider)),
           ),
           padding: const EdgeInsets.fromLTRB(
