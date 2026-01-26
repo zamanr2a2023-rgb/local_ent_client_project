@@ -81,7 +81,6 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     if (draft == null ||
         draft.pickupLatitude == null ||
         draft.pickupLongitude == null ||
-        draft.pickupAddress == null ||
         draft.transportType == null) {
       developer.log(
         'Dados incompletos para a pré-visualização da viagem.',
