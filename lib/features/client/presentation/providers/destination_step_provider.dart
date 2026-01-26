@@ -32,6 +32,7 @@ class DestinationStepState {
     bool? isLoadingDetails,
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
+    bool clearSelectedPlace = false,
     String? errorMessage,
   }) {
     return DestinationStepState(
@@ -40,7 +41,8 @@ class DestinationStepState {
           isLoadingSuggestions ?? this.isLoadingSuggestions,
       isLoadingDetails: isLoadingDetails ?? this.isLoadingDetails,
       suggestions: suggestions ?? this.suggestions,
-      selectedPlace: selectedPlace ?? this.selectedPlace,
+      selectedPlace:
+          clearSelectedPlace ? null : selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
     );
   }
@@ -151,7 +153,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
 
   void resetSelection() {
     state = state.copyWith(
-      selectedPlace: null,
+      clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
       errorMessage: null,
     );

@@ -41,6 +41,7 @@ class PickupStepState {
     bool? isLoadingCurrentLocation,
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
+    bool clearSelectedPlace = false,
     String? errorMessage,
     bool? isPermissionDenied,
     bool? isManualEntry,
@@ -53,7 +54,8 @@ class PickupStepState {
       isLoadingCurrentLocation:
           isLoadingCurrentLocation ?? this.isLoadingCurrentLocation,
       suggestions: suggestions ?? this.suggestions,
-      selectedPlace: selectedPlace ?? this.selectedPlace,
+      selectedPlace:
+          clearSelectedPlace ? null : selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
       isPermissionDenied: isPermissionDenied ?? this.isPermissionDenied,
       isManualEntry: isManualEntry ?? this.isManualEntry,
@@ -228,7 +230,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
 
   void enableManualEntry() {
     state = state.copyWith(
-      selectedPlace: null,
+      clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
       errorMessage: null,
       isManualEntry: true,
@@ -241,7 +243,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
 
   void resetSelection() {
     state = state.copyWith(
-      selectedPlace: null,
+      clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
       errorMessage: null,
       isManualEntry: false,
