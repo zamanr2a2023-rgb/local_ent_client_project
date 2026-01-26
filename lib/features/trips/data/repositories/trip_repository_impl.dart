@@ -106,6 +106,36 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
+  Stream<Trip?> watchActiveTripForClient(String clientId) {
+    developer.log(
+      'A observar viagem ativa do cliente $clientId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService
+        .streamCollection<Trip>(
+          path: 'trips',
+          queryBuilder: (collection) => collection
+              .where('clientId', isEqualTo: clientId)
+              .where(
+                'status',
+                whereIn: const [
+                  'DRIVER_ASSIGNED',
+                  'DRIVER_ACCEPTED',
+                  'DRIVER_EN_ROUTE',
+                  'DRIVER_ARRIVED',
+                  'IN_TRIP',
+                  'ARRIVED_DESTINATION',
+                  'EXTENSION_WINDOW',
+                ],
+              )
+              .orderBy('updatedAt', descending: true)
+              .limit(1),
+          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+        )
+        .map((trips) => trips.isEmpty ? null : trips.first);
+  }
+
+  @override
   Future<void> updateTripStatus({
     required String tripId,
     required TripState state,
