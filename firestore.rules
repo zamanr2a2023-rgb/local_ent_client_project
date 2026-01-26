@@ -104,16 +104,14 @@ service cloud.firestore {
     }
 
     match /reservations/{reservationId} {
-      allow get: if isAdmin() || isReservationClient() || isReservationDriver();
-      allow list: if isAdmin()
+      allow read: if isAdmin()
         || (isSignedIn()
-          && (request.query.where('clientId', '==', request.auth.uid)
-            || request.query.where('assignedDriverId', '==', request.auth.uid)));
+          && (resource.data.clientId == request.auth.uid
+            || resource.data.assignedDriverId == request.auth.uid));
       allow create: if isAdmin()
         || (isSignedIn()
           && request.resource.data.clientId == request.auth.uid);
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /tripEvents/{tripId}/events/{eventId} {
