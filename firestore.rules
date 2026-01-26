@@ -84,6 +84,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /trips/{tripId}/pathPoints/{pointId} {
+      allow read: if isAdmin() || isTripParticipant(tripId);
+      allow write: if isAdmin()
+        || (isSignedIn()
+          && tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
+            == request.auth.uid);
+    }
+
     match /tariffs/{tariffId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
