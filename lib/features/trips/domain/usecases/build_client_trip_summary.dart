@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import '../entities/client_trip_overview.dart';
 import '../entities/client_trip_status.dart';
 import '../entities/trip.dart';
@@ -53,8 +55,23 @@ class BuildClientTripSummary {
       return cancellation?.feeCents;
     }
     if (trip.state == TripState.completed || trip.state == TripState.chargeApplied) {
-      return trip.meteringSnapshot?.estimatedCostCents ??
-          trip.pricingSnapshot.estimatedTotalCents;
+      final receiptTotalCents = trip.receipt?.totalCents;
+      if (receiptTotalCents != null) {
+        return receiptTotalCents;
+      }
+      final meteringEstimateCents = trip.meteringSnapshot?.estimatedCostCents;
+      if (_isMeaningfulCost(meteringEstimateCents)) {
+        return meteringEstimateCents;
+      }
+      final pricingEstimateCents = trip.pricingSnapshot.estimatedTotalCents;
+      if (_isMeaningfulCost(pricingEstimateCents)) {
+        return pricingEstimateCents;
+      }
+      developer.log(
+        'Viagem concluída sem recibo ou estimativas de custo: ${trip.id}.',
+        name: 'BuildClientTripSummary',
+        level: 1000,
+      );
     }
     return null;
   }
@@ -63,5 +80,9 @@ class BuildClientTripSummary {
     return cancellation != null &&
         cancellation.feeCents > 0 &&
         (state == TripState.completed || state == TripState.chargeApplied);
+  }
+
+  bool _isMeaningfulCost(int? value) {
+    return value != null && value > 0;
   }
 }
