@@ -291,21 +291,24 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            title,
-            style: AppTypography.title,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            description,
-            style: AppTypography.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: AppTypography.title,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              description,
+              style: AppTypography.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -325,20 +328,23 @@ class _ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            title,
-            style: AppTypography.title,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          AppPrimaryButton(
-            label: actionLabel,
-            onPressed: onRetry,
-          ),
-        ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: AppTypography.title,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            AppPrimaryButton(
+              label: actionLabel,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
       ),
     );
   }
