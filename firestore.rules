@@ -34,10 +34,6 @@ service cloud.firestore {
       return hasRole('client');
     }
 
-    function isFunction() {
-      return hasRole('function');
-    }
-
     function tripClientId(data) {
       return data.clientId != null
         ? data.clientId
@@ -122,7 +118,7 @@ service cloud.firestore {
 
     match /tripEvents/{tripId}/events/{eventId} {
       allow read: if isAdmin() || isTripParticipant(tripId);
-      allow create: if isAdmin() || isFunction();
+      allow create: if isAdmin();
       allow update, delete: if false;
     }
 
@@ -134,8 +130,8 @@ service cloud.firestore {
               && resource.data.targetId == request.auth.uid)
             || (resource.data.targetType == 'client'
               && resource.data.targetId == request.auth.uid)));
-      allow create: if isAdmin() || isFunction();
-      allow update: if isAdmin() || isFunction();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
