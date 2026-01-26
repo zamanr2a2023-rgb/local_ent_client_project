@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,6 +83,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
   final GetCurrentLocationPlace _getCurrentLocationPlace;
+  Timer? _suggestionsDebounce;
 
   Future<void> loadCurrentLocation() async {
     if (state.isManualEntry) {
@@ -143,6 +145,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       errorMessage: null,
     );
     final trimmed = query.trim();
+    _suggestionsDebounce?.cancel();
     if (trimmed.length < 3) {
       state = state.copyWith(
         suggestions: <PlaceSuggestion>[],
@@ -150,13 +153,33 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       return;
     }
+    _suggestionsDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _loadSuggestions(trimmed),
+    );
+  }
+
+  @override
+  void dispose() {
+    _suggestionsDebounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadSuggestions(String query) async {
     state = state.copyWith(isLoadingSuggestions: true);
     developer.log(
-      'A procurar sugestões para recolha "$trimmed".',
+      'A procurar sugestões para recolha "$query".',
       name: 'PickupStepController',
     );
     try {
-      final results = await _getSuggestions(trimmed);
+      final results = await _getSuggestions(query);
+      if (state.query.trim() != query) {
+        developer.log(
+          'Sugestões ignoradas para "$query" (pesquisa atual mudou).',
+          name: 'PickupStepController',
+        );
+        return;
+      }
       state = state.copyWith(
         isLoadingSuggestions: false,
         suggestions: results,

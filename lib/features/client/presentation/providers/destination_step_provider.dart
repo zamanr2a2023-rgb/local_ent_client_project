@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +61,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
 
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
+  Timer? _suggestionsDebounce;
 
   Future<void> updateQuery(String query) async {
     state = state.copyWith(
@@ -67,6 +69,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       errorMessage: null,
     );
     final trimmed = query.trim();
+    _suggestionsDebounce?.cancel();
     if (trimmed.length < 3) {
       state = state.copyWith(
         suggestions: <PlaceSuggestion>[],
@@ -74,13 +77,33 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       );
       return;
     }
+    _suggestionsDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _loadSuggestions(trimmed),
+    );
+  }
+
+  @override
+  void dispose() {
+    _suggestionsDebounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadSuggestions(String query) async {
     state = state.copyWith(isLoadingSuggestions: true);
     developer.log(
-      'A procurar sugestões para "$trimmed".',
+      'A procurar sugestões para "$query".',
       name: 'DestinationStepController',
     );
     try {
-      final results = await _getSuggestions(trimmed);
+      final results = await _getSuggestions(query);
+      if (state.query.trim() != query) {
+        developer.log(
+          'Sugestões ignoradas para "$query" (pesquisa atual mudou).',
+          name: 'DestinationStepController',
+        );
+        return;
+      }
       state = state.copyWith(
         isLoadingSuggestions: false,
         suggestions: results,
