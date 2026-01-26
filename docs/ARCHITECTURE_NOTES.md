@@ -63,3 +63,6 @@ When ready to replace mocks:
    - No changes required in `domain` entities/use cases or `presentation` BLoCs/Cubits.
 
 This maintains clean boundaries and keeps the app swap-ready for real services.
+
+## Navigation Cleanup
+- Removed unused placeholder screens that were not part of the current role-based flows (PricingScreen, ReportsScreen, TripsScreen, DriverScreen, AdminModuleScreen).

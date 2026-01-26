@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -98,6 +99,16 @@ class LocalTransportApp extends StatelessWidget {
           }
         }
         return null;
+      },
+      onUnknownRoute: (settings) {
+        developer.log(
+          'Rota desconhecida: ${settings.name ?? 'sem nome'}.',
+          name: 'LocalTransportApp',
+        );
+        return MaterialPageRoute(
+          builder: (_) => const RoleBasedHomeShell(),
+          settings: settings,
+        );
       },
       initialRoute: '/role-router',
       routes: {
