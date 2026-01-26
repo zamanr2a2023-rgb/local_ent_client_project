@@ -6,8 +6,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function myRole() {
+      return isSignedIn() ? userDoc(request.auth.uid).data.role : null;
+    }
+
     function hasRole(role) {
-      return isSignedIn() && request.auth.token.role == role;
+      return myRole() == role;
     }
 
     function isAdmin() {
@@ -15,20 +23,15 @@ service cloud.firestore {
     }
 
     function isAdminUser() {
-      return isSignedIn()
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return myRole() == 'admin';
     }
 
     function hasAdminAccess() {
-      return isAdmin() || isAdminUser();
+      return isAdminUser();
     }
 
     function isClient() {
       return hasRole('client');
-    }
-
-    function isFunction() {
-      return hasRole('function');
     }
 
     function tripClientId(data) {
@@ -69,8 +72,14 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
-      allow create: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
-      allow update: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
+      allow create: if (isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'client')
+        || hasAdminAccess();
+      allow update: if (isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role)
+        || hasAdminAccess();
       allow delete: if hasAdminAccess();
     }
 
@@ -95,21 +104,19 @@ service cloud.firestore {
     }
 
     match /reservations/{reservationId} {
-      allow get: if isAdmin() || isReservationClient() || isReservationDriver();
-      allow list: if isAdmin()
+      allow read: if isAdmin()
         || (isSignedIn()
-          && (request.query.where('clientId', '==', request.auth.uid)
-            || request.query.where('assignedDriverId', '==', request.auth.uid)));
+          && (resource.data.clientId == request.auth.uid
+            || resource.data.assignedDriverId == request.auth.uid));
       allow create: if isAdmin()
         || (isSignedIn()
           && request.resource.data.clientId == request.auth.uid);
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /tripEvents/{tripId}/events/{eventId} {
       allow read: if isAdmin() || isTripParticipant(tripId);
-      allow create: if isAdmin() || isFunction();
+      allow create: if isAdmin();
       allow update, delete: if false;
     }
 
@@ -121,8 +128,8 @@ service cloud.firestore {
               && resource.data.targetId == request.auth.uid)
             || (resource.data.targetType == 'client'
               && resource.data.targetId == request.auth.uid)));
-      allow create: if isAdmin() || isFunction();
-      allow update: if isAdmin() || isFunction();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
