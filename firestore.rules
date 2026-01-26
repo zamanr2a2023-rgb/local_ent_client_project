@@ -45,6 +45,14 @@ service cloud.firestore {
           || get(/databases/$(database)/documents/trips/$(tripId)).data.participants.driverId == request.auth.uid);
     }
 
+    function isReservationClient() {
+      return isSignedIn() && resource.data.clientId == request.auth.uid;
+    }
+
+    function isReservationDriver() {
+      return isSignedIn() && resource.data.assignedDriverId == request.auth.uid;
+    }
+
     match /users/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
       allow create: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
@@ -70,6 +78,16 @@ service cloud.firestore {
     match /balances/{clientId} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == clientId && isClient());
       allow write: if isAdmin();
+    }
+
+    match /reservations/{reservationId} {
+      allow read: if isAdmin() || isReservationClient() || isReservationDriver();
+      allow create: if isAdmin()
+        || (isSignedIn()
+          && request.resource.data.clientId == request.auth.uid
+          && isClient());
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     match /tripEvents/{tripId}/events/{eventId} {
