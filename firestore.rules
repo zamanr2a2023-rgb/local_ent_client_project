@@ -14,6 +14,15 @@ service cloud.firestore {
       return hasRole('admin');
     }
 
+    function isAdminUser() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function hasAdminAccess() {
+      return isAdmin() || isAdminUser();
+    }
+
     function isClient() {
       return hasRole('client');
     }
@@ -37,10 +46,10 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
-      allow create: if isSignedIn() && request.auth.uid == uid;
-      allow update: if isSignedIn() && request.auth.uid == uid;
-      allow delete: if isAdmin();
+      allow read: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
+      allow create: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
+      allow update: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
+      allow delete: if hasAdminAccess();
     }
 
     match /trips/{tripId} {
