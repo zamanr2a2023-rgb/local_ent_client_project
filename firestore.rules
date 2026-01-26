@@ -62,14 +62,6 @@ service cloud.firestore {
             == request.auth.uid);
     }
 
-    function isReservationClient() {
-      return isSignedIn() && resource.data.clientId == request.auth.uid;
-    }
-
-    function isReservationDriver() {
-      return isSignedIn() && resource.data.assignedDriverId == request.auth.uid;
-    }
-
     match /users/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
       allow create: if (isSignedIn()
