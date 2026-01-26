@@ -36,6 +36,7 @@ class DestinationStepState {
     bool? isLoadingReverseGeocode,
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
+    bool clearSelectedPlace = false,
     String? errorMessage,
   }) {
     return DestinationStepState(
@@ -46,7 +47,8 @@ class DestinationStepState {
       isLoadingReverseGeocode:
           isLoadingReverseGeocode ?? this.isLoadingReverseGeocode,
       suggestions: suggestions ?? this.suggestions,
-      selectedPlace: selectedPlace ?? this.selectedPlace,
+      selectedPlace:
+          clearSelectedPlace ? null : selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
     );
   }
@@ -217,7 +219,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
 
   void resetSelection() {
     state = state.copyWith(
-      selectedPlace: null,
+      clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
       errorMessage: null,
     );
