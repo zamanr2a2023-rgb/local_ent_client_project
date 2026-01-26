@@ -81,7 +81,11 @@ service cloud.firestore {
     }
 
     match /reservations/{reservationId} {
-      allow read: if isAdmin() || isReservationClient() || isReservationDriver();
+      allow get: if isAdmin() || isReservationClient() || isReservationDriver();
+      allow list: if isAdmin()
+        || (isSignedIn()
+          && (request.query.where('clientId', '==', request.auth.uid)
+            || request.query.where('assignedDriverId', '==', request.auth.uid)));
       allow create: if isAdmin()
         || (isSignedIn()
           && request.resource.data.clientId == request.auth.uid
