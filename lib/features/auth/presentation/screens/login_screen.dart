@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../providers/auth_form_state.dart';
+import '../providers/auth_status_provider.dart';
 import '../providers/login_form_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
+  bool _awaitingAuthRedirect = false;
 
   @override
   void initState() {
@@ -40,6 +42,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     developer.log('A navegar para recuperação de palavra-passe.',
         name: 'LoginScreen');
     Navigator.of(context).pushNamed('/forgot-password');
+  }
+
+  void _attemptAuthRedirect() {
+    final status = ref.read(authStatusProvider).asData?.value;
+    if (status == null || !status.isAvailable) {
+      return;
+    }
+    _awaitingAuthRedirect = false;
+    developer.log(
+      'Estado de autenticação confirmado. A navegar para o router de perfis.',
+      name: 'LoginScreen',
+    );
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/role-router',
+      (route) => false,
+    );
   }
 
   InputDecoration _inputDecoration(String label) {
@@ -78,13 +99,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         return;
       }
       developer.log(
-        'Login concluído. A navegar para o router de perfis.',
+        'Login concluído. A aguardar confirmação do estado de autenticação.',
         name: 'LoginScreen',
       );
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/role-router',
-        (route) => false,
-      );
+      _awaitingAuthRedirect = true;
+      _attemptAuthRedirect();
+    });
+
+    ref.listen(authStatusProvider, (previous, next) {
+      if (!_awaitingAuthRedirect) {
+        return;
+      }
+      final status = next.asData?.value;
+      if (status == null || !status.isAvailable) {
+        return;
+      }
+      _attemptAuthRedirect();
     });
 
     return Scaffold(
