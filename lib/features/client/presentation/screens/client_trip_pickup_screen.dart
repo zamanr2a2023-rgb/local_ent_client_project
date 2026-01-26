@@ -103,6 +103,7 @@ class _ClientTripPickupScreenState
       mapTarget: _mapTarget,
       onMapCreated: _handleMapCreated,
       onCameraMove: _handleCameraMove,
+      onCameraIdle: () => _handleCameraIdle(state),
       onConfirm: () => _handleConfirm(state.selectedPlace!),
       confirmLabel: 'Confirmar recolha',
     );
@@ -114,6 +115,17 @@ class _ClientTripPickupScreenState
 
   void _handleCameraMove(CameraPosition position) {
     _mapTarget = position.target;
+  }
+
+  void _handleCameraIdle(PickupStepState state) {
+    final target = _mapTarget;
+    if (target == null) {
+      return;
+    }
+    ref.read(pickupStepProvider.notifier).updatePlaceFromPin(
+          latitude: target.latitude,
+          longitude: target.longitude,
+        );
   }
 
   void _handleConfirm(PlaceDetails placeDetails) {

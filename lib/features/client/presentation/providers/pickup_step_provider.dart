@@ -9,6 +9,7 @@ import '../../domain/exceptions/location_permission_exception.dart';
 import '../../domain/providers/client_domain_providers.dart';
 import '../../domain/usecases/get_current_location_place.dart';
 import '../../domain/usecases/get_place_details.dart';
+import '../../domain/usecases/get_place_details_from_coordinates.dart';
 import '../../domain/usecases/get_place_suggestions.dart';
 
 class PickupStepState {
@@ -17,6 +18,7 @@ class PickupStepState {
     required this.isLoadingSuggestions,
     required this.isLoadingDetails,
     required this.isLoadingCurrentLocation,
+    required this.isLoadingReverseGeocode,
     required this.suggestions,
     required this.selectedPlace,
     required this.errorMessage,
@@ -28,6 +30,7 @@ class PickupStepState {
   final bool isLoadingSuggestions;
   final bool isLoadingDetails;
   final bool isLoadingCurrentLocation;
+  final bool isLoadingReverseGeocode;
   final List<PlaceSuggestion> suggestions;
   final PlaceDetails? selectedPlace;
   final String? errorMessage;
@@ -39,6 +42,7 @@ class PickupStepState {
     bool? isLoadingSuggestions,
     bool? isLoadingDetails,
     bool? isLoadingCurrentLocation,
+    bool? isLoadingReverseGeocode,
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
     String? errorMessage,
@@ -52,6 +56,8 @@ class PickupStepState {
       isLoadingDetails: isLoadingDetails ?? this.isLoadingDetails,
       isLoadingCurrentLocation:
           isLoadingCurrentLocation ?? this.isLoadingCurrentLocation,
+      isLoadingReverseGeocode:
+          isLoadingReverseGeocode ?? this.isLoadingReverseGeocode,
       suggestions: suggestions ?? this.suggestions,
       selectedPlace: selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
@@ -65,6 +71,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   PickupStepController(
     this._getSuggestions,
     this._getDetails,
+    this._getDetailsFromCoordinates,
     this._getCurrentLocationPlace,
   ) : super(
           const PickupStepState(
@@ -72,6 +79,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
             isLoadingSuggestions: false,
             isLoadingDetails: false,
             isLoadingCurrentLocation: false,
+            isLoadingReverseGeocode: false,
             suggestions: <PlaceSuggestion>[],
             selectedPlace: null,
             errorMessage: null,
@@ -82,8 +90,10 @@ class PickupStepController extends StateNotifier<PickupStepState> {
 
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
+  final GetPlaceDetailsFromCoordinates _getDetailsFromCoordinates;
   final GetCurrentLocationPlace _getCurrentLocationPlace;
   Timer? _suggestionsDebounce;
+  int _reverseGeocodeRequestId = 0;
 
   Future<void> loadCurrentLocation() async {
     if (state.isManualEntry) {
@@ -226,6 +236,59 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     }
   }
 
+  Future<void> updatePlaceFromPin({
+    required double latitude,
+    required double longitude,
+  }) async {
+    if (state.isManualEntry || state.selectedPlace == null) {
+      return;
+    }
+    final current = state.selectedPlace!;
+    if ((current.latitude - latitude).abs() < 0.00005 &&
+        (current.longitude - longitude).abs() < 0.00005) {
+      return;
+    }
+    final requestId = ++_reverseGeocodeRequestId;
+    state = state.copyWith(
+      isLoadingReverseGeocode: true,
+      errorMessage: null,
+    );
+    developer.log(
+      'A atualizar morada da recolha para ($latitude, $longitude).',
+      name: 'PickupStepController',
+    );
+    try {
+      final details = await _getDetailsFromCoordinates(
+        latitude: latitude,
+        longitude: longitude,
+      );
+      if (requestId != _reverseGeocodeRequestId) {
+        return;
+      }
+      state = state.copyWith(
+        isLoadingReverseGeocode: false,
+        selectedPlace: details,
+        query: details.formattedAddress,
+      );
+      developer.log(
+        'Morada da recolha atualizada para ${details.formattedAddress}.',
+        name: 'PickupStepController',
+      );
+    } catch (error) {
+      if (requestId != _reverseGeocodeRequestId) {
+        return;
+      }
+      developer.log(
+        'Falha na geocodificação reversa da recolha: $error',
+        name: 'PickupStepController',
+      );
+      state = state.copyWith(
+        isLoadingReverseGeocode: false,
+        errorMessage: 'Não foi possível atualizar a recolha no mapa.',
+      );
+    }
+  }
+
   void enableManualEntry() {
     state = state.copyWith(
       selectedPlace: null,
@@ -258,6 +321,7 @@ final pickupStepProvider = StateNotifierProvider.autoDispose<
   return PickupStepController(
     ref.watch(getPlaceSuggestionsProvider),
     ref.watch(getPlaceDetailsProvider),
+    ref.watch(getPlaceDetailsFromCoordinatesProvider),
     ref.watch(getCurrentLocationPlaceProvider),
   );
 });

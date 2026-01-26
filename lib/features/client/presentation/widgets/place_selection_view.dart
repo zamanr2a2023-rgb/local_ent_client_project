@@ -184,6 +184,7 @@ class PlaceMapPanel extends StatelessWidget {
     required this.mapTarget,
     required this.onMapCreated,
     required this.onCameraMove,
+    required this.onCameraIdle,
     required this.onConfirm,
     required this.confirmLabel,
     super.key,
@@ -193,6 +194,7 @@ class PlaceMapPanel extends StatelessWidget {
   final LatLng? mapTarget;
   final ValueChanged<GoogleMapController> onMapCreated;
   final ValueChanged<CameraPosition> onCameraMove;
+  final VoidCallback onCameraIdle;
   final VoidCallback onConfirm;
   final String confirmLabel;
 
@@ -209,6 +211,7 @@ class PlaceMapPanel extends StatelessWidget {
           ),
           onMapCreated: onMapCreated,
           onCameraMove: onCameraMove,
+          onCameraIdle: onCameraIdle,
           myLocationButtonEnabled: false,
           mapToolbarEnabled: false,
           zoomControlsEnabled: false,

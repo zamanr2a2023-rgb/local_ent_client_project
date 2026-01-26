@@ -7,6 +7,7 @@ import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 import '../../domain/providers/client_domain_providers.dart';
 import '../../domain/usecases/get_place_details.dart';
+import '../../domain/usecases/get_place_details_from_coordinates.dart';
 import '../../domain/usecases/get_place_suggestions.dart';
 
 class DestinationStepState {
@@ -14,6 +15,7 @@ class DestinationStepState {
     required this.query,
     required this.isLoadingSuggestions,
     required this.isLoadingDetails,
+    required this.isLoadingReverseGeocode,
     required this.suggestions,
     required this.selectedPlace,
     required this.errorMessage,
@@ -22,6 +24,7 @@ class DestinationStepState {
   final String query;
   final bool isLoadingSuggestions;
   final bool isLoadingDetails;
+  final bool isLoadingReverseGeocode;
   final List<PlaceSuggestion> suggestions;
   final PlaceDetails? selectedPlace;
   final String? errorMessage;
@@ -30,6 +33,7 @@ class DestinationStepState {
     String? query,
     bool? isLoadingSuggestions,
     bool? isLoadingDetails,
+    bool? isLoadingReverseGeocode,
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
     String? errorMessage,
@@ -39,6 +43,8 @@ class DestinationStepState {
       isLoadingSuggestions:
           isLoadingSuggestions ?? this.isLoadingSuggestions,
       isLoadingDetails: isLoadingDetails ?? this.isLoadingDetails,
+      isLoadingReverseGeocode:
+          isLoadingReverseGeocode ?? this.isLoadingReverseGeocode,
       suggestions: suggestions ?? this.suggestions,
       selectedPlace: selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
@@ -47,12 +53,17 @@ class DestinationStepState {
 }
 
 class DestinationStepController extends StateNotifier<DestinationStepState> {
-  DestinationStepController(this._getSuggestions, this._getDetails)
+  DestinationStepController(
+    this._getSuggestions,
+    this._getDetails,
+    this._getDetailsFromCoordinates,
+  )
       : super(
           const DestinationStepState(
             query: '',
             isLoadingSuggestions: false,
             isLoadingDetails: false,
+            isLoadingReverseGeocode: false,
             suggestions: <PlaceSuggestion>[],
             selectedPlace: null,
             errorMessage: null,
@@ -61,7 +72,9 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
 
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
+  final GetPlaceDetailsFromCoordinates _getDetailsFromCoordinates;
   Timer? _suggestionsDebounce;
+  int _reverseGeocodeRequestId = 0;
 
   Future<void> updateQuery(String query) async {
     state = state.copyWith(
@@ -149,6 +162,59 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     }
   }
 
+  Future<void> updatePlaceFromPin({
+    required double latitude,
+    required double longitude,
+  }) async {
+    if (state.selectedPlace == null) {
+      return;
+    }
+    final current = state.selectedPlace!;
+    if ((current.latitude - latitude).abs() < 0.00005 &&
+        (current.longitude - longitude).abs() < 0.00005) {
+      return;
+    }
+    final requestId = ++_reverseGeocodeRequestId;
+    state = state.copyWith(
+      isLoadingReverseGeocode: true,
+      errorMessage: null,
+    );
+    developer.log(
+      'A atualizar morada do destino para ($latitude, $longitude).',
+      name: 'DestinationStepController',
+    );
+    try {
+      final details = await _getDetailsFromCoordinates(
+        latitude: latitude,
+        longitude: longitude,
+      );
+      if (requestId != _reverseGeocodeRequestId) {
+        return;
+      }
+      state = state.copyWith(
+        isLoadingReverseGeocode: false,
+        selectedPlace: details,
+        query: details.formattedAddress,
+      );
+      developer.log(
+        'Morada do destino atualizada para ${details.formattedAddress}.',
+        name: 'DestinationStepController',
+      );
+    } catch (error) {
+      if (requestId != _reverseGeocodeRequestId) {
+        return;
+      }
+      developer.log(
+        'Falha na geocodificação reversa do destino: $error',
+        name: 'DestinationStepController',
+      );
+      state = state.copyWith(
+        isLoadingReverseGeocode: false,
+        errorMessage: 'Não foi possível atualizar o destino no mapa.',
+      );
+    }
+  }
+
   void resetSelection() {
     state = state.copyWith(
       selectedPlace: null,
@@ -167,5 +233,6 @@ final destinationStepProvider = StateNotifierProvider.autoDispose<
   return DestinationStepController(
     ref.watch(getPlaceSuggestionsProvider),
     ref.watch(getPlaceDetailsProvider),
+    ref.watch(getPlaceDetailsFromCoordinatesProvider),
   );
 });
