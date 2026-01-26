@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../widgets/frosted_bottom_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/balance.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -141,61 +142,49 @@ class ClientDashboardScreen extends ConsumerWidget {
       ),
 
       // Pinned primary CTA (modern, predictable, ergonomic)
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.s16,
-            AppSpacing.s12,
-            AppSpacing.s16,
-            AppSpacing.s12,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: isBlocked
-                      ? null
-                      : () {
-                          developer.log(
-                            'CTA principal acionado.',
-                            name: 'ClientDashboardScreen',
-                          );
-                          Navigator.of(
-                            context,
-                          ).pushNamed('/client/trip/destination');
-                        },
-                  child: Text(l10n.clientDashboardPrimaryCta),
-                ),
+      bottomNavigationBar: FrostedBottomBar(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: isBlocked
+                    ? null
+                    : () {
+                        developer.log(
+                          'CTA principal acionado.',
+                          name: 'ClientDashboardScreen',
+                        );
+                        Navigator.of(
+                          context,
+                        ).pushNamed('/client/trip/destination');
+                      },
+                child: Text(l10n.clientDashboardPrimaryCta),
               ),
-              if (isBlocked) ...[
-                const SizedBox(height: AppSpacing.s8),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 18,
-                      color: colorScheme.error,
-                    ),
-                    const SizedBox(width: AppSpacing.s8),
-                    Expanded(
-                      child: Text(
-                        l10n.clientDashboardDebtWarningTitle,
-                        style: AppTypography.caption.copyWith(
-                          color: colorScheme.error,
-                        ),
+            ),
+            if (isBlocked) ...[
+              const SizedBox(height: AppSpacing.s8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: colorScheme.error,
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  Expanded(
+                    child: Text(
+                      l10n.clientDashboardDebtWarningTitle,
+                      style: AppTypography.caption.copyWith(
+                        color: colorScheme.error,
                       ),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -215,12 +204,6 @@ class _BalanceCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Card(
-      elevation: 0,
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        side: BorderSide(color: AppColors.border),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
         child: balanceState.when(
@@ -317,11 +300,10 @@ class _BalanceContent extends StatelessWidget {
           height: 44,
           width: 44,
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: AppColors.brandContainer,
             borderRadius: BorderRadius.circular(AppSpacing.s12),
-            border: Border.all(color: AppColors.border),
           ),
-          child: Icon(icon),
+          child: Icon(icon, color: AppColors.brand),
         ),
         const SizedBox(width: AppSpacing.s12),
         Expanded(
@@ -383,12 +365,6 @@ class _CurrentTripCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Card(
-      elevation: 0,
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        side: BorderSide(color: AppColors.border),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
         child: Column(
@@ -404,8 +380,6 @@ class _CurrentTripCard extends StatelessWidget {
                       color: AppColors.brand,
                     ),
                   ),
-                  side: BorderSide(color: AppColors.border),
-                  backgroundColor: AppColors.background,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   visualDensity: VisualDensity.compact,
                 ),
@@ -476,12 +450,6 @@ class _CurrentTripEmptyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 0,
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        side: BorderSide(color: AppColors.border),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
         child: Row(
@@ -491,11 +459,13 @@ class _CurrentTripEmptyCard extends StatelessWidget {
               height: 44,
               width: 44,
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: AppColors.brandContainer,
                 borderRadius: BorderRadius.circular(AppSpacing.s12),
-                border: Border.all(color: AppColors.border),
               ),
-              child: const Icon(Icons.directions_car_filled_outlined),
+              child: const Icon(
+                Icons.directions_car_filled_outlined,
+                color: AppColors.brand,
+              ),
             ),
             const SizedBox(width: AppSpacing.s12),
             Expanded(
@@ -526,12 +496,7 @@ class _DebtWarningCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Card(
-      elevation: 0,
       color: colorScheme.errorContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        side: BorderSide(color: colorScheme.error),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
         child: Row(
