@@ -14,6 +14,7 @@ class AppTheme {
           primary: AppColors.brand,
           surface: AppColors.surface,
           error: AppColors.error,
+          shadow: AppColors.shadow,
         );
 
     return ThemeData(
@@ -33,20 +34,20 @@ class AppTheme {
 
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 1,
+        elevation: 2,
         shadowColor: AppColors.shadow,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.border),
-        ),
         margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        clipBehavior: Clip.antiAlias,
       ),
 
       chipTheme: ChipThemeData(
-        side: const BorderSide(color: AppColors.border),
         backgroundColor: AppColors.surfaceElevated,
         selectedColor: AppColors.brandContainer,
+        side: BorderSide.none,
         labelStyle: AppTypography.bodySmall.copyWith(
           color: AppColors.textPrimary,
         ),
@@ -60,18 +61,7 @@ class AppTheme {
           shape: const StadiumBorder(),
           textStyle: AppTypography.body.copyWith(
             fontWeight: FontWeight.w600,
-            color: Colors.white,
           ),
-        ),
-      ),
-
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
-          shape: const StadiumBorder(),
-          backgroundColor: AppColors.brand,
-          foregroundColor: Colors.white,
-          elevation: 0,
         ),
       ),
 
