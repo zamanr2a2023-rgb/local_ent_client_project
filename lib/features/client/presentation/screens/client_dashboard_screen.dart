@@ -82,17 +82,24 @@ class ClientDashboardScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.s16),
 
-                    if (currentTrip == null)
-                      _CurrentTripEmptyCard(
-                        title: l10n.clientDashboardCurrentTripTitle,
-                        description: l10n.clientDashboardCurrentTripEmpty,
-                      )
-                    else
-                      _CurrentTripCard(
-                        title: l10n.clientDashboardCurrentTripTitle,
-                        trip: currentTrip,
-                        statusLabel: _tripStatusLabel(l10n, currentTrip.state),
-                      ),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      child: currentTrip == null
+                          ? _CurrentTripEmptyCard(
+                              key: const ValueKey('empty'),
+                              title: l10n.clientDashboardCurrentTripTitle,
+                              description: l10n.clientDashboardCurrentTripEmpty,
+                            )
+                          : _CurrentTripCard(
+                              key: const ValueKey('active'),
+                              title: l10n.clientDashboardCurrentTripTitle,
+                              trip: currentTrip,
+                              statusLabel:
+                                  _tripStatusLabel(l10n, currentTrip.state),
+                            ),
+                    ),
 
                     const SizedBox(height: AppSpacing.s16),
 
@@ -361,6 +368,7 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
 
 class _CurrentTripCard extends StatelessWidget {
   const _CurrentTripCard({
+    super.key,
     required this.title,
     required this.trip,
     required this.statusLabel,
@@ -456,7 +464,11 @@ class _AddressRow extends StatelessWidget {
 }
 
 class _CurrentTripEmptyCard extends StatelessWidget {
-  const _CurrentTripEmptyCard({required this.title, required this.description});
+  const _CurrentTripEmptyCard({
+    super.key,
+    required this.title,
+    required this.description,
+  });
 
   final String title;
   final String description;
@@ -575,7 +587,12 @@ class _QuickActions extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onTrips,
             icon: const Icon(Icons.history),
-            label: Text(tripsLabel),
+            label: Text(
+              tripsLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              softWrap: false,
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.s12),
@@ -583,7 +600,12 @@ class _QuickActions extends StatelessWidget {
           child: FilledButton.tonalIcon(
             onPressed: onReservations,
             icon: const Icon(Icons.event_outlined),
-            label: Text(reservationsLabel),
+            label: Text(
+              reservationsLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              softWrap: false,
+            ),
           ),
         ),
       ],
