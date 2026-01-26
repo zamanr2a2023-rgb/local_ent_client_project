@@ -291,13 +291,27 @@ class PickupStepController extends StateNotifier<PickupStepState> {
 
   void enableManualEntry() {
     state = state.copyWith(
-      selectedPlace: null,
       suggestions: <PlaceSuggestion>[],
       errorMessage: null,
       isManualEntry: true,
     );
     developer.log(
       'Entrada manual de recolha ativada.',
+      name: 'PickupStepController',
+    );
+  }
+
+  void disableManualEntry() {
+    if (!state.isManualEntry) {
+      return;
+    }
+    state = state.copyWith(
+      suggestions: <PlaceSuggestion>[],
+      errorMessage: null,
+      isManualEntry: false,
+    );
+    developer.log(
+      'Entrada manual de recolha desativada.',
       name: 'PickupStepController',
     );
   }
