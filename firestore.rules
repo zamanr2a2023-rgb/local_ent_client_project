@@ -31,18 +31,32 @@ service cloud.firestore {
       return hasRole('function');
     }
 
+    function tripClientId(data) {
+      return data.clientId != null
+        ? data.clientId
+        : (data.participants != null ? data.participants.clientId : null);
+    }
+
+    function tripDriverId(data) {
+      return data.assignedDriverId != null
+        ? data.assignedDriverId
+        : (data.participants != null ? data.participants.driverId : null);
+    }
+
     function isTripClient() {
-      return isSignedIn() && resource.data.participants.clientId == request.auth.uid;
+      return isSignedIn() && tripClientId(resource.data) == request.auth.uid;
     }
 
     function isTripDriver() {
-      return isSignedIn() && resource.data.participants.driverId == request.auth.uid;
+      return isSignedIn() && tripDriverId(resource.data) == request.auth.uid;
     }
 
     function isTripParticipant(tripId) {
       return isSignedIn()
-        && (get(/databases/$(database)/documents/trips/$(tripId)).data.participants.clientId == request.auth.uid
-          || get(/databases/$(database)/documents/trips/$(tripId)).data.participants.driverId == request.auth.uid);
+        && (tripClientId(get(/databases/$(database)/documents/trips/$(tripId)).data)
+            == request.auth.uid
+          || tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
+            == request.auth.uid);
     }
 
     function isReservationClient() {
