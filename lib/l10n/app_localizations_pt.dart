@@ -325,7 +325,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripRequestSuccess =>
-      'Pedido criado. Já podes acompanhar a viagem.';
+      'A ligar ao condutor. Já podes acompanhar a viagem.';
 
   @override
   String get tripRequestError =>
@@ -337,6 +337,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripRequestRetry => 'Tentar novamente';
+
+  @override
+  String get tripRequestTrackTrip => 'Acompanhar viagem';
 
   @override
   String get tripRequestBackToDashboard => 'Voltar ao painel';
@@ -2173,7 +2176,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripRequestSuccess =>
-      'Pedido criado. Já podes acompanhar a viagem.';
+      'A ligar ao condutor. Já podes acompanhar a viagem.';
 
   @override
   String get tripRequestError =>
@@ -2185,6 +2188,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripRequestRetry => 'Tentar novamente';
+
+  @override
+  String get tripRequestTrackTrip => 'Acompanhar viagem';
 
   @override
   String get tripRequestBackToDashboard => 'Voltar ao painel';
