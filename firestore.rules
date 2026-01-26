@@ -98,8 +98,7 @@ service cloud.firestore {
       allow read: if isAdmin() || isReservationClient() || isReservationDriver();
       allow create: if isAdmin()
         || (isSignedIn()
-          && request.resource.data.clientId == request.auth.uid
-          && isClient());
+          && request.resource.data.clientId == request.auth.uid);
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
