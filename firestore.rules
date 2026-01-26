@@ -6,8 +6,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function myRole() {
+      return isSignedIn() ? userDoc(request.auth.uid).data.role : null;
+    }
+
     function hasRole(role) {
-      return isSignedIn() && request.auth.token.role == role;
+      return myRole() == role;
     }
 
     function isAdmin() {
@@ -15,12 +23,11 @@ service cloud.firestore {
     }
 
     function isAdminUser() {
-      return isSignedIn()
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return myRole() == 'admin';
     }
 
     function hasAdminAccess() {
-      return isAdmin() || isAdminUser();
+      return isAdminUser();
     }
 
     function isClient() {
@@ -69,8 +76,14 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
-      allow create: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
-      allow update: if (isSignedIn() && request.auth.uid == uid) || hasAdminAccess();
+      allow create: if (isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'client')
+        || hasAdminAccess();
+      allow update: if (isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role)
+        || hasAdminAccess();
       allow delete: if hasAdminAccess();
     }
 
