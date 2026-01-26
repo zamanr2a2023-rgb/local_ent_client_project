@@ -23,6 +23,7 @@ import '../usecases/decline_assigned_trip.dart';
 import '../usecases/build_client_trip_overview.dart';
 import '../usecases/build_client_trip_summary.dart';
 import '../usecases/build_trip_timeline.dart';
+import '../usecases/build_trip_tracking_segments.dart';
 import '../usecases/format_extension_countdown.dart';
 import '../usecases/get_client_trips.dart';
 import '../usecases/get_driver_trips.dart';
@@ -37,6 +38,7 @@ import '../usecases/build_trip_receipt.dart';
 import '../usecases/is_active_trip_state.dart';
 import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
+import '../usecases/merge_geo_bounds.dart';
 import '../usecases/propose_trip_surcharge.dart';
 import '../usecases/request_trip_extension.dart';
 import '../usecases/request_trip.dart';
@@ -143,6 +145,15 @@ final buildTripReceiptProvider = Provider<BuildTripReceipt>((ref) {
 
 final buildTripTimelineProvider = Provider<BuildTripTimeline>((ref) {
   return BuildTripTimeline();
+});
+
+final buildTripTrackingSegmentsProvider =
+    Provider<BuildTripTrackingSegments>((ref) {
+      return const BuildTripTrackingSegments();
+    });
+
+final mergeGeoBoundsProvider = Provider<MergeGeoBounds>((ref) {
+  return const MergeGeoBounds();
 });
 
 final canCancelTripProvider = Provider<CanCancelTrip>((ref) {

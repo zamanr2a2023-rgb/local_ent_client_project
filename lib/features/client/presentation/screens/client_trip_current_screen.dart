@@ -14,9 +14,11 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/app_bottom_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
+import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
+import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
@@ -26,6 +28,7 @@ import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
 import '../providers/current_trip_surcharge_response_controller.dart';
+import '../providers/current_trip_route_provider.dart';
 
 class ClientTripCurrentScreen extends ConsumerStatefulWidget {
   const ClientTripCurrentScreen({super.key});
@@ -41,6 +44,7 @@ class _ClientTripCurrentScreenState
   GoogleMapController? _mapController;
   DateTime? _lastSurchargePromptAt;
   bool _isSurchargeSheetOpen = false;
+  GeoBounds? _lastRouteBounds;
 
   @override
   void dispose() {
@@ -52,6 +56,8 @@ class _ClientTripCurrentScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final trip = ref.watch(currentTripProvider);
+    final routeState = ref.watch(currentTripRouteProvider);
+    _fitRouteIfNeeded(routeState.routeBounds);
     ref.listen<CurrentTripActionState>(currentTripActionProvider, (
       previous,
       next,
@@ -141,6 +147,7 @@ class _ClientTripCurrentScreenState
             )
           : _TripBody(
               trip: trip,
+              routeState: routeState,
               onMapCreated: _handleMapCreated,
             ),
     );
@@ -148,6 +155,33 @@ class _ClientTripCurrentScreenState
 
   void _handleMapCreated(GoogleMapController controller) {
     _mapController = controller;
+  }
+
+  void _fitRouteIfNeeded(GeoBounds? routeBounds) {
+    if (routeBounds == null || _mapController == null) {
+      return;
+    }
+    if (_lastRouteBounds != null &&
+        _lastRouteBounds!.minLat == routeBounds.minLat &&
+        _lastRouteBounds!.maxLat == routeBounds.maxLat &&
+        _lastRouteBounds!.minLng == routeBounds.minLng &&
+        _lastRouteBounds!.maxLng == routeBounds.maxLng) {
+      return;
+    }
+    _lastRouteBounds = routeBounds;
+    final bounds = LatLngBounds(
+      southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
+      northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
+    );
+    developer.log(
+      'Ajustar câmara para rota da viagem atual.',
+      name: 'ClientTripCurrentScreen',
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _mapController?.animateCamera(
+        CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
+      );
+    });
   }
 
   Future<void> _showSurchargeSheet(BuildContext context, Trip trip) async {
@@ -194,10 +228,12 @@ class _ClientTripCurrentScreenState
 class _TripBody extends ConsumerWidget {
   const _TripBody({
     required this.trip,
+    required this.routeState,
     required this.onMapCreated,
   });
 
   final Trip trip;
+  final CurrentTripRouteState routeState;
   final ValueChanged<GoogleMapController> onMapCreated;
 
   @override
@@ -222,11 +258,13 @@ class _TripBody extends ConsumerWidget {
             data: (location) => _TripMapView(
               trip: trip,
               driverLocation: location,
+              routeState: routeState,
               onMapCreated: onMapCreated,
             ),
             loading: () => _TripMapView(
               trip: trip,
               driverLocation: null,
+              routeState: routeState,
               onMapCreated: onMapCreated,
             ),
             error: (error, _) => _MapPlaceholder(
@@ -443,11 +481,13 @@ class _TripMapView extends StatelessWidget {
   const _TripMapView({
     required this.trip,
     required this.driverLocation,
+    required this.routeState,
     required this.onMapCreated,
   });
 
   final Trip trip;
   final DriverLocation? driverLocation;
+  final CurrentTripRouteState routeState;
   final ValueChanged<GoogleMapController> onMapCreated;
 
   @override
@@ -489,13 +529,45 @@ class _TripMapView extends StatelessWidget {
         ),
       );
     }
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      markers: markers,
-      onMapCreated: onMapCreated,
+    final polylines = _buildPolylines(routeState.routes);
+    return Stack(
+      children: [
+        GoogleMap(
+          initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
+          myLocationButtonEnabled: false,
+          zoomControlsEnabled: false,
+          markers: markers,
+          polylines: polylines,
+          onMapCreated: onMapCreated,
+        ),
+        if (routeState.isLoading && routeState.routes.isEmpty)
+          const _MapOverlayMessage(message: 'A carregar rota…'),
+        if (routeState.errorMessage != null &&
+            routeState.routes.isEmpty)
+          _MapOverlayMessage(message: routeState.errorMessage!),
+      ],
     );
+  }
+
+  Set<Polyline> _buildPolylines(List<TripRouteEstimate> routes) {
+    if (routes.isEmpty) {
+      return const {};
+    }
+    return routes.asMap().entries.map((entry) {
+      final index = entry.key;
+      final route = entry.value;
+      final color = routes.length > 1 && index == 0
+          ? AppColors.textSecondary
+          : AppColors.brand;
+      return Polyline(
+        polylineId: PolylineId('route_$index'),
+        points: route.polylinePoints
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList(),
+        color: color,
+        width: 4,
+      );
+    }).toSet();
   }
 }
 
@@ -624,6 +696,42 @@ class _MapPlaceholder extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: AppTypography.body,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapOverlayMessage extends StatelessWidget {
+  const _MapOverlayMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: AppSpacing.s16,
+      left: AppSpacing.s16,
+      right: AppSpacing.s16,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.s12),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall,
           ),
         ),
       ),

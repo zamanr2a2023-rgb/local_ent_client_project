@@ -1,0 +1,270 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../driver/domain/entities/driver_location.dart';
+import '../../../trips/domain/entities/geo_bounds.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_route_estimate.dart';
+import '../../../trips/domain/entities/trip_route_point.dart';
+import '../../../trips/domain/entities/trip_route_segment.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/build_trip_tracking_segments.dart';
+import '../../../trips/domain/usecases/calculate_route_bounds.dart';
+import '../../../trips/domain/usecases/get_trip_route.dart';
+import '../../../trips/domain/usecases/merge_geo_bounds.dart';
+import '../../../trips/presentation/providers/current_trip_provider.dart';
+import 'current_trip_driver_location_provider.dart';
+
+class CurrentTripRouteState {
+  const CurrentTripRouteState({
+    this.isLoading = false,
+    this.errorMessage,
+    this.routes = const [],
+    this.segments = const [],
+    this.routeBounds,
+  });
+
+  final bool isLoading;
+  final String? errorMessage;
+  final List<TripRouteEstimate> routes;
+  final List<TripRouteSegment> segments;
+  final GeoBounds? routeBounds;
+
+  CurrentTripRouteState copyWith({
+    bool? isLoading,
+    String? errorMessage,
+    List<TripRouteEstimate>? routes,
+    List<TripRouteSegment>? segments,
+    GeoBounds? routeBounds,
+  }) {
+    return CurrentTripRouteState(
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage,
+      routes: routes ?? this.routes,
+      segments: segments ?? this.segments,
+      routeBounds: routeBounds,
+    );
+  }
+}
+
+class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
+  CurrentTripRouteController({
+    required GetTripRoute getTripRoute,
+    required CalculateRouteBounds calculateRouteBounds,
+    required MergeGeoBounds mergeGeoBounds,
+    required BuildTripTrackingSegments buildTripTrackingSegments,
+  })  : _getTripRoute = getTripRoute,
+        _calculateRouteBounds = calculateRouteBounds,
+        _mergeGeoBounds = mergeGeoBounds,
+        _buildTripTrackingSegments = buildTripTrackingSegments,
+        super(const CurrentTripRouteState());
+
+  final GetTripRoute _getTripRoute;
+  final CalculateRouteBounds _calculateRouteBounds;
+  final MergeGeoBounds _mergeGeoBounds;
+  final BuildTripTrackingSegments _buildTripTrackingSegments;
+
+  String? _lastSignature;
+  String? _cachedPickupRouteKey;
+  TripRouteEstimate? _cachedPickupRoute;
+  TripRoutePoint? _lastPickup;
+  TripRoutePoint? _lastDestination;
+
+  Future<void> loadRoute({
+    required Trip? trip,
+    required DriverLocation? driverLocation,
+  }) async {
+    if (trip == null) {
+      state = const CurrentTripRouteState();
+      return;
+    }
+    final signature = _buildSignature(trip, driverLocation);
+    if (_lastSignature == signature && state.routes.isNotEmpty) {
+      return;
+    }
+    _lastSignature = signature;
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    developer.log(
+      'A carregar rota de acompanhamento para a viagem ${trip.id}.',
+      name: 'CurrentTripRouteController',
+    );
+    try {
+      final pickup = TripRoutePoint(
+        latitude: trip.pickup.latitude,
+        longitude: trip.pickup.longitude,
+      );
+      final destination = TripRoutePoint(
+        latitude: trip.destination.latitude,
+        longitude: trip.destination.longitude,
+      );
+      _lastPickup = pickup;
+      _lastDestination = destination;
+      final segments = _buildTripTrackingSegments(
+        state: trip.state,
+        pickup: pickup,
+        destination: destination,
+        driverLocation: driverLocation == null
+            ? null
+            : TripRoutePoint(
+                latitude: driverLocation.latitude,
+                longitude: driverLocation.longitude,
+              ),
+      );
+      if (segments.isEmpty) {
+        state = state.copyWith(
+          isLoading: false,
+          routes: const [],
+          segments: const [],
+          routeBounds: null,
+        );
+        return;
+      }
+      final routes = <TripRouteEstimate>[];
+      for (final segment in segments) {
+        final route = await _getRouteWithCache(segment);
+        routes.add(route);
+      }
+      final boundsList = routes
+          .where((route) => route.polylinePoints.isNotEmpty)
+          .map(_calculateRouteBounds)
+          .toList();
+      final mergedBounds = _mergeGeoBounds(boundsList);
+      state = state.copyWith(
+        isLoading: false,
+        routes: routes,
+        segments: segments,
+        routeBounds: mergedBounds,
+      );
+      developer.log(
+        'Rota de acompanhamento pronta (segmentos: ${segments.length}).',
+        name: 'CurrentTripRouteController',
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Erro ao carregar rota de acompanhamento: $error',
+        name: 'CurrentTripRouteController',
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage:
+            'Não foi possível carregar a rota. Tenta novamente.',
+        routes: const [],
+        segments: const [],
+        routeBounds: null,
+      );
+    }
+  }
+
+  Future<TripRouteEstimate> _getRouteWithCache(
+    TripRouteSegment segment,
+  ) async {
+    final key = _routeKey(segment.origin, segment.destination);
+    if (_samePoint(segment.origin, segment.destination)) {
+      return TripRouteEstimate(
+        distanceKm: 0,
+        durationMinutes: 0,
+        polylinePoints: [
+          TripRoutePoint(
+            latitude: segment.origin.latitude,
+            longitude: segment.origin.longitude,
+          ),
+        ],
+        isFallback: true,
+      );
+    }
+    if (_isPickupToDestination(segment) &&
+        _cachedPickupRoute != null &&
+        _cachedPickupRouteKey == key) {
+      return _cachedPickupRoute!;
+    }
+    final route = await _getTripRoute(
+      origin: segment.origin,
+      destination: segment.destination,
+    );
+    if (_isPickupToDestination(segment)) {
+      _cachedPickupRouteKey = key;
+      _cachedPickupRoute = route;
+    }
+    return route;
+  }
+
+  bool _isPickupToDestination(TripRouteSegment segment) {
+    final pickup = _lastPickup;
+    final destination = _lastDestination;
+    if (pickup == null || destination == null) {
+      return false;
+    }
+    return _samePoint(segment.origin, pickup) &&
+        _samePoint(segment.destination, destination);
+  }
+
+  String _buildSignature(Trip trip, DriverLocation? driverLocation) {
+    final driver = driverLocation == null
+        ? 'sem_driver'
+        : '${driverLocation.latitude.toStringAsFixed(5)},'
+            '${driverLocation.longitude.toStringAsFixed(5)}';
+    return '${trip.id}:${trip.state.name}:$driver';
+  }
+
+  String _routeKey(TripRoutePoint origin, TripRoutePoint destination) {
+    return '${origin.latitude.toStringAsFixed(5)},'
+        '${origin.longitude.toStringAsFixed(5)}->'
+        '${destination.latitude.toStringAsFixed(5)},'
+        '${destination.longitude.toStringAsFixed(5)}';
+  }
+
+  bool _samePoint(TripRoutePoint first, TripRoutePoint second) {
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude;
+  }
+}
+
+final currentTripRouteProvider = StateNotifierProvider.autoDispose<
+    CurrentTripRouteController, CurrentTripRouteState>((ref) {
+  final controller = CurrentTripRouteController(
+    getTripRoute: ref.watch(getTripRouteProvider),
+    calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
+    mergeGeoBounds: ref.watch(mergeGeoBoundsProvider),
+    buildTripTrackingSegments: ref.watch(buildTripTrackingSegmentsProvider),
+  );
+  ref.listen<Trip?>(currentTripProvider, (previous, next) {
+    unawaited(
+      controller.loadRoute(
+        trip: next,
+        driverLocation:
+            ref.read(currentTripDriverLocationProvider).asData?.value,
+      ),
+    );
+  });
+  ref.listen<AsyncValue<DriverLocation?>>(
+    currentTripDriverLocationProvider,
+    (previous, next) {
+      final trip = ref.read(currentTripProvider);
+      if (trip == null) {
+        return;
+      }
+      next.when(
+        data: (location) {
+          unawaited(
+            controller.loadRoute(
+              trip: trip,
+              driverLocation: location,
+            ),
+          );
+        },
+        loading: () {},
+        error: (error, stackTrace) {
+          developer.log(
+            'Erro ao acompanhar localização do motorista: $error',
+            name: 'CurrentTripRouteProvider',
+            stackTrace: stackTrace,
+          );
+        },
+      );
+    },
+  );
+  return controller;
+});
