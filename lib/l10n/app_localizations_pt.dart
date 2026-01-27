@@ -1647,6 +1647,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível concluir a viagem.';
 
   @override
+  String get notificationClientTripUnfulfilledNoDriversTitle =>
+      'Sem motoristas disponíveis';
+
+  @override
+  String get notificationClientTripUnfulfilledNoDriversBody =>
+      'Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.';
+
+  @override
   String get notificationClientTripCompletedTitle => 'Viagem concluída';
 
   @override
@@ -3496,6 +3504,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get notificationClientTripUnfulfilledBody =>
       'Não foi possível concluir a viagem.';
+
+  @override
+  String get notificationClientTripUnfulfilledNoDriversTitle =>
+      'Sem motoristas disponíveis';
+
+  @override
+  String get notificationClientTripUnfulfilledNoDriversBody =>
+      'Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.';
 
   @override
   String get notificationClientTripCompletedTitle => 'Viagem concluída';
