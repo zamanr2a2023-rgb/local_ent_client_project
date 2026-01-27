@@ -139,6 +139,16 @@ class _ClientTripCurrentScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.clientTripCurrentTitle),
+        actions: [
+          IconButton(
+            onPressed: () => _handleNavigateToDashboard(context),
+            padding: const EdgeInsets.all(AppSpacing.s8),
+            icon: const Icon(
+              Icons.dashboard_outlined,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
       ),
       body: trip == null
           ? _EmptyState(
@@ -155,6 +165,18 @@ class _ClientTripCurrentScreenState
 
   void _handleMapCreated(GoogleMapController controller) {
     _mapController = controller;
+  }
+
+  void _handleNavigateToDashboard(BuildContext context) {
+    developer.log(
+      'Utilizador navegou da viagem atual para o dashboard do cliente.',
+      name: 'ClientTripCurrentScreen',
+      level: 1000,
+    );
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/client/dashboard',
+      (route) => false,
+    );
   }
 
   void _fitRouteIfNeeded(GeoBounds? routeBounds) {
