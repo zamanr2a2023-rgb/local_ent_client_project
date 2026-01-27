@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/notification_event.dart';
 import '../../domain/entities/notification_event_type.dart';
 import '../../domain/providers/notification_domain_providers.dart';
+import '../../../trips/presentation/providers/current_trip_provider.dart';
 
 class NotificationBannerListener extends ConsumerStatefulWidget {
   const NotificationBannerListener({super.key, required this.child});
@@ -41,6 +42,20 @@ class _NotificationBannerListenerState
   void _handleEvent(NotificationEvent event) {
     if (!mounted) {
       return;
+    }
+
+    final unfulfilledReason = event.data['unfulfilledReason'];
+    if (event.type == NotificationEventType.clientTripUnfulfilled &&
+        unfulfilledReason == 'no_drivers') {
+      debugPrint(
+        'CRITICAL NotificationBannerListener: evento de viagem não '
+        'concluída. type=${event.type.name} reason=$unfulfilledReason',
+      );
+      ref.read(currentTripProvider.notifier).clear();
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/client/dashboard',
+        (route) => false,
+      );
     }
 
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -107,6 +122,12 @@ class _NotificationBannerListenerState
           message: l10n.notificationClientDriverArrivedBody,
         );
       case NotificationEventType.clientTripUnfulfilled:
+        if (event.data['unfulfilledReason'] == 'no_drivers') {
+          return NotificationBannerContent(
+            title: l10n.notificationClientTripUnfulfilledNoDriversTitle,
+            message: l10n.notificationClientTripUnfulfilledNoDriversBody,
+          );
+        }
         return NotificationBannerContent(
           title: l10n.notificationClientTripUnfulfilledTitle,
           message: l10n.notificationClientTripUnfulfilledBody,

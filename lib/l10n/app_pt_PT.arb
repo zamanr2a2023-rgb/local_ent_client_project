@@ -526,6 +526,8 @@
   "notificationClientDriverArrivedBody": "O motorista chegou ao ponto de recolha.",
   "notificationClientTripUnfulfilledTitle": "Viagem não concluída",
   "notificationClientTripUnfulfilledBody": "Não foi possível concluir a viagem.",
+  "notificationClientTripUnfulfilledNoDriversTitle": "Sem motoristas disponíveis",
+  "notificationClientTripUnfulfilledNoDriversBody": "Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.",
   "notificationClientTripCompletedTitle": "Viagem concluída",
   "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
   "notificationGenericTitle": "Atualização da viagem",

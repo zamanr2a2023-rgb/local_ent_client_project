@@ -3103,6 +3103,18 @@ abstract class AppLocalizations {
   /// **'Não foi possível concluir a viagem.'**
   String get notificationClientTripUnfulfilledBody;
 
+  /// No description provided for @notificationClientTripUnfulfilledNoDriversTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis'**
+  String get notificationClientTripUnfulfilledNoDriversTitle;
+
+  /// No description provided for @notificationClientTripUnfulfilledNoDriversBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.'**
+  String get notificationClientTripUnfulfilledNoDriversBody;
+
   /// No description provided for @notificationClientTripCompletedTitle.
   ///
   /// In pt_PT, this message translates to:
