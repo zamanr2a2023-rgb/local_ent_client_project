@@ -1183,6 +1183,42 @@ abstract class AppLocalizations {
   /// **'Módulos de gestão'**
   String get adminHomeModulesTitle;
 
+  /// No description provided for @adminStatusMissingConfigTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurações críticas em falta'**
+  String get adminStatusMissingConfigTitle;
+
+  /// No description provided for @adminStatusMissingConfigBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Antes de continuar, conclua as configurações essenciais para garantir a operação.'**
+  String get adminStatusMissingConfigBody;
+
+  /// No description provided for @adminStatusMissingConfigCtaTariffs.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir tarifários'**
+  String get adminStatusMissingConfigCtaTariffs;
+
+  /// No description provided for @adminStatusMissingConfigCancellationPolicy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Política de cancelamento'**
+  String get adminStatusMissingConfigCancellationPolicy;
+
+  /// No description provided for @adminStatusMissingConfigDefaultTariff.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifário base'**
+  String get adminStatusMissingConfigDefaultTariff;
+
+  /// No description provided for @adminStatusMissingConfigUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração por definir'**
+  String get adminStatusMissingConfigUnknown;
+
   /// No description provided for @adminUsersTitle.
   ///
   /// In pt_PT, this message translates to:
