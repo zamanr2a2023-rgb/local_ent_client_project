@@ -231,7 +231,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.s12),
         border: Border.all(
-          color: AppColors.warning.withOpacity(0.4),
+          color: AppColors.warning.withValues(alpha: 0.4),
         ),
         boxShadow: [
           BoxShadow(
@@ -251,7 +251,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.s8),
                 decoration: BoxDecoration(
-                  color: AppColors.warning.withOpacity(0.15),
+                  color: AppColors.warning.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppSpacing.s8),
                 ),
                 child: const Icon(
