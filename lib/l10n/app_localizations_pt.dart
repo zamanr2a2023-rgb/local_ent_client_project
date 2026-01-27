@@ -608,6 +608,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminHomeModulesTitle => 'Módulos de gestão';
 
   @override
+  String get adminStatusMissingConfigTitle =>
+      'Configurações críticas em falta';
+
+  @override
+  String get adminStatusMissingConfigBody =>
+      'Antes de continuar, conclua as configurações essenciais para garantir a operação.';
+
+  @override
+  String get adminStatusMissingConfigCtaTariffs => 'Abrir tarifários';
+
+  @override
+  String get adminStatusMissingConfigCancellationPolicy =>
+      'Política de cancelamento';
+
+  @override
+  String get adminStatusMissingConfigDefaultTariff => 'Tarifário base';
+
+  @override
+  String get adminStatusMissingConfigUnknown => 'Configuração por definir';
+
+  @override
   String get adminUsersTitle => 'Utilizadores';
 
   @override
