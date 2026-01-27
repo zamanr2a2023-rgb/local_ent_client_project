@@ -101,6 +101,15 @@ class ClientDashboardScreen extends ConsumerWidget {
                               trip: currentTrip,
                               statusLabel:
                                   _tripStatusLabel(l10n, currentTrip.state),
+                              onViewTrip: () {
+                                developer.log(
+                                  'Navegar para a viagem atual do cliente.',
+                                  name: 'ClientDashboardScreen',
+                                );
+                                Navigator.of(
+                                  context,
+                                ).pushNamed('/client/trip/current');
+                              },
                             ),
                     ),
 
@@ -356,11 +365,13 @@ class _CurrentTripCard extends StatelessWidget {
     required this.title,
     required this.trip,
     required this.statusLabel,
+    required this.onViewTrip,
   });
 
   final String title;
   final Trip trip;
   final String statusLabel;
+  final VoidCallback onViewTrip;
 
   @override
   Widget build(BuildContext context) {
@@ -398,6 +409,23 @@ class _CurrentTripCard extends StatelessWidget {
               label: l10n.clientDashboardCurrentTripDestinationLabel,
               address: trip.destination.address,
               icon: Icons.location_on_outlined,
+            ),
+            const SizedBox(height: AppSpacing.s12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onViewTrip,
+                icon: const Icon(Icons.arrow_forward, size: 16),
+                label: const Text('Ver viagem'),
+                style: TextButton.styleFrom(
+                  textStyle: AppTypography.label,
+                  foregroundColor: AppColors.brand,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                    vertical: AppSpacing.s4,
+                  ),
+                ),
+              ),
             ),
           ],
         ),
