@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,7 +70,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   String? _driverId;
-  static const _availabilitySyncTimeout = Duration(seconds: 5);
+  static const _availabilitySyncWarningThreshold = Duration(seconds: 5);
 
   Future<void> _loadInitialState() async {
     developer.log(
@@ -153,16 +152,19 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   }
 
   Future<void> _syncAvailabilitySharing(bool isAvailable) async {
+    final stopwatch = Stopwatch()..start();
     try {
-      await locationSharingCoordinator
-          .updateAvailability(isAvailable)
-          .timeout(_availabilitySyncTimeout);
-    } on TimeoutException {
-      developer.log(
-        'Timeout ao sincronizar partilha de localização.',
-        name: 'DriverHomeController',
-      );
+      await locationSharingCoordinator.updateAvailability(isAvailable);
+      stopwatch.stop();
+      if (stopwatch.elapsed > _availabilitySyncWarningThreshold) {
+        developer.log(
+          'Sincronização de partilha de localização demorou '
+          '${stopwatch.elapsedMilliseconds}ms.',
+          name: 'DriverHomeController',
+        );
+      }
     } catch (error) {
+      stopwatch.stop();
       developer.log(
         'Erro ao sincronizar partilha de localização: $error',
         name: 'DriverHomeController',
