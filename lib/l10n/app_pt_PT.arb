@@ -35,6 +35,7 @@
   "clientDashboardFavoriteHome": "Casa",
   "clientDashboardFavoriteWork": "Trabalho",
   "clientDashboardFavoriteAirport": "Aeroporto",
+  "clientDashboardFavoriteAdd": "Adicionar",
   "clientDashboardScheduleTitle": "Agendar para amanhã",
   "clientDashboardScheduleDescription": "Reserva uma viagem com antecedência.",
   "clientDashboardDebtWarningTitle": "Limite de dívida atingido",
