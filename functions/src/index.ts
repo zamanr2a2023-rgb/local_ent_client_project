@@ -718,7 +718,7 @@ export const monitorDriverHeartbeat = onSchedule(
     for (const doc of snapshot.docs) {
       const driverId = doc.id;
       const statusSnapshot = await firestore
-        .doc(`drivers/${driverId}/status`)
+        .doc(`drivers/${driverId}/status/current`)
         .get();
       const statusData = statusSnapshot.data() ?? {};
       const lastSeenValue = statusData.lastSeenAt;
@@ -748,7 +748,7 @@ export const monitorDriverHeartbeat = onSchedule(
         data: { driverId },
       });
 
-      await firestore.doc(`drivers/${driverId}/status`).set(
+      await firestore.doc(`drivers/${driverId}/status/current`).set(
         {
           lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -773,7 +773,9 @@ async function fetchAvailableDrivers(): Promise<string[]> {
       if (data?.availability === false) {
         return;
       }
-      const status = await firestore.doc(`drivers/${doc.id}/status`).get();
+      const status = await firestore
+        .doc(`drivers/${doc.id}/status/current`)
+        .get();
       const isAvailable = status.data()?.isAvailable;
       if (isAvailable === false) {
         return;
