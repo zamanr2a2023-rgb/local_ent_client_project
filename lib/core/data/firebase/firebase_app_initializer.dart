@@ -11,6 +11,12 @@ class FirebaseAppInitializer {
     debugPrint(
       'FirebaseAppInitializer: a iniciar para ${EnvironmentConfig.flavorName}.',
     );
+    if (Firebase.apps.isNotEmpty) {
+      debugPrint(
+        'FirebaseAppInitializer: instância Firebase já inicializada; a ignorar.',
+      );
+      return;
+    }
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
