@@ -634,22 +634,60 @@ export const notifyDriverOnAdminEventCreation = onDocumentCreated(
       return;
     }
 
-    const title = data.title ?? "Novo evento do administrador";
-    const body = data.message ?? "Tens um novo evento agendado.";
-    logger.info("Sending driver notification for admin event.", {
+    const scheduledAt = data.scheduledAt?.toDate?.();
+    if (!scheduledAt) {
+      logger.warn("Driver event missing scheduled date.", { eventId });
+      return;
+    }
+
+    const now = new Date();
+    const diffMinutes = (scheduledAt.getTime() - now.getTime()) / (1000 * 60);
+    if (diffMinutes <= 0) {
+      logger.info("Driver event already due; skip reminder send.", {
+        eventId,
+        targetId,
+        createdByAdminId,
+      });
+      return;
+    }
+
+    if (diffMinutes > EVENT_REMINDER_WINDOW_MINUTES) {
+      logger.info(
+        "Admin driver event created; reminder notification deferred.",
+        {
+          eventId,
+          targetId,
+          createdByAdminId,
+          diffMinutes,
+        },
+      );
+      return;
+    }
+
+    const title = data.title ?? "Evento agendado";
+    const body = data.message ?? "Tens um evento agendado em breve.";
+    const payload = { eventId };
+    logger.info("Sending driver reminder on admin event creation.", {
       eventId,
       targetId,
       createdByAdminId,
+      payload,
+      diffMinutes,
     });
 
     await notifyDriver(targetId, {
       title,
       body,
-      data: {
-        eventId,
-        type: "driver.admin_event_created",
-      },
+      data: payload,
     });
+
+    const updates: Record<string, admin.firestore.FieldValue> = {};
+    if (diffMinutes <= EVENT_REMINDER_SECOND_WINDOW_MINUTES) {
+      updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
+    } else {
+      updates.reminder30SentAt = admin.firestore.FieldValue.serverTimestamp();
+    }
+    await firestore.doc(`events/${eventId}`).update(updates);
   },
 );
 
