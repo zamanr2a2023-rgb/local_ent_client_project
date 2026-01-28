@@ -46,6 +46,12 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   static const _minReservationWindowMinutes = 15;
 
   @override
+  Future<bool> hasAvailableDrivers() async {
+    final availableDrivers = await _fetchAvailableDriverIds();
+    return availableDrivers.isNotEmpty;
+  }
+
+  @override
   Future<String?> reassignTrip({
     required Trip trip,
     required String declinedDriverId,

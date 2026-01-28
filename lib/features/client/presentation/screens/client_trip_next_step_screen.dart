@@ -158,6 +158,8 @@ class _ClientTripNextStepScreenState
         return l10n.tripRequestMissingData;
       case TripRequestFailure.insufficientFunds:
         return l10n.tripRequestInsufficientFunds;
+      case TripRequestFailure.noDrivers:
+        return l10n.tripRequestNoDrivers;
       case TripRequestFailure.requestFailed:
         return l10n.tripRequestError;
       case null:
