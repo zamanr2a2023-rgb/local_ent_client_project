@@ -1,3 +1,6 @@
 abstract interface class NotificationTokenRepository {
-  Future<void> registerToken(String token);
+  Future<void> registerToken({
+    required String token,
+    required String userId,
+  });
 }

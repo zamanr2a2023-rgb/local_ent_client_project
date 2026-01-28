@@ -271,7 +271,7 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     await notifyDriver(assignedCandidate.id, {
       title: "New trip request",
       body: "New trip request",
-      data: { tripId },
+      data: { tripId, type: "driver.new_trip_assigned" },
     });
 
     await waitForDriverAcceptance(tripId, clientId);

@@ -5,7 +5,10 @@ class RegisterNotificationToken {
 
   const RegisterNotificationToken(this.repository);
 
-  Future<void> call(String token) {
-    return repository.registerToken(token);
+  Future<void> call({
+    required String token,
+    required String userId,
+  }) {
+    return repository.registerToken(token: token, userId: userId);
   }
 }
