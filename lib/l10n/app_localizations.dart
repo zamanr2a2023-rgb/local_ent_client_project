@@ -283,6 +283,42 @@ abstract class AppLocalizations {
   /// **'Reservas'**
   String get clientDashboardReservationsCta;
 
+  /// No description provided for @clientDashboardFavoritesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destinos rápidos'**
+  String get clientDashboardFavoritesTitle;
+
+  /// No description provided for @clientDashboardFavoriteHome.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Casa'**
+  String get clientDashboardFavoriteHome;
+
+  /// No description provided for @clientDashboardFavoriteWork.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Trabalho'**
+  String get clientDashboardFavoriteWork;
+
+  /// No description provided for @clientDashboardFavoriteAirport.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aeroporto'**
+  String get clientDashboardFavoriteAirport;
+
+  /// No description provided for @clientDashboardScheduleTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agendar para amanhã'**
+  String get clientDashboardScheduleTitle;
+
+  /// No description provided for @clientDashboardScheduleDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reserva uma viagem com antecedência.'**
+  String get clientDashboardScheduleDescription;
+
   /// No description provided for @clientDashboardDebtWarningTitle.
   ///
   /// In pt_PT, this message translates to:
