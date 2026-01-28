@@ -32,7 +32,7 @@ class _ClientTripPreviewScreenState
   TripRouteEstimate? _lastRoute;
   double _lastMapPadding = 0;
 
-  static const double _sheetHeightFactor = 0.42;
+  static const double _sheetHeightFactor = 0.60;
 
   @override
   void dispose() {
