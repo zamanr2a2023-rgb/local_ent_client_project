@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,6 +71,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   String? _driverId;
+  static const _availabilitySyncTimeout = Duration(seconds: 5);
 
   Future<void> _loadInitialState() async {
     developer.log(
@@ -94,7 +96,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
-      await locationSharingCoordinator.updateAvailability(isAvailable);
+      await _syncAvailabilitySharing(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
@@ -132,7 +134,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         driverId,
         DriverStatus(isAvailable: isAvailable),
       );
-      await locationSharingCoordinator.updateAvailability(isAvailable);
+      await _syncAvailabilitySharing(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
@@ -146,6 +148,24 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       state = state.copyWith(
         isLoading: false,
         errorType: DriverHomeErrorType.updateFailed,
+      );
+    }
+  }
+
+  Future<void> _syncAvailabilitySharing(bool isAvailable) async {
+    try {
+      await locationSharingCoordinator
+          .updateAvailability(isAvailable)
+          .timeout(_availabilitySyncTimeout);
+    } on TimeoutException {
+      developer.log(
+        'Timeout ao sincronizar partilha de localização.',
+        name: 'DriverHomeController',
+      );
+    } catch (error) {
+      developer.log(
+        'Erro ao sincronizar partilha de localização: $error',
+        name: 'DriverHomeController',
       );
     }
   }
