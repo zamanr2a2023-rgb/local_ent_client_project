@@ -1,5 +1,4 @@
 import 'dart:developer' as developer;
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,31 +27,14 @@ class ClientTripPreviewScreen extends ConsumerStatefulWidget {
 
 class _ClientTripPreviewScreenState
     extends ConsumerState<ClientTripPreviewScreen> {
-  GoogleMapController? _mapController;
-  TripRouteEstimate? _lastRoute;
-  double _lastMapPadding = 0;
-
   static const double _sheetHeightFactor = 0.60;
-
-  @override
-  void dispose() {
-    _mapController?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(tripDraftProvider);
     final previewState = ref.watch(tripPreviewProvider);
     final screenHeight = MediaQuery.of(context).size.height;
-    final safeBottom = MediaQuery.of(context).padding.bottom;
     final sheetHeight = screenHeight * _sheetHeightFactor;
-    final mapBottomPadding = sheetHeight + safeBottom + AppSpacing.s16;
-    _fitRouteIfNeeded(
-      previewState.route,
-      previewState.routeBounds,
-      mapBottomPadding,
-    );
     final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
     final locale = Localizations.localeOf(context).toString();
     final distanceFormat = NumberFormat('#0.0', locale);
@@ -80,10 +62,10 @@ class _ClientTripPreviewScreenState
             child: _MapView(
               draft: draft,
               route: previewState.route,
+              routeBounds: previewState.routeBounds,
               isLoading: previewState.isLoading,
               errorMessage: previewState.errorMessage,
               bottomPadding: AppSpacing.s12,
-              onMapCreated: _handleMapCreated,
             ),
           ),
           Positioned(
@@ -112,54 +94,6 @@ class _ClientTripPreviewScreenState
     );
   }
 
-  void _handleMapCreated(GoogleMapController controller) {
-    _mapController = controller;
-    developer.log(
-      'Mapa criado para pré-visualização da viagem.',
-      name: 'ClientTripPreviewScreen',
-    );
-    final previewState = ref.read(tripPreviewProvider);
-    final screenHeight = MediaQuery.of(context).size.height;
-    final safeBottom = MediaQuery.of(context).padding.bottom;
-    final sheetHeight = screenHeight * _sheetHeightFactor;
-    final mapBottomPadding = sheetHeight + safeBottom + AppSpacing.s16;
-    _fitRouteIfNeeded(
-      previewState.route,
-      previewState.routeBounds,
-      mapBottomPadding,
-    );
-  }
-
-  void _fitRouteIfNeeded(
-    TripRouteEstimate? route,
-    GeoBounds? routeBounds,
-    double bottomPadding,
-  ) {
-    if (route == null || routeBounds == null || _mapController == null) {
-      return;
-    }
-    if (route == _lastRoute &&
-        (bottomPadding - _lastMapPadding).abs() < AppSpacing.s24) {
-      return;
-    }
-    _lastRoute = route;
-    _lastMapPadding = bottomPadding;
-    final bounds = LatLngBounds(
-      southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
-      northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
-    );
-    developer.log(
-      'Ajustar câmara para rota com ${route.polylinePoints.length} pontos.',
-      name: 'ClientTripPreviewScreen',
-    );
-    final cameraPadding = math.max(AppSpacing.s48, bottomPadding * 0.55);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _mapController?.animateCamera(
-        CameraUpdate.newLatLngBounds(bounds, cameraPadding),
-      );
-    });
-  }
-
   void _handleConfirm() {
     developer.log(
       'Pedido de viagem confirmado.',
@@ -173,30 +107,44 @@ class _MapView extends StatefulWidget {
   const _MapView({
     required this.draft,
     required this.route,
+    required this.routeBounds,
     required this.isLoading,
     required this.errorMessage,
     required this.bottomPadding,
-    required this.onMapCreated,
   });
 
   final TripDraft? draft;
   final TripRouteEstimate? route;
+  final GeoBounds? routeBounds;
   final bool isLoading;
   final String? errorMessage;
   final double bottomPadding;
-  final ValueChanged<GoogleMapController> onMapCreated;
 
   @override
   State<_MapView> createState() => _MapViewState();
 }
 
 class _MapViewState extends State<_MapView> {
+  GoogleMapController? _mapController;
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
   TripRouteEstimate? _route;
+  TripRouteEstimate? _lastFittedRoute;
   int? _polylinePointCount;
   LatLng? _pickup;
   LatLng? _destination;
+
+  @override
+  void didUpdateWidget(_MapView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _fitRouteIfNeeded();
+  }
+
+  @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -249,8 +197,37 @@ class _MapViewState extends State<_MapView> {
       ),
       markers: _markers,
       polylines: _polylines,
-      onMapCreated: widget.onMapCreated,
+      onMapCreated: _handleMapCreated,
     );
+  }
+
+  void _handleMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+    developer.log(
+      'Mapa criado para pré-visualização da viagem.',
+      name: '_MapView',
+    );
+    _fitRouteIfNeeded();
+  }
+
+  void _fitRouteIfNeeded() {
+    final routeBounds = widget.routeBounds;
+    if (_mapController == null ||
+        widget.route == null ||
+        routeBounds == null ||
+        widget.route == _lastFittedRoute) {
+      return;
+    }
+    _lastFittedRoute = widget.route;
+    final bounds = LatLngBounds(
+      southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
+      northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _mapController?.moveCamera(
+        CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
+      );
+    });
   }
 
   void _updateOverlaysIfNeeded({

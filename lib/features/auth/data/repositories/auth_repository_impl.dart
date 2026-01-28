@@ -103,11 +103,46 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     }
 
-    final role = await _resolveProfileRole(user);
-    return AuthStatus(
-      isAvailable: true,
-      role: role,
-    );
+    try {
+      final role = await _resolveProfileRole(user);
+      return AuthStatus(
+        isAvailable: true,
+        role: role,
+      );
+    } on UserProfileMissingException catch (error, stackTrace) {
+      developer.log(
+        'Perfil em falta; a negar acesso.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const AuthStatus(
+        isAvailable: false,
+        role: ProfileRole.client,
+      );
+    } on TimeoutException catch (error, stackTrace) {
+      developer.log(
+        'Timeout ao validar perfil; a negar acesso.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const AuthStatus(
+        isAvailable: false,
+        role: ProfileRole.client,
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao validar perfil; a negar acesso.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const AuthStatus(
+        isAvailable: false,
+        role: ProfileRole.client,
+      );
+    }
   }
 
   Future<ProfileRole> _resolveProfileRole(User user) async {
@@ -166,47 +201,27 @@ class AuthRepositoryImpl implements AuthRepository {
       ).timeout(_profileTimeout);
     } on TimeoutException catch (error, stackTrace) {
       developer.log(
-        'Timeout ao obter perfil do utilizador, a usar perfil base.',
+        'Timeout ao obter perfil do utilizador.',
         name: 'AuthRepositoryImpl',
         error: error,
         stackTrace: stackTrace,
       );
+      rethrow;
     } on FirebaseException catch (error, stackTrace) {
       developer.log(
-        'Falha ao obter perfil do utilizador, a usar perfil base.',
+        'Falha ao obter perfil do utilizador.',
         name: 'AuthRepositoryImpl',
         error: error,
         stackTrace: stackTrace,
       );
+      rethrow;
     }
     if (profile == null) {
       developer.log(
-        'Perfil em falta para ${user.uid}. A criar perfil base.',
+        'Perfil em falta para ${user.uid}.',
         name: 'AuthRepositoryImpl',
       );
-      final createdProfile = _buildDefaultProfile(user, ProfileRole.client);
-      try {
-        await _firestoreService.setDocument(
-          path: path,
-          value: createdProfile,
-          toFirestore: _profileMapper.toCreateJson,
-        ).timeout(_profileTimeout);
-      } on TimeoutException catch (error, stackTrace) {
-        developer.log(
-          'Timeout ao gravar perfil base. O acesso continua em modo local.',
-          name: 'AuthRepositoryImpl',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      } on FirebaseException catch (error, stackTrace) {
-        developer.log(
-          'Falha ao gravar perfil base. O acesso continua em modo local.',
-          name: 'AuthRepositoryImpl',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-      return createdProfile;
+      throw UserProfileMissingException(user.uid);
     }
     return profile;
   }
@@ -230,7 +245,7 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return;
+      rethrow;
     } on FirebaseException catch (error, stackTrace) {
       developer.log(
         'Falha ao validar perfil do utilizador.',
@@ -238,47 +253,16 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return;
+      rethrow;
     }
     if (profile != null) {
       return;
     }
     developer.log(
-      'Perfil não encontrado. A criar perfil base para ${user.uid}.',
+      'Perfil não encontrado para ${user.uid}.',
       name: 'AuthRepositoryImpl',
     );
-    final createdProfile = _buildDefaultProfile(user, role);
-    try {
-      await _firestoreService.setDocument(
-        path: path,
-        value: createdProfile,
-        toFirestore: _profileMapper.toCreateJson,
-      ).timeout(_profileTimeout);
-    } on TimeoutException catch (error, stackTrace) {
-      developer.log(
-        'Timeout ao criar perfil base a partir de claims.',
-        name: 'AuthRepositoryImpl',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } on FirebaseException catch (error, stackTrace) {
-      developer.log(
-        'Falha ao criar perfil base a partir de claims.',
-        name: 'AuthRepositoryImpl',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  UserProfile _buildDefaultProfile(User user, ProfileRole role) {
-    return UserProfile(
-      uid: user.uid,
-      role: role,
-      name: user.displayName ?? user.email ?? '',
-      phone: '',
-      isActive: true,
-    );
+    throw UserProfileMissingException(user.uid);
   }
 
   ProfileRole _mapRoleValue(String value) {

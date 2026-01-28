@@ -30,6 +30,15 @@ class EnvironmentConfig {
   static const String _legacyGoogleMapsApiKey = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY',
   );
+  static const String _realtimeDatabaseUrlDev = String.fromEnvironment(
+    'REALTIME_DATABASE_URL_DEV',
+  );
+  static const String _realtimeDatabaseUrlProd = String.fromEnvironment(
+    'REALTIME_DATABASE_URL_PROD',
+  );
+  static const String _legacyRealtimeDatabaseUrl = String.fromEnvironment(
+    'REALTIME_DATABASE_URL',
+  );
 
   static bool get isDev => flavor == EnvironmentFlavor.dev;
 
@@ -46,6 +55,23 @@ class EnvironmentConfig {
     }
     if (_legacyGoogleMapsApiKey.isNotEmpty) {
       return _legacyGoogleMapsApiKey;
+    }
+    return '';
+  }
+
+  static String get realtimeDatabaseUrl {
+    final flavorUrl = _valueForFlavor(
+      _realtimeDatabaseUrlDev,
+      _realtimeDatabaseUrlProd,
+    );
+    if (flavorUrl.isNotEmpty) {
+      return flavorUrl;
+    }
+    if (Env.realtimeDatabaseUrl.isNotEmpty) {
+      return Env.realtimeDatabaseUrl;
+    }
+    if (_legacyRealtimeDatabaseUrl.isNotEmpty) {
+      return _legacyRealtimeDatabaseUrl;
     }
     return '';
   }

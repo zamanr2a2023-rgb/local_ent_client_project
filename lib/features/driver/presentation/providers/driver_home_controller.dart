@@ -70,6 +70,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   String? _driverId;
+  static const _availabilitySyncWarningThreshold = Duration(seconds: 5);
 
   Future<void> _loadInitialState() async {
     developer.log(
@@ -94,7 +95,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
-      await locationSharingCoordinator.updateAvailability(isAvailable);
+      await _syncAvailabilitySharing(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
@@ -132,7 +133,7 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         driverId,
         DriverStatus(isAvailable: isAvailable),
       );
-      await locationSharingCoordinator.updateAvailability(isAvailable);
+      await _syncAvailabilitySharing(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
@@ -146,6 +147,27 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       state = state.copyWith(
         isLoading: false,
         errorType: DriverHomeErrorType.updateFailed,
+      );
+    }
+  }
+
+  Future<void> _syncAvailabilitySharing(bool isAvailable) async {
+    final stopwatch = Stopwatch()..start();
+    try {
+      await locationSharingCoordinator.updateAvailability(isAvailable);
+      stopwatch.stop();
+      if (stopwatch.elapsed > _availabilitySyncWarningThreshold) {
+        developer.log(
+          'Sincronização de partilha de localização demorou '
+          '${stopwatch.elapsedMilliseconds}ms.',
+          name: 'DriverHomeController',
+        );
+      }
+    } catch (error) {
+      stopwatch.stop();
+      developer.log(
+        'Erro ao sincronizar partilha de localização: $error',
+        name: 'DriverHomeController',
       );
     }
   }
