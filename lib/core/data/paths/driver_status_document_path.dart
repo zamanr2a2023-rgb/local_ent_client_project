@@ -1,3 +1,3 @@
 String driverStatusDocumentPath(String driverId) {
-  return 'drivers/$driverId/status/current';
+  return 'drivers/$driverId/status';
 }
