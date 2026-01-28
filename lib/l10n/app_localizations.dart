@@ -739,6 +739,18 @@ abstract class AppLocalizations {
   /// **'Confirma os detalhes da viagem para continuar.'**
   String get tripRequestMissingData;
 
+  /// No description provided for @tripRequestInsufficientFunds.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo insuficiente para pedir esta viagem.'**
+  String get tripRequestInsufficientFunds;
+
+  /// No description provided for @tripRequestNoDrivers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não há motoristas disponíveis neste momento.'**
+  String get tripRequestNoDrivers;
+
   /// No description provided for @tripRequestRetry.
   ///
   /// In pt_PT, this message translates to:

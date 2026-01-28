@@ -31,11 +31,8 @@ class _ClientTripPreviewScreenState
   GoogleMapController? _mapController;
   TripRouteEstimate? _lastRoute;
   double _lastMapPadding = 0;
-  double _sheetExtent = _initialSheetSize;
 
-  static const double _minSheetSize = 0.38;
-  static const double _initialSheetSize = 0.45;
-  static const double _maxSheetSize = 0.88;
+  static const double _sheetHeightFactor = 0.42;
 
   @override
   void dispose() {
@@ -49,8 +46,8 @@ class _ClientTripPreviewScreenState
     final previewState = ref.watch(tripPreviewProvider);
     final screenHeight = MediaQuery.of(context).size.height;
     final safeBottom = MediaQuery.of(context).padding.bottom;
-    final mapBottomPadding =
-        (screenHeight * _sheetExtent) + safeBottom + AppSpacing.s16;
+    final sheetHeight = screenHeight * _sheetHeightFactor;
+    final mapBottomPadding = sheetHeight + safeBottom + AppSpacing.s16;
     _fitRouteIfNeeded(
       previewState.route,
       previewState.routeBounds,
@@ -75,47 +72,39 @@ class _ClientTripPreviewScreenState
       appBar: AppBar(title: const Text('Pré-visualização da viagem')),
       body: Stack(
         children: <Widget>[
-          Positioned.fill(
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: sheetHeight,
             child: _MapView(
               draft: draft,
               route: previewState.route,
               isLoading: previewState.isLoading,
               errorMessage: previewState.errorMessage,
-              bottomPadding: mapBottomPadding,
+              bottomPadding: AppSpacing.s12,
               onMapCreated: _handleMapCreated,
             ),
           ),
-          NotificationListener<DraggableScrollableNotification>(
-            onNotification: (notification) {
-              if ((notification.extent - _sheetExtent).abs() > 0.01) {
-                setState(() {
-                  _sheetExtent = notification.extent;
-                });
-              }
-              return false;
-            },
-            child: DraggableScrollableSheet(
-              minChildSize: _minSheetSize,
-              initialChildSize: _initialSheetSize,
-              maxChildSize: _maxSheetSize,
-              builder: (context, scrollController) {
-                return _PreviewBottomSheet(
-                  scrollController: scrollController,
-                  pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
-                  destinationAddress:
-                      draft?.destinationAddress ?? 'Destino por definir',
-                  transportType: transportTypeName,
-                  distanceText: distanceText,
-                  etaText: etaText,
-                  priceText: priceText,
-                  errorMessage: previewState.errorMessage,
-                  onConfirm:
-                      previewState.errorMessage == null &&
-                          previewState.route != null
-                      ? _handleConfirm
-                      : null,
-                );
-              },
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: sheetHeight,
+            child: _PreviewBottomSheet(
+              pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
+              destinationAddress:
+                  draft?.destinationAddress ?? 'Destino por definir',
+              transportType: transportTypeName,
+              distanceText: distanceText,
+              etaText: etaText,
+              priceText: priceText,
+              errorMessage: previewState.errorMessage,
+              onConfirm:
+                  previewState.errorMessage == null &&
+                      previewState.route != null
+                  ? _handleConfirm
+                  : null,
             ),
           ),
         ],
@@ -128,6 +117,16 @@ class _ClientTripPreviewScreenState
     developer.log(
       'Mapa criado para pré-visualização da viagem.',
       name: 'ClientTripPreviewScreen',
+    );
+    final previewState = ref.read(tripPreviewProvider);
+    final screenHeight = MediaQuery.of(context).size.height;
+    final safeBottom = MediaQuery.of(context).padding.bottom;
+    final sheetHeight = screenHeight * _sheetHeightFactor;
+    final mapBottomPadding = sheetHeight + safeBottom + AppSpacing.s16;
+    _fitRouteIfNeeded(
+      previewState.route,
+      previewState.routeBounds,
+      mapBottomPadding,
     );
   }
 
@@ -237,6 +236,12 @@ class _MapViewState extends State<_MapView> {
     return GoogleMap(
       initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
       myLocationButtonEnabled: false,
+      compassEnabled: false,
+      mapToolbarEnabled: false,
+      rotateGesturesEnabled: false,
+      scrollGesturesEnabled: false,
+      tiltGesturesEnabled: false,
+      zoomGesturesEnabled: false,
       zoomControlsEnabled: false,
       padding: EdgeInsets.only(
         bottom: widget.bottomPadding,
@@ -345,7 +350,6 @@ class _MapPlaceholder extends StatelessWidget {
 
 class _PreviewBottomSheet extends StatelessWidget {
   const _PreviewBottomSheet({
-    required this.scrollController,
     required this.pickupAddress,
     required this.destinationAddress,
     required this.transportType,
@@ -356,7 +360,6 @@ class _PreviewBottomSheet extends StatelessWidget {
     required this.onConfirm,
   });
 
-  final ScrollController scrollController;
   final String pickupAddress;
   final String destinationAddress;
   final String transportType;
@@ -386,24 +389,12 @@ class _PreviewBottomSheet extends StatelessWidget {
           ],
         ),
         child: SingleChildScrollView(
-          controller: scrollController,
           physics: const ClampingScrollPhysics(),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.s24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Center(
-                  child: Container(
-                    width: AppSpacing.s48,
-                    height: AppSpacing.s4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(AppSpacing.s4),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s16),
                 Text(
                   'Resumo da viagem',
                   style: Theme.of(context).textTheme.titleMedium,
