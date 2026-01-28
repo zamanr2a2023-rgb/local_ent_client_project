@@ -346,6 +346,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tripRequestLoading => 'A criar pedido de viagem...';
 
   @override
+  String get tripRequestPendingDriver => 'A procurar o seu motorista...';
+
+  @override
+  String get tripRequestWaitingTitle => 'Atribuição do motorista';
+
+  @override
+  String get tripRequestDriverAssigned =>
+      'Motorista atribuído. A aguardar confirmação.';
+
+  @override
+  String get tripRequestWaitingUpdate => 'A atualizar estado do pedido...';
+
+  @override
+  String get tripRequestCancelSearch => 'Cancelar pedido';
+
+  @override
+  String get tripRequestCancelHint =>
+      'Pode cancelar sem custos enquanto nenhum motorista foi atribuído.';
+
+  @override
+  String get tripRequestCancelTitle => 'Cancelar pedido de viagem?';
+
+  @override
+  String get tripRequestCancelDescription =>
+      'Vamos parar a procura de motorista e regressar à pré-visualização.';
+
+  @override
+  String get tripRequestCancelKeep => 'Manter pedido';
+
+  @override
+  String get tripRequestCancelConfirm => 'Cancelar';
+
+  @override
+  String get tripRequestCancelError =>
+      'Não foi possível cancelar o pedido. Tenta novamente.';
+
+  @override
   String get tripRequestSuccess =>
       'A ligar ao condutor. Já podes acompanhar a viagem.';
 
@@ -370,9 +407,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripRequestTrackTrip => 'Acompanhar viagem';
-
-  @override
-  String get tripRequestBackToDashboard => 'Voltar ao painel';
 
   @override
   String get driverHomeTitle => 'Área do motorista';
@@ -640,8 +674,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminHomeModulesTitle => 'Módulos de gestão';
 
   @override
-  String get adminStatusMissingConfigTitle =>
-      'Configurações críticas em falta';
+  String get adminStatusMissingConfigTitle => 'Configurações críticas em falta';
 
   @override
   String get adminStatusMissingConfigBody =>
@@ -2258,6 +2291,43 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get tripRequestLoading => 'A criar pedido de viagem...';
 
   @override
+  String get tripRequestPendingDriver => 'A procurar o seu motorista...';
+
+  @override
+  String get tripRequestWaitingTitle => 'Atribuição do motorista';
+
+  @override
+  String get tripRequestDriverAssigned =>
+      'Motorista atribuído. A aguardar confirmação.';
+
+  @override
+  String get tripRequestWaitingUpdate => 'A atualizar estado do pedido...';
+
+  @override
+  String get tripRequestCancelSearch => 'Cancelar pedido';
+
+  @override
+  String get tripRequestCancelHint =>
+      'Pode cancelar sem custos enquanto nenhum motorista foi atribuído.';
+
+  @override
+  String get tripRequestCancelTitle => 'Cancelar pedido de viagem?';
+
+  @override
+  String get tripRequestCancelDescription =>
+      'Vamos parar a procura de motorista e regressar à pré-visualização.';
+
+  @override
+  String get tripRequestCancelKeep => 'Manter pedido';
+
+  @override
+  String get tripRequestCancelConfirm => 'Cancelar';
+
+  @override
+  String get tripRequestCancelError =>
+      'Não foi possível cancelar o pedido. Tenta novamente.';
+
+  @override
   String get tripRequestSuccess =>
       'A ligar ao condutor. Já podes acompanhar a viagem.';
 
@@ -2282,9 +2352,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripRequestTrackTrip => 'Acompanhar viagem';
-
-  @override
-  String get tripRequestBackToDashboard => 'Voltar ao painel';
 
   @override
   String get driverHomeTitle => 'Área do motorista';
@@ -2550,6 +2617,26 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminHomeModulesTitle => 'Módulos de gestão';
+
+  @override
+  String get adminStatusMissingConfigTitle => 'Configurações críticas em falta';
+
+  @override
+  String get adminStatusMissingConfigBody =>
+      'Antes de continuar, conclua as configurações essenciais para garantir a operação.';
+
+  @override
+  String get adminStatusMissingConfigCtaTariffs => 'Abrir tarifários';
+
+  @override
+  String get adminStatusMissingConfigCancellationPolicy =>
+      'Política de cancelamento';
+
+  @override
+  String get adminStatusMissingConfigDefaultTariff => 'Tarifário base';
+
+  @override
+  String get adminStatusMissingConfigUnknown => 'Configuração por definir';
 
   @override
   String get adminUsersTitle => 'Utilizadores';

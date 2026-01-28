@@ -7,10 +7,10 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_preview_provider.dart';
 import '../providers/trip_request_provider.dart';
+import 'client_trip_waiting_screen.dart';
 
 class ClientTripNextStepScreen extends ConsumerStatefulWidget {
   const ClientTripNextStepScreen({super.key});
@@ -38,9 +38,7 @@ class _ClientTripNextStepScreenState
     ref.listen<TripRequestState>(tripRequestProvider, (previous, next) {
       final trip = next.trip;
       if (trip != null && trip != previous?.trip) {
-        ref.read(currentTripProvider.notifier).setTrip(trip);
-        ref.read(tripDraftProvider.notifier).clear();
-        _navigateToCurrentTrip();
+        _navigateToWaiting(trip.id);
       }
     });
     ref.listen<TripPreviewState>(tripPreviewProvider, (previous, next) {
@@ -50,8 +48,6 @@ class _ClientTripNextStepScreenState
     });
     final failureMessage = _failureMessage(l10n, requestState.failure);
     final isLoading = requestState.isSubmitting;
-    final trip = requestState.trip;
-
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tripRequestTitle)),
       body: Center(
@@ -79,23 +75,6 @@ class _ClientTripNextStepScreenState
                 AppPrimaryButton(
                   label: l10n.tripRequestRetry,
                   onPressed: _submitRequest,
-                ),
-              ],
-              if (!isLoading && failureMessage == null && trip != null) ...[
-                Text(
-                  l10n.tripRequestSuccess,
-                  style: AppTypography.body,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                AppPrimaryButton(
-                  label: l10n.tripRequestTrackTrip,
-                  onPressed: () {
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/client/trip/current',
-                      (route) => false,
-                    );
-                  },
                 ),
               ],
             ],
@@ -137,18 +116,17 @@ class _ClientTripNextStepScreenState
         );
   }
 
-  void _navigateToCurrentTrip() {
+  void _navigateToWaiting(String tripId) {
     if (!mounted) {
       return;
     }
     developer.log(
-      'CRITICAL: A navegar para /client/trip/current após o pedido de viagem.',
+      'A navegar para /client/trip/waiting. TripId: $tripId.',
       name: 'ClientTripNextStepScreen',
-      level: 1000,
     );
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/client/trip/current',
-      (route) => false,
+    Navigator.of(context).pushReplacementNamed(
+      '/client/trip/waiting',
+      arguments: ClientTripWaitingArgs(tripId: tripId),
     );
   }
 

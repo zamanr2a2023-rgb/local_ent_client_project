@@ -60,6 +60,19 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
+  Stream<Trip?> watchTripById(String tripId) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A observar viagem em $path.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.streamDocument(
+      path: path,
+      fromFirestore: (json) => _mapper.fromJson(json, id: tripId),
+    );
+  }
+
+  @override
   Stream<Trip?> watchAssignedTripForDriver(String driverId) {
     developer.log(
       'A observar pedido atribuído ao motorista $driverId.',

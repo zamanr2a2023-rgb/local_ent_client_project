@@ -721,6 +721,72 @@ abstract class AppLocalizations {
   /// **'A criar pedido de viagem...'**
   String get tripRequestLoading;
 
+  /// No description provided for @tripRequestPendingDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A procurar o seu motorista...'**
+  String get tripRequestPendingDriver;
+
+  /// No description provided for @tripRequestWaitingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuição do motorista'**
+  String get tripRequestWaitingTitle;
+
+  /// No description provided for @tripRequestDriverAssigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído. A aguardar confirmação.'**
+  String get tripRequestDriverAssigned;
+
+  /// No description provided for @tripRequestWaitingUpdate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar estado do pedido...'**
+  String get tripRequestWaitingUpdate;
+
+  /// No description provided for @tripRequestCancelSearch.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar pedido'**
+  String get tripRequestCancelSearch;
+
+  /// No description provided for @tripRequestCancelHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pode cancelar sem custos enquanto nenhum motorista foi atribuído.'**
+  String get tripRequestCancelHint;
+
+  /// No description provided for @tripRequestCancelTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar pedido de viagem?'**
+  String get tripRequestCancelTitle;
+
+  /// No description provided for @tripRequestCancelDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vamos parar a procura de motorista e regressar à pré-visualização.'**
+  String get tripRequestCancelDescription;
+
+  /// No description provided for @tripRequestCancelKeep.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Manter pedido'**
+  String get tripRequestCancelKeep;
+
+  /// No description provided for @tripRequestCancelConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get tripRequestCancelConfirm;
+
+  /// No description provided for @tripRequestCancelError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível cancelar o pedido. Tenta novamente.'**
+  String get tripRequestCancelError;
+
   /// No description provided for @tripRequestSuccess.
   ///
   /// In pt_PT, this message translates to:
@@ -762,12 +828,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Acompanhar viagem'**
   String get tripRequestTrackTrip;
-
-  /// No description provided for @tripRequestBackToDashboard.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Voltar ao painel'**
-  String get tripRequestBackToDashboard;
 
   /// No description provided for @driverHomeTitle.
   ///
