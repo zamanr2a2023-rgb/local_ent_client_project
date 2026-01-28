@@ -34,7 +34,6 @@ class _ClientTripPreviewScreenState
     final draft = ref.watch(tripDraftProvider);
     final previewState = ref.watch(tripPreviewProvider);
     final screenHeight = MediaQuery.of(context).size.height;
-    final safeBottom = MediaQuery.of(context).padding.bottom;
     final sheetHeight = screenHeight * _sheetHeightFactor;
     final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
     final locale = Localizations.localeOf(context).toString();
