@@ -156,6 +156,8 @@ class _ClientTripNextStepScreenState
     switch (failure) {
       case TripRequestFailure.missingData:
         return l10n.tripRequestMissingData;
+      case TripRequestFailure.insufficientFunds:
+        return l10n.tripRequestInsufficientFunds;
       case TripRequestFailure.requestFailed:
         return l10n.tripRequestError;
       case null:

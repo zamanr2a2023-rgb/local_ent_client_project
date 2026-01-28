@@ -13,10 +13,12 @@ import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
 import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../../pricing/domain/providers/pricing_domain_providers.dart';
+import '../../domain/providers/client_domain_providers.dart';
 import '../../domain/entities/trip_draft.dart';
+import '../../domain/usecases/validate_trip_eligibility.dart';
 import '../../../trips/domain/entities/trip.dart';
 
-enum TripRequestFailure { missingData, requestFailed }
+enum TripRequestFailure { missingData, insufficientFunds, requestFailed }
 
 class TripRequestState {
   final bool isSubmitting;
@@ -43,14 +45,17 @@ class TripRequestController extends StateNotifier<TripRequestState> {
     required RequestTrip requestTrip,
     required GetCurrentUserId getCurrentUserId,
     required ResolvePricingMultiplier resolvePricingMultiplier,
+    required ValidateTripEligibility validateTripEligibility,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
        _resolvePricingMultiplier = resolvePricingMultiplier,
+       _validateTripEligibility = validateTripEligibility,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
   final GetCurrentUserId _getCurrentUserId;
   final ResolvePricingMultiplier _resolvePricingMultiplier;
+  final ValidateTripEligibility _validateTripEligibility;
 
   Future<void> submit({
     required TripDraft? draft,
@@ -92,6 +97,29 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         name: 'TripRequestController',
       );
       state = state.copyWith(failure: TripRequestFailure.missingData);
+      return;
+    }
+    final eligibility = await _validateTripEligibility(
+      clientId: clientId,
+      estimatedTotalCents: estimatedTotalCents,
+    );
+    if (!eligibility.isEligible) {
+      if (eligibility.status != TripEligibilityStatus.balanceUnavailable) {
+        developer.log(
+          'CRITICAL: Pedido de viagem rejeitado por saldo. '
+          'Estado=${eligibility.status} saldo='
+          '${eligibility.balance?.balanceCents} total=$estimatedTotalCents.',
+          name: 'TripRequestController',
+          level: 1000,
+        );
+        state = state.copyWith(failure: TripRequestFailure.insufficientFunds);
+        return;
+      }
+      developer.log(
+        'Não foi possível validar o saldo do cliente.',
+        name: 'TripRequestController',
+      );
+      state = state.copyWith(failure: TripRequestFailure.requestFailed);
       return;
     }
     state = state.copyWith(isSubmitting: true, failure: null);
@@ -159,5 +187,6 @@ final tripRequestProvider =
         requestTrip: ref.watch(requestTripProvider),
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
         resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
+        validateTripEligibility: ref.watch(validateTripEligibilityProvider),
       );
     });
