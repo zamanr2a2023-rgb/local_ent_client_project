@@ -358,6 +358,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confirma os detalhes da viagem para continuar.';
 
   @override
+  String get tripRequestInsufficientFunds =>
+      'Saldo insuficiente para pedir esta viagem.';
+
+  @override
+  String get tripRequestNoDrivers =>
+      'Não há motoristas disponíveis neste momento.';
+
+  @override
   String get tripRequestRetry => 'Tentar novamente';
 
   @override
@@ -2260,6 +2268,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get tripRequestMissingData =>
       'Confirma os detalhes da viagem para continuar.';
+
+  @override
+  String get tripRequestInsufficientFunds =>
+      'Saldo insuficiente para pedir esta viagem.';
+
+  @override
+  String get tripRequestNoDrivers =>
+      'Não há motoristas disponíveis neste momento.';
 
   @override
   String get tripRequestRetry => 'Tentar novamente';
