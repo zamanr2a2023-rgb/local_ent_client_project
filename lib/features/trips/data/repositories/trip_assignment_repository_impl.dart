@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/realtime_db_service.dart';
+import '../../../../core/data/paths/driver_status_document_path.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_event.dart';
 import '../../domain/entities/trip_state.dart';
@@ -197,7 +198,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         continue;
       }
       final status = await _firestoreService.getDocument<Map<String, dynamic>>(
-        path: 'drivers/${driver.id}/status',
+        path: driverStatusDocumentPath(driver.id),
         fromFirestore: (json) => json,
       );
       final isAvailable = status?['isAvailable'] as bool?;
