@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
 import '../../../trips/domain/entities/client_trip_status.dart';
@@ -251,7 +252,8 @@ class _TripCard extends StatelessWidget {
     final trip = item.trip;
     final dateLabel = _tripDateLabel(item.date, l10n);
     final statusLabel = _tripStatusLabel(l10n, trip.state);
-    final currencyFormat = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final locale = Localizations.localeOf(context).toString();
+    final currencyFormat = euroCurrencyFormatter.forLocale(locale);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.s16),

@@ -3,8 +3,6 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:intl/intl.dart';
-
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
@@ -12,6 +10,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/app_bottom_sheet.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
@@ -213,7 +212,8 @@ class _ClientTripCurrentScreenState
     _isSurchargeSheetOpen = true;
     final l10n = AppLocalizations.of(context);
     final surcharge = trip.surchargeRequest;
-    final formatter = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = euroCurrencyFormatter.forLocale(locale);
     final amountLabel = formatter.format(surcharge.amountCents / 100);
     final reason = surcharge.reason?.trim().isNotEmpty == true
         ? surcharge.reason!.trim()
@@ -490,7 +490,8 @@ class _TripBody extends ConsumerWidget {
     if (quote.isFree) {
       return l10n.clientTripCurrentCancelFeeFree;
     }
-    final formatter = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = euroCurrencyFormatter.forLocale(locale);
     final formatted = formatter.format(quote.feeCents / 100);
     if (quote.isNoShow) {
       return l10n.clientTripCurrentCancelNoShowFeeLabel(formatted);

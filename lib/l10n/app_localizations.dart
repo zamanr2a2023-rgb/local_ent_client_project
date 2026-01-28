@@ -982,8 +982,8 @@ abstract class AppLocalizations {
   /// No description provided for @driverActiveTripSurchargeAmountLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Valor (€)'**
-  String get driverActiveTripSurchargeAmountLabel;
+  /// **'Valor ({currencySymbol})'**
+  String driverActiveTripSurchargeAmountLabel(Object currencySymbol);
 
   /// No description provided for @driverActiveTripSurchargeReasonLabel.
   ///

@@ -2,11 +2,11 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../widgets/frosted_bottom_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/balance.dart';
@@ -286,7 +286,7 @@ class _BalanceCard extends StatelessWidget {
 
   static String _formatCurrency(BuildContext context, double value) {
     final locale = Localizations.localeOf(context).toString();
-    return NumberFormat.simpleCurrency(locale: locale).format(value);
+    return euroCurrencyFormatter.formatAmount(value, locale: locale);
   }
 }
 
