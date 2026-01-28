@@ -161,6 +161,7 @@ type ScheduledEventSnapshot = {
   status?: string;
   reminder30SentAt?: admin.firestore.Timestamp;
   reminder15SentAt?: admin.firestore.Timestamp;
+  createdByAdminId?: string;
 };
 
 function parseTimestampToDate(value: unknown): Date | null {
@@ -591,6 +592,53 @@ export const activateReservationsForDay = onSchedule(
         });
       }
     }
+  },
+);
+
+export const notifyDriverOnAdminEventCreation = onDocumentCreated(
+  {
+    document: "events/{eventId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const snapshot = event.data;
+    if (!snapshot) {
+      logger.warn("Event creation missing snapshot.");
+      return;
+    }
+
+    const eventId = event.params.eventId;
+    const data = snapshot.data() as ScheduledEventSnapshot;
+    const targetType = data.targetType?.toString();
+    const targetId = data.targetId?.toString();
+    const createdByAdminId = data.createdByAdminId?.toString();
+
+    if (targetType !== "driver") {
+      logger.info("Event creation skipped (not driver target).", {
+        eventId,
+        targetType,
+      });
+      return;
+    }
+
+    if (!targetId) {
+      logger.warn("Driver event missing targetId.", { eventId });
+      return;
+    }
+
+    if (!createdByAdminId || createdByAdminId === "system") {
+      logger.info("Driver event notification skipped (system origin).", {
+        eventId,
+        createdByAdminId,
+      });
+      return;
+    }
+
+    logger.info("Admin driver event created; reminder notification deferred.", {
+      eventId,
+      targetId,
+      createdByAdminId,
+    });
   },
 );
 
