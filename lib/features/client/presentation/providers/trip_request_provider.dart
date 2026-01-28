@@ -10,6 +10,7 @@ import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
 import '../../../trips/domain/entities/trip_request.dart';
 import '../../../trips/domain/entities/trip_transport_type.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/check_driver_availability.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
 import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../../pricing/domain/providers/pricing_domain_providers.dart';
@@ -18,7 +19,12 @@ import '../../domain/entities/trip_draft.dart';
 import '../../domain/usecases/validate_trip_eligibility.dart';
 import '../../../trips/domain/entities/trip.dart';
 
-enum TripRequestFailure { missingData, insufficientFunds, requestFailed }
+enum TripRequestFailure {
+  missingData,
+  insufficientFunds,
+  noDrivers,
+  requestFailed,
+}
 
 class TripRequestState {
   final bool isSubmitting;
@@ -46,16 +52,19 @@ class TripRequestController extends StateNotifier<TripRequestState> {
     required GetCurrentUserId getCurrentUserId,
     required ResolvePricingMultiplier resolvePricingMultiplier,
     required ValidateTripEligibility validateTripEligibility,
+    required CheckDriverAvailability checkDriverAvailability,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
        _resolvePricingMultiplier = resolvePricingMultiplier,
        _validateTripEligibility = validateTripEligibility,
+       _checkDriverAvailability = checkDriverAvailability,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
   final GetCurrentUserId _getCurrentUserId;
   final ResolvePricingMultiplier _resolvePricingMultiplier;
   final ValidateTripEligibility _validateTripEligibility;
+  final CheckDriverAvailability _checkDriverAvailability;
 
   Future<void> submit({
     required TripDraft? draft,
@@ -163,6 +172,19 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       ),
     );
     try {
+      final hasAvailableDrivers = await _checkDriverAvailability();
+      if (!hasAvailableDrivers) {
+        developer.log(
+          'CRITICAL: Pedido de viagem bloqueado por ausência de motoristas.',
+          name: 'TripRequestController',
+          level: 1000,
+        );
+        state = state.copyWith(
+          isSubmitting: false,
+          failure: TripRequestFailure.noDrivers,
+        );
+        return;
+      }
       final trip = await _requestTrip(request);
       state = state.copyWith(isSubmitting: false, trip: trip, failure: null);
     } catch (error, stackTrace) {
@@ -188,5 +210,6 @@ final tripRequestProvider =
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
         resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
         validateTripEligibility: ref.watch(validateTripEligibilityProvider),
+        checkDriverAvailability: ref.watch(checkDriverAvailabilityProvider),
       );
     });

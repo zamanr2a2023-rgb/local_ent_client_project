@@ -19,6 +19,7 @@ import '../usecases/can_cancel_trip.dart';
 import '../usecases/can_driver_cancel_trip.dart';
 import '../usecases/can_request_trip_extension.dart';
 import '../usecases/calculate_route_bounds.dart';
+import '../usecases/check_driver_availability.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/build_client_trip_overview.dart';
 import '../usecases/build_client_trip_summary.dart';
@@ -163,6 +164,12 @@ final canCancelTripProvider = Provider<CanCancelTrip>((ref) {
 
 final canDriverCancelTripProvider = Provider<CanDriverCancelTrip>((ref) {
   return const CanDriverCancelTrip();
+});
+
+final checkDriverAvailabilityProvider = Provider<CheckDriverAvailability>((
+  ref,
+) {
+  return CheckDriverAvailability(ref.watch(tripAssignmentRepositoryProvider));
 });
 
 final isActiveTripStateProvider = Provider<IsActiveTripState>((ref) {
