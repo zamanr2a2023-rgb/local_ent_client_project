@@ -652,12 +652,15 @@ export const notifyDriverOnAdminEventCreation = onDocumentCreated(
     }
 
     if (diffMinutes > EVENT_REMINDER_WINDOW_MINUTES) {
-      logger.info("Admin driver event created; reminder notification deferred.", {
-        eventId,
-        targetId,
-        createdByAdminId,
-        diffMinutes,
-      });
+      logger.info(
+        "Admin driver event created; reminder notification deferred.",
+        {
+          eventId,
+          targetId,
+          createdByAdminId,
+          diffMinutes,
+        },
+      );
       return;
     }
 
