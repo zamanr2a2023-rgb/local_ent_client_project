@@ -73,7 +73,7 @@ class ClientDashboardScreen extends ConsumerWidget {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.s24,
-                  AppSpacing.s8,
+                  AppSpacing.s4,
                   AppSpacing.s24,
                   AppSpacing.s24,
                 ),
@@ -140,6 +140,38 @@ class ClientDashboardScreen extends ConsumerWidget {
                         );
                         Navigator.of(context).pushNamed('/client/reservations');
                       },
+                    ),
+
+                    const SizedBox(height: AppSpacing.s16),
+
+                    _QuickAccessSection(
+                      favoritesTitle: l10n.clientDashboardFavoritesTitle,
+                      scheduleTitle: l10n.clientDashboardScheduleTitle,
+                      scheduleDescription:
+                          l10n.clientDashboardScheduleDescription,
+                      onFavoriteTap: (label) {
+                        developer.log(
+                          'Atalho selecionado: $label.',
+                          name: 'ClientDashboardScreen',
+                        );
+                        Navigator.of(
+                          context,
+                        ).pushNamed('/client/trip/destination');
+                      },
+                      onSchedule: () {
+                        developer.log(
+                          'Agendar para amanhã selecionado.',
+                          name: 'ClientDashboardScreen',
+                        );
+                        Navigator.of(
+                          context,
+                        ).pushNamed('/client/reservations');
+                      },
+                      favorites: [
+                        l10n.clientDashboardFavoriteHome,
+                        l10n.clientDashboardFavoriteWork,
+                        l10n.clientDashboardFavoriteAirport,
+                      ],
                     ),
 
                     // Add extra bottom padding so the scroll content doesn’t hide behind the pinned CTA bar.
@@ -579,27 +611,152 @@ class _QuickActions extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: FilledButton.tonalIcon(
-            onPressed: onTrips,
-            icon: const Icon(Icons.history),
-            label: Text(
-              tripsLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
-            ),
+          child: _ActionCard(
+            icon: Icons.history,
+            title: tripsLabel,
+            onTap: onTrips,
           ),
         ),
         const SizedBox(width: AppSpacing.s12),
         Expanded(
-          child: FilledButton.tonalIcon(
-            onPressed: onReservations,
-            icon: const Icon(Icons.event_outlined),
-            label: Text(
-              reservationsLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
+          child: _ActionCard(
+            icon: Icons.event_outlined,
+            title: reservationsLabel,
+            onTap: onReservations,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s16),
+          child: Row(
+            children: [
+              Container(
+                height: 44,
+                width: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.brandContainer,
+                  borderRadius: BorderRadius.circular(AppSpacing.s12),
+                ),
+                child: Icon(icon, color: AppColors.brand),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickAccessSection extends StatelessWidget {
+  const _QuickAccessSection({
+    required this.favoritesTitle,
+    required this.scheduleTitle,
+    required this.scheduleDescription,
+    required this.favorites,
+    required this.onFavoriteTap,
+    required this.onSchedule,
+  });
+
+  final String favoritesTitle;
+  final String scheduleTitle;
+  final String scheduleDescription;
+  final List<String> favorites;
+  final ValueChanged<String> onFavoriteTap;
+  final VoidCallback onSchedule;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(favoritesTitle, style: AppTypography.title),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: favorites
+                      .map(
+                        (label) => ActionChip(
+                          label: Text(label),
+                          onPressed: () => onFavoriteTap(label),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s16),
+        Card(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.s16),
+            onTap: onSchedule,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              child: Row(
+                children: [
+                  Container(
+                    height: 44,
+                    width: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandContainer,
+                      borderRadius: BorderRadius.circular(AppSpacing.s12),
+                    ),
+                    child: const Icon(
+                      Icons.event_available_outlined,
+                      color: AppColors.brand,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(scheduleTitle, style: AppTypography.title),
+                        const SizedBox(height: AppSpacing.s4),
+                        Text(scheduleDescription, style: AppTypography.body),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios, size: 16),
+                ],
+              ),
             ),
           ),
         ),

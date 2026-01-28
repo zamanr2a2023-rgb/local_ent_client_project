@@ -112,6 +112,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientDashboardReservationsCta => 'Reservas';
 
   @override
+  String get clientDashboardFavoritesTitle => 'Destinos rápidos';
+
+  @override
+  String get clientDashboardFavoriteHome => 'Casa';
+
+  @override
+  String get clientDashboardFavoriteWork => 'Trabalho';
+
+  @override
+  String get clientDashboardFavoriteAirport => 'Aeroporto';
+
+  @override
+  String get clientDashboardScheduleTitle => 'Agendar para amanhã';
+
+  @override
+  String get clientDashboardScheduleDescription =>
+      'Reserva uma viagem com antecedência.';
+
+  @override
   String get clientDashboardDebtWarningTitle => 'Limite de dívida atingido';
 
   @override
@@ -1990,6 +2009,25 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientDashboardReservationsCta => 'Reservas';
+
+  @override
+  String get clientDashboardFavoritesTitle => 'Destinos rápidos';
+
+  @override
+  String get clientDashboardFavoriteHome => 'Casa';
+
+  @override
+  String get clientDashboardFavoriteWork => 'Trabalho';
+
+  @override
+  String get clientDashboardFavoriteAirport => 'Aeroporto';
+
+  @override
+  String get clientDashboardScheduleTitle => 'Agendar para amanhã';
+
+  @override
+  String get clientDashboardScheduleDescription =>
+      'Reserva uma viagem com antecedência.';
 
   @override
   String get clientDashboardDebtWarningTitle => 'Limite de dívida atingido';
