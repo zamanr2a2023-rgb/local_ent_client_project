@@ -124,6 +124,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientDashboardFavoriteAirport => 'Aeroporto';
 
   @override
+  String get clientDashboardFavoriteAdd => 'Adicionar';
+
+  @override
   String get clientDashboardScheduleTitle => 'Agendar para amanhã';
 
   @override
@@ -2023,6 +2026,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientDashboardFavoriteAirport => 'Aeroporto';
+
+  @override
+  String get clientDashboardFavoriteAdd => 'Adicionar';
 
   @override
   String get clientDashboardScheduleTitle => 'Agendar para amanhã';

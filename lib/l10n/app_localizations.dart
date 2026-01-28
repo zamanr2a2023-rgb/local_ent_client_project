@@ -307,6 +307,12 @@ abstract class AppLocalizations {
   /// **'Aeroporto'**
   String get clientDashboardFavoriteAirport;
 
+  /// No description provided for @clientDashboardFavoriteAdd.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar'**
+  String get clientDashboardFavoriteAdd;
+
   /// No description provided for @clientDashboardScheduleTitle.
   ///
   /// In pt_PT, this message translates to:

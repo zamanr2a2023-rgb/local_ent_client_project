@@ -696,6 +696,19 @@ class _QuickAccessSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final destinations = [
+      for (final label in favorites)
+        _QuickDestination(
+          label: label,
+          icon: _iconForDestination(label, l10n),
+        ),
+      _QuickDestination(
+        label: l10n.clientDashboardFavoriteAdd,
+        icon: Icons.add,
+      ),
+    ];
+
     return Column(
       children: [
         Card(
@@ -706,17 +719,28 @@ class _QuickAccessSection extends StatelessWidget {
               children: [
                 Text(favoritesTitle, style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s12),
-                Wrap(
-                  spacing: AppSpacing.s8,
-                  runSpacing: AppSpacing.s8,
-                  children: favorites
-                      .map(
-                        (label) => ActionChip(
-                          label: Text(label),
-                          onPressed: () => onFavoriteTap(label),
-                        ),
-                      )
-                      .toList(),
+                SizedBox(
+                  height: 48,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: destinations.length,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s4,
+                    ),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: AppSpacing.s8),
+                    itemBuilder: (context, index) {
+                      final destination = destinations[index];
+                      return ActionChip(
+                        label: Text(destination.label),
+                        avatar: destination.icon == null
+                            ? null
+                            : Icon(destination.icon, size: 18),
+                        onPressed: () => onFavoriteTap(destination.label),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -724,43 +748,55 @@ class _QuickAccessSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s16),
         Card(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppSpacing.s16),
+          child: ListTile(
             onTap: onSchedule,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              child: Row(
-                children: [
-                  Container(
-                    height: 44,
-                    width: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.brandContainer,
-                      borderRadius: BorderRadius.circular(AppSpacing.s12),
-                    ),
-                    child: const Icon(
-                      Icons.event_available_outlined,
-                      color: AppColors.brand,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(scheduleTitle, style: AppTypography.title),
-                        const SizedBox(height: AppSpacing.s4),
-                        Text(scheduleDescription, style: AppTypography.body),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.arrow_forward_ios, size: 16),
-                ],
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s8,
+            ),
+            leading: Container(
+              height: 44,
+              width: 44,
+              decoration: BoxDecoration(
+                color: AppColors.brandContainer,
+                borderRadius: BorderRadius.circular(AppSpacing.s12),
+              ),
+              child: const Icon(
+                Icons.event_available_outlined,
+                color: AppColors.brand,
               ),
             ),
+            title: Text(scheduleTitle, style: AppTypography.title),
+            subtitle: Text(
+              scheduleDescription,
+              style: AppTypography.body,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
           ),
         ),
       ],
     );
   }
+}
+
+class _QuickDestination {
+  const _QuickDestination({required this.label, required this.icon});
+
+  final String label;
+  final IconData? icon;
+}
+
+IconData? _iconForDestination(String label, AppLocalizations l10n) {
+  if (label == l10n.clientDashboardFavoriteHome) {
+    return Icons.home_outlined;
+  }
+  if (label == l10n.clientDashboardFavoriteWork) {
+    return Icons.work_outline;
+  }
+  if (label == l10n.clientDashboardFavoriteAirport) {
+    return Icons.flight_outlined;
+  }
+  return null;
 }
