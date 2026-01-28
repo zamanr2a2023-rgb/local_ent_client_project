@@ -11,6 +11,8 @@ abstract class TripRepository {
 
   Future<void> createTrip(Trip trip);
 
+  Stream<Trip?> watchTripById(String tripId);
+
   Stream<Trip?> watchAssignedTripForDriver(String driverId);
 
   Stream<Trip?> watchActiveTripForDriver(String driverId);

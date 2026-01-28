@@ -104,6 +104,7 @@
   "clientTripDetailBalanceUnavailable": "Saldo indisponível",
   "tripRequestTitle": "Pedido de viagem",
   "tripRequestLoading": "A criar pedido de viagem...",
+  "tripRequestPendingDriver": "A procurar o seu motorista...",
   "tripRequestSuccess": "A ligar ao condutor. Já podes acompanhar a viagem.",
   "tripRequestError": "Não foi possível criar o pedido. Tenta novamente.",
   "tripRequestMissingData": "Confirma os detalhes da viagem para continuar.",

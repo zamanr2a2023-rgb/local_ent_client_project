@@ -37,6 +37,7 @@ import '../usecases/get_trip_events.dart';
 import '../usecases/get_trip_path_route.dart';
 import '../usecases/build_trip_receipt.dart';
 import '../usecases/is_active_trip_state.dart';
+import '../usecases/is_trip_accepted_or_later.dart';
 import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
 import '../usecases/merge_geo_bounds.dart';
@@ -50,6 +51,7 @@ import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_active_trip_for_client.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
+import '../usecases/watch_trip_by_id.dart';
 import '../../../../core/time/providers/clock_provider.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
@@ -176,6 +178,10 @@ final isActiveTripStateProvider = Provider<IsActiveTripState>((ref) {
   return const IsActiveTripState();
 });
 
+final isTripAcceptedOrLaterProvider = Provider<IsTripAcceptedOrLater>((ref) {
+  return const IsTripAcceptedOrLater();
+});
+
 final getTripCancellationQuoteProvider = Provider<GetTripCancellationQuote>((
   ref,
 ) {
@@ -224,6 +230,10 @@ final watchActiveTripForClientProvider = Provider<WatchActiveTripForClient>((
   ref,
 ) {
   return WatchActiveTripForClient(ref.watch(tripRepositoryProvider));
+});
+
+final watchTripByIdProvider = Provider<WatchTripById>((ref) {
+  return WatchTripById(ref.watch(tripRepositoryProvider));
 });
 
 final acceptAssignedTripProvider = Provider<AcceptAssignedTrip>((ref) {

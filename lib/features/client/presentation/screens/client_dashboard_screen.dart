@@ -103,8 +103,9 @@ class ClientDashboardScreen extends ConsumerWidget {
                                   _tripStatusLabel(l10n, currentTrip.state),
                               onViewTrip: () {
                                 developer.log(
-                                  'Navegar para a viagem atual do cliente.',
+                                  'CRITICAL: A navegar para /client/trip/current. Estado: ${currentTrip.state.name}.',
                                   name: 'ClientDashboardScreen',
+                                  level: 1000,
                                 );
                                 Navigator.of(
                                   context,
