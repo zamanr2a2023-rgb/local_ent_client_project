@@ -107,6 +107,7 @@
   "tripRequestSuccess": "A ligar ao condutor. Já podes acompanhar a viagem.",
   "tripRequestError": "Não foi possível criar o pedido. Tenta novamente.",
   "tripRequestMissingData": "Confirma os detalhes da viagem para continuar.",
+  "tripRequestInsufficientFunds": "Saldo insuficiente para pedir esta viagem.",
   "tripRequestRetry": "Tentar novamente",
   "tripRequestTrackTrip": "Acompanhar viagem",
   "driverHomeTitle": "Área do motorista",
