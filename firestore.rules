@@ -102,6 +102,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /pricingSchedules/{scheduleId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
     match /balances/{clientId} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == clientId && isClient());
       allow write: if isAdmin();
