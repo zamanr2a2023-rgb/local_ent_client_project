@@ -45,7 +45,6 @@ android {
     productFlavors {
         create("dev") {
             dimension = "environment"
-            applicationIdSuffix = ".dev"
             resValue("string", "google_maps_api_key", googleMapsApiKeyDev)
         }
         create("prod") {
