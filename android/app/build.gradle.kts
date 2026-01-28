@@ -1,3 +1,6 @@
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -18,7 +21,7 @@ android {
         } else {
             definesProperty.split(",")
                 .mapNotNull { encoded ->
-                    val decoded = String(java.util.Base64.getDecoder().decode(encoded))
+                    val decoded = String(Base64.getDecoder().decode(encoded))
                     val separatorIndex = decoded.indexOf("=")
                     if (separatorIndex <= 0) {
                         null
@@ -37,10 +40,10 @@ android {
         if (!propertiesFile.exists()) {
             emptyMap()
         } else {
-            val properties = java.util.Properties()
+            val properties = Properties()
             propertiesFile.inputStream().use { properties.load(it) }
-            properties.entries.associate { entry ->
-                entry.key.toString() to entry.value.toString()
+            properties.stringPropertyNames().associateWith { key ->
+                properties.getProperty(key).orEmpty()
             }
         }
     }
