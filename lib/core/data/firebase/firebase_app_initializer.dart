@@ -17,9 +17,22 @@ class FirebaseAppInitializer {
       );
       return;
     }
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    debugPrint('FirebaseAppInitializer: inicialização concluída.');
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      debugPrint('FirebaseAppInitializer: inicialização concluída.');
+    } on FirebaseException catch (error) {
+      if (error.code == 'duplicate-app') {
+        debugPrint(
+          'FirebaseAppInitializer: app Firebase já criada pelo Android; a continuar.',
+        );
+        return;
+      }
+      debugPrint(
+        'FirebaseAppInitializer: falha ao inicializar Firebase: ${error.code}.',
+      );
+      rethrow;
+    }
   }
 }
