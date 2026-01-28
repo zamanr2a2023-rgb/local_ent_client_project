@@ -13,6 +13,7 @@ import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/calculate_points_bounds.dart';
 import '../../../trips/domain/usecases/calculate_route_bounds.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
 import '../../domain/entities/trip_draft.dart';
@@ -69,6 +70,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     required EstimateTripPrice estimateTripPrice,
     required ResolvePricingMultiplier resolvePricingMultiplier,
     required CalculateRouteBounds calculateRouteBounds,
+    required CalculatePointsBounds calculatePointsBounds,
     required TripDraft? draft,
   })  : _isConfigured = true,
         super(const TripPreviewState()) {
@@ -77,6 +79,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     _estimateTripPrice = estimateTripPrice;
     _resolvePricingMultiplier = resolvePricingMultiplier;
     _calculateRouteBounds = calculateRouteBounds;
+    _calculatePointsBounds = calculatePointsBounds;
     unawaited(loadPreview(draft));
   }
 
@@ -96,6 +99,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
   late final EstimateTripPrice _estimateTripPrice;
   late final ResolvePricingMultiplier _resolvePricingMultiplier;
   late final CalculateRouteBounds _calculateRouteBounds;
+  late final CalculatePointsBounds _calculatePointsBounds;
 
   Future<void> loadPreview(TripDraft? draft) async {
     if (!_isConfigured) {
@@ -193,22 +197,17 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
       'Rota sem polilinha, a ajustar limites com recolha e destino.',
       name: 'TripPreviewController',
     );
-    return _calculateRouteBounds(
-      TripRouteEstimate(
-        distanceKm: route.distanceKm,
-        durationMinutes: route.durationMinutes,
-        polylinePoints: [
-          TripRoutePoint(
-            latitude: draft.pickupLatitude!,
-            longitude: draft.pickupLongitude!,
-          ),
-          TripRoutePoint(
-            latitude: draft.destinationLatitude,
-            longitude: draft.destinationLongitude,
-          ),
-        ],
-        isFallback: true,
-      ),
+    return _calculatePointsBounds(
+      [
+        TripRoutePoint(
+          latitude: draft.pickupLatitude!,
+          longitude: draft.pickupLongitude!,
+        ),
+        TripRoutePoint(
+          latitude: draft.destinationLatitude,
+          longitude: draft.destinationLongitude,
+        ),
+      ],
     );
   }
 }
@@ -223,6 +222,7 @@ final tripPreviewProvider =
     estimateTripPrice: ref.watch(estimateTripPriceProvider),
     resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
     calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
+    calculatePointsBounds: ref.watch(calculatePointsBoundsProvider),
     draft: draft,
   );
   ref.listen<TripDraft?>(tripDraftProvider, (previous, next) {
