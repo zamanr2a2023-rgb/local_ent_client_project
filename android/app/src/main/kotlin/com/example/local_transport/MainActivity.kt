@@ -10,6 +10,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val isAvailable = isGoogleMapsApiKeyAvailable()
+        Log.i("MainActivity", "Google Maps API key available at launch: $isAvailable")
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 if (call.method == "isGoogleMapsAvailable") {
