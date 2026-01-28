@@ -129,6 +129,7 @@ class _MapViewState extends State<_MapView> {
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
   TripRouteEstimate? _route;
+  TripRouteEstimate? _lastFittedRoute;
   int? _polylinePointCount;
   LatLng? _pickup;
   LatLng? _destination;
@@ -214,9 +215,10 @@ class _MapViewState extends State<_MapView> {
     if (_mapController == null ||
         widget.route == null ||
         routeBounds == null ||
-        widget.route == _route) {
+        widget.route == _lastFittedRoute) {
       return;
     }
+    _lastFittedRoute = widget.route;
     final bounds = LatLngBounds(
       southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
       northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
