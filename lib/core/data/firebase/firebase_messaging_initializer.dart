@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 
+import '../../../features/auth/domain/usecases/get_current_user_id.dart';
+import '../../../features/auth/domain/usecases/watch_auth_status.dart';
 import '../../../features/notifications/domain/usecases/register_notification_token.dart';
 import 'messaging_service.dart';
 
@@ -10,11 +12,19 @@ class FirebaseMessagingInitializer {
   FirebaseMessagingInitializer(
     this._messagingService,
     this._registerNotificationToken,
+    this._getCurrentUserId,
+    this._watchAuthStatus,
   );
 
   final MessagingService _messagingService;
   final RegisterNotificationToken _registerNotificationToken;
+  final GetCurrentUserId _getCurrentUserId;
+  final WatchAuthStatus _watchAuthStatus;
   StreamSubscription<String>? _tokenSubscription;
+  StreamSubscription? _authSubscription;
+  String? _currentToken;
+  String? _lastRegisteredUserId;
+  String? _lastRegisteredToken;
 
   Future<void> initialize() async {
     developer.log(
@@ -34,8 +44,8 @@ class FirebaseMessagingInitializer {
       );
     }
 
-    final token = await _messagingService.getToken();
-    if (token == null) {
+    _currentToken = await _messagingService.getToken();
+    if (_currentToken == null) {
       developer.log(
         'Token de notificações indisponível.',
         name: 'FirebaseMessagingInitializer',
@@ -45,7 +55,7 @@ class FirebaseMessagingInitializer {
         'Token de notificações obtido, a registar.',
         name: 'FirebaseMessagingInitializer',
       );
-      await _registerNotificationToken(token);
+      await _registerTokenForCurrentUser(_currentToken!);
     }
 
     _tokenSubscription ??= _messagingService.onTokenRefresh.listen((
@@ -55,7 +65,32 @@ class FirebaseMessagingInitializer {
         'Token de notificações renovado, a registar.',
         name: 'FirebaseMessagingInitializer',
       );
-      await _registerNotificationToken(token);
+      _currentToken = token;
+      await _registerTokenForCurrentUser(token);
     });
+
+    _authSubscription ??= _watchAuthStatus().listen((_) async {
+      if (_currentToken == null) {
+        return;
+      }
+      await _registerTokenForCurrentUser(_currentToken!);
+    });
+  }
+
+  Future<void> _registerTokenForCurrentUser(String token) async {
+    final userId = _getCurrentUserId();
+    if (userId == null || userId.isEmpty) {
+      developer.log(
+        'Token disponível, mas utilizador não autenticado.',
+        name: 'FirebaseMessagingInitializer',
+      );
+      return;
+    }
+    if (_lastRegisteredUserId == userId && _lastRegisteredToken == token) {
+      return;
+    }
+    _lastRegisteredUserId = userId;
+    _lastRegisteredToken = token;
+    await _registerNotificationToken(token: token, userId: userId);
   }
 }

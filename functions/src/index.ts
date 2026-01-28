@@ -272,7 +272,7 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     await notifyDriver(assignedCandidate.id, {
       title: "New trip request",
       body: "New trip request",
-      data: { tripId },
+      data: { tripId, type: "driver.new_trip_assigned" },
     });
 
     await waitForDriverAcceptance(tripId, clientId);
@@ -1803,6 +1803,7 @@ async function notifyDrivers(
 async function notifyClientUnfulfilled(
   clientId: string,
   tripId: string,
+  reason?: string,
 ): Promise<void> {
   const tokens = await fetchUserTokens(clientId);
   if (tokens.length === 0) {
@@ -1816,7 +1817,11 @@ async function notifyClientUnfulfilled(
       title: "Pedido de viagem não atribuído",
       body: "Não foi possível encontrar um motorista disponível.",
     },
-    data: { tripId },
+    data: {
+      tripId,
+      type: "client.trip_unfulfilled",
+      ...(reason ? { unfulfilledReason: reason } : {}),
+    },
   });
 
   logger.info("Client unfulfilled notification sent.", { clientId, tripId });
@@ -1908,7 +1913,7 @@ async function waitForDriverAcceptance(
 
   logger.warn("Trip marked as unfulfilled.", { tripId });
   if (clientId) {
-    await notifyClientUnfulfilled(clientId, tripId);
+    await notifyClientUnfulfilled(clientId, tripId, "driver_timeout");
   }
 }
 
@@ -1925,7 +1930,7 @@ async function markTripUnfulfilled(
   });
   logger.warn("Trip marked as unfulfilled.", { tripId, reason });
   if (clientId) {
-    await notifyClientUnfulfilled(clientId, tripId);
+    await notifyClientUnfulfilled(clientId, tripId, reason);
   }
 }
 
