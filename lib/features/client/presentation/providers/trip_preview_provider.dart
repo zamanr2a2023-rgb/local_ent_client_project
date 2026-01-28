@@ -55,29 +55,56 @@ class TripPreviewState {
 }
 
 class TripPreviewController extends StateNotifier<TripPreviewState> {
-  TripPreviewController({
+  factory TripPreviewController() {
+    developer.log(
+      'TripPreviewController criado sem dependências.',
+      name: 'TripPreviewController',
+    );
+    return TripPreviewController._unconfigured();
+  }
+
+  TripPreviewController.configured({
     required GetTripRoute getTripRoute,
     required GetCurrentTariff getCurrentTariff,
     required EstimateTripPrice estimateTripPrice,
     required ResolvePricingMultiplier resolvePricingMultiplier,
     required CalculateRouteBounds calculateRouteBounds,
     required TripDraft? draft,
-  })  : _getTripRoute = getTripRoute,
-        _getCurrentTariff = getCurrentTariff,
-        _estimateTripPrice = estimateTripPrice,
-        _resolvePricingMultiplier = resolvePricingMultiplier,
-        _calculateRouteBounds = calculateRouteBounds,
+  })  : _isConfigured = true,
         super(const TripPreviewState()) {
+    _getTripRoute = getTripRoute;
+    _getCurrentTariff = getCurrentTariff;
+    _estimateTripPrice = estimateTripPrice;
+    _resolvePricingMultiplier = resolvePricingMultiplier;
+    _calculateRouteBounds = calculateRouteBounds;
     unawaited(loadPreview(draft));
   }
 
-  final GetTripRoute _getTripRoute;
-  final GetCurrentTariff _getCurrentTariff;
-  final EstimateTripPrice _estimateTripPrice;
-  final ResolvePricingMultiplier _resolvePricingMultiplier;
-  final CalculateRouteBounds _calculateRouteBounds;
+  TripPreviewController._unconfigured()
+      : _isConfigured = false,
+        super(
+          const TripPreviewState(
+            isLoading: false,
+            errorMessage:
+                'Pré-visualização indisponível. Tenta novamente.',
+          ),
+        );
+
+  final bool _isConfigured;
+  late final GetTripRoute _getTripRoute;
+  late final GetCurrentTariff _getCurrentTariff;
+  late final EstimateTripPrice _estimateTripPrice;
+  late final ResolvePricingMultiplier _resolvePricingMultiplier;
+  late final CalculateRouteBounds _calculateRouteBounds;
 
   Future<void> loadPreview(TripDraft? draft) async {
+    if (!_isConfigured) {
+      developer.log(
+        'TripPreviewController sem dependências, a ignorar pedido.',
+        name: 'TripPreviewController',
+      );
+      return;
+    }
     if (draft == null ||
         draft.pickupLatitude == null ||
         draft.pickupLongitude == null ||
@@ -190,7 +217,7 @@ final tripPreviewProvider =
     StateNotifierProvider.autoDispose<TripPreviewController, TripPreviewState>(
         (ref) {
   final draft = ref.watch(tripDraftProvider);
-  final controller = TripPreviewController(
+  final controller = TripPreviewController.configured(
     getTripRoute: ref.watch(getTripRouteProvider),
     getCurrentTariff: ref.watch(getCurrentTariffProvider),
     estimateTripPrice: ref.watch(estimateTripPriceProvider),
