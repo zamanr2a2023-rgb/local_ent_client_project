@@ -37,6 +37,7 @@ import '../usecases/get_trip_events.dart';
 import '../usecases/get_trip_path_route.dart';
 import '../usecases/build_trip_receipt.dart';
 import '../usecases/is_active_trip_state.dart';
+import '../usecases/is_trip_awaiting_assignment.dart';
 import '../usecases/is_trip_accepted_or_later.dart';
 import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
@@ -176,6 +177,12 @@ final checkDriverAvailabilityProvider = Provider<CheckDriverAvailability>((
 
 final isActiveTripStateProvider = Provider<IsActiveTripState>((ref) {
   return const IsActiveTripState();
+});
+
+final isTripAwaitingAssignmentProvider = Provider<IsTripAwaitingAssignment>((
+  ref,
+) {
+  return const IsTripAwaitingAssignment();
 });
 
 final isTripAcceptedOrLaterProvider = Provider<IsTripAcceptedOrLater>((ref) {

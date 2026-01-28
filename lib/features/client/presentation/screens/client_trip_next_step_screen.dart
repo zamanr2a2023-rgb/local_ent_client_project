@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
@@ -8,12 +7,10 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../trips/domain/entities/trip.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
-import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_preview_provider.dart';
 import '../providers/trip_request_provider.dart';
+import 'client_trip_waiting_screen.dart';
 
 class ClientTripNextStepScreen extends ConsumerStatefulWidget {
   const ClientTripNextStepScreen({super.key});
@@ -26,8 +23,6 @@ class ClientTripNextStepScreen extends ConsumerStatefulWidget {
 
 class _ClientTripNextStepScreenState
     extends ConsumerState<ClientTripNextStepScreen> {
-  StreamSubscription<Trip?>? _tripSubscription;
-
   @override
   void initState() {
     super.initState();
@@ -43,10 +38,7 @@ class _ClientTripNextStepScreenState
     ref.listen<TripRequestState>(tripRequestProvider, (previous, next) {
       final trip = next.trip;
       if (trip != null && trip != previous?.trip) {
-        ref.read(tripDraftProvider.notifier).clear();
-        _startWatchingTrip(trip);
-      } else if (trip == null && previous?.trip != null) {
-        _stopWatchingTrip();
+        _navigateToWaiting(trip.id);
       }
     });
     ref.listen<TripPreviewState>(tripPreviewProvider, (previous, next) {
@@ -56,9 +48,6 @@ class _ClientTripNextStepScreenState
     });
     final failureMessage = _failureMessage(l10n, requestState.failure);
     final isLoading = requestState.isSubmitting;
-    final trip = requestState.trip;
-    final isPending = !isLoading && failureMessage == null && trip != null;
-
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tripRequestTitle)),
       body: Center(
@@ -86,15 +75,6 @@ class _ClientTripNextStepScreenState
                 AppPrimaryButton(
                   label: l10n.tripRequestRetry,
                   onPressed: _submitRequest,
-                ),
-              ],
-              if (isPending) ...[
-                const CircularProgressIndicator(),
-                const SizedBox(height: AppSpacing.s16),
-                Text(
-                  l10n.tripRequestPendingDriver,
-                  style: AppTypography.body,
-                  textAlign: TextAlign.center,
                 ),
               ],
             ],
@@ -136,65 +116,18 @@ class _ClientTripNextStepScreenState
         );
   }
 
-  void _startWatchingTrip(Trip trip) {
-    final tripId = trip.id;
-    developer.log(
-      'A iniciar observação da viagem $tripId.',
-      name: 'ClientTripNextStepScreen',
-    );
-    _tripSubscription?.cancel();
-    _tripSubscription = ref.read(watchTripByIdProvider)(tripId).listen(
-      _handleTripUpdate,
-      onError: (error, stackTrace) {
-        developer.log(
-          'Erro ao observar viagem $tripId: $error',
-          name: 'ClientTripNextStepScreen',
-          stackTrace: stackTrace,
-        );
-      },
-    );
-  }
-
-  void _stopWatchingTrip() {
-    developer.log(
-      'A terminar observação da viagem.',
-      name: 'ClientTripNextStepScreen',
-    );
-    _tripSubscription?.cancel();
-    _tripSubscription = null;
-  }
-
-  void _handleTripUpdate(Trip? trip) {
-    if (trip == null) {
-      return;
-    }
-    final isTripAcceptedOrLater = ref.read(isTripAcceptedOrLaterProvider);
-    if (!isTripAcceptedOrLater(trip.state)) {
-      return;
-    }
-    ref.read(currentTripProvider.notifier).setTrip(trip);
-    _navigateToCurrentTrip(trip);
-  }
-
-  void _navigateToCurrentTrip(Trip trip) {
+  void _navigateToWaiting(String tripId) {
     if (!mounted) {
       return;
     }
     developer.log(
-      'CRITICAL: A navegar para /client/trip/current. Estado: ${trip.state.name}.',
+      'A navegar para /client/trip/waiting. TripId: $tripId.',
       name: 'ClientTripNextStepScreen',
-      level: 1000,
     );
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/client/trip/current',
-      (route) => false,
+    Navigator.of(context).pushReplacementNamed(
+      '/client/trip/waiting',
+      arguments: ClientTripWaitingArgs(tripId: tripId),
     );
-  }
-
-  @override
-  void dispose() {
-    _tripSubscription?.cancel();
-    super.dispose();
   }
 
   String? _failureMessage(AppLocalizations l10n, TripRequestFailure? failure) {

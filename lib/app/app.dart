@@ -22,6 +22,7 @@ import '../features/client/presentation/screens/client_trip_next_step_screen.dar
 import '../features/client/presentation/screens/client_trip_pickup_screen.dart';
 import '../features/client/presentation/screens/client_trip_preview_screen.dart';
 import '../features/client/presentation/screens/client_trip_transport_screen.dart';
+import '../features/client/presentation/screens/client_trip_waiting_screen.dart';
 import '../features/client/presentation/screens/client_trips_screen.dart';
 import '../features/driver/presentation/screens/driver_home_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
@@ -137,6 +138,7 @@ class LocalTransportApp extends StatelessWidget {
         '/client/trip/transport': (_) => const ClientTripTransportScreen(),
         '/client/trip/preview': (_) => const ClientTripPreviewScreen(),
         '/client/trip/confirm': (_) => const ClientTripNextStepScreen(),
+        '/client/trip/waiting': (_) => const ClientTripWaitingScreen(),
         '/driver/daily-events': (_) => const DriverDailyEventsScreen(),
         '/driver/home': (_) => const DriverHomeScreen(),
         '/driver/trips': (_) => const DriverTripsScreen(),
