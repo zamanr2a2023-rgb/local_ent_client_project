@@ -171,6 +171,11 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
+      developer.log(
+        'A manter perfil base apenas localmente para evitar sobrescrever dados.',
+        name: 'AuthRepositoryImpl',
+      );
+      return _buildDefaultProfile(user, ProfileRole.client);
     } on FirebaseException catch (error, stackTrace) {
       developer.log(
         'Falha ao obter perfil do utilizador, a usar perfil base.',
@@ -178,6 +183,11 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
+      developer.log(
+        'A manter perfil base apenas localmente para evitar sobrescrever dados.',
+        name: 'AuthRepositoryImpl',
+      );
+      return _buildDefaultProfile(user, ProfileRole.client);
     }
     if (profile == null) {
       developer.log(
