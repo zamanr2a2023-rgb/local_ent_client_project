@@ -10,6 +10,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../reports/domain/entities/report_date_range.dart';
 import '../../../reports/domain/entities/report_query.dart';
 import '../../../reports/domain/entities/report_row.dart';
@@ -341,7 +342,7 @@ class _ReportsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final currency = NumberFormat.simpleCurrency(locale: locale);
+    final currency = euroCurrencyFormatter.forLocale(locale);
     final distanceFormat = NumberFormat('#0.0', locale);
     final intFormat = NumberFormat.decimalPattern(locale);
     final dateFormat = DateFormat.yMMMd(locale);

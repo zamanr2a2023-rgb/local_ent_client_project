@@ -8,6 +8,7 @@ import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../client/domain/entities/balance.dart';
 import '../../../client/domain/entities/balance_impact.dart';
@@ -58,8 +59,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
           );
           final dateLabel = _tripDateLabel(summary?.date, l10n);
           final statusLabel = _tripStatusLabel(l10n, trip.state);
-          final currencyFormat =
-              NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+          final locale = Localizations.localeOf(context).toString();
+          final currencyFormat = euroCurrencyFormatter.forLocale(locale);
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.s24),
             children: <Widget>[
@@ -96,8 +97,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 title: l10n.clientTripDetailReceiptTitle,
                 receipt: receipt,
                 currencyFormat: currencyFormat,
-                distanceFormat: NumberFormat('#0.0', 'pt_PT'),
-                minuteFormat: NumberFormat.decimalPattern('pt_PT'),
+                distanceFormat: NumberFormat('#0.0', locale),
+                minuteFormat: NumberFormat.decimalPattern(locale),
                 labels: _ReceiptLabels(
                   base: l10n.clientTripDetailReceiptBase,
                   distance: l10n.clientTripDetailReceiptDistance,

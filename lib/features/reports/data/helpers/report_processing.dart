@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../../../../core/services/currency_formatter.dart';
 import '../../domain/entities/report_metrics.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_row.dart';
@@ -173,7 +174,7 @@ String buildReportCsvInIsolate(Map<String, Object?> input) {
   final rows = (input[_csvRowsKey] as List)
       .cast<Map<String, Object?>>();
   final buffer = StringBuffer();
-  final currencyFormat = NumberFormat.simpleCurrency(locale: locale);
+  final currencyFormat = euroCurrencyFormatter.forLocale(locale);
   final distanceFormat = NumberFormat('#0.0', locale);
   final intFormat = NumberFormat.decimalPattern(locale);
   final dateFormat = DateFormat.yMd(locale);

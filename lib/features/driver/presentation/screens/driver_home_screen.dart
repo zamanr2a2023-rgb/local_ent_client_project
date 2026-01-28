@@ -11,6 +11,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -303,7 +304,9 @@ class DriverHomeScreen extends ConsumerWidget {
                   TextField(
                     controller: amountController,
                     decoration: InputDecoration(
-                      labelText: l10n.driverActiveTripSurchargeAmountLabel,
+                      labelText: l10n.driverActiveTripSurchargeAmountLabel(
+                        CurrencyFormatter.defaultCurrencySymbol,
+                      ),
                       errorText: showAmountError
                           ? l10n.driverActiveTripSurchargeAmountError
                           : null,

@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
@@ -8,7 +9,7 @@ class AdminAuditValueFormatter {
   AdminAuditValueFormatter({
     required this.l10n,
     required String locale,
-  }) : _currency = NumberFormat.simpleCurrency(locale: locale);
+  }) : _currency = euroCurrencyFormatter.forLocale(locale);
 
   final AppLocalizations l10n;
   final NumberFormat _currency;

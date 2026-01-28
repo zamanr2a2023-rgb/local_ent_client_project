@@ -146,7 +146,12 @@
   "driverActiveTripSurchargeAction": "Adicionar sobretaxa",
   "driverActiveTripSurchargeTitle": "Adicionar sobretaxa",
   "driverActiveTripSurchargeHint": "Indica o valor e o motivo para pedir aprovação ao cliente.",
-  "driverActiveTripSurchargeAmountLabel": "Valor (€)",
+  "driverActiveTripSurchargeAmountLabel": "Valor ({currencySymbol})",
+  "@driverActiveTripSurchargeAmountLabel": {
+    "placeholders": {
+      "currencySymbol": {}
+    }
+  },
   "driverActiveTripSurchargeReasonLabel": "Motivo",
   "driverActiveTripSurchargeAmountError": "Introduz um valor válido.",
   "driverActiveTripSurchargeReasonError": "Indica o motivo da sobretaxa.",

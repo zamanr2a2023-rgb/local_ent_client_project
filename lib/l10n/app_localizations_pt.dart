@@ -496,7 +496,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Indica o valor e o motivo para pedir aprovação ao cliente.';
 
   @override
-  String get driverActiveTripSurchargeAmountLabel => 'Valor (€)';
+  String driverActiveTripSurchargeAmountLabel(Object currencySymbol) {
+    return 'Valor ($currencySymbol)';
+  }
 
   @override
   String get driverActiveTripSurchargeReasonLabel => 'Motivo';
@@ -2376,7 +2378,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Indica o valor e o motivo para pedir aprovação ao cliente.';
 
   @override
-  String get driverActiveTripSurchargeAmountLabel => 'Valor (€)';
+  String driverActiveTripSurchargeAmountLabel(Object currencySymbol) {
+    return 'Valor ($currencySymbol)';
+  }
 
   @override
   String get driverActiveTripSurchargeReasonLabel => 'Motivo';

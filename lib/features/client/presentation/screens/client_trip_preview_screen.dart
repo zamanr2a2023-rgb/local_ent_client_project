@@ -10,6 +10,7 @@ import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
@@ -56,9 +57,10 @@ class _ClientTripPreviewScreenState
       mapBottomPadding,
     );
     final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
-    final distanceFormat = NumberFormat('#0.0', 'pt_PT');
-    final minuteFormat = NumberFormat.decimalPattern('pt_PT');
-    final currencyFormat = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
+    final locale = Localizations.localeOf(context).toString();
+    final distanceFormat = NumberFormat('#0.0', locale);
+    final minuteFormat = NumberFormat.decimalPattern(locale);
+    final currencyFormat = euroCurrencyFormatter.forLocale(locale);
     final distanceText = previewState.route == null
         ? 'A calcular'
         : '${distanceFormat.format(previewState.route!.distanceKm)} km';

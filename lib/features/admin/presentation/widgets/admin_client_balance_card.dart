@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/client_balance_summary.dart';
 
@@ -21,7 +21,7 @@ class AdminClientBalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final currency = NumberFormat.simpleCurrency(locale: locale);
+    final currency = euroCurrencyFormatter.forLocale(locale);
     final formattedBalance = currency.format(summary.balanceAmount);
     final formattedLimit = currency.format(summary.debtLimitAmount);
 
