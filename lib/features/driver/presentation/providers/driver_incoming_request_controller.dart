@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../../auth/domain/usecases/watch_auth_status.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
@@ -69,34 +70,67 @@ class DriverIncomingRequestController
     extends StateNotifier<DriverIncomingRequestState> {
   DriverIncomingRequestController({
     required this.getCurrentUserId,
+    required this.watchAuthStatus,
     required this.watchIncomingTripForDriver,
     required this.getTripRoute,
     required this.acceptAssignedTrip,
     required this.declineAssignedTrip,
   }) : super(DriverIncomingRequestState.initial()) {
-    _subscribe();
+    _listenToAuthChanges();
   }
 
   final GetCurrentUserId getCurrentUserId;
+  final WatchAuthStatus watchAuthStatus;
   final WatchIncomingTripForDriver watchIncomingTripForDriver;
   final GetTripRoute getTripRoute;
   final AcceptAssignedTrip acceptAssignedTrip;
   final DeclineAssignedTrip declineAssignedTrip;
 
   StreamSubscription<Trip?>? _subscription;
+  StreamSubscription? _authSubscription;
   String? _driverId;
 
-  void _subscribe() {
+  void _listenToAuthChanges() {
+    _authSubscription?.cancel();
+    _authSubscription = watchAuthStatus().listen(
+      (status) {
+        _handleAuthStatus();
+      },
+      onError: (error) {
+        developer.log(
+          'Erro ao observar estado de autenticação: $error',
+          name: 'DriverIncomingRequestController',
+        );
+        state = state.copyWith(
+          isLoading: false,
+          errorType: DriverIncomingRequestErrorType.loadFailed,
+        );
+      },
+    );
+    _handleAuthStatus();
+  }
+
+  void _handleAuthStatus() {
     final driverId = getCurrentUserId();
     if (driverId == null) {
-      developer.log(
-        'Sem driverId para subscrever pedidos.',
-        name: 'DriverIncomingRequestController',
-      );
+      if (_driverId == null && _subscription == null) {
+        developer.log(
+          'Sem driverId para subscrever pedidos.',
+          name: 'DriverIncomingRequestController',
+        );
+      }
+      _driverId = null;
+      _subscription?.cancel();
+      _subscription = null;
       state = state.copyWith(
         isLoading: false,
+        clearTrip: true,
+        clearRoute: true,
         errorType: DriverIncomingRequestErrorType.missingDriverId,
       );
+      return;
+    }
+    if (_driverId == driverId && _subscription != null) {
       return;
     }
     _driverId = driverId;
@@ -227,6 +261,7 @@ class DriverIncomingRequestController
   @override
   void dispose() {
     _subscription?.cancel();
+    _authSubscription?.cancel();
     super.dispose();
   }
 }
@@ -235,6 +270,7 @@ final driverIncomingRequestControllerProvider = StateNotifierProvider<
     DriverIncomingRequestController, DriverIncomingRequestState>((ref) {
   return DriverIncomingRequestController(
     getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+    watchAuthStatus: ref.watch(watchAuthStatusProvider),
     watchIncomingTripForDriver: ref.watch(watchIncomingTripForDriverProvider),
     getTripRoute: ref.watch(getTripRouteProvider),
     acceptAssignedTrip: ref.watch(acceptAssignedTripProvider),
