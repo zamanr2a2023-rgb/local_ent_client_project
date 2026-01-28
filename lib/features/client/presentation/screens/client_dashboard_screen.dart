@@ -697,26 +697,12 @@ class _QuickAccessSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    String labelFor(int index, String fallback) {
-      if (favorites.length > index) {
-        return favorites[index];
-      }
-      return fallback;
-    }
-
     final destinations = [
-      _QuickDestination(
-        label: labelFor(0, l10n.clientDashboardFavoriteHome),
-        icon: Icons.home_outlined,
-      ),
-      _QuickDestination(
-        label: labelFor(1, l10n.clientDashboardFavoriteWork),
-        icon: Icons.work_outline,
-      ),
-      _QuickDestination(
-        label: labelFor(2, l10n.clientDashboardFavoriteAirport),
-        icon: Icons.flight_outlined,
-      ),
+      for (final label in favorites)
+        _QuickDestination(
+          label: label,
+          icon: _iconForDestination(label, l10n),
+        ),
       _QuickDestination(
         label: l10n.clientDashboardFavoriteAdd,
         icon: Icons.add,
@@ -738,14 +724,20 @@ class _QuickAccessSection extends StatelessWidget {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: destinations.length,
-                    separatorBuilder: (_, __) =>
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s4,
+                    ),
+                    separatorBuilder: (context, index) =>
                         const SizedBox(width: AppSpacing.s8),
                     itemBuilder: (context, index) {
                       final destination = destinations[index];
-                      return AssistChip(
+                      return ActionChip(
                         label: Text(destination.label),
-                        avatar: Icon(destination.icon, size: 18),
+                        avatar: destination.icon == null
+                            ? null
+                            : Icon(destination.icon, size: 18),
                         onPressed: () => onFavoriteTap(destination.label),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
                       );
                     },
                   ),
@@ -793,5 +785,18 @@ class _QuickDestination {
   const _QuickDestination({required this.label, required this.icon});
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
+}
+
+IconData? _iconForDestination(String label, AppLocalizations l10n) {
+  if (label == l10n.clientDashboardFavoriteHome) {
+    return Icons.home_outlined;
+  }
+  if (label == l10n.clientDashboardFavoriteWork) {
+    return Icons.work_outline;
+  }
+  if (label == l10n.clientDashboardFavoriteAirport) {
+    return Icons.flight_outlined;
+  }
+  return null;
 }
