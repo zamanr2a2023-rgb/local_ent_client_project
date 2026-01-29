@@ -20,6 +20,7 @@ class UserProfileFirestoreMapper {
       role: role,
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
+      photoUrl: json['photoUrl'] as String?,
       isActive: json['isActive'] as bool? ?? false,
       discountPercentGlobal:
           (json['discountPercentGlobal'] as num?)?.toDouble(),
