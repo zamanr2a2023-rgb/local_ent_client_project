@@ -4,6 +4,7 @@ import '../repositories/notification_event_repository.dart';
 import '../repositories/notification_token_repository.dart';
 import '../usecases/listen_notification_events.dart';
 import '../usecases/register_notification_token.dart';
+import '../usecases/remove_notification_token.dart';
 
 final notificationTokenRepositoryProvider =
     Provider<NotificationTokenRepository>((ref) {
@@ -18,6 +19,13 @@ final notificationEventRepositoryProvider =
 final registerNotificationTokenProvider =
     Provider<RegisterNotificationToken>((ref) {
   return RegisterNotificationToken(
+    ref.watch(notificationTokenRepositoryProvider),
+  );
+});
+
+final removeNotificationTokenProvider =
+    Provider<RemoveNotificationToken>((ref) {
+  return RemoveNotificationToken(
     ref.watch(notificationTokenRepositoryProvider),
   );
 });

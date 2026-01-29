@@ -2038,16 +2038,12 @@ async function notifyDriver(
     return;
   }
 
-  await messaging.sendEachForMulticast({
+  await sendMulticastNotification({
+    userId: driverId,
     tokens,
-    notification: {
-      title: message.title,
-      body: message.body,
-    },
-    data: message.data,
+    message,
+    context: "driver",
   });
-
-  logger.info("Driver notification sent.", { driverId, tokens: tokens.length });
 }
 
 async function fetchUserName(userId: string): Promise<string | null> {
@@ -2141,20 +2137,20 @@ async function notifyClientUnfulfilled(
     ? "Sem motoristas disponíveis neste momento."
     : "Não foi possível encontrar um motorista disponível.";
 
-  await messaging.sendEachForMulticast({
+  await sendMulticastNotification({
+    userId: clientId,
     tokens,
-    notification: {
+    message: {
       title,
       body,
+      data: {
+        tripId,
+        type: "client.trip_unfulfilled",
+        ...(reason ? { unfulfilledReason: reason } : {}),
+      },
     },
-    data: {
-      tripId,
-      type: "client.trip_unfulfilled",
-      ...(reason ? { unfulfilledReason: reason } : {}),
-    },
+    context: "client.trip_unfulfilled",
   });
-
-  logger.info("Client unfulfilled notification sent.", { clientId, tripId });
 }
 
 async function notifyClientReservationFailed(
@@ -2170,18 +2166,15 @@ async function notifyClientReservationFailed(
     return;
   }
 
-  await messaging.sendEachForMulticast({
+  await sendMulticastNotification({
+    userId: clientId,
     tokens,
-    notification: {
+    message: {
       title: "Reserva falhada",
       body: "Não foi possível ativar a tua reserva para hoje.",
+      data: { reservationId },
     },
-    data: { reservationId },
-  });
-
-  logger.info("Client reservation failed notification sent.", {
-    clientId,
-    reservationId,
+    context: "client.reservation_failed",
   });
 }
 
@@ -2198,26 +2191,113 @@ async function fetchDriverIdsForAlerts(): Promise<string[]> {
 }
 
 async function fetchUserTokens(userId: string): Promise<string[]> {
-  const snapshot = await firestore.doc(`users/${userId}`).get();
-  const data = snapshot.data();
-  if (!data) {
+  const snapshot = await firestore
+    .collection(`users/${userId}/fcmTokens`)
+    .where("enabled", "==", true)
+    .get();
+  if (snapshot.empty) {
     return [];
   }
-
-  const tokens: string[] = [];
-  const singleToken = data.fcmToken;
-  const multiTokens = data.fcmTokens ?? data.notificationTokens;
-  if (typeof singleToken === "string" && singleToken.length > 0) {
-    tokens.push(singleToken);
-  }
-  if (Array.isArray(multiTokens)) {
-    multiTokens.forEach((token) => {
-      if (typeof token === "string" && token.length > 0) {
-        tokens.push(token);
+  return snapshot.docs
+    .map((doc) => {
+      const data = doc.data();
+      if (typeof doc.id === "string" && doc.id.length > 0) {
+        return doc.id;
       }
-    });
-  }
-  return tokens;
+      const token = data.token;
+      return typeof token === "string" ? token : "";
+    })
+    .filter((token) => token.length > 0);
+}
+
+const INVALID_TOKEN_ERROR_CODES = new Set([
+  "messaging/registration-token-not-registered",
+  "messaging/invalid-argument",
+]);
+
+type MulticastMessagePayload = {
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+};
+
+async function sendMulticastNotification(params: {
+  userId: string;
+  tokens: string[];
+  message: MulticastMessagePayload;
+  context: string;
+}): Promise<void> {
+  const { userId, tokens, message, context } = params;
+  const response = await messaging.sendEachForMulticast({
+    tokens,
+    notification: {
+      title: message.title,
+      body: message.body,
+    },
+    data: message.data,
+  });
+
+  logger.info("Multicast notification dispatched.", {
+    context,
+    userId,
+    tokenCount: tokens.length,
+    successCount: response.successCount,
+    failureCount: response.failureCount,
+  });
+
+  await cleanupInvalidTokens({
+    userId,
+    tokens,
+    responses: response.responses,
+    context,
+  });
+}
+
+async function cleanupInvalidTokens(params: {
+  userId: string;
+  tokens: string[];
+  responses: admin.messaging.SendResponse[];
+  context: string;
+}): Promise<void> {
+  const { userId, tokens, responses, context } = params;
+  const cleanupTargets = responses
+    .map((response, index) => ({
+      response,
+      token: tokens[index],
+    }))
+    .filter(({ response }) => !response.success && response.error);
+
+  await Promise.all(
+    cleanupTargets.map(async ({ response, token }) => {
+      const errorCode = response.error?.code;
+      if (!errorCode || !INVALID_TOKEN_ERROR_CODES.has(errorCode)) {
+        logger.warn("Notification send failure.", {
+          context,
+          userId,
+          token,
+          errorCode,
+        });
+        return;
+      }
+      try {
+        await firestore.doc(`users/${userId}/fcmTokens/${token}`).delete();
+        logger.info("Removed invalid notification token.", {
+          context,
+          userId,
+          token,
+          errorCode,
+        });
+      } catch (error) {
+        logger.error("Failed to remove invalid notification token.", {
+          context,
+          userId,
+          token,
+          errorCode,
+          error,
+        });
+      }
+    }),
+  );
 }
 
 async function updateDriverAvailability(

@@ -12,6 +12,7 @@ import '../usecases/sign_out.dart';
 import '../usecases/watch_auth_status.dart';
 import '../usecases/logout_user.dart';
 import '../../../driver/domain/providers/driver_domain_providers.dart';
+import '../../../notifications/domain/providers/notification_domain_providers.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   throw UnimplementedError('AuthRepository deve ser fornecido.');
@@ -56,6 +57,7 @@ final logoutUserProvider = Provider<LogoutUser>((ref) {
     getProfileRole: ref.watch(getProfileRoleProvider),
     getCurrentUserId: ref.watch(getCurrentUserIdProvider),
     cleanupDriverSession: ref.watch(cleanupDriverSessionProvider),
+    removeNotificationToken: ref.watch(removeNotificationTokenProvider),
   );
 });
 
