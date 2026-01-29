@@ -343,8 +343,6 @@ export const requestTrip = onCall(
   },
 );
 
-export { backfillTripCanonicalFields } from "./trip_canonical_fields_migration";
-
 export const assignDriverOnTripCreation = onDocumentCreated(
   {
     document: "trips/{tripId}",
