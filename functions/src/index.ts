@@ -11,6 +11,7 @@ import { setGlobalOptions } from "firebase-functions";
 import {
   onDocumentCreated,
   onDocumentUpdated,
+  onDocumentWritten,
 } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -65,6 +66,8 @@ const ACTIVE_TRIP_STATUSES = [
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
+const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
+const VEHICLE_DRIVER_ASSIGNMENT_COLLECTION = "vehicleDriverAssignments";
 
 type Coordinates = {
   latitude: number;
@@ -492,6 +495,59 @@ export const syncDriverProfileToStatusOnUpdate = onDocumentUpdated(
     });
     logger.info("Driver profile synced to status on update.", {
       driverId,
+    });
+  },
+);
+
+export const syncVehicleDriverAssignmentIndex = onDocumentWritten(
+  {
+    document: `${DRIVER_VEHICLE_ASSIGNMENT_COLLECTION}/{driverId}`,
+    region: "europe-west1",
+  },
+  async (event) => {
+    const driverId = event.params.driverId;
+    const change = event.data;
+    if (!change) {
+      logger.warn("Driver assignment missing on write for index sync.", {
+        driverId,
+      });
+      return;
+    }
+
+    const beforeVehicleId = change.before.data()?.vehicleId;
+    const afterVehicleId = change.after.data()?.vehicleId;
+    const indexCollection = firestore.collection(
+      VEHICLE_DRIVER_ASSIGNMENT_COLLECTION,
+    );
+
+    if (
+      typeof beforeVehicleId === "string" &&
+      beforeVehicleId.length > 0 &&
+      beforeVehicleId !== afterVehicleId
+    ) {
+      await indexCollection.doc(beforeVehicleId).delete();
+      logger.info("Vehicle assignment index cleared.", {
+        driverId,
+        vehicleId: beforeVehicleId,
+      });
+    }
+
+    if (typeof afterVehicleId !== "string" || afterVehicleId.length === 0) {
+      logger.info("Driver vehicle assignment removed.", { driverId });
+      return;
+    }
+
+    await indexCollection.doc(afterVehicleId).set(
+      {
+        driverId,
+        vehicleId: afterVehicleId,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    logger.info("Vehicle assignment index updated.", {
+      driverId,
+      vehicleId: afterVehicleId,
     });
   },
 );
@@ -1376,33 +1432,26 @@ async function fetchActiveVehicleIdForDriver(
   driverId: string,
 ): Promise<string | null> {
   const assignmentSnapshot = await firestore
-    .doc(`driverVehicleAssignments/${driverId}`)
+    .doc(`${DRIVER_VEHICLE_ASSIGNMENT_COLLECTION}/${driverId}`)
     .get();
   const assignmentVehicleId = assignmentSnapshot.data()?.vehicleId;
-  const profileSnapshot = await firestore.doc(`users/${driverId}`).get();
-  const profileVehicleId = profileSnapshot.data()?.vehicleId;
-  const candidateIds = [assignmentVehicleId, profileVehicleId].filter(
-    (value): value is string => typeof value === "string" && value.length > 0,
-  );
-
-  for (const vehicleId of candidateIds) {
-    const vehicleSnapshot = await firestore.doc(`vehicles/${vehicleId}`).get();
-    const vehicleData = vehicleSnapshot.data();
-    if (vehicleData?.isActive === true) {
-      return vehicleId;
-    }
+  if (typeof assignmentVehicleId !== "string" || assignmentVehicleId.length === 0) {
+    logger.info("Driver missing vehicle assignment.", { driverId });
+    return null;
   }
 
-  const fallbackSnapshot = await firestore
-    .collection("vehicles")
-    .where("driverId", "==", driverId)
-    .where("isActive", "==", true)
-    .limit(1)
+  const vehicleSnapshot = await firestore
+    .doc(`vehicles/${assignmentVehicleId}`)
     .get();
-  if (!fallbackSnapshot.empty) {
-    return fallbackSnapshot.docs[0].id;
+  const vehicleData = vehicleSnapshot.data();
+  if (vehicleData?.isActive === true) {
+    return assignmentVehicleId;
   }
 
+  logger.info("Assigned vehicle inactive or missing.", {
+    driverId,
+    vehicleId: assignmentVehicleId,
+  });
   return null;
 }
 
