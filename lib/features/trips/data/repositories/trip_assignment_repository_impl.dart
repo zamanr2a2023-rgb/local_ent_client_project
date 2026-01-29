@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
-import '../../../../core/data/geo/geohash_query_bounds.dart';
+import '../../../../core/data/firebase/realtime_db_service.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_event.dart';
 import '../../domain/entities/trip_state.dart';
@@ -16,12 +16,14 @@ import '../mappers/trip_event_firestore_mapper.dart';
 class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   TripAssignmentRepositoryImpl(
     this._firestoreService,
+    this._realtimeDbService,
     this._mapper,
     this._eventMapper,
     this._stateMachine,
   );
 
   final FirestoreService _firestoreService;
+  final RealtimeDbService _realtimeDbService;
   final TripFirestoreMapper _mapper;
   final TripEventFirestoreMapper _eventMapper;
   final TripStateMachine _stateMachine;
@@ -50,14 +52,15 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   static const _averageSpeedKmh = 35.0;
   static const _minReservationWindowMinutes = 15;
   static const _driverSearchRadiusKm = 12.0;
-  static const _driverCandidatePageSize = 25;
   static const _driverCandidateFetchLimit = 60;
-  static const _driverLocationCollection = 'driverLocations';
+  static const _driverStatusCollection = 'driverStatus';
+  static const _driverLocationPath = 'driverLocations';
+  static const _locationStaleThreshold = Duration(minutes: 2);
 
   @override
   Future<bool> hasAvailableDrivers() async {
     final availableDrivers = await _firestoreService.getCollectionQuery<String>(
-      path: _driverLocationCollection,
+      path: _driverStatusCollection,
       queryBuilder: (collection) => collection
           .where('isActive', isEqualTo: true)
           .where('availability', isEqualTo: true)
@@ -333,61 +336,73 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   Future<List<_DriverLocationSnapshot>> _fetchNearbyDriverLocations(
     Trip trip,
   ) async {
-    final bounds = GeoHashQueryBounds.fromCoordinates(
-      latitude: trip.pickup.latitude,
-      longitude: trip.pickup.longitude,
-      radiusKm: _driverSearchRadiusKm,
-    );
     developer.log(
-      'A procurar motoristas perto da viagem ${trip.id} com geohash '
-      '${bounds.hash} (precisão ${bounds.precision}).',
+      'A procurar motoristas perto da viagem ${trip.id} via RTDB.',
+      name: 'TripAssignmentRepositoryImpl',
+    );
+    final availableDriverIds = await _firestoreService.getCollectionQuery<String>(
+      path: _driverStatusCollection,
+      queryBuilder: (collection) => collection
+          .where('isActive', isEqualTo: true)
+          .where('availability', isEqualTo: true)
+          .where('isAvailable', isEqualTo: true)
+          .limit(_driverCandidateFetchLimit),
+      fromFirestore: (json, id) => id,
+    );
+    if (availableDriverIds.isEmpty) {
+      developer.log(
+        'Sem motoristas disponíveis para a viagem ${trip.id}.',
+        name: 'TripAssignmentRepositoryImpl',
+      );
+      return <_DriverLocationSnapshot>[];
+    }
+    developer.log(
+      'Motoristas disponíveis encontrados: ${availableDriverIds.length}.',
       name: 'TripAssignmentRepositoryImpl',
     );
     final candidates = <_DriverLocationSnapshot>[];
-    DocumentSnapshot<Map<String, dynamic>>? lastDocument;
-    while (candidates.length < _driverCandidateFetchLimit) {
-      final snapshot = await _firestoreService.getCollectionQuerySnapshot(
-        path: _driverLocationCollection,
-        queryBuilder: (collection) {
-          var query = collection
-              .orderBy('geohash')
-              .startAt([bounds.start])
-              .endAt([bounds.end])
-              .where('isActive', isEqualTo: true)
-              .where('availability', isEqualTo: true)
-              .where('isAvailable', isEqualTo: true)
-              .limit(_driverCandidatePageSize);
-          if (lastDocument != null) {
-            query = query.startAfterDocument(lastDocument);
-          }
-          return query;
-        },
-      );
-      if (snapshot.docs.isEmpty) {
-        break;
-      }
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final location = _parseLocation(data);
-        if (location == null) {
-          continue;
-        }
-        candidates.add(
-          _DriverLocationSnapshot(
-            id: doc.id,
-            latitude: location.latitude,
-            longitude: location.longitude,
-          ),
+    final locationSnapshots = await Future.wait(
+      availableDriverIds.map((driverId) async {
+        final payload = await _realtimeDbService.fetchValue(
+          '$_driverLocationPath/$driverId',
         );
-        if (candidates.length >= _driverCandidateFetchLimit) {
-          break;
+        final location = _parseRealtimeLocation(payload);
+        if (location == null) {
+          developer.log(
+            'Sem localização RTDB válida para o condutor $driverId.',
+            name: 'TripAssignmentRepositoryImpl',
+          );
+          return null;
         }
-      }
-      lastDocument = snapshot.docs.last;
-      if (snapshot.docs.length < _driverCandidatePageSize) {
-        break;
-      }
-    }
+        if (location.updatedAt != null) {
+          final now = DateTime.now();
+          if (now.difference(location.updatedAt!) > _locationStaleThreshold) {
+            developer.log(
+              'Localização RTDB desatualizada para o condutor $driverId.',
+              name: 'TripAssignmentRepositoryImpl',
+            );
+            return null;
+          }
+        }
+        final distanceKm = _haversineKm(
+          trip.pickup.latitude,
+          trip.pickup.longitude,
+          location.latitude,
+          location.longitude,
+        );
+        if (distanceKm > _driverSearchRadiusKm) {
+          return null;
+        }
+        return _DriverLocationSnapshot(
+          id: driverId,
+          latitude: location.latitude,
+          longitude: location.longitude,
+        );
+      }),
+    );
+    candidates.addAll(
+      locationSnapshots.whereType<_DriverLocationSnapshot>(),
+    );
     developer.log(
       'Motoristas próximos encontrados: ${candidates.length}.',
       name: 'TripAssignmentRepositoryImpl',
@@ -395,17 +410,35 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     return candidates;
   }
 
-  _DriverLocation? _parseLocation(Map<String, dynamic>? payload) {
+  _DriverLocation? _parseRealtimeLocation(Map<String, dynamic>? payload) {
     if (payload == null) {
       return null;
     }
-    final latitude = payload['latitude'] ?? payload['lat'];
-    final longitude = payload['longitude'] ?? payload['lng'];
-    if (latitude is num && longitude is num) {
-      return _DriverLocation(
-        latitude: latitude.toDouble(),
-        longitude: longitude.toDouble(),
-      );
+    final latitude = payload['lat'] ?? payload['latitude'];
+    final longitude = payload['lng'] ?? payload['longitude'];
+    if (latitude is! num || longitude is! num) {
+      return null;
+    }
+    return _DriverLocation(
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+      updatedAt: _parseEpochTimestamp(payload['ts'] ?? payload['updatedAt']),
+    );
+  }
+
+  DateTime? _parseEpochTimestamp(Object? value) {
+    if (value is num) {
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+    }
+    if (value is String) {
+      final parsed = int.tryParse(value);
+      if (parsed != null) {
+        return DateTime.fromMillisecondsSinceEpoch(parsed);
+      }
+      return DateTime.tryParse(value);
+    }
+    if (value is DateTime) {
+      return value;
     }
     return null;
   }
@@ -603,8 +636,10 @@ class _DriverLocation {
   const _DriverLocation({
     required this.latitude,
     required this.longitude,
+    required this.updatedAt,
   });
 
   final double latitude;
   final double longitude;
+  final DateTime? updatedAt;
 }
