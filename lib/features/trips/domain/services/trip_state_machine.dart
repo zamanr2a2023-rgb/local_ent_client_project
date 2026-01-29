@@ -8,15 +8,32 @@ class TripStateMachine {
     TripState.requested: {
       TripState.driverAssignedWaitingAcceptance,
       TripState.noDriversAvailable,
+      TripState.cancelledByClient,
+      TripState.cancelledByDriver,
     },
     TripState.driverAssignedWaitingAcceptance: {
       TripState.driverAccepted,
       TripState.driverDeclined,
       TripState.noDriversAvailable,
+      TripState.cancelledByClient,
+      TripState.cancelledByDriver,
     },
-    TripState.driverAccepted: {TripState.driverEnRoute},
-    TripState.driverEnRoute: {TripState.driverArrived},
-    TripState.driverArrived: {TripState.inTrip},
+    TripState.driverAccepted: {
+      TripState.driverEnRoute,
+      TripState.cancelledByClient,
+      TripState.cancelledByDriver,
+    },
+    TripState.driverEnRoute: {
+      TripState.driverArrived,
+      TripState.cancelledByClient,
+      TripState.cancelledByDriver,
+    },
+    TripState.driverArrived: {
+      TripState.inTrip,
+      TripState.cancelledByClient,
+      TripState.cancelledByDriver,
+      TripState.noShow,
+    },
     TripState.inTrip: {TripState.arrivedDestination},
     TripState.arrivedDestination: {TripState.extensionWindow},
     TripState.extensionWindow: {TripState.completed},
@@ -24,8 +41,12 @@ class TripStateMachine {
     TripState.driverDeclined: {
       TripState.driverAssignedWaitingAcceptance,
       TripState.noDriversAvailable,
+      TripState.cancelledByClient,
     },
     TripState.noDriversAvailable: {},
+    TripState.cancelledByClient: {},
+    TripState.cancelledByDriver: {},
+    TripState.noShow: {},
     TripState.chargeApplied: {},
   };
 
@@ -43,6 +64,9 @@ class TripStateMachine {
       return true;
     }
     return state == TripState.chargeApplied ||
-        state == TripState.noDriversAvailable;
+        state == TripState.noDriversAvailable||
+      state == TripState.cancelledByClient ||
+      state == TripState.cancelledByDriver ||
+      state == TripState.noShow;
   }
 }

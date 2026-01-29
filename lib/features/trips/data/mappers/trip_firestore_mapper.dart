@@ -24,7 +24,11 @@ class TripFirestoreMapper {
   const TripFirestoreMapper();
 
   Trip fromJson(Map<String, dynamic> json, {required String id}) {
-    final state = _mapState(json['status'] ?? json['state']);
+    final cancellationInfo = _mapCancellationInfo(json);
+    final state = _mapState(
+      json['status'] ?? json['state'],
+      cancellationInfo: cancellationInfo,
+    );
     return Trip(
       id: id,
       state: state,
@@ -36,7 +40,7 @@ class TripFirestoreMapper {
       meteringSnapshot: _mapMeteringSnapshot(json['meteringSnapshot']),
       timestamps: _mapTimestamps(json),
       extensionRequest: _mapExtensionRequest(json),
-      cancellationInfo: _mapCancellationInfo(json),
+      cancellationInfo: cancellationInfo,
       surchargeRequest: _mapSurchargeRequest(json['manualSurcharge']),
       payment: _mapPayment(json, state),
       receipt: _mapReceipt(json['receipt']),
@@ -413,7 +417,10 @@ class TripFirestoreMapper {
     return {};
   }
 
-  TripState _mapState(Object? value) {
+  TripState _mapState(
+    Object? value, {
+    TripCancellationInfo? cancellationInfo,
+  }) {
     final raw = value?.toString();
     switch (raw?.toLowerCase()) {
       case 'requested':
@@ -448,8 +455,20 @@ class TripFirestoreMapper {
       case 'charged':
       case 'charge_applied':
         return TripState.chargeApplied;
+      case 'cancelled_by_client':
+        return TripState.cancelledByClient;
+      case 'cancelled_by_driver':
+        return TripState.cancelledByDriver;
+      case 'no_show':
+        return TripState.noShow;
       case 'cancelled':
-        return TripState.completed;
+        if (cancellationInfo?.type == TripCancellationType.noShow) {
+          return TripState.noShow;
+        }
+        if (cancellationInfo?.actor == TripCancellationActor.driver) {
+          return TripState.cancelledByDriver;
+        }
+        return TripState.cancelledByClient;
       default:
         return TripState.requested;
     }
@@ -576,6 +595,12 @@ class TripFirestoreMapper {
         return 'COMPLETED';
       case TripState.chargeApplied:
         return 'CHARGE_APPLIED';
+      case TripState.cancelledByClient:
+        return 'CANCELLED_BY_CLIENT';
+      case TripState.cancelledByDriver:
+        return 'CANCELLED_BY_DRIVER';
+      case TripState.noShow:
+        return 'NO_SHOW';
     }
   }
 

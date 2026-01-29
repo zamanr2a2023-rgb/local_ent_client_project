@@ -415,6 +415,24 @@ abstract class AppLocalizations {
   /// **'Janela de extensão ativa'**
   String get clientDashboardCurrentTripStatusExtensionWindow;
 
+  /// No description provided for @clientDashboardCurrentTripStatusCancelledByClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelado pelo cliente'**
+  String get clientDashboardCurrentTripStatusCancelledByClient;
+
+  /// No description provided for @clientDashboardCurrentTripStatusCancelledByDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelado pelo motorista'**
+  String get clientDashboardCurrentTripStatusCancelledByDriver;
+
+  /// No description provided for @clientDashboardCurrentTripStatusNoShow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente não compareceu'**
+  String get clientDashboardCurrentTripStatusNoShow;
+
   /// No description provided for @clientDashboardCurrentTripStatusCompleted.
   ///
   /// In pt_PT, this message translates to:
@@ -1290,6 +1308,24 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Janela de extensão'**
   String get driverActiveTripStatusExtensionWindow;
+
+  /// No description provided for @driverActiveTripStatusCancelledByClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelada pelo cliente'**
+  String get driverActiveTripStatusCancelledByClient;
+
+  /// No description provided for @driverActiveTripStatusCancelledByDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelada pelo motorista'**
+  String get driverActiveTripStatusCancelledByDriver;
+
+  /// No description provided for @driverActiveTripStatusNoShow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente não compareceu'**
+  String get driverActiveTripStatusNoShow;
 
   /// No description provided for @driverActiveTripMissingDriverId.
   ///
@@ -3606,6 +3642,24 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Janela de extensão'**
   String get driverTripsStatusExtensionWindow;
+
+  /// No description provided for @driverTripsStatusCancelledByClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelada pelo cliente'**
+  String get driverTripsStatusCancelledByClient;
+
+  /// No description provided for @driverTripsStatusCancelledByDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelada pelo motorista'**
+  String get driverTripsStatusCancelledByDriver;
+
+  /// No description provided for @driverTripsStatusNoShow.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente não compareceu'**
+  String get driverTripsStatusNoShow;
 
   /// No description provided for @driverTripsStatusCompleted.
   ///

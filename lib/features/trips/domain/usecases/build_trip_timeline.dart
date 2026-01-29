@@ -3,6 +3,9 @@ import 'dart:developer' as developer;
 import '../entities/trip.dart';
 import '../entities/trip_event.dart';
 import '../entities/trip_event_type.dart';
+import '../entities/trip_cancellation_actor.dart';
+import '../entities/trip_cancellation_info.dart';
+import '../entities/trip_cancellation_type.dart';
 import '../entities/trip_state.dart';
 import '../entities/trip_timeline_entry.dart';
 
@@ -54,6 +57,12 @@ class BuildTripTimeline {
     addEntry(TripState.arrivedDestination, timestamps.arrivedDestinationAt);
     addEntry(TripState.extensionWindow, timestamps.extensionWindowAt);
     addEntry(TripState.completed, timestamps.completedAt);
+    if (timestamps.cancelledAt != null) {
+      addEntry(
+        _cancellationState(trip.cancellationInfo),
+        timestamps.cancelledAt,
+      );
+    }
 
     if (entries.isEmpty && timestamps.createdAt != null) {
       entries.add(
@@ -65,5 +74,16 @@ class BuildTripTimeline {
     }
 
     return entries;
+  }
+
+  TripState _cancellationState(TripCancellationInfo? info) {
+    if (info?.type == TripCancellationType.noShow) {
+      return TripState.noShow;
+    }
+    if (info?.actor == TripCancellationActor.driver ||
+        info?.type == TripCancellationType.driver) {
+      return TripState.cancelledByDriver;
+    }
+    return TripState.cancelledByClient;
   }
 }

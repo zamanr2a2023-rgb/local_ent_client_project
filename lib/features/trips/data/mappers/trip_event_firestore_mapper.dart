@@ -69,8 +69,14 @@ class TripEventFirestoreMapper {
       case 'charged':
       case 'charge_applied':
         return TripState.chargeApplied;
+      case 'cancelled_by_client':
+        return TripState.cancelledByClient;
+      case 'cancelled_by_driver':
+        return TripState.cancelledByDriver;
+      case 'no_show':
+        return TripState.noShow;
       case 'cancelled':
-        return TripState.completed;
+        return TripState.cancelledByClient;
       default:
         return TripState.requested;
     }
@@ -102,6 +108,12 @@ class TripEventFirestoreMapper {
         return 'completed';
       case TripState.chargeApplied:
         return 'charge_applied';
+      case TripState.cancelledByClient:
+        return 'cancelled_by_client';
+      case TripState.cancelledByDriver:
+        return 'cancelled_by_driver';
+      case TripState.noShow:
+        return 'no_show';
     }
   }
 

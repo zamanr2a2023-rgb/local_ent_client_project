@@ -283,14 +283,38 @@ class TripRepositoryImpl implements TripRepository {
     String? reason,
   }) {
     final path = _tripPath(tripId);
+    final cancellationState = _cancellationState(actor, type);
     developer.log(
-      'A cancelar viagem em $path por $actor.',
+      'A cancelar viagem em $path por $actor ($cancellationState).',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.updateDocument(
-      path: path,
-      data: {
-        'status': 'CANCELLED',
+    return _firestoreService.runTransaction((transaction) async {
+      final docRef = _firestoreService.document(path);
+      final snapshot = await transaction.get(docRef);
+      if (!snapshot.exists) {
+        developer.log(
+          'Documento inexistente para cancelamento em $path.',
+          name: 'TripRepositoryImpl',
+        );
+        throw StateError('Trip not found');
+      }
+      final data = snapshot.data();
+      if (data == null) {
+        developer.log(
+          'Dados vazios para cancelamento em $path.',
+          name: 'TripRepositoryImpl',
+        );
+        throw StateError('Trip data missing');
+      }
+      final currentState = _mapper.fromJson(data, id: tripId).state;
+      final eventId =
+          _firestoreService.generateDocumentId('tripEvents/$tripId/events');
+      final eventRef = _firestoreService.document(
+        _eventPath(tripId, eventId),
+      );
+
+      transaction.update(docRef, {
+        'status': _mapper.stateToValue(cancellationState),
         'cancelledAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
         'cancellation': {
@@ -299,8 +323,15 @@ class TripRepositoryImpl implements TripRepository {
           'feeCents': feeCents,
           if (reason != null && reason.isNotEmpty) 'reason': reason,
         },
-      },
-    );
+      });
+      transaction.set(eventRef, {
+        'fromState': _eventStateToValue(currentState),
+        'toState': _eventStateToValue(cancellationState),
+        'actorId': _mapper.cancellationActorToValue(actor),
+        'eventType': _eventTypeToValue(TripEventType.stateTransition),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    });
   }
 
   @override
@@ -637,6 +668,9 @@ class TripRepositoryImpl implements TripRepository {
           TripState.completed,
           TripState.chargeApplied,
           TripState.noDriversAvailable,
+          TripState.cancelledByClient,
+          TripState.cancelledByDriver,
+          TripState.noShow,
         ]);
         break;
     }
@@ -703,6 +737,26 @@ class TripRepositoryImpl implements TripRepository {
         return 'completed';
       case TripState.chargeApplied:
         return 'charge_applied';
+      case TripState.cancelledByClient:
+        return 'cancelled_by_client';
+      case TripState.cancelledByDriver:
+        return 'cancelled_by_driver';
+      case TripState.noShow:
+        return 'no_show';
     }
+  }
+
+  TripState _cancellationState(
+    TripCancellationActor actor,
+    TripCancellationType type,
+  ) {
+    if (type == TripCancellationType.noShow) {
+      return TripState.noShow;
+    }
+    if (type == TripCancellationType.driver ||
+        actor == TripCancellationActor.driver) {
+      return TripState.cancelledByDriver;
+    }
+    return TripState.cancelledByClient;
   }
 }

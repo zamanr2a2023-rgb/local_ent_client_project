@@ -38,6 +38,9 @@ class BuildClientTripSummary {
       case TripState.completed:
       case TripState.chargeApplied:
       case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
         return ClientTripStatus.completed;
     }
   }
@@ -80,7 +83,11 @@ class BuildClientTripSummary {
   bool _isChargeApplied(TripState state, TripCancellationInfo? cancellation) {
     return cancellation != null &&
         cancellation.feeCents > 0 &&
-        (state == TripState.completed || state == TripState.chargeApplied);
+        (state == TripState.completed ||
+            state == TripState.chargeApplied ||
+            state == TripState.cancelledByClient ||
+            state == TripState.cancelledByDriver ||
+            state == TripState.noShow);
   }
 
   bool _isMeaningfulCost(int? value) {

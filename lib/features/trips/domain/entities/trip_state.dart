@@ -9,6 +9,9 @@ enum TripState {
   inTrip,
   arrivedDestination,
   extensionWindow,
+  cancelledByClient,
+  cancelledByDriver,
+  noShow,
   completed,
   chargeApplied,
 }
