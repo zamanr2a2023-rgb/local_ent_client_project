@@ -166,6 +166,73 @@ service cloud.firestore {
               >= resource.data.manualSurcharge.respondedAt));
     }
 
+    function isNumber(value) {
+      return value is number;
+    }
+
+    function isValidLatitude(data) {
+      return !data.keys().hasAny(['latitude'])
+        || (isNumber(data.latitude)
+          && data.latitude >= -90
+          && data.latitude <= 90);
+    }
+
+    function isValidLongitude(data) {
+      return !data.keys().hasAny(['longitude'])
+        || (isNumber(data.longitude)
+          && data.longitude >= -180
+          && data.longitude <= 180);
+    }
+
+    function isValidGeohash(data) {
+      return !data.keys().hasAny(['geohash'])
+        || (data.geohash is string
+          && data.geohash.size() >= 1
+          && data.geohash.size() <= 12);
+    }
+
+    function isValidUpdatedAt(data) {
+      return !data.keys().hasAny(['updatedAt'])
+        || data.updatedAt is timestamp;
+    }
+
+    function isDriverLocationPayloadValid() {
+      return isValidLatitude(request.resource.data)
+        && isValidLongitude(request.resource.data)
+        && isValidGeohash(request.resource.data)
+        && isValidUpdatedAt(request.resource.data);
+    }
+
+    function isTripStatusActiveForClient(trip) {
+      return trip.status in [
+        'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
+        'DRIVER_ACCEPTED',
+        'DRIVER_EN_ROUTE',
+        'DRIVER_ARRIVED',
+        'IN_TRIP',
+        'ARRIVED_DESTINATION',
+        'EXTENSION_WINDOW',
+        'COMPLETED',
+        'CHARGE_APPLIED'
+      ];
+    }
+
+    function isTripAssignedToClientDriver(trip, driverId) {
+      return trip != null
+        && tripClientId(trip) == request.auth.uid
+        && tripDriverId(trip) == driverId
+        && isTripStatusActiveForClient(trip);
+    }
+
+    function canClientAccessDriverData(driverId, activeTripId) {
+      return isSignedIn()
+        && activeTripId != null
+        && isTripAssignedToClientDriver(
+          get(/databases/$(database)/documents/trips/$(activeTripId)).data,
+          driverId
+        );
+    }
+
     function areTripTimestampsValid() {
       return isTimestampForward('createdAt')
         && isTimestampForward('requestedAt')
@@ -298,10 +365,23 @@ service cloud.firestore {
     }
 
     match /driverStatus/{driverId} {
-      allow read: if isSignedIn();
+      allow read: if (isSignedIn() && request.auth.uid == driverId)
+        || hasAdminAccess()
+        || canClientAccessDriverData(driverId, resource.data.activeTripId);
       allow create, update: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess();
       allow delete: if hasAdminAccess();
+    }
+
+    match /driverLocations/{driverId} {
+      allow read: if (isSignedIn() && request.auth.uid == driverId)
+        || hasAdminAccess()
+        || canClientAccessDriverData(driverId, resource.data.activeTripId);
+      allow create, update: if ((isSignedIn() && request.auth.uid == driverId)
+        || hasAdminAccess())
+        && isDriverLocationPayloadValid();
+      allow delete: if (isSignedIn() && request.auth.uid == driverId)
+        || hasAdminAccess();
     }
 
     match /driverVehicleAssignments/{driverId} {
