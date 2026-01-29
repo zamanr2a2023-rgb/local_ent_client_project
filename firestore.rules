@@ -70,17 +70,6 @@ service cloud.firestore {
       return tripChangedKeys().hasOnly(allowedFields);
     }
 
-    function hasNoDriverPhoneFields() {
-      return !request.resource.data.keys().hasAny([
-        'driverPhone',
-        'driverPhoneNumber'
-      ]);
-    }
-
-    function isDriverPhoneWritePrevented() {
-      return !tripChangedKeys().hasAny(['driverPhone', 'driverPhoneNumber']);
-    }
-
     function isTripClientImmutable() {
       return request.resource.data.clientId == resource.data.clientId
         && request.resource.data.assignedDriverId == resource.data.assignedDriverId
@@ -403,12 +392,11 @@ service cloud.firestore {
 
     match /trips/{tripId} {
       allow read: if isAdmin() || isTripClient() || isTripDriver();
-      allow create: if isAdmin() && hasNoDriverPhoneFields();
+      allow create: if isAdmin();
       allow update: if isPricingSnapshotImmutable()
         && isTripStatusUpdateValid()
         && areTripTimestampsValid()
         && isArchivedUpdateValid()
-        && isDriverPhoneWritePrevented()
         && (isTripUpdateAllowedForAdmin()
           || isTripUpdateAllowedForClient()
           || isTripUpdateAllowedForDriver());
