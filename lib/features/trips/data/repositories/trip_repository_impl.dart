@@ -240,7 +240,7 @@ class TripRepositoryImpl implements TripRepository {
             'assignmentAttempts': assignmentAttempt,
           'updatedAt': FieldValue.serverTimestamp(),
           if (state == TripState.driverAccepted)
-            'driverAcceptedAt': FieldValue.serverTimestamp(),
+            'acceptedAt': FieldValue.serverTimestamp(),
           if (state == TripState.driverAccepted) 'acceptedDriverId': actorId,
           if (state == TripState.driverDeclined)
             'driverDeclinedAt': FieldValue.serverTimestamp(),
@@ -259,15 +259,15 @@ class TripRepositoryImpl implements TripRepository {
         if (state == TripState.driverAssignedWaitingAcceptance)
           'driverAssignedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverAccepted)
-          'driverAcceptedAt': FieldValue.serverTimestamp(),
+          'acceptedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverAccepted && actorId != null)
           'acceptedDriverId': actorId,
         if (state == TripState.driverEnRoute)
           'driverEnRouteAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverArrived)
-          'driverArrivedAt': FieldValue.serverTimestamp(),
+          'arrivedAt': FieldValue.serverTimestamp(),
         if (state == TripState.inTrip)
-          'inTripAt': FieldValue.serverTimestamp(),
+          'startedAt': FieldValue.serverTimestamp(),
         if (state == TripState.arrivedDestination)
           'arrivedDestinationAt': FieldValue.serverTimestamp(),
         if (state == TripState.extensionWindow)
