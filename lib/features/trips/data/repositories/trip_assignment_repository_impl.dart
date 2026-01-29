@@ -330,15 +330,6 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     return false;
   }
 
-  Future<_DriverLocation?> _fetchDriverLocation(String driverId) async {
-    final path = '$_driverLocationCollection/$driverId';
-    final firestoreData = await _firestoreService.getDocument(
-      path: path,
-      fromFirestore: (json) => json,
-    );
-    return _parseLocation(firestoreData);
-  }
-
   Future<List<_DriverLocationSnapshot>> _fetchNearbyDriverLocations(
     Trip trip,
   ) async {
@@ -367,7 +358,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
               .where('isAvailable', isEqualTo: true)
               .limit(_driverCandidatePageSize);
           if (lastDocument != null) {
-            query = query.startAfterDocument(lastDocument!);
+            query = query.startAfterDocument(lastDocument);
           }
           return query;
         },
