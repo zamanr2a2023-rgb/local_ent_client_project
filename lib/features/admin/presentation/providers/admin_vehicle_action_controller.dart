@@ -45,6 +45,8 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
     required bool isActive,
     required String notes,
     required VehicleTransportType? defaultTransportType,
+    required Uint8List? photoBytes,
+    required String? photoContentType,
   }) async {
     developer.log(
       'Pedido para criar viatura.',
@@ -71,7 +73,7 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
     );
 
     try {
-      await _createVehicle(
+      final vehicleId = await _createVehicle(
         VehicleDraft(
           plate: plate.trim(),
           model: model.trim(),
@@ -81,6 +83,25 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
           defaultTransportType: defaultTransportType,
         ),
       );
+      final photoUrl = await _uploadPhotoIfNeeded(
+        vehicleId: vehicleId,
+        photoBytes: photoBytes,
+        photoContentType: photoContentType,
+      );
+      if (photoUrl != null) {
+        await _updateVehicle(
+          VehicleUpdate(
+            id: vehicleId,
+            plate: plate.trim(),
+            model: model.trim(),
+            capacity: capacity,
+            isActive: isActive,
+            notes: notes.trim(),
+            defaultTransportType: defaultTransportType,
+            photoUrl: photoUrl,
+          ),
+        );
+      }
       developer.log(
         'Viatura criada com sucesso.',
         name: 'AdminVehicleActionController',

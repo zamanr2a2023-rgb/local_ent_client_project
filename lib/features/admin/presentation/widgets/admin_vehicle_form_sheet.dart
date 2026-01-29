@@ -115,6 +115,9 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminVehicleFormMode.create;
+    final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final safeBottomInset =
+        rawBottomInset.isFinite && rawBottomInset > 0 ? rawBottomInset : 0.0;
     final photoActionLabel =
         (_photoBytes == null && widget.vehicle?.photoUrl == null)
             ? l10n.adminFleetPhotoAddAction
@@ -131,15 +134,30 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
           left: AppSpacing.s24,
           right: AppSpacing.s24,
           top: AppSpacing.s24,
-          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.s24,
+          bottom: safeBottomInset + AppSpacing.s24,
         ),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                isCreate ? l10n.adminFleetCreateTitle : l10n.adminFleetEditTitle,
-                style: AppTypography.headline,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      isCreate
+                          ? l10n.adminFleetCreateTitle
+                          : l10n.adminFleetEditTitle,
+                      style: AppTypography.headline,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    color: AppColors.icon,
+                    tooltip: l10n.closeActionLabel,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.s16),
               if (!isCreate && widget.vehicle != null) ...[
@@ -154,17 +172,15 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
                 ),
                 const SizedBox(height: AppSpacing.s16),
               ],
-              if (!isCreate) ...[
-                AdminPhotoPicker(
-                  title: l10n.adminFleetPhotoLabel,
-                  helperText: l10n.adminFleetPhotoHelper,
-                  actionLabel: photoActionLabel,
-                  previewSize: AppSpacing.s72,
-                  imageProvider: photoProvider,
-                  onTap: _handlePhotoSelection,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-              ],
+              AdminPhotoPicker(
+                title: l10n.adminFleetPhotoLabel,
+                helperText: l10n.adminFleetPhotoHelper,
+                actionLabel: photoActionLabel,
+                previewSize: AppSpacing.s72,
+                imageProvider: photoProvider,
+                onTap: _handlePhotoSelection,
+              ),
+              const SizedBox(height: AppSpacing.s16),
               TextFormField(
                 controller: _plateController,
                 decoration: _inputDecoration(l10n.adminFleetPlateLabel),

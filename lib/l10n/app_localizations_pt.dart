@@ -2201,6 +2201,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminEventsSuccess => 'Evento agendado com sucesso.';
 
   @override
+  String get closeActionLabel => 'Fechar';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }
 
@@ -4301,6 +4304,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminEventsSuccess => 'Evento agendado com sucesso.';
+
+  @override
+  String get closeActionLabel => 'Fechar';
 
   @override
   String get retryAction => 'Tentar novamente';

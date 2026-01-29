@@ -45,7 +45,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   }
 
   @override
-  Future<void> createUser(AdminUserDraft draft) async {
+  Future<String> createUser(AdminUserDraft draft) async {
     developer.log(
       'A criar utilizador ${draft.email}.',
       name: 'AdminUsersRepositoryImpl',
@@ -80,6 +80,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         'Utilizador ${user.uid} guardado no Firestore.',
         name: 'AdminUsersRepositoryImpl',
       );
+      return user.uid;
     } on FirebaseAuthException catch (error, stackTrace) {
       developer.log(
         'Falha ao criar utilizador na autenticação.',

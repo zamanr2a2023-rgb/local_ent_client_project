@@ -210,6 +210,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         isActive: payload.isActive,
                         driverAvailability: availability,
                       ),
+                      photoBytes: payload.photoBytes,
+                      photoContentType: payload.photoContentType,
                     );
               },
             );

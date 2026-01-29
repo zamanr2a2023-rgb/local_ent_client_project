@@ -140,9 +140,24 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                isCreate ? l10n.adminUsersCreateTitle : l10n.adminUsersEditTitle,
-                style: AppTypography.headline,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      isCreate
+                          ? l10n.adminUsersCreateTitle
+                          : l10n.adminUsersEditTitle,
+                      style: AppTypography.headline,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    color: AppColors.icon,
+                    tooltip: l10n.closeActionLabel,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.s16),
               if (!isCreate && widget.user != null) ...[
@@ -162,18 +177,16 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
                   ),
                 const SizedBox(height: AppSpacing.s16),
               ],
-              if (!isCreate) ...[
-                AdminPhotoPicker(
-                  title: l10n.adminUsersPhotoLabel,
-                  helperText: l10n.adminUsersPhotoHelper,
-                  actionLabel: photoActionLabel,
-                  previewSize: AppSpacing.s72,
-                  isCircular: true,
-                  imageProvider: photoProvider,
-                  onTap: _handlePhotoSelection,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-              ],
+              AdminPhotoPicker(
+                title: l10n.adminUsersPhotoLabel,
+                helperText: l10n.adminUsersPhotoHelper,
+                actionLabel: photoActionLabel,
+                previewSize: AppSpacing.s72,
+                isCircular: true,
+                imageProvider: photoProvider,
+                onTap: _handlePhotoSelection,
+              ),
+              const SizedBox(height: AppSpacing.s16),
               TextFormField(
                 controller: _nameController,
                 decoration: _inputDecoration(l10n.adminUsersNameLabel),

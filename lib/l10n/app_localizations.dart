@@ -4003,6 +4003,12 @@ abstract class AppLocalizations {
   /// **'Evento agendado com sucesso.'**
   String get adminEventsSuccess;
 
+  /// No description provided for @closeActionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fechar'**
+  String get closeActionLabel;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:

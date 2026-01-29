@@ -6,7 +6,7 @@ import '../entities/admin_user_update.dart';
 
 abstract class AdminUsersRepository {
   Stream<List<AdminUser>> watchUsers();
-  Future<void> createUser(AdminUserDraft draft);
+  Future<String> createUser(AdminUserDraft draft);
   Future<void> updateUser(AdminUserUpdate update);
   Future<String> uploadUserPhoto({
     required String userId,

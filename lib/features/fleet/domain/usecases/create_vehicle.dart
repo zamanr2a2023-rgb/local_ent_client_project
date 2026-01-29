@@ -9,9 +9,10 @@ class CreateVehicle {
   final VehicleRepository repository;
   final VehicleIdGenerator idGenerator;
 
-  Future<void> call(VehicleDraft draft) {
+  Future<String> call(VehicleDraft draft) {
+    final id = idGenerator.generateVehicleId();
     final vehicle = Vehicle(
-      id: idGenerator.generateVehicleId(),
+      id: id,
       plate: draft.plate,
       model: draft.model,
       capacity: draft.capacity,
@@ -22,6 +23,6 @@ class CreateVehicle {
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
-    return repository.createVehicle(vehicle);
+    return repository.createVehicle(vehicle).then((_) => id);
   }
 }

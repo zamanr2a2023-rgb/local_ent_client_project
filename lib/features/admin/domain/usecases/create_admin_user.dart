@@ -6,7 +6,7 @@ class CreateAdminUser {
 
   const CreateAdminUser(this.repository);
 
-  Future<void> call(AdminUserDraft draft) {
+  Future<String> call(AdminUserDraft draft) {
     return repository.createUser(draft);
   }
 }

@@ -728,5 +728,6 @@
   "adminDriverVehicleAssignedDriverEmpty": "Sem motorista atribuído",
   "adminDriverVehicleAssignSuccess": "Atribuição guardada.",
   "adminDriverVehicleAssignError": "Não foi possível guardar a atribuição.",
+  "closeActionLabel": "Fechar",
   "retryAction": "Tentar novamente"
 }

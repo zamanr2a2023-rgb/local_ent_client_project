@@ -34,7 +34,11 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
   final UpdateAdminUser _updateAdminUser;
   final UploadAdminUserPhoto _uploadAdminUserPhoto;
 
-  Future<bool> createUser(AdminUserDraft draft) async {
+  Future<bool> createUser(
+    AdminUserDraft draft, {
+    required Uint8List? photoBytes,
+    required String? photoContentType,
+  }) async {
     developer.log('Pedido para criar utilizador.',
         name: 'AdminUserActionController');
 
@@ -60,7 +64,26 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
     );
 
     try {
-      await _createAdminUser(draft);
+      final userId = await _createAdminUser(draft);
+      final photoUrl = await _uploadPhotoIfNeeded(
+        userId: userId,
+        photoBytes: photoBytes,
+        photoContentType: photoContentType,
+      );
+      if (photoUrl != null) {
+        await _updateAdminUser(
+          AdminUserUpdate(
+            id: userId,
+            name: draft.name,
+            phone: draft.phone,
+            email: draft.email,
+            role: draft.role,
+            isActive: draft.isActive,
+            driverAvailability: draft.driverAvailability,
+            photoUrl: photoUrl,
+          ),
+        );
+      }
       developer.log(
         'Utilizador criado com sucesso.',
         name: 'AdminUserActionController',
