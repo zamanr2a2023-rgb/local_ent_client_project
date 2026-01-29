@@ -1,9 +1,14 @@
 import '../entities/trip_state.dart';
+import '../entities/trip_payment_status.dart';
 
 class IsActiveTripState {
   const IsActiveTripState();
 
-  bool call(TripState state) {
+  bool call(TripState state, {TripPaymentStatus? paymentStatus}) {
+    if (paymentStatus == TripPaymentStatus.paid ||
+        paymentStatus == TripPaymentStatus.failed) {
+      return false;
+    }
     switch (state) {
       case TripState.driverAccepted:
       case TripState.driverEnRoute:

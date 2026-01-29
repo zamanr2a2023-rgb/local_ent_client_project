@@ -715,6 +715,42 @@ abstract class AppLocalizations {
   /// **'Saldo indisponível'**
   String get clientTripDetailBalanceUnavailable;
 
+  /// No description provided for @tripPaymentPendingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pagamento pendente'**
+  String get tripPaymentPendingTitle;
+
+  /// No description provided for @tripPaymentPendingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.'**
+  String get tripPaymentPendingMessage;
+
+  /// No description provided for @tripPaymentFailedTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pagamento falhou'**
+  String get tripPaymentFailedTitle;
+
+  /// No description provided for @tripPaymentFailedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível concluir o pagamento desta viagem. Tente novamente ou contacte o apoio.'**
+  String get tripPaymentFailedMessage;
+
+  /// No description provided for @tripPaymentRetryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get tripPaymentRetryAction;
+
+  /// No description provided for @tripPaymentRetryFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível reenviar o pagamento. Tente novamente.'**
+  String get tripPaymentRetryFailed;
+
   /// No description provided for @tripRequestTitle.
   ///
   /// In pt_PT, this message translates to:

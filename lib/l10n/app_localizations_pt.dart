@@ -344,6 +344,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripDetailBalanceUnavailable => 'Saldo indisponível';
 
   @override
+  String get tripPaymentPendingTitle => 'Pagamento pendente';
+
+  @override
+  String get tripPaymentPendingMessage =>
+      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.';
+
+  @override
+  String get tripPaymentFailedTitle => 'Pagamento falhou';
+
+  @override
+  String get tripPaymentFailedMessage =>
+      'Não foi possível concluir o pagamento desta viagem. Tente novamente ou contacte o apoio.';
+
+  @override
+  String get tripPaymentRetryAction => 'Tentar novamente';
+
+  @override
+  String get tripPaymentRetryFailed =>
+      'Não foi possível reenviar o pagamento. Tente novamente.';
+
+  @override
   String get tripRequestTitle => 'Pedido de viagem';
 
   @override
@@ -2385,6 +2406,27 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripDetailBalanceUnavailable => 'Saldo indisponível';
+
+  @override
+  String get tripPaymentPendingTitle => 'Pagamento pendente';
+
+  @override
+  String get tripPaymentPendingMessage =>
+      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.';
+
+  @override
+  String get tripPaymentFailedTitle => 'Pagamento falhou';
+
+  @override
+  String get tripPaymentFailedMessage =>
+      'Não foi possível concluir o pagamento desta viagem. Tente novamente ou contacte o apoio.';
+
+  @override
+  String get tripPaymentRetryAction => 'Tentar novamente';
+
+  @override
+  String get tripPaymentRetryFailed =>
+      'Não foi possível reenviar o pagamento. Tente novamente.';
 
   @override
   String get tripRequestTitle => 'Pedido de viagem';

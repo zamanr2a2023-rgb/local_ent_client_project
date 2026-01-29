@@ -63,6 +63,11 @@ abstract class TripRepository {
     required bool isApproved,
   });
 
+  Future<void> requestTripPaymentRetry({
+    required String tripId,
+    required String actorId,
+  });
+
   Future<List<Trip>> fetchTripsForClient({
     required String clientId,
     ClientTripFilter? filter,

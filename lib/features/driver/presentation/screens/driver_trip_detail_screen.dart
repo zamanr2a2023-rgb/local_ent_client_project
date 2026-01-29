@@ -8,6 +8,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_payment_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_timeline_entry.dart';
 import '../providers/driver_trip_detail_provider.dart';
@@ -48,6 +49,19 @@ class DriverTripDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.s24),
             children: <Widget>[
               _TripSummaryCard(trip: data.trip),
+              if ((data.trip.state == TripState.completed ||
+                      data.trip.state == TripState.chargeApplied) &&
+                  data.trip.payment.status != TripPaymentStatus.paid &&
+                  data.trip.payment.status != TripPaymentStatus.none) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _PaymentStatusCard(
+                  status: data.trip.payment.status,
+                  pendingTitle: l10n.tripPaymentPendingTitle,
+                  pendingMessage: l10n.tripPaymentPendingMessage,
+                  failedTitle: l10n.tripPaymentFailedTitle,
+                  failedMessage: l10n.tripPaymentFailedMessage,
+                ),
+              ],
               const SizedBox(height: AppSpacing.s16),
               _TotalsCard(
                 totalMinutes: data.receipt.totalMinutes,
@@ -193,6 +207,43 @@ class _TotalsCard extends StatelessWidget {
       return l10n.driverTripDetailTotalsDurationHours(hours.toString());
     }
     return l10n.driverTripDetailTotalsDurationValue(remainingMinutes.toString());
+  }
+}
+
+class _PaymentStatusCard extends StatelessWidget {
+  const _PaymentStatusCard({
+    required this.status,
+    required this.pendingTitle,
+    required this.pendingMessage,
+    required this.failedTitle,
+    required this.failedMessage,
+  });
+
+  final TripPaymentStatus status;
+  final String pendingTitle;
+  final String pendingMessage;
+  final String failedTitle;
+  final String failedMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final isFailed = status == TripPaymentStatus.failed;
+    return _CardContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isFailed ? failedTitle : pendingTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            isFailed ? failedMessage : pendingMessage,
+            style: AppTypography.body,
+          ),
+        ],
+      ),
+    );
   }
 }
 

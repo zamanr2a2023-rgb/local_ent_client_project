@@ -9,6 +9,7 @@ import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_date_range.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
+import '../../domain/entities/trip_payment_status.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_extension_status.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
@@ -165,6 +166,12 @@ class TripRepositoryImpl implements TripRepository {
       'A atualizar estado da viagem em $path para $state.',
       name: 'TripRepositoryImpl',
     );
+    if (state == TripState.completed) {
+      developer.log(
+        'A marcar pagamento pendente para a viagem $tripId.',
+        name: 'TripRepositoryImpl',
+      );
+    }
     if (state == TripState.driverAccepted || state == TripState.driverDeclined) {
       if (actorId == null) {
         throw StateError('ActorId is required for $state');
@@ -251,6 +258,18 @@ class TripRepositoryImpl implements TripRepository {
           'driverDeclinedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverDeclined && actorId != null)
           'declinedByDriverId': actorId,
+        if (state == TripState.completed) ...{
+          'paymentStatus':
+              _mapper.paymentStatusToValue(TripPaymentStatus.pending),
+          'paymentPendingAt': FieldValue.serverTimestamp(),
+          'paymentPaidAt': FieldValue.delete(),
+          'paymentFailedAt': FieldValue.delete(),
+        },
+        if (state == TripState.chargeApplied) ...{
+          'paymentStatus': _mapper.paymentStatusToValue(TripPaymentStatus.paid),
+          'paymentPaidAt': FieldValue.serverTimestamp(),
+          'paymentFailedAt': FieldValue.delete(),
+        },
       },
     );
   }
@@ -493,6 +512,29 @@ class TripRepositoryImpl implements TripRepository {
           'createdAt': FieldValue.serverTimestamp(),
         });
       }),
+    );
+  }
+
+  @override
+  Future<void> requestTripPaymentRetry({
+    required String tripId,
+    required String actorId,
+  }) {
+    final path = _tripPath(tripId);
+    developer.log(
+      'A pedir novo processamento de pagamento para a viagem $tripId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'paymentStatus': _mapper.paymentStatusToValue(TripPaymentStatus.pending),
+        'paymentPendingAt': FieldValue.serverTimestamp(),
+        'paymentFailedAt': FieldValue.delete(),
+        'paymentPaidAt': FieldValue.delete(),
+        'paymentRetryRequestedBy': actorId,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
     );
   }
 
