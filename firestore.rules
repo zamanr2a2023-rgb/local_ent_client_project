@@ -367,6 +367,7 @@ service cloud.firestore {
     match /driverStatus/{driverId} {
       allow read: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess()
+        || isClient()
         || canClientAccessDriverData(driverId, resource.data.activeTripId);
       allow create, update: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess();
@@ -419,6 +420,11 @@ service cloud.firestore {
 
     match /vehicles/{vehicleId} {
       allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /transport_types/{transportTypeId} {
+      allow read: if isSignedIn() && (isClient() || isAdmin());
       allow write: if isAdmin();
     }
 
