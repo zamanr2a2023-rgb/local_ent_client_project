@@ -475,6 +475,7 @@ class _TripBody extends ConsumerWidget {
                               .cancelTrip(
                                 tripId: trip.id,
                                 quote: quote!,
+                                tripState: trip.state,
                               );
                         }
                       : null,
