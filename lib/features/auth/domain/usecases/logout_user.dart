@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import '../entities/profile_role.dart';
@@ -21,44 +22,74 @@ class LogoutUser {
   final GetProfileRole _getProfileRole;
   final GetCurrentUserId _getCurrentUserId;
   final CleanupDriverSession _cleanupDriverSession;
+  bool _isRunning = false;
+  static const Duration _roleTimeout = Duration(seconds: 5);
+  static const Duration _cleanupTimeout = Duration(seconds: 5);
+  static const Duration _signOutTimeout = Duration(seconds: 6);
 
   Future<void> call() async {
-    final userId = _getCurrentUserId();
-    if (userId == null) {
+    if (_isRunning) {
       developer.log(
-        'Sem utilizador autenticado para terminar sessão.',
+        'Logout já em curso. Pedido repetido ignorado.',
         name: 'LogoutUser',
       );
-      await _signOut();
       return;
     }
-    ProfileRole? role;
+    _isRunning = true;
+    final userId = _getCurrentUserId();
     try {
-      role = await _getProfileRole();
-    } catch (error, stackTrace) {
-      developer.log(
-        'Falha ao obter papel durante logout.',
-        name: 'LogoutUser',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-    if (role == ProfileRole.driver) {
-      developer.log(
-        'A executar limpeza de sessão do motorista.',
-        name: 'LogoutUser',
-      );
+      if (userId == null) {
+        developer.log(
+          'Sem utilizador autenticado para terminar sessão.',
+          name: 'LogoutUser',
+        );
+        await _signOut().timeout(_signOutTimeout);
+        return;
+      }
+      ProfileRole? role;
       try {
-        await _cleanupDriverSession(userId);
+        role = await _getProfileRole().timeout(_roleTimeout);
+      } on TimeoutException catch (error, stackTrace) {
+        developer.log(
+          'Timeout ao obter papel durante logout.',
+          name: 'LogoutUser',
+          error: error,
+          stackTrace: stackTrace,
+        );
       } catch (error, stackTrace) {
         developer.log(
-          'Falha ao limpar sessão do motorista.',
+          'Falha ao obter papel durante logout.',
           name: 'LogoutUser',
           error: error,
           stackTrace: stackTrace,
         );
       }
+      if (role == ProfileRole.driver) {
+        developer.log(
+          'A executar limpeza de sessão do motorista.',
+          name: 'LogoutUser',
+        );
+        try {
+          await _cleanupDriverSession(userId).timeout(_cleanupTimeout);
+        } on TimeoutException catch (error, stackTrace) {
+          developer.log(
+            'Timeout ao limpar sessão do motorista.',
+            name: 'LogoutUser',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        } catch (error, stackTrace) {
+          developer.log(
+            'Falha ao limpar sessão do motorista.',
+            name: 'LogoutUser',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+      await _signOut().timeout(_signOutTimeout);
+    } finally {
+      _isRunning = false;
     }
-    await _signOut();
   }
 }
