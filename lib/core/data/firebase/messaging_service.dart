@@ -67,4 +67,10 @@ class MessagingService {
       await onRefresh(token);
     });
   }
+
+  Future<void> deleteToken() async {
+    debugPrint('MessagingService: a apagar token atual.');
+    await _messaging.deleteToken();
+    debugPrint('MessagingService: token apagado.');
+  }
 }

@@ -3,4 +3,6 @@ abstract interface class NotificationTokenRepository {
     required String token,
     required String userId,
   });
+
+  Future<void> removeCurrentToken({required String userId});
 }
