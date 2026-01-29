@@ -5,13 +5,26 @@ class FunctionsService {
   FunctionsService(this._functions);
 
   final FirebaseFunctions _functions;
+  static const Map<String, String> _callableRegions = {
+    'requestTrip': 'europe-southwest1',
+  };
 
   Future<T?> call<T>({
     required String name,
     Map<String, dynamic>? parameters,
   }) async {
-    debugPrint('FunctionsService: a chamar $name.');
-    final callable = _functions.httpsCallable(name);
+    final region = _callableRegions[name];
+    debugPrint(
+      'FunctionsService: a chamar $name'
+      '${region == null ? '' : ' na região $region'}.',
+    );
+    final functions = region == null
+        ? _functions
+        : FirebaseFunctions.instanceFor(
+            app: _functions.app,
+            region: region,
+          );
+    final callable = functions.httpsCallable(name);
     final result = await callable.call<T>(parameters);
     return result.data;
   }
