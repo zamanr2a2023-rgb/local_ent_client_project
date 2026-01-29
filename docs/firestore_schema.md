@@ -8,8 +8,11 @@
 - name (string)
 - phone (string)
 - isActive (bool)
+- availability (bool, apenas para condutores)
 - createdAt (timestamp)
 - updatedAt (timestamp)
+
+Para condutores, `isActive` e `availability` vivem em `users/{uid}` como fonte de verdade.
 
 ### vehicles/{vehicleId}
 - plate (string)
@@ -38,8 +41,6 @@ Modelo de leitura mantido automaticamente a partir de
 
 ### driverStatus/{driverId}
 - isAvailable (bool)
-- availability (bool)
-- isActive (bool)
 - lastSeenAt (timestamp)
 - lastHeartbeatAlertAt (timestamp)
 - location (map)

@@ -66,6 +66,7 @@ const ACTIVE_TRIP_STATUSES = [
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
+const USERS_COLLECTION = "users";
 const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
 const VEHICLE_DRIVER_ASSIGNMENT_COLLECTION = "vehicleDriverAssignments";
 
@@ -433,68 +434,6 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-  },
-);
-
-export const syncDriverProfileToStatusOnCreate = onDocumentCreated(
-  {
-    document: "users/{driverId}",
-    region: "europe-west1",
-  },
-  async (event) => {
-    const driverId = event.params.driverId;
-    const data = event.data?.data();
-    if (!data) {
-      logger.warn("Driver profile missing on create for status sync.", {
-        driverId,
-      });
-      return;
-    }
-    const updates = buildDriverProfileStatusUpdate({
-      before: null,
-      after: data,
-    });
-    if (!updates) {
-      logger.info("Driver profile status sync skipped on create.", {
-        driverId,
-      });
-      return;
-    }
-    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(updates, {
-      merge: true,
-    });
-    logger.info("Driver profile synced to status on create.", { driverId });
-  },
-);
-
-export const syncDriverProfileToStatusOnUpdate = onDocumentUpdated(
-  {
-    document: "users/{driverId}",
-    region: "europe-west1",
-  },
-  async (event) => {
-    const driverId = event.params.driverId;
-    const before = event.data?.before.data();
-    const after = event.data?.after.data();
-    if (!after) {
-      logger.warn("Driver profile missing on update for status sync.", {
-        driverId,
-      });
-      return;
-    }
-    const updates = buildDriverProfileStatusUpdate({
-      before: before ?? null,
-      after,
-    });
-    if (!updates) {
-      return;
-    }
-    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(updates, {
-      merge: true,
-    });
-    logger.info("Driver profile synced to status on update.", {
-      driverId,
     });
   },
 );
@@ -1273,20 +1212,27 @@ export const monitorDriverHeartbeat = onSchedule(
       cutoff: cutoff.toISOString(),
     });
 
-    const snapshot = await firestore
-      .collection(DRIVER_STATUS_COLLECTION)
-      .where("isActive", "==", true)
-      .where("availability", "==", true)
-      .where("isAvailable", "==", true)
-      .where("lastSeenAt", "<", cutoff)
-      .get();
+    const eligibleDriverIds = await fetchEligibleDriverIds();
+    if (eligibleDriverIds.length === 0) {
+      logger.info("No eligible drivers found for heartbeat monitoring.");
+      return;
+    }
 
-    if (snapshot.empty) {
+    const snapshots = await fetchDriverStatusSnapshots({
+      driverIds: eligibleDriverIds,
+      queryBuilder: (collection) =>
+        collection
+          .where("isAvailable", "==", true)
+          .where("lastSeenAt", "<", cutoff),
+    });
+
+    const staleDrivers = snapshots.flatMap((snapshot) => snapshot.docs);
+    if (staleDrivers.length === 0) {
       logger.info("No available drivers found for heartbeat monitoring.");
       return;
     }
 
-    for (const doc of snapshot.docs) {
+    for (const doc of staleDrivers) {
       const driverId = doc.id;
       const statusData = doc.data() ?? {};
       const lastSeenValue = statusData.lastSeenAt;
@@ -1328,17 +1274,74 @@ export const monitorDriverHeartbeat = onSchedule(
 );
 
 async function fetchAvailableDrivers(): Promise<string[]> {
+  const eligibleDriverIds = await fetchEligibleDriverIds();
+  if (eligibleDriverIds.length === 0) {
+    logger.info("No eligible drivers found for availability check.");
+    return [];
+  }
+
+  const snapshots = await fetchDriverStatusSnapshots({
+    driverIds: eligibleDriverIds,
+    queryBuilder: (collection) => collection.where("isAvailable", "==", true),
+  });
+  const driverIds = snapshots.flatMap((snapshot) =>
+    snapshot.docs.map((doc) => doc.id),
+  );
+
+  logger.info("Available drivers fetched.", {
+    eligibleCount: eligibleDriverIds.length,
+    availableCount: driverIds.length,
+  });
+  return driverIds;
+}
+
+async function fetchEligibleDriverIds(): Promise<string[]> {
   const snapshot = await firestore
-    .collection(DRIVER_STATUS_COLLECTION)
+    .collection(USERS_COLLECTION)
+    .where("role", "==", "driver")
     .where("isActive", "==", true)
     .where("availability", "==", true)
-    .where("isAvailable", "==", true)
     .get();
 
-  const driverIds = snapshot.docs.map((doc) => doc.id);
+  if (snapshot.empty) {
+    logger.info("No active drivers with availability enabled.");
+    return [];
+  }
 
-  logger.info("Available drivers fetched.", { count: driverIds.length });
+  const driverIds = snapshot.docs.map((doc) => doc.id);
+  logger.info("Eligible drivers fetched.", { count: driverIds.length });
   return driverIds;
+}
+
+async function fetchDriverStatusSnapshots(params: {
+  driverIds: string[];
+  queryBuilder: (
+    collection: FirebaseFirestore.CollectionReference,
+  ) => FirebaseFirestore.Query;
+}): Promise<FirebaseFirestore.QuerySnapshot[]> {
+  const { driverIds, queryBuilder } = params;
+  const chunks = splitIntoChunks(driverIds, 10);
+  const snapshots: FirebaseFirestore.QuerySnapshot[] = [];
+  for (const chunk of chunks) {
+    const snapshot = await queryBuilder(
+      firestore.collection(DRIVER_STATUS_COLLECTION),
+    )
+      .where(admin.firestore.FieldPath.documentId(), "in", chunk)
+      .get();
+    snapshots.push(snapshot);
+  }
+  return snapshots;
+}
+
+function splitIntoChunks<T>(items: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  if (size <= 0) {
+    return chunks;
+  }
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
 }
 
 async function resolveDriverCandidates(
@@ -1563,34 +1566,6 @@ function getDayBounds(date: Date): ReservationWindow {
   const end = new Date(start);
   end.setDate(start.getDate() + 1);
   return { start, end };
-}
-
-function buildDriverProfileStatusUpdate(params: {
-  before: admin.firestore.DocumentData | null;
-  after: admin.firestore.DocumentData;
-}): Record<string, unknown> | null {
-  const { before, after } = params;
-  if (after.role !== "driver") {
-    return null;
-  }
-  const updates: Record<string, unknown> = {};
-  if (
-    typeof after.isActive === "boolean" &&
-    after.isActive !== before?.isActive
-  ) {
-    updates.isActive = after.isActive;
-  }
-  if (
-    typeof after.availability === "boolean" &&
-    after.availability !== before?.availability
-  ) {
-    updates.availability = after.availability;
-  }
-  if (Object.keys(updates).length === 0) {
-    return null;
-  }
-  updates.updatedAt = admin.firestore.FieldValue.serverTimestamp();
-  return updates;
 }
 
 function parseCoordinates(payload: unknown): Coordinates | null {
