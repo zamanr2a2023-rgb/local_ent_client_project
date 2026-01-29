@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
@@ -23,11 +24,13 @@ class TripRepositoryImpl implements TripRepository {
   TripRepositoryImpl(
     this._firestoreService,
     this._mapper,
+    this._functionsService,
     this._writeExecutor,
   );
 
   final FirestoreService _firestoreService;
   final TripFirestoreMapper _mapper;
+  final FunctionsService _functionsService;
   final QueuedWriteExecutor _writeExecutor;
   static const Set<TripState> _activeTripStatesForDriver = {
     TripState.driverAccepted,
@@ -73,17 +76,18 @@ class TripRepositoryImpl implements TripRepository {
 
   @override
   Future<void> createTrip(Trip trip) {
-    final path = _tripPath(trip.id);
     developer.log(
-      'A criar viagem em $path.',
+      'A solicitar criação de viagem no servidor.',
       name: 'TripRepositoryImpl',
     );
     return _writeExecutor.execute(
-      description: 'Criar viagem $path',
-      action: () => _firestoreService.setDocument(
-        path: path,
-        value: trip,
-        toFirestore: _mapper.toCreateJson,
+      description: 'Criar viagem ${trip.id} via função',
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'requestTrip',
+        parameters: {
+          'tripId': trip.id,
+          'tripData': _mapper.toCallablePayload(trip),
+        },
       ),
     );
   }

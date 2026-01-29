@@ -313,10 +313,7 @@ service cloud.firestore {
 
     match /trips/{tripId} {
       allow read: if isAdmin() || isTripClient() || isTripDriver();
-      allow create: if isClient()
-        && request.resource.data.clientId == request.auth.uid
-        && request.resource.data.status == 'REQUESTED'
-        && request.resource.data.isArchived != true;
+      allow create: if isAdmin();
       allow update: if isPricingSnapshotImmutable()
         && isTripStatusUpdateValid()
         && areTripTimestampsValid()
