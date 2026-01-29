@@ -80,6 +80,18 @@ class FirestoreService {
         .toList();
   }
 
+  Future<QuerySnapshot<Map<String, dynamic>>> getCollectionQuerySnapshot({
+    required String path,
+    required Query<Map<String, dynamic>> Function(
+      CollectionReference<Map<String, dynamic>> collection,
+    )
+        queryBuilder,
+  }) async {
+    debugPrint('FirestoreService: a obter snapshot de coleção em $path.');
+    final collection = _firestore.collection(path);
+    return queryBuilder(collection).get();
+  }
+
   Stream<List<T>> streamCollection<T>({
     required String path,
     required Query<Map<String, dynamic>> Function(
