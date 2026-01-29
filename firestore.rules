@@ -422,6 +422,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /transport_types/{transportTypeId} {
+      allow read: if isSignedIn() && (isClient() || isAdmin());
+      allow write: if isAdmin();
+    }
+
     match /pricingSchedules/{scheduleId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
