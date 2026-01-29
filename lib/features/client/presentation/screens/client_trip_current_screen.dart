@@ -19,6 +19,7 @@ import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
+import '../../../trips/domain/entities/trip_driver_contact.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_segment_type.dart';
@@ -28,6 +29,7 @@ import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
+import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
@@ -277,7 +279,12 @@ class _TripBody extends ConsumerWidget {
       trip: trip,
       now: DateTime.now(),
     );
-    final driverPhone = trip.participants.driverPhone;
+    final driverContactState = _watchDriverContact(ref, trip);
+    final driverContact = driverContactState.maybeWhen(
+      data: (contact) => contact,
+      orElse: () => null,
+    );
+    final driverPhone = driverContact?.phone;
     final pickupRoute = _resolvePickupRoute(routeState);
     final locale = Localizations.localeOf(context).toString();
     final distanceFormat = NumberFormat('#0.0', locale);
@@ -294,7 +301,7 @@ class _TripBody extends ConsumerWidget {
             ? l10n.clientTripCurrentRouteLoading
             : l10n.clientTripCurrentRouteUnavailable)
         : '${minuteFormat.format(pickupRoute.durationMinutes)} min';
-    final driverName = trip.participants.driverId;
+    final driverName = driverContact?.name ?? trip.participants.driverId;
     final vehicleName = trip.transportType.name;
     final plateNumber = trip.participants.vehicleId;
 
@@ -379,6 +386,21 @@ class _TripBody extends ConsumerWidget {
       }
     }
     return null;
+  }
+
+  AsyncValue<TripDriverContact?> _watchDriverContact(
+    WidgetRef ref,
+    Trip trip,
+  ) {
+    final driverId = trip.participants.driverId;
+    if (driverId == null || driverId.isEmpty) {
+      return const AsyncValue<TripDriverContact?>.data(null);
+    }
+    return ref.watch(
+      tripDriverContactProvider(
+        TripDriverContactRequest(tripId: trip.id, driverId: driverId),
+      ),
+    );
   }
 
   void _handleContactDriver(

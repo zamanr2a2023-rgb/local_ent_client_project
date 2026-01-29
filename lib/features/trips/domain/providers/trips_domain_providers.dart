@@ -8,6 +8,7 @@ import '../repositories/trips_repository.dart';
 import '../repositories/trip_cancellation_settings_repository.dart';
 import '../repositories/trip_navigation_repository.dart';
 import '../repositories/trip_path_repository.dart';
+import '../repositories/trip_driver_contact_repository.dart';
 import '../services/trip_id_generator.dart';
 import '../services/trip_extension_window_policy.dart';
 import '../services/trip_metering_tracker.dart';
@@ -34,6 +35,7 @@ import '../usecases/get_driver_trips.dart';
 import '../usecases/get_trip_by_id.dart';
 import '../usecases/get_extension_window_remaining.dart';
 import '../usecases/get_trip_cancellation_quote.dart';
+import '../usecases/get_trip_driver_contact.dart';
 import '../usecases/get_trip_route.dart';
 import '../usecases/get_trips_status.dart';
 import '../usecases/get_trip_events.dart';
@@ -60,6 +62,7 @@ import '../usecases/watch_active_trip_for_driver.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
 import '../usecases/watch_trip_by_id.dart';
 import '../../../../core/time/providers/clock_provider.dart';
+import '../../../auth/domain/providers/user_profile_domain_providers.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
   throw UnimplementedError('TripsRepository deve ser fornecido.');
@@ -96,6 +99,11 @@ final tripRouteRepositoryProvider = Provider<TripRouteRepository>((ref) {
 
 final tripPathRepositoryProvider = Provider<TripPathRepository>((ref) {
   throw UnimplementedError('TripPathRepository deve ser fornecido.');
+});
+
+final tripDriverContactRepositoryProvider =
+    Provider<TripDriverContactRepository>((ref) {
+  throw UnimplementedError('TripDriverContactRepository deve ser fornecido.');
 });
 
 final tripNavigationRepositoryProvider =
@@ -141,6 +149,13 @@ final buildClientTripOverviewProvider = Provider<BuildClientTripOverview>((
 
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
+});
+
+final getTripDriverContactProvider = Provider<GetTripDriverContact>((ref) {
+  return GetTripDriverContact(
+    ref.watch(tripDriverContactRepositoryProvider),
+    ref.watch(userProfileRepositoryProvider),
+  );
 });
 
 final openTripPickupNavigationProvider =

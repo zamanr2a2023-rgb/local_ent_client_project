@@ -9,9 +9,11 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_driver_contact.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
+import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_request_cancellation_provider.dart';
 
@@ -82,7 +84,8 @@ class _ClientTripWaitingScreenState
       trip?.state,
       isAwaitingAssignment,
     );
-    final driverInfo = _buildDriverInfo(l10n, trip);
+    final driverContactState = _watchDriverContact(trip);
+    final driverInfo = _buildDriverInfo(l10n, trip, driverContactState);
 
     return Scaffold(
       appBar: AppBar(
@@ -271,14 +274,35 @@ class _ClientTripWaitingScreenState
     );
   }
 
-  Widget? _buildDriverInfo(AppLocalizations l10n, Trip? trip) {
+  AsyncValue<TripDriverContact?> _watchDriverContact(Trip? trip) {
+    final driverId = trip?.participants.driverId;
+    if (trip == null || driverId == null || driverId.isEmpty) {
+      return const AsyncValue<TripDriverContact?>.data(null);
+    }
+    return ref.watch(
+      tripDriverContactProvider(
+        TripDriverContactRequest(tripId: trip.id, driverId: driverId),
+      ),
+    );
+  }
+
+  Widget? _buildDriverInfo(
+    AppLocalizations l10n,
+    Trip? trip,
+    AsyncValue<TripDriverContact?> driverContactState,
+  ) {
     if (trip == null ||
         trip.state != TripState.driverAssignedWaitingAcceptance) {
       return null;
     }
     final driverId = trip.participants.driverId;
     final vehicleId = trip.participants.vehicleId;
-    final driverPhone = trip.participants.driverPhone;
+    final driverContact = driverContactState.maybeWhen(
+      data: (contact) => contact,
+      orElse: () => null,
+    );
+    final driverName = driverContact?.name ?? driverId;
+    final driverPhone = driverContact?.phone;
     if ((driverId == null || driverId.isEmpty) &&
         (vehicleId == null || vehicleId.isEmpty) &&
         (driverPhone == null || driverPhone.isEmpty)) {
@@ -291,11 +315,11 @@ class _ClientTripWaitingScreenState
         textAlign: TextAlign.center,
       ),
     ];
-    if (driverId != null && driverId.isNotEmpty) {
+    if (driverName != null && driverName.isNotEmpty) {
       rows.add(const SizedBox(height: AppSpacing.s8));
       rows.add(
         Text(
-          '${l10n.tripRequestWaitingDriverNameLabel} $driverId',
+          '${l10n.tripRequestWaitingDriverNameLabel} $driverName',
           style: AppTypography.bodySmall,
           textAlign: TextAlign.center,
         ),
