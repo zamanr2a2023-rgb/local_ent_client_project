@@ -117,4 +117,4 @@
 - lng (double)
 - heading (double?)
 - speed (double?)
-- updatedAt (timestamp/epoch)
+- ts (epoch em milissegundos)

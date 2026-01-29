@@ -40,20 +40,5 @@ class DriverStatusStoreImpl implements DriverStatusStore {
       toFirestore: _mapper.toJson,
       options: SetOptions(merge: true),
     );
-    final locationPath = 'driverLocations/$driverId';
-    developer.log(
-      'A sincronizar disponibilidade do condutor em $locationPath.',
-      name: 'DriverStatusStoreImpl',
-    );
-    await _firestoreService.setDocument<Map<String, dynamic>>(
-      path: locationPath,
-      value: {
-        'isAvailable': status.isAvailable,
-        'availabilityUpdatedAt': FieldValue.serverTimestamp(),
-      },
-      toFirestore: (value) => value,
-      options: SetOptions(merge: true),
-    );
   }
-
 }
