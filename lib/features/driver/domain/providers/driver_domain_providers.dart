@@ -6,6 +6,7 @@ import '../repositories/driver_heartbeat_store.dart';
 import '../repositories/driver_location_repository.dart';
 import '../repositories/driver_status_store.dart';
 import '../services/driver_location_sharing_coordinator.dart';
+import '../services/driver_marker_heading_calculator.dart';
 import '../usecases/driver_location_streamer.dart';
 import '../usecases/get_driver_status.dart';
 import '../usecases/get_driver_status_for_driver.dart';
@@ -72,6 +73,11 @@ final driverLocationSharingCoordinatorProvider =
     streamer: ref.watch(driverLocationStreamerProvider),
     shouldShareDriverLocation: ref.watch(shouldShareDriverLocationProvider),
   );
+});
+
+final driverMarkerHeadingCalculatorProvider =
+    Provider<DriverMarkerHeadingCalculator>((ref) {
+  return const DriverMarkerHeadingCalculator();
 });
 
 final watchDriverLocationProvider = Provider<WatchDriverLocation>((ref) {

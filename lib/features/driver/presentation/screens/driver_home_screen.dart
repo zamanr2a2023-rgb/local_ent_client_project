@@ -16,6 +16,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
+import '../../../driver/domain/providers/driver_domain_providers.dart';
+import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
@@ -41,6 +43,8 @@ class DriverHomeScreen extends ConsumerWidget {
     final incomingRequestController =
         ref.read(driverIncomingRequestControllerProvider.notifier);
     final profileState = ref.watch(currentUserProfileProvider);
+    final headingCalculator =
+        ref.watch(driverMarkerHeadingCalculatorProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -66,6 +70,7 @@ class DriverHomeScreen extends ConsumerWidget {
         child: activeTripState.trip != null
             ? _ActiveTripBody(
                 tripState: activeTripState,
+                headingCalculator: headingCalculator,
                 onMarkArrived: activeTripController.markArrived,
                 onOpenNavigation: activeTripController.openPickupNavigation,
                 onStartTrip: activeTripController.beginTrip,
@@ -726,6 +731,7 @@ class _ExtensionRequestCard extends StatelessWidget {
 class _ActiveTripBody extends StatelessWidget {
   const _ActiveTripBody({
     required this.tripState,
+    required this.headingCalculator,
     required this.onOpenNavigation,
     required this.onMarkArrived,
     required this.onStartTrip,
@@ -737,6 +743,7 @@ class _ActiveTripBody extends StatelessWidget {
   });
 
   final DriverActiveTripState tripState;
+  final DriverMarkerHeadingCalculator headingCalculator;
   final VoidCallback onOpenNavigation;
   final VoidCallback onMarkArrived;
   final VoidCallback onStartTrip;
@@ -786,6 +793,7 @@ class _ActiveTripBody extends StatelessWidget {
             driverLocation: tripState.driverLocation,
             isLoading: tripState.isLoading,
             errorMessage: _mapErrorMessage(l10n, tripState.errorType),
+            headingCalculator: headingCalculator,
           ),
         ),
         SafeArea(
@@ -963,6 +971,7 @@ class _ActiveTripMapView extends StatefulWidget {
     required this.driverLocation,
     required this.isLoading,
     required this.errorMessage,
+    required this.headingCalculator,
   });
 
   final Trip trip;
@@ -970,6 +979,7 @@ class _ActiveTripMapView extends StatefulWidget {
   final DriverLocation? driverLocation;
   final bool isLoading;
   final String? errorMessage;
+  final DriverMarkerHeadingCalculator headingCalculator;
 
   @override
   State<_ActiveTripMapView> createState() => _ActiveTripMapViewState();
@@ -982,6 +992,16 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   int? _polylinePointCount;
   LatLng? _pickup;
   LatLng? _driver;
+  double? _driverHeading;
+  BitmapDescriptor? _driverMarkerIcon;
+  bool _isLoadingDriverIcon = false;
+  bool _shouldRefreshDriverIcon = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadDriverMarkerIconIfNeeded();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1031,7 +1051,9 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     final shouldUpdate = _route != route ||
         _polylinePointCount != route.polylinePoints.length ||
         !_samePosition(_pickup, pickup) ||
-        !_samePosition(_driver, driver);
+        !_samePosition(_driver, driver) ||
+        !_sameHeading(_driverHeading, driverLocation?.heading) ||
+        _shouldRefreshDriverIcon;
     if (!shouldUpdate) {
       return;
     }
@@ -1039,6 +1061,8 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     _polylinePointCount = route.polylinePoints.length;
     _pickup = pickup;
     _driver = driver;
+    _driverHeading = driverLocation?.heading;
+    _shouldRefreshDriverIcon = false;
     _markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
@@ -1051,6 +1075,10 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         Marker(
           markerId: const MarkerId('driver'),
           position: driver,
+          icon: _driverMarkerIcon ?? BitmapDescriptor.defaultMarker,
+          flat: true,
+          anchor: const Offset(0.5, 0.5),
+          rotation: widget.headingCalculator.toMapRotation(driverLocation),
           infoWindow: InfoWindow(
             title: l10n.driverActiveTripDriverMarker,
           ),
@@ -1070,6 +1098,12 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       'Overlays recomputed for trip ${widget.trip.id} (points: ${route.polylinePoints.length}).',
       name: '_ActiveTripMapView',
     );
+    if (driverLocation != null) {
+      developer.log(
+        'Driver marker updated (heading: ${driverLocation.heading}, rotation: ${widget.headingCalculator.toMapRotation(driverLocation)}).',
+        name: '_ActiveTripMapView',
+      );
+    }
   }
 
   bool _samePosition(LatLng? first, LatLng? second) {
@@ -1081,6 +1115,50 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     }
     return first.latitude == second.latitude &&
         first.longitude == second.longitude;
+  }
+
+  bool _sameHeading(double? first, double? second) {
+    if (first == null && second == null) {
+      return true;
+    }
+    if (first == null || second == null) {
+      return false;
+    }
+    return first == second;
+  }
+
+  Future<void> _loadDriverMarkerIconIfNeeded() async {
+    if (_driverMarkerIcon != null || _isLoadingDriverIcon) {
+      return;
+    }
+    _isLoadingDriverIcon = true;
+    try {
+      final configuration = createLocalImageConfiguration(context);
+      final icon = await BitmapDescriptor.fromAssetImage(
+        configuration,
+        'assets/icons/car_top.png',
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _driverMarkerIcon = icon;
+        _shouldRefreshDriverIcon = true;
+        _isLoadingDriverIcon = false;
+      });
+      developer.log(
+        'Driver marker icon loaded.',
+        name: '_ActiveTripMapView',
+      );
+    } catch (error, stackTrace) {
+      _isLoadingDriverIcon = false;
+      developer.log(
+        'Failed to load driver marker icon.',
+        name: '_ActiveTripMapView',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }
 
