@@ -198,10 +198,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem motoristas disponíveis';
 
   @override
-  String get clientDashboardCurrentTripStatusNoDriversAvailable =>
-      'Sem motoristas disponíveis';
-
-  @override
   String get clientTripsTitle => 'Viagens';
 
   @override
