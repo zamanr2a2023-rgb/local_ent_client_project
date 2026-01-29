@@ -43,10 +43,10 @@ Modelo de leitura mantido automaticamente a partir de
 - isAvailable (bool)
 - lastSeenAt (timestamp)
 - lastHeartbeatAlertAt (timestamp)
-- location (map)
-  - latitude (double)
-  - longitude (double)
 - updatedAt (timestamp)
+
+Localização do condutor é mantida apenas no Realtime Database em
+`driverLocations/{driverId}`.
 
 ### tariffs/{tariffId}
 - baseCents (int)
