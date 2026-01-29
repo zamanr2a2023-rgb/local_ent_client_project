@@ -25,6 +25,7 @@ import '../../../trips/domain/usecases/mark_arrived_destination.dart';
 import '../../../trips/domain/usecases/mark_driver_arrived.dart';
 import '../../../trips/domain/usecases/propose_trip_surcharge.dart';
 import '../../../trips/domain/usecases/respond_trip_extension.dart';
+import '../../../trips/domain/usecases/should_request_route_update.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
@@ -108,6 +109,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.watchActiveTripForDriver,
     required this.watchDriverLocation,
     required this.getTripRoute,
+    required this.shouldRequestRouteUpdate,
     required this.markDriverArrived,
     required this.markArrivedDestinationAction,
     required this.respondTripExtension,
@@ -127,6 +129,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final WatchActiveTripForDriver watchActiveTripForDriver;
   final WatchDriverLocation watchDriverLocation;
   final GetTripRoute getTripRoute;
+  final ShouldRequestRouteUpdate shouldRequestRouteUpdate;
   final MarkDriverArrived markDriverArrived;
   final MarkArrivedDestination markArrivedDestinationAction;
   final RespondTripExtension respondTripExtension;
@@ -144,6 +147,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   String? _driverId;
   TripRoutePoint? _lastRouteOrigin;
   String? _lastRouteTripId;
+  DateTime? _lastRoutedAt;
+
+  static const Duration _minRouteInterval = Duration(seconds: 20);
+  static const double _minRouteDistanceMeters = 40;
 
   void _subscribe() {
     final driverId = getCurrentUserId();
@@ -205,6 +212,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     if (trip == null) {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
+      _lastRoutedAt = null;
       _syncLocationSharing(null);
       tripMeteringTracker.handleTripUpdate(trip: null, actorId: _driverId);
       tripPathRecorder.handleTripUpdate(trip: null);
@@ -290,11 +298,31 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       latitude: location.latitude,
       longitude: location.longitude,
     );
-    if (_lastRouteTripId == trip.id && _isSameOrigin(origin)) {
+    if (_lastRouteTripId != trip.id) {
+      _lastRoutedAt = null;
+      _lastRouteOrigin = null;
+    }
+    final now = DateTime.now();
+    final decision = shouldRequestRouteUpdate(
+      now: now,
+      lastRoutedAt: _lastRoutedAt,
+      lastOrigin: _lastRouteOrigin,
+      currentOrigin: origin,
+      minInterval: _minRouteInterval,
+      minDistanceMeters: _minRouteDistanceMeters,
+    );
+    if (!decision.shouldRequest) {
+      developer.log(
+        'Atualização de rota ignorada por throttling '
+        '(tempo: ${_formatElapsed(decision.elapsed)}, '
+        'distância: ${_formatDistance(decision.distanceMeters)}).',
+        name: 'DriverActiveTripController',
+      );
       return;
     }
     _lastRouteTripId = trip.id;
     _lastRouteOrigin = origin;
+    _lastRoutedAt = now;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final route = await getTripRoute(
@@ -318,13 +346,18 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     }
   }
 
-  bool _isSameOrigin(TripRoutePoint origin) {
-    final lastOrigin = _lastRouteOrigin;
-    if (lastOrigin == null) {
-      return false;
+  String _formatElapsed(Duration? elapsed) {
+    if (elapsed == null) {
+      return 'sem histórico';
     }
-    return lastOrigin.latitude == origin.latitude &&
-        lastOrigin.longitude == origin.longitude;
+    return '${elapsed.inSeconds}s';
+  }
+
+  String _formatDistance(double? distanceMeters) {
+    if (distanceMeters == null) {
+      return 'indisponível';
+    }
+    return '${distanceMeters.toStringAsFixed(1)}m';
   }
 
   Future<void> markArrived() async {
@@ -524,12 +557,13 @@ final driverActiveTripControllerProvider =
     getCurrentUserId: ref.watch(getCurrentUserIdProvider),
     watchActiveTripForDriver: ref.watch(watchActiveTripForDriverProvider),
     watchDriverLocation: ref.watch(watchDriverLocationProvider),
-        getTripRoute: ref.watch(getTripRouteProvider),
-        markDriverArrived: ref.watch(markDriverArrivedProvider),
-        markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
-        respondTripExtension: ref.watch(respondTripExtensionProvider),
-        startTrip: ref.watch(startTripProvider),
-        proposeTripSurcharge: ref.watch(proposeTripSurchargeProvider),
+    getTripRoute: ref.watch(getTripRouteProvider),
+    shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
+    markDriverArrived: ref.watch(markDriverArrivedProvider),
+    markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
+    respondTripExtension: ref.watch(respondTripExtensionProvider),
+    startTrip: ref.watch(startTripProvider),
+    proposeTripSurcharge: ref.watch(proposeTripSurchargeProvider),
     tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
     tripPathRecorder: ref.watch(tripPathRecorderProvider),
     canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),

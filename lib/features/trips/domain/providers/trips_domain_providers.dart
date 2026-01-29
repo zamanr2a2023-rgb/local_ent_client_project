@@ -48,6 +48,7 @@ import '../usecases/request_trip_extension.dart';
 import '../usecases/request_trip.dart';
 import '../usecases/respond_trip_extension.dart';
 import '../usecases/respond_trip_surcharge.dart';
+import '../usecases/should_request_route_update.dart';
 import '../usecases/start_trip.dart';
 import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_active_trip_for_client.dart';
@@ -132,6 +133,11 @@ final buildClientTripOverviewProvider = Provider<BuildClientTripOverview>((
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
 });
+
+final shouldRequestRouteUpdateProvider =
+    Provider<ShouldRequestRouteUpdate>((ref) {
+      return const ShouldRequestRouteUpdate();
+    });
 
 final calculateRouteBoundsProvider = Provider<CalculateRouteBounds>((ref) {
   return const CalculateRouteBounds();
