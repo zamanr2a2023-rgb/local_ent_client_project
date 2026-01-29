@@ -7,7 +7,6 @@ import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/providers/pricing_domain_providers.dart';
 import '../../../pricing/domain/usecases/estimate_trip_price.dart';
 import '../../../pricing/domain/usecases/get_current_tariff.dart';
-import '../../../pricing/domain/usecases/resolve_pricing_multiplier.dart';
 import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
@@ -68,7 +67,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     required GetTripRoute getTripRoute,
     required GetCurrentTariff getCurrentTariff,
     required EstimateTripPrice estimateTripPrice,
-    required ResolvePricingMultiplier resolvePricingMultiplier,
+    required ResolveTariffMultiplier resolveTariffMultiplier,
     required CalculateRouteBounds calculateRouteBounds,
     required CalculatePointsBounds calculatePointsBounds,
     required TripDraft? draft,
@@ -77,7 +76,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     _getTripRoute = getTripRoute;
     _getCurrentTariff = getCurrentTariff;
     _estimateTripPrice = estimateTripPrice;
-    _resolvePricingMultiplier = resolvePricingMultiplier;
+    _resolveTariffMultiplier = resolveTariffMultiplier;
     _calculateRouteBounds = calculateRouteBounds;
     _calculatePointsBounds = calculatePointsBounds;
     unawaited(loadPreview(draft));
@@ -97,7 +96,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
   late final GetTripRoute _getTripRoute;
   late final GetCurrentTariff _getCurrentTariff;
   late final EstimateTripPrice _estimateTripPrice;
-  late final ResolvePricingMultiplier _resolvePricingMultiplier;
+  late final ResolveTariffMultiplier _resolveTariffMultiplier;
   late final CalculateRouteBounds _calculateRouteBounds;
   late final CalculatePointsBounds _calculatePointsBounds;
 
@@ -146,13 +145,10 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
       );
       final routeBounds = _resolveRouteBounds(route, draft);
       final tariff = await _getCurrentTariff();
-      final pricingMultiplier = await _resolvePricingMultiplier(
+      final multiplierSelection = _resolveTariffMultiplier(
+        rules: tariff.multiplierRules,
         tripStart: DateTime.now(),
         transportMultiplier: draft.transportType!.multiplier,
-      );
-      final multiplierSelection = TariffMultiplierSelection(
-        id: pricingMultiplier.appliedRuleId,
-        multiplier: pricingMultiplier.effectiveMultiplier,
       );
       final estimatedTotalCents = _estimateTripPrice(
         tariff: tariff,
@@ -220,7 +216,7 @@ final tripPreviewProvider =
     getTripRoute: ref.watch(getTripRouteProvider),
     getCurrentTariff: ref.watch(getCurrentTariffProvider),
     estimateTripPrice: ref.watch(estimateTripPriceProvider),
-    resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
+    resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
     calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
     calculatePointsBounds: ref.watch(calculatePointsBoundsProvider),
     draft: draft,

@@ -311,11 +311,12 @@ class TripMeteringTracker {
     final perMin = pricing.perMinCents * totalTripMinutes;
     final perWaitMin = pricing.perWaitMinCents * totalWaitMinutes;
     final penalties = 0;
-    final multiplier = pricing.appliedMultiplierId != null
-        ? pricing.appliedMultiplier
-        : (_activeMultiplierId == null
-            ? 1.0
-            : pricing.multipliers[_activeMultiplierId] ?? 1.0);
+    final multiplier =
+        pricing.appliedMultiplierId != null || pricing.appliedMultiplier != 1.0
+            ? pricing.appliedMultiplier
+            : (_activeMultiplierId == null
+                ? 1.0
+                : pricing.multipliers[_activeMultiplierId] ?? 1.0);
     final subtotal = base + perKm + perMin + perWaitMin + penalties;
     return (subtotal * multiplier).round();
   }

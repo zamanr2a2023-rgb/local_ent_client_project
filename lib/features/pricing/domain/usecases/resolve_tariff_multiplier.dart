@@ -18,9 +18,18 @@ class ResolveTariffMultiplier {
   TariffMultiplierSelection call({
     required List<TariffMultiplierRule> rules,
     required DateTime tripStart,
+    required double transportMultiplier,
   }) {
     if (rules.isEmpty) {
-      return const TariffMultiplierSelection(id: null, multiplier: 1);
+      developer.log(
+        'Nenhuma regra de multiplicador encontrada. '
+        'A usar multiplicador base do transporte.',
+        name: 'ResolveTariffMultiplier',
+      );
+      return TariffMultiplierSelection(
+        id: null,
+        multiplier: transportMultiplier,
+      );
     }
     final holidayRule = _matchRule(
       rules,
@@ -34,7 +43,7 @@ class ResolveTariffMultiplier {
       );
       return TariffMultiplierSelection(
         id: holidayRule.id,
-        multiplier: holidayRule.multiplier,
+        multiplier: holidayRule.multiplier * transportMultiplier,
       );
     }
     final timeRule = _matchRule(
@@ -49,7 +58,7 @@ class ResolveTariffMultiplier {
       );
       return TariffMultiplierSelection(
         id: timeRule.id,
-        multiplier: timeRule.multiplier,
+        multiplier: timeRule.multiplier * transportMultiplier,
       );
     }
     final dayRule = _matchRule(
@@ -64,10 +73,18 @@ class ResolveTariffMultiplier {
       );
       return TariffMultiplierSelection(
         id: dayRule.id,
-        multiplier: dayRule.multiplier,
+        multiplier: dayRule.multiplier * transportMultiplier,
       );
     }
-    return const TariffMultiplierSelection(id: null, multiplier: 1);
+    developer.log(
+      'Nenhuma regra de multiplicador aplicável. '
+      'A usar multiplicador base do transporte.',
+      name: 'ResolveTariffMultiplier',
+    );
+    return TariffMultiplierSelection(
+      id: null,
+      multiplier: transportMultiplier,
+    );
   }
 
   TariffMultiplierRule? _matchRule(
