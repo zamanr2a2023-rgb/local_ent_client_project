@@ -14,6 +14,7 @@ class AdminUserFirestoreMapper {
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
       email: json['email'] as String?,
+      photoUrl: json['photoUrl'] as String?,
       role: _mapRole(json['role']),
       isActive: json['isActive'] as bool? ?? false,
       driverAvailability: json['availability'] as bool?,
@@ -36,12 +37,19 @@ class AdminUserFirestoreMapper {
   }
 
   Map<String, dynamic> toUpdateJson(AdminUserUpdate update) {
-    return {
+    final data = <String, dynamic>{
+      'name': update.name,
+      'phone': update.phone,
+      'email': update.email,
       'role': _roleToValue(update.role),
       'isActive': update.isActive,
       'availability': update.driverAvailability,
       'updatedAt': FieldValue.serverTimestamp(),
     };
+    if (update.photoUrl != null) {
+      data['photoUrl'] = update.photoUrl;
+    }
+    return data;
   }
 
   ProfileRole _mapRole(Object? value) {

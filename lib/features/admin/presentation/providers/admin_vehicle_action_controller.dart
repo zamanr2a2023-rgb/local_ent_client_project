@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../../../fleet/domain/providers/vehicle_domain_providers.dart';
 import '../../../fleet/domain/usecases/create_vehicle.dart';
 import '../../../fleet/domain/usecases/delete_vehicle.dart';
 import '../../../fleet/domain/usecases/update_vehicle.dart';
+import '../../../fleet/domain/usecases/upload_vehicle_photo.dart';
 import 'admin_vehicle_action_state.dart';
 
 final adminVehicleActionControllerProvider =
@@ -18,6 +20,7 @@ final adminVehicleActionControllerProvider =
       ref.watch(createVehicleProvider),
       ref.watch(updateVehicleProvider),
       ref.watch(deleteVehicleProvider),
+      ref.watch(uploadVehiclePhotoProvider),
     );
   },
 );
@@ -27,11 +30,13 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
     this._createVehicle,
     this._updateVehicle,
     this._deleteVehicle,
+    this._uploadVehiclePhoto,
   ) : super(const AdminVehicleActionState.idle());
 
   final CreateVehicle _createVehicle;
   final UpdateVehicle _updateVehicle;
   final DeleteVehicle _deleteVehicle;
+  final UploadVehiclePhoto _uploadVehiclePhoto;
 
   Future<bool> createVehicle({
     required String plate,
@@ -110,6 +115,8 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
     required bool isActive,
     required String notes,
     required VehicleTransportType? defaultTransportType,
+    required Uint8List? photoBytes,
+    required String? photoContentType,
   }) async {
     developer.log(
       'Pedido para atualizar viatura.',
@@ -136,6 +143,11 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
     );
 
     try {
+      final photoUrl = await _uploadPhotoIfNeeded(
+        vehicleId: id,
+        photoBytes: photoBytes,
+        photoContentType: photoContentType,
+      );
       await _updateVehicle(
         VehicleUpdate(
           id: id,
@@ -145,6 +157,7 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
           isActive: isActive,
           notes: notes.trim(),
           defaultTransportType: defaultTransportType,
+          photoUrl: photoUrl,
         ),
       );
       developer.log(
@@ -218,5 +231,24 @@ class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState
       name: 'AdminVehicleActionController',
     );
     state = const AdminVehicleActionState.idle();
+  }
+
+  Future<String?> _uploadPhotoIfNeeded({
+    required String vehicleId,
+    required Uint8List? photoBytes,
+    required String? photoContentType,
+  }) async {
+    if (photoBytes == null || photoContentType == null) {
+      return null;
+    }
+    developer.log(
+      'A carregar foto da viatura $vehicleId.',
+      name: 'AdminVehicleActionController',
+    );
+    return _uploadVehiclePhoto(
+      vehicleId: vehicleId,
+      bytes: photoBytes,
+      contentType: photoContentType,
+    );
   }
 }

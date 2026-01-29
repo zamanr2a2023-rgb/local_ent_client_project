@@ -230,6 +230,8 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
                       isActive: payload.isActive,
                       notes: payload.notes,
                       defaultTransportType: payload.defaultTransportType,
+                      photoBytes: payload.photoBytes,
+                      photoContentType: payload.photoContentType,
                     );
               },
             );

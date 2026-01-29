@@ -18,6 +18,7 @@ class CreateVehicle {
       isActive: draft.isActive,
       notes: draft.notes,
       defaultTransportType: draft.defaultTransportType,
+      photoUrl: draft.photoUrl,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );

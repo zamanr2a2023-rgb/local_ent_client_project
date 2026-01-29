@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,7 @@ import '../../domain/exceptions/admin_user_exceptions.dart';
 import '../../domain/providers/admin_users_domain_providers.dart';
 import '../../domain/usecases/create_admin_user.dart';
 import '../../domain/usecases/update_admin_user.dart';
+import '../../domain/usecases/upload_admin_user_photo.dart';
 import 'admin_user_action_state.dart';
 
 final adminUserActionControllerProvider =
@@ -16,6 +18,7 @@ final adminUserActionControllerProvider =
     return AdminUserActionController(
       ref.watch(createAdminUserProvider),
       ref.watch(updateAdminUserProvider),
+      ref.watch(uploadAdminUserPhotoProvider),
     );
   },
 );
@@ -24,10 +27,12 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
   AdminUserActionController(
     this._createAdminUser,
     this._updateAdminUser,
+    this._uploadAdminUserPhoto,
   ) : super(const AdminUserActionState.idle());
 
   final CreateAdminUser _createAdminUser;
   final UpdateAdminUser _updateAdminUser;
+  final UploadAdminUserPhoto _uploadAdminUserPhoto;
 
   Future<bool> createUser(AdminUserDraft draft) async {
     developer.log('Pedido para criar utilizador.',
@@ -87,7 +92,11 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
     }
   }
 
-  Future<bool> updateUser(AdminUserUpdate update) async {
+  Future<bool> updateUser(
+    AdminUserUpdate update, {
+    required Uint8List? photoBytes,
+    required String? photoContentType,
+  }) async {
     developer.log('Pedido para atualizar utilizador.',
         name: 'AdminUserActionController');
     state = state.copyWith(
@@ -97,7 +106,23 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
     );
 
     try {
-      await _updateAdminUser(update);
+      final photoUrl = await _uploadPhotoIfNeeded(
+        userId: update.id,
+        photoBytes: photoBytes,
+        photoContentType: photoContentType,
+      );
+      await _updateAdminUser(
+        AdminUserUpdate(
+          id: update.id,
+          name: update.name,
+          phone: update.phone,
+          email: update.email,
+          role: update.role,
+          isActive: update.isActive,
+          driverAvailability: update.driverAvailability,
+          photoUrl: photoUrl ?? update.photoUrl,
+        ),
+      );
       developer.log(
         'Utilizador atualizado com sucesso.',
         name: 'AdminUserActionController',
@@ -149,5 +174,24 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
       return AdminUserActionError.operationNotAllowed;
     }
     return AdminUserActionError.requestFailed;
+  }
+
+  Future<String?> _uploadPhotoIfNeeded({
+    required String userId,
+    required Uint8List? photoBytes,
+    required String? photoContentType,
+  }) async {
+    if (photoBytes == null || photoContentType == null) {
+      return null;
+    }
+    developer.log(
+      'A carregar foto do utilizador $userId.',
+      name: 'AdminUserActionController',
+    );
+    return _uploadAdminUserPhoto(
+      userId: userId,
+      bytes: photoBytes,
+      contentType: photoContentType,
+    );
   }
 }

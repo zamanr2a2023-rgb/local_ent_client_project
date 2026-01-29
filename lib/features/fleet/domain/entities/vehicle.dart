@@ -8,6 +8,7 @@ class Vehicle {
   final bool isActive;
   final String notes;
   final VehicleTransportType? defaultTransportType;
+  final String? photoUrl;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -19,6 +20,7 @@ class Vehicle {
     required this.isActive,
     required this.notes,
     required this.defaultTransportType,
+    this.photoUrl,
     this.createdAt,
     this.updatedAt,
   });

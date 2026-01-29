@@ -1,15 +1,23 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
+import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/media/media_file_extension.dart';
 import '../../domain/entities/vehicle.dart';
 import '../../domain/entities/vehicle_update.dart';
 import '../../domain/repositories/vehicle_repository.dart';
 import '../mappers/vehicle_firestore_mapper.dart';
 
 class VehicleRepositoryImpl implements VehicleRepository {
-  VehicleRepositoryImpl(this._firestoreService, this._mapper);
+  VehicleRepositoryImpl(
+    this._firestoreService,
+    this._storageService,
+    this._mapper,
+  );
 
   final FirestoreService _firestoreService;
+  final FirebaseStorageService _storageService;
   final VehicleFirestoreMapper _mapper;
 
   @override
@@ -55,6 +63,7 @@ class VehicleRepositoryImpl implements VehicleRepository {
         isActive: update.isActive,
         notes: update.notes,
         defaultTransportType: update.defaultTransportType,
+        photoUrl: update.photoUrl,
       ),
     );
   }
@@ -75,6 +84,25 @@ class VehicleRepositoryImpl implements VehicleRepository {
       path: 'vehicles',
       queryBuilder: (collection) => collection.orderBy('plate'),
       fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<String> uploadVehiclePhoto({
+    required String vehicleId,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    developer.log(
+      'A enviar foto da viatura $vehicleId.',
+      name: 'VehicleRepositoryImpl',
+    );
+    final extension = mediaFileExtension(contentType);
+    final path = 'vehicles/$vehicleId/photo.$extension';
+    return _storageService.uploadBytes(
+      path: path,
+      bytes: bytes,
+      contentType: contentType,
     );
   }
 

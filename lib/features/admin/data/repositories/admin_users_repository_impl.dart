@@ -3,7 +3,11 @@ import 'dart:developer' as developer;
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/data/firebase/admin_user_auth_service.dart';
+import 'dart:typed_data';
+
+import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/media/media_file_extension.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
@@ -15,11 +19,13 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   AdminUsersRepositoryImpl(
     this._authService,
     this._firestoreService,
+    this._storageService,
     this._mapper,
   );
 
   final AdminUserAuthService _authService;
   final FirestoreService _firestoreService;
+  final FirebaseStorageService _storageService;
   final AdminUserFirestoreMapper _mapper;
 
   @override
@@ -94,6 +100,25 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     await _firestoreService.updateDocument(
       path: 'users/${update.id}',
       data: _mapper.toUpdateJson(update),
+    );
+  }
+
+  @override
+  Future<String> uploadUserPhoto({
+    required String userId,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    developer.log(
+      'A enviar foto do utilizador $userId.',
+      name: 'AdminUsersRepositoryImpl',
+    );
+    final extension = mediaFileExtension(contentType);
+    final path = 'users/$userId/profile.$extension';
+    return _storageService.uploadBytes(
+      path: path,
+      bytes: bytes,
+      contentType: contentType,
     );
   }
 

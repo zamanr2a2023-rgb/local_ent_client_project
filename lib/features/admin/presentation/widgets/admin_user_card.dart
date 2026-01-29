@@ -23,6 +23,8 @@ class AdminUserCard extends StatelessWidget {
     final statusColor = user.isActive
         ? AppColors.brand
         : Theme.of(context).colorScheme.error;
+    final photoProvider =
+        user.photoUrl == null ? null : NetworkImage(user.photoUrl!);
 
     return Material(
       color: AppColors.surface,
@@ -37,6 +39,8 @@ class AdminUserCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.s16),
           child: Row(
             children: [
+              _UserAvatar(photoProvider: photoProvider),
+              const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,6 +135,36 @@ class _StatusChip extends StatelessWidget {
         label,
         style: AppTypography.bodySmall.copyWith(color: textColor),
       ),
+    );
+  }
+}
+
+class _UserAvatar extends StatelessWidget {
+  const _UserAvatar({required this.photoProvider});
+
+  final ImageProvider? photoProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppSpacing.s40,
+      height: AppSpacing.s40,
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: photoProvider == null
+          ? const Icon(
+              Icons.person_outline,
+              color: AppColors.icon,
+            )
+          : ClipOval(
+              child: Image(
+                image: photoProvider!,
+                fit: BoxFit.cover,
+              ),
+            ),
     );
   }
 }

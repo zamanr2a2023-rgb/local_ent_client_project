@@ -18,6 +18,7 @@ class VehicleFirestoreMapper {
       notes: json['notes'] as String? ?? '',
       defaultTransportType:
           _mapTransportType(json['defaultTransportType']),
+      photoUrl: json['photoUrl'] as String?,
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
@@ -32,6 +33,7 @@ class VehicleFirestoreMapper {
       'notes': vehicle.notes,
       'defaultTransportType':
           _transportTypeToJson(vehicle.defaultTransportType),
+      'photoUrl': vehicle.photoUrl,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -44,8 +46,9 @@ class VehicleFirestoreMapper {
     required bool isActive,
     required String notes,
     required VehicleTransportType? defaultTransportType,
+    required String? photoUrl,
   }) {
-    return {
+    final data = <String, dynamic>{
       'plate': plate,
       'model': model,
       'capacity': capacity,
@@ -54,6 +57,10 @@ class VehicleFirestoreMapper {
       'defaultTransportType': _transportTypeToJson(defaultTransportType),
       'updatedAt': FieldValue.serverTimestamp(),
     };
+    if (photoUrl != null) {
+      data['photoUrl'] = photoUrl;
+    }
+    return data;
   }
 
   DateTime? _mapDate(Object? value) {
