@@ -28,7 +28,7 @@ class NotificationTokenRepositoryImpl implements NotificationTokenRepository {
         'updatedAt': DateTime.now().toUtc().toIso8601String(),
       },
       toFirestore: (value) => value,
-      options: const SetOptions(merge: true),
+      options: SetOptions(merge: true),
     );
   }
 }

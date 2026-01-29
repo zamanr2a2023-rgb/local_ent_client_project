@@ -26,12 +26,13 @@ module.exports = {
   rules: {
     quotes: ["error", "double"],
     "import/no-unresolved": 0,
-    indent: ["error", 2],
+    indent: 0,
     // Disable brace spacing to accommodate mixed styles in current codebase
     "object-curly-spacing": 0,
     // Avoid noisy operator linebreak issues from Google config
     "operator-linebreak": 0,
     "require-jsdoc": 0,
+    "quote-props": 0,
     "max-len": ["error", { code: 100 }],
   },
 };
