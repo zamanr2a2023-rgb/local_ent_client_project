@@ -26,7 +26,7 @@ class TripFirestoreMapper {
   Trip fromJson(Map<String, dynamic> json, {required String id}) {
     final cancellationInfo = _mapCancellationInfo(json);
     final state = _mapState(
-      json['status'] ?? json['state'],
+      json['status'],
       cancellationInfo: cancellationInfo,
     );
     return Trip(
@@ -63,6 +63,7 @@ class TripFirestoreMapper {
       if (trip.payment.status != TripPaymentStatus.none)
         ..._paymentToJson(trip.payment),
       'createdAt': FieldValue.serverTimestamp(),
+      'requestedAt': FieldValue.serverTimestamp(),
     };
   }
 
@@ -138,29 +139,16 @@ class TripFirestoreMapper {
   }
 
   TripTimestamps _mapTimestamps(Map<String, dynamic> json) {
-    final value = json['timestamps'];
-    if (value is Map) {
-      return TripTimestamps(
-        createdAt: _mapDate(value['createdAt'] ?? json['createdAt']),
-        requestedAt: _mapDate(value['requestedAt'] ?? json['requestedAt']),
-        acceptedAt: _mapDate(value['acceptedAt'] ?? json['acceptedAt']),
-        arrivedAt: _mapDate(value['arrivedAt'] ?? json['arrivedAt']),
-        startedAt: _mapDate(value['startedAt'] ?? json['startedAt']),
-        arrivedDestinationAt: _mapDate(
-          value['arrivedDestinationAt'] ?? json['arrivedDestinationAt'],
-        ),
-        extensionWindowAt: _mapDate(
-          value['extensionWindowAt'] ?? json['extensionWindowAt'],
-        ),
-        completedAt: _mapDate(value['completedAt'] ?? json['completedAt']),
-        cancelledAt: _mapDate(value['cancelledAt'] ?? json['cancelledAt']),
-        updatedAt: _mapDate(value['updatedAt'] ?? json['updatedAt']),
-      );
-    }
     return TripTimestamps(
       createdAt: _mapDate(json['createdAt']),
+      requestedAt: _mapDate(json['requestedAt']),
+      acceptedAt: _mapDate(json['acceptedAt']),
+      arrivedAt: _mapDate(json['arrivedAt']),
+      startedAt: _mapDate(json['startedAt']),
       arrivedDestinationAt: _mapDate(json['arrivedDestinationAt']),
       extensionWindowAt: _mapDate(json['extensionWindowAt']),
+      completedAt: _mapDate(json['completedAt']),
+      cancelledAt: _mapDate(json['cancelledAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
   }

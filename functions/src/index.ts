@@ -314,6 +314,7 @@ export const requestTrip = onCall(
       vehicleId: tripData.vehicleId ?? null,
       status: "REQUESTED",
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
 
     await firestore.runTransaction(async (transaction) => {
@@ -341,6 +342,8 @@ export const requestTrip = onCall(
     return { tripId };
   },
 );
+
+export { backfillTripCanonicalFields } from "./trip_canonical_fields_migration";
 
 export const assignDriverOnTripCreation = onDocumentCreated(
   {
@@ -1876,6 +1879,7 @@ async function createTripFromReservation(params: {
       },
       reservationId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
