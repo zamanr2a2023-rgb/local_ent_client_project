@@ -661,7 +661,7 @@ class _TripMapViewState extends State<_TripMapView> {
     _isLoadingDriverIcon = true;
     try {
       final configuration = createLocalImageConfiguration(context);
-      final icon = await BitmapDescriptor.fromAssetImage(
+      final icon = await BitmapDescriptor.asset(
         configuration,
         'assets/icons/car_top.png',
       );
