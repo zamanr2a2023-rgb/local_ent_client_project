@@ -1069,6 +1069,18 @@ abstract class AppLocalizations {
   /// **'Marcar chegada'**
   String get driverActiveTripMarkArrived;
 
+  /// No description provided for @driverActiveTripOpenNavigation.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir navegação'**
+  String get driverActiveTripOpenNavigation;
+
+  /// No description provided for @driverActiveTripOpeningNavigation.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A abrir navegação...'**
+  String get driverActiveTripOpeningNavigation;
+
   /// No description provided for @driverActiveTripStartTrip.
   ///
   /// In pt_PT, this message translates to:

@@ -115,9 +115,7 @@ class SettingsScreen extends ConsumerWidget {
           'Navegador raiz indisponível para fechar diálogo de logout.',
           name: 'SettingsScreen',
         );
-        return;
-      }
-      if (navigator.canPop()) {
+      } else if (navigator.canPop()) {
         navigator.pop();
       } else {
         developer.log(

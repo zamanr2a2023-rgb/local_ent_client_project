@@ -162,6 +162,8 @@
   "driverActiveTripRouteLoading": "A calcular rota...",
   "driverActiveTripRouteEstimate": "{distance} km · {duration} min",
   "driverActiveTripMarkArrived": "Marcar chegada",
+  "driverActiveTripOpenNavigation": "Abrir navegação",
+  "driverActiveTripOpeningNavigation": "A abrir navegação...",
   "driverActiveTripStartTrip": "Iniciar viagem",
   "driverActiveTripCancelButton": "Cancelar viagem",
   "driverActiveTripCancelTitle": "Cancelar viagem",

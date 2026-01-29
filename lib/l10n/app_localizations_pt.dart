@@ -198,10 +198,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem motoristas disponíveis';
 
   @override
-  String get clientDashboardCurrentTripStatusNoDriversAvailable =>
-      'Sem motoristas disponíveis';
-
-  @override
   String get clientTripsTitle => 'Viagens';
 
   @override
@@ -551,6 +547,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get driverActiveTripMarkArrived => 'Marcar chegada';
+
+  @override
+  String get driverActiveTripOpenNavigation => 'Abrir navegação';
+
+  @override
+  String get driverActiveTripOpeningNavigation => 'A abrir navegação...';
 
   @override
   String get driverActiveTripStartTrip => 'Iniciar viagem';
@@ -2588,6 +2590,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverActiveTripMarkArrived => 'Marcar chegada';
+
+  @override
+  String get driverActiveTripOpenNavigation => 'Abrir navegação';
+
+  @override
+  String get driverActiveTripOpeningNavigation => 'A abrir navegação...';
 
   @override
   String get driverActiveTripStartTrip => 'Iniciar viagem';

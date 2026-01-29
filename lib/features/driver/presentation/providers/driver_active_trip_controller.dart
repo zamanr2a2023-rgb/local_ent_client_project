@@ -29,6 +29,8 @@ import '../../../trips/domain/usecases/should_request_route_update.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
+import '../../../trips/domain/usecases/can_navigate_to_pickup.dart';
+import '../../../trips/domain/usecases/open_trip_pickup_navigation.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
 import '../../domain/usecases/watch_driver_location.dart';
 
@@ -44,26 +46,31 @@ class DriverActiveTripState {
   const DriverActiveTripState({
     required this.isLoading,
     required this.isActionLoading,
+    required this.isNavigationLaunching,
     required this.isSurchargeSubmitting,
     required this.trip,
     required this.route,
     required this.driverLocation,
     required this.canCancelTrip,
+    required this.canOpenExternalNavigation,
     this.errorType,
   });
 
   final bool isLoading;
   final bool isActionLoading;
+  final bool isNavigationLaunching;
   final bool isSurchargeSubmitting;
   final Trip? trip;
   final TripRouteEstimate? route;
   final DriverLocation? driverLocation;
   final bool canCancelTrip;
+  final bool canOpenExternalNavigation;
   final DriverActiveTripErrorType? errorType;
 
   DriverActiveTripState copyWith({
     bool? isLoading,
     bool? isActionLoading,
+    bool? isNavigationLaunching,
     bool? isSurchargeSubmitting,
     Trip? trip,
     bool clearTrip = false,
@@ -72,12 +79,15 @@ class DriverActiveTripState {
     DriverLocation? driverLocation,
     bool clearDriverLocation = false,
     bool? canCancelTrip,
+    bool? canOpenExternalNavigation,
     DriverActiveTripErrorType? errorType,
     bool clearError = false,
   }) {
     return DriverActiveTripState(
       isLoading: isLoading ?? this.isLoading,
       isActionLoading: isActionLoading ?? this.isActionLoading,
+      isNavigationLaunching:
+          isNavigationLaunching ?? this.isNavigationLaunching,
       isSurchargeSubmitting:
           isSurchargeSubmitting ?? this.isSurchargeSubmitting,
       trip: clearTrip ? null : trip ?? this.trip,
@@ -86,6 +96,8 @@ class DriverActiveTripState {
           ? null
           : driverLocation ?? this.driverLocation,
       canCancelTrip: canCancelTrip ?? this.canCancelTrip,
+      canOpenExternalNavigation:
+          canOpenExternalNavigation ?? this.canOpenExternalNavigation,
       errorType: clearError ? null : errorType ?? this.errorType,
     );
   }
@@ -94,11 +106,13 @@ class DriverActiveTripState {
     return const DriverActiveTripState(
       isLoading: true,
       isActionLoading: false,
+      isNavigationLaunching: false,
       isSurchargeSubmitting: false,
       trip: null,
       route: null,
       driverLocation: null,
       canCancelTrip: false,
+      canOpenExternalNavigation: false,
     );
   }
 }
@@ -119,6 +133,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.tripPathRecorder,
     required this.canDriverCancelTrip,
     required this.cancelTrip,
+    required this.openTripPickupNavigation,
+    required this.canNavigateToPickup,
     required this.getDriverStatusForDriver,
     required this.locationSharingCoordinator,
   }) : super(DriverActiveTripState.initial()) {
@@ -139,6 +155,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final TripPathRecorder tripPathRecorder;
   final CanDriverCancelTrip canDriverCancelTrip;
   final CancelTrip cancelTrip;
+  final OpenTripPickupNavigation openTripPickupNavigation;
+  final CanNavigateToPickup canNavigateToPickup;
   final GetDriverStatusForDriver getDriverStatusForDriver;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
@@ -219,9 +237,11 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       state = state.copyWith(
         isLoading: false,
         isSurchargeSubmitting: false,
+        isNavigationLaunching: false,
         clearTrip: true,
         clearRoute: true,
         canCancelTrip: false,
+        canOpenExternalNavigation: false,
         clearError: true,
       );
       return;
@@ -230,9 +250,11 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     state = state.copyWith(
       isLoading: state.driverLocation != null,
       isSurchargeSubmitting: false,
+      isNavigationLaunching: false,
       trip: trip,
       clearRoute: isNewTrip,
       canCancelTrip: canDriverCancelTrip(trip.state),
+      canOpenExternalNavigation: canNavigateToPickup(trip.state),
       clearError: true,
     );
     _syncLocationSharing(trip);
@@ -539,6 +561,44 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     }
   }
 
+  Future<void> openPickupNavigation() async {
+    final trip = state.trip;
+    if (trip == null ||
+        state.isNavigationLaunching ||
+        !state.canOpenExternalNavigation) {
+      return;
+    }
+    developer.log(
+      'A abrir navegação externa para recolha na viagem ${trip.id}.',
+      name: 'DriverActiveTripController',
+    );
+    state = state.copyWith(isNavigationLaunching: true, clearError: true);
+    try {
+      final launched = await openTripPickupNavigation(trip: trip);
+      if (!launched) {
+        developer.log(
+          'Sem navegação externa disponível para a viagem ${trip.id}.',
+          name: 'DriverActiveTripController',
+        );
+        state = state.copyWith(
+          isNavigationLaunching: false,
+          errorType: DriverActiveTripErrorType.actionFailed,
+        );
+        return;
+      }
+      state = state.copyWith(isNavigationLaunching: false);
+    } catch (error) {
+      developer.log(
+        'Erro ao abrir navegação externa: $error',
+        name: 'DriverActiveTripController',
+      );
+      state = state.copyWith(
+        isNavigationLaunching: false,
+        errorType: DriverActiveTripErrorType.actionFailed,
+      );
+    }
+  }
+
   @override
   void dispose() {
     _tripSubscription?.cancel();
@@ -568,6 +628,8 @@ final driverActiveTripControllerProvider =
     tripPathRecorder: ref.watch(tripPathRecorderProvider),
     canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
     cancelTrip: ref.watch(cancelTripProvider),
+    openTripPickupNavigation: ref.watch(openTripPickupNavigationProvider),
+    canNavigateToPickup: ref.watch(canNavigateToPickupProvider),
     getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
     locationSharingCoordinator:
         ref.watch(driverLocationSharingCoordinatorProvider),
