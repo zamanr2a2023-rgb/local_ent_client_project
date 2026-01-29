@@ -59,11 +59,13 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   @override
   Future<bool> hasAvailableDrivers() async {
+    developer.log(
+      'A consultar motoristas disponíveis com filtro isAvailable=true.',
+      name: 'TripAssignmentRepositoryImpl',
+    );
     final availableDrivers = await _firestoreService.getCollectionQuery<String>(
       path: _driverStatusCollection,
       queryBuilder: (collection) => collection
-          .where('isActive', isEqualTo: true)
-          .where('availability', isEqualTo: true)
           .where('isAvailable', isEqualTo: true)
           .limit(1),
       fromFirestore: (json, id) => id,
@@ -340,11 +342,13 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       'A procurar motoristas perto da viagem ${trip.id} via RTDB.',
       name: 'TripAssignmentRepositoryImpl',
     );
+    developer.log(
+      'A consultar motoristas disponíveis com filtro isAvailable=true.',
+      name: 'TripAssignmentRepositoryImpl',
+    );
     final availableDriverIds = await _firestoreService.getCollectionQuery<String>(
       path: _driverStatusCollection,
       queryBuilder: (collection) => collection
-          .where('isActive', isEqualTo: true)
-          .where('availability', isEqualTo: true)
           .where('isAvailable', isEqualTo: true)
           .limit(_driverCandidateFetchLimit),
       fromFirestore: (json, id) => id,
