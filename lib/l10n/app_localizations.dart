@@ -739,6 +739,12 @@ abstract class AppLocalizations {
   /// **'Motorista atribuído. A aguardar confirmação.'**
   String get tripRequestDriverAssigned;
 
+  /// No description provided for @tripRequestDriverDeclined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista recusou o pedido. A procurar outro motorista...'**
+  String get tripRequestDriverDeclined;
+
   /// No description provided for @tripRequestWaitingUpdate.
   ///
   /// In pt_PT, this message translates to:
@@ -754,7 +760,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripRequestCancelHint.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Pode cancelar sem custos enquanto nenhum motorista foi atribuído.'**
+  /// **'Pode cancelar sem custos enquanto o pedido não for aceite.'**
   String get tripRequestCancelHint;
 
   /// No description provided for @tripRequestCancelTitle.
