@@ -31,14 +31,6 @@ Esta coleção é a **única** fonte de verdade para atribuições condutor → 
 Os campos `users/{driverId}.vehicleId` e `vehicles/{vehicleId}.driverId` estão
 **descontinuados** e não devem ser escritos.
 
-### vehicleDriverAssignments/{vehicleId} (modelo derivado)
-- driverId (string)
-- vehicleId (string)
-- updatedAt (timestamp)
-
-Modelo de leitura mantido automaticamente a partir de
-`driverVehicleAssignments/{driverId}` para pesquisas rápidas por viatura.
-
 ### driverStatus/{driverId}
 - isAvailable (bool)
 - lastSeenAt (timestamp)

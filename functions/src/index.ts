@@ -11,7 +11,6 @@ import { setGlobalOptions } from "firebase-functions";
 import {
   onDocumentCreated,
   onDocumentUpdated,
-  onDocumentWritten,
 } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -64,7 +63,6 @@ const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 const DRIVER_STATUS_COLLECTION = "driverStatus";
 const USERS_COLLECTION = "users";
 const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
-const VEHICLE_DRIVER_ASSIGNMENT_COLLECTION = "vehicleDriverAssignments";
 
 type Coordinates = {
   latitude: number;
@@ -430,59 +428,6 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-  },
-);
-
-export const syncVehicleDriverAssignmentIndex = onDocumentWritten(
-  {
-    document: `${DRIVER_VEHICLE_ASSIGNMENT_COLLECTION}/{driverId}`,
-    region: "europe-west1",
-  },
-  async (event) => {
-    const driverId = event.params.driverId;
-    const change = event.data;
-    if (!change) {
-      logger.warn("Driver assignment missing on write for index sync.", {
-        driverId,
-      });
-      return;
-    }
-
-    const beforeVehicleId = change.before.data()?.vehicleId;
-    const afterVehicleId = change.after.data()?.vehicleId;
-    const indexCollection = firestore.collection(
-      VEHICLE_DRIVER_ASSIGNMENT_COLLECTION,
-    );
-
-    if (
-      typeof beforeVehicleId === "string" &&
-      beforeVehicleId.length > 0 &&
-      beforeVehicleId !== afterVehicleId
-    ) {
-      await indexCollection.doc(beforeVehicleId).delete();
-      logger.info("Vehicle assignment index cleared.", {
-        driverId,
-        vehicleId: beforeVehicleId,
-      });
-    }
-
-    if (typeof afterVehicleId !== "string" || afterVehicleId.length === 0) {
-      logger.info("Driver vehicle assignment removed.", { driverId });
-      return;
-    }
-
-    await indexCollection.doc(afterVehicleId).set(
-      {
-        driverId,
-        vehicleId: afterVehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-    logger.info("Vehicle assignment index updated.", {
-      driverId,
-      vehicleId: afterVehicleId,
     });
   },
 );
