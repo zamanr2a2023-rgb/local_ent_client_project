@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../domain/entities/report_trip_query.dart';
+import '../models/report_trip_page.dart';
 import '../models/report_trip_record.dart';
 import 'reports_data_source.dart';
 
@@ -17,23 +19,50 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
   ];
 
   @override
-  Future<List<ReportTripRecord>> fetchTripRecords() async {
+  Future<ReportTripPage> fetchTripRecords(ReportTripQuery query) async {
     developer.log(
-      'A carregar viagens concluídas para relatórios.',
+      'A carregar viagens concluídas para relatórios entre ${query.dateRange.start} e ${query.dateRange.end}.',
       name: 'ReportsFirestoreDataSource',
     );
-    final trips = await _firestoreService.getCollectionQuery<_TripReportSnapshot>(
+    final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
-      queryBuilder: (collection) =>
-          collection.where('status', whereIn: _completedStatuses),
-      fromFirestore: (json, id) => _TripReportSnapshot.fromJson(json, id),
+      queryBuilder: (collection) {
+        final fieldPath = _dateFieldPath(query.dateField);
+        var firestoreQuery = collection
+            .where('status', whereIn: _completedStatuses)
+            .where(
+              fieldPath,
+              isGreaterThanOrEqualTo: query.dateRange.start,
+            )
+            .where(
+              fieldPath,
+              isLessThanOrEqualTo: query.dateRange.end,
+            )
+            .orderBy(fieldPath)
+            .orderBy(FieldPath.documentId)
+            .limit(query.pageSize);
+        final cursor = query.cursor;
+        if (cursor != null) {
+          firestoreQuery = firestoreQuery.startAfter(
+            <Object?>[
+              Timestamp.fromDate(cursor.timestamp),
+              cursor.documentId,
+            ],
+          );
+        }
+        return firestoreQuery;
+      },
     );
+    final trips = snapshot.docs
+        .where((doc) => doc.data().isNotEmpty)
+        .map((doc) => _TripReportSnapshot.fromJson(doc.data(), doc.id))
+        .toList();
     developer.log(
       'Viagens concluídas recebidas: ${trips.length}.',
       name: 'ReportsFirestoreDataSource',
     );
     if (trips.isEmpty) {
-      return <ReportTripRecord>[];
+      return const ReportTripPage(records: <ReportTripRecord>[], nextCursor: null);
     }
 
     final clientIds = <String>{};
@@ -63,7 +92,7 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
       );
     }
 
-    return trips
+    final records = trips
         .map(
           (trip) => ReportTripRecord(
             id: trip.id,
@@ -87,6 +116,12 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
           ),
         )
         .toList();
+    final nextCursor = _buildNextCursor(
+      trips,
+      query.dateField,
+      query.pageSize,
+    );
+    return ReportTripPage(records: records, nextCursor: nextCursor);
   }
 
   Future<Map<String, String>> _fetchUserNames(Set<String> ids) async {
@@ -233,6 +268,47 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
       return '$model ($plate)';
     }
     return model.isNotEmpty ? model : plate;
+  }
+}
+
+String _dateFieldPath(ReportTripDateField field) {
+  switch (field) {
+    case ReportTripDateField.startedAt:
+      return 'timestamps.startedAt';
+    case ReportTripDateField.completedAt:
+      return 'timestamps.completedAt';
+  }
+}
+
+ReportTripCursor? _buildNextCursor(
+  List<_TripReportSnapshot> trips,
+  ReportTripDateField field,
+  int pageSize,
+) {
+  if (trips.isEmpty || trips.length < pageSize) {
+    return null;
+  }
+  final lastTrip = trips.last;
+  final timestamp = _cursorTimestampForTrip(lastTrip, field);
+  if (timestamp == null) {
+    developer.log(
+      'CRITICAL: cursor indisponível para paginação de relatórios.',
+      name: 'ReportsFirestoreDataSource',
+    );
+    return null;
+  }
+  return ReportTripCursor(timestamp: timestamp, documentId: lastTrip.id);
+}
+
+DateTime? _cursorTimestampForTrip(
+  _TripReportSnapshot trip,
+  ReportTripDateField field,
+) {
+  switch (field) {
+    case ReportTripDateField.startedAt:
+      return trip.startedAt ?? trip.completedAt ?? trip.createdAt;
+    case ReportTripDateField.completedAt:
+      return trip.completedAt ?? trip.startedAt ?? trip.createdAt;
   }
 }
 

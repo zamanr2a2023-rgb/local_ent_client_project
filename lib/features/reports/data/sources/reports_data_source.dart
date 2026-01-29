@@ -1,5 +1,6 @@
-import '../models/report_trip_record.dart';
+import '../../domain/entities/report_trip_query.dart';
+import '../models/report_trip_page.dart';
 
 abstract class ReportsDataSource {
-  Future<List<ReportTripRecord>> fetchTripRecords();
+  Future<ReportTripPage> fetchTripRecords(ReportTripQuery query);
 }
