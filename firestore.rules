@@ -167,6 +167,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /config/{docId} {
+      allow read: if isSignedIn() && docId == 'cancellation_policy';
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
