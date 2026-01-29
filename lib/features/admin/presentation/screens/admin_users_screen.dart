@@ -39,7 +39,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       if (next.status == AdminUserActionStatus.success) {
         final message = next.action == AdminUserActionType.update
             ? l10n.adminUsersUpdateSuccess
-            : l10n.adminUsersCreateSuccess;
+            : next.action == AdminUserActionType.delete
+                ? l10n.adminUsersDeleteSuccess
+                : l10n.adminUsersCreateSuccess;
         _showSnackBar(context, message, isError: false);
         ref.read(adminUserActionControllerProvider.notifier).reset();
       }
@@ -140,6 +142,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         assignedVehicleId,
                       )
                   : null,
+              onDelete: () => _confirmDelete(context, user),
             );
           },
         );
@@ -268,6 +271,35 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         );
       },
     );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, AdminUser user) async {
+    final l10n = AppLocalizations.of(context);
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.adminUsersDeleteTitle),
+          content: Text(l10n.adminUsersDeleteDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.adminUsersDeleteCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.adminUsersDeleteConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (shouldDelete != true) {
+      return;
+    }
+    await ref
+        .read(adminUserActionControllerProvider.notifier)
+        .deleteUser(user.id);
   }
 
   void _openAssignVehicleSheet(

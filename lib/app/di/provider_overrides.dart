@@ -4,11 +4,13 @@ import '../../features/admin/data/providers/admin_repository_provider.dart';
 import '../../features/admin/data/providers/admin_audit_repository_provider.dart';
 import '../../features/admin/data/providers/admin_balances_repository_provider.dart';
 import '../../features/admin/data/providers/admin_driver_vehicle_assignment_repository_provider.dart';
+import '../../features/admin/data/providers/admin_transport_type_repository_provider.dart';
 import '../../features/admin/data/providers/admin_users_repository_provider.dart';
 import '../../features/admin/domain/providers/admin_domain_providers.dart';
 import '../../features/admin/domain/providers/admin_audit_domain_providers.dart';
 import '../../features/admin/domain/providers/admin_balances_domain_providers.dart';
 import '../../features/admin/domain/providers/admin_driver_vehicle_assignment_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_transport_type_domain_providers.dart';
 import '../../features/admin/domain/providers/admin_users_domain_providers.dart';
 import '../../features/auth/data/providers/auth_repository_provider.dart';
 import '../../features/auth/data/providers/user_profile_repository_provider.dart';
@@ -83,6 +85,9 @@ List<Override> buildProviderOverrides() {
       return ref.watch(
         adminDriverVehicleAssignmentRepositoryImplementationProvider,
       );
+    }),
+    adminTransportTypeRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminTransportTypeRepositoryImplementationProvider);
     }),
     authRepositoryProvider.overrideWith((ref) {
       return ref.watch(authRepositoryImplementationProvider);

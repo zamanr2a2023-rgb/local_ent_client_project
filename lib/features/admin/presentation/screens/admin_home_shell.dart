@@ -37,6 +37,12 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.local_shipping_outlined,
       ),
       _AdminModuleItem(
+        title: l10n.adminTransportTypesTitle,
+        description: l10n.adminTransportTypesDescription,
+        routeName: '/admin/transport-types',
+        icon: Icons.category_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminTariffsTitle,
         description: l10n.adminTariffsDescription,
         routeName: '/admin/tariffs',

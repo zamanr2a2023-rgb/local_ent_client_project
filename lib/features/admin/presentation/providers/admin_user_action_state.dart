@@ -9,7 +9,7 @@ enum AdminUserActionError {
   requestFailed,
 }
 
-enum AdminUserActionType { create, update }
+enum AdminUserActionType { create, update, delete }
 
 class AdminUserActionState {
   final AdminUserActionStatus status;

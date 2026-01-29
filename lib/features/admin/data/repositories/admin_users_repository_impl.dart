@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/data/firebase/admin_user_auth_service.dart';
 import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/media/image_compression_service.dart';
 import '../../../../core/data/media/media_file_extension.dart';
 import '../../../auth/domain/entities/profile_role.dart';
@@ -21,6 +22,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   AdminUsersRepositoryImpl(
     this._authService,
     this._firestoreService,
+    this._functionsService,
     this._storageService,
     this._compressionService,
     this._mapper,
@@ -30,6 +32,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
 
   final AdminUserAuthService _authService;
   final FirestoreService _firestoreService;
+  final FunctionsService _functionsService;
   final FirebaseStorageService _storageService;
   final ImageCompressionService _compressionService;
   final AdminUserFirestoreMapper _mapper;
@@ -117,6 +120,18 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     await _firestoreService.updateDocument(
       path: 'users/${update.id}',
       data: _mapper.toUpdateJson(update),
+    );
+  }
+
+  @override
+  Future<void> deleteUser(String userId) async {
+    developer.log(
+      'A pedir remoção do utilizador $userId.',
+      name: 'AdminUsersRepositoryImpl',
+    );
+    await _functionsService.call<void>(
+      name: 'adminDeleteUser',
+      parameters: {'userId': userId},
     );
   }
 

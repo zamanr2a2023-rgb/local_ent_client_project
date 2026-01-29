@@ -8,6 +8,7 @@ abstract class AdminUsersRepository {
   Stream<List<AdminUser>> watchUsers();
   Future<String> createUser(AdminUserDraft draft);
   Future<void> updateUser(AdminUserUpdate update);
+  Future<void> deleteUser(String userId);
   Future<String> uploadUserPhoto({
     required String userId,
     required Uint8List bytes,

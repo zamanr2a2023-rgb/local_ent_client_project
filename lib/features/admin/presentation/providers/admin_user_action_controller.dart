@@ -10,6 +10,7 @@ import '../../domain/providers/admin_users_domain_providers.dart';
 import '../../domain/usecases/create_admin_user.dart';
 import '../../domain/usecases/update_admin_user.dart';
 import '../../domain/usecases/upload_admin_user_photo.dart';
+import '../../domain/repositories/admin_users_repository.dart';
 import 'admin_user_action_state.dart';
 
 final adminUserActionControllerProvider =
@@ -19,6 +20,7 @@ final adminUserActionControllerProvider =
       ref.watch(createAdminUserProvider),
       ref.watch(updateAdminUserProvider),
       ref.watch(uploadAdminUserPhotoProvider),
+      ref.watch(adminUsersRepositoryProvider),
     );
   },
 );
@@ -28,11 +30,13 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
     this._createAdminUser,
     this._updateAdminUser,
     this._uploadAdminUserPhoto,
+    this._adminUsersRepository,
   ) : super(const AdminUserActionState.idle());
 
   final CreateAdminUser _createAdminUser;
   final UpdateAdminUser _updateAdminUser;
   final UploadAdminUserPhoto _uploadAdminUserPhoto;
+  final AdminUsersRepository _adminUsersRepository;
 
   Future<bool> createUser(
     AdminUserDraft draft, {
@@ -167,6 +171,44 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
         status: AdminUserActionStatus.error,
         error: AdminUserActionError.requestFailed,
         action: AdminUserActionType.update,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> deleteUser(String userId) async {
+    developer.log(
+      'Pedido para apagar utilizador $userId.',
+      name: 'AdminUserActionController',
+    );
+    state = state.copyWith(
+      status: AdminUserActionStatus.loading,
+      error: null,
+      action: AdminUserActionType.delete,
+    );
+    try {
+      await _adminUsersRepository.deleteUser(userId);
+      developer.log(
+        'Utilizador apagado com sucesso.',
+        name: 'AdminUserActionController',
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.success,
+        error: null,
+        action: AdminUserActionType.delete,
+      );
+      return true;
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao apagar utilizador.',
+        name: 'AdminUserActionController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        status: AdminUserActionStatus.error,
+        error: AdminUserActionError.requestFailed,
+        action: AdminUserActionType.delete,
       );
       return false;
     }

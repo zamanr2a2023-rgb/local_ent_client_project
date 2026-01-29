@@ -35,6 +35,7 @@ import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
 import '../features/admin/presentation/screens/admin_reports_screen.dart';
 import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
+import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
@@ -120,6 +121,7 @@ class LocalTransportApp extends StatelessWidget {
         '/admin/home': (_) => const AdminHomeShell(),
         '/admin/reports': (_) => const AdminReportsScreen(),
         '/admin/tariffs': (_) => const AdminTariffsScreen(),
+        '/admin/transport-types': (_) => const AdminTransportTypesScreen(),
         '/admin/users': (_) => const AdminUsersScreen(),
         '/client/dashboard': (_) => const ClientDashboardScreen(),
         '/client/reservations': (_) => const ClientReservationsScreen(),

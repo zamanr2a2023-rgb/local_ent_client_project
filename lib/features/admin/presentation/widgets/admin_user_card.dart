@@ -13,6 +13,7 @@ class AdminUserCard extends StatelessWidget {
     required this.onTap,
     this.onAssignVehicle,
     this.assignedVehicleId,
+    this.onDelete,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class AdminUserCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onAssignVehicle;
   final String? assignedVehicleId;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +99,13 @@ class AdminUserCard extends StatelessWidget {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (onDelete != null)
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      color: Theme.of(context).colorScheme.error,
+                      tooltip: l10n.adminUsersDeleteAction,
+                      onPressed: onDelete,
+                    ),
                   if (onAssignVehicle != null)
                     IconButton(
                       icon: const Icon(Icons.directions_car_outlined),

@@ -1,0 +1,272 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../providers/admin_transport_type_action_controller.dart';
+import '../providers/admin_transport_type_action_state.dart';
+import '../providers/admin_transport_type_list_provider.dart';
+import '../widgets/admin_transport_type_card.dart';
+import '../widgets/admin_transport_type_form_sheet.dart';
+
+class AdminTransportTypesScreen extends ConsumerStatefulWidget {
+  const AdminTransportTypesScreen({super.key});
+
+  @override
+  ConsumerState<AdminTransportTypesScreen> createState() =>
+      _AdminTransportTypesScreenState();
+}
+
+class _AdminTransportTypesScreenState
+    extends ConsumerState<AdminTransportTypesScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    ref.listen(adminTransportTypeActionControllerProvider, (previous, next) {
+      if (next.status == AdminTransportTypeActionStatus.success) {
+        _showSnackBar(context, l10n.adminTransportTypesCreateSuccess,
+            isError: false);
+        ref.read(adminTransportTypeActionControllerProvider.notifier).reset();
+      }
+      if (next.status == AdminTransportTypeActionStatus.error) {
+        final message = next.error == AdminTransportTypeActionError.missingFields
+            ? l10n.adminTransportTypesMissingFieldsError
+            : l10n.adminTransportTypesRequestFailedError;
+        _showSnackBar(context, message, isError: true);
+      }
+    });
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(l10n.adminTransportTypesTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.adminTransportTypesHeadline,
+                style: AppTypography.headline,
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l10n.adminTransportTypesDescription,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              AppPrimaryButton(
+                label: l10n.adminTransportTypesPrimaryAction,
+                onPressed: () => _openCreateSheet(context),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              Text(
+                l10n.adminTransportTypesListTitle,
+                style: AppTypography.title,
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              Expanded(child: _buildTypesList(context, l10n)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTypesList(BuildContext context, AppLocalizations l10n) {
+    final typesAsync = ref.watch(adminTransportTypeListProvider);
+
+    return typesAsync.when(
+      data: (types) {
+        if (types.isEmpty) {
+          return _EmptyState(
+            title: l10n.adminTransportTypesEmptyTitle,
+            description: l10n.adminTransportTypesEmptyDescription,
+          );
+        }
+        return ListView.separated(
+          itemCount: types.length,
+          separatorBuilder: (context, index) =>
+              const SizedBox(height: AppSpacing.s12),
+          itemBuilder: (context, index) {
+            return AdminTransportTypeCard(type: types[index]);
+          },
+        );
+      },
+      loading: () => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              l10n.adminTransportTypesLoadingMessage,
+              style: AppTypography.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      error: (error, stackTrace) {
+        developer.log(
+          'Falha ao carregar tipos de transporte.',
+          name: 'AdminTransportTypesScreen',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return _ErrorState(
+          title: l10n.adminTransportTypesLoadErrorTitle,
+          actionLabel: l10n.adminTransportTypesLoadErrorAction,
+          onRetry: () => ref.invalidate(adminTransportTypeListProvider),
+        );
+      },
+    );
+  }
+
+  void _openCreateSheet(BuildContext context) {
+    developer.log(
+      'A abrir criação de tipo de transporte.',
+      name: 'AdminTransportTypesScreen',
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final state = ref.watch(adminTransportTypeActionControllerProvider);
+            return AdminTransportTypeFormSheet(
+              isSubmitting: state.isLoading,
+              errorMessage: _sheetErrorMessage(state, context),
+              onSubmit: (payload) {
+                return ref
+                    .read(
+                      adminTransportTypeActionControllerProvider.notifier,
+                    )
+                    .createType(
+                      id: payload.id,
+                      name: payload.name,
+                      description: payload.description,
+                      multiplierText: payload.multiplier,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String? _sheetErrorMessage(
+    AdminTransportTypeActionState state,
+    BuildContext context,
+  ) {
+    if (state.status != AdminTransportTypeActionStatus.error) {
+      return null;
+    }
+    final l10n = AppLocalizations.of(context);
+    switch (state.error) {
+      case AdminTransportTypeActionError.missingFields:
+        return l10n.adminTransportTypesMissingFieldsError;
+      case AdminTransportTypeActionError.requestFailed:
+        return l10n.adminTransportTypesRequestFailedError;
+      case null:
+        return null;
+    }
+  }
+
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    required bool isError,
+  }) {
+    final color = isError
+        ? Theme.of(context).colorScheme.error
+        : AppColors.brand;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: color,
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.title,
+    required this.description,
+  });
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            title,
+            style: AppTypography.title,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            description,
+            style: AppTypography.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({
+    required this.title,
+    required this.actionLabel,
+    required this.onRetry,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            title,
+            style: AppTypography.title,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          AppPrimaryButton(
+            label: actionLabel,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -333,6 +333,72 @@ export const requestTrip = onCall(
   },
 );
 
+export const adminDeleteUser = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    if (!request.auth?.uid) {
+      logger.warn("Admin delete user rejected: unauthenticated.");
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+
+    const data = request.data as Record<string, unknown> | null;
+    const targetUserId = data?.userId;
+    if (typeof targetUserId !== "string" || targetUserId.trim().length === 0) {
+      throw new HttpsError("invalid-argument", "Utilizador inválido.");
+    }
+
+    const adminSnapshot = await firestore
+      .doc(`users/${request.auth.uid}`)
+      .get();
+    const adminRole = adminSnapshot.data()?.role?.toString();
+    if (adminRole !== "admin") {
+      logger.warn("Admin delete user rejected: not admin.", {
+        requesterId: request.auth.uid,
+      });
+      throw new HttpsError("permission-denied", "Permissões insuficientes.");
+    }
+
+    const trimmedUserId = targetUserId.trim();
+    try {
+      await admin.auth().deleteUser(trimmedUserId);
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code !== "auth/user-not-found") {
+        logger.error("Failed to delete auth user.", {
+          trimmedUserId,
+          error,
+        });
+        throw new HttpsError("internal", "Falha ao apagar utilizador.");
+      }
+    }
+
+    const batch = firestore.batch();
+    batch.delete(firestore.doc(`users/${trimmedUserId}`));
+    batch.delete(firestore.doc(`balances/${trimmedUserId}`));
+    batch.delete(firestore.doc(`driverStatus/${trimmedUserId}`));
+    batch.delete(firestore.doc(`driverVehicleAssignments/${trimmedUserId}`));
+    await batch.commit();
+
+    try {
+      await realtimeDb.ref(`driverLocations/${trimmedUserId}`).remove();
+    } catch (error) {
+      logger.warn("Failed to remove driver location.", {
+        trimmedUserId,
+        error,
+      });
+    }
+
+    logger.info("Admin deleted user.", {
+      trimmedUserId,
+      requesterId: request.auth.uid,
+    });
+
+    return { userId: trimmedUserId };
+  },
+);
+
 export const assignDriverOnTripCreation = onDocumentCreated(
   {
     document: "trips/{tripId}",

@@ -1699,6 +1699,156 @@ abstract class AppLocalizations {
   /// **'Indisponível'**
   String get adminUsersDriverUnavailableLabel;
 
+  /// No description provided for @adminUsersDeleteAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Apagar utilizador'**
+  String get adminUsersDeleteAction;
+
+  /// No description provided for @adminUsersDeleteTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Apagar utilizador'**
+  String get adminUsersDeleteTitle;
+
+  /// No description provided for @adminUsersDeleteDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Este utilizador será removido da autenticação e do Firestore. Esta ação não pode ser revertida.'**
+  String get adminUsersDeleteDescription;
+
+  /// No description provided for @adminUsersDeleteCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get adminUsersDeleteCancel;
+
+  /// No description provided for @adminUsersDeleteConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Apagar'**
+  String get adminUsersDeleteConfirm;
+
+  /// No description provided for @adminUsersDeleteSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Utilizador apagado.'**
+  String get adminUsersDeleteSuccess;
+
+  /// No description provided for @adminTransportTypesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipos de transporte'**
+  String get adminTransportTypesTitle;
+
+  /// No description provided for @adminTransportTypesDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Crie e faça gestão dos tipos disponíveis.'**
+  String get adminTransportTypesDescription;
+
+  /// No description provided for @adminTransportTypesHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipos de transporte'**
+  String get adminTransportTypesHeadline;
+
+  /// No description provided for @adminTransportTypesPrimaryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar tipo'**
+  String get adminTransportTypesPrimaryAction;
+
+  /// No description provided for @adminTransportTypesListTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipos registados'**
+  String get adminTransportTypesListTitle;
+
+  /// No description provided for @adminTransportTypesEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem tipos registados.'**
+  String get adminTransportTypesEmptyTitle;
+
+  /// No description provided for @adminTransportTypesEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicione o primeiro tipo de transporte.'**
+  String get adminTransportTypesEmptyDescription;
+
+  /// No description provided for @adminTransportTypesLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar tipos...'**
+  String get adminTransportTypesLoadingMessage;
+
+  /// No description provided for @adminTransportTypesLoadErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os tipos.'**
+  String get adminTransportTypesLoadErrorTitle;
+
+  /// No description provided for @adminTransportTypesLoadErrorAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminTransportTypesLoadErrorAction;
+
+  /// No description provided for @adminTransportTypesCreateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Novo tipo de transporte'**
+  String get adminTransportTypesCreateTitle;
+
+  /// No description provided for @adminTransportTypesIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Identificador'**
+  String get adminTransportTypesIdLabel;
+
+  /// No description provided for @adminTransportTypesNameLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome'**
+  String get adminTransportTypesNameLabel;
+
+  /// No description provided for @adminTransportTypesDescriptionLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Descrição'**
+  String get adminTransportTypesDescriptionLabel;
+
+  /// No description provided for @adminTransportTypesMultiplierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador'**
+  String get adminTransportTypesMultiplierLabel;
+
+  /// No description provided for @adminTransportTypesCreateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Criar tipo'**
+  String get adminTransportTypesCreateAction;
+
+  /// No description provided for @adminTransportTypesMissingFieldsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha os campos obrigatórios.'**
+  String get adminTransportTypesMissingFieldsError;
+
+  /// No description provided for @adminTransportTypesRequestFailedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar. Tente novamente.'**
+  String get adminTransportTypesRequestFailedError;
+
+  /// No description provided for @adminTransportTypesCreateSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo criado com sucesso.'**
+  String get adminTransportTypesCreateSuccess;
+
   /// No description provided for @adminDriverVehicleAssignAction.
   ///
   /// In pt_PT, this message translates to:
