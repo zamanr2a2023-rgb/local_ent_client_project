@@ -9,7 +9,9 @@ import '../../features/admin/domain/providers/admin_audit_domain_providers.dart'
 import '../../features/admin/domain/providers/admin_balances_domain_providers.dart';
 import '../../features/admin/domain/providers/admin_users_domain_providers.dart';
 import '../../features/auth/data/providers/auth_repository_provider.dart';
+import '../../features/auth/data/providers/user_profile_repository_provider.dart';
 import '../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../features/auth/domain/providers/user_profile_domain_providers.dart';
 import '../../features/client/data/providers/balance_repository_provider.dart';
 import '../../features/client/data/providers/client_repository_provider.dart';
 import '../../features/client/data/providers/location_repository_provider.dart';
@@ -75,6 +77,9 @@ List<Override> buildProviderOverrides() {
     }),
     authRepositoryProvider.overrideWith((ref) {
       return ref.watch(authRepositoryImplementationProvider);
+    }),
+    userProfileRepositoryProvider.overrideWith((ref) {
+      return ref.watch(userProfileRepositoryImplementationProvider);
     }),
     clientRepositoryProvider.overrideWith((ref) {
       return ref.watch(clientRepositoryImplementationProvider);

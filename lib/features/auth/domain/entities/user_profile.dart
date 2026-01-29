@@ -5,6 +5,7 @@ class UserProfile {
   final ProfileRole role;
   final String name;
   final String phone;
+  final String? photoUrl;
   final bool isActive;
   final double? discountPercentGlobal;
   final double? discountPercentByTime;
@@ -19,6 +20,7 @@ class UserProfile {
     required this.name,
     required this.phone,
     required this.isActive,
+    this.photoUrl,
     this.discountPercentGlobal,
     this.discountPercentByTime,
     this.discountPercentByDistance,

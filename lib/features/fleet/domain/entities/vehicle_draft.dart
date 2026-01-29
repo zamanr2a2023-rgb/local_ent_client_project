@@ -7,6 +7,7 @@ class VehicleDraft {
   final bool isActive;
   final String notes;
   final VehicleTransportType? defaultTransportType;
+  final String? photoUrl;
 
   const VehicleDraft({
     required this.plate,
@@ -15,5 +16,6 @@ class VehicleDraft {
     required this.isActive,
     required this.notes,
     required this.defaultTransportType,
+    this.photoUrl,
   });
 }

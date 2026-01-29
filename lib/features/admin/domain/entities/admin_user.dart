@@ -5,6 +5,7 @@ class AdminUser {
   final String name;
   final String phone;
   final String? email;
+  final String? photoUrl;
   final ProfileRole role;
   final bool isActive;
   final bool? driverAvailability;
@@ -18,6 +19,7 @@ class AdminUser {
     required this.role,
     required this.isActive,
     this.email,
+    this.photoUrl,
     this.driverAvailability,
     this.createdAt,
     this.updatedAt,

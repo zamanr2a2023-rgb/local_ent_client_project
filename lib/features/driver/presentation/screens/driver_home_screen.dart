@@ -13,6 +13,8 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/domain/entities/user_profile.dart';
+import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
@@ -38,12 +40,14 @@ class DriverHomeScreen extends ConsumerWidget {
         ref.watch(driverIncomingRequestControllerProvider);
     final incomingRequestController =
         ref.read(driverIncomingRequestControllerProvider.notifier);
+    final profileState = ref.watch(currentUserProfileProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.driverHomeTitle),
         actions: [
+          _ProfileAvatar(profileState: profileState),
           IconButton(
             tooltip: l10n.driverTripsAction,
             icon: const Icon(Icons.list_alt),
@@ -360,6 +364,56 @@ class DriverHomeScreen extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({required this.profileState});
+
+  final AsyncValue<UserProfile?> profileState;
+
+  @override
+  Widget build(BuildContext context) {
+    final photoUrl = profileState.maybeWhen(
+      data: (profile) => profile?.photoUrl,
+      orElse: () => null,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.s8),
+      child: _AvatarBadge(photoUrl: photoUrl),
+    );
+  }
+}
+
+class _AvatarBadge extends StatelessWidget {
+  const _AvatarBadge({required this.photoUrl});
+
+  final String? photoUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final imageProvider =
+        photoUrl == null ? null : NetworkImage(photoUrl!);
+    return Container(
+      width: AppSpacing.s40,
+      height: AppSpacing.s40,
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: imageProvider == null
+          ? const Icon(
+              Icons.person_outline,
+              color: AppColors.icon,
+            )
+          : ClipOval(
+              child: Image(
+                image: imageProvider,
+                fit: BoxFit.cover,
+              ),
+            ),
     );
   }
 }

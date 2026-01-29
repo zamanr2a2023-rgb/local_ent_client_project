@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entities/admin_user.dart';
 import '../entities/admin_user_draft.dart';
 import '../entities/admin_user_update.dart';
@@ -6,4 +8,9 @@ abstract class AdminUsersRepository {
   Stream<List<AdminUser>> watchUsers();
   Future<void> createUser(AdminUserDraft draft);
   Future<void> updateUser(AdminUserUpdate update);
+  Future<String> uploadUserPhoto({
+    required String userId,
+    required Uint8List bytes,
+    required String contentType,
+  });
 }

@@ -8,6 +8,7 @@ class VehicleUpdate {
   final bool isActive;
   final String notes;
   final VehicleTransportType? defaultTransportType;
+  final String? photoUrl;
 
   const VehicleUpdate({
     required this.id,
@@ -17,5 +18,6 @@ class VehicleUpdate {
     required this.isActive,
     required this.notes,
     required this.defaultTransportType,
+    this.photoUrl,
   });
 }

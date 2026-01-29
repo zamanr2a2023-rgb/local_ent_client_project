@@ -216,10 +216,15 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                     .updateUser(
                       AdminUserUpdate(
                         id: user.id,
+                        name: payload.name,
+                        phone: payload.phone,
+                        email: payload.email.isEmpty ? null : payload.email,
                         role: payload.role,
                         isActive: payload.isActive,
                         driverAvailability: availability,
                       ),
+                      photoBytes: payload.photoBytes,
+                      photoContentType: payload.photoContentType,
                     );
               },
             );

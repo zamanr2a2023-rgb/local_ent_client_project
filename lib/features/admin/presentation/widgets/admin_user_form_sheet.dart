@@ -1,6 +1,8 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -9,6 +11,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
+import 'admin_photo_picker.dart';
 
 enum AdminUserFormMode { create, edit }
 
@@ -20,6 +23,8 @@ class AdminUserFormPayload {
   final ProfileRole role;
   final bool isActive;
   final bool driverAvailability;
+  final Uint8List? photoBytes;
+  final String? photoContentType;
 
   const AdminUserFormPayload({
     required this.name,
@@ -29,6 +34,8 @@ class AdminUserFormPayload {
     required this.role,
     required this.isActive,
     required this.driverAvailability,
+    required this.photoBytes,
+    required this.photoContentType,
   });
 }
 
@@ -60,6 +67,8 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
   late ProfileRole _role;
   late bool _isActive;
   late bool _driverAvailability;
+  Uint8List? _photoBytes;
+  String? _photoContentType;
 
   @override
   void initState() {
@@ -106,6 +115,15 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminUserFormMode.create;
+    final photoActionLabel =
+        (_photoBytes == null && widget.user?.photoUrl == null)
+            ? l10n.adminUsersPhotoAddAction
+            : l10n.adminUsersPhotoChangeAction;
+    final ImageProvider<Object>? photoProvider = _photoBytes != null
+        ? MemoryImage(_photoBytes!)
+        : (widget.user?.photoUrl != null
+            ? NetworkImage(widget.user!.photoUrl!)
+            : null);
 
     return SafeArea(
       child: Padding(
@@ -141,20 +159,32 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
                   ),
                 const SizedBox(height: AppSpacing.s16),
               ],
+              if (!isCreate) ...[
+                AdminPhotoPicker(
+                  title: l10n.adminUsersPhotoLabel,
+                  helperText: l10n.adminUsersPhotoHelper,
+                  actionLabel: photoActionLabel,
+                  previewSize: AppSpacing.s72,
+                  isCircular: true,
+                  imageProvider: photoProvider,
+                  onTap: _handlePhotoSelection,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+              ],
+              TextFormField(
+                controller: _nameController,
+                decoration: _inputDecoration(l10n.adminUsersNameLabel),
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              TextFormField(
+                controller: _emailController,
+                decoration: _inputDecoration(l10n.adminUsersEmailLabel),
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: AppSpacing.s12),
               if (isCreate) ...[
-                TextFormField(
-                  controller: _nameController,
-                  decoration: _inputDecoration(l10n.adminUsersNameLabel),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: _inputDecoration(l10n.adminUsersEmailLabel),
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.s12),
                 TextFormField(
                   controller: _passwordController,
                   decoration: _inputDecoration(l10n.adminUsersPasswordLabel),
@@ -162,14 +192,14 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.s12),
-                TextFormField(
-                  controller: _phoneController,
-                  decoration: _inputDecoration(l10n.adminUsersPhoneLabel),
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.done,
-                ),
-                const SizedBox(height: AppSpacing.s16),
               ],
+              TextFormField(
+                controller: _phoneController,
+                decoration: _inputDecoration(l10n.adminUsersPhoneLabel),
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+              ),
+              const SizedBox(height: AppSpacing.s16),
               DropdownButtonFormField<ProfileRole>(
                 initialValue: _role,
                 decoration: _inputDecoration(l10n.adminUsersRoleLabel),
@@ -272,11 +302,48 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
       role: _role,
       isActive: _isActive,
       driverAvailability: _driverAvailability,
+      photoBytes: _photoBytes,
+      photoContentType: _photoContentType,
     );
     final success = await widget.onSubmit(payload);
     if (!mounted || !success) {
       return;
     }
     Navigator.of(context).pop();
+  }
+
+  Future<void> _handlePhotoSelection() async {
+    developer.log(
+      'A selecionar fotografia do utilizador.',
+      name: 'AdminUserFormSheet',
+    );
+    final picker = ImagePicker();
+    final file = await picker.pickImage(source: ImageSource.gallery);
+    if (file == null) {
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    final contentType = file.mimeType ?? _resolveContentType(file.name);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _photoBytes = bytes;
+      _photoContentType = contentType;
+    });
+  }
+
+  String _resolveContentType(String filename) {
+    final normalized = filename.toLowerCase();
+    if (normalized.endsWith('.png')) {
+      return 'image/png';
+    }
+    if (normalized.endsWith('.webp')) {
+      return 'image/webp';
+    }
+    if (normalized.endsWith('.gif')) {
+      return 'image/gif';
+    }
+    return 'image/jpeg';
   }
 }

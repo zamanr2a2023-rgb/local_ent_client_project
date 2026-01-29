@@ -759,6 +759,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Disponibilidade do motorista';
 
   @override
+  String get adminUsersPhotoLabel => 'Fotografia do utilizador';
+
+  @override
+  String get adminUsersPhotoHelper =>
+      'Adicione uma fotografia para identificar rapidamente o utilizador.';
+
+  @override
+  String get adminUsersPhotoAddAction => 'Adicionar fotografia';
+
+  @override
+  String get adminUsersPhotoChangeAction => 'Alterar fotografia';
+
+  @override
   String get adminUsersCreateAction => 'Criar utilizador';
 
   @override
@@ -873,6 +886,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminFleetActiveToggle => 'Viatura ativa';
+
+  @override
+  String get adminFleetPhotoLabel => 'Fotografia da viatura';
+
+  @override
+  String get adminFleetPhotoHelper =>
+      'Carregue uma imagem para facilitar a identificação.';
+
+  @override
+  String get adminFleetPhotoAddAction => 'Adicionar fotografia';
+
+  @override
+  String get adminFleetPhotoChangeAction => 'Alterar fotografia';
 
   @override
   String get adminFleetCreateAction => 'Criar viatura';
@@ -2717,6 +2743,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Disponibilidade do motorista';
 
   @override
+  String get adminUsersPhotoLabel => 'Fotografia do utilizador';
+
+  @override
+  String get adminUsersPhotoHelper =>
+      'Adicione uma fotografia para identificar rapidamente o utilizador.';
+
+  @override
+  String get adminUsersPhotoAddAction => 'Adicionar fotografia';
+
+  @override
+  String get adminUsersPhotoChangeAction => 'Alterar fotografia';
+
+  @override
   String get adminUsersCreateAction => 'Criar utilizador';
 
   @override
@@ -2831,6 +2870,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminFleetActiveToggle => 'Viatura ativa';
+
+  @override
+  String get adminFleetPhotoLabel => 'Fotografia da viatura';
+
+  @override
+  String get adminFleetPhotoHelper =>
+      'Carregue uma imagem para facilitar a identificação.';
+
+  @override
+  String get adminFleetPhotoAddAction => 'Adicionar fotografia';
+
+  @override
+  String get adminFleetPhotoChangeAction => 'Alterar fotografia';
 
   @override
   String get adminFleetCreateAction => 'Criar viatura';

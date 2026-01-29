@@ -1,6 +1,8 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -9,6 +11,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
+import 'admin_photo_picker.dart';
 
 enum AdminVehicleFormMode { create, edit }
 
@@ -19,6 +22,8 @@ class AdminVehicleFormPayload {
   final bool isActive;
   final String notes;
   final VehicleTransportType? defaultTransportType;
+  final Uint8List? photoBytes;
+  final String? photoContentType;
 
   const AdminVehicleFormPayload({
     required this.plate,
@@ -27,6 +32,8 @@ class AdminVehicleFormPayload {
     required this.isActive,
     required this.notes,
     required this.defaultTransportType,
+    required this.photoBytes,
+    required this.photoContentType,
   });
 }
 
@@ -59,6 +66,8 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
   late final TextEditingController _notesController;
   late bool _isActive;
   VehicleTransportType? _selectedTransportType;
+  Uint8List? _photoBytes;
+  String? _photoContentType;
 
   @override
   void initState() {
@@ -106,6 +115,15 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminVehicleFormMode.create;
+    final photoActionLabel =
+        (_photoBytes == null && widget.vehicle?.photoUrl == null)
+            ? l10n.adminFleetPhotoAddAction
+            : l10n.adminFleetPhotoChangeAction;
+    final ImageProvider<Object>? photoProvider = _photoBytes != null
+        ? MemoryImage(_photoBytes!)
+        : (widget.vehicle?.photoUrl != null
+            ? NetworkImage(widget.vehicle!.photoUrl!)
+            : null);
 
     return SafeArea(
       child: Padding(
@@ -133,6 +151,17 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
                 Text(
                   widget.vehicle!.model,
                   style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+              ],
+              if (!isCreate) ...[
+                AdminPhotoPicker(
+                  title: l10n.adminFleetPhotoLabel,
+                  helperText: l10n.adminFleetPhotoHelper,
+                  actionLabel: photoActionLabel,
+                  previewSize: AppSpacing.s72,
+                  imageProvider: photoProvider,
+                  onTap: _handlePhotoSelection,
                 ),
                 const SizedBox(height: AppSpacing.s16),
               ],
@@ -233,11 +262,48 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       isActive: _isActive,
       notes: _notesController.text,
       defaultTransportType: _selectedTransportType,
+      photoBytes: _photoBytes,
+      photoContentType: _photoContentType,
     );
     final success = await widget.onSubmit(payload);
     if (!mounted || !success) {
       return;
     }
     Navigator.of(context).pop();
+  }
+
+  Future<void> _handlePhotoSelection() async {
+    developer.log(
+      'A selecionar fotografia da viatura.',
+      name: 'AdminVehicleFormSheet',
+    );
+    final picker = ImagePicker();
+    final file = await picker.pickImage(source: ImageSource.gallery);
+    if (file == null) {
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    final contentType = file.mimeType ?? _resolveContentType(file.name);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _photoBytes = bytes;
+      _photoContentType = contentType;
+    });
+  }
+
+  String _resolveContentType(String filename) {
+    final normalized = filename.toLowerCase();
+    if (normalized.endsWith('.png')) {
+      return 'image/png';
+    }
+    if (normalized.endsWith('.webp')) {
+      return 'image/webp';
+    }
+    if (normalized.endsWith('.gif')) {
+      return 'image/gif';
+    }
+    return 'image/jpeg';
   }
 }

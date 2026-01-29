@@ -26,6 +26,8 @@ class AdminVehicleCard extends StatelessWidget {
         : l10n.adminFleetInactiveLabel;
     final transportLabel = vehicle.defaultTransportType?.name ??
         l10n.adminFleetDefaultTransportPlaceholder;
+    final photoProvider =
+        vehicle.photoUrl == null ? null : NetworkImage(vehicle.photoUrl!);
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -40,6 +42,8 @@ class AdminVehicleCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _VehiclePhoto(photoProvider: photoProvider),
+              const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,6 +118,37 @@ class _Pill extends StatelessWidget {
         label,
         style: AppTypography.bodySmall,
       ),
+    );
+  }
+}
+
+class _VehiclePhoto extends StatelessWidget {
+  const _VehiclePhoto({required this.photoProvider});
+
+  final ImageProvider? photoProvider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppSpacing.s72,
+      height: AppSpacing.s72,
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: photoProvider == null
+          ? const Icon(
+              Icons.directions_car_outlined,
+              color: AppColors.icon,
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.s12),
+              child: Image(
+                image: photoProvider!,
+                fit: BoxFit.cover,
+              ),
+            ),
     );
   }
 }

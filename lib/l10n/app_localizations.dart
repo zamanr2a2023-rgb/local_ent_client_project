@@ -1453,6 +1453,30 @@ abstract class AppLocalizations {
   /// **'Disponibilidade do motorista'**
   String get adminUsersDriverAvailabilityToggle;
 
+  /// No description provided for @adminUsersPhotoLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fotografia do utilizador'**
+  String get adminUsersPhotoLabel;
+
+  /// No description provided for @adminUsersPhotoHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicione uma fotografia para identificar rapidamente o utilizador.'**
+  String get adminUsersPhotoHelper;
+
+  /// No description provided for @adminUsersPhotoAddAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar fotografia'**
+  String get adminUsersPhotoAddAction;
+
+  /// No description provided for @adminUsersPhotoChangeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar fotografia'**
+  String get adminUsersPhotoChangeAction;
+
   /// No description provided for @adminUsersCreateAction.
   ///
   /// In pt_PT, this message translates to:
@@ -1668,6 +1692,30 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Viatura ativa'**
   String get adminFleetActiveToggle;
+
+  /// No description provided for @adminFleetPhotoLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fotografia da viatura'**
+  String get adminFleetPhotoLabel;
+
+  /// No description provided for @adminFleetPhotoHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Carregue uma imagem para facilitar a identificação.'**
+  String get adminFleetPhotoHelper;
+
+  /// No description provided for @adminFleetPhotoAddAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar fotografia'**
+  String get adminFleetPhotoAddAction;
+
+  /// No description provided for @adminFleetPhotoChangeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alterar fotografia'**
+  String get adminFleetPhotoChangeAction;
 
   /// No description provided for @adminFleetCreateAction.
   ///
