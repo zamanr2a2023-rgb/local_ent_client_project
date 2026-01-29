@@ -58,7 +58,7 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     final missingStartedAt = trips.where((trip) => trip.startedAt == null).length;
     if (missingStartedAt > 0) {
       developer.log(
-        'CRITICAL: ${missingStartedAt} viagens concluídas sem horário de início.',
+        'CRITICAL: $missingStartedAt viagens concluídas sem horário de início.',
         name: 'ReportsFirestoreDataSource',
       );
     }
