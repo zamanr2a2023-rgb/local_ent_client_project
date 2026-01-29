@@ -40,15 +40,19 @@ class TripEventFirestoreMapper {
     switch (raw?.toString().toLowerCase()) {
       case 'requested':
         return TripState.requested;
+      case 'driver_assigned_waiting_acceptance':
       case 'driver_assigned':
       case 'accepted':
-        return TripState.driverAssigned;
+        return TripState.driverAssignedWaitingAcceptance;
       case 'driver_accepted':
         return TripState.driverAccepted;
       case 'driver_en_route':
         return TripState.driverEnRoute;
       case 'driver_declined':
         return TripState.driverDeclined;
+      case 'no_drivers_available':
+      case 'unfulfilled':
+        return TripState.noDriversAvailable;
       case 'driver_arrived':
         return TripState.driverArrived;
       case 'arrived':
@@ -66,7 +70,6 @@ class TripEventFirestoreMapper {
       case 'charge_applied':
         return TripState.chargeApplied;
       case 'cancelled':
-      case 'unfulfilled':
         return TripState.completed;
       default:
         return TripState.requested;
@@ -77,14 +80,16 @@ class TripEventFirestoreMapper {
     switch (state) {
       case TripState.requested:
         return 'requested';
-      case TripState.driverAssigned:
-        return 'driver_assigned';
+      case TripState.driverAssignedWaitingAcceptance:
+        return 'driver_assigned_waiting_acceptance';
       case TripState.driverAccepted:
         return 'driver_accepted';
       case TripState.driverEnRoute:
         return 'driver_en_route';
       case TripState.driverDeclined:
         return 'driver_declined';
+      case TripState.noDriversAvailable:
+        return 'no_drivers_available';
       case TripState.driverArrived:
         return 'driver_arrived';
       case TripState.inTrip:

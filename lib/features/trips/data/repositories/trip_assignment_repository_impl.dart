@@ -30,7 +30,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   final TripStateMachine _stateMachine;
 
   static const _activeTripStatuses = <String>[
-    'DRIVER_ASSIGNED',
+    'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
     'DRIVER_ACCEPTED',
     'DRIVER_EN_ROUTE',
     'DRIVER_ARRIVED',
@@ -77,9 +77,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       fromFirestore: (json) => _mapper.fromJson(json, id: trip.id),
     );
     final currentState = currentTrip?.state ?? trip.state;
-    if (!_stateMachine.canTransition(currentState, TripState.driverAssigned)) {
+    if (!_stateMachine.canTransition(currentState, TripState.driverAssignedWaitingAcceptance)) {
       developer.log(
-        'Transição inválida de $currentState para driverAssigned.',
+        'Transição inválida de $currentState para driverAssignedWaitingAcceptance.',
         name: 'TripAssignmentRepositoryImpl',
       );
       return null;
@@ -98,7 +98,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         data: {
           'assignedDriverId': candidate.id,
           'vehicleId': candidate.vehicleId,
-          'status': _mapper.stateToValue(TripState.driverAssigned),
+          'status': _mapper.stateToValue(TripState.driverAssignedWaitingAcceptance),
           'updatedAt': FieldValue.serverTimestamp(),
           'driverAssignedAt': FieldValue.serverTimestamp(),
           'assignmentAttempts': attempt,
@@ -107,7 +107,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       await _recordEvent(
         tripId: trip.id,
         fromState: currentState,
-        toState: TripState.driverAssigned,
+        toState: TripState.driverAssignedWaitingAcceptance,
       );
       developer.log(
         'Motorista ${candidate.id} atribuído com sucesso.',

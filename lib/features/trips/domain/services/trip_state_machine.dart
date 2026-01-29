@@ -4,10 +4,14 @@ class TripStateMachine {
   const TripStateMachine();
 
   static const Map<TripState, Set<TripState>> _allowedTransitions = {
-    TripState.requested: {TripState.driverAssigned},
-    TripState.driverAssigned: {
+    TripState.requested: {
+      TripState.driverAssignedWaitingAcceptance,
+      TripState.noDriversAvailable,
+    },
+    TripState.driverAssignedWaitingAcceptance: {
       TripState.driverAccepted,
       TripState.driverDeclined,
+      TripState.noDriversAvailable,
     },
     TripState.driverAccepted: {TripState.driverEnRoute},
     TripState.driverEnRoute: {TripState.driverArrived},
@@ -16,7 +20,11 @@ class TripStateMachine {
     TripState.arrivedDestination: {TripState.extensionWindow},
     TripState.extensionWindow: {TripState.completed},
     TripState.completed: {TripState.chargeApplied},
-    TripState.driverDeclined: {},
+    TripState.driverDeclined: {
+      TripState.driverAssignedWaitingAcceptance,
+      TripState.noDriversAvailable,
+    },
+    TripState.noDriversAvailable: {},
     TripState.chargeApplied: {},
   };
 
@@ -28,5 +36,6 @@ class TripStateMachine {
     return allowed.contains(to);
   }
 
-  bool isTerminal(TripState state) => state == TripState.chargeApplied;
+  bool isTerminal(TripState state) =>
+      state == TripState.chargeApplied || state == TripState.noDriversAvailable;
 }

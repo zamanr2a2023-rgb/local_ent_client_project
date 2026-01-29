@@ -6,7 +6,7 @@ class CanCancelTrip {
   bool call(TripState state) {
     switch (state) {
       case TripState.requested:
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverAccepted:
       case TripState.driverDeclined:
       case TripState.driverEnRoute:
@@ -17,6 +17,7 @@ class CanCancelTrip {
       case TripState.extensionWindow:
       case TripState.completed:
       case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
         return false;
     }
   }

@@ -1,8 +1,9 @@
 enum TripState {
   requested,
-  driverAssigned,
+  driverAssignedWaitingAcceptance,
   driverAccepted,
   driverDeclined,
+  noDriversAvailable,
   driverEnRoute,
   driverArrived,
   inTrip,

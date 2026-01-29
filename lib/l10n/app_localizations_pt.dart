@@ -194,6 +194,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cobrança aplicada';
 
   @override
+  String get clientDashboardCurrentTripStatusNoDriversAvailable =>
+      'Sem motoristas disponíveis';
+
+  @override
+  String get clientDashboardCurrentTripStatusNoDriversAvailable =>
+      'Sem motoristas disponíveis';
+
+  @override
   String get clientTripsTitle => 'Viagens';
 
   @override
@@ -360,7 +368,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'O motorista recusou o pedido. A procurar outro motorista...';
 
   @override
+  String get tripRequestNoDriversAvailable =>
+      'Pedido recusado — sem motoristas disponíveis.';
+
+  @override
   String get tripRequestWaitingUpdate => 'A atualizar estado do pedido...';
+
+  @override
+  String get tripRequestWaitingDriverInfoTitle =>
+      'Motorista atribuído (pendente)';
+
+  @override
+  String get tripRequestWaitingDriverNameLabel => 'Motorista:';
+
+  @override
+  String get tripRequestWaitingVehicleLabel => 'Viatura:';
+
+  @override
+  String get tripRequestWaitingDriverPhoneLabel => 'Contacto:';
 
   @override
   String get tripRequestCancelSearch => 'Cancelar pedido';
@@ -2344,7 +2369,24 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'O motorista recusou o pedido. A procurar outro motorista...';
 
   @override
+  String get tripRequestNoDriversAvailable =>
+      'Pedido recusado — sem motoristas disponíveis.';
+
+  @override
   String get tripRequestWaitingUpdate => 'A atualizar estado do pedido...';
+
+  @override
+  String get tripRequestWaitingDriverInfoTitle =>
+      'Motorista atribuído (pendente)';
+
+  @override
+  String get tripRequestWaitingDriverNameLabel => 'Motorista:';
+
+  @override
+  String get tripRequestWaitingVehicleLabel => 'Viatura:';
+
+  @override
+  String get tripRequestWaitingDriverPhoneLabel => 'Contacto:';
 
   @override
   String get tripRequestCancelSearch => 'Cancelar pedido';

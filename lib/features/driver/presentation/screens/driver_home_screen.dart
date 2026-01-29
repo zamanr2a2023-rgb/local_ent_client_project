@@ -1126,9 +1126,10 @@ String _driverTripStatusLabel(AppLocalizations l10n, TripState state) {
     case TripState.extensionWindow:
       return l10n.driverActiveTripStatusExtensionWindow;
     case TripState.requested:
-    case TripState.driverAssigned:
+    case TripState.driverAssignedWaitingAcceptance:
     case TripState.driverAccepted:
     case TripState.driverDeclined:
+    case TripState.noDriversAvailable:
     case TripState.completed:
     case TripState.chargeApplied:
       return l10n.driverActiveTripStatusEnRoute;

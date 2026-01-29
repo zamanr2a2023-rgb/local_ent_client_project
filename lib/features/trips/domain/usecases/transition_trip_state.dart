@@ -51,6 +51,7 @@ class TransitionTripState {
     await _tripRepository.updateTripStatus(
       tripId: tripId,
       state: toState,
+      actorId: actorId,
       reason: reason,
       assignedDriverId: assignedDriverId,
       assignmentAttempt: assignmentAttempt,

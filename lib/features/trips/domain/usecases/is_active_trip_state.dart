@@ -5,7 +5,6 @@ class IsActiveTripState {
 
   bool call(TripState state) {
     switch (state) {
-      case TripState.driverAssigned:
       case TripState.driverAccepted:
       case TripState.driverEnRoute:
       case TripState.driverArrived:
@@ -14,9 +13,11 @@ class IsActiveTripState {
       case TripState.extensionWindow:
         return true;
       case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverDeclined:
       case TripState.completed:
       case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
         return false;
     }
   }

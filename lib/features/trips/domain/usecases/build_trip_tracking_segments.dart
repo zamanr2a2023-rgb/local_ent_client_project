@@ -55,7 +55,7 @@ class BuildTripTrackingSegments {
   bool _isPrePickupState(TripState state) {
     switch (state) {
       case TripState.requested:
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverAccepted:
       case TripState.driverEnRoute:
       case TripState.driverDeclined:
@@ -66,6 +66,7 @@ class BuildTripTrackingSegments {
       case TripState.extensionWindow:
       case TripState.completed:
       case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
         return false;
     }
   }

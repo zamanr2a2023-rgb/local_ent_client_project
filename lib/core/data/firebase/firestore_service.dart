@@ -5,6 +5,7 @@ typedef FromFirestore<T> = T Function(Map<String, dynamic> json);
 typedef ToFirestore<T> = Map<String, dynamic> Function(T value);
 typedef FromFirestoreCollection<T> =
     T Function(Map<String, dynamic> json, String id);
+typedef TransactionHandler<T> = Future<T> Function(Transaction transaction);
 
 class FirestoreService {
   FirestoreService(this._firestore);
@@ -142,6 +143,10 @@ class FirestoreService {
     await action(batch);
     debugPrint('FirestoreService: a confirmar batch.');
     await batch.commit();
+  }
+
+  Future<T> runTransaction<T>(TransactionHandler<T> action) {
+    return _firestore.runTransaction(action);
   }
 
   DocumentReference<Map<String, dynamic>> document(String path) {

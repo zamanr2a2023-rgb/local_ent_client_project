@@ -83,7 +83,10 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
-              .where('status', isEqualTo: 'DRIVER_ASSIGNED')
+              .where(
+                'status',
+                isEqualTo: 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
+              )
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
@@ -132,7 +135,7 @@ class TripRepositoryImpl implements TripRepository {
               .where(
                 'status',
                 whereIn: const [
-                  'DRIVER_ASSIGNED',
+                  'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
                   'DRIVER_ACCEPTED',
                   'DRIVER_EN_ROUTE',
                   'DRIVER_ARRIVED',
@@ -152,6 +155,7 @@ class TripRepositoryImpl implements TripRepository {
   Future<void> updateTripStatus({
     required String tripId,
     required TripState state,
+    String? actorId,
     String? reason,
     String? assignedDriverId,
     int? assignmentAttempt,
@@ -161,6 +165,60 @@ class TripRepositoryImpl implements TripRepository {
       'A atualizar estado da viagem em $path para $state.',
       name: 'TripRepositoryImpl',
     );
+    if (state == TripState.driverAccepted || state == TripState.driverDeclined) {
+      if (actorId == null) {
+        throw StateError('ActorId is required for $state');
+      }
+      return _firestoreService.runTransaction((transaction) async {
+        final docRef = _firestoreService.document(path);
+        final snapshot = await transaction.get(docRef);
+        if (!snapshot.exists) {
+          developer.log(
+            'Documento inexistente para atualização em $path.',
+            name: 'TripRepositoryImpl',
+          );
+          throw StateError('Trip not found');
+        }
+        final data = snapshot.data();
+        if (data == null) {
+          developer.log(
+            'Dados vazios para atualização em $path.',
+            name: 'TripRepositoryImpl',
+          );
+          throw StateError('Trip data missing');
+        }
+        final currentState = _mapper.fromJson(data, id: tripId).state;
+        final assignedDriver = data['assignedDriverId']?.toString();
+        if (currentState != TripState.driverAssignedWaitingAcceptance) {
+          developer.log(
+            'Transição ignorada ($currentState -> $state) em $path.',
+            name: 'TripRepositoryImpl',
+          );
+          throw StateError('Invalid trip state transition');
+        }
+        if (assignedDriver != actorId) {
+          developer.log(
+            'Motorista não autorizado para atualização em $path.',
+            name: 'TripRepositoryImpl',
+          );
+          throw StateError('Driver not assigned');
+        }
+        transaction.update(docRef, {
+          'status': _mapper.stateToValue(state),
+          if (reason != null) 'driverDeclineReason': reason,
+          if (assignedDriverId != null) 'assignedDriverId': assignedDriverId,
+          if (assignmentAttempt != null)
+            'assignmentAttempts': assignmentAttempt,
+          'updatedAt': FieldValue.serverTimestamp(),
+          if (state == TripState.driverAccepted)
+            'driverAcceptedAt': FieldValue.serverTimestamp(),
+          if (state == TripState.driverAccepted) 'acceptedDriverId': actorId,
+          if (state == TripState.driverDeclined)
+            'driverDeclinedAt': FieldValue.serverTimestamp(),
+          if (state == TripState.driverDeclined) 'declinedByDriverId': actorId,
+        });
+      });
+    }
     return _firestoreService.updateDocument(
       path: path,
       data: {
@@ -169,10 +227,12 @@ class TripRepositoryImpl implements TripRepository {
         if (assignedDriverId != null) 'assignedDriverId': assignedDriverId,
         if (assignmentAttempt != null) 'assignmentAttempts': assignmentAttempt,
         'updatedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverAssigned)
+        if (state == TripState.driverAssignedWaitingAcceptance)
           'driverAssignedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverAccepted)
           'driverAcceptedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverAccepted && actorId != null)
+          'acceptedDriverId': actorId,
         if (state == TripState.driverEnRoute)
           'driverEnRouteAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverArrived)
@@ -189,6 +249,8 @@ class TripRepositoryImpl implements TripRepository {
           'chargeAppliedAt': FieldValue.serverTimestamp(),
         if (state == TripState.driverDeclined)
           'driverDeclinedAt': FieldValue.serverTimestamp(),
+        if (state == TripState.driverDeclined && actorId != null)
+          'declinedByDriverId': actorId,
       },
     );
   }
@@ -514,7 +576,7 @@ class TripRepositoryImpl implements TripRepository {
       case ClientTripStatus.upcoming:
         states.addAll([
           TripState.requested,
-          TripState.driverAssigned,
+          TripState.driverAssignedWaitingAcceptance,
           TripState.driverAccepted,
           TripState.driverDeclined,
           TripState.driverEnRoute,
@@ -532,6 +594,7 @@ class TripRepositoryImpl implements TripRepository {
         states.addAll([
           TripState.completed,
           TripState.chargeApplied,
+          TripState.noDriversAvailable,
         ]);
         break;
     }
@@ -576,14 +639,16 @@ class TripRepositoryImpl implements TripRepository {
     switch (state) {
       case TripState.requested:
         return 'requested';
-      case TripState.driverAssigned:
-        return 'driver_assigned';
+      case TripState.driverAssignedWaitingAcceptance:
+        return 'driver_assigned_waiting_acceptance';
       case TripState.driverAccepted:
         return 'driver_accepted';
       case TripState.driverEnRoute:
         return 'driver_en_route';
       case TripState.driverDeclined:
         return 'driver_declined';
+      case TripState.noDriversAvailable:
+        return 'no_drivers_available';
       case TripState.driverArrived:
         return 'driver_arrived';
       case TripState.inTrip:

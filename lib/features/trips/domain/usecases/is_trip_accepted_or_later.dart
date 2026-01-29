@@ -15,8 +15,9 @@ class IsTripAcceptedOrLater {
       case TripState.chargeApplied:
         return true;
       case TripState.requested:
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverDeclined:
+      case TripState.noDriversAvailable:
         return false;
     }
   }

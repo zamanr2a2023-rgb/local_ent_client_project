@@ -427,6 +427,12 @@ abstract class AppLocalizations {
   /// **'Cobrança aplicada'**
   String get clientDashboardCurrentTripStatusChargeApplied;
 
+  /// No description provided for @clientDashboardCurrentTripStatusNoDriversAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis'**
+  String get clientDashboardCurrentTripStatusNoDriversAvailable;
+
   /// No description provided for @clientTripsTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -745,11 +751,41 @@ abstract class AppLocalizations {
   /// **'O motorista recusou o pedido. A procurar outro motorista...'**
   String get tripRequestDriverDeclined;
 
+  /// No description provided for @tripRequestNoDriversAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido recusado — sem motoristas disponíveis.'**
+  String get tripRequestNoDriversAvailable;
+
   /// No description provided for @tripRequestWaitingUpdate.
   ///
   /// In pt_PT, this message translates to:
   /// **'A atualizar estado do pedido...'**
   String get tripRequestWaitingUpdate;
+
+  /// No description provided for @tripRequestWaitingDriverInfoTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista atribuído (pendente)'**
+  String get tripRequestWaitingDriverInfoTitle;
+
+  /// No description provided for @tripRequestWaitingDriverNameLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista:'**
+  String get tripRequestWaitingDriverNameLabel;
+
+  /// No description provided for @tripRequestWaitingVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura:'**
+  String get tripRequestWaitingVehicleLabel;
+
+  /// No description provided for @tripRequestWaitingDriverPhoneLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contacto:'**
+  String get tripRequestWaitingDriverPhoneLabel;
 
   /// No description provided for @tripRequestCancelSearch.
   ///

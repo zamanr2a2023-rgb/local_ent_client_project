@@ -25,7 +25,7 @@ class BuildClientTripSummary {
   ClientTripStatus? _statusFromState(TripState state) {
     switch (state) {
       case TripState.requested:
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverAccepted:
       case TripState.driverDeclined:
       case TripState.driverEnRoute:
@@ -37,6 +37,7 @@ class BuildClientTripSummary {
         return ClientTripStatus.current;
       case TripState.completed:
       case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
         return ClientTripStatus.completed;
     }
   }

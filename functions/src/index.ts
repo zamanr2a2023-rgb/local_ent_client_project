@@ -48,7 +48,7 @@ const EVENT_REMINDER_WINDOW_MINUTES = 30;
 const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
 const ACTIVE_TRIP_STATUSES = [
-  "DRIVER_ASSIGNED",
+  "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
   "DRIVER_ACCEPTED",
   "DRIVER_EN_ROUTE",
   "DRIVER_ARRIVED",
@@ -264,18 +264,61 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     await tripRef.update({
       assignedDriverId: assignedCandidate.id,
       vehicleId: assignedCandidate.vehicleId,
-      status: "DRIVER_ASSIGNED",
+      status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+  },
+);
 
-    await notifyDriver(assignedCandidate.id, {
-      title: "New trip request",
-      body: "New trip request",
-      data: { tripId, type: "driver.new_trip_assigned" },
-    });
+export const handleTripStatusUpdates = onDocumentUpdated(
+  {
+    document: "trips/{tripId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const beforeData = event.data?.before.data();
+    const afterData = event.data?.after.data();
+    if (!afterData) {
+      logger.warn("Trip status update missing data.");
+      return;
+    }
+    const beforeStatus = normalizeTripStatus(beforeData?.status);
+    const afterStatus = normalizeTripStatus(afterData?.status);
+    if (beforeStatus === afterStatus) {
+      return;
+    }
+    const tripId = event.params.tripId;
+    const clientId = afterData.clientId?.toString();
+    const assignedDriverId = afterData.assignedDriverId?.toString();
 
-    await waitForDriverAcceptance(tripId, clientId);
+    if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
+      logger.info("Trip assigned to driver, notifying.", { tripId });
+      await notifyAssignedDriverForTrip({ tripId, tripData: afterData });
+      await waitForDriverAcceptance(tripId, clientId);
+      return;
+    }
+
+    if (afterStatus === "DRIVER_ACCEPTED") {
+      if (assignedDriverId) {
+        await updateDriverAvailability(assignedDriverId, false);
+      }
+      return;
+    }
+
+    if (afterStatus === "DRIVER_DECLINED") {
+      if (assignedDriverId) {
+        await updateDriverAvailability(assignedDriverId, true);
+      }
+      const reassignment = await assignNextDriverForTrip({
+        tripId,
+        tripData: afterData,
+        excludedDriverIds: assignedDriverId ? [assignedDriverId] : [],
+      });
+      if (reassignment.attempted && !reassignment.assignedDriverId) {
+        await markTripNoDriversAvailable(tripId, clientId, "no_drivers");
+      }
+    }
   },
 );
 
@@ -1380,7 +1423,7 @@ async function createTripFromReservation(params: {
       pickup,
       destination,
       transportType,
-      status: "DRIVER_ASSIGNED",
+      status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       assignedDriverId,
       vehicleId,
       pricingSnapshot,
@@ -1397,7 +1440,7 @@ async function createTripFromReservation(params: {
 
     transaction.set(eventRef, {
       fromState: "requested",
-      toState: "driver_assigned",
+      toState: "driver_assigned_waiting_acceptance",
       actorId: assignedDriverId,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
@@ -1783,6 +1826,61 @@ async function notifyDriver(
   logger.info("Driver notification sent.", { driverId, tokens: tokens.length });
 }
 
+async function fetchUserName(userId: string): Promise<string | null> {
+  const snapshot = await firestore.doc(`users/${userId}`).get();
+  const data = snapshot.data();
+  if (!data) {
+    return null;
+  }
+  const name = data.name ?? data.fullName ?? data.displayName;
+  return typeof name === "string" && name.trim().length > 0 ? name : null;
+}
+
+async function notifyAssignedDriverForTrip(params: {
+  tripId: string;
+  tripData: Record<string, unknown>;
+}): Promise<void> {
+  const { tripId, tripData } = params;
+  const driverId = tripData.assignedDriverId?.toString();
+  if (!driverId) {
+    logger.warn("Assigned driver missing for notification.", { tripId });
+    return;
+  }
+  const pickup = parseTripLocation(tripData.pickup);
+  const destination = parseTripLocation(tripData.destination);
+  const clientId = tripData.clientId?.toString();
+  const clientName = clientId ? await fetchUserName(clientId) : null;
+  const distanceKm =
+    pickup && destination ? calculateDistanceKm(pickup, destination) : null;
+  const etaMinutes =
+    distanceKm != null
+      ? Math.max(1, Math.ceil((distanceKm / AVERAGE_SPEED_KMH) * 60))
+      : null;
+  const pickupLabel = pickup?.address || "Local de recolha";
+  const destinationLabel = destination?.address || "Destino";
+  const details = [
+    distanceKm != null ? `${distanceKm.toFixed(1)} km` : null,
+    etaMinutes != null ? `${etaMinutes} min` : null,
+  ].filter((value): value is string => Boolean(value));
+  const body = details.length > 0
+    ? `${pickupLabel} → ${destinationLabel} · ${details.join(" · ")}`
+    : `${pickupLabel} → ${destinationLabel}`;
+
+  await notifyDriver(driverId, {
+    title: "Novo pedido de viagem",
+    body: clientName != null ? `${body} · ${clientName}` : body,
+    data: {
+      tripId,
+      type: "driver.new_trip_assigned",
+      pickupAddress: pickup?.address ?? "",
+      destinationAddress: destination?.address ?? "",
+      ...(distanceKm != null ? { distanceKm: distanceKm.toFixed(2) } : {}),
+      ...(etaMinutes != null ? { etaMinutes: etaMinutes.toString() } : {}),
+      ...(clientName != null ? { clientName } : {}),
+    },
+  });
+}
+
 async function notifyDrivers(
   driverIds: string[],
   message: {
@@ -1811,11 +1909,19 @@ async function notifyClientUnfulfilled(
     return;
   }
 
+  const isNoDrivers = reason === "no_drivers";
+  const title = isNoDrivers
+    ? "Pedido recusado"
+    : "Pedido de viagem não atribuído";
+  const body = isNoDrivers
+    ? "Sem motoristas disponíveis neste momento."
+    : "Não foi possível encontrar um motorista disponível.";
+
   await messaging.sendEachForMulticast({
     tokens,
     notification: {
-      title: "Pedido de viagem não atribuído",
-      body: "Não foi possível encontrar um motorista disponível.",
+      title,
+      body,
     },
     data: {
       tripId,
@@ -1890,6 +1996,99 @@ async function fetchUserTokens(userId: string): Promise<string[]> {
   return tokens;
 }
 
+async function updateDriverAvailability(
+  driverId: string,
+  isAvailable: boolean,
+): Promise<void> {
+  await firestore
+    .doc(`drivers/${driverId}/status/current`)
+    .set(
+      { isAvailable, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+  logger.info("Driver availability updated.", { driverId, isAvailable });
+}
+
+type ReassignmentResult = {
+  attempted: boolean;
+  assignedDriverId?: string;
+};
+
+async function assignNextDriverForTrip(params: {
+  tripId: string;
+  tripData: Record<string, unknown>;
+  excludedDriverIds: string[];
+}): Promise<ReassignmentResult> {
+  const { tripId, tripData, excludedDriverIds } = params;
+  const pickupLocation = parseCoordinates(tripData.pickup);
+  const destinationLocation = parseCoordinates(tripData.destination);
+  if (!pickupLocation || !destinationLocation) {
+    logger.error("Trip location missing for reassignment.", { tripId });
+    return { attempted: false };
+  }
+  const availableDrivers = await fetchAvailableDrivers();
+  const excluded = new Set(excludedDriverIds);
+  const remainingDrivers = availableDrivers.filter(
+    (driverId) => !excluded.has(driverId),
+  );
+  if (remainingDrivers.length === 0) {
+    logger.warn("No remaining drivers for reassignment.", { tripId });
+    return { attempted: true };
+  }
+  const candidates = await resolveDriverCandidates(
+    remainingDrivers,
+    pickupLocation,
+  );
+  if (candidates.length === 0) {
+    logger.warn("No candidate locations for reassignment.", { tripId });
+    return { attempted: true };
+  }
+  const tripWindow = buildReservationWindow({
+    start: new Date(),
+    pickup: pickupLocation,
+    destination: destinationLocation,
+  });
+  const assignment = await selectDriverVehicleCandidate({
+    candidates,
+    window: tripWindow,
+    reservedAssignments: [],
+  });
+  if (!assignment) {
+    logger.warn("No available driver/vehicle for reassignment.", { tripId });
+    return { attempted: true };
+  }
+
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  const updated = await firestore.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(tripRef);
+    const currentStatus = normalizeTripStatus(snapshot.data()?.status);
+    if (currentStatus !== "DRIVER_DECLINED") {
+      logger.info("Trip no longer declined; reassignment skipped.", {
+        tripId,
+        currentStatus,
+      });
+      return false;
+    }
+    transaction.update(tripRef, {
+      assignedDriverId: assignment.id,
+      vehicleId: assignment.vehicleId,
+      status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+      assignmentAttempts: admin.firestore.FieldValue.increment(1),
+    });
+    return true;
+  });
+  if (!updated) {
+    return { attempted: false };
+  }
+  logger.info("Trip reassigned to new driver.", {
+    tripId,
+    driverId: assignment.id,
+  });
+  return { attempted: true, assignedDriverId: assignment.id };
+}
+
 async function waitForDriverAcceptance(
   tripId: string,
   clientId?: string,
@@ -1900,21 +2099,12 @@ async function waitForDriverAcceptance(
   const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
   const tripData = tripSnapshot.data();
   const status = tripData?.status?.toString()?.toUpperCase();
-  if (status !== "DRIVER_ASSIGNED") {
+  if (status !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
     logger.info("Trip no longer waiting for driver.", { tripId, status });
     return;
   }
 
-  await firestore.doc(`trips/${tripId}`).update({
-    status: "UNFULFILLED",
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
-
-  logger.warn("Trip marked as unfulfilled.", { tripId });
-  if (clientId) {
-    await notifyClientUnfulfilled(clientId, tripId, "driver_timeout");
-  }
+  await markTripNoDriversAvailable(tripId, clientId, "driver_timeout");
 }
 
 async function markTripUnfulfilled(
@@ -1922,13 +2112,21 @@ async function markTripUnfulfilled(
   clientId: string | undefined,
   reason: string,
 ): Promise<void> {
+  await markTripNoDriversAvailable(tripId, clientId, reason);
+}
+
+async function markTripNoDriversAvailable(
+  tripId: string,
+  clientId: string | undefined,
+  reason: string,
+): Promise<void> {
   await firestore.doc(`trips/${tripId}`).update({
-    status: "UNFULFILLED",
+    status: "NO_DRIVERS_AVAILABLE",
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledReason: reason,
   });
-  logger.warn("Trip marked as unfulfilled.", { tripId, reason });
+  logger.warn("Trip marked as no drivers available.", { tripId, reason });
   if (clientId) {
     await notifyClientUnfulfilled(clientId, tripId, reason);
   }

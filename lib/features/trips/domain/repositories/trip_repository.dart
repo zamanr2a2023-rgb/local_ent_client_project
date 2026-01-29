@@ -22,6 +22,7 @@ abstract class TripRepository {
   Future<void> updateTripStatus({
     required String tripId,
     required TripState state,
+    String? actorId,
     String? reason,
     String? assignedDriverId,
     int? assignmentAttempt,
