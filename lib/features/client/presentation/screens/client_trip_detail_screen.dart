@@ -201,6 +201,12 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return l10n.clientDashboardCurrentTripStatusArrivedDestination;
       case TripState.extensionWindow:
         return l10n.clientDashboardCurrentTripStatusExtensionWindow;
+      case TripState.cancelledByClient:
+        return l10n.clientDashboardCurrentTripStatusCancelledByClient;
+      case TripState.cancelledByDriver:
+        return l10n.clientDashboardCurrentTripStatusCancelledByDriver;
+      case TripState.noShow:
+        return l10n.clientDashboardCurrentTripStatusNoShow;
       case TripState.completed:
         return l10n.clientDashboardCurrentTripStatusCompleted;
       case TripState.chargeApplied:

@@ -187,6 +187,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Janela de extensão ativa';
 
   @override
+  String get clientDashboardCurrentTripStatusCancelledByClient =>
+      'Cancelado pelo cliente';
+
+  @override
+  String get clientDashboardCurrentTripStatusCancelledByDriver =>
+      'Cancelado pelo motorista';
+
+  @override
+  String get clientDashboardCurrentTripStatusNoShow =>
+      'Cliente não compareceu';
+
+  @override
   String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
 
   @override
@@ -649,6 +661,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverActiveTripStatusExtensionWindow => 'Janela de extensão';
 
   @override
+  String get driverActiveTripStatusCancelledByClient =>
+      'Cancelada pelo cliente';
+
+  @override
+  String get driverActiveTripStatusCancelledByDriver =>
+      'Cancelada pelo motorista';
+
+  @override
+  String get driverActiveTripStatusNoShow => 'Cliente não compareceu';
+
+  @override
   String get driverActiveTripMissingDriverId =>
       'Inicie sessão para ver a viagem ativa.';
 
@@ -1909,6 +1932,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverTripsStatusExtensionWindow => 'Janela de extensão';
 
   @override
+  String get driverTripsStatusCancelledByClient => 'Cancelada pelo cliente';
+
+  @override
+  String get driverTripsStatusCancelledByDriver =>
+      'Cancelada pelo motorista';
+
+  @override
+  String get driverTripsStatusNoShow => 'Cliente não compareceu';
+
+  @override
   String get driverTripsStatusCompleted => 'Concluída';
 
   @override
@@ -2232,6 +2265,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientDashboardCurrentTripStatusExtensionWindow =>
       'Janela de extensão ativa';
+
+  @override
+  String get clientDashboardCurrentTripStatusCancelledByClient =>
+      'Cancelado pelo cliente';
+
+  @override
+  String get clientDashboardCurrentTripStatusCancelledByDriver =>
+      'Cancelado pelo motorista';
+
+  @override
+  String get clientDashboardCurrentTripStatusNoShow =>
+      'Cliente não compareceu';
 
   @override
   String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
@@ -2692,6 +2737,17 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripStatusExtensionWindow => 'Janela de extensão';
 
   @override
+  String get driverActiveTripStatusCancelledByClient =>
+      'Cancelada pelo cliente';
+
+  @override
+  String get driverActiveTripStatusCancelledByDriver =>
+      'Cancelada pelo motorista';
+
+  @override
+  String get driverActiveTripStatusNoShow => 'Cliente não compareceu';
+
+  @override
   String get driverActiveTripMissingDriverId =>
       'Inicie sessão para ver a viagem ativa.';
 
@@ -3950,6 +4006,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverTripsStatusExtensionWindow => 'Janela de extensão';
+
+  @override
+  String get driverTripsStatusCancelledByClient => 'Cancelada pelo cliente';
+
+  @override
+  String get driverTripsStatusCancelledByDriver =>
+      'Cancelada pelo motorista';
+
+  @override
+  String get driverTripsStatusNoShow => 'Cliente não compareceu';
 
   @override
   String get driverTripsStatusCompleted => 'Concluída';
