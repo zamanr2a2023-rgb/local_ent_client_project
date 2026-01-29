@@ -6,6 +6,7 @@ import '../repositories/trip_repository.dart';
 import '../repositories/trip_assignment_repository.dart';
 import '../repositories/trips_repository.dart';
 import '../repositories/trip_cancellation_settings_repository.dart';
+import '../repositories/trip_navigation_repository.dart';
 import '../repositories/trip_path_repository.dart';
 import '../services/trip_id_generator.dart';
 import '../services/trip_extension_window_policy.dart';
@@ -17,6 +18,7 @@ import '../usecases/accept_assigned_trip.dart';
 import '../usecases/cancel_trip.dart';
 import '../usecases/can_cancel_trip.dart';
 import '../usecases/can_driver_cancel_trip.dart';
+import '../usecases/can_navigate_to_pickup.dart';
 import '../usecases/can_request_trip_extension.dart';
 import '../usecases/calculate_points_bounds.dart';
 import '../usecases/calculate_route_bounds.dart';
@@ -44,6 +46,7 @@ import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
 import '../usecases/merge_geo_bounds.dart';
 import '../usecases/propose_trip_surcharge.dart';
+import '../usecases/open_trip_pickup_navigation.dart';
 import '../usecases/request_trip_extension.dart';
 import '../usecases/request_trip.dart';
 import '../usecases/respond_trip_extension.dart';
@@ -94,6 +97,11 @@ final tripPathRepositoryProvider = Provider<TripPathRepository>((ref) {
   throw UnimplementedError('TripPathRepository deve ser fornecido.');
 });
 
+final tripNavigationRepositoryProvider =
+    Provider<TripNavigationRepository>((ref) {
+  throw UnimplementedError('TripNavigationRepository deve ser fornecido.');
+});
+
 final tripExtensionWindowPolicyProvider = Provider<TripExtensionWindowPolicy>((
   ref,
 ) {
@@ -134,10 +142,19 @@ final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
 });
 
+final openTripPickupNavigationProvider =
+    Provider<OpenTripPickupNavigation>((ref) {
+  return OpenTripPickupNavigation(ref.watch(tripNavigationRepositoryProvider));
+});
+
 final shouldRequestRouteUpdateProvider =
     Provider<ShouldRequestRouteUpdate>((ref) {
       return const ShouldRequestRouteUpdate();
     });
+
+final canNavigateToPickupProvider = Provider<CanNavigateToPickup>((ref) {
+  return const CanNavigateToPickup();
+});
 
 final calculateRouteBoundsProvider = Provider<CalculateRouteBounds>((ref) {
   return const CalculateRouteBounds();

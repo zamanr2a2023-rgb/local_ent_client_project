@@ -51,6 +51,7 @@ import '../../features/trips/data/providers/trip_route_repository_provider.dart'
 import '../../features/trips/data/providers/trip_repository_provider.dart';
 import '../../features/trips/data/providers/trip_cancellation_settings_repository_provider.dart';
 import '../../features/trips/data/providers/trip_path_repository_provider.dart';
+import '../../features/trips/data/providers/trip_navigation_repository_provider.dart';
 import '../../features/trips/data/providers/reservation_id_generator_provider.dart';
 import '../../features/trips/data/providers/reservation_repository_provider.dart';
 import '../../features/trips/domain/providers/reservation_domain_providers.dart';
@@ -161,6 +162,9 @@ List<Override> buildProviderOverrides() {
     }),
     tripPathRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripPathRepositoryImplementationProvider);
+    }),
+    tripNavigationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripNavigationRepositoryImplementationProvider);
     }),
     tripRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripRepositoryImplementationProvider);

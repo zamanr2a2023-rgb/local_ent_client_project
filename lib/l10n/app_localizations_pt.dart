@@ -553,6 +553,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverActiveTripMarkArrived => 'Marcar chegada';
 
   @override
+  String get driverActiveTripOpenNavigation => 'Abrir navegação';
+
+  @override
+  String get driverActiveTripOpeningNavigation => 'A abrir navegação...';
+
+  @override
   String get driverActiveTripStartTrip => 'Iniciar viagem';
 
   @override
@@ -2588,6 +2594,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverActiveTripMarkArrived => 'Marcar chegada';
+
+  @override
+  String get driverActiveTripOpenNavigation => 'Abrir navegação';
+
+  @override
+  String get driverActiveTripOpeningNavigation => 'A abrir navegação...';
 
   @override
   String get driverActiveTripStartTrip => 'Iniciar viagem';

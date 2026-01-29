@@ -67,6 +67,7 @@ class DriverHomeScreen extends ConsumerWidget {
             ? _ActiveTripBody(
                 tripState: activeTripState,
                 onMarkArrived: activeTripController.markArrived,
+                onOpenNavigation: activeTripController.openPickupNavigation,
                 onStartTrip: activeTripController.beginTrip,
                 onMarkArrivedDestination:
                     activeTripController.markArrivedDestination,
@@ -725,6 +726,7 @@ class _ExtensionRequestCard extends StatelessWidget {
 class _ActiveTripBody extends StatelessWidget {
   const _ActiveTripBody({
     required this.tripState,
+    required this.onOpenNavigation,
     required this.onMarkArrived,
     required this.onStartTrip,
     required this.onMarkArrivedDestination,
@@ -735,6 +737,7 @@ class _ActiveTripBody extends StatelessWidget {
   });
 
   final DriverActiveTripState tripState;
+  final VoidCallback onOpenNavigation;
   final VoidCallback onMarkArrived;
   final VoidCallback onStartTrip;
   final VoidCallback onMarkArrivedDestination;
@@ -768,8 +771,10 @@ class _ActiveTripBody extends StatelessWidget {
         trip.surchargeRequest.status == TripSurchargeStatus.none ||
             trip.surchargeRequest.status == TripSurchargeStatus.rejected;
     final isActionLoading = tripState.isActionLoading;
+    final isNavigationLaunching = tripState.isNavigationLaunching;
     final extensionStatus = trip.extensionRequest.status;
     final showExtensionCard = trip.state == TripState.extensionWindow;
+    final canOpenNavigation = tripState.canOpenExternalNavigation;
 
     return Column(
       children: [
@@ -808,6 +813,17 @@ class _ActiveTripBody extends StatelessWidget {
                     color: AppColors.brand,
                   ),
                 ),
+                if (canOpenNavigation) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed:
+                          isNavigationLaunching ? null : onOpenNavigation,
+                      child: Text(l10n.driverActiveTripOpenNavigation),
+                    ),
+                  ),
+                ],
                 if (errorMessage != null) ...[
                   const SizedBox(height: AppSpacing.s12),
                   _ErrorCard(message: errorMessage!),
@@ -879,6 +895,23 @@ class _ActiveTripBody extends StatelessWidget {
                       const SizedBox(width: AppSpacing.s8),
                       Text(
                         l10n.driverActiveTripUpdating,
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
+                ],
+                if (isNavigationLaunching) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: AppSpacing.s16,
+                        height: AppSpacing.s16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Text(
+                        l10n.driverActiveTripOpeningNavigation,
                         style: AppTypography.bodySmall,
                       ),
                     ],
