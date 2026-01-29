@@ -21,44 +21,57 @@ class LogoutUser {
   final GetProfileRole _getProfileRole;
   final GetCurrentUserId _getCurrentUserId;
   final CleanupDriverSession _cleanupDriverSession;
+  bool _isRunning = false;
 
   Future<void> call() async {
-    final userId = _getCurrentUserId();
-    if (userId == null) {
+    if (_isRunning) {
       developer.log(
-        'Sem utilizador autenticado para terminar sessão.',
+        'Logout já em curso. Pedido repetido ignorado.',
         name: 'LogoutUser',
       );
-      await _signOut();
       return;
     }
-    ProfileRole? role;
+    _isRunning = true;
+    final userId = _getCurrentUserId();
     try {
-      role = await _getProfileRole();
-    } catch (error, stackTrace) {
-      developer.log(
-        'Falha ao obter papel durante logout.',
-        name: 'LogoutUser',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-    if (role == ProfileRole.driver) {
-      developer.log(
-        'A executar limpeza de sessão do motorista.',
-        name: 'LogoutUser',
-      );
+      if (userId == null) {
+        developer.log(
+          'Sem utilizador autenticado para terminar sessão.',
+          name: 'LogoutUser',
+        );
+        await _signOut();
+        return;
+      }
+      ProfileRole? role;
       try {
-        await _cleanupDriverSession(userId);
+        role = await _getProfileRole();
       } catch (error, stackTrace) {
         developer.log(
-          'Falha ao limpar sessão do motorista.',
+          'Falha ao obter papel durante logout.',
           name: 'LogoutUser',
           error: error,
           stackTrace: stackTrace,
         );
       }
+      if (role == ProfileRole.driver) {
+        developer.log(
+          'A executar limpeza de sessão do motorista.',
+          name: 'LogoutUser',
+        );
+        try {
+          await _cleanupDriverSession(userId);
+        } catch (error, stackTrace) {
+          developer.log(
+            'Falha ao limpar sessão do motorista.',
+            name: 'LogoutUser',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+      await _signOut();
+    } finally {
+      _isRunning = false;
     }
-    await _signOut();
   }
 }
