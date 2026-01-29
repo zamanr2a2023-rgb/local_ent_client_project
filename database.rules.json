@@ -5,8 +5,9 @@
     ".write": false,
     "driverLocations": {
       "$driverId": {
-        ".read": "auth != null && (auth.uid === $driverId || auth.token.role == 'admin')",
-        ".write": "auth != null && auth.uid === $driverId"
+        ".read": "auth != null && (auth.uid === $driverId || auth.token.role == 'admin' || auth.token.role == 'client')",
+        ".write": "auth != null && auth.uid === $driverId",
+        ".validate": "!newData.exists() || (newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('ts').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && (!newData.child('heading').exists() || newData.child('heading').isNumber()) && (!newData.child('speed').exists() || newData.child('speed').isNumber()))"
       }
     },
     "notification_tokens": {
