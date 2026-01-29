@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../pricing/domain/entities/tariff.dart';
-import '../../../pricing/domain/usecases/resolve_pricing_multiplier.dart';
+import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/trip_location.dart';
 import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
 import '../../../trips/domain/entities/trip_request.dart';
@@ -50,19 +50,19 @@ class TripRequestController extends StateNotifier<TripRequestState> {
   TripRequestController({
     required RequestTrip requestTrip,
     required GetCurrentUserId getCurrentUserId,
-    required ResolvePricingMultiplier resolvePricingMultiplier,
+    required ResolveTariffMultiplier resolveTariffMultiplier,
     required ValidateTripEligibility validateTripEligibility,
     required CheckDriverAvailability checkDriverAvailability,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
-       _resolvePricingMultiplier = resolvePricingMultiplier,
+       _resolveTariffMultiplier = resolveTariffMultiplier,
        _validateTripEligibility = validateTripEligibility,
        _checkDriverAvailability = checkDriverAvailability,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
   final GetCurrentUserId _getCurrentUserId;
-  final ResolvePricingMultiplier _resolvePricingMultiplier;
+  final ResolveTariffMultiplier _resolveTariffMultiplier;
   final ValidateTripEligibility _validateTripEligibility;
   final CheckDriverAvailability _checkDriverAvailability;
 
@@ -136,9 +136,15 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       'A submeter pedido de viagem.',
       name: 'TripRequestController',
     );
-    final pricingMultiplier = await _resolvePricingMultiplier(
+    final multiplierSelection = _resolveTariffMultiplier(
+      rules: tariff.multiplierRules,
       tripStart: DateTime.now(),
       transportMultiplier: draft.transportType!.multiplier,
+    );
+    developer.log(
+      'Multiplicador aplicado: '
+      '${multiplierSelection.multiplier} (regra ${multiplierSelection.id}).',
+      name: 'TripRequestController',
     );
     final request = TripRequest(
       clientId: clientId,
@@ -163,11 +169,8 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         perWaitMinCents: tariff.perWaitMinCents,
         lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
         noShowFeeCents: tariff.penaltyFees.noShowCents,
-        appliedMultiplierId: pricingMultiplier.appliedRuleId ??
-            draft.transportType!.id,
-        appliedMultiplier: pricingMultiplier.effectiveMultiplier,
-        pricingScheduleId: pricingMultiplier.pricingScheduleId,
-        specialDayId: pricingMultiplier.specialDayId,
+        appliedMultiplierId: multiplierSelection.id,
+        appliedMultiplier: multiplierSelection.multiplier,
         estimatedTotalCents: estimatedTotalCents,
       ),
     );
@@ -208,7 +211,7 @@ final tripRequestProvider =
       return TripRequestController(
         requestTrip: ref.watch(requestTripProvider),
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-        resolvePricingMultiplier: ref.watch(resolvePricingMultiplierProvider),
+        resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
         validateTripEligibility: ref.watch(validateTripEligibilityProvider),
         checkDriverAvailability: ref.watch(checkDriverAvailabilityProvider),
       );

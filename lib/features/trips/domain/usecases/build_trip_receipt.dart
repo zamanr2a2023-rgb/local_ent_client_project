@@ -68,7 +68,8 @@ class BuildTripReceipt {
 
   double _resolveMultiplier(Trip trip) {
     final pricing = trip.pricingSnapshot;
-    if (pricing.appliedMultiplierId != null) {
+    if (pricing.appliedMultiplierId != null ||
+        pricing.appliedMultiplier != 1.0) {
       return pricing.appliedMultiplier;
     }
     final activeMultiplierId = trip.meteringSnapshot?.activeMultiplierId;
