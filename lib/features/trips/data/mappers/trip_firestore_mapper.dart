@@ -13,6 +13,8 @@ import '../../domain/entities/trip_transport_type.dart';
 import '../../domain/entities/trip_cancellation_info.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
+import '../../domain/entities/trip_payment.dart';
+import '../../domain/entities/trip_payment_status.dart';
 import '../../domain/entities/trip_receipt.dart';
 import '../../domain/entities/trip_discount_breakdown.dart';
 import '../../domain/entities/trip_surcharge_request.dart';
@@ -40,6 +42,7 @@ class TripFirestoreMapper {
       extensionRequest: _mapExtensionRequest(json),
       cancellationInfo: cancellationInfo,
       surchargeRequest: _mapSurchargeRequest(json['manualSurcharge']),
+      payment: _mapPayment(json, state),
       receipt: _mapReceipt(json['receipt']),
     );
   }
@@ -57,6 +60,8 @@ class TripFirestoreMapper {
       'assignedDriverId': trip.participants.driverId,
       if (trip.participants.vehicleId != null)
         'vehicleId': trip.participants.vehicleId,
+      if (trip.payment.status != TripPaymentStatus.none)
+        ..._paymentToJson(trip.payment),
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
@@ -256,6 +261,78 @@ class TripFirestoreMapper {
       hasMeteringData: hasMeteringData,
       discountBreakdown: discountBreakdown,
     );
+  }
+
+  TripPayment _mapPayment(Map<String, dynamic> json, TripState state) {
+    final paymentValue = json['payment'];
+    final paymentJson = paymentValue is Map ? paymentValue : null;
+    final statusValue = paymentJson?['status'] ?? json['paymentStatus'];
+    final pendingAt =
+        _mapDate(paymentJson?['pendingAt'] ?? json['paymentPendingAt']);
+    final paidAt = _mapDate(paymentJson?['paidAt'] ?? json['paymentPaidAt']);
+    final failedAt =
+        _mapDate(paymentJson?['failedAt'] ?? json['paymentFailedAt']);
+    final status = _mapPaymentStatus(
+      statusValue,
+      fallback: _inferPaymentStatus(state, json),
+    );
+    return TripPayment(
+      status: status,
+      pendingAt: pendingAt,
+      paidAt: paidAt,
+      failedAt: failedAt,
+    );
+  }
+
+  TripPaymentStatus _inferPaymentStatus(
+    TripState state,
+    Map<String, dynamic> json,
+  ) {
+    if ((json['cancellation'] != null || json['cancelledAt'] != null) &&
+        json['finalCostCents'] == null &&
+        json['chargeAppliedAt'] == null) {
+      return TripPaymentStatus.none;
+    }
+    if (state == TripState.chargeApplied ||
+        json['chargeAppliedAt'] != null ||
+        json['finalCostCents'] != null) {
+      return TripPaymentStatus.paid;
+    }
+    if (state == TripState.completed) {
+      return TripPaymentStatus.pending;
+    }
+    return TripPaymentStatus.none;
+  }
+
+  Map<String, dynamic> _paymentToJson(TripPayment payment) {
+    return {
+      'paymentStatus': paymentStatusToValue(payment.status),
+      if (payment.pendingAt != null)
+        'paymentPendingAt': Timestamp.fromDate(payment.pendingAt!),
+      if (payment.paidAt != null)
+        'paymentPaidAt': Timestamp.fromDate(payment.paidAt!),
+      if (payment.failedAt != null)
+        'paymentFailedAt': Timestamp.fromDate(payment.failedAt!),
+    };
+  }
+
+  TripPaymentStatus _mapPaymentStatus(
+    Object? value, {
+    required TripPaymentStatus fallback,
+  }) {
+    final raw = value?.toString().toLowerCase();
+    switch (raw) {
+      case 'pending':
+        return TripPaymentStatus.pending;
+      case 'paid':
+        return TripPaymentStatus.paid;
+      case 'failed':
+        return TripPaymentStatus.failed;
+      case 'none':
+        return TripPaymentStatus.none;
+      default:
+        return fallback;
+    }
   }
 
   TripSurchargeRequest _mapSurchargeRequest(Object? value) {
@@ -476,6 +553,19 @@ class TripFirestoreMapper {
         return 'ACCEPTED';
       case TripExtensionStatus.declined:
         return 'DECLINED';
+    }
+  }
+
+  String paymentStatusToValue(TripPaymentStatus status) {
+    switch (status) {
+      case TripPaymentStatus.none:
+        return 'NONE';
+      case TripPaymentStatus.pending:
+        return 'PENDING';
+      case TripPaymentStatus.paid:
+        return 'PAID';
+      case TripPaymentStatus.failed:
+        return 'FAILED';
     }
   }
 

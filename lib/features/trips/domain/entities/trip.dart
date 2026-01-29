@@ -7,6 +7,7 @@ import 'trip_timestamps.dart';
 import 'trip_transport_type.dart';
 import 'trip_extension_request.dart';
 import 'trip_cancellation_info.dart';
+import 'trip_payment.dart';
 import 'trip_receipt.dart';
 import 'trip_surcharge_request.dart';
 
@@ -23,6 +24,7 @@ class Trip {
   final TripExtensionRequest extensionRequest;
   final TripCancellationInfo? cancellationInfo;
   final TripSurchargeRequest surchargeRequest;
+  final TripPayment payment;
   final TripReceipt? receipt;
 
   const Trip({
@@ -38,6 +40,7 @@ class Trip {
     required this.extensionRequest,
     this.cancellationInfo,
     this.surchargeRequest = const TripSurchargeRequest.none(),
+    this.payment = const TripPayment.none(),
     this.receipt,
   });
 }

@@ -15,8 +15,10 @@ import '../../../client/domain/entities/balance_impact.dart';
 import '../../../client/domain/providers/client_domain_providers.dart';
 import '../../../client/presentation/providers/client_balance_provider.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
+import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_event.dart';
 import '../../../trips/domain/entities/trip_location.dart';
+import '../../../trips/domain/entities/trip_payment_status.dart';
 import '../../../trips/domain/entities/trip_receipt.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -48,15 +50,25 @@ class ClientTripDetailScreen extends ConsumerWidget {
             );
           }
           final summary = ref.watch(buildClientTripSummaryProvider)(trip);
-          final receipt = ref.watch(buildTripReceiptProvider)(trip);
+          final payment = trip.payment;
+          final shouldShowPaymentStatus =
+              (trip.state == TripState.completed ||
+                  trip.state == TripState.chargeApplied) &&
+              payment.status != TripPaymentStatus.none;
+          final shouldShowReceipt = shouldShowPaymentStatus && payment.isPaid;
+          final TripReceipt? receipt = shouldShowReceipt
+              ? ref.watch(buildTripReceiptProvider)(trip)
+              : null;
           final routeState = ref.watch(clientTripRouteProvider(tripId));
           final eventsState = ref.watch(clientTripEventsProvider(tripId));
           final balanceState = ref.watch(clientBalanceProvider);
-          final balanceImpact = _resolveBalanceImpact(
-            ref,
-            balanceState,
-            receipt.totalCents,
-          );
+          final balanceImpact = shouldShowReceipt && receipt != null
+              ? _resolveBalanceImpact(
+                  ref,
+                  balanceState,
+                  receipt.totalCents,
+                )
+              : null;
           final dateLabel = _tripDateLabel(summary?.date, l10n);
           final statusLabel = _tripStatusLabel(l10n, trip.state);
           final locale = Localizations.localeOf(context).toString();
@@ -93,38 +105,52 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 dateFormatter: _tripEventDateLabel,
               ),
               const SizedBox(height: AppSpacing.s16),
-              _TripReceiptSection(
-                title: l10n.clientTripDetailReceiptTitle,
-                receipt: receipt,
-                currencyFormat: currencyFormat,
-                distanceFormat: NumberFormat('#0.0', locale),
-                minuteFormat: NumberFormat.decimalPattern(locale),
-                labels: _ReceiptLabels(
-                  base: l10n.clientTripDetailReceiptBase,
-                  distance: l10n.clientTripDetailReceiptDistance,
-                  time: l10n.clientTripDetailReceiptTime,
-                  waiting: l10n.clientTripDetailReceiptWaiting,
-                  penalties: l10n.clientTripDetailReceiptPenalties,
-                  surcharge: l10n.clientTripDetailReceiptSurcharge,
-                  multiplier: l10n.clientTripDetailReceiptMultiplier,
-                  subtotal: l10n.clientTripDetailReceiptSubtotal,
-                  discount: l10n.clientTripDetailReceiptDiscount,
-                  total: l10n.clientTripDetailReceiptTotal,
-                  noMetering: l10n.clientTripDetailReceiptNoMetering,
+              if (shouldShowPaymentStatus && !shouldShowReceipt)
+                _PaymentStatusCard(
+                  status: payment.status,
+                  pendingTitle: l10n.tripPaymentPendingTitle,
+                  pendingMessage: l10n.tripPaymentPendingMessage,
+                  failedTitle: l10n.tripPaymentFailedTitle,
+                  failedMessage: l10n.tripPaymentFailedMessage,
+                  retryLabel: l10n.tripPaymentRetryAction,
+                  onRetry: payment.isFailed
+                      ? () => _retryPayment(context, ref, trip)
+                      : null,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              _TripChargeImpactSection(
-                title: l10n.clientTripDetailChargedTitle,
-                chargedLabel: l10n.clientTripDetailChargedAmountLabel,
-                balanceLabel: l10n.clientTripDetailBalanceUpdatedLabel,
-                balanceLoading: l10n.clientTripDetailBalanceLoading,
-                balanceUnavailable: l10n.clientTripDetailBalanceUnavailable,
-                currencyFormat: currencyFormat,
-                receiptTotalCents: receipt.totalCents,
-                balanceImpact: balanceImpact,
-                balanceState: balanceState,
-              ),
+              if (shouldShowReceipt && receipt != null) ...[
+                _TripReceiptSection(
+                  title: l10n.clientTripDetailReceiptTitle,
+                  receipt: receipt,
+                  currencyFormat: currencyFormat,
+                  distanceFormat: NumberFormat('#0.0', locale),
+                  minuteFormat: NumberFormat.decimalPattern(locale),
+                  labels: _ReceiptLabels(
+                    base: l10n.clientTripDetailReceiptBase,
+                    distance: l10n.clientTripDetailReceiptDistance,
+                    time: l10n.clientTripDetailReceiptTime,
+                    waiting: l10n.clientTripDetailReceiptWaiting,
+                    penalties: l10n.clientTripDetailReceiptPenalties,
+                    surcharge: l10n.clientTripDetailReceiptSurcharge,
+                    multiplier: l10n.clientTripDetailReceiptMultiplier,
+                    subtotal: l10n.clientTripDetailReceiptSubtotal,
+                    discount: l10n.clientTripDetailReceiptDiscount,
+                    total: l10n.clientTripDetailReceiptTotal,
+                    noMetering: l10n.clientTripDetailReceiptNoMetering,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _TripChargeImpactSection(
+                  title: l10n.clientTripDetailChargedTitle,
+                  chargedLabel: l10n.clientTripDetailChargedAmountLabel,
+                  balanceLabel: l10n.clientTripDetailBalanceUpdatedLabel,
+                  balanceLoading: l10n.clientTripDetailBalanceLoading,
+                  balanceUnavailable: l10n.clientTripDetailBalanceUnavailable,
+                  currencyFormat: currencyFormat,
+                  receiptTotalCents: receipt.totalCents,
+                  balanceImpact: balanceImpact,
+                  balanceState: balanceState,
+                ),
+              ],
             ],
           );
         },
@@ -142,6 +168,38 @@ class ClientTripDetailScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Future<void> _retryPayment(
+    BuildContext context,
+    WidgetRef ref,
+    Trip trip,
+  ) async {
+    final clientId = trip.participants.clientId;
+    if (clientId.isEmpty) {
+      developer.log(
+        'Cliente em falta para reprocessar pagamento da viagem ${trip.id}.',
+        name: 'ClientTripDetailScreen',
+      );
+      return;
+    }
+    try {
+      await ref.read(requestTripPaymentRetryProvider)(
+        trip: trip,
+        actorId: clientId,
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Erro ao pedir reprocessamento do pagamento: $error',
+        name: 'ClientTripDetailScreen',
+        stackTrace: stackTrace,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).tripPaymentRetryFailed)),
+        );
+      }
+    }
   }
 
   BalanceImpact? _resolveBalanceImpact(
@@ -214,6 +272,66 @@ class ClientTripDetailScreen extends ConsumerWidget {
       case TripState.noDriversAvailable:
         return l10n.clientDashboardCurrentTripStatusNoDriversAvailable;
     }
+  }
+}
+
+class _PaymentStatusCard extends StatelessWidget {
+  const _PaymentStatusCard({
+    required this.status,
+    required this.pendingTitle,
+    required this.pendingMessage,
+    required this.failedTitle,
+    required this.failedMessage,
+    required this.retryLabel,
+    this.onRetry,
+  });
+
+  final TripPaymentStatus status;
+  final String pendingTitle;
+  final String pendingMessage;
+  final String failedTitle;
+  final String failedMessage;
+  final String retryLabel;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (status == TripPaymentStatus.paid) {
+      return const SizedBox.shrink();
+    }
+    final isFailed = status == TripPaymentStatus.failed;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isFailed ? failedTitle : pendingTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            isFailed ? failedMessage : pendingMessage,
+            style: AppTypography.body,
+          ),
+          if (isFailed && onRetry != null) ...[
+            const SizedBox(height: AppSpacing.s16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: onRetry,
+                child: Text(retryLabel),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 

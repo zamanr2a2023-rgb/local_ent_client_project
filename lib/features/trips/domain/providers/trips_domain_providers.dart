@@ -48,6 +48,7 @@ import '../usecases/merge_geo_bounds.dart';
 import '../usecases/propose_trip_surcharge.dart';
 import '../usecases/open_trip_pickup_navigation.dart';
 import '../usecases/request_trip_extension.dart';
+import '../usecases/request_trip_payment_retry.dart';
 import '../usecases/request_trip.dart';
 import '../usecases/respond_trip_extension.dart';
 import '../usecases/respond_trip_surcharge.dart';
@@ -231,6 +232,12 @@ final canRequestTripExtensionProvider = Provider<CanRequestTripExtension>((
   ref,
 ) {
   return CanRequestTripExtension(ref.watch(tripExtensionWindowPolicyProvider));
+});
+
+final requestTripPaymentRetryProvider = Provider<RequestTripPaymentRetry>((
+  ref,
+) {
+  return RequestTripPaymentRetry(ref.watch(tripRepositoryProvider));
 });
 
 final getExtensionWindowRemainingProvider =
