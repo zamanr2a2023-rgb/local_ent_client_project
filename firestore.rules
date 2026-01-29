@@ -297,7 +297,7 @@ service cloud.firestore {
       allow delete: if hasAdminAccess();
     }
 
-    match /drivers/{driverId}/status/{statusId} {
+    match /driverStatus/{driverId} {
       allow read: if isSignedIn();
       allow create, update: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess();

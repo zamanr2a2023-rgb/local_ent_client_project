@@ -14,6 +14,7 @@ import {
 } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onValueWritten } from "firebase-functions/v2/database";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
 
@@ -59,6 +60,8 @@ const ACTIVE_TRIP_STATUSES = [
   "EXTENSION_WINDOW",
 ];
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
+
+const DRIVER_STATUS_COLLECTION = "driverStatus";
 
 type Coordinates = {
   latitude: number;
@@ -424,6 +427,105 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+  },
+);
+
+export const syncDriverProfileToStatusOnCreate = onDocumentCreated(
+  {
+    document: "users/{driverId}",
+    region: "europe-west1",
+  },
+  async (event) => {
+    const driverId = event.params.driverId;
+    const data = event.data?.data();
+    if (!data) {
+      logger.warn("Driver profile missing on create for status sync.", {
+        driverId,
+      });
+      return;
+    }
+    const updates = buildDriverProfileStatusUpdate({
+      before: null,
+      after: data,
+    });
+    if (!updates) {
+      logger.info("Driver profile status sync skipped on create.", {
+        driverId,
+      });
+      return;
+    }
+    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(updates, {
+      merge: true,
+    });
+    logger.info("Driver profile synced to status on create.", { driverId });
+  },
+);
+
+export const syncDriverProfileToStatusOnUpdate = onDocumentUpdated(
+  {
+    document: "users/{driverId}",
+    region: "europe-west1",
+  },
+  async (event) => {
+    const driverId = event.params.driverId;
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!after) {
+      logger.warn("Driver profile missing on update for status sync.", {
+        driverId,
+      });
+      return;
+    }
+    const updates = buildDriverProfileStatusUpdate({
+      before: before ?? null,
+      after,
+    });
+    if (!updates) {
+      return;
+    }
+    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(updates, {
+      merge: true,
+    });
+    logger.info("Driver profile synced to status on update.", {
+      driverId,
+    });
+  },
+);
+
+export const syncDriverLocationToStatus = onValueWritten(
+  {
+    ref: "driverLocations/{driverId}",
+    region: "europe-west1",
+  },
+  async (event) => {
+    const driverId = event.params.driverId;
+    const locationPayload = event.data.after.val();
+    if (!locationPayload) {
+      await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
+        {
+          location: admin.firestore.FieldValue.delete(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+      logger.info("Driver status location cleared.", { driverId });
+      return;
+    }
+    const location = parseCoordinates(locationPayload);
+    if (!location) {
+      logger.warn("Driver location payload inválido para status.", {
+        driverId,
+      });
+      return;
+    }
+    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
+      {
+        location,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    logger.info("Driver status location synced.", { driverId });
   },
 );
 
@@ -1032,10 +1134,11 @@ export const monitorDriverHeartbeat = onSchedule(
     });
 
     const snapshot = await firestore
-      .collection("users")
-      .where("role", "==", "driver")
+      .collection(DRIVER_STATUS_COLLECTION)
       .where("isActive", "==", true)
       .where("availability", "==", true)
+      .where("isAvailable", "==", true)
+      .where("lastSeenAt", "<", cutoff)
       .get();
 
     if (snapshot.empty) {
@@ -1045,10 +1148,7 @@ export const monitorDriverHeartbeat = onSchedule(
 
     for (const doc of snapshot.docs) {
       const driverId = doc.id;
-      const statusSnapshot = await firestore
-        .doc(`drivers/${driverId}/status/current`)
-        .get();
-      const statusData = statusSnapshot.data() ?? {};
+      const statusData = doc.data() ?? {};
       const lastSeenValue = statusData.lastSeenAt;
       const alertedAtValue = statusData.lastHeartbeatAlertAt;
 
@@ -1076,7 +1176,7 @@ export const monitorDriverHeartbeat = onSchedule(
         data: { driverId },
       });
 
-      await firestore.doc(`drivers/${driverId}/status/current`).set(
+      await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
         {
           lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -1089,28 +1189,13 @@ export const monitorDriverHeartbeat = onSchedule(
 
 async function fetchAvailableDrivers(): Promise<string[]> {
   const snapshot = await firestore
-    .collection("users")
-    .where("role", "==", "driver")
+    .collection(DRIVER_STATUS_COLLECTION)
     .where("isActive", "==", true)
+    .where("availability", "==", true)
+    .where("isAvailable", "==", true)
     .get();
 
-  const driverIds: string[] = [];
-  await Promise.all(
-    snapshot.docs.map(async (doc) => {
-      const data = doc.data();
-      if (data?.availability === false) {
-        return;
-      }
-      const status = await firestore
-        .doc(`drivers/${doc.id}/status/current`)
-        .get();
-      const isAvailable = status.data()?.isAvailable;
-      if (isAvailable === false) {
-        return;
-      }
-      driverIds.push(doc.id);
-    }),
-  );
+  const driverIds = snapshot.docs.map((doc) => doc.id);
 
   logger.info("Available drivers fetched.", { count: driverIds.length });
   return driverIds;
@@ -1345,6 +1430,34 @@ function getDayBounds(date: Date): ReservationWindow {
   const end = new Date(start);
   end.setDate(start.getDate() + 1);
   return { start, end };
+}
+
+function buildDriverProfileStatusUpdate(params: {
+  before: admin.firestore.DocumentData | null;
+  after: admin.firestore.DocumentData;
+}): Record<string, unknown> | null {
+  const { before, after } = params;
+  if (after.role !== "driver") {
+    return null;
+  }
+  const updates: Record<string, unknown> = {};
+  if (
+    typeof after.isActive === "boolean" &&
+    after.isActive !== before?.isActive
+  ) {
+    updates.isActive = after.isActive;
+  }
+  if (
+    typeof after.availability === "boolean" &&
+    after.availability !== before?.availability
+  ) {
+    updates.availability = after.availability;
+  }
+  if (Object.keys(updates).length === 0) {
+    return null;
+  }
+  updates.updatedAt = admin.firestore.FieldValue.serverTimestamp();
+  return updates;
 }
 
 function parseCoordinates(payload: unknown): Coordinates | null {
@@ -2198,7 +2311,7 @@ async function updateDriverAvailability(
   isAvailable: boolean,
 ): Promise<void> {
   await firestore
-    .doc(`drivers/${driverId}/status/current`)
+    .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
     .set(
       { isAvailable, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
       { merge: true },
