@@ -9,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
+import '../navigation/app_navigator_key.dart';
 import '../../../features/auth/domain/providers/auth_domain_providers.dart';
 import '../../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../../features/auth/presentation/providers/auth_status_provider.dart';
@@ -73,6 +74,7 @@ class SettingsScreen extends ConsumerWidget {
     );
     showDialog<void>(
       context: context,
+      useRootNavigator: true,
       barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
@@ -94,10 +96,6 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(logoutUserProvider)();
       ref.invalidate(authStatusProvider);
       ref.invalidate(authDestinationProvider);
-      if (!context.mounted) {
-        return;
-      }
-      Navigator.of(context, rootNavigator: true).pop();
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao terminar sessão.',
@@ -105,13 +103,28 @@ class SettingsScreen extends ConsumerWidget {
         error: error,
         stackTrace: stackTrace,
       );
-      if (!context.mounted) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsSignOutError)),
+        );
+      }
+    } finally {
+      final navigator = AppNavigatorKey.root.currentState;
+      if (navigator == null) {
+        developer.log(
+          'Navegador raiz indisponível para fechar diálogo de logout.',
+          name: 'SettingsScreen',
+        );
         return;
       }
-      Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsSignOutError)),
-      );
+      if (navigator.canPop()) {
+        navigator.pop();
+      } else {
+        developer.log(
+          'Sem rotas para fechar após logout.',
+          name: 'SettingsScreen',
+        );
+      }
     }
   }
 
