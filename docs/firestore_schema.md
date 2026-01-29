@@ -25,6 +25,17 @@
 - vehicleId (string)
 - updatedAt (timestamp)
 
+### driverStatus/{driverId}
+- isAvailable (bool)
+- availability (bool)
+- isActive (bool)
+- lastSeenAt (timestamp)
+- lastHeartbeatAlertAt (timestamp)
+- location (map)
+  - latitude (double)
+  - longitude (double)
+- updatedAt (timestamp)
+
 ### tariffs/{tariffId}
 - baseCents (int)
 - perKmCents (int)

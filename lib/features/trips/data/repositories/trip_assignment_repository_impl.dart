@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/realtime_db_service.dart';
-import '../../../../core/data/paths/driver_status_document_path.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_event.dart';
 import '../../domain/entities/trip_state.dart';
@@ -190,30 +189,16 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   Future<List<String>> _fetchAvailableDriverIds() async {
     final drivers = await _firestoreService.getCollectionQuery<_DriverSnapshot>(
-      path: 'users',
+      path: 'driverStatus',
       queryBuilder: (collection) => collection
-          .where('role', isEqualTo: 'driver')
-          .where('isActive', isEqualTo: true),
+          .where('isActive', isEqualTo: true)
+          .where('availability', isEqualTo: true)
+          .where('isAvailable', isEqualTo: true),
       fromFirestore: (json, id) => _DriverSnapshot(
         id: id,
-        availability: json['availability'] as bool?,
       ),
     );
-    final available = <String>[];
-    for (final driver in drivers) {
-      if (driver.availability == false) {
-        continue;
-      }
-      final status = await _firestoreService.getDocument<Map<String, dynamic>>(
-        path: driverStatusDocumentPath(driver.id),
-        fromFirestore: (json) => json,
-      );
-      final isAvailable = status?['isAvailable'] as bool?;
-      if (isAvailable == false) {
-        continue;
-      }
-      available.add(driver.id);
-    }
+    final available = drivers.map((driver) => driver.id).toList();
     developer.log(
       'Motoristas disponíveis encontrados: ${available.length}.',
       name: 'TripAssignmentRepositoryImpl',
@@ -516,11 +501,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 class _DriverSnapshot {
   const _DriverSnapshot({
     required this.id,
-    required this.availability,
   });
 
   final String id;
-  final bool? availability;
 }
 
 class _DriverCandidate {
