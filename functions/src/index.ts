@@ -16,6 +16,11 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import {
+  EVENT_REMINDER_WINDOW_MINUTES,
+  ScheduledEventSnapshot,
+  evaluateEventReminder,
+} from "./eventReminderEvaluator";
 
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
@@ -45,8 +50,6 @@ const RESERVATION_ACTIVATION_HOUR = 5;
 const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
-const EVENT_REMINDER_WINDOW_MINUTES = 30;
-const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 const ACTIVE_TRIP_STATUSES = [
@@ -168,17 +171,6 @@ type TripEligibilitySnapshot = {
   debtLimitCents: number;
 };
 
-type ScheduledEventSnapshot = {
-  targetType?: string;
-  targetId?: string;
-  title?: string;
-  message?: string;
-  scheduledAt?: admin.firestore.Timestamp;
-  status?: string;
-  reminder30SentAt?: admin.firestore.Timestamp;
-  reminder15SentAt?: admin.firestore.Timestamp;
-  createdByAdminId?: string;
-};
 
 function parseTimestampToDate(value: unknown): Date | null {
   if (value instanceof admin.firestore.Timestamp) {
@@ -870,58 +862,66 @@ export const notifyDriverOnAdminEventCreation = onDocumentCreated(
       return;
     }
 
-    const scheduledAt = data.scheduledAt?.toDate?.();
-    if (!scheduledAt) {
+    const now = new Date();
+    const reminderEvaluation = evaluateEventReminder({
+      event: data,
+      now,
+      context: { eventId },
+    });
+
+    if (!reminderEvaluation.scheduledAt) {
       logger.warn("Driver event missing scheduled date.", { eventId });
       return;
     }
 
-    const now = new Date();
-    const diffMinutes = (scheduledAt.getTime() - now.getTime()) / (1000 * 60);
-    if (diffMinutes <= 0) {
-      logger.info("Driver event already due; skip reminder send.", {
-        eventId,
-        targetId,
-        createdByAdminId,
-      });
-      return;
-    }
-
-    if (diffMinutes > EVENT_REMINDER_WINDOW_MINUTES) {
-      logger.info(
-        "Admin driver event created; reminder notification deferred.",
-        {
+    if (!reminderEvaluation.shouldSend30 && !reminderEvaluation.shouldSend15) {
+      if (
+        reminderEvaluation.diffMinutes !== null &&
+        reminderEvaluation.diffMinutes > EVENT_REMINDER_WINDOW_MINUTES
+      ) {
+        logger.info(
+          "Admin driver event created; reminder notification deferred.",
+          {
+            eventId,
+            targetId,
+            createdByAdminId,
+            diffMinutes: reminderEvaluation.diffMinutes,
+          },
+        );
+      } else {
+        logger.info("Driver event reminder not due on creation.", {
           eventId,
           targetId,
           createdByAdminId,
-          diffMinutes,
-        },
-      );
+          diffMinutes: reminderEvaluation.diffMinutes,
+        });
+      }
       return;
     }
 
-    const title = data.title ?? "Evento agendado";
-    const body = data.message ?? "Tens um evento agendado em breve.";
     const payload = { eventId };
     logger.info("Sending driver reminder on admin event creation.", {
       eventId,
       targetId,
       createdByAdminId,
       payload,
-      diffMinutes,
+      diffMinutes: reminderEvaluation.diffMinutes,
+      reminder30: reminderEvaluation.shouldSend30,
+      reminder15: reminderEvaluation.shouldSend15,
     });
 
     await notifyDriver(targetId, {
-      title,
-      body,
+      title: reminderEvaluation.title,
+      body: reminderEvaluation.body,
       data: payload,
     });
 
     const updates: Record<string, admin.firestore.FieldValue> = {};
-    if (diffMinutes <= EVENT_REMINDER_SECOND_WINDOW_MINUTES) {
-      updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
-    } else {
+    if (reminderEvaluation.shouldSend30) {
       updates.reminder30SentAt = admin.firestore.FieldValue.serverTimestamp();
+    }
+    if (reminderEvaluation.shouldSend15) {
+      updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
     }
     await firestore.doc(`events/${eventId}`).update(updates);
   },
@@ -960,41 +960,31 @@ export const sendScheduledEventNotifications = onSchedule(
     for (const doc of snapshot.docs) {
       const eventId = doc.id;
       const data = doc.data() as ScheduledEventSnapshot;
-      const scheduledAt = data.scheduledAt?.toDate?.();
-      if (!scheduledAt) {
+      const reminderEvaluation = evaluateEventReminder({
+        event: data,
+        now,
+        context: { eventId },
+      });
+
+      if (!reminderEvaluation.scheduledAt) {
         logger.warn("Scheduled event missing date.", { eventId });
         continue;
       }
-      const diffMinutes = (scheduledAt.getTime() - now.getTime()) / (1000 * 60);
-      if (diffMinutes <= 0) {
+
+      if (!reminderEvaluation.shouldSend30 && !reminderEvaluation.shouldSend15) {
         continue;
       }
-
-      const shouldSend30 =
-        diffMinutes <= EVENT_REMINDER_WINDOW_MINUTES &&
-        diffMinutes > EVENT_REMINDER_SECOND_WINDOW_MINUTES &&
-        !data.reminder30SentAt;
-      const shouldSend15 =
-        diffMinutes <= EVENT_REMINDER_SECOND_WINDOW_MINUTES &&
-        !data.reminder15SentAt;
-
-      if (!shouldSend30 && !shouldSend15) {
-        continue;
-      }
-
-      const title = data.title ?? "Evento agendado";
-      const body = data.message ?? "Tens um evento agendado em breve.";
 
       if (data.targetType === "broadcast") {
         await notifyDrivers(driverIds, {
-          title,
-          body,
+          title: reminderEvaluation.title,
+          body: reminderEvaluation.body,
           data: { eventId },
         });
       } else if (data.targetType === "driver" && data.targetId) {
         await notifyDriver(data.targetId, {
-          title,
-          body,
+          title: reminderEvaluation.title,
+          body: reminderEvaluation.body,
           data: { eventId },
         });
       } else {
@@ -1006,10 +996,10 @@ export const sendScheduledEventNotifications = onSchedule(
       }
 
       const updates: Record<string, admin.firestore.FieldValue> = {};
-      if (shouldSend30) {
+      if (reminderEvaluation.shouldSend30) {
         updates.reminder30SentAt = admin.firestore.FieldValue.serverTimestamp();
       }
-      if (shouldSend15) {
+      if (reminderEvaluation.shouldSend15) {
         updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
       }
       if (Object.keys(updates).length > 0) {
@@ -1017,8 +1007,8 @@ export const sendScheduledEventNotifications = onSchedule(
       }
       logger.info("Event reminder sent.", {
         eventId,
-        reminder30: shouldSend30,
-        reminder15: shouldSend15,
+        reminder30: reminderEvaluation.shouldSend30,
+        reminder15: reminderEvaluation.shouldSend15,
       });
     }
   },
