@@ -502,6 +502,13 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     if (trip == null || state.isActionLoading) {
       return;
     }
+    if (!canDriverCancelTrip(trip.state)) {
+      developer.log(
+        'Cancelamento bloqueado no estado ${trip.state} para a viagem ${trip.id}.',
+        name: 'DriverActiveTripController',
+      );
+      return;
+    }
     developer.log(
       'Motorista a cancelar viagem ${trip.id}.',
       name: 'DriverActiveTripController',

@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../trips/domain/entities/trip_cancellation_actor.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
+import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
+import '../../../trips/domain/usecases/can_cancel_trip.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 
 class CurrentTripActionState {
@@ -33,16 +35,25 @@ class CurrentTripActionState {
 
 class CurrentTripActionController
     extends StateNotifier<CurrentTripActionState> {
-  CurrentTripActionController(this._cancelTrip)
+  CurrentTripActionController(this._cancelTrip, this._canCancelTrip)
       : super(const CurrentTripActionState());
 
   final CancelTrip _cancelTrip;
+  final CanCancelTrip _canCancelTrip;
 
   Future<void> cancelTrip({
     required String tripId,
     required TripCancellationQuote quote,
+    required TripState tripState,
   }) async {
     if (state.isCancelling) {
+      return;
+    }
+    if (!_canCancelTrip(tripState)) {
+      developer.log(
+        'Cancelamento bloqueado no estado $tripState para a viagem $tripId.',
+        name: 'CurrentTripActionController',
+      );
       return;
     }
     developer.log(
@@ -78,5 +89,8 @@ class CurrentTripActionController
 final currentTripActionProvider =
     StateNotifierProvider<CurrentTripActionController, CurrentTripActionState>(
         (ref) {
-  return CurrentTripActionController(ref.watch(cancelTripProvider));
+  return CurrentTripActionController(
+    ref.watch(cancelTripProvider),
+    ref.watch(canCancelTripProvider),
+  );
 });
