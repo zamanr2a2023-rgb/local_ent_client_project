@@ -52,6 +52,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '451122835320',
     projectId: 'local-transport-482015',
     authDomain: 'local-transport-482015.firebaseapp.com',
+    databaseURL: 'https://local-transport-482015-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'local-transport-482015.firebasestorage.app',
     measurementId: 'G-1W5M9JGBP6',
   );
@@ -61,6 +62,7 @@ class DefaultFirebaseOptions {
     appId: '1:451122835320:android:36d56f29069e97ed2ba28d',
     messagingSenderId: '451122835320',
     projectId: 'local-transport-482015',
+    databaseURL: 'https://local-transport-482015-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'local-transport-482015.firebasestorage.app',
   );
 
@@ -69,7 +71,9 @@ class DefaultFirebaseOptions {
     appId: '1:451122835320:ios:8c114675f2fc96de2ba28d',
     messagingSenderId: '451122835320',
     projectId: 'local-transport-482015',
+    databaseURL: 'https://local-transport-482015-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'local-transport-482015.firebasestorage.app',
     iosBundleId: 'com.example.localTransport',
   );
+
 }
