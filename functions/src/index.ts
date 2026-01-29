@@ -49,6 +49,9 @@ const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const EVENT_REMINDER_WINDOW_MINUTES = 30;
 const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
+const DRIVER_LOCATION_MIN_SYNC_INTERVAL_MS = 12 * 1000;
+const DRIVER_LOCATION_DISTANCE_THRESHOLD_KM = 0.02;
+const DRIVER_LOCATION_HEADING_THRESHOLD_DEGREES = 15;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 const ACTIVE_TRIP_STATUSES = [
   "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
@@ -500,10 +503,13 @@ export const syncDriverLocationToStatus = onValueWritten(
   async (event) => {
     const driverId = event.params.driverId;
     const locationPayload = event.data.after.val();
+    const statusRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`);
     if (!locationPayload) {
-      await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
+      await statusRef.set(
         {
           location: admin.firestore.FieldValue.delete(),
+          heading: admin.firestore.FieldValue.delete(),
+          speed: admin.firestore.FieldValue.delete(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         },
         { merge: true },
@@ -518,14 +524,91 @@ export const syncDriverLocationToStatus = onValueWritten(
       });
       return;
     }
-    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
-      {
-        location,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
+    const heading = parseOptionalNumber(
+      (locationPayload as Record<string, unknown>).heading,
     );
-    logger.info("Driver status location synced.", { driverId });
+    const speed = parseOptionalNumber(
+      (locationPayload as Record<string, unknown>).speed,
+    );
+    const parsedTimestampMs = parseLocationTimestampMs(locationPayload);
+    const locationTimestampMs = parsedTimestampMs ?? Date.now();
+    if (parsedTimestampMs === null) {
+      logger.warn("Driver location timestamp missing, using server time.", {
+        driverId,
+      });
+    }
+
+    const statusSnapshot = await statusRef.get();
+    const statusData = statusSnapshot.data();
+    const previousLocation = parseCoordinates(statusData?.location);
+    const previousHeading = parseOptionalNumber(statusData?.heading);
+    const lastLocationTimestampMs =
+      typeof statusData?.lastLocationTimestampMs === "number"
+        ? statusData.lastLocationTimestampMs
+        : null;
+    if (
+      lastLocationTimestampMs !== null &&
+      locationTimestampMs <= lastLocationTimestampMs
+    ) {
+      logger.info("Ignoring out-of-order driver location update.", {
+        driverId,
+        locationTimestampMs,
+        lastLocationTimestampMs,
+      });
+      return;
+    }
+
+    const distanceKm = previousLocation
+      ? calculateDistanceKm(previousLocation, location)
+      : null;
+    const headingDelta =
+      previousHeading !== null && heading !== null
+        ? calculateHeadingDeltaDegrees(previousHeading, heading)
+        : null;
+    const lastLocationSyncAt = parseTimestampToDate(
+      statusData?.lastLocationSyncAt,
+    );
+    const elapsedSinceLastSyncMs = lastLocationSyncAt
+      ? Date.now() - lastLocationSyncAt.getTime()
+      : null;
+    const shouldSyncByDistance =
+      distanceKm !== null &&
+      distanceKm >= DRIVER_LOCATION_DISTANCE_THRESHOLD_KM;
+    const shouldSyncByHeading =
+      headingDelta !== null &&
+      headingDelta >= DRIVER_LOCATION_HEADING_THRESHOLD_DEGREES;
+    const shouldSyncByInterval =
+      elapsedSinceLastSyncMs === null ||
+      elapsedSinceLastSyncMs >= DRIVER_LOCATION_MIN_SYNC_INTERVAL_MS;
+    if (!shouldSyncByDistance && !shouldSyncByHeading && !shouldSyncByInterval) {
+      logger.info("Driver status location sync skipped.", {
+        driverId,
+        distanceKm,
+        headingDelta,
+        elapsedSinceLastSyncMs,
+      });
+      return;
+    }
+
+    const updatePayload: Record<string, unknown> = {
+      location,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      lastLocationSyncAt: admin.firestore.FieldValue.serverTimestamp(),
+      lastLocationTimestampMs: locationTimestampMs,
+    };
+    if (heading !== null) {
+      updatePayload.heading = heading;
+    }
+    if (speed !== null) {
+      updatePayload.speed = speed;
+    }
+    await statusRef.set(updatePayload, { merge: true });
+    logger.info("Driver status location synced.", {
+      driverId,
+      distanceKm,
+      headingDelta,
+      elapsedSinceLastSyncMs,
+    });
   },
 );
 
@@ -1481,6 +1564,54 @@ function parseCoordinates(payload: unknown): Coordinates | null {
     return null;
   }
   return { latitude, longitude };
+}
+
+function parseOptionalNumber(value: unknown): number | null {
+  if (typeof value === "number" && !Number.isNaN(value)) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    if (!Number.isNaN(parsed)) {
+      return parsed;
+    }
+  }
+  return null;
+}
+
+function parseLocationTimestampMs(payload: unknown): number | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  const rawTimestamp = record.ts ?? record.updatedAt;
+  if (rawTimestamp instanceof admin.firestore.Timestamp) {
+    return rawTimestamp.toMillis();
+  }
+  if (rawTimestamp instanceof Date) {
+    return rawTimestamp.getTime();
+  }
+  const parsedNumber = parseOptionalNumber(rawTimestamp);
+  if (parsedNumber !== null) {
+    return parsedNumber;
+  }
+  if (typeof rawTimestamp === "string") {
+    const parsedDate = new Date(rawTimestamp);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      return parsedDate.getTime();
+    }
+  }
+  return null;
+}
+
+function calculateHeadingDeltaDegrees(
+  previousHeading: number,
+  nextHeading: number,
+): number {
+  const normalizedPrevious = ((previousHeading % 360) + 360) % 360;
+  const normalizedNext = ((nextHeading % 360) + 360) % 360;
+  const delta = Math.abs(normalizedNext - normalizedPrevious);
+  return Math.min(delta, 360 - delta);
 }
 
 function parseTripLocation(payload: unknown): TripLocationPayload | null {
