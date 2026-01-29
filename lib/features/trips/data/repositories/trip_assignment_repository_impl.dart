@@ -208,38 +208,25 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       fromFirestore: (json) => json,
     );
     final assignmentVehicleId = assignment?['vehicleId'] as String?;
-    final profile = await _firestoreService.getDocument<Map<String, dynamic>>(
-      path: 'users/$driverId',
-      fromFirestore: (json) => json,
-    );
-    final profileVehicleId = profile?['vehicleId'] as String?;
-    final candidateIds = <String>[
-      if (assignmentVehicleId != null && assignmentVehicleId.isNotEmpty)
-        assignmentVehicleId,
-      if (profileVehicleId != null && profileVehicleId.isNotEmpty)
-        profileVehicleId,
-    ];
-    for (final vehicleId in candidateIds) {
-      final vehicle = await _firestoreService.getDocument<Map<String, dynamic>>(
-        path: 'vehicles/$vehicleId',
-        fromFirestore: (json) => json,
+    if (assignmentVehicleId == null || assignmentVehicleId.isEmpty) {
+      developer.log(
+        'Sem viatura atribuída para o motorista $driverId.',
+        name: 'TripAssignmentRepositoryImpl',
       );
-      if (vehicle?['isActive'] == true) {
-        return vehicleId;
-      }
-    }
-    final fallback = await _firestoreService.getCollectionQuery<String>(
-      path: 'vehicles',
-      queryBuilder: (collection) => collection
-          .where('driverId', isEqualTo: driverId)
-          .where('isActive', isEqualTo: true)
-          .limit(1),
-      fromFirestore: (json, id) => id,
-    );
-    if (fallback.isEmpty) {
       return null;
     }
-    return fallback.first;
+    final vehicle = await _firestoreService.getDocument<Map<String, dynamic>>(
+      path: 'vehicles/$assignmentVehicleId',
+      fromFirestore: (json) => json,
+    );
+    if (vehicle?['isActive'] == true) {
+      return assignmentVehicleId;
+    }
+    developer.log(
+      'Viatura $assignmentVehicleId inativa ou inexistente para $driverId.',
+      name: 'TripAssignmentRepositoryImpl',
+    );
+    return null;
   }
 
   Future<bool> _isVehicleAvailableForWindow({

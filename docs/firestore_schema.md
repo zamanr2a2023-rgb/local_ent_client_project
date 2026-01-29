@@ -12,7 +12,6 @@
 - updatedAt (timestamp)
 
 ### vehicles/{vehicleId}
-- driverId (string)
 - plate (string)
 - make (string)
 - model (string)
@@ -21,9 +20,21 @@
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
-### driverVehicleAssignments/{driverId}
+### driverVehicleAssignments/{driverId} (fonte de verdade)
 - vehicleId (string)
 - updatedAt (timestamp)
+
+Esta coleção é a **única** fonte de verdade para atribuições condutor → viatura.
+Os campos `users/{driverId}.vehicleId` e `vehicles/{vehicleId}.driverId` estão
+**descontinuados** e não devem ser escritos.
+
+### vehicleDriverAssignments/{vehicleId} (modelo derivado)
+- driverId (string)
+- vehicleId (string)
+- updatedAt (timestamp)
+
+Modelo de leitura mantido automaticamente a partir de
+`driverVehicleAssignments/{driverId}` para pesquisas rápidas por viatura.
 
 ### driverStatus/{driverId}
 - isAvailable (bool)
