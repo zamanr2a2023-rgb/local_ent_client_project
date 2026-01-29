@@ -8,7 +8,10 @@ import '../../domain/entities/balance_adjustment.dart';
 import '../../domain/entities/balance_adjustment_draft.dart';
 import '../../domain/entities/client_balance_summary.dart';
 import '../../domain/entities/client_profile.dart';
+import '../../domain/entities/audit_action_type.dart';
+import '../../domain/entities/audit_entry_draft.dart';
 import '../../domain/repositories/admin_balances_repository.dart';
+import '../../domain/repositories/admin_audit_repository.dart';
 import '../mappers/balance_adjustment_firestore_mapper.dart';
 import '../mappers/client_profile_firestore_mapper.dart';
 
@@ -17,6 +20,7 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     this._firestoreService,
     this._clientProfileMapper,
     this._adjustmentMapper,
+    this._auditRepository,
   );
 
   static const int _defaultDebtLimitCents = -2000;
@@ -24,6 +28,7 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
   final FirestoreService _firestoreService;
   final ClientProfileFirestoreMapper _clientProfileMapper;
   final BalanceAdjustmentFirestoreMapper _adjustmentMapper;
+  final AdminAuditRepository _auditRepository;
 
   @override
   Stream<List<ClientBalanceSummary>> watchClientBalances() {
@@ -96,6 +101,26 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       value: _adjustmentMapper.toCreateJson(draft),
       toFirestore: (value) => value,
     );
+    final previousBalanceCents = currentBalance?.balanceCents ?? 0;
+    final previousDebtLimitCents =
+        currentBalance?.debtLimitCents ?? _defaultDebtLimitCents;
+    final nextBalanceCents = previousBalanceCents + draft.deltaCents;
+    final auditEntry = AuditEntryDraft(
+      actionType: AuditActionType.balanceAdjustment,
+      adminId: draft.adminId,
+      adminName: draft.adminId,
+      reason: draft.reason,
+      subject: draft.clientId,
+      beforeValues: {
+        'balanceCents': previousBalanceCents,
+        'debtLimitCents': previousDebtLimitCents,
+      },
+      afterValues: {
+        'balanceCents': nextBalanceCents,
+        'debtLimitCents': previousDebtLimitCents,
+      },
+    );
+    await _auditRepository.createAuditEntry(auditEntry);
     developer.log(
       'Ajuste aplicado e registado para ${draft.clientId}.',
       name: 'AdminBalancesRepositoryImpl',
