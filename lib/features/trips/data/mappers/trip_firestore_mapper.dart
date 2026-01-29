@@ -66,6 +66,24 @@ class TripFirestoreMapper {
     };
   }
 
+  Map<String, dynamic> toCallablePayload(Trip trip) {
+    return {
+      'clientId': trip.participants.clientId,
+      'pickup': _locationToJson(trip.pickup),
+      'destination': _locationToJson(trip.destination),
+      'transportType': _transportTypeToJson(trip.transportType),
+      'status': stateToValue(trip.state),
+      'pricingSnapshot': _pricingSnapshotToJson(trip.pricingSnapshot),
+      if (trip.meteringSnapshot != null)
+        'meteringSnapshot': toMeteringSnapshotJson(trip.meteringSnapshot!),
+      'assignedDriverId': trip.participants.driverId,
+      if (trip.participants.vehicleId != null)
+        'vehicleId': trip.participants.vehicleId,
+      if (trip.payment.status != TripPaymentStatus.none)
+        ..._paymentToJson(trip.payment),
+    };
+  }
+
   TripParticipants _mapParticipants(Map<String, dynamic> json) {
     final rawPhone = json['driverPhone'] ?? json['driverPhoneNumber'];
     return TripParticipants(

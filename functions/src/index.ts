@@ -12,6 +12,7 @@ import {
   onDocumentCreated,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
+import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
@@ -47,6 +48,7 @@ const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const EVENT_REMINDER_WINDOW_MINUTES = 30;
 const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
+const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 const ACTIVE_TRIP_STATUSES = [
   "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
   "DRIVER_ACCEPTED",
@@ -152,6 +154,16 @@ type TripChargeBreakdown = {
   calculatedFrom: "metering" | "estimate";
 };
 
+type RequestTripPayload = {
+  tripId: string;
+  tripData: Record<string, unknown>;
+};
+
+type TripEligibilitySnapshot = {
+  balanceCents: number;
+  debtLimitCents: number;
+};
+
 type ScheduledEventSnapshot = {
   targetType?: string;
   targetId?: string;
@@ -179,6 +191,150 @@ function parseTimestampToDate(value: unknown): Date | null {
   }
   return null;
 }
+
+function parseTripEligibilitySnapshot(
+  data: FirebaseFirestore.DocumentData | undefined,
+): TripEligibilitySnapshot {
+  return {
+    balanceCents:
+      typeof data?.balanceCents === "number" ? data.balanceCents : 0,
+    debtLimitCents:
+      typeof data?.debtLimitCents === "number"
+        ? data.debtLimitCents
+        : DEFAULT_DEBT_LIMIT_CENTS,
+  };
+}
+
+function parseRequestTripPayload(data: unknown): RequestTripPayload {
+  if (!data || typeof data !== "object") {
+    throw new HttpsError("invalid-argument", "Pedido inválido.");
+  }
+  const payload = data as Record<string, unknown>;
+  const tripId = payload.tripId;
+  const tripData = payload.tripData;
+  if (typeof tripId !== "string" || tripId.trim().length === 0) {
+    throw new HttpsError("invalid-argument", "Identificador da viagem inválido.");
+  }
+  if (!tripData || typeof tripData !== "object") {
+    throw new HttpsError("invalid-argument", "Dados da viagem inválidos.");
+  }
+  return {
+    tripId,
+    tripData: tripData as Record<string, unknown>,
+  };
+}
+
+function extractEstimatedTotalCents(
+  tripData: Record<string, unknown>,
+): number {
+  const pricingSnapshot = tripData.pricingSnapshot;
+  if (!pricingSnapshot || typeof pricingSnapshot !== "object") {
+    throw new HttpsError(
+      "invalid-argument",
+      "Preço estimado em falta.",
+    );
+  }
+  const estimatedTotalCents = (pricingSnapshot as Record<string, unknown>)
+    .estimatedTotalCents;
+  if (typeof estimatedTotalCents !== "number") {
+    throw new HttpsError(
+      "invalid-argument",
+      "Preço estimado inválido.",
+    );
+  }
+  return estimatedTotalCents;
+}
+
+export const requestTrip = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    if (!request.auth?.uid) {
+      logger.warn("Trip request rejected: unauthenticated.");
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+
+    const { tripId, tripData } = parseRequestTripPayload(request.data);
+    const clientId = request.auth.uid;
+    const estimatedTotalCents = extractEstimatedTotalCents(tripData);
+
+    const balanceSnapshot = await firestore.doc(`balances/${clientId}`).get();
+    if (!balanceSnapshot.exists) {
+      logger.error("Trip request rejected: balance not found.", {
+        tripId,
+        clientId,
+      });
+      throw new HttpsError(
+        "failed-precondition",
+        "Saldo indisponível.",
+      );
+    }
+
+    const eligibility = parseTripEligibilitySnapshot(balanceSnapshot.data());
+    if (eligibility.balanceCents <= eligibility.debtLimitCents) {
+      logger.warn("Trip request rejected: debt limit exceeded.", {
+        tripId,
+        clientId,
+        balanceCents: eligibility.balanceCents,
+        debtLimitCents: eligibility.debtLimitCents,
+      });
+      throw new HttpsError(
+        "failed-precondition",
+        "Saldo insuficiente.",
+      );
+    }
+    if (eligibility.balanceCents < estimatedTotalCents) {
+      logger.warn("Trip request rejected: insufficient funds.", {
+        tripId,
+        clientId,
+        balanceCents: eligibility.balanceCents,
+        estimatedTotalCents,
+      });
+      throw new HttpsError(
+        "failed-precondition",
+        "Saldo insuficiente.",
+      );
+    }
+
+    const tripPayload = {
+      clientId,
+      pickup: tripData.pickup,
+      destination: tripData.destination ?? null,
+      transportType: tripData.transportType,
+      pricingSnapshot: tripData.pricingSnapshot,
+      meteringSnapshot: tripData.meteringSnapshot ?? null,
+      assignedDriverId: tripData.assignedDriverId ?? null,
+      vehicleId: tripData.vehicleId ?? null,
+      status: "REQUESTED",
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+
+    await firestore.runTransaction(async (transaction) => {
+      const tripRef = firestore.doc(`trips/${tripId}`);
+      const existing = await transaction.get(tripRef);
+      if (existing.exists) {
+        logger.warn("Trip request rejected: trip already exists.", {
+          tripId,
+          clientId,
+        });
+        throw new HttpsError(
+          "already-exists",
+          "Viagem já existe.",
+        );
+      }
+      transaction.set(tripRef, tripPayload);
+    });
+
+    logger.info("Trip request created.", {
+      tripId,
+      clientId,
+      estimatedTotalCents,
+    });
+
+    return { tripId };
+  },
+);
 
 export const assignDriverOnTripCreation = onDocumentCreated(
   {
