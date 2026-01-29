@@ -18,6 +18,9 @@ class IsTripAwaitingAssignment {
       case TripState.completed:
       case TripState.chargeApplied:
       case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
         return false;
     }
   }
