@@ -1,12 +1,12 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/data/firebase/admin_user_auth_service.dart';
-import 'dart:typed_data';
-
 import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/media/image_compression_service.dart';
 import '../../../../core/data/media/media_file_extension.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
@@ -20,12 +20,14 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     this._authService,
     this._firestoreService,
     this._storageService,
+    this._compressionService,
     this._mapper,
   );
 
   final AdminUserAuthService _authService;
   final FirestoreService _firestoreService;
   final FirebaseStorageService _storageService;
+  final ImageCompressionService _compressionService;
   final AdminUserFirestoreMapper _mapper;
 
   @override
@@ -113,12 +115,16 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       'A enviar foto do utilizador $userId.',
       name: 'AdminUsersRepositoryImpl',
     );
-    final extension = mediaFileExtension(contentType);
+    final compressed = await _compressionService.compress(
+      bytes: bytes,
+      contentType: contentType,
+    );
+    final extension = mediaFileExtension(compressed.contentType);
     final path = 'users/$userId/profile.$extension';
     return _storageService.uploadBytes(
       path: path,
-      bytes: bytes,
-      contentType: contentType,
+      bytes: compressed.bytes,
+      contentType: compressed.contentType,
     );
   }
 
