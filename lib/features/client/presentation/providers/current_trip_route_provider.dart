@@ -14,6 +14,7 @@ import '../../../trips/domain/usecases/build_trip_tracking_segments.dart';
 import '../../../trips/domain/usecases/calculate_route_bounds.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
 import '../../../trips/domain/usecases/merge_geo_bounds.dart';
+import '../../../trips/domain/usecases/should_request_route_update.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import 'current_trip_driver_location_provider.dart';
 
@@ -55,36 +56,74 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
     required CalculateRouteBounds calculateRouteBounds,
     required MergeGeoBounds mergeGeoBounds,
     required BuildTripTrackingSegments buildTripTrackingSegments,
+    required ShouldRequestRouteUpdate shouldRequestRouteUpdate,
   })  : _getTripRoute = getTripRoute,
         _calculateRouteBounds = calculateRouteBounds,
         _mergeGeoBounds = mergeGeoBounds,
         _buildTripTrackingSegments = buildTripTrackingSegments,
+        _shouldRequestRouteUpdate = shouldRequestRouteUpdate,
         super(const CurrentTripRouteState());
 
   final GetTripRoute _getTripRoute;
   final CalculateRouteBounds _calculateRouteBounds;
   final MergeGeoBounds _mergeGeoBounds;
   final BuildTripTrackingSegments _buildTripTrackingSegments;
+  final ShouldRequestRouteUpdate _shouldRequestRouteUpdate;
 
-  String? _lastSignature;
+  static const Duration _minRouteInterval = Duration(seconds: 20);
+  static const double _minRouteDistanceMeters = 40;
+
   String? _cachedPickupRouteKey;
   TripRouteEstimate? _cachedPickupRoute;
   TripRoutePoint? _lastPickup;
   TripRoutePoint? _lastDestination;
+  TripRoutePoint? _lastRoutedOrigin;
+  DateTime? _lastRoutedAt;
+  String? _lastTripKey;
 
   Future<void> loadRoute({
     required Trip? trip,
     required DriverLocation? driverLocation,
   }) async {
     if (trip == null) {
+      _lastTripKey = null;
+      _lastRoutedAt = null;
+      _lastRoutedOrigin = null;
       state = const CurrentTripRouteState();
       return;
     }
-    final signature = _buildSignature(trip, driverLocation);
-    if (_lastSignature == signature && state.routes.isNotEmpty) {
+    final tripKey = '${trip.id}:${trip.state.name}';
+    if (_lastTripKey != tripKey) {
+      _lastTripKey = tripKey;
+      _lastRoutedAt = null;
+      _lastRoutedOrigin = null;
+    }
+    final now = DateTime.now();
+    final currentOrigin = driverLocation == null
+        ? null
+        : TripRoutePoint(
+            latitude: driverLocation.latitude,
+            longitude: driverLocation.longitude,
+          );
+    final decision = _shouldRequestRouteUpdate(
+      now: now,
+      lastRoutedAt: _lastRoutedAt,
+      lastOrigin: _lastRoutedOrigin,
+      currentOrigin: currentOrigin,
+      minInterval: _minRouteInterval,
+      minDistanceMeters: _minRouteDistanceMeters,
+    );
+    if (!decision.shouldRequest) {
+      developer.log(
+        'Atualização de rota ignorada por throttling '
+        '(tempo: ${_formatElapsed(decision.elapsed)}, '
+        'distância: ${_formatDistance(decision.distanceMeters)}).',
+        name: 'CurrentTripRouteController',
+      );
       return;
     }
-    _lastSignature = signature;
+    _lastRoutedAt = now;
+    _lastRoutedOrigin = currentOrigin;
     state = state.copyWith(isLoading: true, errorMessage: null);
     developer.log(
       'A carregar rota de acompanhamento para a viagem ${trip.id}.',
@@ -201,14 +240,6 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
         _samePoint(segment.destination, destination);
   }
 
-  String _buildSignature(Trip trip, DriverLocation? driverLocation) {
-    final driver = driverLocation == null
-        ? 'sem_driver'
-        : '${driverLocation.latitude.toStringAsFixed(5)},'
-            '${driverLocation.longitude.toStringAsFixed(5)}';
-    return '${trip.id}:${trip.state.name}:$driver';
-  }
-
   String _routeKey(TripRoutePoint origin, TripRoutePoint destination) {
     return '${origin.latitude.toStringAsFixed(5)},'
         '${origin.longitude.toStringAsFixed(5)}->'
@@ -220,6 +251,20 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
     return first.latitude == second.latitude &&
         first.longitude == second.longitude;
   }
+
+  String _formatElapsed(Duration? elapsed) {
+    if (elapsed == null) {
+      return 'sem histórico';
+    }
+    return '${elapsed.inSeconds}s';
+  }
+
+  String _formatDistance(double? distanceMeters) {
+    if (distanceMeters == null) {
+      return 'indisponível';
+    }
+    return '${distanceMeters.toStringAsFixed(1)}m';
+  }
 }
 
 final currentTripRouteProvider = StateNotifierProvider.autoDispose<
@@ -229,6 +274,7 @@ final currentTripRouteProvider = StateNotifierProvider.autoDispose<
     calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
     mergeGeoBounds: ref.watch(mergeGeoBoundsProvider),
     buildTripTrackingSegments: ref.watch(buildTripTrackingSegmentsProvider),
+    shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
   );
   ref.listen<Trip?>(currentTripProvider, (previous, next) {
     unawaited(
