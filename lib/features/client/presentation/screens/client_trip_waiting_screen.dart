@@ -128,11 +128,17 @@ class _ClientTripWaitingScreenState
     TripState? state,
     bool isAwaitingAssignment,
   ) {
-    if (state == null || isAwaitingAssignment) {
+    if (state == null) {
       return l10n.tripRequestPendingDriver;
     }
     if (state == TripState.driverAssigned) {
       return l10n.tripRequestDriverAssigned;
+    }
+    if (state == TripState.driverDeclined) {
+      return l10n.tripRequestDriverDeclined;
+    }
+    if (isAwaitingAssignment) {
+      return l10n.tripRequestPendingDriver;
     }
     return l10n.tripRequestWaitingUpdate;
   }
@@ -162,6 +168,12 @@ class _ClientTripWaitingScreenState
     setState(() {
       _trip = trip;
     });
+    if (trip.state == TripState.driverDeclined) {
+      developer.log(
+        'Motorista recusou a viagem ${trip.id}. A aguardar nova atribuição.',
+        name: 'ClientTripWaitingScreen',
+      );
+    }
     final isTripAcceptedOrLater = ref.read(isTripAcceptedOrLaterProvider);
     if (!isTripAcceptedOrLater(trip.state)) {
       return;

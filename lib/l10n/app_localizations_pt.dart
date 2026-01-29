@@ -356,6 +356,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Motorista atribuído. A aguardar confirmação.';
 
   @override
+  String get tripRequestDriverDeclined =>
+      'O motorista recusou o pedido. A procurar outro motorista...';
+
+  @override
   String get tripRequestWaitingUpdate => 'A atualizar estado do pedido...';
 
   @override
@@ -363,7 +367,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripRequestCancelHint =>
-      'Pode cancelar sem custos enquanto nenhum motorista foi atribuído.';
+      'Pode cancelar sem custos enquanto o pedido não for aceite.';
 
   @override
   String get tripRequestCancelTitle => 'Cancelar pedido de viagem?';
@@ -2301,6 +2305,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Motorista atribuído. A aguardar confirmação.';
 
   @override
+  String get tripRequestDriverDeclined =>
+      'O motorista recusou o pedido. A procurar outro motorista...';
+
+  @override
   String get tripRequestWaitingUpdate => 'A atualizar estado do pedido...';
 
   @override
@@ -2308,7 +2316,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripRequestCancelHint =>
-      'Pode cancelar sem custos enquanto nenhum motorista foi atribuído.';
+      'Pode cancelar sem custos enquanto o pedido não for aceite.';
 
   @override
   String get tripRequestCancelTitle => 'Cancelar pedido de viagem?';
