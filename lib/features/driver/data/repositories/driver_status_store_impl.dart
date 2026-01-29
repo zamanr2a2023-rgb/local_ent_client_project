@@ -28,16 +28,30 @@ class DriverStatusStoreImpl implements DriverStatusStore {
   }
 
   @override
-  Future<void> saveStatus(String driverId, DriverStatus status) {
+  Future<void> saveStatus(String driverId, DriverStatus status) async {
     final path = driverStatusDocumentPath(driverId);
     developer.log(
       'A gravar estado do condutor em $path.',
       name: 'DriverStatusStoreImpl',
     );
-    return _firestoreService.setDocument(
+    await _firestoreService.setDocument(
       path: path,
       value: status,
       toFirestore: _mapper.toJson,
+      options: SetOptions(merge: true),
+    );
+    final locationPath = 'driverLocations/$driverId';
+    developer.log(
+      'A sincronizar disponibilidade do condutor em $locationPath.',
+      name: 'DriverStatusStoreImpl',
+    );
+    await _firestoreService.setDocument<Map<String, dynamic>>(
+      path: locationPath,
+      value: {
+        'isAvailable': status.isAvailable,
+        'availabilityUpdatedAt': FieldValue.serverTimestamp(),
+      },
+      toFirestore: (value) => value,
       options: SetOptions(merge: true),
     );
   }
