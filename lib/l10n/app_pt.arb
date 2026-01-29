@@ -528,6 +528,7 @@
   "clientTripCurrentCancelConfirmAction": "Cancelar",
   "clientTripCurrentCancelSuccess": "Viagem cancelada.",
   "clientTripCurrentMapMissingKey": "Mapa indisponível sem chave Google Maps.",
+  "clientTripCurrentMapLoadingMessage": "A carregar rota…",
   "clientTripCurrentMapError": "Não foi possível carregar o mapa.",
   "clientTripCurrentDriverLabel": "Motorista",
   "clientTripExtensionTitle": "Tempo extra no destino",

@@ -3103,6 +3103,12 @@ abstract class AppLocalizations {
   /// **'Mapa indisponível sem chave Google Maps.'**
   String get clientTripCurrentMapMissingKey;
 
+  /// No description provided for @clientTripCurrentMapLoadingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar rota…'**
+  String get clientTripCurrentMapLoadingMessage;
+
   /// No description provided for @clientTripCurrentMapError.
   ///
   /// In pt_PT, this message translates to:

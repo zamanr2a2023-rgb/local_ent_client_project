@@ -607,7 +607,9 @@ class _TripMapViewState extends State<_TripMapView> {
           onMapCreated: widget.onMapCreated,
         ),
         if (widget.routeState.isLoading && widget.routeState.routes.isEmpty)
-          const _MapOverlayMessage(message: 'A carregar rota…'),
+          _MapOverlayMessage(
+            message: l10n.clientTripCurrentMapLoadingMessage,
+          ),
         if (widget.routeState.errorMessage != null &&
             widget.routeState.routes.isEmpty)
           _MapOverlayMessage(message: widget.routeState.errorMessage!),
