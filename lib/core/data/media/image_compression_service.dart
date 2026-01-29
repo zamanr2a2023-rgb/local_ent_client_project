@@ -52,9 +52,9 @@ class ImageCompressionService {
       case CompressFormat.webp:
         return 'image/webp';
       case CompressFormat.jpeg:
-      case CompressFormat.heic:
-      default:
         return 'image/jpeg';
+      case CompressFormat.heic:
+        return 'image/heic';
     }
   }
 }

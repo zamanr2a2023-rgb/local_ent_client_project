@@ -119,7 +119,7 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
         (_photoBytes == null && widget.user?.photoUrl == null)
             ? l10n.adminUsersPhotoAddAction
             : l10n.adminUsersPhotoChangeAction;
-    final photoProvider = _photoBytes != null
+    final ImageProvider<Object>? photoProvider = _photoBytes != null
         ? MemoryImage(_photoBytes!)
         : (widget.user?.photoUrl != null
             ? NetworkImage(widget.user!.photoUrl!)

@@ -119,7 +119,7 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
         (_photoBytes == null && widget.vehicle?.photoUrl == null)
             ? l10n.adminFleetPhotoAddAction
             : l10n.adminFleetPhotoChangeAction;
-    final photoProvider = _photoBytes != null
+    final ImageProvider<Object>? photoProvider = _photoBytes != null
         ? MemoryImage(_photoBytes!)
         : (widget.vehicle?.photoUrl != null
             ? NetworkImage(widget.vehicle!.photoUrl!)
