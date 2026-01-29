@@ -473,6 +473,31 @@
   },
   "clientTripCurrentContactDriverUnavailable": "Telefone não disponível.",
   "clientTripCurrentContactDriverClose": "Fechar",
+  "clientTripCurrentPickupRouteTitle": "Rota até à recolha",
+  "clientTripCurrentPickupEtaLabel": "ETA",
+  "clientTripCurrentPickupDistanceLabel": "Distância restante",
+  "clientTripCurrentRouteLoading": "A calcular",
+  "clientTripCurrentRouteUnavailable": "Indisponível",
+  "clientTripCurrentDriverInfoTitle": "Motorista e viatura",
+  "clientTripCurrentDriverInfoUnavailable": "Por confirmar",
+  "clientTripCurrentDriverName": "Motorista: {name}",
+  "@clientTripCurrentDriverName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "clientTripCurrentVehicleName": "Veículo: {vehicle}",
+  "@clientTripCurrentVehicleName": {
+    "placeholders": {
+      "vehicle": {}
+    }
+  },
+  "clientTripCurrentVehiclePlate": "Matrícula: {plate}",
+  "@clientTripCurrentVehiclePlate": {
+    "placeholders": {
+      "plate": {}
+    }
+  },
   "clientTripCurrentCancelButton": "Cancelar viagem",
   "clientTripCurrentCancelUnavailable": "O cancelamento só é possível antes do início da viagem. Podem aplicar-se taxas.",
   "clientTripCurrentCancelConfirmTitle": "Cancelar viagem",

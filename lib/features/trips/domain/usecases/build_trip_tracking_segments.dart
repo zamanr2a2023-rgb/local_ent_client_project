@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import '../entities/trip_route_point.dart';
 import '../entities/trip_route_segment.dart';
+import '../entities/trip_route_segment_type.dart';
 import '../entities/trip_state.dart';
 
 class BuildTripTrackingSegments {
@@ -21,6 +22,7 @@ class BuildTripTrackingSegments {
           TripRouteSegment(
             origin: driverLocation,
             destination: pickup,
+            type: TripRouteSegmentType.driverToPickup,
           ),
         );
       }
@@ -28,6 +30,7 @@ class BuildTripTrackingSegments {
         TripRouteSegment(
           origin: pickup,
           destination: destination,
+          type: TripRouteSegmentType.pickupToDestination,
         ),
       );
     } else if (driverLocation != null) {
@@ -35,6 +38,7 @@ class BuildTripTrackingSegments {
         TripRouteSegment(
           origin: driverLocation,
           destination: destination,
+          type: TripRouteSegmentType.driverToDestination,
         ),
       );
     } else {
@@ -42,11 +46,13 @@ class BuildTripTrackingSegments {
         TripRouteSegment(
           origin: pickup,
           destination: destination,
+          type: TripRouteSegmentType.pickupToDestination,
         ),
       );
     }
     developer.log(
-      'Segmentos de acompanhamento calculados: ${segments.length}.',
+      'Segmentos de acompanhamento calculados: '
+      '${segments.map((segment) => segment.type.name).join(', ')}.',
       name: 'BuildTripTrackingSegments',
     );
     return segments;

@@ -2887,6 +2887,66 @@ abstract class AppLocalizations {
   /// **'Fechar'**
   String get clientTripCurrentContactDriverClose;
 
+  /// No description provided for @clientTripCurrentPickupRouteTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rota até à recolha'**
+  String get clientTripCurrentPickupRouteTitle;
+
+  /// No description provided for @clientTripCurrentPickupEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ETA'**
+  String get clientTripCurrentPickupEtaLabel;
+
+  /// No description provided for @clientTripCurrentPickupDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância restante'**
+  String get clientTripCurrentPickupDistanceLabel;
+
+  /// No description provided for @clientTripCurrentRouteLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular'**
+  String get clientTripCurrentRouteLoading;
+
+  /// No description provided for @clientTripCurrentRouteUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get clientTripCurrentRouteUnavailable;
+
+  /// No description provided for @clientTripCurrentDriverInfoTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista e viatura'**
+  String get clientTripCurrentDriverInfoTitle;
+
+  /// No description provided for @clientTripCurrentDriverInfoUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Por confirmar'**
+  String get clientTripCurrentDriverInfoUnavailable;
+
+  /// No description provided for @clientTripCurrentDriverName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista: {name}'**
+  String clientTripCurrentDriverName(Object name);
+
+  /// No description provided for @clientTripCurrentVehicleName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Veículo: {vehicle}'**
+  String clientTripCurrentVehicleName(Object vehicle);
+
+  /// No description provided for @clientTripCurrentVehiclePlate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Matrícula: {plate}'**
+  String clientTripCurrentVehiclePlate(Object plate);
+
   /// No description provided for @clientTripCurrentCancelButton.
   ///
   /// In pt_PT, this message translates to:

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
@@ -18,6 +19,8 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
+import '../../../trips/domain/entities/trip_route_segment_type.dart';
+import '../../../trips/domain/entities/trip_route_segment.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
@@ -271,6 +274,25 @@ class _TripBody extends ConsumerWidget {
       now: DateTime.now(),
     );
     final driverPhone = trip.participants.driverPhone;
+    final pickupRoute = _resolvePickupRoute(routeState);
+    final locale = Localizations.localeOf(context).toString();
+    final distanceFormat = NumberFormat('#0.0', locale);
+    final minuteFormat = NumberFormat.decimalPattern(locale);
+    final isPickupRouteLoading =
+        routeState.isLoading && pickupRoute == null;
+    final pickupDistanceLabel = pickupRoute == null
+        ? (isPickupRouteLoading
+            ? l10n.clientTripCurrentRouteLoading
+            : l10n.clientTripCurrentRouteUnavailable)
+        : '${distanceFormat.format(pickupRoute.distanceKm)} km';
+    final pickupEtaLabel = pickupRoute == null
+        ? (isPickupRouteLoading
+            ? l10n.clientTripCurrentRouteLoading
+            : l10n.clientTripCurrentRouteUnavailable)
+        : '${minuteFormat.format(pickupRoute.durationMinutes)} min';
+    final driverName = trip.participants.driverId;
+    final vehicleName = trip.transportType.name;
+    final plateNumber = trip.participants.vehicleId;
 
     return Column(
       children: [
@@ -302,12 +324,24 @@ class _TripBody extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppPrimaryButton(
-                  label: l10n.clientTripCurrentContactDriverButton,
-                  onPressed: () => _handleContactDriver(
+                _TripInfoPanel(
+                  pickupEtaLabel: pickupEtaLabel,
+                  pickupDistanceLabel: pickupDistanceLabel,
+                  driverName: driverName,
+                  vehicleName: vehicleName,
+                  plateNumber: plateNumber,
+                  onContactDriver: () => _handleContactDriver(
                     context,
                     l10n,
                     driverPhone,
+                  ),
+                  isCancelling: actionState.isCancelling,
+                  canCancelTrip: canCancelTrip,
+                  onCancelTrip: () => _handleCancelTrip(
+                    context,
+                    ref,
+                    trip,
+                    l10n,
                   ),
                 ),
                 if (trip.state == TripState.extensionWindow) ...[
@@ -318,47 +352,7 @@ class _TripBody extends ConsumerWidget {
                     isRequesting: extensionRequestState.isSubmitting,
                     onRequestExtension: () => ref
                         .read(tripExtensionRequestProvider.notifier)
-                        .requestExtension(trip: trip),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.s12),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: canCancelTrip && !actionState.isCancelling
-                        ? () => _handleCancelTrip(
-                              context,
-                              ref,
-                              trip,
-                              l10n,
-                            )
-                        : null,
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.s16,
-                      ),
-                      side: const BorderSide(color: AppColors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSpacing.s8),
-                      ),
-                    ),
-                    child: actionState.isCancelling
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            l10n.clientTripCurrentCancelButton,
-                            style: AppTypography.title,
-                          ),
-                  ),
-                ),
-                if (!canCancelTrip) ...[
-                  const SizedBox(height: AppSpacing.s8),
-                  Text(
-                    l10n.clientTripCurrentCancelUnavailable,
-                    style: AppTypography.caption,
+                      .requestExtension(trip: trip),
                   ),
                 ],
               ],
@@ -367,6 +361,18 @@ class _TripBody extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  TripRouteEstimate? _resolvePickupRoute(CurrentTripRouteState routeState) {
+    for (var index = 0; index < routeState.segments.length; index += 1) {
+      final segment = routeState.segments[index];
+      if (segment.type == TripRouteSegmentType.driverToPickup) {
+        if (routeState.routes.length > index) {
+          return routeState.routes[index];
+        }
+      }
+    }
+    return null;
   }
 
   void _handleContactDriver(
@@ -552,7 +558,7 @@ class _TripMapView extends StatelessWidget {
         ),
       );
     }
-    final polylines = _buildPolylines(routeState.routes);
+    final polylines = _buildPolylines(routeState.routes, routeState.segments);
     return Stack(
       children: [
         GoogleMap(
@@ -572,25 +578,200 @@ class _TripMapView extends StatelessWidget {
     );
   }
 
-  Set<Polyline> _buildPolylines(List<TripRouteEstimate> routes) {
+  Set<Polyline> _buildPolylines(
+    List<TripRouteEstimate> routes,
+    List<TripRouteSegment> segments,
+  ) {
     if (routes.isEmpty) {
       return const {};
     }
-    return routes.asMap().entries.map((entry) {
-      final index = entry.key;
-      final route = entry.value;
-      final color = routes.length > 1 && index == 0
+    final polylines = <Polyline>{};
+    for (var index = 0; index < routes.length; index += 1) {
+      final route = routes[index];
+      final segmentType =
+          index < segments.length ? segments[index].type : null;
+      final color = segmentType == TripRouteSegmentType.pickupToDestination
           ? AppColors.textSecondary
           : AppColors.brand;
-      return Polyline(
-        polylineId: PolylineId('route_$index'),
-        points: route.polylinePoints
-            .map((point) => LatLng(point.latitude, point.longitude))
-            .toList(),
-        color: color,
-        width: 4,
+      polylines.add(
+        Polyline(
+          polylineId: PolylineId('route_$index'),
+          points: route.polylinePoints
+              .map((point) => LatLng(point.latitude, point.longitude))
+              .toList(),
+          color: color,
+          width: 4,
+        ),
       );
-    }).toSet();
+    }
+    return polylines;
+  }
+}
+
+class _TripInfoPanel extends StatelessWidget {
+  const _TripInfoPanel({
+    required this.pickupEtaLabel,
+    required this.pickupDistanceLabel,
+    required this.driverName,
+    required this.vehicleName,
+    required this.plateNumber,
+    required this.onContactDriver,
+    required this.isCancelling,
+    required this.canCancelTrip,
+    required this.onCancelTrip,
+  });
+
+  final String pickupEtaLabel;
+  final String pickupDistanceLabel;
+  final String? driverName;
+  final String? vehicleName;
+  final String? plateNumber;
+  final VoidCallback onContactDriver;
+  final bool isCancelling;
+  final bool canCancelTrip;
+  final VoidCallback onCancelTrip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final resolvedDriverName = _resolveField(
+      driverName,
+      l10n.clientTripCurrentDriverInfoUnavailable,
+    );
+    final resolvedVehicleName = _resolveField(
+      vehicleName,
+      l10n.clientTripCurrentDriverInfoUnavailable,
+    );
+    final resolvedPlate = _resolveField(
+      plateNumber,
+      l10n.clientTripCurrentDriverInfoUnavailable,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.clientTripCurrentPickupRouteTitle,
+            style: AppTypography.title,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          Row(
+            children: [
+              Expanded(
+                child: _InfoMetric(
+                  label: l10n.clientTripCurrentPickupEtaLabel,
+                  value: pickupEtaLabel,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: _InfoMetric(
+                  label: l10n.clientTripCurrentPickupDistanceLabel,
+                  value: pickupDistanceLabel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          Text(
+            l10n.clientTripCurrentDriverInfoTitle,
+            style: AppTypography.title,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            l10n.clientTripCurrentDriverName(resolvedDriverName),
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            l10n.clientTripCurrentVehicleName(resolvedVehicleName),
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            l10n.clientTripCurrentVehiclePlate(resolvedPlate),
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          AppPrimaryButton(
+            label: l10n.clientTripCurrentContactDriverButton,
+            onPressed: onContactDriver,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: canCancelTrip && !isCancelling ? onCancelTrip : null,
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.s16,
+                ),
+                side: const BorderSide(color: AppColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.s8),
+                ),
+              ),
+              child: isCancelling
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      l10n.clientTripCurrentCancelButton,
+                      style: AppTypography.title,
+                    ),
+            ),
+          ),
+          if (!canCancelTrip) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              l10n.clientTripCurrentCancelUnavailable,
+              style: AppTypography.caption,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _resolveField(String? value, String fallback) {
+    if (value == null || value.trim().isEmpty) {
+      return fallback;
+    }
+    return value.trim();
+  }
+}
+
+class _InfoMetric extends StatelessWidget {
+  const _InfoMetric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTypography.caption),
+        const SizedBox(height: AppSpacing.s4),
+        Text(
+          value,
+          style: AppTypography.bodySmall.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
   }
 }
 
