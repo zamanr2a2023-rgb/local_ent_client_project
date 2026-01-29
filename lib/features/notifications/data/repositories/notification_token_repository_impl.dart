@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/notification_token_repository.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
@@ -15,20 +16,33 @@ class NotificationTokenRepositoryImpl implements NotificationTokenRepository {
     required String token,
     required String userId,
   }) async {
+    const appVersion = String.fromEnvironment('APP_VERSION');
+    final platform = _resolvePlatform();
+    final tokenPath = 'users/$userId/fcmTokens/$token';
     developer.log(
-      'A registar token de notificações para $userId.',
+      'A registar token de notificações para $userId em $tokenPath.',
       name: 'NotificationTokenRepositoryImpl',
     );
     await _firestoreService.setDocument<Map<String, dynamic>>(
-      path: 'users/$userId',
+      path: tokenPath,
       value: <String, dynamic>{
-        'fcmToken': token,
-        'fcmTokens': FieldValue.arrayUnion([token]),
-        'notificationTokens': FieldValue.arrayUnion([token]),
-        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        'token': token,
+        'platform': platform,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'lastSeenAt': FieldValue.serverTimestamp(),
+        'enabled': true,
+        if (appVersion.isNotEmpty) 'appVersion': appVersion,
       },
       toFirestore: (value) => value,
       options: SetOptions(merge: true),
     );
+  }
+
+  String _resolvePlatform() {
+    if (kIsWeb) {
+      return 'web';
+    }
+    return defaultTargetPlatform.name;
   }
 }
