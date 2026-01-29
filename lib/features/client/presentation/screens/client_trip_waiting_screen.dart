@@ -82,6 +82,7 @@ class _ClientTripWaitingScreenState
       trip?.state,
       isAwaitingAssignment,
     );
+    final driverInfo = _buildDriverInfo(l10n, trip);
 
     return Scaffold(
       appBar: AppBar(
@@ -101,6 +102,10 @@ class _ClientTripWaitingScreenState
                 style: AppTypography.body,
                 textAlign: TextAlign.center,
               ),
+              if (driverInfo != null) ...[
+                const SizedBox(height: AppSpacing.s16),
+                driverInfo,
+              ],
               const SizedBox(height: AppSpacing.s24),
               AppPrimaryButton(
                 label: l10n.tripRequestCancelSearch,
@@ -131,11 +136,14 @@ class _ClientTripWaitingScreenState
     if (state == null) {
       return l10n.tripRequestPendingDriver;
     }
-    if (state == TripState.driverAssigned) {
+    if (state == TripState.driverAssignedWaitingAcceptance) {
       return l10n.tripRequestDriverAssigned;
     }
     if (state == TripState.driverDeclined) {
       return l10n.tripRequestDriverDeclined;
+    }
+    if (state == TripState.noDriversAvailable) {
+      return l10n.tripRequestNoDriversAvailable;
     }
     if (isAwaitingAssignment) {
       return l10n.tripRequestPendingDriver;
@@ -173,6 +181,19 @@ class _ClientTripWaitingScreenState
         'Motorista recusou a viagem ${trip.id}. A aguardar nova atribuição.',
         name: 'ClientTripWaitingScreen',
       );
+    }
+    if (trip.state == TripState.noDriversAvailable) {
+      developer.log(
+        'Sem motoristas disponíveis para a viagem ${trip.id}.',
+        name: 'ClientTripWaitingScreen',
+        level: 1000,
+      );
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.tripRequestNoDriversAvailable)),
+      );
+      _navigateToDashboard();
+      return;
     }
     final isTripAcceptedOrLater = ref.read(isTripAcceptedOrLaterProvider);
     if (!isTripAcceptedOrLater(trip.state)) {
@@ -237,6 +258,72 @@ class _ClientTripWaitingScreenState
     Navigator.of(context).pushNamedAndRemoveUntil(
       '/client/trip/preview',
       (route) => false,
+    );
+  }
+
+  void _navigateToDashboard() {
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/client/dashboard',
+      (route) => false,
+    );
+  }
+
+  Widget? _buildDriverInfo(AppLocalizations l10n, Trip? trip) {
+    if (trip == null ||
+        trip.state != TripState.driverAssignedWaitingAcceptance) {
+      return null;
+    }
+    final driverId = trip.participants.driverId;
+    final vehicleId = trip.participants.vehicleId;
+    final driverPhone = trip.participants.driverPhone;
+    if ((driverId == null || driverId.isEmpty) &&
+        (vehicleId == null || vehicleId.isEmpty) &&
+        (driverPhone == null || driverPhone.isEmpty)) {
+      return null;
+    }
+    final rows = <Widget>[
+      Text(
+        l10n.tripRequestWaitingDriverInfoTitle,
+        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
+        textAlign: TextAlign.center,
+      ),
+    ];
+    if (driverId != null && driverId.isNotEmpty) {
+      rows.add(const SizedBox(height: AppSpacing.s8));
+      rows.add(
+        Text(
+          '${l10n.tripRequestWaitingDriverNameLabel} $driverId',
+          style: AppTypography.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    if (vehicleId != null && vehicleId.isNotEmpty) {
+      rows.add(const SizedBox(height: AppSpacing.s4));
+      rows.add(
+        Text(
+          '${l10n.tripRequestWaitingVehicleLabel} $vehicleId',
+          style: AppTypography.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    if (driverPhone != null && driverPhone.isNotEmpty) {
+      rows.add(const SizedBox(height: AppSpacing.s4));
+      rows.add(
+        Text(
+          '${l10n.tripRequestWaitingDriverPhoneLabel} $driverPhone',
+          style: AppTypography.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: rows,
     );
   }
 

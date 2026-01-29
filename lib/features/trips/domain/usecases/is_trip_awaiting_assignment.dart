@@ -6,7 +6,7 @@ class IsTripAwaitingAssignment {
   bool call(TripState state) {
     switch (state) {
       case TripState.requested:
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverDeclined:
         return true;
       case TripState.driverAccepted:
@@ -17,6 +17,7 @@ class IsTripAwaitingAssignment {
       case TripState.extensionWindow:
       case TripState.completed:
       case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
         return false;
     }
   }

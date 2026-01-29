@@ -185,7 +185,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
     switch (state) {
       case TripState.requested:
         return l10n.clientDashboardCurrentTripStatusRequested;
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
         return l10n.clientDashboardCurrentTripStatusDriverAssigned;
       case TripState.driverAccepted:
         return l10n.clientDashboardCurrentTripStatusDriverAccepted;
@@ -205,6 +205,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return l10n.clientDashboardCurrentTripStatusCompleted;
       case TripState.chargeApplied:
         return l10n.clientDashboardCurrentTripStatusChargeApplied;
+      case TripState.noDriversAvailable:
+        return l10n.clientDashboardCurrentTripStatusNoDriversAvailable;
     }
   }
 }

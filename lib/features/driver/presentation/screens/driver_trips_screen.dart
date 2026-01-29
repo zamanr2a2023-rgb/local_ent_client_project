@@ -273,12 +273,14 @@ class _TripCard extends StatelessWidget {
     switch (state) {
       case TripState.requested:
         return l10n.driverTripsStatusRequested;
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
         return l10n.driverTripsStatusAssigned;
       case TripState.driverAccepted:
         return l10n.driverTripsStatusAccepted;
       case TripState.driverDeclined:
         return l10n.driverTripsStatusDeclined;
+      case TripState.noDriversAvailable:
+        return l10n.clientDashboardCurrentTripStatusNoDriversAvailable;
       case TripState.driverEnRoute:
         return l10n.driverTripsStatusEnRoute;
       case TripState.driverArrived:

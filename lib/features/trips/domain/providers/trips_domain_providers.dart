@@ -254,10 +254,7 @@ final acceptAssignedTripProvider = Provider<AcceptAssignedTrip>((ref) {
 });
 
 final declineAssignedTripProvider = Provider<DeclineAssignedTrip>((ref) {
-  return DeclineAssignedTrip(
-    ref.watch(transitionTripStateProvider),
-    ref.watch(tripAssignmentRepositoryProvider),
-  );
+  return DeclineAssignedTrip(ref.watch(transitionTripStateProvider));
 });
 
 final markDriverArrivedProvider = Provider<MarkDriverArrived>((ref) {

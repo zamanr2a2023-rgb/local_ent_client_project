@@ -10,13 +10,14 @@ class CanDriverCancelTrip {
       case TripState.driverArrived:
         return true;
       case TripState.requested:
-      case TripState.driverAssigned:
+      case TripState.driverAssignedWaitingAcceptance:
       case TripState.driverDeclined:
       case TripState.inTrip:
       case TripState.arrivedDestination:
       case TripState.extensionWindow:
       case TripState.completed:
       case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
         return false;
     }
   }

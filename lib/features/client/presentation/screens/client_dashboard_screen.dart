@@ -369,7 +369,7 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
   switch (state) {
     case TripState.requested:
       return l10n.clientDashboardCurrentTripStatusRequested;
-    case TripState.driverAssigned:
+    case TripState.driverAssignedWaitingAcceptance:
       return l10n.clientDashboardCurrentTripStatusDriverAssigned;
     case TripState.driverAccepted:
       return l10n.clientDashboardCurrentTripStatusDriverAccepted;
@@ -389,6 +389,8 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
       return l10n.clientDashboardCurrentTripStatusCompleted;
     case TripState.chargeApplied:
       return l10n.clientDashboardCurrentTripStatusChargeApplied;
+    case TripState.noDriversAvailable:
+      return l10n.clientDashboardCurrentTripStatusNoDriversAvailable;
   }
 }
 
