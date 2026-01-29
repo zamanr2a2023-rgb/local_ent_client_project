@@ -9,6 +9,7 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_route_segment.dart';
+import '../../../trips/domain/entities/trip_route_segment_type.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/build_trip_tracking_segments.dart';
 import '../../../trips/domain/usecases/calculate_route_bounds.dart';
@@ -231,6 +232,9 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
   }
 
   bool _isPickupToDestination(TripRouteSegment segment) {
+    if (segment.type == TripRouteSegmentType.pickupToDestination) {
+      return true;
+    }
     final pickup = _lastPickup;
     final destination = _lastDestination;
     if (pickup == null || destination == null) {

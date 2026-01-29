@@ -1534,6 +1534,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripCurrentContactDriverClose => 'Fechar';
 
   @override
+  String get clientTripCurrentPickupRouteTitle => 'Rota até à recolha';
+
+  @override
+  String get clientTripCurrentPickupEtaLabel => 'ETA';
+
+  @override
+  String get clientTripCurrentPickupDistanceLabel => 'Distância restante';
+
+  @override
+  String get clientTripCurrentRouteLoading => 'A calcular';
+
+  @override
+  String get clientTripCurrentRouteUnavailable => 'Indisponível';
+
+  @override
+  String get clientTripCurrentDriverInfoTitle => 'Motorista e viatura';
+
+  @override
+  String get clientTripCurrentDriverInfoUnavailable => 'Por confirmar';
+
+  @override
+  String clientTripCurrentDriverName(Object name) {
+    return 'Motorista: $name';
+  }
+
+  @override
+  String clientTripCurrentVehicleName(Object vehicle) {
+    return 'Veículo: $vehicle';
+  }
+
+  @override
+  String clientTripCurrentVehiclePlate(Object plate) {
+    return 'Matrícula: $plate';
+  }
+
+  @override
   String get clientTripCurrentCancelButton => 'Cancelar viagem';
 
   @override
@@ -3533,6 +3569,42 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripCurrentContactDriverClose => 'Fechar';
+
+  @override
+  String get clientTripCurrentPickupRouteTitle => 'Rota até à recolha';
+
+  @override
+  String get clientTripCurrentPickupEtaLabel => 'ETA';
+
+  @override
+  String get clientTripCurrentPickupDistanceLabel => 'Distância restante';
+
+  @override
+  String get clientTripCurrentRouteLoading => 'A calcular';
+
+  @override
+  String get clientTripCurrentRouteUnavailable => 'Indisponível';
+
+  @override
+  String get clientTripCurrentDriverInfoTitle => 'Motorista e viatura';
+
+  @override
+  String get clientTripCurrentDriverInfoUnavailable => 'Por confirmar';
+
+  @override
+  String clientTripCurrentDriverName(Object name) {
+    return 'Motorista: $name';
+  }
+
+  @override
+  String clientTripCurrentVehicleName(Object vehicle) {
+    return 'Veículo: $vehicle';
+  }
+
+  @override
+  String clientTripCurrentVehiclePlate(Object plate) {
+    return 'Matrícula: $plate';
+  }
 
   @override
   String get clientTripCurrentCancelButton => 'Cancelar viagem';
