@@ -73,9 +73,7 @@ service cloud.firestore {
     function isTripClientImmutable() {
       return request.resource.data.clientId == resource.data.clientId
         && request.resource.data.assignedDriverId == resource.data.assignedDriverId
-        && request.resource.data.vehicleId == resource.data.vehicleId
-        && request.resource.data.driverPhone == resource.data.driverPhone
-        && request.resource.data.driverPhoneNumber == resource.data.driverPhoneNumber;
+        && request.resource.data.vehicleId == resource.data.vehicleId;
     }
 
     function isTripClientIdImmutable() {

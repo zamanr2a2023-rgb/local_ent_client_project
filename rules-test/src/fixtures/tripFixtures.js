@@ -9,8 +9,6 @@ export function buildTripFixture({
     clientId,
     assignedDriverId,
     vehicleId: 'vehicle-1',
-    driverPhone: '+351900000000',
-    driverPhoneNumber: '+351900000000',
     status,
     isArchived: false,
     pricingSnapshot: {
