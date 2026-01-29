@@ -26,27 +26,12 @@ class BuildTripTrackingSegments {
           ),
         );
       }
-      segments.add(
-        TripRouteSegment(
-          origin: pickup,
-          destination: destination,
-          type: TripRouteSegmentType.pickupToDestination,
-        ),
-      );
     } else if (driverLocation != null) {
       segments.add(
         TripRouteSegment(
           origin: driverLocation,
           destination: destination,
           type: TripRouteSegmentType.driverToDestination,
-        ),
-      );
-    } else {
-      segments.add(
-        TripRouteSegment(
-          origin: pickup,
-          destination: destination,
-          type: TripRouteSegmentType.pickupToDestination,
         ),
       );
     }

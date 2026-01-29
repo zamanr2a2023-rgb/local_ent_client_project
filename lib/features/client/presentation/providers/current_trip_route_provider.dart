@@ -153,6 +153,11 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
               ),
       );
       if (segments.isEmpty) {
+        developer.log(
+          'Sem segmentos de acompanhamento disponíveis para a viagem '
+          '${trip.id}.',
+          name: 'CurrentTripRouteController',
+        );
         state = state.copyWith(
           isLoading: false,
           routes: const [],
