@@ -694,5 +694,29 @@
   "adminEventsLoadingDrivers": "A carregar motoristas...",
   "adminEventsDriversLoadError": "Não foi possível carregar os motoristas.",
   "adminEventsSuccess": "Evento agendado com sucesso.",
+  "adminDriverVehicleAssignAction": "Atribuir viatura",
+  "adminDriverVehicleAssignTitle": "Atribuir viatura",
+  "adminDriverVehicleAssignDescription": "Escolha uma viatura ativa para este motorista.",
+  "adminDriverVehicleAssignDriverAction": "Atribuir motorista",
+  "adminDriverVehicleAssignDriverTitle": "Atribuir motorista",
+  "adminDriverVehicleAssignDriverDescription": "Escolha um motorista para esta viatura.",
+  "adminDriverVehicleSelectVehicleEmpty": "Sem viaturas ativas.",
+  "adminDriverVehicleSelectDriverEmpty": "Sem motoristas disponíveis.",
+  "adminDriverVehicleAssignedVehicle": "Viatura: {vehicleId}",
+  "@adminDriverVehicleAssignedVehicle": {
+    "placeholders": {
+      "vehicleId": {}
+    }
+  },
+  "adminDriverVehicleAssignedVehicleEmpty": "Sem viatura atribuída",
+  "adminDriverVehicleAssignedDriver": "Motorista: {driverName}",
+  "@adminDriverVehicleAssignedDriver": {
+    "placeholders": {
+      "driverName": {}
+    }
+  },
+  "adminDriverVehicleAssignedDriverEmpty": "Sem motorista atribuído",
+  "adminDriverVehicleAssignSuccess": "Atribuição guardada.",
+  "adminDriverVehicleAssignError": "Não foi possível guardar a atribuição.",
   "retryAction": "Tentar novamente"
 }

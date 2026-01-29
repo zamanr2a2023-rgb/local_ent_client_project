@@ -11,12 +11,16 @@ class AdminVehicleCard extends StatelessWidget {
     required this.vehicle,
     required this.onTap,
     required this.onDelete,
+    this.onAssignDriver,
+    this.assignedDriverLabel,
     super.key,
   });
 
   final Vehicle vehicle;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final VoidCallback? onAssignDriver;
+  final String? assignedDriverLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,8 @@ class AdminVehicleCard extends StatelessWidget {
                           label:
                               '${l10n.adminFleetDefaultTransportLabel}: $transportLabel',
                         ),
+                        if (assignedDriverLabel != null)
+                          _Pill(label: assignedDriverLabel!),
                       ],
                     ),
                     if (vehicle.notes.isNotEmpty) ...[
@@ -89,6 +95,13 @@ class AdminVehicleCard extends StatelessWidget {
                 tooltip: l10n.adminFleetDeleteAction,
                 onPressed: onDelete,
               ),
+              if (onAssignDriver != null)
+                IconButton(
+                  icon: const Icon(Icons.person_outline),
+                  color: AppColors.icon,
+                  tooltip: l10n.adminDriverVehicleAssignDriverAction,
+                  onPressed: onAssignDriver,
+                ),
             ],
           ),
         ),

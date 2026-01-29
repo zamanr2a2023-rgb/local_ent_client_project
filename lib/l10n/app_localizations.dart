@@ -1699,6 +1699,90 @@ abstract class AppLocalizations {
   /// **'Indisponível'**
   String get adminUsersDriverUnavailableLabel;
 
+  /// No description provided for @adminDriverVehicleAssignAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir viatura'**
+  String get adminDriverVehicleAssignAction;
+
+  /// No description provided for @adminDriverVehicleAssignTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir viatura'**
+  String get adminDriverVehicleAssignTitle;
+
+  /// No description provided for @adminDriverVehicleAssignDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha uma viatura ativa para este motorista.'**
+  String get adminDriverVehicleAssignDescription;
+
+  /// No description provided for @adminDriverVehicleAssignDriverAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir motorista'**
+  String get adminDriverVehicleAssignDriverAction;
+
+  /// No description provided for @adminDriverVehicleAssignDriverTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir motorista'**
+  String get adminDriverVehicleAssignDriverTitle;
+
+  /// No description provided for @adminDriverVehicleAssignDriverDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha um motorista para esta viatura.'**
+  String get adminDriverVehicleAssignDriverDescription;
+
+  /// No description provided for @adminDriverVehicleSelectVehicleEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viaturas ativas.'**
+  String get adminDriverVehicleSelectVehicleEmpty;
+
+  /// No description provided for @adminDriverVehicleSelectDriverEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis.'**
+  String get adminDriverVehicleSelectDriverEmpty;
+
+  /// No description provided for @adminDriverVehicleAssignedVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura: {vehicleId}'**
+  String adminDriverVehicleAssignedVehicle(Object vehicleId);
+
+  /// No description provided for @adminDriverVehicleAssignedVehicleEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viatura atribuída'**
+  String get adminDriverVehicleAssignedVehicleEmpty;
+
+  /// No description provided for @adminDriverVehicleAssignedDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista: {driverName}'**
+  String adminDriverVehicleAssignedDriver(Object driverName);
+
+  /// No description provided for @adminDriverVehicleAssignedDriverEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motorista atribuído'**
+  String get adminDriverVehicleAssignedDriverEmpty;
+
+  /// No description provided for @adminDriverVehicleAssignSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuição guardada.'**
+  String get adminDriverVehicleAssignSuccess;
+
+  /// No description provided for @adminDriverVehicleAssignError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar a atribuição.'**
+  String get adminDriverVehicleAssignError;
+
   /// No description provided for @adminFleetTitle.
   ///
   /// In pt_PT, this message translates to:

@@ -11,10 +11,16 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
+import '../../domain/entities/admin_user.dart';
 import '../providers/admin_vehicle_action_controller.dart';
 import '../providers/admin_vehicle_action_state.dart';
 import '../providers/admin_vehicle_list_provider.dart';
+import '../providers/admin_driver_vehicle_assignment_controller.dart';
+import '../providers/admin_driver_vehicle_assignment_state.dart';
+import '../providers/admin_driver_vehicle_assignments_provider.dart';
+import '../providers/admin_driver_users_provider.dart';
 import '../providers/vehicle_transport_types_provider.dart';
+import '../widgets/admin_assign_driver_sheet.dart';
 import '../widgets/admin_vehicle_card.dart';
 import '../widgets/admin_vehicle_form_sheet.dart';
 
@@ -44,6 +50,25 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
             ? l10n.adminFleetMissingFieldsError
             : l10n.adminFleetRequestFailedError;
         _showSnackBar(context, message, isError: true);
+      }
+    });
+    ref.listen(adminDriverVehicleAssignmentControllerProvider, (previous, next) {
+      if (next.status == AdminDriverVehicleAssignmentStatus.success) {
+        _showSnackBar(
+          context,
+          l10n.adminDriverVehicleAssignSuccess,
+          isError: false,
+        );
+        ref
+            .read(adminDriverVehicleAssignmentControllerProvider.notifier)
+            .reset();
+      }
+      if (next.status == AdminDriverVehicleAssignmentStatus.error) {
+        _showSnackBar(
+          context,
+          l10n.adminDriverVehicleAssignError,
+          isError: true,
+        );
       }
     });
 
@@ -91,6 +116,12 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
 
   Widget _buildFleetList(BuildContext context, AppLocalizations l10n) {
     final vehiclesAsync = ref.watch(adminVehicleListProvider);
+    final vehicleAssignments = ref.watch(vehicleToDriverAssignmentMapProvider);
+    final driversAsync = ref.watch(adminDriverUsersProvider);
+    final driverMap = driversAsync.maybeWhen(
+      data: (drivers) => {for (final driver in drivers) driver.id: driver},
+      orElse: () => <String, AdminUser>{},
+    );
 
     return vehiclesAsync.when(
       data: (vehicles) {
@@ -106,10 +137,28 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
               const SizedBox(height: AppSpacing.s12),
           itemBuilder: (context, index) {
             final vehicle = vehicles[index];
+            final assignedDriverId = vehicleAssignments[vehicle.id];
+            final assignedDriver =
+                assignedDriverId == null ? null : driverMap[assignedDriverId];
+            final assignedDriverLabel = assignedDriverId == null
+                ? l10n.adminDriverVehicleAssignedDriverEmpty
+                : l10n.adminDriverVehicleAssignedDriver(
+                    assignedDriver?.name.isNotEmpty == true
+                        ? assignedDriver!.name
+                        : (assignedDriver?.email ?? assignedDriverId),
+                  );
             return AdminVehicleCard(
               vehicle: vehicle,
               onTap: () => _openEditSheet(context, vehicle),
               onDelete: () => _confirmDelete(context, vehicle),
+              assignedDriverLabel: assignedDriverLabel,
+              onAssignDriver: vehicle.isActive
+                  ? () => _openAssignDriverSheet(
+                        context,
+                        vehicle,
+                        assignedDriverId,
+                      )
+                  : null,
             );
           },
         );
@@ -232,6 +281,54 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
                       defaultTransportType: payload.defaultTransportType,
                       photoBytes: payload.photoBytes,
                       photoContentType: payload.photoContentType,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openAssignDriverSheet(
+    BuildContext context,
+    Vehicle vehicle,
+    String? assignedDriverId,
+  ) {
+    developer.log(
+      'A abrir atribuição de motorista para ${vehicle.id}.',
+      name: 'AdminFleetScreen',
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final driversAsync = ref.watch(adminDriverUsersProvider);
+            final assignmentState =
+                ref.watch(adminDriverVehicleAssignmentControllerProvider);
+            final drivers = driversAsync.maybeWhen(
+              data: (items) => items,
+              orElse: () => const [],
+            );
+            return AdminAssignDriverSheet(
+              vehicle: vehicle,
+              drivers: drivers,
+              assignedDriverId: assignedDriverId,
+              isSubmitting: assignmentState.isLoading,
+              onAssign: (driverId) {
+                return ref
+                    .read(
+                      adminDriverVehicleAssignmentControllerProvider.notifier,
+                    )
+                    .assignVehicleToDriver(
+                      driverId: driverId,
+                      vehicleId: vehicle.id,
                     );
               },
             );

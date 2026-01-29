@@ -11,11 +11,15 @@ class AdminUserCard extends StatelessWidget {
   const AdminUserCard({
     required this.user,
     required this.onTap,
+    this.onAssignVehicle,
+    this.assignedVehicleId,
     super.key,
   });
 
   final AdminUser user;
   final VoidCallback onTap;
+  final VoidCallback? onAssignVehicle;
+  final String? assignedVehicleId;
 
   @override
   Widget build(BuildContext context) {
@@ -74,14 +78,37 @@ class AdminUserCard extends StatelessWidget {
                             color: AppColors.background,
                             textColor: AppColors.textSecondary,
                           ),
+                        if (user.role == ProfileRole.driver)
+                          _StatusChip(
+                            label: (assignedVehicleId != null &&
+                                    assignedVehicleId!.isNotEmpty)
+                                ? l10n.adminDriverVehicleAssignedVehicle(
+                                    assignedVehicleId!,
+                                  )
+                                : l10n.adminDriverVehicleAssignedVehicleEmpty,
+                            color: AppColors.background,
+                            textColor: AppColors.textSecondary,
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const Icon(
-                Icons.edit_outlined,
-                color: AppColors.icon,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (onAssignVehicle != null)
+                    IconButton(
+                      icon: const Icon(Icons.directions_car_outlined),
+                      color: AppColors.icon,
+                      tooltip: l10n.adminDriverVehicleAssignAction,
+                      onPressed: onAssignVehicle,
+                    ),
+                  const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.icon,
+                  ),
+                ],
               ),
             ],
           ),

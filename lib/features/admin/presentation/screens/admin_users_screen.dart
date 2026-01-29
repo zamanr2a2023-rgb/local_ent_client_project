@@ -15,8 +15,13 @@ import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
 import '../providers/admin_user_action_controller.dart';
 import '../providers/admin_user_action_state.dart';
+import '../providers/admin_driver_vehicle_assignment_controller.dart';
+import '../providers/admin_driver_vehicle_assignment_state.dart';
+import '../providers/admin_driver_vehicle_assignments_provider.dart';
+import '../providers/admin_vehicle_list_provider.dart';
 import '../providers/admin_users_list_provider.dart';
 import '../widgets/admin_user_card.dart';
+import '../widgets/admin_assign_vehicle_sheet.dart';
 import '../widgets/admin_user_form_sheet.dart';
 
 class AdminUsersScreen extends ConsumerStatefulWidget {
@@ -41,6 +46,25 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       if (next.status == AdminUserActionStatus.error) {
         final message = _errorMessage(next.error, l10n);
         _showSnackBar(context, message, isError: true);
+      }
+    });
+    ref.listen(adminDriverVehicleAssignmentControllerProvider, (previous, next) {
+      if (next.status == AdminDriverVehicleAssignmentStatus.success) {
+        _showSnackBar(
+          context,
+          l10n.adminDriverVehicleAssignSuccess,
+          isError: false,
+        );
+        ref
+            .read(adminDriverVehicleAssignmentControllerProvider.notifier)
+            .reset();
+      }
+      if (next.status == AdminDriverVehicleAssignmentStatus.error) {
+        _showSnackBar(
+          context,
+          l10n.adminDriverVehicleAssignError,
+          isError: true,
+        );
       }
     });
 
@@ -88,6 +112,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
 
   Widget _buildUsersList(BuildContext context, AppLocalizations l10n) {
     final usersAsync = ref.watch(adminUsersListProvider);
+    final assignments = ref.watch(driverToVehicleAssignmentMapProvider);
 
     return usersAsync.when(
       data: (users) {
@@ -103,9 +128,18 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               const SizedBox(height: AppSpacing.s12),
           itemBuilder: (context, index) {
             final user = users[index];
+            final assignedVehicleId = assignments[user.id];
             return AdminUserCard(
               user: user,
               onTap: () => _openEditSheet(context, user),
+              assignedVehicleId: assignedVehicleId,
+              onAssignVehicle: user.role == ProfileRole.driver
+                  ? () => _openAssignVehicleSheet(
+                        context,
+                        user,
+                        assignedVehicleId,
+                      )
+                  : null,
             );
           },
         );
@@ -225,6 +259,55 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                       ),
                       photoBytes: payload.photoBytes,
                       photoContentType: payload.photoContentType,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openAssignVehicleSheet(
+    BuildContext context,
+    AdminUser driver,
+    String? assignedVehicleId,
+  ) {
+    developer.log(
+      'A abrir atribuição de viatura para ${driver.id}.',
+      name: 'AdminUsersScreen',
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final vehiclesAsync = ref.watch(adminVehicleListProvider);
+            final assignmentState =
+                ref.watch(adminDriverVehicleAssignmentControllerProvider);
+            final vehicles = vehiclesAsync.maybeWhen(
+              data: (items) =>
+                  items.where((vehicle) => vehicle.isActive).toList(),
+              orElse: () => const [],
+            );
+            return AdminAssignVehicleSheet(
+              driver: driver,
+              vehicles: vehicles,
+              assignedVehicleId: assignedVehicleId,
+              isSubmitting: assignmentState.isLoading,
+              onAssign: (vehicleId) {
+                return ref
+                    .read(
+                      adminDriverVehicleAssignmentControllerProvider.notifier,
+                    )
+                    .assignVehicleToDriver(
+                      driverId: driver.id,
+                      vehicleId: vehicleId,
                     );
               },
             );

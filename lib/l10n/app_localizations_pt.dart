@@ -897,6 +897,104 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminUsersDriverUnavailableLabel => 'Indisponível';
 
   @override
+  String get adminDriverVehicleAssignAction => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignTitle => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignDescription =>
+      'Escolha uma viatura ativa para este motorista.';
+
+  @override
+  String get adminDriverVehicleAssignDriverAction => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverTitle => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverDescription =>
+      'Escolha um motorista para esta viatura.';
+
+  @override
+  String get adminDriverVehicleSelectVehicleEmpty => 'Sem viaturas ativas.';
+
+  @override
+  String get adminDriverVehicleSelectDriverEmpty => 'Sem motoristas disponíveis.';
+
+  @override
+  String adminDriverVehicleAssignedVehicle(Object vehicleId) {
+    return 'Viatura: $vehicleId';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedVehicleEmpty => 'Sem viatura atribuída';
+
+  @override
+  String adminDriverVehicleAssignedDriver(Object driverName) {
+    return 'Motorista: $driverName';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedDriverEmpty => 'Sem motorista atribuído';
+
+  @override
+  String get adminDriverVehicleAssignSuccess => 'Atribuição guardada.';
+
+  @override
+  String get adminDriverVehicleAssignError =>
+      'Não foi possível guardar a atribuição.';
+
+  @override
+  String get adminDriverVehicleAssignAction => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignTitle => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignDescription =>
+      'Escolha uma viatura ativa para este motorista.';
+
+  @override
+  String get adminDriverVehicleAssignDriverAction => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverTitle => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverDescription =>
+      'Escolha um motorista para esta viatura.';
+
+  @override
+  String get adminDriverVehicleSelectVehicleEmpty => 'Sem viaturas ativas.';
+
+  @override
+  String get adminDriverVehicleSelectDriverEmpty => 'Sem motoristas disponíveis.';
+
+  @override
+  String adminDriverVehicleAssignedVehicle(Object vehicleId) {
+    return 'Viatura: $vehicleId';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedVehicleEmpty => 'Sem viatura atribuída';
+
+  @override
+  String adminDriverVehicleAssignedDriver(Object driverName) {
+    return 'Motorista: $driverName';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedDriverEmpty => 'Sem motorista atribuído';
+
+  @override
+  String get adminDriverVehicleAssignSuccess => 'Atribuição guardada.';
+
+  @override
+  String get adminDriverVehicleAssignError =>
+      'Não foi possível guardar a atribuição.';
+
+  @override
   String get adminFleetTitle => 'Frota';
 
   @override

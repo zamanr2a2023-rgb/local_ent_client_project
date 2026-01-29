@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:typed_data';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/data/firebase/admin_user_auth_service.dart';
@@ -8,6 +9,7 @@ import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/media/image_compression_service.dart';
 import '../../../../core/data/media/media_file_extension.dart';
+import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
@@ -23,6 +25,8 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     this._compressionService,
     this._mapper,
   );
+
+  static const int _defaultDebtLimitCents = -2000;
 
   final AdminUserAuthService _authService;
   final FirestoreService _firestoreService;
@@ -57,11 +61,21 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
           'Credenciais sem utilizador.',
         );
       }
-      await _firestoreService.setDocument<Map<String, dynamic>>(
-        path: 'users/${user.uid}',
-        value: _mapper.toCreateJson(draft),
-        toFirestore: (value) => value,
-      );
+      await _firestoreService.runBatch((batch) async {
+        final userRef = _firestoreService.document('users/${user.uid}');
+        batch.set(userRef, _mapper.toCreateJson(draft));
+        if (draft.role == ProfileRole.client) {
+          final balanceRef = _firestoreService.document(
+            'balances/${user.uid}',
+          );
+          batch.set(balanceRef, {
+            'balanceCents': 0,
+            'debtLimitCents': _defaultDebtLimitCents,
+            'createdAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      });
       developer.log(
         'Utilizador ${user.uid} guardado no Firestore.',
         name: 'AdminUsersRepositoryImpl',

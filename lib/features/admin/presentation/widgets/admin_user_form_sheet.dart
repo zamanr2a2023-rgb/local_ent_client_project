@@ -115,6 +115,9 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminUserFormMode.create;
+    final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final safeBottomInset =
+        rawBottomInset.isFinite && rawBottomInset > 0 ? rawBottomInset : 0.0;
     final photoActionLabel =
         (_photoBytes == null && widget.user?.photoUrl == null)
             ? l10n.adminUsersPhotoAddAction
@@ -131,7 +134,7 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
           left: AppSpacing.s24,
           right: AppSpacing.s24,
           top: AppSpacing.s24,
-          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.s24,
+          bottom: safeBottomInset + AppSpacing.s24,
         ),
         child: SingleChildScrollView(
           child: Column(
