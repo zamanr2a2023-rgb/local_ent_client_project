@@ -1890,6 +1890,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverDailyEventsHeadline => 'Agenda de hoje';
 
   @override
+  String get driverDailyEventsSortLabel => 'Ordenar por';
+
+  @override
+  String get driverDailyEventsSortNewest => 'Mais recentes primeiro';
+
+  @override
+  String get driverDailyEventsSortOldest => 'Mais antigos primeiro';
+
+  @override
   String get driverDailyEventsEmptyTitle => 'Sem eventos para hoje';
 
   @override
@@ -3837,6 +3846,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverDailyEventsHeadline => 'Agenda de hoje';
+
+  @override
+  String get driverDailyEventsSortLabel => 'Ordenar por';
+
+  @override
+  String get driverDailyEventsSortNewest => 'Mais recentes primeiro';
+
+  @override
+  String get driverDailyEventsSortOldest => 'Mais antigos primeiro';
 
   @override
   String get driverDailyEventsEmptyTitle => 'Sem eventos para hoje';

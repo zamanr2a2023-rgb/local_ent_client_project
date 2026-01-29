@@ -3535,6 +3535,24 @@ abstract class AppLocalizations {
   /// **'Agenda de hoje'**
   String get driverDailyEventsHeadline;
 
+  /// No description provided for @driverDailyEventsSortLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ordenar por'**
+  String get driverDailyEventsSortLabel;
+
+  /// No description provided for @driverDailyEventsSortNewest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais recentes primeiro'**
+  String get driverDailyEventsSortNewest;
+
+  /// No description provided for @driverDailyEventsSortOldest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais antigos primeiro'**
+  String get driverDailyEventsSortOldest;
+
   /// No description provided for @driverDailyEventsEmptyTitle.
   ///
   /// In pt_PT, this message translates to:
