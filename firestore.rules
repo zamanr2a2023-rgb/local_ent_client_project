@@ -367,6 +367,7 @@ service cloud.firestore {
     match /driverStatus/{driverId} {
       allow read: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess()
+        || isClient()
         || canClientAccessDriverData(driverId, resource.data.activeTripId);
       allow create, update: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess();
