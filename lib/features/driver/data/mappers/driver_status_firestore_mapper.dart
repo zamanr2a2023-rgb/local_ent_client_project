@@ -4,14 +4,18 @@ class DriverStatusFirestoreMapper {
   const DriverStatusFirestoreMapper();
 
   DriverStatus fromJson(Map<String, dynamic> json) {
+    final availabilityValue = json['availability'];
+    final isAvailableValue = json['isAvailable'];
     return DriverStatus(
-      isAvailable: json['isAvailable'] as bool? ?? false,
+      isAvailable: (availabilityValue as bool?) ??
+          (isAvailableValue as bool?) ??
+          false,
     );
   }
 
   Map<String, dynamic> toJson(DriverStatus status) {
     return {
-      'isAvailable': status.isAvailable,
+      'availability': status.isAvailable,
     };
   }
 }

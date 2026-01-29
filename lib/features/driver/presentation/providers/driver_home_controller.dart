@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,13 +96,13 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
-      await _syncAvailabilitySharing(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
         clearError: true,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
+      unawaited(_syncAvailabilitySharingAndUpdateState(isAvailable));
     } catch (error) {
       developer.log(
         'Erro ao carregar estado do motorista: $error',
@@ -133,12 +134,12 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         driverId,
         DriverStatus(isAvailable: isAvailable),
       );
-      await _syncAvailabilitySharing(isAvailable);
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
         isStreaming: locationSharingCoordinator.isStreaming,
       );
+      unawaited(_syncAvailabilitySharingAndUpdateState(isAvailable));
     } catch (error) {
       developer.log(
         'Erro ao atualizar disponibilidade: $error',
@@ -169,6 +170,20 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         'Erro ao sincronizar partilha de localização: $error',
         name: 'DriverHomeController',
       );
+      rethrow;
+    }
+  }
+
+  Future<void> _syncAvailabilitySharingAndUpdateState(
+    bool isAvailable,
+  ) async {
+    try {
+      await _syncAvailabilitySharing(isAvailable);
+      state = state.copyWith(
+        isStreaming: locationSharingCoordinator.isStreaming,
+      );
+    } catch (error) {
+      state = state.copyWith(errorType: DriverHomeErrorType.locationFailed);
     }
   }
 }

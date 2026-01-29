@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../../events/domain/entities/scheduled_event.dart';
 import '../../../events/domain/providers/events_domain_providers.dart';
 import '../../../events/domain/usecases/get_driver_daily_events.dart';
@@ -17,24 +18,28 @@ class DriverDailyEventsState {
     required this.events,
     required this.reservations,
     required this.errorMessage,
+    required this.sortOrder,
   });
 
   final bool isLoading;
   final List<ScheduledEvent> events;
   final List<Reservation> reservations;
   final String? errorMessage;
+  final SortOrder sortOrder;
 
   DriverDailyEventsState copyWith({
     bool? isLoading,
     List<ScheduledEvent>? events,
     List<Reservation>? reservations,
     String? errorMessage,
+    SortOrder? sortOrder,
   }) {
     return DriverDailyEventsState(
       isLoading: isLoading ?? this.isLoading,
       events: events ?? this.events,
       reservations: reservations ?? this.reservations,
       errorMessage: errorMessage,
+      sortOrder: sortOrder ?? this.sortOrder,
     );
   }
 }
@@ -51,6 +56,7 @@ class DriverDailyEventsController
             events: [],
             reservations: [],
             errorMessage: null,
+            sortOrder: SortOrder.descending,
           ),
         );
 
@@ -59,6 +65,7 @@ class DriverDailyEventsController
   final GetCurrentUserId _getCurrentUserId;
 
   Future<void> load() async {
+    final sortOrder = state.sortOrder;
     final driverId = _getCurrentUserId();
     if (driverId == null || driverId.isEmpty) {
       developer.log(
@@ -78,8 +85,16 @@ class DriverDailyEventsController
     );
     try {
       final results = await Future.wait([
-        _getDriverDailyEvents(driverId: driverId, date: today),
-        _getDriverDailyReservations(driverId: driverId, date: today),
+        _getDriverDailyEvents(
+          driverId: driverId,
+          date: today,
+          sortOrder: sortOrder,
+        ),
+        _getDriverDailyReservations(
+          driverId: driverId,
+          date: today,
+          sortOrder: sortOrder,
+        ),
       ]);
       final events = results[0] as List<ScheduledEvent>;
       final reservations = results[1] as List<Reservation>;
@@ -103,6 +118,14 @@ class DriverDailyEventsController
         errorMessage: 'Não foi possível carregar os eventos do dia.',
       );
     }
+  }
+
+  Future<void> updateSortOrder(SortOrder sortOrder) async {
+    if (sortOrder == state.sortOrder) {
+      return;
+    }
+    state = state.copyWith(sortOrder: sortOrder);
+    await load();
   }
 }
 

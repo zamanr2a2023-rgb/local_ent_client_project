@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../events/domain/entities/scheduled_event.dart';
 import '../../../trips/domain/entities/reservation.dart';
@@ -58,15 +59,22 @@ class DriverDailyEventsScreen extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () => ref.read(driverDailyEventsProvider.notifier).load(),
       child: CustomScrollView(
-        slivers: _buildSlivers(state, l10n),
+        slivers: _buildSlivers(
+          state,
+          l10n,
+          onSortOrderChanged: (order) {
+            ref.read(driverDailyEventsProvider.notifier).updateSortOrder(order);
+          },
+        ),
       ),
     );
   }
 
   List<Widget> _buildSlivers(
     DriverDailyEventsState state,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    required ValueChanged<SortOrder> onSortOrderChanged,
+  }) {
     final slivers = <Widget>[
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -77,6 +85,18 @@ class DriverDailyEventsScreen extends ConsumerWidget {
         ),
         sliver: const SliverToBoxAdapter(
           child: _DayHeader(),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s24,
+          vertical: AppSpacing.s16,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: _SortOrderSelector(
+            sortOrder: state.sortOrder,
+            onChanged: onSortOrderChanged,
+          ),
         ),
       ),
     ];
@@ -169,6 +189,52 @@ class _DayHeader extends StatelessWidget {
         Text(
           label,
           style: AppTypography.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class _SortOrderSelector extends StatelessWidget {
+  const _SortOrderSelector({
+    required this.sortOrder,
+    required this.onChanged,
+  });
+
+  final SortOrder sortOrder;
+  final ValueChanged<SortOrder> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          l10n.driverDailyEventsSortLabel,
+          style: AppTypography.bodySmall,
+        ),
+        DropdownButtonHideUnderline(
+          child: DropdownButton<SortOrder>(
+            value: sortOrder,
+            style: AppTypography.bodySmall,
+            onChanged: (value) {
+              if (value == null) {
+                return;
+              }
+              onChanged(value);
+            },
+            items: [
+              DropdownMenuItem(
+                value: SortOrder.descending,
+                child: Text(l10n.driverDailyEventsSortNewest),
+              ),
+              DropdownMenuItem(
+                value: SortOrder.ascending,
+                child: Text(l10n.driverDailyEventsSortOldest),
+              ),
+            ],
+          ),
         ),
       ],
     );
