@@ -30,6 +30,15 @@ class EnvironmentConfig {
   static const String _legacyGoogleMapsApiKey = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY',
   );
+  static const String _googleDirectionsApiKeyDev = String.fromEnvironment(
+    'GOOGLE_DIRECTIONS_API_KEY_DEV',
+  );
+  static const String _googleDirectionsApiKeyProd = String.fromEnvironment(
+    'GOOGLE_DIRECTIONS_API_KEY_PROD',
+  );
+  static const String _legacyGoogleDirectionsApiKey = String.fromEnvironment(
+    'GOOGLE_DIRECTIONS_API_KEY',
+  );
   static const String _realtimeDatabaseUrlDev = String.fromEnvironment(
     'REALTIME_DATABASE_URL_DEV',
   );
@@ -74,6 +83,23 @@ class EnvironmentConfig {
       return _legacyRealtimeDatabaseUrl;
     }
     return '';
+  }
+
+  static String get googleDirectionsApiKey {
+    final flavorKey = _valueForFlavor(
+      _googleDirectionsApiKeyDev,
+      _googleDirectionsApiKeyProd,
+    );
+    if (flavorKey.isNotEmpty) {
+      return flavorKey;
+    }
+    if (Env.googleDirectionsApiKey.isNotEmpty) {
+      return Env.googleDirectionsApiKey;
+    }
+    if (_legacyGoogleDirectionsApiKey.isNotEmpty) {
+      return _legacyGoogleDirectionsApiKey;
+    }
+    return googleMapsApiKey;
   }
 
   static String _valueForFlavor(String devValue, String prodValue) {
