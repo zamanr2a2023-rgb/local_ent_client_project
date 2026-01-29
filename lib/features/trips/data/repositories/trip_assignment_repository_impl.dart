@@ -37,6 +37,13 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     'IN_TRIP',
     'ARRIVED_DESTINATION',
     'EXTENSION_WINDOW',
+    'COMPLETED',
+    'CHARGE_APPLIED',
+    'CHARGED',
+    'CANCELLED_BY_CLIENT',
+    'CANCELLED_BY_DRIVER',
+    'NO_SHOW',
+    'NO_DRIVERS_AVAILABLE',
   ];
   static const _activeReservationStatuses = <String>[
     'scheduled',
@@ -259,19 +266,43 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     required String vehicleId,
     required _ReservationWindow window,
   }) async {
-    final activeTrips = await _firestoreService.getCollectionQuery<String>(
-      path: 'trips',
-      queryBuilder: (collection) => collection
-          .where('vehicleId', isEqualTo: vehicleId)
-          .where('status', whereIn: _activeTripStatuses)
-          .limit(1),
-      fromFirestore: (json, id) => id,
-    );
-    if (activeTrips.isNotEmpty) {
+    final hasActiveTrip = await _hasActiveTrip(vehicleId);
+    if (hasActiveTrip) {
       return false;
     }
     final hasOverlap = await _hasOverlappingReservations(driverId, window);
     return !hasOverlap;
+  }
+
+  Future<bool> _hasActiveTrip(String vehicleId) async {
+    for (final statuses in _chunkStatuses(_activeTripStatuses)) {
+      final activeTrips = await _firestoreService.getCollectionQuery<String>(
+        path: 'trips',
+        queryBuilder: (collection) => collection
+            .where('vehicleId', isEqualTo: vehicleId)
+            .where('status', whereIn: statuses)
+            .limit(1),
+        fromFirestore: (json, id) => id,
+      );
+      if (activeTrips.isNotEmpty) {
+        developer.log(
+          'Viatura $vehicleId com viagem ativa em ${statuses.join(', ')}.',
+          name: 'TripAssignmentRepositoryImpl',
+        );
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Iterable<List<String>> _chunkStatuses(List<String> statuses) sync* {
+    const chunkSize = 10;
+    for (var index = 0; index < statuses.length; index += chunkSize) {
+      yield statuses.sublist(
+        index,
+        math.min(index + chunkSize, statuses.length),
+      );
+    }
   }
 
   Future<bool> _hasOverlappingReservations(

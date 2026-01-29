@@ -29,6 +29,34 @@ class TripRepositoryImpl implements TripRepository {
   final FirestoreService _firestoreService;
   final TripFirestoreMapper _mapper;
   final QueuedWriteExecutor _writeExecutor;
+  static const Set<TripState> _activeTripStatesForDriver = {
+    TripState.driverAccepted,
+    TripState.driverEnRoute,
+    TripState.driverArrived,
+    TripState.inTrip,
+    TripState.arrivedDestination,
+    TripState.extensionWindow,
+    TripState.completed,
+    TripState.chargeApplied,
+    TripState.cancelledByClient,
+    TripState.cancelledByDriver,
+    TripState.noShow,
+  };
+  static const Set<TripState> _activeTripStatesForClient = {
+    TripState.driverAssignedWaitingAcceptance,
+    TripState.driverAccepted,
+    TripState.driverEnRoute,
+    TripState.driverArrived,
+    TripState.inTrip,
+    TripState.arrivedDestination,
+    TripState.extensionWindow,
+    TripState.completed,
+    TripState.chargeApplied,
+    TripState.noDriversAvailable,
+    TripState.cancelledByClient,
+    TripState.cancelledByDriver,
+    TripState.noShow,
+  };
 
   @override
   Future<Trip?> fetchTrip(String tripId) {
@@ -105,21 +133,11 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
-              .where(
-                'status',
-                whereIn: const [
-                  'DRIVER_ACCEPTED',
-                  'DRIVER_EN_ROUTE',
-                  'DRIVER_ARRIVED',
-                  'IN_TRIP',
-                  'ARRIVED_DESTINATION',
-                  'EXTENSION_WINDOW',
-                ],
-              )
-              .limit(1),
+              .orderBy('updatedAt', descending: true)
+              .limit(5),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
-        .map((trips) => trips.isEmpty ? null : trips.first);
+        .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForDriver));
   }
 
   @override
@@ -133,23 +151,23 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('clientId', isEqualTo: clientId)
-              .where(
-                'status',
-                whereIn: const [
-                  'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
-                  'DRIVER_ACCEPTED',
-                  'DRIVER_EN_ROUTE',
-                  'DRIVER_ARRIVED',
-                  'IN_TRIP',
-                  'ARRIVED_DESTINATION',
-                  'EXTENSION_WINDOW',
-                ],
-              )
               .orderBy('updatedAt', descending: true)
-              .limit(1),
+              .limit(5),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
-        .map((trips) => trips.isEmpty ? null : trips.first);
+        .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForClient));
+  }
+
+  Trip? _resolveActiveTrip(
+    List<Trip> trips,
+    Set<TripState> allowedStates,
+  ) {
+    for (final trip in trips) {
+      if (allowedStates.contains(trip.state)) {
+        return trip;
+      }
+    }
+    return null;
   }
 
   @override
