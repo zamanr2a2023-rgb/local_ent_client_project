@@ -172,7 +172,6 @@
     {
       "collectionGroup": "trips",
       "queryScope": "COLLECTION",
-      "density": "SPARSE_ALL",
       "fields": [
         { "fieldPath": "clientId", "order": "ASCENDING" },
         { "fieldPath": "status", "order": "ASCENDING" },
