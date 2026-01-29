@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
+import '../../domain/entities/audit_entry_draft.dart';
 
 class AuditEntryFirestoreMapper {
   const AuditEntryFirestoreMapper();
@@ -64,5 +65,18 @@ class AuditEntryFirestoreMapper {
       return DateTime.tryParse(value);
     }
     return null;
+  }
+
+  Map<String, dynamic> toCreateJson(AuditEntryDraft draft) {
+    return {
+      'actionType': toWireValue(draft.actionType),
+      'adminId': draft.adminId,
+      'adminName': draft.adminName,
+      'reason': draft.reason,
+      'before': draft.beforeValues,
+      'after': draft.afterValues,
+      if (draft.subject != null) 'subject': draft.subject,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
   }
 }

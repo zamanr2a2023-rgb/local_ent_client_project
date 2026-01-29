@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../domain/entities/audit_query.dart';
 import '../../domain/entities/audit_entry.dart';
+import '../../domain/entities/audit_entry_draft.dart';
 import '../../domain/repositories/admin_audit_repository.dart';
 import '../mappers/audit_entry_firestore_mapper.dart';
 
@@ -47,6 +48,20 @@ class AdminAuditRepositoryImpl implements AdminAuditRepository {
         return firestoreQuery;
       },
       fromFirestore: _auditEntryMapper.fromJson,
+    );
+  }
+
+  @override
+  Future<void> createAuditEntry(AuditEntryDraft entry) {
+    final auditId = _firestoreService.generateDocumentId('audit');
+    developer.log(
+      'A criar registo de auditoria $auditId.',
+      name: 'AdminAuditRepositoryImpl',
+    );
+    return _firestoreService.setDocument(
+      path: 'audit/$auditId',
+      value: entry,
+      toFirestore: _auditEntryMapper.toCreateJson,
     );
   }
 }
