@@ -528,6 +528,7 @@ class _TripMapSnapshotState extends State<_TripMapSnapshot> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final pickup =
         LatLng(widget.pickup.latitude, widget.pickup.longitude);
     final destination =
@@ -536,12 +537,12 @@ class _TripMapSnapshotState extends State<_TripMapSnapshot> {
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
-        infoWindow: const InfoWindow(title: 'Recolha'),
+        infoWindow: InfoWindow(title: l10n.clientTripsPickupLabel),
       ),
       Marker(
         markerId: const MarkerId('destination'),
         position: destination,
-        infoWindow: const InfoWindow(title: 'Destino'),
+        infoWindow: InfoWindow(title: l10n.clientTripsDestinationLabel),
       ),
     };
     final polylines = <Polyline>{

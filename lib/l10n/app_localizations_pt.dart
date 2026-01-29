@@ -195,8 +195,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cancelado pelo motorista';
 
   @override
-  String get clientDashboardCurrentTripStatusNoShow =>
-      'Cliente não compareceu';
+  String get clientDashboardCurrentTripStatusNoShow => 'Cliente não compareceu';
 
   @override
   String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
@@ -1660,6 +1659,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mapa indisponível sem chave Google Maps.';
 
   @override
+  String get clientTripCurrentMapLoadingMessage => 'A carregar rota…';
+
+  @override
   String get clientTripCurrentMapError => 'Não foi possível carregar o mapa.';
 
   @override
@@ -1956,8 +1958,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverTripsStatusCancelledByClient => 'Cancelada pelo cliente';
 
   @override
-  String get driverTripsStatusCancelledByDriver =>
-      'Cancelada pelo motorista';
+  String get driverTripsStatusCancelledByDriver => 'Cancelada pelo motorista';
 
   @override
   String get driverTripsStatusNoShow => 'Cliente não compareceu';
@@ -2296,8 +2297,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Cancelado pelo motorista';
 
   @override
-  String get clientDashboardCurrentTripStatusNoShow =>
-      'Cliente não compareceu';
+  String get clientDashboardCurrentTripStatusNoShow => 'Cliente não compareceu';
 
   @override
   String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
@@ -2305,6 +2305,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get clientDashboardCurrentTripStatusChargeApplied =>
       'Cobrança aplicada';
+
+  @override
+  String get clientDashboardCurrentTripStatusNoDriversAvailable =>
+      'Sem motoristas disponíveis';
 
   @override
   String get clientTripsTitle => 'Viagens';
@@ -3757,6 +3761,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Mapa indisponível sem chave Google Maps.';
 
   @override
+  String get clientTripCurrentMapLoadingMessage => 'A carregar rota…';
+
+  @override
   String get clientTripCurrentMapError => 'Não foi possível carregar o mapa.';
 
   @override
@@ -4053,8 +4060,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverTripsStatusCancelledByClient => 'Cancelada pelo cliente';
 
   @override
-  String get driverTripsStatusCancelledByDriver =>
-      'Cancelada pelo motorista';
+  String get driverTripsStatusCancelledByDriver => 'Cancelada pelo motorista';
 
   @override
   String get driverTripsStatusNoShow => 'Cliente não compareceu';
