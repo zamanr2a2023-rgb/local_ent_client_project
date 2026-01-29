@@ -62,6 +62,226 @@ service cloud.firestore {
             == request.auth.uid);
     }
 
+    function tripChangedKeys() {
+      return request.resource.data.diff(resource.data).changedKeys();
+    }
+
+    function hasOnlyTripFields(allowedFields) {
+      return tripChangedKeys().hasOnly(allowedFields);
+    }
+
+    function isTripClientImmutable() {
+      return request.resource.data.clientId == resource.data.clientId
+        && request.resource.data.assignedDriverId == resource.data.assignedDriverId
+        && request.resource.data.vehicleId == resource.data.vehicleId
+        && request.resource.data.driverPhone == resource.data.driverPhone
+        && request.resource.data.driverPhoneNumber == resource.data.driverPhoneNumber;
+    }
+
+    function isTripClientIdImmutable() {
+      return request.resource.data.clientId == resource.data.clientId;
+    }
+
+    function isPricingSnapshotImmutable() {
+      return request.resource.data.pricingSnapshot == resource.data.pricingSnapshot;
+    }
+
+    function isTripStatusTransitionAllowed(fromStatus, toStatus) {
+      return fromStatus == toStatus
+        || (fromStatus == 'REQUESTED'
+          && (toStatus == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+            || toStatus == 'NO_DRIVERS_AVAILABLE'
+            || toStatus == 'CANCELLED_BY_CLIENT'
+            || toStatus == 'CANCELLED_BY_DRIVER'))
+        || (fromStatus == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+          && (toStatus == 'DRIVER_ACCEPTED'
+            || toStatus == 'DRIVER_DECLINED'
+            || toStatus == 'NO_DRIVERS_AVAILABLE'
+            || toStatus == 'CANCELLED_BY_CLIENT'
+            || toStatus == 'CANCELLED_BY_DRIVER'))
+        || (fromStatus == 'DRIVER_ACCEPTED'
+          && (toStatus == 'DRIVER_EN_ROUTE'
+            || toStatus == 'CANCELLED_BY_CLIENT'
+            || toStatus == 'CANCELLED_BY_DRIVER'))
+        || (fromStatus == 'DRIVER_EN_ROUTE'
+          && (toStatus == 'DRIVER_ARRIVED'
+            || toStatus == 'CANCELLED_BY_CLIENT'
+            || toStatus == 'CANCELLED_BY_DRIVER'))
+        || (fromStatus == 'DRIVER_ARRIVED'
+          && (toStatus == 'IN_TRIP'
+            || toStatus == 'CANCELLED_BY_CLIENT'
+            || toStatus == 'CANCELLED_BY_DRIVER'
+            || toStatus == 'NO_SHOW'))
+        || (fromStatus == 'IN_TRIP' && toStatus == 'ARRIVED_DESTINATION')
+        || (fromStatus == 'ARRIVED_DESTINATION' && toStatus == 'EXTENSION_WINDOW')
+        || (fromStatus == 'EXTENSION_WINDOW' && toStatus == 'COMPLETED')
+        || (fromStatus == 'COMPLETED' && toStatus == 'CHARGE_APPLIED')
+        || (fromStatus == 'DRIVER_DECLINED'
+          && (toStatus == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+            || toStatus == 'NO_DRIVERS_AVAILABLE'
+            || toStatus == 'CANCELLED_BY_CLIENT'));
+    }
+
+    function isTripStatusUpdateValid() {
+      return !tripChangedKeys().hasAny(['status'])
+        || isTripStatusTransitionAllowed(
+          resource.data.status,
+          request.resource.data.status
+        );
+    }
+
+    function isClientStatusChangeAllowed() {
+      return !tripChangedKeys().hasAny(['status'])
+        || request.resource.data.status == 'CANCELLED_BY_CLIENT';
+    }
+
+    function isTimestampForward(field) {
+      return !request.resource.data.keys().hasAny([field])
+        || request.resource.data[field] == null
+        || !resource.data.keys().hasAny([field])
+        || resource.data[field] == null
+        || request.resource.data[field] >= resource.data[field];
+    }
+
+    function isMeteringSnapshotTimestampValid() {
+      return request.resource.data.meteringSnapshot == null
+        || request.resource.data.meteringSnapshot.lastUpdatedAt == null
+        || resource.data.meteringSnapshot == null
+        || resource.data.meteringSnapshot.lastUpdatedAt == null
+        || request.resource.data.meteringSnapshot.lastUpdatedAt
+          >= resource.data.meteringSnapshot.lastUpdatedAt;
+    }
+
+    function isManualSurchargeTimestampValid() {
+      return request.resource.data.manualSurcharge == null
+        || ((request.resource.data.manualSurcharge.requestedAt == null
+            || resource.data.manualSurcharge == null
+            || resource.data.manualSurcharge.requestedAt == null
+            || request.resource.data.manualSurcharge.requestedAt
+              >= resource.data.manualSurcharge.requestedAt)
+          && (request.resource.data.manualSurcharge.respondedAt == null
+            || resource.data.manualSurcharge == null
+            || resource.data.manualSurcharge.respondedAt == null
+            || request.resource.data.manualSurcharge.respondedAt
+              >= resource.data.manualSurcharge.respondedAt));
+    }
+
+    function areTripTimestampsValid() {
+      return isTimestampForward('createdAt')
+        && isTimestampForward('requestedAt')
+        && isTimestampForward('acceptedAt')
+        && isTimestampForward('driverAssignedAt')
+        && isTimestampForward('driverAcceptedAt')
+        && isTimestampForward('driverDeclinedAt')
+        && isTimestampForward('driverEnRouteAt')
+        && isTimestampForward('driverArrivedAt')
+        && isTimestampForward('inTripAt')
+        && isTimestampForward('arrivedDestinationAt')
+        && isTimestampForward('extensionWindowAt')
+        && isTimestampForward('completedAt')
+        && isTimestampForward('chargeAppliedAt')
+        && isTimestampForward('cancelledAt')
+        && isTimestampForward('updatedAt')
+        && isTimestampForward('extensionRequestedAt')
+        && isTimestampForward('extensionRespondedAt')
+        && isTimestampForward('paymentPendingAt')
+        && isTimestampForward('paymentPaidAt')
+        && isTimestampForward('paymentFailedAt')
+        && isMeteringSnapshotTimestampValid()
+        && isManualSurchargeTimestampValid();
+    }
+
+    function isArchivedUpdateValid() {
+      return !tripChangedKeys().hasAny(['isArchived'])
+        || (isAdmin() && request.resource.data.isArchived is bool);
+    }
+
+    function isTripUpdateAllowedForClient() {
+      return isTripClient()
+        && hasOnlyTripFields([
+          'status',
+          'cancelledAt',
+          'cancellation',
+          'updatedAt',
+          'extensionRequestStatus',
+          'extensionRequestedAt',
+          'extensionRespondedAt',
+          'manualSurcharge',
+          'paymentStatus',
+          'paymentPendingAt',
+          'paymentPaidAt',
+          'paymentFailedAt',
+          'paymentRetryRequestedBy'
+        ])
+        && isTripClientImmutable()
+        && isClientStatusChangeAllowed();
+    }
+
+    function isTripUpdateAllowedForDriver() {
+      return isTripDriver()
+        && hasOnlyTripFields([
+          'status',
+          'updatedAt',
+          'driverAcceptedAt',
+          'driverDeclinedAt',
+          'driverDeclineReason',
+          'acceptedDriverId',
+          'declinedByDriverId',
+          'driverEnRouteAt',
+          'driverArrivedAt',
+          'inTripAt',
+          'arrivedDestinationAt',
+          'extensionWindowAt',
+          'completedAt',
+          'chargeAppliedAt',
+          'cancelledAt',
+          'cancellation',
+          'meteringSnapshot',
+          'extensionRequestStatus',
+          'extensionRespondedAt',
+          'manualSurcharge'
+        ])
+        && isTripClientImmutable();
+    }
+
+    function isTripUpdateAllowedForAdmin() {
+      return isAdmin()
+        && hasOnlyTripFields([
+          'status',
+          'updatedAt',
+          'driverDeclineReason',
+          'assignedDriverId',
+          'vehicleId',
+          'assignmentAttempts',
+          'driverAssignedAt',
+          'driverAcceptedAt',
+          'driverDeclinedAt',
+          'acceptedDriverId',
+          'declinedByDriverId',
+          'driverEnRouteAt',
+          'driverArrivedAt',
+          'inTripAt',
+          'arrivedDestinationAt',
+          'extensionWindowAt',
+          'completedAt',
+          'chargeAppliedAt',
+          'cancelledAt',
+          'cancellation',
+          'paymentStatus',
+          'paymentPendingAt',
+          'paymentPaidAt',
+          'paymentFailedAt',
+          'paymentRetryRequestedBy',
+          'meteringSnapshot',
+          'extensionRequestStatus',
+          'extensionRequestedAt',
+          'extensionRespondedAt',
+          'manualSurcharge',
+          'isArchived'
+        ])
+        && isTripClientIdImmutable();
+    }
+
     match /users/{uid} {
       allow read: if (isSignedIn()
         && (request.auth.uid == uid || resource.data.role == 'driver'))
@@ -95,9 +315,16 @@ service cloud.firestore {
       allow read: if isAdmin() || isTripClient() || isTripDriver();
       allow create: if isClient()
         && request.resource.data.clientId == request.auth.uid
-        && request.resource.data.status == 'REQUESTED';
-      allow update: if isAdmin() || isTripClient() || isTripDriver();
-      allow delete: if isAdmin();
+        && request.resource.data.status == 'REQUESTED'
+        && request.resource.data.isArchived != true;
+      allow update: if isPricingSnapshotImmutable()
+        && isTripStatusUpdateValid()
+        && areTripTimestampsValid()
+        && isArchivedUpdateValid()
+        && (isTripUpdateAllowedForAdmin()
+          || isTripUpdateAllowedForClient()
+          || isTripUpdateAllowedForDriver());
+      allow delete: if false;
     }
 
     match /trips/{tripId}/pathPoints/{pointId} {
