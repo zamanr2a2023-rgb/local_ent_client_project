@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import '../entities/profile_role.dart';
@@ -22,6 +23,9 @@ class LogoutUser {
   final GetCurrentUserId _getCurrentUserId;
   final CleanupDriverSession _cleanupDriverSession;
   bool _isRunning = false;
+  static const Duration _roleTimeout = Duration(seconds: 5);
+  static const Duration _cleanupTimeout = Duration(seconds: 5);
+  static const Duration _signOutTimeout = Duration(seconds: 6);
 
   Future<void> call() async {
     if (_isRunning) {
@@ -39,12 +43,19 @@ class LogoutUser {
           'Sem utilizador autenticado para terminar sessão.',
           name: 'LogoutUser',
         );
-        await _signOut();
+        await _signOut().timeout(_signOutTimeout);
         return;
       }
       ProfileRole? role;
       try {
-        role = await _getProfileRole();
+        role = await _getProfileRole().timeout(_roleTimeout);
+      } on TimeoutException catch (error, stackTrace) {
+        developer.log(
+          'Timeout ao obter papel durante logout.',
+          name: 'LogoutUser',
+          error: error,
+          stackTrace: stackTrace,
+        );
       } catch (error, stackTrace) {
         developer.log(
           'Falha ao obter papel durante logout.',
@@ -59,7 +70,14 @@ class LogoutUser {
           name: 'LogoutUser',
         );
         try {
-          await _cleanupDriverSession(userId);
+          await _cleanupDriverSession(userId).timeout(_cleanupTimeout);
+        } on TimeoutException catch (error, stackTrace) {
+          developer.log(
+            'Timeout ao limpar sessão do motorista.',
+            name: 'LogoutUser',
+            error: error,
+            stackTrace: stackTrace,
+          );
         } catch (error, stackTrace) {
           developer.log(
             'Falha ao limpar sessão do motorista.',
@@ -69,7 +87,7 @@ class LogoutUser {
           );
         }
       }
-      await _signOut();
+      await _signOut().timeout(_signOutTimeout);
     } finally {
       _isRunning = false;
     }
