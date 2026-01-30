@@ -70,6 +70,16 @@ class FirebaseMessagingInitializer {
     });
 
     _authSubscription ??= _watchAuthStatus().listen((_) async {
+      final userId = _getCurrentUserId();
+      if (userId == null || userId.isEmpty) {
+        _currentToken = null;
+        _lastRegisteredUserId = null;
+        _lastRegisteredToken = null;
+        return;
+      }
+      if (_currentToken == null) {
+        _currentToken = await _messagingService.getToken();
+      }
       if (_currentToken == null) {
         return;
       }
