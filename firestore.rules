@@ -362,6 +362,14 @@ service cloud.firestore {
       allow delete: if hasAdminAccess();
     }
 
+    match /users/{uid}/fcmTokens/{tokenId} {
+      allow read: if isSignedIn() && request.auth.uid == uid
+        || hasAdminAccess();
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if isSignedIn() && request.auth.uid == uid
+        || hasAdminAccess();
+    }
+
     match /driverStatus/{driverId} {
       allow read: if (isSignedIn() && request.auth.uid == driverId)
         || hasAdminAccess()
