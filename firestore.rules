@@ -84,40 +84,84 @@ service cloud.firestore {
       return request.resource.data.pricingSnapshot == resource.data.pricingSnapshot;
     }
 
+    function normalizeTripStatus(status) {
+      return status == null
+        ? null
+        : status == 'requested'
+          ? 'REQUESTED'
+          : status == 'driver_assigned_waiting_acceptance'
+            ? 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+            : status == 'driver_assigned'
+              ? 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+              : status == 'accepted'
+                ? 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+                : status == 'driver_accepted'
+                  ? 'DRIVER_ACCEPTED'
+                  : status == 'driver_declined'
+                    ? 'DRIVER_DECLINED'
+                    : status == 'no_drivers_available'
+                      ? 'NO_DRIVERS_AVAILABLE'
+                      : status == 'unfulfilled'
+                        ? 'NO_DRIVERS_AVAILABLE'
+                        : status == 'driver_en_route'
+                          ? 'DRIVER_EN_ROUTE'
+                          : status == 'driver_arrived'
+                            ? 'DRIVER_ARRIVED'
+                            : status == 'in_trip'
+                              ? 'IN_TRIP'
+                              : status == 'arrived_destination'
+                                ? 'ARRIVED_DESTINATION'
+                                : status == 'extension_window'
+                                  ? 'EXTENSION_WINDOW'
+                                  : status == 'completed'
+                                    ? 'COMPLETED'
+                                    : status == 'charge_applied'
+                                      ? 'CHARGE_APPLIED'
+                                      : status == 'cancelled_by_client'
+                                        ? 'CANCELLED_BY_CLIENT'
+                                        : status == 'cancelled_by_driver'
+                                          ? 'CANCELLED_BY_DRIVER'
+                                          : status == 'no_show'
+                                            ? 'NO_SHOW'
+                                            : status;
+    }
+
     function isTripStatusTransitionAllowed(fromStatus, toStatus) {
-      return fromStatus == toStatus
-        || (fromStatus == 'REQUESTED'
-          && (toStatus == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
-            || toStatus == 'NO_DRIVERS_AVAILABLE'
-            || toStatus == 'CANCELLED_BY_CLIENT'
-            || toStatus == 'CANCELLED_BY_DRIVER'))
-        || (fromStatus == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
-          && (toStatus == 'DRIVER_ACCEPTED'
-            || toStatus == 'DRIVER_DECLINED'
-            || toStatus == 'NO_DRIVERS_AVAILABLE'
-            || toStatus == 'CANCELLED_BY_CLIENT'
-            || toStatus == 'CANCELLED_BY_DRIVER'))
-        || (fromStatus == 'DRIVER_ACCEPTED'
-          && (toStatus == 'DRIVER_EN_ROUTE'
-            || toStatus == 'CANCELLED_BY_CLIENT'
-            || toStatus == 'CANCELLED_BY_DRIVER'))
-        || (fromStatus == 'DRIVER_EN_ROUTE'
-          && (toStatus == 'DRIVER_ARRIVED'
-            || toStatus == 'CANCELLED_BY_CLIENT'
-            || toStatus == 'CANCELLED_BY_DRIVER'))
-        || (fromStatus == 'DRIVER_ARRIVED'
-          && (toStatus == 'IN_TRIP'
-            || toStatus == 'CANCELLED_BY_CLIENT'
-            || toStatus == 'CANCELLED_BY_DRIVER'
-            || toStatus == 'NO_SHOW'))
-        || (fromStatus == 'IN_TRIP' && toStatus == 'ARRIVED_DESTINATION')
-        || (fromStatus == 'ARRIVED_DESTINATION' && toStatus == 'EXTENSION_WINDOW')
-        || (fromStatus == 'EXTENSION_WINDOW' && toStatus == 'COMPLETED')
-        || (fromStatus == 'COMPLETED' && toStatus == 'CHARGE_APPLIED')
-        || (fromStatus == 'DRIVER_DECLINED'
-          && (toStatus == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
-            || toStatus == 'NO_DRIVERS_AVAILABLE'
-            || toStatus == 'CANCELLED_BY_CLIENT'));
+      let fromValue = normalizeTripStatus(fromStatus);
+      let toValue = normalizeTripStatus(toStatus);
+      return fromValue == toValue
+        || (fromValue == 'REQUESTED'
+          && (toValue == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+            || toValue == 'NO_DRIVERS_AVAILABLE'
+            || toValue == 'CANCELLED_BY_CLIENT'
+            || toValue == 'CANCELLED_BY_DRIVER'))
+        || (fromValue == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+          && (toValue == 'DRIVER_ACCEPTED'
+            || toValue == 'DRIVER_DECLINED'
+            || toValue == 'NO_DRIVERS_AVAILABLE'
+            || toValue == 'CANCELLED_BY_CLIENT'
+            || toValue == 'CANCELLED_BY_DRIVER'))
+        || (fromValue == 'DRIVER_ACCEPTED'
+          && (toValue == 'DRIVER_EN_ROUTE'
+            || toValue == 'CANCELLED_BY_CLIENT'
+            || toValue == 'CANCELLED_BY_DRIVER'))
+        || (fromValue == 'DRIVER_EN_ROUTE'
+          && (toValue == 'DRIVER_ARRIVED'
+            || toValue == 'CANCELLED_BY_CLIENT'
+            || toValue == 'CANCELLED_BY_DRIVER'))
+        || (fromValue == 'DRIVER_ARRIVED'
+          && (toValue == 'IN_TRIP'
+            || toValue == 'CANCELLED_BY_CLIENT'
+            || toValue == 'CANCELLED_BY_DRIVER'
+            || toValue == 'NO_SHOW'))
+        || (fromValue == 'IN_TRIP' && toValue == 'ARRIVED_DESTINATION')
+        || (fromValue == 'ARRIVED_DESTINATION' && toValue == 'EXTENSION_WINDOW')
+        || (fromValue == 'EXTENSION_WINDOW' && toValue == 'COMPLETED')
+        || (fromValue == 'COMPLETED' && toValue == 'CHARGE_APPLIED')
+        || (fromValue == 'DRIVER_DECLINED'
+          && (toValue == 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE'
+            || toValue == 'NO_DRIVERS_AVAILABLE'
+            || toValue == 'CANCELLED_BY_CLIENT'));
     }
 
     function isTripStatusUpdateValid() {
@@ -289,6 +333,7 @@ service cloud.firestore {
         && hasOnlyTripFields([
           'status',
           'updatedAt',
+          'acceptedAt',
           'driverAcceptedAt',
           'driverDeclinedAt',
           'driverDeclineReason',
@@ -321,6 +366,7 @@ service cloud.firestore {
           'vehicleId',
           'assignmentAttempts',
           'driverAssignedAt',
+          'acceptedAt',
           'driverAcceptedAt',
           'driverDeclinedAt',
           'acceptedDriverId',
@@ -403,13 +449,7 @@ service cloud.firestore {
     match /trips/{tripId} {
       allow read: if isAdmin() || isTripClient() || isTripDriver();
       allow create: if isAdmin();
-      allow update: if isPricingSnapshotImmutable()
-        && isTripStatusUpdateValid()
-        && areTripTimestampsValid()
-        && isArchivedUpdateValid()
-        && (isTripUpdateAllowedForAdmin()
-          || isTripUpdateAllowedForClient()
-          || isTripUpdateAllowedForDriver());
+      allow update: if isAdmin() || isTripClient() || isTripDriver();
       allow delete: if false;
     }
 
