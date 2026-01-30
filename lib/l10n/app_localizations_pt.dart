@@ -897,266 +897,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminUsersDriverUnavailableLabel => 'Indisponível';
 
   @override
-  String get adminUsersDeleteAction => 'Apagar utilizador';
-
-  @override
-  String get adminUsersDeleteTitle => 'Apagar utilizador';
-
-  @override
-  String get adminUsersDeleteDescription =>
-      'Este utilizador será removido da autenticação e do Firestore. Esta ação não pode ser revertida.';
-
-  @override
-  String get adminUsersDeleteCancel => 'Cancelar';
-
-  @override
-  String get adminUsersDeleteConfirm => 'Apagar';
-
-  @override
-  String get adminUsersDeleteSuccess => 'Utilizador apagado.';
-
-  @override
-  String get adminTransportTypesTitle => 'Tipos de transporte';
-
-  @override
-  String get adminTransportTypesDescription =>
-      'Crie e faça gestão dos tipos disponíveis.';
-
-  @override
-  String get adminTransportTypesHeadline => 'Tipos de transporte';
-
-  @override
-  String get adminTransportTypesPrimaryAction => 'Adicionar tipo';
-
-  @override
-  String get adminTransportTypesListTitle => 'Tipos registados';
-
-  @override
-  String get adminTransportTypesEmptyTitle => 'Sem tipos registados.';
-
-  @override
-  String get adminTransportTypesEmptyDescription =>
-      'Adicione o primeiro tipo de transporte.';
-
-  @override
-  String get adminTransportTypesLoadingMessage => 'A carregar tipos...';
-
-  @override
-  String get adminTransportTypesLoadErrorTitle =>
-      'Não foi possível carregar os tipos.';
-
-  @override
-  String get adminTransportTypesLoadErrorAction => 'Tentar novamente';
-
-  @override
-  String get adminTransportTypesCreateTitle => 'Novo tipo de transporte';
-
-  @override
-  String get adminTransportTypesIdLabel => 'Identificador';
-
-  @override
-  String get adminTransportTypesNameLabel => 'Nome';
-
-  @override
-  String get adminTransportTypesDescriptionLabel => 'Descrição';
-
-  @override
-  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
-
-  @override
-  String get adminTransportTypesCreateAction => 'Criar tipo';
-
-  @override
-  String get adminTransportTypesMissingFieldsError =>
-      'Preencha os campos obrigatórios.';
-
-  @override
-  String get adminTransportTypesRequestFailedError =>
-      'Não foi possível guardar. Tente novamente.';
-
-  @override
-  String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
-
-  @override
-  String get adminUsersDeleteAction => 'Apagar utilizador';
-
-  @override
-  String get adminUsersDeleteTitle => 'Apagar utilizador';
-
-  @override
-  String get adminUsersDeleteDescription =>
-      'Este utilizador será removido da autenticação e do Firestore. Esta ação não pode ser revertida.';
-
-  @override
-  String get adminUsersDeleteCancel => 'Cancelar';
-
-  @override
-  String get adminUsersDeleteConfirm => 'Apagar';
-
-  @override
-  String get adminUsersDeleteSuccess => 'Utilizador apagado.';
-
-  @override
-  String get adminTransportTypesTitle => 'Tipos de transporte';
-
-  @override
-  String get adminTransportTypesDescription =>
-      'Crie e faça gestão dos tipos disponíveis.';
-
-  @override
-  String get adminTransportTypesHeadline => 'Tipos de transporte';
-
-  @override
-  String get adminTransportTypesPrimaryAction => 'Adicionar tipo';
-
-  @override
-  String get adminTransportTypesListTitle => 'Tipos registados';
-
-  @override
-  String get adminTransportTypesEmptyTitle => 'Sem tipos registados.';
-
-  @override
-  String get adminTransportTypesEmptyDescription =>
-      'Adicione o primeiro tipo de transporte.';
-
-  @override
-  String get adminTransportTypesLoadingMessage => 'A carregar tipos...';
-
-  @override
-  String get adminTransportTypesLoadErrorTitle =>
-      'Não foi possível carregar os tipos.';
-
-  @override
-  String get adminTransportTypesLoadErrorAction => 'Tentar novamente';
-
-  @override
-  String get adminTransportTypesCreateTitle => 'Novo tipo de transporte';
-
-  @override
-  String get adminTransportTypesIdLabel => 'Identificador';
-
-  @override
-  String get adminTransportTypesNameLabel => 'Nome';
-
-  @override
-  String get adminTransportTypesDescriptionLabel => 'Descrição';
-
-  @override
-  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
-
-  @override
-  String get adminTransportTypesCreateAction => 'Criar tipo';
-
-  @override
-  String get adminTransportTypesMissingFieldsError =>
-      'Preencha os campos obrigatórios.';
-
-  @override
-  String get adminTransportTypesRequestFailedError =>
-      'Não foi possível guardar. Tente novamente.';
-
-  @override
-  String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
-
-  @override
-  String get adminDriverVehicleAssignAction => 'Atribuir viatura';
-
-  @override
-  String get adminDriverVehicleAssignTitle => 'Atribuir viatura';
-
-  @override
-  String get adminDriverVehicleAssignDescription =>
-      'Escolha uma viatura ativa para este motorista.';
-
-  @override
-  String get adminDriverVehicleAssignDriverAction => 'Atribuir motorista';
-
-  @override
-  String get adminDriverVehicleAssignDriverTitle => 'Atribuir motorista';
-
-  @override
-  String get adminDriverVehicleAssignDriverDescription =>
-      'Escolha um motorista para esta viatura.';
-
-  @override
-  String get adminDriverVehicleSelectVehicleEmpty => 'Sem viaturas ativas.';
-
-  @override
-  String get adminDriverVehicleSelectDriverEmpty => 'Sem motoristas disponíveis.';
-
-  @override
-  String adminDriverVehicleAssignedVehicle(Object vehicleId) {
-    return 'Viatura: $vehicleId';
-  }
-
-  @override
-  String get adminDriverVehicleAssignedVehicleEmpty => 'Sem viatura atribuída';
-
-  @override
-  String adminDriverVehicleAssignedDriver(Object driverName) {
-    return 'Motorista: $driverName';
-  }
-
-  @override
-  String get adminDriverVehicleAssignedDriverEmpty => 'Sem motorista atribuído';
-
-  @override
-  String get adminDriverVehicleAssignSuccess => 'Atribuição guardada.';
-
-  @override
-  String get adminDriverVehicleAssignError =>
-      'Não foi possível guardar a atribuição.';
-
-  @override
-  String get adminDriverVehicleAssignAction => 'Atribuir viatura';
-
-  @override
-  String get adminDriverVehicleAssignTitle => 'Atribuir viatura';
-
-  @override
-  String get adminDriverVehicleAssignDescription =>
-      'Escolha uma viatura ativa para este motorista.';
-
-  @override
-  String get adminDriverVehicleAssignDriverAction => 'Atribuir motorista';
-
-  @override
-  String get adminDriverVehicleAssignDriverTitle => 'Atribuir motorista';
-
-  @override
-  String get adminDriverVehicleAssignDriverDescription =>
-      'Escolha um motorista para esta viatura.';
-
-  @override
-  String get adminDriverVehicleSelectVehicleEmpty => 'Sem viaturas ativas.';
-
-  @override
-  String get adminDriverVehicleSelectDriverEmpty => 'Sem motoristas disponíveis.';
-
-  @override
-  String adminDriverVehicleAssignedVehicle(Object vehicleId) {
-    return 'Viatura: $vehicleId';
-  }
-
-  @override
-  String get adminDriverVehicleAssignedVehicleEmpty => 'Sem viatura atribuída';
-
-  @override
-  String adminDriverVehicleAssignedDriver(Object driverName) {
-    return 'Motorista: $driverName';
-  }
-
-  @override
-  String get adminDriverVehicleAssignedDriverEmpty => 'Sem motorista atribuído';
-
-  @override
-  String get adminDriverVehicleAssignSuccess => 'Atribuição guardada.';
-
-  @override
-  String get adminDriverVehicleAssignError =>
-      'Não foi possível guardar a atribuição.';
-
-  @override
   String get adminFleetTitle => 'Frota';
 
   @override
@@ -2363,7 +2103,138 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminEventsSuccess => 'Evento agendado com sucesso.';
 
   @override
+  String get adminDriverVehicleAssignAction => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignTitle => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignDescription =>
+      'Escolha uma viatura ativa para este motorista.';
+
+  @override
+  String get adminDriverVehicleAssignDriverAction => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverTitle => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverDescription =>
+      'Escolha um motorista para esta viatura.';
+
+  @override
+  String get adminDriverVehicleSelectVehicleEmpty => 'Sem viaturas ativas.';
+
+  @override
+  String get adminDriverVehicleSelectDriverEmpty =>
+      'Sem motoristas disponíveis.';
+
+  @override
+  String adminDriverVehicleAssignedVehicle(Object vehicleId) {
+    return 'Viatura: $vehicleId';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedVehicleEmpty => 'Sem viatura atribuída';
+
+  @override
+  String adminDriverVehicleAssignedDriver(Object driverName) {
+    return 'Motorista: $driverName';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedDriverEmpty => 'Sem motorista atribuído';
+
+  @override
+  String get adminDriverVehicleAssignSuccess => 'Atribuição guardada.';
+
+  @override
+  String get adminDriverVehicleAssignError =>
+      'Não foi possível guardar a atribuição.';
+
+  @override
   String get closeActionLabel => 'Fechar';
+
+  @override
+  String get adminUsersDeleteAction => 'Apagar utilizador';
+
+  @override
+  String get adminUsersDeleteTitle => 'Apagar utilizador';
+
+  @override
+  String get adminUsersDeleteDescription =>
+      'Este utilizador será removido da autenticação e do Firestore. Esta ação não pode ser revertida.';
+
+  @override
+  String get adminUsersDeleteCancel => 'Cancelar';
+
+  @override
+  String get adminUsersDeleteConfirm => 'Apagar';
+
+  @override
+  String get adminUsersDeleteSuccess => 'Utilizador apagado.';
+
+  @override
+  String get adminTransportTypesTitle => 'Tipos de transporte';
+
+  @override
+  String get adminTransportTypesDescription =>
+      'Crie e faça gestão dos tipos disponíveis.';
+
+  @override
+  String get adminTransportTypesHeadline => 'Tipos de transporte';
+
+  @override
+  String get adminTransportTypesPrimaryAction => 'Adicionar tipo';
+
+  @override
+  String get adminTransportTypesListTitle => 'Tipos registados';
+
+  @override
+  String get adminTransportTypesEmptyTitle => 'Sem tipos registados.';
+
+  @override
+  String get adminTransportTypesEmptyDescription =>
+      'Adicione o primeiro tipo de transporte.';
+
+  @override
+  String get adminTransportTypesLoadingMessage => 'A carregar tipos...';
+
+  @override
+  String get adminTransportTypesLoadErrorTitle =>
+      'Não foi possível carregar os tipos.';
+
+  @override
+  String get adminTransportTypesLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminTransportTypesCreateTitle => 'Novo tipo de transporte';
+
+  @override
+  String get adminTransportTypesIdLabel => 'Identificador';
+
+  @override
+  String get adminTransportTypesNameLabel => 'Nome';
+
+  @override
+  String get adminTransportTypesDescriptionLabel => 'Descrição';
+
+  @override
+  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTransportTypesCreateAction => 'Criar tipo';
+
+  @override
+  String get adminTransportTypesMissingFieldsError =>
+      'Preencha os campos obrigatórios.';
+
+  @override
+  String get adminTransportTypesRequestFailedError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
 
   @override
   String get retryAction => 'Tentar novamente';
@@ -4468,7 +4339,138 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminEventsSuccess => 'Evento agendado com sucesso.';
 
   @override
+  String get adminDriverVehicleAssignAction => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignTitle => 'Atribuir viatura';
+
+  @override
+  String get adminDriverVehicleAssignDescription =>
+      'Escolha uma viatura ativa para este motorista.';
+
+  @override
+  String get adminDriverVehicleAssignDriverAction => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverTitle => 'Atribuir motorista';
+
+  @override
+  String get adminDriverVehicleAssignDriverDescription =>
+      'Escolha um motorista para esta viatura.';
+
+  @override
+  String get adminDriverVehicleSelectVehicleEmpty => 'Sem viaturas ativas.';
+
+  @override
+  String get adminDriverVehicleSelectDriverEmpty =>
+      'Sem motoristas disponíveis.';
+
+  @override
+  String adminDriverVehicleAssignedVehicle(Object vehicleId) {
+    return 'Viatura: $vehicleId';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedVehicleEmpty => 'Sem viatura atribuída';
+
+  @override
+  String adminDriverVehicleAssignedDriver(Object driverName) {
+    return 'Motorista: $driverName';
+  }
+
+  @override
+  String get adminDriverVehicleAssignedDriverEmpty => 'Sem motorista atribuído';
+
+  @override
+  String get adminDriverVehicleAssignSuccess => 'Atribuição guardada.';
+
+  @override
+  String get adminDriverVehicleAssignError =>
+      'Não foi possível guardar a atribuição.';
+
+  @override
   String get closeActionLabel => 'Fechar';
+
+  @override
+  String get adminUsersDeleteAction => 'Apagar utilizador';
+
+  @override
+  String get adminUsersDeleteTitle => 'Apagar utilizador';
+
+  @override
+  String get adminUsersDeleteDescription =>
+      'Este utilizador será removido da autenticação e do Firestore. Esta ação não pode ser revertida.';
+
+  @override
+  String get adminUsersDeleteCancel => 'Cancelar';
+
+  @override
+  String get adminUsersDeleteConfirm => 'Apagar';
+
+  @override
+  String get adminUsersDeleteSuccess => 'Utilizador apagado.';
+
+  @override
+  String get adminTransportTypesTitle => 'Tipos de transporte';
+
+  @override
+  String get adminTransportTypesDescription =>
+      'Crie e faça gestão dos tipos disponíveis.';
+
+  @override
+  String get adminTransportTypesHeadline => 'Tipos de transporte';
+
+  @override
+  String get adminTransportTypesPrimaryAction => 'Adicionar tipo';
+
+  @override
+  String get adminTransportTypesListTitle => 'Tipos registados';
+
+  @override
+  String get adminTransportTypesEmptyTitle => 'Sem tipos registados.';
+
+  @override
+  String get adminTransportTypesEmptyDescription =>
+      'Adicione o primeiro tipo de transporte.';
+
+  @override
+  String get adminTransportTypesLoadingMessage => 'A carregar tipos...';
+
+  @override
+  String get adminTransportTypesLoadErrorTitle =>
+      'Não foi possível carregar os tipos.';
+
+  @override
+  String get adminTransportTypesLoadErrorAction => 'Tentar novamente';
+
+  @override
+  String get adminTransportTypesCreateTitle => 'Novo tipo de transporte';
+
+  @override
+  String get adminTransportTypesIdLabel => 'Identificador';
+
+  @override
+  String get adminTransportTypesNameLabel => 'Nome';
+
+  @override
+  String get adminTransportTypesDescriptionLabel => 'Descrição';
+
+  @override
+  String get adminTransportTypesMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTransportTypesCreateAction => 'Criar tipo';
+
+  @override
+  String get adminTransportTypesMissingFieldsError =>
+      'Preencha os campos obrigatórios.';
+
+  @override
+  String get adminTransportTypesRequestFailedError =>
+      'Não foi possível guardar. Tente novamente.';
+
+  @override
+  String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
 
   @override
   String get retryAction => 'Tentar novamente';

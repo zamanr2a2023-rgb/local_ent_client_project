@@ -316,7 +316,7 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
                 ref.watch(adminDriverVehicleAssignmentControllerProvider);
             final drivers = driversAsync.maybeWhen(
               data: (items) => items,
-              orElse: () => const [],
+              orElse: () => const <AdminUser>[],
             );
             return AdminAssignDriverSheet(
               vehicle: vehicle,

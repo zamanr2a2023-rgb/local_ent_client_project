@@ -10,6 +10,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../auth/domain/entities/profile_role.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
@@ -327,7 +328,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             final vehicles = vehiclesAsync.maybeWhen(
               data: (items) =>
                   items.where((vehicle) => vehicle.isActive).toList(),
-              orElse: () => const [],
+              orElse: () => const <Vehicle>[],
             );
             return AdminAssignVehicleSheet(
               driver: driver,
