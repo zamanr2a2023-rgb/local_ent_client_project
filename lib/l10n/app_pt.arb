@@ -158,6 +158,7 @@
   "driverIncomingRequestLoadError": "Não foi possível carregar pedidos atribuídos.",
   "driverIncomingRequestRouteError": "Não foi possível calcular a estimativa.",
   "driverIncomingRequestActionError": "Não foi possível atualizar o pedido.",
+  "driverIncomingRequestExpired": "Este pedido já expirou.",
   "driverActiveTripPickupLabel": "Local de recolha",
   "driverActiveTripRouteLabel": "Rota até à recolha",
   "driverActiveTripRouteLoading": "A calcular rota...",

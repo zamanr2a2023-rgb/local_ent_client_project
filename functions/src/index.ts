@@ -45,7 +45,7 @@ const firestore = admin.firestore();
 const realtimeDb = admin.database();
 const messaging = admin.messaging();
 
-const ASSIGNMENT_TIMEOUT_MS = 3 * 60 * 1000;
+const ASSIGNMENT_TIMEOUT_MS = 5 * 60 * 1000;
 const RESERVATION_ACTIVATION_HOUR = 5;
 const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;

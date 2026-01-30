@@ -1093,6 +1093,12 @@ abstract class AppLocalizations {
   /// **'Não foi possível atualizar o pedido.'**
   String get driverIncomingRequestActionError;
 
+  /// No description provided for @driverIncomingRequestExpired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Este pedido já expirou.'**
+  String get driverIncomingRequestExpired;
+
   /// No description provided for @driverActiveTripPickupLabel.
   ///
   /// In pt_PT, this message translates to:

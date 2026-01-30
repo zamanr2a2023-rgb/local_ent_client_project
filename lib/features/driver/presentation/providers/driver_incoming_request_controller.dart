@@ -13,13 +13,17 @@ import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/accept_assigned_trip.dart';
 import '../../../trips/domain/usecases/decline_assigned_trip.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
+import '../../../trips/domain/usecases/is_assignment_window_open.dart';
 import '../../../trips/domain/usecases/watch_incoming_trip_for_driver.dart';
+import '../../../../core/time/clock.dart';
+import '../../../../core/time/providers/clock_provider.dart';
 
 enum DriverIncomingRequestErrorType {
   missingDriverId,
   loadFailed,
   routeFailed,
   actionFailed,
+  requestExpired,
 }
 
 class DriverIncomingRequestState {
@@ -75,7 +79,10 @@ class DriverIncomingRequestController
     required this.getTripRoute,
     required this.acceptAssignedTrip,
     required this.declineAssignedTrip,
-  }) : super(DriverIncomingRequestState.initial()) {
+    required this.isAssignmentWindowOpen,
+    Clock? clock,
+  })  : clock = clock ?? SystemClock(),
+        super(DriverIncomingRequestState.initial()) {
     _listenToAuthChanges();
   }
 
@@ -85,6 +92,8 @@ class DriverIncomingRequestController
   final GetTripRoute getTripRoute;
   final AcceptAssignedTrip acceptAssignedTrip;
   final DeclineAssignedTrip declineAssignedTrip;
+  final IsAssignmentWindowOpen isAssignmentWindowOpen;
+  final Clock clock;
 
   StreamSubscription<Trip?>? _subscription;
   StreamSubscription? _authSubscription;
@@ -208,6 +217,19 @@ class DriverIncomingRequestController
     if (trip == null || driverId == null) {
       return;
     }
+    if (!isAssignmentWindowOpen(trip: trip, now: clock.now())) {
+      developer.log(
+        'Pedido expirado para a viagem ${trip.id}.',
+        name: 'DriverIncomingRequestController',
+      );
+      state = state.copyWith(
+        isActionLoading: false,
+        clearTrip: true,
+        clearRoute: true,
+        errorType: DriverIncomingRequestErrorType.requestExpired,
+      );
+      return;
+    }
     developer.log(
       'Motorista a aceitar viagem ${trip.id}.',
       name: 'DriverIncomingRequestController',
@@ -275,5 +297,7 @@ final driverIncomingRequestControllerProvider = StateNotifierProvider<
     getTripRoute: ref.watch(getTripRouteProvider),
     acceptAssignedTrip: ref.watch(acceptAssignedTripProvider),
     declineAssignedTrip: ref.watch(declineAssignedTripProvider),
+    isAssignmentWindowOpen: ref.watch(isAssignmentWindowOpenProvider),
+    clock: ref.watch(clockProvider),
   );
 });

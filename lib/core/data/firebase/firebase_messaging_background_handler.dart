@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import 'firebase_app_initializer.dart';
 
+@pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('FirebaseMessagingBackgroundHandler: mensagem recebida.');
   await const FirebaseAppInitializer().initialize();

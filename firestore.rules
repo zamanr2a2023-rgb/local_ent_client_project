@@ -122,6 +122,8 @@ service cloud.firestore {
 
     function isTripStatusUpdateValid() {
       return !tripChangedKeys().hasAny(['status'])
+        || (isTripClient()
+          && request.resource.data.status == 'CANCELLED_BY_CLIENT')
         || isTripStatusTransitionAllowed(
           resource.data.status,
           request.resource.data.status

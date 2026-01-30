@@ -31,17 +31,24 @@ class FirebaseMessagingInitializer {
       'A iniciar configuração de notificações.',
       name: 'FirebaseMessagingInitializer',
     );
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
+    final needsRuntimePermission =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android;
+    if (needsRuntimePermission) {
       developer.log(
-        'A solicitar permissões de notificações (iOS).',
+        'A solicitar permissões de notificações.',
         name: 'FirebaseMessagingInitializer',
       );
       await _messagingService.requestPermission();
     } else {
       developer.log(
-        'Permissões iOS não aplicáveis nesta plataforma.',
+        'Permissões de notificações não aplicáveis nesta plataforma.',
         name: 'FirebaseMessagingInitializer',
       );
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _messagingService.setForegroundPresentationOptions();
     }
 
     _currentToken = await _messagingService.getToken();

@@ -11,6 +11,7 @@ import '../repositories/trip_path_repository.dart';
 import '../repositories/trip_driver_contact_repository.dart';
 import '../services/trip_id_generator.dart';
 import '../services/trip_extension_window_policy.dart';
+import '../services/trip_assignment_acceptance_policy.dart';
 import '../services/trip_metering_tracker.dart';
 import '../services/trip_path_recorder.dart';
 import '../services/trip_state_machine.dart';
@@ -44,6 +45,7 @@ import '../usecases/build_trip_receipt.dart';
 import '../usecases/is_active_trip_state.dart';
 import '../usecases/is_trip_awaiting_assignment.dart';
 import '../usecases/is_trip_accepted_or_later.dart';
+import '../usecases/is_assignment_window_open.dart';
 import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
 import '../usecases/merge_geo_bounds.dart';
@@ -115,6 +117,11 @@ final tripExtensionWindowPolicyProvider = Provider<TripExtensionWindowPolicy>((
   ref,
 ) {
   return TripExtensionWindowPolicy();
+});
+
+final tripAssignmentAcceptancePolicyProvider =
+    Provider<TripAssignmentAcceptancePolicy>((ref) {
+  return TripAssignmentAcceptancePolicy();
 });
 
 final tripCancellationPolicyProvider = Provider<TripCancellationPolicy>((ref) {
@@ -262,6 +269,12 @@ final getExtensionWindowRemainingProvider =
       );
     });
 
+final isAssignmentWindowOpenProvider = Provider<IsAssignmentWindowOpen>((ref) {
+  return IsAssignmentWindowOpen(
+    ref.watch(tripAssignmentAcceptancePolicyProvider),
+  );
+});
+
 final formatExtensionCountdownProvider = Provider<FormatExtensionCountdown>((
   ref,
 ) {
@@ -274,7 +287,11 @@ final cancelTripProvider = Provider<CancelTrip>((ref) {
 
 final watchIncomingTripForDriverProvider = Provider<WatchIncomingTripForDriver>(
   (ref) {
-    return WatchIncomingTripForDriver(ref.watch(tripRepositoryProvider));
+    return WatchIncomingTripForDriver(
+      ref.watch(tripRepositoryProvider),
+      ref.watch(isAssignmentWindowOpenProvider),
+      ref.watch(clockProvider),
+    );
   },
 );
 

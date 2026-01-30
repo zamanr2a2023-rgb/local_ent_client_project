@@ -198,6 +198,8 @@ class DriverHomeScreen extends ConsumerWidget {
         return l10n.driverIncomingRequestRouteError;
       case DriverIncomingRequestErrorType.actionFailed:
         return l10n.driverIncomingRequestActionError;
+      case DriverIncomingRequestErrorType.requestExpired:
+        return l10n.driverIncomingRequestExpired;
     }
   }
 

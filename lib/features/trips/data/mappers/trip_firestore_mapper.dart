@@ -141,6 +141,7 @@ class TripFirestoreMapper {
       createdAt: _mapDate(json['createdAt']),
       requestedAt: _mapDate(json['requestedAt']),
       acceptedAt: _mapDate(json['acceptedAt']),
+      driverAssignedAt: _mapDate(json['driverAssignedAt']),
       arrivedAt: _mapDate(json['arrivedAt']),
       startedAt: _mapDate(json['startedAt']),
       arrivedDestinationAt: _mapDate(json['arrivedDestinationAt']),

@@ -564,6 +564,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar o pedido.';
 
   @override
+  String get driverIncomingRequestExpired => 'Este pedido já expirou.';
+
+  @override
   String get driverActiveTripPickupLabel => 'Local de recolha';
 
   @override
@@ -2798,6 +2801,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverIncomingRequestActionError =>
       'Não foi possível atualizar o pedido.';
+
+  @override
+  String get driverIncomingRequestExpired => 'Este pedido já expirou.';
 
   @override
   String get driverActiveTripPickupLabel => 'Local de recolha';

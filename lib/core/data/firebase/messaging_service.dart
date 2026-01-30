@@ -46,6 +46,17 @@ class MessagingService {
     return settings;
   }
 
+  Future<void> setForegroundPresentationOptions() async {
+    debugPrint(
+      'MessagingService: a configurar apresentação em primeiro plano.',
+    );
+    await _messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+  }
+
   Future<String?> registerToken(
     Future<void> Function(String token) onRegister,
   ) async {
