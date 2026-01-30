@@ -99,7 +99,7 @@ class DriverHomeScreen extends ConsumerWidget {
                       )
                     : null,
               )
-            : Padding(
+            : SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.s24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

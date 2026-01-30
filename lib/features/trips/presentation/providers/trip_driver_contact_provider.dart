@@ -13,6 +13,17 @@ class TripDriverContactRequest {
     required this.tripId,
     required this.driverId,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TripDriverContactRequest &&
+          runtimeType == other.runtimeType &&
+          tripId == other.tripId &&
+          driverId == other.driverId;
+
+  @override
+  int get hashCode => Object.hash(tripId, driverId);
 }
 
 final tripDriverContactProvider =

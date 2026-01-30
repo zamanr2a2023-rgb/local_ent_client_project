@@ -27,10 +27,6 @@ class LogoutUser {
   final CleanupDriverSession _cleanupDriverSession;
   final RemoveNotificationToken _removeNotificationToken;
   bool _isRunning = false;
-  static const Duration _roleTimeout = Duration(seconds: 5);
-  static const Duration _cleanupTimeout = Duration(seconds: 5);
-  static const Duration _signOutTimeout = Duration(seconds: 6);
-  static const Duration _tokenTimeout = Duration(seconds: 5);
 
   Future<void> call() async {
     if (_isRunning) {
@@ -45,23 +41,23 @@ class LogoutUser {
     try {
       if (userId == null) {
         developer.log(
-          'Sem utilizador autenticado para terminar sessão.',
-          name: 'LogoutUser',
-        );
-        await _signOut().timeout(_signOutTimeout);
-        return;
-      }
-      ProfileRole? role;
-      try {
-        role = await _getProfileRole().timeout(_roleTimeout);
-      } on TimeoutException catch (error, stackTrace) {
-        developer.log(
-          'Timeout ao obter papel durante logout.',
-          name: 'LogoutUser',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      } catch (error, stackTrace) {
+        'Sem utilizador autenticado para terminar sessão.',
+        name: 'LogoutUser',
+      );
+      await _signOut();
+      return;
+    }
+    ProfileRole? role;
+    try {
+      role = await _getProfileRole();
+    } on TimeoutException catch (error, stackTrace) {
+      developer.log(
+        'Timeout ao obter papel durante logout.',
+        name: 'LogoutUser',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } catch (error, stackTrace) {
         developer.log(
           'Falha ao obter papel durante logout.',
           name: 'LogoutUser',
@@ -75,7 +71,7 @@ class LogoutUser {
           name: 'LogoutUser',
         );
         try {
-          await _cleanupDriverSession(userId).timeout(_cleanupTimeout);
+          await _cleanupDriverSession(userId);
         } on TimeoutException catch (error, stackTrace) {
           developer.log(
             'Timeout ao limpar sessão do motorista.',
@@ -97,7 +93,7 @@ class LogoutUser {
         name: 'LogoutUser',
       );
       try {
-        await _removeNotificationToken(userId: userId).timeout(_tokenTimeout);
+        await _removeNotificationToken(userId: userId);
       } on TimeoutException catch (error, stackTrace) {
         developer.log(
           'Timeout ao remover token de notificações.',
@@ -113,7 +109,7 @@ class LogoutUser {
           stackTrace: stackTrace,
         );
       }
-      await _signOut().timeout(_signOutTimeout);
+      await _signOut();
     } finally {
       _isRunning = false;
     }
