@@ -215,75 +215,99 @@ class _AuditFiltersCard extends StatelessWidget {
             style: AppTypography.title,
           ),
           const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.s16,
-            runSpacing: AppSpacing.s16,
-            children: [
-              SizedBox(
-                width: 240,
-                child: DropdownButtonFormField<AuditActionType?>(
-                  key: ValueKey(filter.actionType),
-                  initialValue: filter.actionType,
-                  decoration: InputDecoration(
-                    labelText: l10n.adminAuditFiltersActionTypeLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.adminAuditFiltersActionTypeAll),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 520;
+              final actionWidth =
+                  isNarrow ? constraints.maxWidth : 240.0;
+              final dateWidth = isNarrow ? constraints.maxWidth : 280.0;
+              final adminWidth =
+                  isNarrow ? constraints.maxWidth : 240.0;
+              return Wrap(
+                spacing: AppSpacing.s16,
+                runSpacing: AppSpacing.s16,
+                children: [
+                  SizedBox(
+                    width: actionWidth,
+                    child: DropdownButtonFormField<AuditActionType?>(
+                      key: ValueKey(filter.actionType),
+                      initialValue: filter.actionType,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.adminAuditFiltersActionTypeLabel,
+                        border: const OutlineInputBorder(),
                       ),
-                      DropdownMenuItem(
-                        value: AuditActionType.balanceAdjustment,
-                        child: Text(l10n.adminAuditFiltersActionTypeBalance),
-                      ),
-                      DropdownMenuItem(
-                        value: AuditActionType.tariffEdit,
-                        child: Text(l10n.adminAuditFiltersActionTypeTariff),
-                      ),
-                      DropdownMenuItem(
-                        value: AuditActionType.tripSurcharge,
-                        child: Text(l10n.adminAuditFiltersActionTypeSurcharge),
-                      ),
-                    ],
-                  onChanged: onActionTypeChanged,
-                ),
-              ),
-              SizedBox(
-                width: 280,
-                child: OutlinedButton(
-                  onPressed: onDateRangeTap,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.adminAuditFiltersDateLabel,
-                        style: AppTypography.caption,
-                      ),
-                      const SizedBox(height: AppSpacing.s4),
-                      Text(
-                        dateLabel,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textPrimary,
+                      items: [
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(
+                            l10n.adminAuditFiltersActionTypeAll,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
+                        DropdownMenuItem(
+                          value: AuditActionType.balanceAdjustment,
+                          child: Text(
+                            l10n.adminAuditFiltersActionTypeBalance,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: AuditActionType.tariffEdit,
+                          child: Text(
+                            l10n.adminAuditFiltersActionTypeTariff,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: AuditActionType.tripSurcharge,
+                          child: Text(
+                            l10n.adminAuditFiltersActionTypeSurcharge,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                      onChanged: onActionTypeChanged,
+                    ),
+                  ),
+                  SizedBox(
+                    width: dateWidth,
+                    child: OutlinedButton(
+                      onPressed: onDateRangeTap,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.adminAuditFiltersDateLabel,
+                            style: AppTypography.caption,
+                          ),
+                          const SizedBox(height: AppSpacing.s4),
+                          Text(
+                            dateLabel,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              SizedBox(
-                width: 240,
-                child: TextFormField(
-                  controller: adminController,
-                  decoration: InputDecoration(
-                    labelText: l10n.adminAuditFiltersAdminLabel,
-                    hintText: l10n.adminAuditFiltersAdminHint,
-                    border: const OutlineInputBorder(),
+                  SizedBox(
+                    width: adminWidth,
+                    child: TextFormField(
+                      controller: adminController,
+                      decoration: InputDecoration(
+                        labelText: l10n.adminAuditFiltersAdminLabel,
+                        hintText: l10n.adminAuditFiltersAdminHint,
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: onAdminChanged,
+                    ),
                   ),
-                  onChanged: onAdminChanged,
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ],
       ),

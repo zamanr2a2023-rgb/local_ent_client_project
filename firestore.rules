@@ -449,6 +449,16 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /balance_adjustments/{adjustmentId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /audit/{entryId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
     match /reservations/{reservationId} {
       allow read: if isAdmin()
         || (isSignedIn()
