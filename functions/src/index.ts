@@ -991,36 +991,6 @@ export const activateReservationsForDay = onSchedule(
   },
 );
 
-export const syncReservationScheduleFieldsOnCreate = onDocumentCreated(
-  {
-    document: "reservations/{reservationId}",
-    region: "europe-southwest1",
-  },
-  async (event) => {
-    const snapshot = event.data;
-    if (!snapshot) {
-      logger.warn("Reservation creation missing snapshot.");
-      return;
-    }
-    await syncReservationScheduleFields(snapshot);
-  },
-);
-
-export const syncReservationScheduleFieldsOnUpdate = onDocumentUpdated(
-  {
-    document: "reservations/{reservationId}",
-    region: "europe-southwest1",
-  },
-  async (event) => {
-    const snapshot = event.data?.after;
-    if (!snapshot) {
-      logger.warn("Reservation update missing snapshot.");
-      return;
-    }
-    await syncReservationScheduleFields(snapshot);
-  },
-);
-
 export const notifyDriverOnAdminEventCreation = onDocumentCreated(
   {
     document: "events/{eventId}",
@@ -1659,35 +1629,12 @@ async function hasOverlappingReservations(params: {
     window.start,
     RESERVATION_ACTIVATION_TIMEZONE,
   );
-  let snapshot = await firestore
+  const snapshot = await firestore
     .collection("reservations")
     .where("assignedDriverId", "==", driverId)
     .where("status", "in", ACTIVE_RESERVATION_STATUSES)
     .where("scheduledDayKey", "==", scheduledDayKey)
     .get();
-
-  if (snapshot.empty) {
-    const dayBounds = getDayBounds(window.start);
-    logger.info("Fallback to scheduledAt range for reservation overlap scan.", {
-      driverId,
-      scheduledDayKey,
-    });
-    snapshot = await firestore
-      .collection("reservations")
-      .where("assignedDriverId", "==", driverId)
-      .where("status", "in", ACTIVE_RESERVATION_STATUSES)
-      .where(
-        "scheduledAt",
-        ">=",
-        admin.firestore.Timestamp.fromDate(dayBounds.start),
-      )
-      .where(
-        "scheduledAt",
-        "<",
-        admin.firestore.Timestamp.fromDate(dayBounds.end),
-      )
-      .get();
-  }
 
   for (const doc of snapshot.docs) {
     const reservationData = doc.data();
@@ -1757,14 +1704,6 @@ function isReservedInMemory(
         assignment.vehicleId === vehicleId) &&
       windowsOverlap(assignment.window, window),
   );
-}
-
-function getDayBounds(date: Date): ReservationWindow {
-  const start = new Date(date);
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 1);
-  return { start, end };
 }
 
 function parseCoordinates(payload: unknown): Coordinates | null {
@@ -2203,13 +2142,31 @@ async function createTripFromReservation(params: {
   let createdTripId: string | null = null;
   await firestore.runTransaction(async (transaction) => {
     const reservationSnapshot = await transaction.get(reservationRef);
-    const currentStatus = reservationSnapshot.data()?.status?.toString();
+    const reservationData = reservationSnapshot.data();
+    const currentStatus = reservationData?.status?.toString();
     if (currentStatus !== "scheduled") {
       logger.info("Reservation no longer scheduled.", {
         reservationId,
         currentStatus,
       });
       return;
+    }
+
+    const scheduledAt = reservationData?.scheduledAt?.toDate?.();
+    const scheduleUpdates: Record<string, unknown> = {};
+    if (scheduledAt instanceof Date) {
+      scheduleUpdates.scheduledDayKey = buildScheduledDayKey(
+        scheduledAt,
+        RESERVATION_ACTIVATION_TIMEZONE,
+      );
+      scheduleUpdates.scheduledMinutesLocal = buildScheduledMinutesLocal(
+        scheduledAt,
+        RESERVATION_ACTIVATION_TIMEZONE,
+      );
+    } else {
+      logger.warn("Reservation missing scheduledAt for schedule metadata.", {
+        reservationId,
+      });
     }
 
     transaction.set(tripRef, {
@@ -2244,6 +2201,7 @@ async function createTripFromReservation(params: {
       status: "pending",
       tripId,
       assignedDriverId,
+      ...scheduleUpdates,
       activatedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
@@ -2261,66 +2219,35 @@ async function markReservationFailed(params: {
 }): Promise<void> {
   const { reservationId, clientId, reason } = params;
   const reservationRef = firestore.doc(`reservations/${reservationId}`);
+  const reservationSnapshot = await reservationRef.get();
+  const scheduledAt = reservationSnapshot.data()?.scheduledAt?.toDate?.();
+  const scheduleUpdates: Record<string, unknown> = {};
+  if (scheduledAt instanceof Date) {
+    scheduleUpdates.scheduledDayKey = buildScheduledDayKey(
+      scheduledAt,
+      RESERVATION_ACTIVATION_TIMEZONE,
+    );
+    scheduleUpdates.scheduledMinutesLocal = buildScheduledMinutesLocal(
+      scheduledAt,
+      RESERVATION_ACTIVATION_TIMEZONE,
+    );
+  } else {
+    logger.warn("Reservation missing scheduledAt for failure metadata.", {
+      reservationId,
+    });
+  }
+
   await reservationRef.update({
     status: "failed",
     failureReason: reason,
     failedAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...scheduleUpdates,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
   logger.warn("Reservation marked as failed.", { reservationId, reason });
   if (clientId) {
     await notifyClientReservationFailed(clientId, reservationId);
   }
-}
-
-async function syncReservationScheduleFields(
-  snapshot: FirebaseFirestore.DocumentSnapshot,
-): Promise<void> {
-  const data = snapshot.data();
-  if (!data) {
-    logger.warn("Reservation snapshot missing data for schedule sync.", {
-      reservationId: snapshot.id,
-    });
-    return;
-  }
-
-  const scheduledAt = data.scheduledAt?.toDate?.();
-  if (!(scheduledAt instanceof Date)) {
-    logger.warn("Reservation missing scheduledAt for schedule sync.", {
-      reservationId: snapshot.id,
-    });
-    return;
-  }
-
-  const scheduledDayKey = buildScheduledDayKey(
-    scheduledAt,
-    RESERVATION_ACTIVATION_TIMEZONE,
-  );
-  const scheduledMinutesLocal = buildScheduledMinutesLocal(
-    scheduledAt,
-    RESERVATION_ACTIVATION_TIMEZONE,
-  );
-
-  const updates: Record<string, unknown> = {};
-  if (data.scheduledDayKey !== scheduledDayKey) {
-    updates.scheduledDayKey = scheduledDayKey;
-  }
-  if (data.scheduledMinutesLocal !== scheduledMinutesLocal) {
-    updates.scheduledMinutesLocal = scheduledMinutesLocal;
-  }
-
-  if (Object.keys(updates).length === 0) {
-    return;
-  }
-
-  await snapshot.ref.update({
-    ...updates,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
-  logger.info("Reservation schedule fields synced.", {
-    reservationId: snapshot.id,
-    updates,
-  });
 }
 
 function isAfterReservationActivation(date: Date, timeZone: string): boolean {
