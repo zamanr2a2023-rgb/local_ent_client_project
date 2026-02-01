@@ -10,10 +10,15 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/domain/entities/profile_role.dart';
+import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../client/domain/entities/balance.dart';
 import '../../../client/domain/entities/balance_impact.dart';
 import '../../../client/domain/providers/client_domain_providers.dart';
 import '../../../client/presentation/providers/client_balance_provider.dart';
+import '../../../admin/presentation/providers/admin_balance_adjustment_controller.dart';
+import '../../../admin/presentation/providers/admin_balance_adjustment_state.dart';
+import '../../../admin/presentation/widgets/admin_balance_adjustment_sheet.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_event.dart';
@@ -38,6 +43,33 @@ class ClientTripDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final profileState = ref.watch(currentUserProfileProvider);
+    final currentUserId = profileState.maybeWhen(
+      data: (profile) => profile?.uid,
+      orElse: () => null,
+    );
+    final isAdmin = profileState.maybeWhen(
+      data: (profile) => profile?.role == ProfileRole.admin,
+      orElse: () => false,
+    );
+    if (isAdmin) {
+      ref.listen(adminBalanceAdjustmentControllerProvider, (previous, next) {
+        if (next.status == AdminBalanceAdjustmentStatus.success) {
+          _showSnackBar(
+            context,
+            l10n.adminBalancesAdjustSuccess,
+            isError: false,
+          );
+          ref.read(adminBalanceAdjustmentControllerProvider.notifier).reset();
+        }
+        if (next.status == AdminBalanceAdjustmentStatus.error) {
+          final message =
+              _adjustmentErrorMessage(l10n, next.error) ??
+              l10n.adminBalancesAdjustRequestFailed;
+          _showSnackBar(context, message, isError: true);
+        }
+      });
+    }
     final tripState = ref.watch(clientTripDetailProvider(tripId));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.clientTripDetailTitle)),
@@ -58,6 +90,9 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final shouldShowReceipt = shouldShowPaymentStatus && payment.isPaid;
           final TripReceipt? receipt = shouldShowReceipt
               ? ref.watch(buildTripReceiptProvider)(trip)
+              : null;
+          final retryActorId = payment.isFailed
+              ? (isAdmin ? currentUserId : trip.participants.clientId)
               : null;
           final routeState = ref.watch(clientTripRouteProvider(tripId));
           final eventsState = ref.watch(clientTripEventsProvider(tripId));
@@ -113,10 +148,36 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   failedTitle: l10n.tripPaymentFailedTitle,
                   failedMessage: l10n.tripPaymentFailedMessage,
                   retryLabel: l10n.tripPaymentRetryAction,
-                  onRetry: payment.isFailed
-                      ? () => _retryPayment(context, ref, trip)
-                      : null,
+                  onRetry: retryActorId == null
+                      ? null
+                      : () => _retryPayment(
+                            context,
+                            ref,
+                            trip,
+                            actorId: retryActorId,
+                          ),
                 ),
+              if (isAdmin) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _AdminActionsCard(
+                  onRetryPayment: retryActorId == null
+                      ? null
+                      : () => _retryPayment(
+                            context,
+                            ref,
+                            trip,
+                            actorId: retryActorId,
+                          ),
+                  onAdjustBalance: trip.participants.clientId.isEmpty
+                      ? null
+                      : () => _openBalanceAdjustmentSheet(
+                            context,
+                            ref,
+                            clientId: trip.participants.clientId,
+                            clientName: l10n.adminBalancesAnonymousClient,
+                          ),
+                ),
+              ],
               if (shouldShowReceipt && receipt != null) ...[
                 _TripReceiptSection(
                   title: l10n.clientTripDetailReceiptTitle,
@@ -173,8 +234,19 @@ class ClientTripDetailScreen extends ConsumerWidget {
   Future<void> _retryPayment(
     BuildContext context,
     WidgetRef ref,
-    Trip trip,
-  ) async {
+    Trip trip, {
+    required String? actorId,
+  }) async {
+    if (!trip.payment.isFailed) {
+      return;
+    }
+    if (actorId == null || actorId.trim().isEmpty) {
+      developer.log(
+        'Actor em falta para reprocessar pagamento da viagem ${trip.id}.',
+        name: 'ClientTripDetailScreen',
+      );
+      return;
+    }
     final clientId = trip.participants.clientId;
     if (clientId.isEmpty) {
       developer.log(
@@ -186,7 +258,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
     try {
       await ref.read(requestTripPaymentRetryProvider)(
         trip: trip,
-        actorId: clientId,
+        actorId: actorId,
       );
     } catch (error, stackTrace) {
       developer.log(
@@ -199,6 +271,88 @@ class ClientTripDetailScreen extends ConsumerWidget {
           SnackBar(content: Text(AppLocalizations.of(context).tripPaymentRetryFailed)),
         );
       }
+    }
+  }
+
+  void _openBalanceAdjustmentSheet(
+    BuildContext context,
+    WidgetRef ref, {
+    required String clientId,
+    required String clientName,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final state = ref.watch(adminBalanceAdjustmentControllerProvider);
+            return AdminBalanceAdjustmentSheet(
+              clientName: clientName,
+              clientId: clientId,
+              isSubmitting: state.isLoading,
+              errorMessage: _adjustmentErrorMessage(
+                AppLocalizations.of(context),
+                state.error,
+              ),
+              onSubmit: ({
+                required String amountText,
+                required String reason,
+                required bool isCredit,
+              }) {
+                return ref
+                    .read(
+                      adminBalanceAdjustmentControllerProvider.notifier,
+                    )
+                    .submitAdjustment(
+                      clientId: clientId,
+                      amountText: amountText,
+                      reason: reason,
+                      isCredit: isCredit,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    required bool isError,
+  }) {
+    final color = isError
+        ? Theme.of(context).colorScheme.error
+        : Theme.of(context).colorScheme.primary;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: color,
+      ),
+    );
+  }
+
+  String? _adjustmentErrorMessage(
+    AppLocalizations l10n,
+    AdminBalanceAdjustmentError? error,
+  ) {
+    switch (error) {
+      case AdminBalanceAdjustmentError.missingFields:
+        return l10n.adminBalancesAdjustMissingFields;
+      case AdminBalanceAdjustmentError.invalidAmount:
+        return l10n.adminBalancesAdjustInvalidAmount;
+      case AdminBalanceAdjustmentError.missingAdmin:
+        return l10n.adminBalancesAdjustMissingAdmin;
+      case AdminBalanceAdjustmentError.requestFailed:
+        return l10n.adminBalancesAdjustRequestFailed;
+      case null:
+        return null;
     }
   }
 
@@ -329,6 +483,54 @@ class _PaymentStatusCard extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AdminActionsCard extends StatelessWidget {
+  const _AdminActionsCard({
+    required this.onRetryPayment,
+    required this.onAdjustBalance,
+  });
+
+  final VoidCallback? onRetryPayment;
+  final VoidCallback? onAdjustBalance;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.adminBalancesTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: onRetryPayment,
+              child: Text(l10n.tripPaymentRetryAction),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: onAdjustBalance,
+              child: Text(l10n.adminBalancesAdjustAction),
+            ),
+          ),
         ],
       ),
     );

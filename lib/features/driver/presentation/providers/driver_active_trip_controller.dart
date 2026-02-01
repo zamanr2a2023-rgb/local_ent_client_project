@@ -312,6 +312,12 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
             timestamp: location.updatedAt ?? DateTime.now(),
           ),
         );
+      } else {
+        developer.log(
+          'Localização do motorista indisponível para ${trip.id} '
+          '(estado ${trip.state.name}).',
+          name: 'DriverActiveTripController',
+        );
       }
       _refreshRoute(trip, location);
     }

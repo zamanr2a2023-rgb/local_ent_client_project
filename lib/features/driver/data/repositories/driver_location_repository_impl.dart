@@ -40,7 +40,9 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
       final now = DateTime.now();
       if (now.difference(lastUpdate) > _staleThreshold) {
         developer.log(
-          'Localização do condutor $driverId está desatualizada.',
+          'Localização do condutor $driverId está desatualizada '
+          '(última: ${lastUpdate.toIso8601String()}, '
+          'agora: ${now.toIso8601String()}).',
           name: 'DriverLocationRepositoryImpl',
         );
         return null;

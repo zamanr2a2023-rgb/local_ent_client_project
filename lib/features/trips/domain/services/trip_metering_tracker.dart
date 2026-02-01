@@ -50,6 +50,12 @@ class TripMeteringTracker {
         name: 'TripMeteringTracker',
       );
     }
+    final lastUpdatedAt = trip.meteringSnapshot?.lastUpdatedAt;
+    developer.log(
+      'Estado da viagem ${trip.id}: ${trip.state.name}. '
+      'Metering atualizado em: ${lastUpdatedAt?.toIso8601String() ?? 'n/a'}.',
+      name: 'TripMeteringTracker',
+    );
 
     if (trip.state == TripState.driverArrived) {
       _cancelExtensionTimer();
@@ -99,6 +105,12 @@ class TripMeteringTracker {
     final trip = _trip;
     if (trip == null || trip.state != TripState.inTrip) {
       _lastLocation = location;
+      if (trip != null) {
+        developer.log(
+          'Ignorar localização para ${trip.id} em estado ${trip.state.name}.',
+          name: 'TripMeteringTracker',
+        );
+      }
       return;
     }
     final lastLocation = _lastLocation;
@@ -276,6 +288,12 @@ class TripMeteringTracker {
       estimatedCostCents: estimatedCostCents,
       activeMultiplierId: _activeMultiplierId,
       lastUpdatedAt: now,
+    );
+    developer.log(
+      'Persistir metering ${trip.id}: '
+      'min=${snapshot.totalMinutes}, espera=${snapshot.totalWaitMinutes}, '
+      'km=${snapshot.totalDistanceKm.toStringAsFixed(3)}.',
+      name: 'TripMeteringTracker',
     );
     try {
       await _tripRepository.updateTripMeteringSnapshot(

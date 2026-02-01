@@ -64,9 +64,9 @@ class DriverTripDetailScreen extends ConsumerWidget {
               ],
               const SizedBox(height: AppSpacing.s16),
               _TotalsCard(
-                totalMinutes: data.receipt.totalMinutes,
-                totalWaitMinutes: data.receipt.totalWaitMinutes,
-                totalDistanceKm: data.receipt.totalDistanceKm,
+                totalMinutes: data.totalMinutes,
+                totalWaitMinutes: data.totalWaitMinutes,
+                totalDistanceKm: data.totalDistanceKm,
               ),
               const SizedBox(height: AppSpacing.s16),
               _TimelineCard(timeline: data.timeline),
