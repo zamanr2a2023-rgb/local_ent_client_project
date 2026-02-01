@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
@@ -181,6 +182,15 @@ class DriverIncomingRequestController
       clearRoute: true,
       clearError: true,
     );
+    if (!_isInForeground()) {
+      state = state.copyWith(
+        isLoading: false,
+        trip: trip,
+        clearRoute: true,
+        clearError: true,
+      );
+      return;
+    }
     try {
       final route = await getTripRoute(
         origin: TripRoutePoint(
@@ -209,6 +219,11 @@ class DriverIncomingRequestController
         errorType: DriverIncomingRequestErrorType.routeFailed,
       );
     }
+  }
+
+  bool _isInForeground() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
   }
 
   Future<void> accept() async {

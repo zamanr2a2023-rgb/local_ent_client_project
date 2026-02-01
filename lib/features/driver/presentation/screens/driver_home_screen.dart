@@ -1,7 +1,9 @@
 import 'dart:developer' as developer;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 
@@ -11,12 +13,10 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
-import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
-import '../../../driver/domain/providers/driver_domain_providers.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
@@ -31,7 +31,8 @@ import '../providers/driver_home_controller.dart';
 class DriverHomeScreen extends ConsumerWidget {
   const DriverHomeScreen({super.key});
 
-  static final _showActiveTripProvider = StateProvider<bool>((ref) => true);
+  static final driverDashboardOverrideProvider =
+      StateProvider<bool>((ref) => false);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,15 +40,11 @@ class DriverHomeScreen extends ConsumerWidget {
     final state = ref.watch(driverHomeControllerProvider);
     final controller = ref.read(driverHomeControllerProvider.notifier);
     final activeTripState = ref.watch(driverActiveTripControllerProvider);
-    final activeTripController =
-        ref.read(driverActiveTripControllerProvider.notifier);
     final incomingRequestState =
         ref.watch(driverIncomingRequestControllerProvider);
     final incomingRequestController =
         ref.read(driverIncomingRequestControllerProvider.notifier);
     final profileState = ref.watch(currentUserProfileProvider);
-    final headingCalculator =
-        ref.watch(driverMarkerHeadingCalculatorProvider);
     final activeTrip = activeTripState.trip;
     final isActiveTripState = ref.watch(isActiveTripStateProvider);
     final canShowActiveTrip = activeTrip != null
@@ -56,27 +53,28 @@ class DriverHomeScreen extends ConsumerWidget {
             paymentStatus: activeTrip.payment.status,
           )
         : false;
-    final showActiveTrip = ref.watch(_showActiveTripProvider);
-    final shouldShowActiveTrip = canShowActiveTrip && showActiveTrip;
+    final stayOnDashboard = ref.watch(driverDashboardOverrideProvider);
+
+    if (!canShowActiveTrip && stayOnDashboard) {
+      ref.read(driverDashboardOverrideProvider.notifier).state = false;
+    }
+
+    if (canShowActiveTrip && !stayOnDashboard) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final currentRoute = ModalRoute.of(context)?.settings.name;
+        if (currentRoute == '/driver/trip/current') {
+          return;
+        }
+        Navigator.of(context).pushReplacementNamed('/driver/trip/current');
+      });
+      return const _DriverTripRedirectLoading();
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.driverHomeTitle),
         actions: [
-          if (canShowActiveTrip)
-            IconButton(
-              tooltip: showActiveTrip
-                  ? l10n.driverHomeGoToDashboard
-                  : l10n.driverHomeGoToActiveTrip,
-              icon: Icon(
-                showActiveTrip ? Icons.dashboard_outlined : Icons.directions_car,
-              ),
-              onPressed: () {
-                ref.read(_showActiveTripProvider.notifier).state =
-                    !showActiveTrip;
-              },
-            ),
           _ProfileAvatar(profileState: profileState),
           IconButton(
             tooltip: l10n.driverTripsAction,
@@ -93,312 +91,154 @@ class DriverHomeScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: shouldShowActiveTrip
-            ? _ActiveTripBody(
-                tripState: activeTripState,
-                headingCalculator: headingCalculator,
-                onMarkArrived: activeTripController.markArrived,
-                onOpenNavigation: activeTripController.openPickupNavigation,
-                onStartTrip: activeTripController.beginTrip,
-                onMarkArrivedDestination:
-                    activeTripController.markArrivedDestination,
-                onRespondExtension: (isAccepted) =>
-                    activeTripController.respondToExtension(
-                  isAccepted: isAccepted,
-                ),
-                onOpenSurcharge: () => _handleDriverSurcharge(
-                  context,
-                  l10n,
-                  activeTripState,
-                  activeTripController,
-                ),
-                onCancelTrip: () => _handleDriverCancelTrip(
-                  context,
-                  l10n,
-                  activeTripState,
-                  activeTripController,
-                ),
-                errorMessage: activeTripState.errorType != null
-                    ? _activeTripErrorMessage(
-                        l10n,
-                        activeTripState.errorType!,
-                      )
-                    : null,
-              )
-            : SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.s24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.driverHomeHeadline,
-                      style: AppTypography.headline,
-                    ),
-                    const SizedBox(height: AppSpacing.s8),
-                    Text(
-                      l10n.driverHomeBody,
-                      style: AppTypography.body,
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
-                    _AvailabilityCard(
-                      isAvailable: state.isAvailable,
-                      isLoading: state.isLoading,
-                      helperText: state.isAvailable
-                          ? l10n.driverAvailabilityActiveHint
-                          : l10n.driverAvailabilityInactiveHint,
-                      onChanged: (value) => controller.toggleAvailability(value),
-                    ),
-                    if (incomingRequestState.trip != null) ...[
-                      const SizedBox(height: AppSpacing.s16),
-                      _IncomingTripCard(
-                        tripState: incomingRequestState,
-                        onAccept: incomingRequestState.isActionLoading
-                            ? null
-                            : incomingRequestController.accept,
-                        onDecline: incomingRequestState.isActionLoading
-                            ? null
-                            : incomingRequestController.decline,
-                      ),
-                    ],
-                    if (state.errorType != null) ...[
-                      const SizedBox(height: AppSpacing.s16),
-                      _ErrorCard(
-                        message: _errorMessage(l10n, state.errorType!),
-                      ),
-                    ],
-                    if (activeTripState.errorType != null) ...[
-                      const SizedBox(height: AppSpacing.s16),
-                      _ErrorCard(
-                        message: _activeTripErrorMessage(
-                          l10n,
-                          activeTripState.errorType!,
-                        ),
-                      ),
-                    ],
-                    if (incomingRequestState.errorType != null) ...[
-                      const SizedBox(height: AppSpacing.s16),
-                      _ErrorCard(
-                        message: _incomingRequestErrorMessage(
-                          l10n,
-                          incomingRequestState.errorType!,
-                        ),
-                      ),
-                    ],
-                    if (incomingRequestState.trip == null) ...[
-                      const SizedBox(height: AppSpacing.s24),
-                      _EmptyTripCard(
-                        title: l10n.driverNoActiveTripTitle,
-                        description: l10n.driverNoActiveTripBody,
-                      ),
-                    ],
-                  ],
-                ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.driverHomeHeadline,
+                style: AppTypography.headline,
               ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l10n.driverHomeBody,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              _AvailabilityCard(
+                isAvailable: state.isAvailable,
+                isLoading: state.isLoading,
+                helperText: state.isAvailable
+                    ? l10n.driverAvailabilityActiveHint
+                    : l10n.driverAvailabilityInactiveHint,
+                onChanged: (value) => controller.toggleAvailability(value),
+              ),
+              if (canShowActiveTrip && stayOnDashboard) ...[
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: l10n.driverHomeGoToActiveTrip,
+                  onPressed: () {
+                    ref
+                        .read(driverDashboardOverrideProvider.notifier)
+                        .state = false;
+                    Navigator.of(context)
+                        .pushReplacementNamed('/driver/trip/current');
+                  },
+                ),
+              ],
+              if (incomingRequestState.trip != null) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _IncomingTripCard(
+                  tripState: incomingRequestState,
+                  onAccept: incomingRequestState.isActionLoading
+                      ? null
+                      : incomingRequestController.accept,
+                  onDecline: incomingRequestState.isActionLoading
+                      ? null
+                      : incomingRequestController.decline,
+                ),
+              ],
+              if (state.errorType != null) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _ErrorCard(
+                  message: _errorMessage(l10n, state.errorType!),
+                ),
+              ],
+              if (activeTripState.errorType != null) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _ErrorCard(
+                  message: _activeTripErrorMessage(
+                    l10n,
+                    activeTripState.errorType!,
+                  ),
+                ),
+              ],
+              if (incomingRequestState.errorType != null) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _ErrorCard(
+                  message: _incomingRequestErrorMessage(
+                    l10n,
+                    incomingRequestState.errorType!,
+                  ),
+                ),
+              ],
+              if (incomingRequestState.trip == null) ...[
+                const SizedBox(height: AppSpacing.s24),
+                _EmptyTripCard(
+                  title: l10n.driverNoActiveTripTitle,
+                  description: l10n.driverNoActiveTripBody,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  String _errorMessage(AppLocalizations l10n, DriverHomeErrorType errorType) {
-    switch (errorType) {
-      case DriverHomeErrorType.missingDriverId:
-        return l10n.driverAvailabilityMissingDriverId;
-      case DriverHomeErrorType.loadFailed:
-        return l10n.driverAvailabilityLoadError;
-      case DriverHomeErrorType.updateFailed:
-        return l10n.driverAvailabilityUpdateError;
-      case DriverHomeErrorType.locationFailed:
-        return l10n.driverAvailabilityLocationError;
-    }
-  }
+}
 
-  String _incomingRequestErrorMessage(
-    AppLocalizations l10n,
-    DriverIncomingRequestErrorType errorType,
-  ) {
-    switch (errorType) {
-      case DriverIncomingRequestErrorType.missingDriverId:
-        return l10n.driverIncomingRequestMissingDriverId;
-      case DriverIncomingRequestErrorType.loadFailed:
-        return l10n.driverIncomingRequestLoadError;
-      case DriverIncomingRequestErrorType.routeFailed:
-        return l10n.driverIncomingRequestRouteError;
-      case DriverIncomingRequestErrorType.actionFailed:
-        return l10n.driverIncomingRequestActionError;
-      case DriverIncomingRequestErrorType.requestExpired:
-        return l10n.driverIncomingRequestExpired;
-    }
-  }
+class _DriverTripRedirectLoading extends StatelessWidget {
+  const _DriverTripRedirectLoading();
 
-  String _activeTripErrorMessage(
-    AppLocalizations l10n,
-    DriverActiveTripErrorType errorType,
-  ) {
-    switch (errorType) {
-      case DriverActiveTripErrorType.missingDriverId:
-        return l10n.driverActiveTripMissingDriverId;
-      case DriverActiveTripErrorType.loadFailed:
-        return l10n.driverActiveTripLoadError;
-      case DriverActiveTripErrorType.routeFailed:
-        return l10n.driverActiveTripRouteError;
-      case DriverActiveTripErrorType.actionFailed:
-        return l10n.driverActiveTripActionError;
-      case DriverActiveTripErrorType.locationFailed:
-        return l10n.driverActiveTripLocationError;
-    }
-  }
-
-  void _handleDriverCancelTrip(
-    BuildContext context,
-    AppLocalizations l10n,
-    DriverActiveTripState tripState,
-    DriverActiveTripController controller,
-  ) {
-    final trip = tripState.trip;
-    if (trip == null) {
-      return;
-    }
-    final reasonController = TextEditingController();
-    var showError = false;
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              title: Text(l10n.driverActiveTripCancelTitle),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.driverActiveTripCancelHint),
-                  const SizedBox(height: AppSpacing.s12),
-                  TextField(
-                    controller: reasonController,
-                    decoration: InputDecoration(
-                      labelText: l10n.driverActiveTripCancelReasonLabel,
-                      errorText: showError
-                          ? l10n.driverActiveTripCancelReasonError
-                          : null,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    maxLines: 2,
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.driverActiveTripCancelDismiss),
-                ),
-                TextButton(
-                  onPressed: () {
-                    final reason = reasonController.text.trim();
-                    if (reason.isEmpty) {
-                      setState(() {
-                        showError = true;
-                      });
-                      return;
-                    }
-                    Navigator.of(context).pop();
-                    controller.cancelActiveTrip(reason: reason);
-                  },
-                  child: Text(l10n.driverActiveTripCancelConfirm),
-                ),
-              ],
-            );
-          },
-        );
-      },
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: AppColors.background,
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
     );
   }
+}
 
-  void _handleDriverSurcharge(
-    BuildContext context,
-    AppLocalizations l10n,
-    DriverActiveTripState tripState,
-    DriverActiveTripController controller,
-  ) {
-    final trip = tripState.trip;
-    if (trip == null) {
-      return;
-    }
-    final amountController = TextEditingController();
-    final reasonController = TextEditingController();
-    var showAmountError = false;
-    var showReasonError = false;
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              title: Text(l10n.driverActiveTripSurchargeTitle),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.driverActiveTripSurchargeHint),
-                  const SizedBox(height: AppSpacing.s12),
-                  TextField(
-                    controller: amountController,
-                    decoration: InputDecoration(
-                      labelText: l10n.driverActiveTripSurchargeAmountLabel(
-                        CurrencyFormatter.defaultCurrencySymbol,
-                      ),
-                      errorText: showAmountError
-                          ? l10n.driverActiveTripSurchargeAmountError
-                          : null,
-                    ),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: AppSpacing.s12),
-                  TextField(
-                    controller: reasonController,
-                    decoration: InputDecoration(
-                      labelText: l10n.driverActiveTripSurchargeReasonLabel,
-                      errorText: showReasonError
-                          ? l10n.driverActiveTripSurchargeReasonError
-                          : null,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    maxLines: 2,
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.driverActiveTripSurchargeDismiss),
-                ),
-                TextButton(
-                  onPressed: () {
-                    final rawAmount = amountController.text.trim();
-                    final normalized = rawAmount.replaceAll(',', '.');
-                    final amountValue = double.tryParse(normalized);
-                    final reason = reasonController.text.trim();
-                    setState(() {
-                      showAmountError = amountValue == null || amountValue <= 0;
-                      showReasonError = reason.isEmpty;
-                    });
-                    if (showAmountError || showReasonError) {
-                      return;
-                    }
-                    Navigator.of(context).pop();
-                    controller.proposeSurcharge(
-                      amountCents: (amountValue! * 100).round(),
-                      reason: reason,
-                    );
-                  },
-                  child: Text(l10n.driverActiveTripSurchargeSubmit),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
+String _errorMessage(AppLocalizations l10n, DriverHomeErrorType errorType) {
+  switch (errorType) {
+    case DriverHomeErrorType.missingDriverId:
+      return l10n.driverAvailabilityMissingDriverId;
+    case DriverHomeErrorType.loadFailed:
+      return l10n.driverAvailabilityLoadError;
+    case DriverHomeErrorType.updateFailed:
+      return l10n.driverAvailabilityUpdateError;
+    case DriverHomeErrorType.locationFailed:
+      return l10n.driverAvailabilityLocationError;
+  }
+}
+
+String _incomingRequestErrorMessage(
+  AppLocalizations l10n,
+  DriverIncomingRequestErrorType errorType,
+) {
+  switch (errorType) {
+    case DriverIncomingRequestErrorType.missingDriverId:
+      return l10n.driverIncomingRequestMissingDriverId;
+    case DriverIncomingRequestErrorType.loadFailed:
+      return l10n.driverIncomingRequestLoadError;
+    case DriverIncomingRequestErrorType.routeFailed:
+      return l10n.driverIncomingRequestRouteError;
+    case DriverIncomingRequestErrorType.actionFailed:
+      return l10n.driverIncomingRequestActionError;
+    case DriverIncomingRequestErrorType.requestExpired:
+      return l10n.driverIncomingRequestExpired;
+  }
+}
+
+String _activeTripErrorMessage(
+  AppLocalizations l10n,
+  DriverActiveTripErrorType errorType,
+) {
+  switch (errorType) {
+    case DriverActiveTripErrorType.missingDriverId:
+      return l10n.driverActiveTripMissingDriverId;
+    case DriverActiveTripErrorType.loadFailed:
+      return l10n.driverActiveTripLoadError;
+    case DriverActiveTripErrorType.routeFailed:
+      return l10n.driverActiveTripRouteError;
+    case DriverActiveTripErrorType.actionFailed:
+      return l10n.driverActiveTripActionError;
+    case DriverActiveTripErrorType.locationFailed:
+      return l10n.driverActiveTripLocationError;
   }
 }
 
@@ -756,8 +596,9 @@ class _ExtensionRequestCard extends StatelessWidget {
   }
 }
 
-class _ActiveTripBody extends StatelessWidget {
-  const _ActiveTripBody({
+class ActiveTripBody extends StatelessWidget {
+  const ActiveTripBody({
+    super.key,
     required this.tripState,
     required this.headingCalculator,
     required this.onOpenNavigation,
@@ -1049,16 +890,21 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   TripRouteEstimate? _route;
   int? _polylinePointCount;
   LatLng? _pickup;
+  LatLng? _destination;
   LatLng? _driver;
   double? _driverHeading;
   BitmapDescriptor? _driverMarkerIcon;
   bool _isLoadingDriverIcon = false;
   bool _shouldRefreshDriverIcon = false;
+  BitmapDescriptor? _destinationMarkerIcon;
+  bool _isLoadingDestinationIcon = false;
+  bool _shouldRefreshDestinationIcon = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _loadDriverMarkerIconIfNeeded();
+    _loadDestinationMarkerIconIfNeeded();
   }
 
   @override
@@ -1082,10 +928,15 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       widget.trip.pickup.latitude,
       widget.trip.pickup.longitude,
     );
+    final destination = LatLng(
+      widget.trip.destination.latitude,
+      widget.trip.destination.longitude,
+    );
     if (widget.route != null) {
       _updateOverlaysIfNeeded(
         l10n: l10n,
         pickup: pickup,
+        destination: destination,
         driverLocation: widget.driverLocation,
         route: widget.route!,
       );
@@ -1093,6 +944,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       _updateOverlaysWithoutRoute(
         l10n: l10n,
         pickup: pickup,
+        destination: destination,
         driverLocation: widget.driverLocation,
       );
     }
@@ -1108,6 +960,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   void _updateOverlaysIfNeeded({
     required AppLocalizations l10n,
     required LatLng pickup,
+    required LatLng destination,
     required DriverLocation? driverLocation,
     required TripRouteEstimate route,
   }) {
@@ -1117,18 +970,23 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     final shouldUpdate = _route != route ||
         _polylinePointCount != route.polylinePoints.length ||
         !_samePosition(_pickup, pickup) ||
+        !_samePosition(_destination, destination) ||
         !_samePosition(_driver, driver) ||
         !_sameHeading(_driverHeading, driverLocation?.heading) ||
-        _shouldRefreshDriverIcon;
+        _shouldRefreshDriverIcon ||
+        _shouldRefreshDestinationIcon;
     if (!shouldUpdate) {
       return;
     }
     _route = route;
     _polylinePointCount = route.polylinePoints.length;
     _pickup = pickup;
+    _destination = destination;
     _driver = driver;
     _driverHeading = driverLocation?.heading;
     _shouldRefreshDriverIcon = false;
+    _shouldRefreshDestinationIcon = false;
+    final showDestination = _shouldShowDestinationMarker(widget.trip.state);
     _markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
@@ -1137,6 +995,15 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
           title: l10n.driverActiveTripPickupMarker,
         ),
       ),
+      if (showDestination)
+        Marker(
+          markerId: const MarkerId('destination'),
+          position: destination,
+          icon: _destinationMarkerIcon ?? BitmapDescriptor.defaultMarker,
+          infoWindow: InfoWindow(
+            title: l10n.clientDashboardCurrentTripDestinationLabel,
+          ),
+        ),
       if (driver != null)
         Marker(
           markerId: const MarkerId('driver'),
@@ -1175,6 +1042,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   void _updateOverlaysWithoutRoute({
     required AppLocalizations l10n,
     required LatLng pickup,
+    required LatLng destination,
     required DriverLocation? driverLocation,
   }) {
     final driver = driverLocation == null
@@ -1182,18 +1050,23 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         : LatLng(driverLocation.latitude, driverLocation.longitude);
     final shouldUpdate = _route != null ||
         !_samePosition(_pickup, pickup) ||
+        !_samePosition(_destination, destination) ||
         !_samePosition(_driver, driver) ||
         !_sameHeading(_driverHeading, driverLocation?.heading) ||
-        _shouldRefreshDriverIcon;
+        _shouldRefreshDriverIcon ||
+        _shouldRefreshDestinationIcon;
     if (!shouldUpdate) {
       return;
     }
     _route = null;
     _polylinePointCount = null;
     _pickup = pickup;
+    _destination = destination;
     _driver = driver;
     _driverHeading = driverLocation?.heading;
     _shouldRefreshDriverIcon = false;
+    _shouldRefreshDestinationIcon = false;
+    final showDestination = _shouldShowDestinationMarker(widget.trip.state);
     _markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
@@ -1202,6 +1075,15 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
           title: l10n.driverActiveTripPickupMarker,
         ),
       ),
+      if (showDestination)
+        Marker(
+          markerId: const MarkerId('destination'),
+          position: destination,
+          icon: _destinationMarkerIcon ?? BitmapDescriptor.defaultMarker,
+          infoWindow: InfoWindow(
+            title: l10n.clientDashboardCurrentTripDestinationLabel,
+          ),
+        ),
       if (driver != null)
         Marker(
           markerId: const MarkerId('driver'),
@@ -1270,6 +1152,78 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         error: error,
         stackTrace: stackTrace,
       );
+    }
+  }
+
+  Future<void> _loadDestinationMarkerIconIfNeeded() async {
+    if (_destinationMarkerIcon != null || _isLoadingDestinationIcon) {
+      return;
+    }
+    _isLoadingDestinationIcon = true;
+    try {
+      final configuration = createLocalImageConfiguration(context);
+      final icon = await _loadResizedMarker(
+        configuration,
+        assetPath: 'assets/icons/race-flag-100.png',
+        targetWidth: 64,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _destinationMarkerIcon = icon;
+        _shouldRefreshDestinationIcon = true;
+        _isLoadingDestinationIcon = false;
+      });
+    } catch (error, stackTrace) {
+      _isLoadingDestinationIcon = false;
+      developer.log(
+        'Failed to load destination marker icon.',
+        name: '_ActiveTripMapView',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<BitmapDescriptor> _loadResizedMarker(
+    ImageConfiguration configuration, {
+    required String assetPath,
+    required int targetWidth,
+  }) async {
+    final data = await rootBundle.load(assetPath);
+    final codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(),
+      targetWidth: targetWidth,
+    );
+    final frame = await codec.getNextFrame();
+    final bytes =
+        await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    if (bytes == null) {
+      return BitmapDescriptor.defaultMarker;
+    }
+    return BitmapDescriptor.bytes(bytes.buffer.asUint8List());
+  }
+
+  bool _shouldShowDestinationMarker(TripState state) {
+    switch (state) {
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+        return true;
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.driverDeclined:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return false;
     }
   }
 }

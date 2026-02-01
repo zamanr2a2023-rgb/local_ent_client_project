@@ -24,6 +24,7 @@ class TripMeteringTracker {
   Timer? _tickTimer;
   Timer? _extensionTimer;
   Trip? _trip;
+  TripState? _lastState;
   TripRoutePoint? _lastLocation;
   DateTime? _waitStartedAt;
   DateTime? _tripStartedAt;
@@ -39,7 +40,9 @@ class TripMeteringTracker {
       return;
     }
     final isNewTrip = _trip?.id != trip.id;
+    final stateChanged = _lastState != trip.state;
     _trip = trip;
+    _lastState = trip.state;
     if (isNewTrip) {
       _loadSnapshot(trip);
       developer.log(
@@ -52,7 +55,9 @@ class TripMeteringTracker {
       _cancelExtensionTimer();
       _startWaitingIfNeeded();
       _ensureTicking();
-      _persistSnapshotSafely();
+      if (isNewTrip || stateChanged) {
+        _persistSnapshotSafely();
+      }
       return;
     }
 
@@ -60,7 +65,9 @@ class TripMeteringTracker {
       _cancelExtensionTimer();
       _startTripIfNeeded(trip);
       _ensureTicking();
-      _persistSnapshotSafely();
+      if (isNewTrip || stateChanged) {
+        _persistSnapshotSafely();
+      }
       return;
     }
 
@@ -68,13 +75,17 @@ class TripMeteringTracker {
       _stopTicking();
       _cancelExtensionTimer();
       _tripStartedAt = null;
-      _persistSnapshotSafely();
+      if (isNewTrip || stateChanged) {
+        _persistSnapshotSafely();
+      }
       return;
     }
 
     if (trip.state == TripState.extensionWindow) {
       _handleExtensionWindow(trip, actorId);
-      _persistSnapshotSafely();
+      if (isNewTrip || stateChanged) {
+        _persistSnapshotSafely();
+      }
       return;
     }
 
@@ -348,6 +359,7 @@ class TripMeteringTracker {
     _extensionTimer?.cancel();
     _extensionTimer = null;
     _trip = null;
+    _lastState = null;
     _lastLocation = null;
     _waitStartedAt = null;
     _tripStartedAt = null;

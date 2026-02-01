@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../pricing/domain/entities/tariff.dart';
@@ -127,6 +128,9 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
       );
       return;
     }
+    if (!_isInForeground()) {
+      return;
+    }
     state = state.copyWith(isLoading: true, errorMessage: null);
     developer.log(
       'A carregar pré-visualização da viagem.',
@@ -180,6 +184,11 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         routeBounds: null,
       );
     }
+  }
+
+  bool _isInForeground() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
   }
 
   GeoBounds _resolveRouteBounds(

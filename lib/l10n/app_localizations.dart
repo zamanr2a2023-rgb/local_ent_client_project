@@ -3007,6 +3007,12 @@ abstract class AppLocalizations {
   /// **'Rota até à recolha'**
   String get clientTripCurrentPickupRouteTitle;
 
+  /// No description provided for @clientTripCurrentDestinationRouteTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rota até ao destino'**
+  String get clientTripCurrentDestinationRouteTitle;
+
   /// No description provided for @clientTripCurrentPickupEtaLabel.
   ///
   /// In pt_PT, this message translates to:

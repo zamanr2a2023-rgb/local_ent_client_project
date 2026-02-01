@@ -573,21 +573,18 @@ class TripRepositoryImpl implements TripRepository {
     required String tripId,
     required String actorId,
   }) {
-    final path = _tripPath(tripId);
     developer.log(
       'A pedir novo processamento de pagamento para a viagem $tripId.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.updateDocument(
-      path: path,
-      data: {
-        'paymentStatus': _mapper.paymentStatusToValue(TripPaymentStatus.pending),
-        'paymentPendingAt': FieldValue.serverTimestamp(),
-        'paymentFailedAt': FieldValue.delete(),
-        'paymentPaidAt': FieldValue.delete(),
-        'paymentRetryRequestedBy': actorId,
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
+    return _writeExecutor.execute(
+      description: 'Reprocessar pagamento da viagem $tripId via função',
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'retryTripPayment',
+        parameters: {
+          'tripId': tripId,
+        },
+      ),
     );
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../driver/domain/entities/driver_location.dart';
@@ -86,6 +87,9 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
     required Trip? trip,
     required DriverLocation? driverLocation,
   }) async {
+    if (!_isInForeground()) {
+      return;
+    }
     if (trip == null) {
       _lastTripKey = null;
       _lastRoutedAt = null;
@@ -201,6 +205,11 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
         routeBounds: null,
       );
     }
+  }
+
+  bool _isInForeground() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
   }
 
   Future<TripRouteEstimate> _getRouteWithCache(

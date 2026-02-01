@@ -21,6 +21,7 @@ import '../usecases/cancel_trip.dart';
 import '../usecases/can_cancel_trip.dart';
 import '../usecases/can_driver_cancel_trip.dart';
 import '../usecases/can_navigate_to_pickup.dart';
+import '../usecases/can_open_external_navigation.dart';
 import '../usecases/can_request_trip_extension.dart';
 import '../usecases/calculate_points_bounds.dart';
 import '../usecases/calculate_route_bounds.dart';
@@ -50,6 +51,7 @@ import '../usecases/mark_arrived_destination.dart';
 import '../usecases/mark_driver_arrived.dart';
 import '../usecases/merge_geo_bounds.dart';
 import '../usecases/propose_trip_surcharge.dart';
+import '../usecases/open_trip_destination_navigation.dart';
 import '../usecases/open_trip_pickup_navigation.dart';
 import '../usecases/request_trip_extension.dart';
 import '../usecases/request_trip_payment_retry.dart';
@@ -170,6 +172,13 @@ final openTripPickupNavigationProvider =
   return OpenTripPickupNavigation(ref.watch(tripNavigationRepositoryProvider));
 });
 
+final openTripDestinationNavigationProvider =
+    Provider<OpenTripDestinationNavigation>((ref) {
+      return OpenTripDestinationNavigation(
+        ref.watch(tripNavigationRepositoryProvider),
+      );
+    });
+
 final shouldRequestRouteUpdateProvider =
     Provider<ShouldRequestRouteUpdate>((ref) {
       return const ShouldRequestRouteUpdate();
@@ -178,6 +187,11 @@ final shouldRequestRouteUpdateProvider =
 final canNavigateToPickupProvider = Provider<CanNavigateToPickup>((ref) {
   return const CanNavigateToPickup();
 });
+
+final canOpenExternalNavigationProvider =
+    Provider<CanOpenExternalNavigation>((ref) {
+      return const CanOpenExternalNavigation();
+    });
 
 final calculateRouteBoundsProvider = Provider<CalculateRouteBounds>((ref) {
   return const CalculateRouteBounds();

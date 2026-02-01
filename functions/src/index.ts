@@ -583,129 +583,61 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
       clientId,
       paymentStatus: afterPaymentStatus,
     });
-    const tripRef = firestore.doc(`trips/${tripId}`);
-    const balanceRef = firestore.doc(`balances/${clientId}`);
-    const ledgerRef = firestore.doc(`balance_adjustments/trip_${tripId}`);
-    const chargeEventRef = firestore
-      .collection("tripEvents")
-      .doc(tripId)
-      .collection("events")
-      .doc("charge_applied");
+    await finalizeTripPayment({ tripId, clientId, reason: "on_completion" });
+  },
+);
 
-    try {
-      await firestore.runTransaction(async (transaction) => {
-        const tripSnapshot = await transaction.get(tripRef);
-        const tripData = tripSnapshot.data();
-        if (!tripData) {
-          logger.warn("Trip missing during finalize transaction.", { tripId });
-          return;
-        }
+export const retryTripPayment = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    if (!request.auth?.uid) {
+      logger.warn("Retry trip payment rejected: unauthenticated.");
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
 
-        const currentStatus = normalizeTripStatus(tripData.status);
-        if (currentStatus !== "COMPLETED") {
-          logger.info("Trip no longer completed, skipping charge.", {
-            tripId,
-            currentStatus,
-          });
-          return;
-        }
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = typeof data?.tripId === "string" ? data?.tripId.trim() : "";
+    if (!tripId) {
+      throw new HttpsError("invalid-argument", "Viagem inválida.");
+    }
 
-        if (hasChargeApplied(tripData)) {
-          logger.info("Trip already charged, skipping.", { tripId });
-          return;
-        }
+    const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
+    const tripData = tripSnapshot.data();
+    if (!tripData) {
+      throw new HttpsError("not-found", "Viagem não encontrada.");
+    }
 
-        const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
-        const meteringSnapshot = parseMeteringSnapshot(
-          tripData.meteringSnapshot,
-        );
-        const discountConfig = await fetchClientDiscountConfig({
-          transaction,
-          clientId,
-        });
-        const surchargeCents = resolveApprovedSurchargeCents(tripData);
-        if (surchargeCents > 0) {
-          logger.info("Manual surcharge approved for trip.", {
-            tripId,
-            surchargeCents,
-          });
-        }
-        const chargeBreakdown = buildChargeBreakdown(
-          pricingSnapshot,
-          meteringSnapshot,
-          discountConfig,
-          surchargeCents,
-        );
-
-        const balanceSnapshot = await transaction.get(balanceRef);
-        const balanceData = balanceSnapshot.data() ?? {};
-        const balanceCents = parseNumber(balanceData.balanceCents);
-        const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
-        const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
-        const ledgerSnapshot = await transaction.get(ledgerRef);
-        const chargeEventSnapshot = await transaction.get(chargeEventRef);
-
-        transaction.set(
-          balanceRef,
-          {
-            balanceCents: updatedBalanceCents,
-            debtLimitCents,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
-
-        transaction.update(tripRef, {
-          status: "CHARGED",
-          finalCostCents: chargeBreakdown.totalCents,
-          receipt: chargeBreakdown,
-          chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
-          paymentStatus: "PAID",
-          paymentPaidAt: admin.firestore.FieldValue.serverTimestamp(),
-          paymentFailedAt: admin.firestore.FieldValue.delete(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-
-        if (!ledgerSnapshot.exists) {
-          transaction.set(ledgerRef, {
-            clientId,
-            adminId: "system",
-            deltaCents: -chargeBreakdown.totalCents,
-            reason: "Cobrança da viagem",
-            tripId,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        }
-
-        if (!chargeEventSnapshot.exists) {
-          transaction.set(chargeEventRef, {
-            fromState: "completed",
-            toState: "charged",
-            actorId: "system",
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        }
-
-        logger.info("Trip charged and balance updated.", {
-          tripId,
-          clientId,
-          totalCents: chargeBreakdown.totalCents,
-          updatedBalanceCents,
-          ledgerRecorded: !ledgerSnapshot.exists,
-          tripEventRecorded: !chargeEventSnapshot.exists,
-        });
-      });
-    } catch (error) {
-      logger.error("Failed to finalize trip payment.", { tripId, error });
-      await tripRef.set(
-        {
-          paymentStatus: "FAILED",
-          paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true },
+    const clientId = tripData.clientId?.toString();
+    if (!clientId) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Viagem sem cliente associado.",
       );
     }
+
+    const requesterId = request.auth.uid;
+    const requesterSnapshot = await firestore.doc(`users/${requesterId}`).get();
+    const requesterRole = requesterSnapshot.data()?.role?.toString();
+    const isAdmin = requesterRole === "admin";
+    if (!isAdmin && requesterId !== clientId) {
+      logger.warn("Retry trip payment rejected: not authorized.", {
+        tripId,
+        requesterId,
+      });
+      throw new HttpsError("permission-denied", "Permissões insuficientes.");
+    }
+
+    logger.info("Manual trip payment retry requested.", {
+      tripId,
+      clientId,
+      requesterId,
+    });
+
+    await finalizeTripPayment({ tripId, clientId, reason: "manual" });
+
+    return { tripId, status: "submitted" };
   },
 );
 
@@ -1596,6 +1528,142 @@ function normalizeTripStatus(value: unknown): string {
 
 function normalizePaymentStatus(value: unknown): string {
   return value?.toString()?.toUpperCase() ?? "";
+}
+
+async function finalizeTripPayment({
+  tripId,
+  clientId,
+  reason,
+}: {
+  tripId: string;
+  clientId: string;
+  reason: "on_completion" | "manual";
+}): Promise<void> {
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  const balanceRef = firestore.doc(`balances/${clientId}`);
+  const ledgerRef = firestore.doc(`balance_adjustments/trip_${tripId}`);
+  const chargeEventRef = firestore
+    .collection("tripEvents")
+    .doc(tripId)
+    .collection("events")
+    .doc("charge_applied");
+
+  try {
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        logger.warn("Trip missing during finalize transaction.", { tripId });
+        return;
+      }
+
+      const currentStatus = normalizeTripStatus(tripData.status);
+      if (currentStatus !== "COMPLETED") {
+        logger.info("Trip no longer completed, skipping charge.", {
+          tripId,
+          currentStatus,
+          reason,
+        });
+        return;
+      }
+
+      if (hasChargeApplied(tripData)) {
+        logger.info("Trip already charged, skipping.", { tripId, reason });
+        return;
+      }
+
+      const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
+      const meteringSnapshot = parseMeteringSnapshot(
+        tripData.meteringSnapshot,
+      );
+      const discountConfig = await fetchClientDiscountConfig({
+        transaction,
+        clientId,
+      });
+      const surchargeCents = resolveApprovedSurchargeCents(tripData);
+      if (surchargeCents > 0) {
+        logger.info("Manual surcharge approved for trip.", {
+          tripId,
+          surchargeCents,
+        });
+      }
+      const chargeBreakdown = buildChargeBreakdown(
+        pricingSnapshot,
+        meteringSnapshot,
+        discountConfig,
+        surchargeCents,
+      );
+
+      const balanceSnapshot = await transaction.get(balanceRef);
+      const balanceData = balanceSnapshot.data() ?? {};
+      const balanceCents = parseNumber(balanceData.balanceCents);
+      const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
+      const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
+      const ledgerSnapshot = await transaction.get(ledgerRef);
+      const chargeEventSnapshot = await transaction.get(chargeEventRef);
+
+      transaction.set(
+        balanceRef,
+        {
+          balanceCents: updatedBalanceCents,
+          debtLimitCents,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      transaction.update(tripRef, {
+        status: "CHARGED",
+        finalCostCents: chargeBreakdown.totalCents,
+        receipt: chargeBreakdown,
+        chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
+        paymentStatus: "PAID",
+        paymentPaidAt: admin.firestore.FieldValue.serverTimestamp(),
+        paymentFailedAt: admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      if (!ledgerSnapshot.exists) {
+        transaction.set(ledgerRef, {
+          clientId,
+          adminId: "system",
+          deltaCents: -chargeBreakdown.totalCents,
+          reason: "Cobrança da viagem",
+          tripId,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+
+      if (!chargeEventSnapshot.exists) {
+        transaction.set(chargeEventRef, {
+          fromState: "completed",
+          toState: "charged",
+          actorId: "system",
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+
+      logger.info("Trip charged and balance updated.", {
+        tripId,
+        clientId,
+        totalCents: chargeBreakdown.totalCents,
+        updatedBalanceCents,
+        ledgerRecorded: !ledgerSnapshot.exists,
+        tripEventRecorded: !chargeEventSnapshot.exists,
+        reason,
+      });
+    });
+  } catch (error) {
+    logger.error("Failed to finalize trip payment.", { tripId, error, reason });
+    await tripRef.set(
+      {
+        paymentStatus: "FAILED",
+        paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  }
 }
 
 function hasChargeApplied(tripData: Record<string, unknown>): boolean {

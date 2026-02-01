@@ -295,26 +295,34 @@ class _TripBody extends ConsumerWidget {
       orElse: () => null,
     );
     final driverPhone = driverContact?.phone;
-    final pickupRoute = _resolvePickupRoute(routeState);
+    final isPrePickup = _isPrePickupState(trip.state);
+    final routeTitle = isPrePickup
+        ? l10n.clientTripCurrentPickupRouteTitle
+        : l10n.clientTripCurrentDestinationRouteTitle;
+    final route = _resolveRoute(
+      routeState,
+      isPrePickup
+          ? TripRouteSegmentType.driverToPickup
+          : TripRouteSegmentType.driverToDestination,
+    );
     final locale = Localizations.localeOf(context).toString();
     final distanceFormat = NumberFormat('#0.0', locale);
     final minuteFormat = NumberFormat.decimalPattern(locale);
-    final isPickupRouteLoading =
-        routeState.isLoading && pickupRoute == null;
-    final pickupDistanceLabel = pickupRoute == null
-        ? (isPickupRouteLoading
+    final isRouteLoading = routeState.isLoading && route == null;
+    final distanceLabel = route == null
+        ? (isRouteLoading
             ? l10n.clientTripCurrentRouteLoading
             : l10n.clientTripCurrentRouteUnavailable)
-        : '${distanceFormat.format(pickupRoute.distanceKm)} km';
-    final pickupEtaLabel = pickupRoute == null
-        ? (isPickupRouteLoading
+        : '${distanceFormat.format(route.distanceKm)} km';
+    final etaLabel = route == null
+        ? (isRouteLoading
             ? l10n.clientTripCurrentRouteLoading
             : l10n.clientTripCurrentRouteUnavailable)
-        : '${minuteFormat.format(pickupRoute.durationMinutes)} min';
+        : '${minuteFormat.format(route.durationMinutes)} min';
     final driverName = driverContact?.name ?? trip.participants.driverId;
     final vehicleName = trip.transportType.name;
     final plateNumber = trip.participants.vehicleId;
-    final showFullMap = trip.state == TripState.driverEnRoute;
+    final showFullMap = _shouldShowFullMap(trip.state);
 
     return Column(
       children: [
@@ -354,8 +362,9 @@ class _TripBody extends ConsumerWidget {
                       onPressed: () => _showTripInfoSheet(
                         context: context,
                         l10n: l10n,
-                        pickupEtaLabel: pickupEtaLabel,
-                        pickupDistanceLabel: pickupDistanceLabel,
+                        routeTitle: routeTitle,
+                        etaLabel: etaLabel,
+                        distanceLabel: distanceLabel,
                         driverName: driverName,
                         vehicleName: vehicleName,
                         plateNumber: plateNumber,
@@ -393,8 +402,9 @@ class _TripBody extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _TripInfoPanel(
-                    pickupEtaLabel: pickupEtaLabel,
-                    pickupDistanceLabel: pickupDistanceLabel,
+                    routeTitle: routeTitle,
+                    etaLabel: etaLabel,
+                    distanceLabel: distanceLabel,
                     driverName: driverName,
                     vehicleName: vehicleName,
                     plateNumber: plateNumber,
@@ -435,8 +445,9 @@ class _TripBody extends ConsumerWidget {
   void _showTripInfoSheet({
     required BuildContext context,
     required AppLocalizations l10n,
-    required String pickupEtaLabel,
-    required String pickupDistanceLabel,
+    required String routeTitle,
+    required String etaLabel,
+    required String distanceLabel,
     required String? driverName,
     required String? vehicleName,
     required String? plateNumber,
@@ -458,8 +469,9 @@ class _TripBody extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
           child: _TripInfoPanel(
-            pickupEtaLabel: pickupEtaLabel,
-            pickupDistanceLabel: pickupDistanceLabel,
+            routeTitle: routeTitle,
+            etaLabel: etaLabel,
+            distanceLabel: distanceLabel,
             driverName: driverName,
             vehicleName: vehicleName,
             plateNumber: plateNumber,
@@ -473,16 +485,63 @@ class _TripBody extends ConsumerWidget {
     );
   }
 
-  TripRouteEstimate? _resolvePickupRoute(CurrentTripRouteState routeState) {
+  TripRouteEstimate? _resolveRoute(
+    CurrentTripRouteState routeState,
+    TripRouteSegmentType segmentType,
+  ) {
     for (var index = 0; index < routeState.segments.length; index += 1) {
       final segment = routeState.segments[index];
-      if (segment.type == TripRouteSegmentType.driverToPickup) {
+      if (segment.type == segmentType) {
         if (routeState.routes.length > index) {
           return routeState.routes[index];
         }
       }
     }
     return null;
+  }
+
+  bool _isPrePickupState(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverDeclined:
+        return true;
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return false;
+    }
+  }
+
+  bool _shouldShowFullMap(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+        return true;
+      case TripState.driverAccepted:
+      case TripState.driverDeclined:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return false;
+    }
   }
 
   AsyncValue<TripDriverContact?> _watchDriverContact(
@@ -895,8 +954,9 @@ class _TripMapViewState extends State<_TripMapView> {
 
 class _TripInfoPanel extends StatelessWidget {
   const _TripInfoPanel({
-    required this.pickupEtaLabel,
-    required this.pickupDistanceLabel,
+    required this.routeTitle,
+    required this.etaLabel,
+    required this.distanceLabel,
     required this.driverName,
     required this.vehicleName,
     required this.plateNumber,
@@ -906,8 +966,9 @@ class _TripInfoPanel extends StatelessWidget {
     required this.onCancelTrip,
   });
 
-  final String pickupEtaLabel;
-  final String pickupDistanceLabel;
+  final String routeTitle;
+  final String etaLabel;
+  final String distanceLabel;
   final String? driverName;
   final String? vehicleName;
   final String? plateNumber;
@@ -944,7 +1005,7 @@ class _TripInfoPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.clientTripCurrentPickupRouteTitle,
+            routeTitle,
             style: AppTypography.title,
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -953,14 +1014,14 @@ class _TripInfoPanel extends StatelessWidget {
               Expanded(
                 child: _InfoMetric(
                   label: l10n.clientTripCurrentPickupEtaLabel,
-                  value: pickupEtaLabel,
+                  value: etaLabel,
                 ),
               ),
               const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: _InfoMetric(
                   label: l10n.clientTripCurrentPickupDistanceLabel,
-                  value: pickupDistanceLabel,
+                  value: distanceLabel,
                 ),
               ),
             ],

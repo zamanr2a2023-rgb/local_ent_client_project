@@ -487,6 +487,7 @@
   "clientTripCurrentContactDriverUnavailable": "Telefone não disponível.",
   "clientTripCurrentContactDriverClose": "Fechar",
   "clientTripCurrentPickupRouteTitle": "Rota até à recolha",
+  "clientTripCurrentDestinationRouteTitle": "Rota até ao destino",
   "clientTripCurrentPickupEtaLabel": "ETA",
   "clientTripCurrentPickupDistanceLabel": "Distância restante",
   "clientTripCurrentRouteLoading": "A calcular",

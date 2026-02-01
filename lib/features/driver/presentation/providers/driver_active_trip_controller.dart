@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
@@ -9,6 +10,8 @@ import '../../domain/entities/driver_location.dart';
 import '../../domain/providers/driver_domain_providers.dart';
 import '../../domain/services/driver_location_sharing_coordinator.dart';
 import '../../domain/usecases/get_driver_status_for_driver.dart';
+import '../../domain/usecases/save_driver_status_for_driver.dart';
+import '../../domain/entities/driver_status.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_actor.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
@@ -29,8 +32,9 @@ import '../../../trips/domain/usecases/should_request_route_update.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
-import '../../../trips/domain/usecases/can_navigate_to_pickup.dart';
+import '../../../trips/domain/usecases/can_open_external_navigation.dart';
 import '../../../trips/domain/usecases/is_active_trip_state.dart';
+import '../../../trips/domain/usecases/open_trip_destination_navigation.dart';
 import '../../../trips/domain/usecases/open_trip_pickup_navigation.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
 import '../../domain/usecases/watch_driver_location.dart';
@@ -135,11 +139,15 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.canDriverCancelTrip,
     required this.cancelTrip,
     required this.openTripPickupNavigation,
-    required this.canNavigateToPickup,
+    required this.openTripDestinationNavigation,
     required this.isActiveTripState,
     required this.getDriverStatusForDriver,
+    required this.saveDriverStatusForDriver,
     required this.locationSharingCoordinator,
-  }) : super(DriverActiveTripState.initial()) {
+    CanOpenExternalNavigation? canOpenExternalNavigation,
+  })  : canOpenExternalNavigation =
+            canOpenExternalNavigation ?? const CanOpenExternalNavigation(),
+        super(DriverActiveTripState.initial()) {
     _subscribe();
   }
 
@@ -158,9 +166,11 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final CanDriverCancelTrip canDriverCancelTrip;
   final CancelTrip cancelTrip;
   final OpenTripPickupNavigation openTripPickupNavigation;
-  final CanNavigateToPickup canNavigateToPickup;
+  final OpenTripDestinationNavigation openTripDestinationNavigation;
+  final CanOpenExternalNavigation canOpenExternalNavigation;
   final IsActiveTripState isActiveTripState;
   final GetDriverStatusForDriver getDriverStatusForDriver;
+  final SaveDriverStatusForDriver saveDriverStatusForDriver;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
   StreamSubscription<Trip?>? _tripSubscription;
@@ -240,6 +250,9 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
         'Viagem ${trip.id} já não está ativa. Estado: ${trip.state.name}.',
         name: 'DriverActiveTripController',
       );
+      if (_shouldRestoreAvailability(trip.state)) {
+        _restoreDriverAvailability();
+      }
       trip = null;
     }
     if (trip == null) {
@@ -264,13 +277,12 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     }
     final isNewTrip = _lastRouteTripId != trip.id;
     state = state.copyWith(
-      isLoading: state.driverLocation != null,
       isSurchargeSubmitting: false,
       isNavigationLaunching: false,
       trip: trip,
       clearRoute: isNewTrip,
       canCancelTrip: canDriverCancelTrip(trip.state),
-      canOpenExternalNavigation: canNavigateToPickup(trip.state),
+      canOpenExternalNavigation: canOpenExternalNavigation(trip.state),
       clearError: true,
     );
     if (_lastSharedTripState != trip.state) {
@@ -332,6 +344,9 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   }
 
   Future<void> _refreshRoute(Trip trip, DriverLocation? location) async {
+    if (!_isInForeground()) {
+      return;
+    }
     if (location == null) {
       return;
     }
@@ -401,6 +416,11 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
         );
       }
     }
+  }
+
+  bool _isInForeground() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return lifecycle == null || lifecycle == AppLifecycleState.resumed;
   }
 
   TripRoutePoint? _routeDestinationFor(Trip trip) {
@@ -563,7 +583,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
 
   Future<void> cancelActiveTrip({required String reason}) async {
     final trip = state.trip;
-    if (trip == null || state.isActionLoading) {
+    final driverId = _driverId;
+    if (trip == null || driverId == null || state.isActionLoading) {
       return;
     }
     if (!canDriverCancelTrip(trip.state)) {
@@ -585,6 +606,11 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
         quote: const TripCancellationQuote.driver(),
         reason: reason,
       );
+      await saveDriverStatusForDriver(
+        driverId,
+        const DriverStatus(isAvailable: true),
+      );
+      await locationSharingCoordinator.updateAvailability(true);
       state = state.copyWith(isActionLoading: false);
     } catch (error) {
       developer.log(
@@ -639,13 +665,18 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
         !state.canOpenExternalNavigation) {
       return;
     }
+    final isInTrip = trip.state == TripState.inTrip;
     developer.log(
-      'A abrir navegação externa para recolha na viagem ${trip.id}.',
+      isInTrip
+          ? 'A abrir navegação externa para destino na viagem ${trip.id}.'
+          : 'A abrir navegação externa para recolha na viagem ${trip.id}.',
       name: 'DriverActiveTripController',
     );
     state = state.copyWith(isNavigationLaunching: true, clearError: true);
     try {
-      final launched = await openTripPickupNavigation(trip: trip);
+      final launched = isInTrip
+          ? await openTripDestinationNavigation(trip: trip)
+          : await openTripPickupNavigation(trip: trip);
       if (!launched) {
         developer.log(
           'Sem navegação externa disponível para a viagem ${trip.id}.',
@@ -678,6 +709,31 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     tripPathRecorder.dispose();
     super.dispose();
   }
+
+  bool _shouldRestoreAvailability(TripState state) {
+    return state == TripState.cancelledByClient ||
+        state == TripState.cancelledByDriver ||
+        state == TripState.noShow;
+  }
+
+  Future<void> _restoreDriverAvailability() async {
+    final driverId = _driverId;
+    if (driverId == null) {
+      return;
+    }
+    try {
+      await saveDriverStatusForDriver(
+        driverId,
+        const DriverStatus(isAvailable: true),
+      );
+      await locationSharingCoordinator.updateAvailability(true);
+    } catch (error) {
+      developer.log(
+        'Erro ao restaurar disponibilidade do motorista: $error',
+        name: 'DriverActiveTripController',
+      );
+    }
+  }
 }
 
 final driverActiveTripControllerProvider =
@@ -700,8 +756,11 @@ final driverActiveTripControllerProvider =
     canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
     cancelTrip: ref.watch(cancelTripProvider),
     openTripPickupNavigation: ref.watch(openTripPickupNavigationProvider),
-    canNavigateToPickup: ref.watch(canNavigateToPickupProvider),
+    openTripDestinationNavigation:
+        ref.watch(openTripDestinationNavigationProvider),
+    canOpenExternalNavigation: ref.watch(canOpenExternalNavigationProvider),
     getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
+    saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
     locationSharingCoordinator:
         ref.watch(driverLocationSharingCoordinatorProvider),
     isActiveTripState: ref.watch(isActiveTripStateProvider),

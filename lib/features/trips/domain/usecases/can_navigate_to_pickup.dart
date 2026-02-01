@@ -4,7 +4,8 @@ class CanNavigateToPickup {
   const CanNavigateToPickup();
 
   bool call(TripState state) {
-    return state == TripState.driverEnRoute ||
+    return state == TripState.driverAccepted ||
+        state == TripState.driverEnRoute ||
         state == TripState.driverArrived;
   }
 }

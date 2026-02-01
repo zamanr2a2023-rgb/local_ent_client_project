@@ -8,6 +8,7 @@ class FunctionsService {
   static const Map<String, String> _callableRegions = {
     'requestTrip': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
+    'retryTripPayment': 'europe-southwest1',
   };
 
   Future<T?> call<T>({

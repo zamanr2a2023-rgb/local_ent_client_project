@@ -1597,6 +1597,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripCurrentPickupRouteTitle => 'Rota até à recolha';
 
   @override
+  String get clientTripCurrentDestinationRouteTitle => 'Rota até ao destino';
+
+  @override
   String get clientTripCurrentPickupEtaLabel => 'ETA';
 
   @override
@@ -3846,6 +3849,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripCurrentPickupRouteTitle => 'Rota até à recolha';
+
+  @override
+  String get clientTripCurrentDestinationRouteTitle => 'Rota até ao destino';
 
   @override
   String get clientTripCurrentPickupEtaLabel => 'ETA';

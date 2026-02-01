@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../trips/domain/entities/geo_bounds.dart';
@@ -42,6 +43,16 @@ final clientTripRouteProvider = FutureProvider.autoDispose
               ? null
               : calculateRouteBounds(storedRoute),
         );
+      }
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      final isForeground =
+          lifecycle == null || lifecycle == AppLifecycleState.resumed;
+      if (!isForeground) {
+        developer.log(
+          'App em background. A ignorar Directions API para $tripId.',
+          name: 'ClientTripRouteProvider',
+        );
+        return null;
       }
       final getTripRoute = ref.watch(getTripRouteProvider);
       final route = await getTripRoute(
