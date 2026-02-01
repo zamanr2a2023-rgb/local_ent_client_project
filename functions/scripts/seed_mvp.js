@@ -3,6 +3,8 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_PROJECT_ID = 'local-transport-482015';
+const GEOHASH_BASE32 = '0123456789bcdefghjkmnpqrstuvwxyz';
+const GEOHASH_PRECISION = 9;
 
 const users = {
   admin: {
@@ -77,6 +79,45 @@ const vehicle = {
   color: 'Branco',
   isActive: true,
 };
+
+function encodeGeohash(latitude, longitude, precision) {
+  let latMin = -90.0;
+  let latMax = 90.0;
+  let lonMin = -180.0;
+  let lonMax = 180.0;
+  let isEven = true;
+  let bit = 0;
+  let ch = 0;
+  let hash = '';
+  while (hash.length < precision) {
+    if (isEven) {
+      const mid = (lonMin + lonMax) / 2;
+      if (longitude >= mid) {
+        ch |= 1 << (4 - bit);
+        lonMin = mid;
+      } else {
+        lonMax = mid;
+      }
+    } else {
+      const mid = (latMin + latMax) / 2;
+      if (latitude >= mid) {
+        ch |= 1 << (4 - bit);
+        latMin = mid;
+      } else {
+        latMax = mid;
+      }
+    }
+    isEven = !isEven;
+    if (bit < 4) {
+      bit += 1;
+    } else {
+      hash += GEOHASH_BASE32[ch];
+      bit = 0;
+      ch = 0;
+    }
+  }
+  return hash;
+}
 
 function resolveProjectId() {
   const envProjectId =
@@ -267,10 +308,15 @@ async function upsertDriverLocations(driverIds) {
       }
 
       if (realtimeDb) {
+        const geohash = encodeGeohash(
+          location.lat,
+          location.lng,
+          GEOHASH_PRECISION,
+        );
         await realtimeDb.ref(`driverLocations/${driverId}`).set({
-          lat: location.lat,
-          lng: location.lng,
-          updatedAt: Date.now(),
+          l: [location.lat, location.lng],
+          g: geohash,
+          ts: Date.now(),
         });
       }
       console.log(`Seed MVP: localização gravada para ${driverId}.`);

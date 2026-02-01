@@ -66,6 +66,10 @@ const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 const DRIVER_STATUS_COLLECTION = "driverStatus";
 const USERS_COLLECTION = "users";
 const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
+const DRIVER_LOCATION_PATH = "driverLocations";
+const DRIVER_LOCATION_GEOHASH_FIELD = "g";
+const DRIVER_LOCATION_COORDS_FIELD = "l";
+const DRIVER_CANDIDATE_RADIUS_KM = 12;
 
 type Coordinates = {
   latitude: number;
@@ -80,6 +84,13 @@ type DriverCandidate = {
 
 type DriverVehicleCandidate = DriverCandidate & {
   vehicleId: string;
+};
+
+type GeoQueryBounds = {
+  start: string;
+  end: string;
+  hash: string;
+  precision: number;
 };
 
 type ReservationWindow = {
@@ -1240,24 +1251,181 @@ function splitIntoChunks<T>(items: T[], size: number): T[][] {
   return chunks;
 }
 
+const GEOHASH_BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
+const GEOHASH_NEIGHBORS = {
+  right: {
+    even: "bc01fg45238967deuvhjyznpkmstqrwx",
+    odd: "p0r21436x8zb9dcf5h7kjnmqesgutwvy",
+  },
+  left: {
+    even: "238967debc01fg45kmstqrwxuvhjyznp",
+    odd: "14365h7k9dcfesgujnmqp0r2twvyx8zb",
+  },
+  top: {
+    even: "p0r21436x8zb9dcf5h7kjnmqesgutwvy",
+    odd: "bc01fg45238967deuvhjyznpkmstqrwx",
+  },
+  bottom: {
+    even: "14365h7k9dcfesgujnmqp0r2twvyx8zb",
+    odd: "238967debc01fg45kmstqrwxuvhjyznp",
+  },
+} as const;
+const GEOHASH_BORDERS = {
+  right: { even: "bcfguvyz", odd: "prxz" },
+  left: { even: "0145hjnp", odd: "028b" },
+  top: { even: "prxz", odd: "bcfguvyz" },
+  bottom: { even: "028b", odd: "0145hjnp" },
+} as const;
+
+function buildGeohashQueryBounds(
+  pickup: Coordinates,
+  radiusKm: number,
+): GeoQueryBounds[] {
+  const precision = precisionForRadiusKm(radiusKm);
+  const hash = encodeGeohash({
+    latitude: pickup.latitude,
+    longitude: pickup.longitude,
+    precision,
+  });
+  const hashes = new Set([hash, ...geohashNeighbors(hash)]);
+  return Array.from(hashes).map((candidateHash) => ({
+    start: candidateHash,
+    end: `${candidateHash}\uf8ff`,
+    hash: candidateHash,
+    precision,
+  }));
+}
+
+function geohashNeighbors(hash: string): string[] {
+  const north = calculateAdjacent(hash, "top");
+  const south = calculateAdjacent(hash, "bottom");
+  const east = calculateAdjacent(hash, "right");
+  const west = calculateAdjacent(hash, "left");
+  return [
+    north,
+    south,
+    east,
+    west,
+    calculateAdjacent(north, "right"),
+    calculateAdjacent(north, "left"),
+    calculateAdjacent(south, "right"),
+    calculateAdjacent(south, "left"),
+  ].filter((neighbor) => neighbor.length > 0);
+}
+
+function calculateAdjacent(
+  hash: string,
+  direction: "right" | "left" | "top" | "bottom",
+): string {
+  if (!hash) {
+    return "";
+  }
+  const lowerHash = hash.toLowerCase();
+  const type = lowerHash.length % 2 === 0 ? "even" : "odd";
+  const lastChar = lowerHash[lowerHash.length - 1];
+  let base = lowerHash.slice(0, -1);
+  if (GEOHASH_BORDERS[direction][type].includes(lastChar) && base.length > 0) {
+    base = calculateAdjacent(base, direction);
+  }
+  const neighborIndex = GEOHASH_NEIGHBORS[direction][type].indexOf(lastChar);
+  if (neighborIndex < 0) {
+    return base;
+  }
+  return base + GEOHASH_BASE32[neighborIndex];
+}
+
+function encodeGeohash(params: {
+  latitude: number;
+  longitude: number;
+  precision: number;
+}): string {
+  const { latitude, longitude, precision } = params;
+  let latMin = -90.0;
+  let latMax = 90.0;
+  let lonMin = -180.0;
+  let lonMax = 180.0;
+  let isEven = true;
+  let bit = 0;
+  let ch = 0;
+  let hash = "";
+  while (hash.length < precision) {
+    if (isEven) {
+      const mid = (lonMin + lonMax) / 2;
+      if (longitude >= mid) {
+        ch |= 1 << (4 - bit);
+        lonMin = mid;
+      } else {
+        lonMax = mid;
+      }
+    } else {
+      const mid = (latMin + latMax) / 2;
+      if (latitude >= mid) {
+        ch |= 1 << (4 - bit);
+        latMin = mid;
+      } else {
+        latMax = mid;
+      }
+    }
+    isEven = !isEven;
+    if (bit < 4) {
+      bit += 1;
+    } else {
+      hash += GEOHASH_BASE32[ch];
+      bit = 0;
+      ch = 0;
+    }
+  }
+  return hash;
+}
+
+function precisionForRadiusKm(radiusKm: number): number {
+  const precisionToKm = new Map<number, number>([
+    [1, 5000],
+    [2, 1250],
+    [3, 156],
+    [4, 39.1],
+    [5, 4.89],
+    [6, 1.22],
+    [7, 0.153],
+    [8, 0.0382],
+    [9, 0.00477],
+  ]);
+  const targetKm = radiusKm * 2;
+  let selectedPrecision = 1;
+  for (const [precision, km] of precisionToKm.entries()) {
+    if (km >= targetKm) {
+      selectedPrecision = precision;
+    } else {
+      break;
+    }
+  }
+  return selectedPrecision;
+}
+
 async function resolveDriverCandidates(
   driverIds: string[],
   pickup: Coordinates,
 ): Promise<DriverCandidate[]> {
-  const candidates: DriverCandidate[] = [];
-  await Promise.all(
-    driverIds.map(async (driverId) => {
-      const location = await fetchDriverLocation(driverId);
-      if (!location) {
-        return;
-      }
-      const distanceKm = calculateDistanceKm(pickup, location);
-      candidates.push({ id: driverId, location, distanceKm });
-    }),
-  );
+  const nearbyCandidates = await fetchNearbyDriverCandidates({
+    pickup,
+    radiusKm: DRIVER_CANDIDATE_RADIUS_KM,
+  });
+  if (nearbyCandidates.length === 0) {
+    return [];
+  }
 
-  candidates.sort((a, b) => a.distanceKm - b.distanceKm);
-  return candidates;
+  const availableDriverIds = new Set(driverIds);
+  const filteredCandidates = nearbyCandidates.filter((candidate) =>
+    availableDriverIds.has(candidate.id),
+  );
+  if (filteredCandidates.length !== nearbyCandidates.length) {
+    logger.info("Filtered candidates by driverStatus availability.", {
+      before: nearbyCandidates.length,
+      after: filteredCandidates.length,
+    });
+  }
+  filteredCandidates.sort((a, b) => a.distanceKm - b.distanceKm);
+  return filteredCandidates;
 }
 
 async function selectDriverVehicleCandidate(params: {
@@ -1303,19 +1471,57 @@ async function selectDriverVehicleCandidate(params: {
   return null;
 }
 
-async function fetchDriverLocation(
-  driverId: string,
-): Promise<Coordinates | null> {
-  const realtimeSnapshot = await realtimeDb
-    .ref(`driverLocations/${driverId}`)
-    .get();
-  const realtimeData = realtimeSnapshot.val();
-  const realtimeLocation = parseCoordinates(realtimeData);
-  if (realtimeLocation) {
-    return realtimeLocation;
+async function fetchNearbyDriverCandidates(params: {
+  pickup: Coordinates;
+  radiusKm: number;
+}): Promise<DriverCandidate[]> {
+  const { pickup, radiusKm } = params;
+  const bounds = buildGeohashQueryBounds(pickup, radiusKm);
+  logger.info("Querying RTDB driver locations by geohash bounds.", {
+    radiusKm,
+    bounds: bounds.length,
+  });
+  const snapshots = await Promise.all(
+    bounds.map((bound) =>
+      realtimeDb
+        .ref(DRIVER_LOCATION_PATH)
+        .orderByChild(DRIVER_LOCATION_GEOHASH_FIELD)
+        .startAt(bound.start)
+        .endAt(bound.end)
+        .get(),
+    ),
+  );
+
+  const candidates = new Map<string, DriverCandidate>();
+  for (const snapshot of snapshots) {
+    snapshot.forEach((childSnapshot) => {
+      const driverId = childSnapshot.key;
+      if (!driverId) {
+        return;
+      }
+      const location = parseCoordinates(childSnapshot.val());
+      if (!location) {
+        logger.warn("Driver location missing coordinates in RTDB.", {
+          driverId,
+        });
+        return;
+      }
+      const distanceKm = calculateDistanceKm(pickup, location);
+      if (distanceKm > radiusKm) {
+        return;
+      }
+      const existing = candidates.get(driverId);
+      if (!existing || distanceKm < existing.distanceKm) {
+        candidates.set(driverId, { id: driverId, location, distanceKm });
+      }
+    });
   }
-  logger.warn("Driver location missing in RTDB.", { driverId });
-  return null;
+
+  const results = Array.from(candidates.values());
+  logger.info("Driver candidates collected from RTDB.", {
+    count: results.length,
+  });
+  return results;
 }
 
 async function fetchActiveVehicleIdForDriver(
@@ -1460,22 +1666,39 @@ function parseCoordinates(payload: unknown): Coordinates | null {
     return null;
   }
   const record = payload as Record<string, unknown>;
+  const arrayLatitude = parseListCoordinate(record[DRIVER_LOCATION_COORDS_FIELD], 0);
+  const arrayLongitude = parseListCoordinate(
+    record[DRIVER_LOCATION_COORDS_FIELD],
+    1,
+  );
   const latitude =
-    typeof record.latitude === "number"
+    arrayLatitude ??
+    (typeof record.latitude === "number"
       ? record.latitude
       : typeof record.lat === "number"
         ? record.lat
-        : null;
+        : null);
   const longitude =
-    typeof record.longitude === "number"
+    arrayLongitude ??
+    (typeof record.longitude === "number"
       ? record.longitude
       : typeof record.lng === "number"
         ? record.lng
-        : null;
+        : null);
   if (latitude === null || longitude === null) {
     return null;
   }
   return { latitude, longitude };
+}
+
+function parseListCoordinate(value: unknown, index: number): number | null {
+  if (Array.isArray(value) && value.length > index) {
+    const entry = value[index];
+    if (typeof entry === "number") {
+      return entry;
+    }
+  }
+  return null;
 }
 
 function parseTripLocation(payload: unknown): TripLocationPayload | null {

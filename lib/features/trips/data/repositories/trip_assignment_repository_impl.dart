@@ -405,8 +405,13 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     if (payload == null) {
       return null;
     }
-    final latitude = payload['lat'] ?? payload['latitude'];
-    final longitude = payload['lng'] ?? payload['longitude'];
+    final listCoordinates = payload['l'];
+    final latitude = _parseListCoordinate(listCoordinates, index: 0) ??
+        payload['lat'] ??
+        payload['latitude'];
+    final longitude = _parseListCoordinate(listCoordinates, index: 1) ??
+        payload['lng'] ??
+        payload['longitude'];
     if (latitude is! num || longitude is! num) {
       return null;
     }
@@ -415,6 +420,13 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       longitude: longitude.toDouble(),
       updatedAt: _parseEpochTimestamp(payload['ts'] ?? payload['updatedAt']),
     );
+  }
+
+  num? _parseListCoordinate(Object? value, {required int index}) {
+    if (value is List && value.length > index && value[index] is num) {
+      return value[index] as num;
+    }
+    return null;
   }
 
   DateTime? _parseEpochTimestamp(Object? value) {
