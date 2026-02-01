@@ -295,16 +295,17 @@ class _ClientTripWaitingScreenState
         trip.state != TripState.driverAssignedWaitingAcceptance) {
       return null;
     }
-    final driverId = trip.participants.driverId;
-    final vehicleId = trip.participants.vehicleId;
     final driverContact = driverContactState.maybeWhen(
       data: (contact) => contact,
       orElse: () => null,
     );
-    final driverName = driverContact?.name ?? driverId;
+    final driverName = driverContact?.name.isNotEmpty == true
+        ? driverContact?.name
+        : trip.participants.driverSummary?.displayName;
     final driverPhone = driverContact?.phone;
-    if ((driverId == null || driverId.isEmpty) &&
-        (vehicleId == null || vehicleId.isEmpty) &&
+    final vehiclePlate = trip.participants.vehicleSummary?.plate;
+    if ((driverName == null || driverName.isEmpty) &&
+        (vehiclePlate == null || vehiclePlate.isEmpty) &&
         (driverPhone == null || driverPhone.isEmpty)) {
       return null;
     }
@@ -325,11 +326,11 @@ class _ClientTripWaitingScreenState
         ),
       );
     }
-    if (vehicleId != null && vehicleId.isNotEmpty) {
+    if (vehiclePlate != null && vehiclePlate.isNotEmpty) {
       rows.add(const SizedBox(height: AppSpacing.s4));
       rows.add(
         Text(
-          '${l10n.tripRequestWaitingVehicleLabel} $vehicleId',
+          '${l10n.tripRequestWaitingVehicleLabel} $vehiclePlate',
           style: AppTypography.bodySmall,
           textAlign: TextAlign.center,
         ),

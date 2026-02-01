@@ -319,9 +319,11 @@ class _TripBody extends ConsumerWidget {
             ? l10n.clientTripCurrentRouteLoading
             : l10n.clientTripCurrentRouteUnavailable)
         : '${minuteFormat.format(route.durationMinutes)} min';
-    final driverName = driverContact?.name ?? trip.participants.driverId;
+    final driverName = driverContact?.name.isNotEmpty == true
+        ? driverContact?.name
+        : trip.participants.driverSummary?.displayName;
     final vehicleName = trip.transportType.name;
-    final plateNumber = trip.participants.vehicleId;
+    final plateNumber = trip.participants.vehicleSummary?.plate;
     final showFullMap = _shouldShowFullMap(trip.state);
 
     return Column(

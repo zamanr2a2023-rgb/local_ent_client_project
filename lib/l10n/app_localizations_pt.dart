@@ -2149,7 +2149,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adminDriverVehicleAssignedVehicle(Object vehicleId) {
-    return 'Viatura: $vehicleId';
+    return 'Viatura atribuída';
   }
 
   @override
@@ -4403,7 +4403,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String adminDriverVehicleAssignedVehicle(Object vehicleId) {
-    return 'Viatura: $vehicleId';
+    return 'Viatura atribuída';
   }
 
   @override
