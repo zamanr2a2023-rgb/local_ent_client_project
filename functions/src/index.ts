@@ -11,6 +11,7 @@ import { setGlobalOptions } from "firebase-functions";
 import {
   onDocumentCreated,
   onDocumentUpdated,
+  onDocumentWritten,
 } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -64,8 +65,6 @@ const ACTIVE_TRIP_STATUSES = [
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
-const USERS_COLLECTION = "users";
-const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
 const DRIVER_LOCATION_PATH = "driverLocations";
 const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
@@ -407,6 +406,71 @@ export const adminDeleteUser = onCall(
     });
 
     return { userId: trimmedUserId };
+  },
+);
+
+export const syncDriverStatusFromUser = onDocumentWritten(
+  {
+    document: "users/{uid}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const afterData = event.data?.after?.data();
+    const beforeData = event.data?.before?.data();
+    const role = afterData?.role ?? beforeData?.role;
+    if (role !== "driver") {
+      return;
+    }
+
+    const isActive = afterData?.isActive === true;
+    const availabilityEnabled = afterData?.availability === true;
+    logger.info("Syncing driver status from user record.", {
+      driverId: event.params.uid,
+      isActive,
+      availabilityEnabled,
+    });
+
+    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${event.params.uid}`).set(
+      {
+        isActive,
+        availabilityEnabled,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  },
+);
+
+export const syncDriverStatusVehicleAssignment = onDocumentWritten(
+  {
+    document: "driverVehicleAssignments/{driverId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const assignmentData = event.data?.after?.data();
+    const vehicleId =
+      typeof assignmentData?.vehicleId === "string" &&
+      assignmentData.vehicleId.length > 0
+        ? assignmentData.vehicleId
+        : null;
+
+    logger.info("Syncing driver vehicle assignment to driver status.", {
+      driverId: event.params.driverId,
+      vehicleId,
+    });
+
+    const updateData: Record<string, unknown> = {
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    if (vehicleId) {
+      updateData.vehicleId = vehicleId;
+    } else {
+      updateData.vehicleId = admin.firestore.FieldValue.delete();
+    }
+
+    await firestore
+      .doc(`${DRIVER_STATUS_COLLECTION}/${event.params.driverId}`)
+      .set(updateData, { merge: true });
   },
 );
 
@@ -1181,22 +1245,20 @@ export const monitorDriverHeartbeat = onSchedule(
 );
 
 async function fetchAvailableDrivers(): Promise<string[]> {
-  const eligibleDriverIds = await fetchEligibleDriverIds();
-  if (eligibleDriverIds.length === 0) {
-    logger.info("No eligible drivers found for availability check.");
+  const snapshot = await firestore
+    .collection(DRIVER_STATUS_COLLECTION)
+    .where("isActive", "==", true)
+    .where("availabilityEnabled", "==", true)
+    .where("isAvailable", "==", true)
+    .get();
+
+  if (snapshot.empty) {
+    logger.info("No available drivers found for availability check.");
     return [];
   }
 
-  const snapshots = await fetchDriverStatusSnapshots({
-    driverIds: eligibleDriverIds,
-    queryBuilder: (collection) => collection.where("isAvailable", "==", true),
-  });
-  const driverIds = snapshots.flatMap((snapshot) =>
-    snapshot.docs.map((doc) => doc.id),
-  );
-
+  const driverIds = snapshot.docs.map((doc) => doc.id);
   logger.info("Available drivers fetched.", {
-    eligibleCount: eligibleDriverIds.length,
     availableCount: driverIds.length,
   });
   return driverIds;
@@ -1204,10 +1266,9 @@ async function fetchAvailableDrivers(): Promise<string[]> {
 
 async function fetchEligibleDriverIds(): Promise<string[]> {
   const snapshot = await firestore
-    .collection(USERS_COLLECTION)
-    .where("role", "==", "driver")
+    .collection(DRIVER_STATUS_COLLECTION)
     .where("isActive", "==", true)
-    .where("availability", "==", true)
+    .where("availabilityEnabled", "==", true)
     .get();
 
   if (snapshot.empty) {
@@ -1435,7 +1496,7 @@ async function selectDriverVehicleCandidate(params: {
 }): Promise<DriverVehicleCandidate | null> {
   const { candidates, window, reservedAssignments } = params;
   for (const candidate of candidates) {
-    const vehicleId = await fetchActiveVehicleIdForDriver(candidate.id);
+    const vehicleId = await fetchVehicleIdFromDriverStatus(candidate.id);
     if (!vehicleId) {
       logger.info("Driver missing active vehicle assignment.", {
         driverId: candidate.id,
@@ -1524,31 +1585,18 @@ async function fetchNearbyDriverCandidates(params: {
   return results;
 }
 
-async function fetchActiveVehicleIdForDriver(
+async function fetchVehicleIdFromDriverStatus(
   driverId: string,
 ): Promise<string | null> {
-  const assignmentSnapshot = await firestore
-    .doc(`${DRIVER_VEHICLE_ASSIGNMENT_COLLECTION}/${driverId}`)
+  const snapshot = await firestore
+    .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
     .get();
-  const assignmentVehicleId = assignmentSnapshot.data()?.vehicleId;
-  if (typeof assignmentVehicleId !== "string" || assignmentVehicleId.length === 0) {
-    logger.info("Driver missing vehicle assignment.", { driverId });
+  const vehicleId = snapshot.data()?.vehicleId;
+  if (typeof vehicleId !== "string" || vehicleId.length === 0) {
+    logger.info("Driver missing vehicle assignment on status.", { driverId });
     return null;
   }
-
-  const vehicleSnapshot = await firestore
-    .doc(`vehicles/${assignmentVehicleId}`)
-    .get();
-  const vehicleData = vehicleSnapshot.data();
-  if (vehicleData?.isActive === true) {
-    return assignmentVehicleId;
-  }
-
-  logger.info("Assigned vehicle inactive or missing.", {
-    driverId,
-    vehicleId: assignmentVehicleId,
-  });
-  return null;
+  return vehicleId;
 }
 
 async function hasActiveTripForVehicle(vehicleId: string): Promise<boolean> {

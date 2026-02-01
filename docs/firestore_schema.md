@@ -18,8 +18,8 @@
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
-Para condutores, `isActive` e `availability` vivem em `users/{uid}` como fonte de
-verdade.
+Para condutores, `isActive` e `availability` são sincronizados para
+`driverStatus/{uid}`.
 
 #### users/{uid}/fcmTokens/{token}
 - token (string)
@@ -52,8 +52,13 @@ Os campos `users/{driverId}.vehicleId` e `vehicles/{vehicleId}.driverId` estão
 **descontinuados** e não devem ser escritos.
 
 ### driverStatus/{driverId}
+- isActive (bool)
+- availabilityEnabled (bool)
 - isAvailable (bool)
+- vehicleId (string?)
 - lastSeenAt (timestamp)
+- lastLocationTs (timestamp?, opcional)
+- transportTypeIdDefault (string?, opcional)
 - updatedAt (timestamp)
 
 Localização do condutor é mantida apenas no Realtime Database em
