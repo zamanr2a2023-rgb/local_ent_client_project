@@ -256,6 +256,11 @@ class ClientTripDetailScreen extends ConsumerWidget {
       return;
     }
     try {
+      developer.log(
+        'A pedir reprocessamento de pagamento para ${trip.id} '
+        '(actor: $actorId).',
+        name: 'ClientTripDetailScreen',
+      );
       await ref.read(requestTripPaymentRetryProvider)(
         trip: trip,
         actorId: actorId,

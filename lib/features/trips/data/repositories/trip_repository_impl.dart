@@ -248,7 +248,8 @@ class TripRepositoryImpl implements TripRepository {
         });
       });
     }
-    return _firestoreService.updateDocument(
+    return _firestoreService
+        .updateDocument(
       path: path,
       data: {
         'status': _mapper.stateToValue(state),
@@ -293,7 +294,20 @@ class TripRepositoryImpl implements TripRepository {
           'paymentFailedAt': FieldValue.delete(),
         },
       },
-    );
+    )
+        .then((_) {
+      if (state == TripState.completed) {
+        developer.log(
+          'Pagamento pendente marcado para $tripId.',
+          name: 'TripRepositoryImpl',
+        );
+      } else if (state == TripState.chargeApplied) {
+        developer.log(
+          'Pagamento marcado como pago para $tripId.',
+          name: 'TripRepositoryImpl',
+        );
+      }
+    });
   }
 
   @override
@@ -584,7 +598,12 @@ class TripRepositoryImpl implements TripRepository {
         parameters: {
           'tripId': tripId,
         },
-      ),
+      ).then((_) {
+        developer.log(
+          'Pedido de reprocessamento enviado para $tripId.',
+          name: 'TripRepositoryImpl',
+        );
+      }),
     );
   }
 

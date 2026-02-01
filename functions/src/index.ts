@@ -1539,6 +1539,11 @@ async function finalizeTripPayment({
   clientId: string;
   reason: "on_completion" | "manual";
 }): Promise<void> {
+  logger.info("Finalize trip payment requested.", {
+    tripId,
+    clientId,
+    reason,
+  });
   const tripRef = firestore.doc(`trips/${tripId}`);
   const balanceRef = firestore.doc(`balances/${clientId}`);
   const ledgerRef = firestore.doc(`balance_adjustments/trip_${tripId}`);
@@ -1593,12 +1598,27 @@ async function finalizeTripPayment({
         discountConfig,
         surchargeCents,
       );
+      logger.info("Charge breakdown computed.", {
+        tripId,
+        reason,
+        totalCents: chargeBreakdown.totalCents,
+        distanceKm: chargeBreakdown.totalDistanceKm,
+        minutes: chargeBreakdown.totalMinutes,
+        waitMinutes: chargeBreakdown.totalWaitMinutes,
+        calculatedFrom: chargeBreakdown.calculatedFrom,
+      });
 
       const balanceSnapshot = await transaction.get(balanceRef);
       const balanceData = balanceSnapshot.data() ?? {};
       const balanceCents = parseNumber(balanceData.balanceCents);
       const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
       const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
+      logger.info("Balance impact computed.", {
+        tripId,
+        balanceCents,
+        updatedBalanceCents,
+        debtLimitCents,
+      });
       const ledgerSnapshot = await transaction.get(ledgerRef);
       const chargeEventSnapshot = await transaction.get(chargeEventRef);
 
