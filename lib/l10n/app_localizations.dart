@@ -4006,7 +4006,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDriverVehicleAssignedVehicle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Viatura: {vehicleId}'**
+  /// **'Viatura atribuída'**
   String adminDriverVehicleAssignedVehicle(Object vehicleId);
 
   /// No description provided for @adminDriverVehicleAssignedVehicleEmpty.
