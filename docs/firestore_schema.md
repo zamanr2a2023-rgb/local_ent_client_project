@@ -1,4 +1,4 @@
-# Esquema Firestore MVP
+# Esquema Firestore (atualizado)
 
 ## Coleções
 
@@ -7,19 +7,39 @@
 - role (string: `client`, `driver`, `admin`)
 - name (string)
 - phone (string)
+- email (string?)
+- photoUrl (string?)
 - isActive (bool)
 - availability (bool, apenas para condutores)
+- discountPercentGlobal (double?)
+- discountPercentByTime (double?)
+- discountPercentByDistance (double?)
+- discountFixedCents (int?)
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
-Para condutores, `isActive` e `availability` vivem em `users/{uid}` como fonte de verdade.
+Para condutores, `isActive` e `availability` vivem em `users/{uid}` como fonte de
+verdade.
+
+#### users/{uid}/fcmTokens/{token}
+- token (string)
+- platform (string: `android`, `ios`, `web`, etc.)
+- appVersion (string?, opcional)
+- enabled (bool)
+- createdAt (timestamp)
+- updatedAt (timestamp)
+- lastSeenAt (timestamp)
 
 ### vehicles/{vehicleId}
 - plate (string)
-- make (string)
 - model (string)
-- color (string)
+- capacity (int)
 - isActive (bool)
+- notes (string)
+- defaultTransportType (map?)
+  - id (string)
+  - name (string)
+- photoUrl (string?)
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
@@ -34,40 +54,113 @@ Os campos `users/{driverId}.vehicleId` e `vehicles/{vehicleId}.driverId` estão
 ### driverStatus/{driverId}
 - isAvailable (bool)
 - lastSeenAt (timestamp)
-- lastHeartbeatAlertAt (timestamp)
 - updatedAt (timestamp)
 
 Localização do condutor é mantida apenas no Realtime Database em
 `driverLocations/{driverId}`.
+
+### transport_types/{transportTypeId}
+- name (string)
+- description (string)
+- multiplier (double)
+- createdAt (timestamp)
+- updatedAt (timestamp)
 
 ### tariffs/{tariffId}
 - baseCents (int)
 - perKmCents (int)
 - perMinCents (int)
 - perWaitMinCents (int)
+- penaltyFees (map)
+  - lateCancellationCents (int)
+  - noShowCents (int)
 - multiplierRules (array<map>)
   - id (string)
-  - type (string: `dayOfWeek`, `timeRange`, `holiday`)
+  - type (string: `day_of_week`, `time_range`, `holiday`)
   - multiplier (double)
   - daysOfWeek (array<int>, opcional)
   - timeRange (map, opcional)
     - startMinutes (int)
     - endMinutes (int)
-  - holidayDates (array<timestamp>, opcional)
+  - holidayDates (array<string YYYY-MM-DD>, opcional)
 - createdAt (timestamp)
 - updatedAt (timestamp)
+
+### pricingSchedules/{scheduleId}
+- dateFrom (timestamp)
+- dateTo (timestamp)
+- hourStart (int)
+- hourEnd (int)
+- coefficient (double)
+- label (string)
+- isActive (bool)
+
+### specialDays/{specialDayId}
+- date (timestamp)
+- coefficientOverride (double)
+- label (string)
 
 ### balances/{clientId}
 - balanceCents (int)
 - debtLimitCents (int, default `-2000`)
 - updatedAt (timestamp)
 
+### balance_adjustments/{adjustmentId}
+- clientId (string)
+- adminId (string)
+- deltaCents (int)
+- reason (string)
+- createdAt (timestamp)
+
+### audit/{entryId}
+- actionType (string: `balance_adjustment`, `tariff_edit`, `trip_surcharge`)
+- adminId (string)
+- adminName (string)
+- reason (string)
+- before (map)
+- after (map)
+- subject (string?)
+- createdAt (timestamp)
+
+### events/{eventId}
+- targetType (string: `driver`, `client`, `vehicle`, `broadcast`)
+- targetId (string?, quando não for broadcast)
+- title (string)
+- message (string)
+- scheduledAt (timestamp)
+- createdByAdminId (string)
+- status (string: `scheduled`, `cancelled`, `completed`)
+- createdAt (timestamp)
+- updatedAt (timestamp)
+
 ### trips/{tripId}
-- state (string, ver estados abaixo)
-- participants (map)
-  - clientId (string)
-  - driverId (string?)
-  - vehicleId (string?)
+- status (string, ver estados abaixo)
+- clientId (string)
+- assignedDriverId (string?)
+- vehicleId (string?)
+- acceptedDriverId (string?)
+- declinedByDriverId (string?)
+- driverDeclineReason (string?)
+- assignmentAttempts (int?)
+- pickup (map)
+  - latitude (double)
+  - longitude (double)
+  - address (string)
+- destination (map)
+  - latitude (double)
+  - longitude (double)
+  - address (string)
+- transportType (map)
+  - id (string)
+  - name (string)
+- clientSummary (map?)
+  - displayName (string)
+  - photoUrl (string?)
+- driverSummary (map?)
+  - displayName (string)
+  - photoUrl (string?)
+- vehicleSummary (map?)
+  - plate (string)
 - pricingSnapshot (map)
   - baseCents (int)
   - perKmCents (int)
@@ -77,40 +170,125 @@ Localização do condutor é mantida apenas no Realtime Database em
   - noShowFeeCents (int)
   - appliedMultiplierId (string?, regra aplicada)
   - appliedMultiplier (double)
+  - pricingScheduleId (string?, opcional)
+  - specialDayId (string?, opcional)
+  - multipliers (map<string,double>)
   - estimatedTotalCents (int?)
-- timestamps (map)
-  - createdAt (timestamp)
+- meteringSnapshot (map?)
+  - totalMinutes (int)
+  - totalWaitMinutes (int)
+  - totalDistanceKm (double)
+  - estimatedCostCents (int)
+  - activeMultiplierId (string?)
+  - lastUpdatedAt (timestamp?)
+- extensionRequestStatus (string: `NONE`, `REQUESTED`, `ACCEPTED`, `DECLINED`)
+- extensionRequestedAt (timestamp?)
+- extensionRespondedAt (timestamp?)
+- cancellation (map?)
+  - actor (string: `CLIENT`, `DRIVER`, `SYSTEM`)
+  - type (string: `PRE_ARRIVAL`, `POST_ARRIVAL`, `NO_SHOW`, `DRIVER`)
+  - feeCents (int)
+  - reason (string?)
+- manualSurcharge (map?)
+  - status (string: `none`, `requested`, `approved`, `rejected`)
+  - amountCents (int)
+  - reason (string?)
   - requestedAt (timestamp?)
-  - acceptedAt (timestamp?)
-  - arrivedAt (timestamp?)
-  - startedAt (timestamp?)
-  - completedAt (timestamp?)
-  - cancelledAt (timestamp?)
-  - updatedAt (timestamp?)
+  - respondedAt (timestamp?)
+  - requestedBy (string?)
+  - respondedBy (string?)
+- paymentStatus (string: `NONE`, `PENDING`, `PAID`, `FAILED`)
+- paymentPendingAt (timestamp?)
+- paymentPaidAt (timestamp?)
+- paymentFailedAt (timestamp?)
+- receipt (map?)
+  - baseCents (int)
+  - distanceCents (int)
+  - timeCents (int)
+  - waitCents (int)
+  - penaltiesCents (int)
+  - surchargeCents (int)
+  - subtotalCents (int)
+  - discountCents (int)
+  - multiplierValue (double)
+  - multiplierChargeCents (int)
+  - totalCents (int)
+  - totalDistanceKm (double)
+  - totalMinutes (int)
+  - totalWaitMinutes (int)
+  - hasMeteringData (bool)
+  - discountBreakdown (map?)
+    - discountPercentGlobal (double?)
+    - discountPercentByTime (double?)
+    - discountPercentByDistance (double?)
+    - discountFixedCents (int?)
+    - discountGlobalCents (int)
+    - discountTimeCents (int)
+    - discountDistanceCents (int)
+    - discountFixedCentsApplied (int)
+    - discountTotalCents (int)
+- createdAt (timestamp)
+- requestedAt (timestamp)
+- updatedAt (timestamp)
+- driverAssignedAt (timestamp?)
+- acceptedAt (timestamp?)
+- driverEnRouteAt (timestamp?)
+- driverDeclinedAt (timestamp?)
+- arrivedAt (timestamp?)
+- startedAt (timestamp?)
+- arrivedDestinationAt (timestamp?)
+- extensionWindowAt (timestamp?)
+- completedAt (timestamp?)
+- cancelledAt (timestamp?)
+- chargeAppliedAt (timestamp?)
 
 ### tripEvents/{tripId}/events/{eventId}
 - fromState (string)
 - toState (string)
 - actorId (string)
+- eventType (string: `state_transition`, `surcharge_proposed`,
+  `surcharge_approved`, `surcharge_rejected`)
+- metadata (map?, opcional)
 - createdAt (timestamp)
+
+### trips/{tripId}/pathPoints/{pointId}
+- latitude (double)
+- longitude (double)
+- timestamp (timestamp)
 
 ### reservations/{reservationId}
 - clientId (string)
 - scheduledAt (timestamp)
-- status (string: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`, `completed`)
+- status (string: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`,
+  `completed`)
+- pickup (map)
+  - latitude (double)
+  - longitude (double)
+  - address (string)
+- destination (map)
+  - latitude (double)
+  - longitude (double)
+  - address (string)
+- transportType (map)
+  - id (string)
+  - name (string)
 - assignedDriverId (string?)
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
-## Estados da viagem (MVP workflow fechado)
+## Estados da viagem
 
-`requested → accepted → arrived → inProgress → completed`
+`requested → driver_assigned_waiting_acceptance → driver_accepted → driver_en_route
+→ driver_arrived → in_trip → arrived_destination → extension_window
+→ completed → charge_applied`
 
-`cancelled` pode ser aplicado a partir de qualquer estado antes de `completed`.
+`no_drivers_available`, `driver_declined`, `cancelled_by_client`,
+`cancelled_by_driver` e `no_show` podem surgir conforme o fluxo.
 
 ## Estratégia de timestamps do servidor
 
-- Todos os documentos com `createdAt`/`updatedAt` usam `FieldValue.serverTimestamp()` na criação.
+- Todos os documentos com `createdAt`/`updatedAt` usam
+  `FieldValue.serverTimestamp()` na criação.
 - Atualizações usam `FieldValue.serverTimestamp()` apenas em `updatedAt`.
 - Ao ler, os timestamps devem ser convertidos para `DateTime`.
 
