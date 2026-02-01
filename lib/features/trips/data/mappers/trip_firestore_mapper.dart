@@ -10,6 +10,8 @@ import '../../domain/entities/trip_pricing_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_timestamps.dart';
 import '../../domain/entities/trip_transport_type.dart';
+import '../../domain/entities/trip_user_summary.dart';
+import '../../domain/entities/trip_vehicle_summary.dart';
 import '../../domain/entities/trip_cancellation_info.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
@@ -60,6 +62,13 @@ class TripFirestoreMapper {
       'assignedDriverId': trip.participants.driverId,
       if (trip.participants.vehicleId != null)
         'vehicleId': trip.participants.vehicleId,
+      if (trip.participants.clientSummary != null)
+        'clientSummary': _userSummaryToJson(trip.participants.clientSummary!),
+      if (trip.participants.driverSummary != null)
+        'driverSummary': _userSummaryToJson(trip.participants.driverSummary!),
+      if (trip.participants.vehicleSummary != null)
+        'vehicleSummary':
+            _vehicleSummaryToJson(trip.participants.vehicleSummary!),
       if (trip.payment.status != TripPaymentStatus.none)
         ..._paymentToJson(trip.payment),
       'createdAt': FieldValue.serverTimestamp(),
@@ -80,6 +89,13 @@ class TripFirestoreMapper {
       'assignedDriverId': trip.participants.driverId,
       if (trip.participants.vehicleId != null)
         'vehicleId': trip.participants.vehicleId,
+      if (trip.participants.clientSummary != null)
+        'clientSummary': _userSummaryToJson(trip.participants.clientSummary!),
+      if (trip.participants.driverSummary != null)
+        'driverSummary': _userSummaryToJson(trip.participants.driverSummary!),
+      if (trip.participants.vehicleSummary != null)
+        'vehicleSummary':
+            _vehicleSummaryToJson(trip.participants.vehicleSummary!),
       if (trip.payment.status != TripPaymentStatus.none)
         ..._paymentToJson(trip.payment),
     };
@@ -90,7 +106,48 @@ class TripFirestoreMapper {
       clientId: json['clientId'] as String? ?? '',
       driverId: json['assignedDriverId'] as String?,
       vehicleId: json['vehicleId'] as String?,
+      clientSummary: _mapUserSummary(json['clientSummary']),
+      driverSummary: _mapUserSummary(json['driverSummary']),
+      vehicleSummary: _mapVehicleSummary(json['vehicleSummary']),
     );
+  }
+
+  TripUserSummary? _mapUserSummary(Object? value) {
+    if (value is Map) {
+      final displayName = value['displayName'] as String? ?? '';
+      if (displayName.trim().isEmpty) {
+        return null;
+      }
+      return TripUserSummary(
+        displayName: displayName,
+        photoUrl: value['photoUrl'] as String?,
+      );
+    }
+    return null;
+  }
+
+  TripVehicleSummary? _mapVehicleSummary(Object? value) {
+    if (value is Map) {
+      final plate = value['plate'] as String? ?? '';
+      if (plate.trim().isEmpty) {
+        return null;
+      }
+      return TripVehicleSummary(plate: plate);
+    }
+    return null;
+  }
+
+  Map<String, dynamic> _userSummaryToJson(TripUserSummary summary) {
+    return {
+      'displayName': summary.displayName,
+      if (summary.photoUrl != null) 'photoUrl': summary.photoUrl,
+    };
+  }
+
+  Map<String, dynamic> _vehicleSummaryToJson(TripVehicleSummary summary) {
+    return {
+      'plate': summary.plate,
+    };
   }
 
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {

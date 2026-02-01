@@ -708,7 +708,7 @@
   "adminDriverVehicleAssignDriverDescription": "Escolha um motorista para esta viatura.",
   "adminDriverVehicleSelectVehicleEmpty": "Sem viaturas ativas.",
   "adminDriverVehicleSelectDriverEmpty": "Sem motoristas disponíveis.",
-  "adminDriverVehicleAssignedVehicle": "Viatura: {vehicleId}",
+  "adminDriverVehicleAssignedVehicle": "Viatura atribuída",
   "@adminDriverVehicleAssignedVehicle": {
     "placeholders": {
       "vehicleId": {}
