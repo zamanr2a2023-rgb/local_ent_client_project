@@ -96,6 +96,20 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
       await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
+      final needsStatusBackfill =
+          status == null ||
+          status.isActive == null ||
+          status.availabilityEnabled == null;
+      if (needsStatusBackfill) {
+        await saveDriverStatusForDriver(
+          driverId,
+          DriverStatus(
+            isAvailable: isAvailable,
+            isActive: status?.isActive,
+            availabilityEnabled: status?.availabilityEnabled,
+          ),
+        );
+      }
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,

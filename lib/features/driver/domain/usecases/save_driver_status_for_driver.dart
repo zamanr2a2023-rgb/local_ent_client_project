@@ -19,14 +19,25 @@ class SaveDriverStatusForDriver {
   }
 
   DriverStatus _mergeStatus(DriverStatus? current, DriverStatus incoming) {
+    final resolvedIsActive =
+        incoming.isActive ?? current?.isActive ?? true;
+    final resolvedAvailabilityEnabled =
+        incoming.availabilityEnabled ?? current?.availabilityEnabled ?? true;
     if (current == null) {
-      return incoming;
+      return DriverStatus(
+        isAvailable: incoming.isAvailable,
+        isActive: resolvedIsActive,
+        availabilityEnabled: resolvedAvailabilityEnabled,
+        vehicleId: incoming.vehicleId,
+        lastSeenAt: incoming.lastSeenAt,
+        currentTripId: incoming.currentTripId,
+        isBusy: incoming.isBusy,
+      );
     }
     return DriverStatus(
       isAvailable: incoming.isAvailable,
-      isActive: incoming.isActive ?? current.isActive,
-      availabilityEnabled:
-          incoming.availabilityEnabled ?? current.availabilityEnabled,
+      isActive: resolvedIsActive,
+      availabilityEnabled: resolvedAvailabilityEnabled,
       vehicleId: incoming.vehicleId ?? current.vehicleId,
       lastSeenAt: incoming.lastSeenAt ?? current.lastSeenAt,
       currentTripId: incoming.currentTripId ?? current.currentTripId,

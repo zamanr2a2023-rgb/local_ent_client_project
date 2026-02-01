@@ -66,7 +66,7 @@ class _ClientTripWaitingScreenState
             name: 'ClientTripWaitingScreen',
           );
           ref.read(tripRequestCancellationProvider.notifier).clearOutcome();
-          _navigateToPreview();
+          _navigateBackAfterCancellation();
         } else if (next.errorMessage != null &&
             next.errorMessage != previous?.errorMessage) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -254,14 +254,16 @@ class _ClientTripWaitingScreenState
     );
   }
 
-  void _navigateToPreview() {
+  Future<void> _navigateBackAfterCancellation() async {
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/client/trip/preview',
-      (route) => false,
-    );
+    final navigator = Navigator.of(context);
+    final didPop = await navigator.maybePop();
+    if (didPop) {
+      return;
+    }
+    await navigator.pushReplacementNamed('/client/trip/preview');
   }
 
   void _navigateToDashboard() {
