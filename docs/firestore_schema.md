@@ -264,6 +264,8 @@ Localização do condutor é mantida apenas no Realtime Database em
 ### reservations/{reservationId}
 - clientId (string)
 - scheduledAt (timestamp)
+- scheduledDayKey (string, `YYYY-MM-DD` em Europe/Lisbon)
+- scheduledMinutesLocal (int?, minutos desde 00:00 no fuso Europe/Lisbon)
 - status (string: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`,
   `completed`)
 - pickup (map)

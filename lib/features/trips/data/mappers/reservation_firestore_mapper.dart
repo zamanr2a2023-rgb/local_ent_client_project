@@ -27,6 +27,9 @@ class ReservationFirestoreMapper {
     return {
       'clientId': reservation.clientId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
+      'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
+      'scheduledMinutesLocal':
+          _calculateScheduledMinutesLocal(reservation.scheduledAt),
       'status': _statusToValue(reservation.status),
       'pickup': _locationToJson(reservation.pickup),
       'destination': _locationToJson(reservation.destination),
@@ -41,6 +44,9 @@ class ReservationFirestoreMapper {
   Map<String, dynamic> toUpdateJson(Reservation reservation) {
     return {
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
+      'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
+      'scheduledMinutesLocal':
+          _calculateScheduledMinutesLocal(reservation.scheduledAt),
       'status': _statusToValue(reservation.status),
       'pickup': _locationToJson(reservation.pickup),
       'destination': _locationToJson(reservation.destination),
@@ -133,5 +139,18 @@ class ReservationFirestoreMapper {
     TripTransportType transportType,
   ) {
     return {'id': transportType.id, 'name': transportType.name};
+  }
+
+  String _formatScheduledDayKey(DateTime scheduledAt) {
+    final local = scheduledAt.toLocal();
+    final year = local.year.toString().padLeft(4, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
+  int _calculateScheduledMinutesLocal(DateTime scheduledAt) {
+    final local = scheduledAt.toLocal();
+    return local.hour * 60 + local.minute;
   }
 }
