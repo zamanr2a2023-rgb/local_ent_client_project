@@ -28,22 +28,6 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   final TripEventFirestoreMapper _eventMapper;
   final TripStateMachine _stateMachine;
 
-  static const _activeTripStatuses = <String>[
-    'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
-    'DRIVER_ACCEPTED',
-    'DRIVER_EN_ROUTE',
-    'DRIVER_ARRIVED',
-    'IN_TRIP',
-    'ARRIVED_DESTINATION',
-    'EXTENSION_WINDOW',
-    'COMPLETED',
-    'CHARGE_APPLIED',
-    'CHARGED',
-    'CANCELLED_BY_CLIENT',
-    'CANCELLED_BY_DRIVER',
-    'NO_SHOW',
-    'NO_DRIVERS_AVAILABLE',
-  ];
   static const _activeReservationStatuses = <String>[
     'scheduled',
     'pending',
@@ -243,34 +227,22 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   }
 
   Future<bool> _hasActiveTrip(String vehicleId) async {
-    for (final statuses in _chunkStatuses(_activeTripStatuses)) {
-      final activeTrips = await _firestoreService.getCollectionQuery<String>(
-        path: 'trips',
-        queryBuilder: (collection) => collection
-            .where('vehicleId', isEqualTo: vehicleId)
-            .where('status', whereIn: statuses)
-            .limit(1),
-        fromFirestore: (json, id) => id,
+    final activeTrips = await _firestoreService.getCollectionQuery<String>(
+      path: 'trips',
+      queryBuilder: (collection) => collection
+          .where('vehicleId', isEqualTo: vehicleId)
+          .where('isActive', isEqualTo: true)
+          .limit(1),
+      fromFirestore: (json, id) => id,
+    );
+    if (activeTrips.isNotEmpty) {
+      developer.log(
+        'Viatura $vehicleId com viagem ativa (isActive=true).',
+        name: 'TripAssignmentRepositoryImpl',
       );
-      if (activeTrips.isNotEmpty) {
-        developer.log(
-          'Viatura $vehicleId com viagem ativa em ${statuses.join(', ')}.',
-          name: 'TripAssignmentRepositoryImpl',
-        );
-        return true;
-      }
+      return true;
     }
     return false;
-  }
-
-  Iterable<List<String>> _chunkStatuses(List<String> statuses) sync* {
-    const chunkSize = 10;
-    for (var index = 0; index < statuses.length; index += chunkSize) {
-      yield statuses.sublist(
-        index,
-        math.min(index + chunkSize, statuses.length),
-      );
-    }
   }
 
   Future<bool> _hasOverlappingReservations(

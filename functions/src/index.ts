@@ -56,15 +56,15 @@ const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
-const ACTIVE_TRIP_STATUSES = [
-  "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-  "DRIVER_ACCEPTED",
-  "DRIVER_EN_ROUTE",
-  "DRIVER_ARRIVED",
-  "IN_TRIP",
-  "ARRIVED_DESTINATION",
-  "EXTENSION_WINDOW",
-];
+const INACTIVE_TRIP_STATUSES = new Set([
+  "COMPLETED",
+  "CHARGED",
+  "CHARGE_APPLIED",
+  "CANCELLED_BY_CLIENT",
+  "CANCELLED_BY_DRIVER",
+  "NO_SHOW",
+  "NO_DRIVERS_AVAILABLE",
+]);
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
@@ -375,6 +375,7 @@ export const requestTrip = onCall(
       assignedDriverId: tripData.assignedDriverId ?? null,
       vehicleId: tripData.vehicleId ?? null,
       status: "REQUESTED",
+      isActive: isTripActiveStatus("REQUESTED"),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       requestedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
@@ -580,6 +581,19 @@ export const handleTripStatusUpdates = onDocumentUpdated(
       return;
     }
     const tripId = event.params.tripId;
+    const tripRef = event.data?.after.ref;
+    const shouldBeActive = isTripActiveStatus(afterStatus);
+    const currentIsActive =
+      typeof afterData.isActive === "boolean" ? afterData.isActive : null;
+    if (currentIsActive !== shouldBeActive && tripRef) {
+      logger.info("Updating trip isActive based on status change.", {
+        tripId,
+        beforeStatus,
+        afterStatus,
+        isActive: shouldBeActive,
+      });
+      await tripRef.update({ isActive: shouldBeActive });
+    }
     const clientId = afterData.clientId?.toString();
     const assignedDriverId = afterData.assignedDriverId?.toString();
 
@@ -1600,7 +1614,7 @@ async function hasActiveTripForVehicle(vehicleId: string): Promise<boolean> {
   const snapshot = await firestore
     .collection("trips")
     .where("vehicleId", "==", vehicleId)
-    .where("status", "in", ACTIVE_TRIP_STATUSES)
+    .where("isActive", "==", true)
     .limit(1)
     .get();
   return !snapshot.empty;
@@ -1796,6 +1810,10 @@ function normalizeTripStatus(value: unknown): string {
 
 function normalizePaymentStatus(value: unknown): string {
   return value?.toString()?.toUpperCase() ?? "";
+}
+
+function isTripActiveStatus(status: string): boolean {
+  return status.length > 0 && !INACTIVE_TRIP_STATUSES.has(status);
 }
 
 async function finalizeTripPayment({
