@@ -781,6 +781,8 @@ class _ActiveTripBody extends StatelessWidget {
   final VoidCallback onCancelTrip;
   final String? errorMessage;
 
+  static const bool _enableExtensionWindowPhase = false;
+
   @override
   Widget build(BuildContext context) {
     final trip = tripState.trip;
@@ -808,7 +810,8 @@ class _ActiveTripBody extends StatelessWidget {
     final isActionLoading = tripState.isActionLoading;
     final isNavigationLaunching = tripState.isNavigationLaunching;
     final extensionStatus = trip.extensionRequest.status;
-    final showExtensionCard = trip.state == TripState.extensionWindow;
+    final showExtensionCard =
+        _enableExtensionWindowPhase && trip.state == TripState.extensionWindow;
     final canOpenNavigation = tripState.canOpenExternalNavigation;
 
     return Column(

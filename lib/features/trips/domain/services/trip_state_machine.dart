@@ -35,7 +35,10 @@ class TripStateMachine {
       TripState.noShow,
     },
     TripState.inTrip: {TripState.arrivedDestination},
-    TripState.arrivedDestination: {TripState.extensionWindow},
+    TripState.arrivedDestination: {
+      TripState.completed,
+      TripState.extensionWindow,
+    },
     TripState.extensionWindow: {TripState.completed},
     TripState.completed: {TripState.chargeApplied},
     TripState.driverDeclined: {

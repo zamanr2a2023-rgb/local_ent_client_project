@@ -709,6 +709,90 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
   },
 );
 
+const TRIP_EXTENSION_WINDOW_MS = 60 * 1000;
+
+export const autoCompleteTripExtensionWindow = onDocumentUpdated(
+  {
+    document: "trips/{tripId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const afterData = event.data?.after.data();
+    if (!afterData) {
+      return;
+    }
+
+    const afterStatus = normalizeTripStatus(afterData.status);
+    if (afterStatus !== "EXTENSION_WINDOW") {
+      return;
+    }
+
+    const extensionWindowAt = afterData.extensionWindowAt?.toDate?.();
+    if (!(extensionWindowAt instanceof Date)) {
+      return;
+    }
+
+    const now = new Date();
+    if (now.getTime() - extensionWindowAt.getTime() < TRIP_EXTENSION_WINDOW_MS) {
+      return;
+    }
+
+    const tripId = event.params.tripId;
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const eventRef = firestore
+      .collection("tripEvents")
+      .doc(tripId)
+      .collection("events")
+      .doc("auto_completed");
+
+    try {
+      await firestore.runTransaction(async (transaction) => {
+        const tripSnapshot = await transaction.get(tripRef);
+        const tripData = tripSnapshot.data();
+        if (!tripData) {
+          return;
+        }
+
+        const currentStatus = normalizeTripStatus(tripData.status);
+        if (currentStatus !== "EXTENSION_WINDOW") {
+          return;
+        }
+
+        if (hasChargeApplied(tripData)) {
+          return;
+        }
+
+        const eventSnapshot = await transaction.get(eventRef);
+
+        transaction.update(tripRef, {
+          status: "COMPLETED",
+          completedAt: admin.firestore.FieldValue.serverTimestamp(),
+          paymentStatus: "PENDING",
+          paymentPendingAt: admin.firestore.FieldValue.serverTimestamp(),
+          paymentPaidAt: admin.firestore.FieldValue.delete(),
+          paymentFailedAt: admin.firestore.FieldValue.delete(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+
+        if (!eventSnapshot.exists) {
+          transaction.set(eventRef, {
+            fromState: "extension_window",
+            toState: "completed",
+            actorId: "system",
+            eventType: "state_transition",
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
+        }
+      });
+    } catch (error) {
+      logger.error("Failed to auto-complete extension window.", {
+        tripId,
+        error,
+      });
+    }
+  },
+);
+
 export const activateReservationsForDay = onSchedule(
   {
     schedule: "0 5 * * *",

@@ -169,6 +169,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   TripRoutePoint? _lastRouteOrigin;
   String? _lastRouteTripId;
   DateTime? _lastRoutedAt;
+  TripState? _lastSharedTripState;
 
   static const Duration _minRouteInterval = Duration(seconds: 20);
   static const double _minRouteDistanceMeters = 40;
@@ -245,6 +246,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
       _lastRoutedAt = null;
+      _lastSharedTripState = null;
       _syncLocationSharing(null);
       tripMeteringTracker.handleTripUpdate(trip: null, actorId: _driverId);
       tripPathRecorder.handleTripUpdate(trip: null);
@@ -271,7 +273,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
       canOpenExternalNavigation: canNavigateToPickup(trip.state),
       clearError: true,
     );
-    _syncLocationSharing(trip);
+    if (_lastSharedTripState != trip.state) {
+      _lastSharedTripState = trip.state;
+      _syncLocationSharing(trip);
+    }
     tripMeteringTracker.handleTripUpdate(trip: trip, actorId: _driverId);
     tripPathRecorder.handleTripUpdate(trip: trip);
     _refreshRoute(trip, state.driverLocation);
@@ -330,6 +335,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     if (location == null) {
       return;
     }
+    final destination = _routeDestinationFor(trip);
+    if (destination == null) {
+      return;
+    }
     final origin = TripRoutePoint(
       latitude: location.latitude,
       longitude: location.longitude,
@@ -359,26 +368,67 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     _lastRouteTripId = trip.id;
     _lastRouteOrigin = origin;
     _lastRoutedAt = now;
-    state = state.copyWith(isLoading: true, clearError: true);
+    final shouldToggleLoading = state.route == null;
+    if (shouldToggleLoading) {
+      state = state.copyWith(isLoading: true, clearError: true);
+    } else {
+      state = state.copyWith(clearError: true);
+    }
     try {
       final route = await getTripRoute(
         origin: origin,
-        destination: TripRoutePoint(
-          latitude: trip.pickup.latitude,
-          longitude: trip.pickup.longitude,
-        ),
+        destination: destination,
       );
-      state = state.copyWith(isLoading: false, route: route);
+      if (shouldToggleLoading) {
+        state = state.copyWith(isLoading: false, route: route);
+      } else {
+        state = state.copyWith(route: route);
+      }
     } catch (error) {
       developer.log(
         'Erro ao calcular rota para recolha: $error',
         name: 'DriverActiveTripController',
       );
-      state = state.copyWith(
-        isLoading: false,
-        clearRoute: true,
-        errorType: DriverActiveTripErrorType.routeFailed,
-      );
+      if (shouldToggleLoading) {
+        state = state.copyWith(
+          isLoading: false,
+          clearRoute: true,
+          errorType: DriverActiveTripErrorType.routeFailed,
+        );
+      } else {
+        state = state.copyWith(
+          errorType: DriverActiveTripErrorType.routeFailed,
+        );
+      }
+    }
+  }
+
+  TripRoutePoint? _routeDestinationFor(Trip trip) {
+    switch (trip.state) {
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+        return TripRoutePoint(
+          latitude: trip.pickup.latitude,
+          longitude: trip.pickup.longitude,
+        );
+      case TripState.inTrip:
+      case TripState.extensionWindow:
+        return TripRoutePoint(
+          latitude: trip.destination.latitude,
+          longitude: trip.destination.longitude,
+        );
+      case TripState.driverArrived:
+      case TripState.arrivedDestination:
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverDeclined:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return null;
     }
   }
 

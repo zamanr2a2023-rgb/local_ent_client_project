@@ -23,7 +23,7 @@ class MarkArrivedDestination {
     );
     await _transitionTripState(
       tripId: tripId,
-      toState: TripState.extensionWindow,
+      toState: TripState.completed,
       actorId: driverId,
     );
   }

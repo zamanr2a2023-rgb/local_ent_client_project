@@ -8,7 +8,7 @@ import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
-import '../../../trips/domain/usecases/is_trip_accepted_or_later.dart';
+import '../../../trips/domain/usecases/is_active_trip_state.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_client.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 
@@ -17,11 +17,11 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
     required WatchActiveTripForClient watchActiveTripForClient,
     required GetCurrentUserId getCurrentUserId,
     required CurrentTripController currentTripController,
-    required IsTripAcceptedOrLater isTripAcceptedOrLater,
+    required IsActiveTripState isActiveTripState,
   })  : _watchActiveTripForClient = watchActiveTripForClient,
         _getCurrentUserId = getCurrentUserId,
         _currentTripController = currentTripController,
-        _isTripAcceptedOrLater = isTripAcceptedOrLater,
+        _isActiveTripState = isActiveTripState,
         super(const AsyncValue.loading()) {
     _subscribe();
   }
@@ -29,7 +29,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   final WatchActiveTripForClient _watchActiveTripForClient;
   final GetCurrentUserId _getCurrentUserId;
   final CurrentTripController _currentTripController;
-  final IsTripAcceptedOrLater _isTripAcceptedOrLater;
+  final IsActiveTripState _isActiveTripState;
 
   StreamSubscription<Trip?>? _subscription;
 
@@ -82,9 +82,12 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
       state = const AsyncValue.data(null);
       return;
     }
-    if (!_isTripAcceptedOrLater(trip.state)) {
+    if (!_isActiveTripState(
+      trip.state,
+      paymentStatus: trip.payment.status,
+    )) {
       developer.log(
-        'Viagem ${trip.id} ainda sem aceitação do motorista. Estado: ${trip.state.name}.',
+        'Viagem ${trip.id} já não está ativa. Estado: ${trip.state.name}.',
         name: 'ClientActiveTripController',
       );
       _currentTripController.clear();
@@ -113,6 +116,6 @@ final clientActiveTripProvider = StateNotifierProvider.autoDispose<
     watchActiveTripForClient: ref.watch(watchActiveTripForClientProvider),
     getCurrentUserId: ref.watch(getCurrentUserIdProvider),
     currentTripController: ref.read(currentTripProvider.notifier),
-    isTripAcceptedOrLater: ref.watch(isTripAcceptedOrLaterProvider),
+    isActiveTripState: ref.watch(isActiveTripStateProvider),
   );
 });

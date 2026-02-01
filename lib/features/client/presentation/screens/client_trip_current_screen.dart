@@ -47,6 +47,7 @@ class ClientTripCurrentScreen extends ConsumerStatefulWidget {
 
 class _ClientTripCurrentScreenState
     extends ConsumerState<ClientTripCurrentScreen> {
+  static const bool _enableExtensionWindowPhase = false;
   GoogleMapController? _mapController;
   DateTime? _lastSurchargePromptAt;
   bool _isSurchargeSheetOpen = false;
@@ -127,6 +128,12 @@ class _ClientTripCurrentScreenState
     });
     ref.listen<Trip?>(currentTripProvider, (previous, next) {
       if (next == null) {
+        if (previous != null && mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            '/client/dashboard',
+            (route) => false,
+          );
+        }
         return;
       }
       final surcharge = next.surchargeRequest;
@@ -357,7 +364,8 @@ class _TripBody extends ConsumerWidget {
                     l10n,
                   ),
                 ),
-                if (trip.state == TripState.extensionWindow) ...[
+                if (_enableExtensionWindowPhase &&
+                    trip.state == TripState.extensionWindow) ...[
                   const SizedBox(height: AppSpacing.s16),
                   _ExtensionWindowCard(
                     trip: trip,
