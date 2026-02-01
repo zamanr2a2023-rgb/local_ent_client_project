@@ -242,5 +242,56 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "receipt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "pricingSnapshot",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "meteringSnapshot",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "cancellation",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "manualSurcharge",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "clientSummary",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "driverSummary",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trips",
+      "fieldPath": "vehicleSummary",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "audit",
+      "fieldPath": "before",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "audit",
+      "fieldPath": "after",
+      "indexes": []
+    }
+  ]
 }
