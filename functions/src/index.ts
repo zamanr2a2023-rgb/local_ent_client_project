@@ -816,6 +816,7 @@ export const activateReservationsForDay = onSchedule(
     schedule: "0 5 * * *",
     timeZone: RESERVATION_ACTIVATION_TIMEZONE,
     region: "europe-west1",
+    maxInstances: 1,
   },
   async () => {
     const now = new Date();
@@ -830,6 +831,37 @@ export const activateReservationsForDay = onSchedule(
       now,
       RESERVATION_ACTIVATION_TIMEZONE,
     );
+    const lockRef = firestore
+      .collection("jobs")
+      .doc(`activateReservations_${scheduledDayKey}`);
+    const lockClaimed = await firestore.runTransaction(
+      async (transaction) => {
+        const lockSnapshot = await transaction.get(lockRef);
+        if (lockSnapshot.exists) {
+          return false;
+        }
+
+        transaction.set(lockRef, {
+          status: "running",
+          scheduledDayKey,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        return true;
+      },
+    );
+    if (!lockClaimed) {
+      logger.info("Reservation activation lock already claimed.", {
+        scheduledDayKey,
+        lockPath: lockRef.path,
+      });
+      return;
+    }
+
+    logger.info("Reservation activation lock claimed.", {
+      scheduledDayKey,
+      lockPath: lockRef.path,
+    });
+
     const bounds = getLocalDayBounds(now, RESERVATION_ACTIVATION_TIMEZONE);
     logger.info("Activating reservations for day.", {
       scheduledDayKey,
@@ -837,154 +869,176 @@ export const activateReservationsForDay = onSchedule(
       end: bounds.end.toISOString(),
     });
 
-    const snapshot = await firestore
-      .collection("reservations")
-      .where("status", "==", "scheduled")
-      .where("scheduledDayKey", "==", scheduledDayKey)
-      .get();
+    try {
+      const snapshot = await firestore
+        .collection("reservations")
+        .where("status", "==", "scheduled")
+        .where("scheduledDayKey", "==", scheduledDayKey)
+        .get();
 
-    if (snapshot.empty) {
-      logger.info("No reservations scheduled for activation window.");
-      return;
-    }
-
-    const availableDrivers = await fetchAvailableDrivers();
-    if (availableDrivers.length === 0) {
-      logger.warn("No available drivers found.", {
-        reservations: snapshot.size,
-      });
-      await Promise.all(
-        snapshot.docs.map((doc) =>
-          markReservationFailed({
-            reservationId: doc.id,
-            clientId: doc.data().clientId?.toString(),
-            reason: "no_available_resources",
-          }),
-        ),
-      );
-      return;
-    }
-
-    const reservedAssignments: ReservedAssignment[] = [];
-
-    const tariffSnapshot = await fetchCurrentTariffSnapshot();
-    for (const doc of snapshot.docs) {
-      const reservationId = doc.id;
-      const reservationData = doc.data();
-      const clientId = reservationData.clientId?.toString();
-      if (!clientId) {
-        logger.error("Reservation missing clientId.", { reservationId });
-        await markReservationFailed({
-          reservationId,
-          clientId: undefined,
-          reason: "missing_client",
-        });
-        continue;
+      if (snapshot.empty) {
+        logger.info("No reservations scheduled for activation window.");
+        return;
       }
 
-      const pickup = parseTripLocation(reservationData.pickup);
-      const destination = parseTripLocation(reservationData.destination);
-      const transportType = parseTransportType(reservationData.transportType);
-      if (!pickup || !destination || !transportType) {
-        logger.error("Reservation missing route data.", {
-          reservationId,
-          hasPickup: Boolean(pickup),
-          hasDestination: Boolean(destination),
-          hasTransport: Boolean(transportType),
+      const availableDrivers = await fetchAvailableDrivers();
+      if (availableDrivers.length === 0) {
+        logger.warn("No available drivers found.", {
+          reservations: snapshot.size,
         });
-        await markReservationFailed({
-          reservationId,
-          clientId,
-          reason: "missing_route",
-        });
-        continue;
-      }
-
-      const scheduledAt = reservationData.scheduledAt?.toDate?.();
-      if (!(scheduledAt instanceof Date)) {
-        logger.error("Reservation missing scheduledAt.", { reservationId });
-        await markReservationFailed({
-          reservationId,
-          clientId,
-          reason: "missing_schedule",
-        });
-        continue;
-      }
-
-      try {
-        const reservationWindow = buildReservationWindow({
-          start: scheduledAt,
-          pickup,
-          destination,
-        });
-        const candidates = await resolveDriverCandidates(
-          availableDrivers,
-          pickup,
+        await Promise.all(
+          snapshot.docs.map((doc) =>
+            markReservationFailed({
+              reservationId: doc.id,
+              clientId: doc.data().clientId?.toString(),
+              reason: "no_available_resources",
+            }),
+          ),
         );
-        if (candidates.length === 0) {
-          logger.warn("No driver locations available for reservation.", {
+        return;
+      }
+
+      const reservedAssignments: ReservedAssignment[] = [];
+
+      const tariffSnapshot = await fetchCurrentTariffSnapshot();
+      for (const doc of snapshot.docs) {
+        const reservationId = doc.id;
+        const reservationData = doc.data();
+        const clientId = reservationData.clientId?.toString();
+        if (!clientId) {
+          logger.error("Reservation missing clientId.", { reservationId });
+          await markReservationFailed({
             reservationId,
+            clientId: undefined,
+            reason: "missing_client",
+          });
+          continue;
+        }
+
+        const pickup = parseTripLocation(reservationData.pickup);
+        const destination = parseTripLocation(reservationData.destination);
+        const transportType = parseTransportType(reservationData.transportType);
+        if (!pickup || !destination || !transportType) {
+          logger.error("Reservation missing route data.", {
+            reservationId,
+            hasPickup: Boolean(pickup),
+            hasDestination: Boolean(destination),
+            hasTransport: Boolean(transportType),
           });
           await markReservationFailed({
             reservationId,
             clientId,
-            reason: "no_available_resources",
+            reason: "missing_route",
           });
           continue;
         }
-        const assignment = await selectDriverVehicleCandidate({
-          candidates,
-          window: reservationWindow,
-          reservedAssignments,
-        });
-        if (!assignment) {
-          logger.warn("No available driver/vehicle for reservation.", {
+
+        const scheduledAt = reservationData.scheduledAt?.toDate?.();
+        if (!(scheduledAt instanceof Date)) {
+          logger.error("Reservation missing scheduledAt.", { reservationId });
+          await markReservationFailed({
             reservationId,
+            clientId,
+            reason: "missing_schedule",
+          });
+          continue;
+        }
+
+        try {
+          const reservationWindow = buildReservationWindow({
+            start: scheduledAt,
+            pickup,
+            destination,
+          });
+          const candidates = await resolveDriverCandidates(
+            availableDrivers,
+            pickup,
+          );
+          if (candidates.length === 0) {
+            logger.warn("No driver locations available for reservation.", {
+              reservationId,
+            });
+            await markReservationFailed({
+              reservationId,
+              clientId,
+              reason: "no_available_resources",
+            });
+            continue;
+          }
+          const assignment = await selectDriverVehicleCandidate({
+            candidates,
+            window: reservationWindow,
+            reservedAssignments,
+          });
+          if (!assignment) {
+            logger.warn("No available driver/vehicle for reservation.", {
+              reservationId,
+            });
+            await markReservationFailed({
+              reservationId,
+              clientId,
+              reason: "no_available_resources",
+            });
+            continue;
+          }
+          const tripId = await createTripFromReservation({
+            reservationId,
+            clientId,
+            pickup,
+            destination,
+            transportType,
+            tariffSnapshot,
+            assignedDriverId: assignment.id,
+            vehicleId: assignment.vehicleId,
+          });
+          if (!tripId) {
+            logger.info("Reservation activation skipped.", {
+              reservationId,
+              clientId,
+            });
+            continue;
+          }
+          reservedAssignments.push({
+            driverId: assignment.id,
+            vehicleId: assignment.vehicleId,
+            window: reservationWindow,
+          });
+          logger.info("Reservation activated into trip.", {
+            reservationId,
+            tripId,
+            clientId,
+          });
+        } catch (error) {
+          logger.error("Failed to activate reservation into trip.", {
+            reservationId,
+            clientId,
+            error,
           });
           await markReservationFailed({
             reservationId,
             clientId,
-            reason: "no_available_resources",
+            reason: "trip_creation_failed",
           });
-          continue;
         }
-        const tripId = await createTripFromReservation({
-          reservationId,
-          clientId,
-          pickup,
-          destination,
-          transportType,
-          tariffSnapshot,
-          assignedDriverId: assignment.id,
-          vehicleId: assignment.vehicleId,
-        });
-        if (!tripId) {
-          logger.info("Reservation activation skipped.", {
-            reservationId,
-            clientId,
-          });
-          continue;
-        }
-        reservedAssignments.push({
-          driverId: assignment.id,
-          vehicleId: assignment.vehicleId,
-          window: reservationWindow,
-        });
-        logger.info("Reservation activated into trip.", {
-          reservationId,
-          tripId,
-          clientId,
+      }
+    } finally {
+      try {
+        await lockRef.set(
+          {
+            status: "completed",
+            releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+        logger.info("Reservation activation lock released.", {
+          scheduledDayKey,
+          lockPath: lockRef.path,
         });
       } catch (error) {
-        logger.error("Failed to activate reservation into trip.", {
-          reservationId,
-          clientId,
+        logger.error("Failed to release reservation activation lock.", {
+          scheduledDayKey,
+          lockPath: lockRef.path,
           error,
-        });
-        await markReservationFailed({
-          reservationId,
-          clientId,
-          reason: "trip_creation_failed",
         });
       }
     }
