@@ -476,6 +476,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Consulte as próximas rotas e o estado das recolhas.';
 
   @override
+  String get driverHomeGoToDashboard => 'Ir para o painel';
+
+  @override
+  String get driverHomeGoToActiveTrip => 'Voltar à viagem ativa';
+
+  @override
   String get driverAvailabilityTitle => 'Disponibilidade';
 
   @override
@@ -2713,6 +2719,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverHomeBody =>
       'Consulte as próximas rotas e o estado das recolhas.';
+
+  @override
+  String get driverHomeGoToDashboard => 'Ir para o painel';
+
+  @override
+  String get driverHomeGoToActiveTrip => 'Voltar à viagem ativa';
 
   @override
   String get driverAvailabilityTitle => 'Disponibilidade';

@@ -63,10 +63,20 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   }
 
   void _handleTripUpdate(Trip? trip) {
+    if (!mounted) {
+      return;
+    }
     developer.log(
       'Atualização de viagem ativa do cliente: ${trip?.id ?? 'nenhuma'}.',
       name: 'ClientActiveTripController',
     );
+    if (!_currentTripController.mounted) {
+      developer.log(
+        'CurrentTripController já foi descartado. Ignorar atualização.',
+        name: 'ClientActiveTripController',
+      );
+      return;
+    }
     if (trip == null) {
       _currentTripController.clear();
       state = const AsyncValue.data(null);

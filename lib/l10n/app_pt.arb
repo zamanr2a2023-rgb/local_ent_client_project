@@ -133,6 +133,8 @@
   "driverHomeTitle": "Área do motorista",
   "driverHomeHeadline": "Pronto para começar?",
   "driverHomeBody": "Consulte as próximas rotas e o estado das recolhas.",
+  "driverHomeGoToDashboard": "Ir para o painel",
+  "driverHomeGoToActiveTrip": "Voltar à viagem ativa",
   "driverAvailabilityTitle": "Disponibilidade",
   "driverAvailabilityAvailable": "Disponível",
   "driverAvailabilityOffline": "Offline",

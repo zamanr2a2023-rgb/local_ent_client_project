@@ -6,10 +6,16 @@ class CurrentTripController extends StateNotifier<Trip?> {
   CurrentTripController() : super(null);
 
   void setTrip(Trip trip) {
+    if (!mounted) {
+      return;
+    }
     state = trip;
   }
 
   void clear() {
+    if (!mounted) {
+      return;
+    }
     state = null;
   }
 }

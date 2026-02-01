@@ -84,9 +84,7 @@ class FirebaseMessagingInitializer {
         _lastRegisteredToken = null;
         return;
       }
-      if (_currentToken == null) {
-        _currentToken = await _messagingService.getToken();
-      }
+      _currentToken ??= await _messagingService.getToken();
       if (_currentToken == null) {
         return;
       }

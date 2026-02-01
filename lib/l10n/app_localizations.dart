@@ -943,6 +943,18 @@ abstract class AppLocalizations {
   /// **'Consulte as próximas rotas e o estado das recolhas.'**
   String get driverHomeBody;
 
+  /// No description provided for @driverHomeGoToDashboard.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ir para o painel'**
+  String get driverHomeGoToDashboard;
+
+  /// No description provided for @driverHomeGoToActiveTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar à viagem ativa'**
+  String get driverHomeGoToActiveTrip;
+
   /// No description provided for @driverAvailabilityTitle.
   ///
   /// In pt_PT, this message translates to:

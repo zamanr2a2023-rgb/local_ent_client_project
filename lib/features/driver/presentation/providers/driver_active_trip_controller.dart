@@ -30,6 +30,7 @@ import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/usecases/can_navigate_to_pickup.dart';
+import '../../../trips/domain/usecases/is_active_trip_state.dart';
 import '../../../trips/domain/usecases/open_trip_pickup_navigation.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
 import '../../domain/usecases/watch_driver_location.dart';
@@ -135,6 +136,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
     required this.cancelTrip,
     required this.openTripPickupNavigation,
     required this.canNavigateToPickup,
+    required this.isActiveTripState,
     required this.getDriverStatusForDriver,
     required this.locationSharingCoordinator,
   }) : super(DriverActiveTripState.initial()) {
@@ -157,6 +159,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   final CancelTrip cancelTrip;
   final OpenTripPickupNavigation openTripPickupNavigation;
   final CanNavigateToPickup canNavigateToPickup;
+  final IsActiveTripState isActiveTripState;
   final GetDriverStatusForDriver getDriverStatusForDriver;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
@@ -227,6 +230,17 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   }
 
   void _handleTrip(Trip? trip) {
+    if (trip != null &&
+        !isActiveTripState(
+          trip.state,
+          paymentStatus: trip.payment.status,
+        )) {
+      developer.log(
+        'Viagem ${trip.id} já não está ativa. Estado: ${trip.state.name}.',
+        name: 'DriverActiveTripController',
+      );
+      trip = null;
+    }
     if (trip == null) {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
@@ -640,5 +654,6 @@ final driverActiveTripControllerProvider =
     getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
     locationSharingCoordinator:
         ref.watch(driverLocationSharingCoordinatorProvider),
+    isActiveTripState: ref.watch(isActiveTripStateProvider),
   );
 });

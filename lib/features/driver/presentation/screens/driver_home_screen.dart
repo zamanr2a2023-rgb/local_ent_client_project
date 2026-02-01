@@ -23,12 +23,15 @@ import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
+import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
 
 class DriverHomeScreen extends ConsumerWidget {
   const DriverHomeScreen({super.key});
+
+  static final _showActiveTripProvider = StateProvider<bool>((ref) => true);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,12 +48,35 @@ class DriverHomeScreen extends ConsumerWidget {
     final profileState = ref.watch(currentUserProfileProvider);
     final headingCalculator =
         ref.watch(driverMarkerHeadingCalculatorProvider);
+    final activeTrip = activeTripState.trip;
+    final isActiveTripState = ref.watch(isActiveTripStateProvider);
+    final canShowActiveTrip = activeTrip != null
+        ? isActiveTripState(
+            activeTrip.state,
+            paymentStatus: activeTrip.payment.status,
+          )
+        : false;
+    final showActiveTrip = ref.watch(_showActiveTripProvider);
+    final shouldShowActiveTrip = canShowActiveTrip && showActiveTrip;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.driverHomeTitle),
         actions: [
+          if (canShowActiveTrip)
+            IconButton(
+              tooltip: showActiveTrip
+                  ? l10n.driverHomeGoToDashboard
+                  : l10n.driverHomeGoToActiveTrip,
+              icon: Icon(
+                showActiveTrip ? Icons.dashboard_outlined : Icons.directions_car,
+              ),
+              onPressed: () {
+                ref.read(_showActiveTripProvider.notifier).state =
+                    !showActiveTrip;
+              },
+            ),
           _ProfileAvatar(profileState: profileState),
           IconButton(
             tooltip: l10n.driverTripsAction,
@@ -67,7 +93,7 @@ class DriverHomeScreen extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: activeTripState.trip != null
+        child: shouldShowActiveTrip
             ? _ActiveTripBody(
                 tripState: activeTripState,
                 headingCalculator: headingCalculator,
