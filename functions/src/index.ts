@@ -72,16 +72,30 @@ const DRIVER_LOCATION_PATH = "driverLocations";
 const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
 const DRIVER_CANDIDATE_RADIUS_KM = 12;
+const MAX_DRIVER_CANDIDATES = 30;
 
 type Coordinates = {
   latitude: number;
   longitude: number;
 };
 
-type DriverCandidate = {
+type DriverStatusSnapshot = {
+  driverId: string;
+  vehicleId: string | null;
+  lastSeenAt: Date | null;
+  availabilityEnabled: boolean;
+  currentTripId: string | null;
+  isBusy: boolean;
+};
+
+type NearbyDriverCandidate = {
   id: string;
   location: Coordinates;
   distanceKm: number;
+};
+
+type DriverCandidate = NearbyDriverCandidate & {
+  driverStatus: DriverStatusSnapshot;
 };
 
 type DriverVehicleCandidate = DriverCandidate & {
@@ -583,6 +597,7 @@ export const handleTripStatusUpdates = onDocumentUpdated(
     const tripId = event.params.tripId;
     const tripRef = event.data?.after.ref;
     const shouldBeActive = isTripActiveStatus(afterStatus);
+    const wasActive = isTripActiveStatus(beforeStatus);
     const currentIsActive =
       typeof afterData.isActive === "boolean" ? afterData.isActive : null;
     if (currentIsActive !== shouldBeActive && tripRef) {
@@ -596,6 +611,26 @@ export const handleTripStatusUpdates = onDocumentUpdated(
     }
     const clientId = afterData.clientId?.toString();
     const assignedDriverId = afterData.assignedDriverId?.toString();
+    const previousDriverId = beforeData?.assignedDriverId?.toString();
+    const vehicleId = afterData.vehicleId?.toString();
+
+    if (shouldBeActive && assignedDriverId) {
+      if (!wasActive || previousDriverId !== assignedDriverId) {
+        await updateDriverTripState({
+          tripId,
+          driverId: assignedDriverId,
+          vehicleId,
+          isBusy: true,
+        });
+      }
+    } else if (!shouldBeActive && wasActive && previousDriverId) {
+      await updateDriverTripState({
+        tripId,
+        driverId: previousDriverId,
+        vehicleId,
+        isBusy: false,
+      });
+    }
 
     if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
       logger.info("Trip assigned to driver, notifying.", { tripId });
@@ -1309,7 +1344,7 @@ export const monitorDriverHeartbeat = onSchedule(
   },
 );
 
-async function fetchAvailableDrivers(): Promise<string[]> {
+async function fetchAvailableDrivers(): Promise<DriverStatusSnapshot[]> {
   const snapshot = await firestore
     .collection(DRIVER_STATUS_COLLECTION)
     .where("isActive", "==", true)
@@ -1322,11 +1357,23 @@ async function fetchAvailableDrivers(): Promise<string[]> {
     return [];
   }
 
-  const driverIds = snapshot.docs.map((doc) => doc.id);
-  logger.info("Available drivers fetched.", {
-    availableCount: driverIds.length,
+  const drivers = snapshot.docs.map((doc) => {
+    const data = doc.data() ?? {};
+    const vehicleId = typeof data.vehicleId === "string" ? data.vehicleId : null;
+    const currentTripId =
+      typeof data.currentTripId === "string" ? data.currentTripId : null;
+    const isBusy = data.isBusy === true || currentTripId !== null;
+    return {
+      driverId: doc.id,
+      vehicleId,
+      lastSeenAt: parseTimestampToDate(data.lastSeenAt),
+      availabilityEnabled: data.availabilityEnabled === true,
+      currentTripId,
+      isBusy,
+    };
   });
-  return driverIds;
+  logger.info("Available drivers fetched.", { availableCount: drivers.length });
+  return drivers;
 }
 
 async function fetchEligibleDriverIds(): Promise<string[]> {
@@ -1529,7 +1576,7 @@ function precisionForRadiusKm(radiusKm: number): number {
 }
 
 async function resolveDriverCandidates(
-  driverIds: string[],
+  availableDrivers: DriverStatusSnapshot[],
   pickup: Coordinates,
 ): Promise<DriverCandidate[]> {
   const nearbyCandidates = await fetchNearbyDriverCandidates({
@@ -1540,10 +1587,16 @@ async function resolveDriverCandidates(
     return [];
   }
 
-  const availableDriverIds = new Set(driverIds);
-  const filteredCandidates = nearbyCandidates.filter((candidate) =>
-    availableDriverIds.has(candidate.id),
+  const availableDriverMap = new Map(
+    availableDrivers.map((driver) => [driver.driverId, driver]),
   );
+  const filteredCandidates = nearbyCandidates.flatMap((candidate) => {
+    const driverStatus = availableDriverMap.get(candidate.id);
+    if (!driverStatus) {
+      return [];
+    }
+    return [{ ...candidate, driverStatus }];
+  });
   if (filteredCandidates.length !== nearbyCandidates.length) {
     logger.info("Filtered candidates by driverStatus availability.", {
       before: nearbyCandidates.length,
@@ -1551,7 +1604,13 @@ async function resolveDriverCandidates(
     });
   }
   filteredCandidates.sort((a, b) => a.distanceKm - b.distanceKm);
-  return filteredCandidates;
+  if (filteredCandidates.length > MAX_DRIVER_CANDIDATES) {
+    logger.info("Limiting candidates to closest drivers.", {
+      total: filteredCandidates.length,
+      limitedTo: MAX_DRIVER_CANDIDATES,
+    });
+  }
+  return filteredCandidates.slice(0, MAX_DRIVER_CANDIDATES);
 }
 
 async function selectDriverVehicleCandidate(params: {
@@ -1561,10 +1620,18 @@ async function selectDriverVehicleCandidate(params: {
 }): Promise<DriverVehicleCandidate | null> {
   const { candidates, window, reservedAssignments } = params;
   for (const candidate of candidates) {
-    const vehicleId = await fetchVehicleIdFromDriverStatus(candidate.id);
+    const { driverStatus } = candidate;
+    const vehicleId = driverStatus.vehicleId;
     if (!vehicleId) {
       logger.info("Driver missing active vehicle assignment.", {
         driverId: candidate.id,
+      });
+      continue;
+    }
+    if (driverStatus.isBusy || driverStatus.currentTripId) {
+      logger.info("Driver currently marked busy, skipping.", {
+        driverId: candidate.id,
+        currentTripId: driverStatus.currentTripId,
       });
       continue;
     }
@@ -1575,11 +1642,6 @@ async function selectDriverVehicleCandidate(params: {
         driverId: candidate.id,
         vehicleId,
       });
-      continue;
-    }
-    const hasActiveTrip = await hasActiveTripForVehicle(vehicleId);
-    if (hasActiveTrip) {
-      logger.info("Vehicle has active trip, skipping.", { vehicleId });
       continue;
     }
     const hasReservationConflict = await hasOverlappingReservations({
@@ -1600,7 +1662,7 @@ async function selectDriverVehicleCandidate(params: {
 async function fetchNearbyDriverCandidates(params: {
   pickup: Coordinates;
   radiusKm: number;
-}): Promise<DriverCandidate[]> {
+}): Promise<NearbyDriverCandidate[]> {
   const { pickup, radiusKm } = params;
   const bounds = buildGeohashQueryBounds(pickup, radiusKm);
   logger.info("Querying RTDB driver locations by geohash bounds.", {
@@ -1618,7 +1680,7 @@ async function fetchNearbyDriverCandidates(params: {
     ),
   );
 
-  const candidates = new Map<string, DriverCandidate>();
+  const candidates = new Map<string, NearbyDriverCandidate>();
   for (const snapshot of snapshots) {
     snapshot.forEach((childSnapshot) => {
       const driverId = childSnapshot.key;
@@ -1648,30 +1710,6 @@ async function fetchNearbyDriverCandidates(params: {
     count: results.length,
   });
   return results;
-}
-
-async function fetchVehicleIdFromDriverStatus(
-  driverId: string,
-): Promise<string | null> {
-  const snapshot = await firestore
-    .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
-    .get();
-  const vehicleId = snapshot.data()?.vehicleId;
-  if (typeof vehicleId !== "string" || vehicleId.length === 0) {
-    logger.info("Driver missing vehicle assignment on status.", { driverId });
-    return null;
-  }
-  return vehicleId;
-}
-
-async function hasActiveTripForVehicle(vehicleId: string): Promise<boolean> {
-  const snapshot = await firestore
-    .collection("trips")
-    .where("vehicleId", "==", vehicleId)
-    .where("isActive", "==", true)
-    .limit(1)
-    .get();
-  return !snapshot.empty;
 }
 
 async function hasOverlappingReservations(params: {
@@ -2262,6 +2300,15 @@ async function createTripFromReservation(params: {
 
     createdTripId = tripId;
   });
+
+  if (createdTripId) {
+    await updateDriverTripState({
+      tripId: createdTripId,
+      driverId: assignedDriverId,
+      vehicleId,
+      isBusy: true,
+    });
+  }
 
   return createdTripId;
 }
@@ -2928,6 +2975,78 @@ async function updateDriverAvailability(
   logger.info("Driver availability updated.", { driverId, isAvailable });
 }
 
+async function updateDriverTripState(params: {
+  tripId: string;
+  driverId: string;
+  vehicleId?: string;
+  isBusy: boolean;
+}): Promise<void> {
+  const { tripId, driverId, vehicleId, isBusy } = params;
+  const driverRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`);
+  let action: "set" | "cleared" | "skipped_other_trip" | "unchanged" =
+    "unchanged";
+
+  await firestore.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(driverRef);
+    const data = snapshot.data() ?? {};
+    const currentTripId =
+      typeof data.currentTripId === "string" ? data.currentTripId : null;
+
+    if (isBusy) {
+      if (currentTripId && currentTripId !== tripId) {
+        action = "skipped_other_trip";
+        return;
+      }
+      action = "set";
+      const updatePayload: Record<string, unknown> = {
+        currentTripId: tripId,
+        isBusy: true,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      if (vehicleId && data.vehicleId !== vehicleId) {
+        updatePayload.vehicleId = vehicleId;
+      }
+      transaction.set(driverRef, updatePayload, { merge: true });
+      return;
+    }
+
+    if (currentTripId && currentTripId !== tripId) {
+      action = "skipped_other_trip";
+      return;
+    }
+    if (currentTripId !== null || data.isBusy === true) {
+      action = "cleared";
+    }
+    transaction.set(
+      driverRef,
+      {
+        currentTripId: admin.firestore.FieldValue.delete(),
+        isBusy: false,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  });
+
+  if (action === "skipped_other_trip") {
+    logger.warn("Driver trip state not updated due to another active trip.", {
+      driverId,
+      tripId,
+      isBusy,
+    });
+    return;
+  }
+
+  if (action === "set" || action === "cleared") {
+    logger.info("Driver trip state updated.", {
+      driverId,
+      tripId,
+      isBusy,
+      action,
+    });
+  }
+}
+
 type ReassignmentResult = {
   attempted: boolean;
   assignedDriverId?: string;
@@ -2948,7 +3067,7 @@ async function assignNextDriverForTrip(params: {
   const availableDrivers = await fetchAvailableDrivers();
   const excluded = new Set(excludedDriverIds);
   const remainingDrivers = availableDrivers.filter(
-    (driverId) => !excluded.has(driverId),
+    (driver) => !excluded.has(driver.driverId),
   );
   if (remainingDrivers.length === 0) {
     logger.warn("No remaining drivers for reassignment.", { tripId });
