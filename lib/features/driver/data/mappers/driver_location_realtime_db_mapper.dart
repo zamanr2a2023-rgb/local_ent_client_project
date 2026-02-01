@@ -30,11 +30,13 @@ class DriverLocationRealtimeDbMapper {
   Map<String, dynamic> toJson(DriverLocation location) {
     final updatedAt =
         location.updatedAt ?? location.lastUpdatedAt ?? DateTime.now();
-    final geohash = const GeoHashEncoder().encode(
-      latitude: location.latitude,
-      longitude: location.longitude,
-      precision: _geohashPrecision,
-    );
+    final geohash = const GeoHashEncoder()
+        .encode(
+          latitude: location.latitude,
+          longitude: location.longitude,
+          precision: _geohashPrecision,
+        )
+        .toLowerCase();
     final data = <String, dynamic>{
       'l': <double>[location.latitude, location.longitude],
       'g': geohash,
