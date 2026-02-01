@@ -18,8 +18,7 @@
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
-Para condutores, `isActive` e `availability` são sincronizados para
-`driverStatus/{uid}`.
+Para condutores, `isActive` e `availability` vivem em `driverStatus/{uid}`.
 
 #### users/{uid}/fcmTokens/{token}
 - token (string)

@@ -11,7 +11,6 @@ import { setGlobalOptions } from "firebase-functions";
 import {
   onDocumentCreated,
   onDocumentUpdated,
-  onDocumentWritten,
 } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -406,71 +405,6 @@ export const adminDeleteUser = onCall(
     });
 
     return { userId: trimmedUserId };
-  },
-);
-
-export const syncDriverStatusFromUser = onDocumentWritten(
-  {
-    document: "users/{uid}",
-    region: "europe-southwest1",
-  },
-  async (event) => {
-    const afterData = event.data?.after?.data();
-    const beforeData = event.data?.before?.data();
-    const role = afterData?.role ?? beforeData?.role;
-    if (role !== "driver") {
-      return;
-    }
-
-    const isActive = afterData?.isActive === true;
-    const availabilityEnabled = afterData?.availability === true;
-    logger.info("Syncing driver status from user record.", {
-      driverId: event.params.uid,
-      isActive,
-      availabilityEnabled,
-    });
-
-    await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${event.params.uid}`).set(
-      {
-        isActive,
-        availabilityEnabled,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  },
-);
-
-export const syncDriverStatusVehicleAssignment = onDocumentWritten(
-  {
-    document: "driverVehicleAssignments/{driverId}",
-    region: "europe-southwest1",
-  },
-  async (event) => {
-    const assignmentData = event.data?.after?.data();
-    const vehicleId =
-      typeof assignmentData?.vehicleId === "string" &&
-      assignmentData.vehicleId.length > 0
-        ? assignmentData.vehicleId
-        : null;
-
-    logger.info("Syncing driver vehicle assignment to driver status.", {
-      driverId: event.params.driverId,
-      vehicleId,
-    });
-
-    const updateData: Record<string, unknown> = {
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
-    if (vehicleId) {
-      updateData.vehicleId = vehicleId;
-    } else {
-      updateData.vehicleId = admin.firestore.FieldValue.delete();
-    }
-
-    await firestore
-      .doc(`${DRIVER_STATUS_COLLECTION}/${event.params.driverId}`)
-      .set(updateData, { merge: true });
   },
 );
 
