@@ -55,6 +55,7 @@ const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
+const DRIVER_LOCATION_STALE_MS = 60 * 1000;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 const INACTIVE_TRIP_STATUSES = new Set([
   "COMPLETED",
@@ -1674,7 +1675,21 @@ async function fetchNearbyDriverCandidates(params: {
       if (!driverId) {
         return;
       }
-      const location = parseCoordinates(childSnapshot.val());
+      const payload = childSnapshot.val();
+      const locationTimestamp = parseLocationTimestamp(payload);
+      if (locationTimestamp !== null) {
+        const ageMs = Date.now() - locationTimestamp;
+        if (ageMs > DRIVER_LOCATION_STALE_MS) {
+          logger.info("Discarding driver candidate due to stale location.", {
+            driverId,
+            ageMs,
+            cutoffMs: DRIVER_LOCATION_STALE_MS,
+            locationTimestamp,
+          });
+          return;
+        }
+      }
+      const location = parseCoordinates(payload);
       if (!location) {
         logger.warn("Driver location missing coordinates in RTDB.", {
           driverId,
@@ -1783,6 +1798,14 @@ function isReservedInMemory(
         assignment.vehicleId === vehicleId) &&
       windowsOverlap(assignment.window, window),
   );
+}
+
+function parseLocationTimestamp(payload: unknown): number | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  return typeof record.ts === "number" ? record.ts : null;
 }
 
 function parseCoordinates(payload: unknown): Coordinates | null {
