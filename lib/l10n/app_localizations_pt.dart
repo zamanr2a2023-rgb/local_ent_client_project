@@ -590,6 +590,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverActiveTripMarkArrived => 'Marcar chegada';
 
   @override
+  String get driverActiveTripActions => 'Ações';
+
+  @override
   String get driverActiveTripOpenNavigation => 'Abrir navegação';
 
   @override
@@ -1571,6 +1574,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientTripCurrentContactDriverButton => 'Contactar motorista';
+
+  @override
+  String get clientTripCurrentDetailsAction => 'Detalhes da viagem';
 
   @override
   String get clientTripCurrentContactDriverTitle => 'Contacto do motorista';
@@ -2835,6 +2841,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripMarkArrived => 'Marcar chegada';
 
   @override
+  String get driverActiveTripActions => 'Ações';
+
+  @override
   String get driverActiveTripOpenNavigation => 'Abrir navegação';
 
   @override
@@ -3816,6 +3825,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripCurrentContactDriverButton => 'Contactar motorista';
+
+  @override
+  String get clientTripCurrentDetailsAction => 'Detalhes da viagem';
 
   @override
   String get clientTripCurrentContactDriverTitle => 'Contacto do motorista';

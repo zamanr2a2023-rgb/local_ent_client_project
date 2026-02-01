@@ -814,170 +814,197 @@ class _ActiveTripBody extends StatelessWidget {
         _enableExtensionWindowPhase && trip.state == TripState.extensionWindow;
     final canOpenNavigation = tripState.canOpenExternalNavigation;
 
+    final String? nextStepLabel;
+    final VoidCallback? nextStepAction;
+    if (canMarkArrived) {
+      nextStepLabel = l10n.driverActiveTripMarkArrived;
+      nextStepAction = onMarkArrived;
+    } else if (canStartTrip) {
+      nextStepLabel = l10n.driverActiveTripStartTrip;
+      nextStepAction = onStartTrip;
+    } else if (canMarkArrivedDestination) {
+      nextStepLabel = l10n.driverActiveTripArrivedDestination;
+      nextStepAction = onMarkArrivedDestination;
+    } else {
+      nextStepLabel = null;
+      nextStepAction = null;
+    }
+
     return Column(
       children: [
         _StatusBanner(statusLabel: _driverTripStatusLabel(l10n, trip.state)),
         Expanded(
-          child: _ActiveTripMapView(
-            trip: trip,
-            route: route,
-            driverLocation: tripState.driverLocation,
-            isLoading: tripState.isLoading,
-            errorMessage: _mapErrorMessage(l10n, tripState.errorType),
-            headingCalculator: headingCalculator,
+          child: Stack(
+            children: [
+              _ActiveTripMapView(
+                trip: trip,
+                route: route,
+                driverLocation: tripState.driverLocation,
+                isLoading: tripState.isLoading,
+                errorMessage: _mapErrorMessage(l10n, tripState.errorType),
+                headingCalculator: headingCalculator,
+              ),
+              Positioned(
+                right: AppSpacing.s16,
+                bottom: AppSpacing.s16,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (canOpenNavigation)
+                      FloatingActionButton.small(
+                        heroTag: 'driver-navigation',
+                        onPressed:
+                            isNavigationLaunching ? null : onOpenNavigation,
+                        backgroundColor: AppColors.surface,
+                        foregroundColor: AppColors.brand,
+                        tooltip: l10n.driverActiveTripOpenNavigation,
+                        child: const Icon(Icons.navigation),
+                      ),
+                    if (canOpenNavigation)
+                      const SizedBox(height: AppSpacing.s12),
+                    FloatingActionButton.small(
+                      heroTag: 'driver-actions',
+                      onPressed: () => _showDriverActionsSheet(
+                        context: context,
+                        l10n: l10n,
+                        pickupAddress: trip.pickup.address,
+                        routeLabel: routeLabel,
+                        canOpenNavigation: canOpenNavigation,
+                        isNavigationLaunching: isNavigationLaunching,
+                        onOpenNavigation: onOpenNavigation,
+                        canCancelTrip: canCancelTrip,
+                        isActionLoading: isActionLoading,
+                        onCancelTrip: onCancelTrip,
+                        canProposeSurcharge: canProposeSurcharge,
+                        isSurchargeSubmitting: tripState.isSurchargeSubmitting,
+                        onOpenSurcharge: onOpenSurcharge,
+                        showExtensionCard: showExtensionCard,
+                        extensionStatus: extensionStatus,
+                        onRespondExtension: onRespondExtension,
+                      ),
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.brand,
+                      tooltip: l10n.driverActiveTripActions,
+                      child: const Icon(Icons.more_horiz),
+                    ),
+                    if (nextStepLabel != null) ...[
+                      const SizedBox(height: AppSpacing.s12),
+                      FloatingActionButton.extended(
+                        heroTag: 'driver-next-step',
+                        onPressed: isActionLoading ? null : nextStepAction,
+                        label: Text(nextStepLabel),
+                        icon: const Icon(Icons.check_circle_outline),
+                        backgroundColor: AppColors.brand,
+                        foregroundColor: AppColors.surface,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.driverActiveTripPickupLabel,
-                  style: AppTypography.caption,
+      ],
+    );
+  }
+
+  void _showDriverActionsSheet({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required String pickupAddress,
+    required String routeLabel,
+    required bool canOpenNavigation,
+    required bool isNavigationLaunching,
+    required VoidCallback onOpenNavigation,
+    required bool canCancelTrip,
+    required bool isActionLoading,
+    required VoidCallback onCancelTrip,
+    required bool canProposeSurcharge,
+    required bool isSurchargeSubmitting,
+    required VoidCallback onOpenSurcharge,
+    required bool showExtensionCard,
+    required TripExtensionStatus extensionStatus,
+    required ValueChanged<bool> onRespondExtension,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.s24),
+        ),
+      ),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.driverActiveTripPickupLabel,
+                style: AppTypography.caption,
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              Text(pickupAddress, style: AppTypography.body),
+              const SizedBox(height: AppSpacing.s12),
+              Text(
+                l10n.driverActiveTripRouteLabel,
+                style: AppTypography.caption,
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                routeLabel,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.brand,
                 ),
-                const SizedBox(height: AppSpacing.s4),
-                Text(trip.pickup.address, style: AppTypography.body),
-                const SizedBox(height: AppSpacing.s12),
-                Text(
-                  l10n.driverActiveTripRouteLabel,
-                  style: AppTypography.caption,
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                Text(
-                  routeLabel,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.brand,
-                  ),
-                ),
-                if (canOpenNavigation) ...[
-                  const SizedBox(height: AppSpacing.s16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed:
-                          isNavigationLaunching ? null : onOpenNavigation,
-                      child: Text(l10n.driverActiveTripOpenNavigation),
-                    ),
-                  ),
-                ],
-                if (errorMessage != null) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  _ErrorCard(message: errorMessage!),
-                ],
-                if (showExtensionCard) ...[
-                  const SizedBox(height: AppSpacing.s16),
-                  _ExtensionRequestCard(
-                    status: extensionStatus,
-                    isLoading: isActionLoading,
-                    onAccept: () => onRespondExtension(true),
-                    onDecline: () => onRespondExtension(false),
-                  ),
-                ],
+              ),
+              if (canOpenNavigation) ...[
                 const SizedBox(height: AppSpacing.s16),
-                AppPrimaryButton(
-                  label: l10n.driverActiveTripMarkArrived,
-                  onPressed:
-                      isActionLoading || !canMarkArrived ? null : onMarkArrived,
-                ),
-                const SizedBox(height: AppSpacing.s12),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed:
-                        isActionLoading || !canStartTrip ? null : onStartTrip,
-                    child: Text(l10n.driverActiveTripStartTrip),
+                        isNavigationLaunching ? null : onOpenNavigation,
+                    child: Text(l10n.driverActiveTripOpenNavigation),
                   ),
                 ),
-                if (canCancelTrip) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: isActionLoading ? null : onCancelTrip,
-                      child: Text(l10n.driverActiveTripCancelButton),
-                    ),
-                  ),
-                ],
+              ],
+              if (showExtensionCard) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _ExtensionRequestCard(
+                  status: extensionStatus,
+                  isLoading: isActionLoading,
+                  onAccept: () => onRespondExtension(true),
+                  onDecline: () => onRespondExtension(false),
+                ),
+              ],
+              if (canCancelTrip) ...[
                 const SizedBox(height: AppSpacing.s12),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: tripState.isSurchargeSubmitting ||
-                            !canProposeSurcharge
-                        ? null
-                        : onOpenSurcharge,
-                    child: Text(l10n.driverActiveTripSurchargeAction),
+                    onPressed: isActionLoading ? null : onCancelTrip,
+                    child: Text(l10n.driverActiveTripCancelButton),
                   ),
                 ),
-                if (trip.state == TripState.inTrip ||
-                    trip.state == TripState.extensionWindow) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  AppPrimaryButton(
-                    label: l10n.driverActiveTripArrivedDestination,
-                    onPressed: isActionLoading || !canMarkArrivedDestination
-                        ? null
-                        : onMarkArrivedDestination,
-                  ),
-                ],
-                if (isActionLoading) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: AppSpacing.s16,
-                        height: AppSpacing.s16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      const SizedBox(width: AppSpacing.s8),
-                      Text(
-                        l10n.driverActiveTripUpdating,
-                        style: AppTypography.bodySmall,
-                      ),
-                    ],
-                  ),
-                ],
-                if (isNavigationLaunching) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: AppSpacing.s16,
-                        height: AppSpacing.s16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      const SizedBox(width: AppSpacing.s8),
-                      Text(
-                        l10n.driverActiveTripOpeningNavigation,
-                        style: AppTypography.bodySmall,
-                      ),
-                    ],
-                  ),
-                ],
-                if (tripState.isSurchargeSubmitting) ...[
-                  const SizedBox(height: AppSpacing.s12),
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: AppSpacing.s16,
-                        height: AppSpacing.s16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      const SizedBox(width: AppSpacing.s8),
-                      Text(
-                        l10n.driverActiveTripSurchargeSubmitting,
-                        style: AppTypography.bodySmall,
-                      ),
-                    ],
-                  ),
-                ],
               ],
-            ),
+              const SizedBox(height: AppSpacing.s12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: isSurchargeSubmitting || !canProposeSurcharge
+                      ? null
+                      : onOpenSurcharge,
+                  child: Text(l10n.driverActiveTripSurchargeAction),
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -1045,7 +1072,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     if (widget.errorMessage != null) {
       return _MapPlaceholder(message: widget.errorMessage!);
     }
-    if (widget.isLoading || widget.route == null) {
+    if (widget.isLoading && widget.route == null) {
       return _MapPlaceholder(
         message: l10n.driverActiveTripMapLoading,
         showLoader: true,
@@ -1055,12 +1082,20 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       widget.trip.pickup.latitude,
       widget.trip.pickup.longitude,
     );
-    _updateOverlaysIfNeeded(
-      l10n: l10n,
-      pickup: pickup,
-      driverLocation: widget.driverLocation,
-      route: widget.route!,
-    );
+    if (widget.route != null) {
+      _updateOverlaysIfNeeded(
+        l10n: l10n,
+        pickup: pickup,
+        driverLocation: widget.driverLocation,
+        route: widget.route!,
+      );
+    } else {
+      _updateOverlaysWithoutRoute(
+        l10n: l10n,
+        pickup: pickup,
+        driverLocation: widget.driverLocation,
+      );
+    }
     return GoogleMap(
       initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
       myLocationButtonEnabled: false,
@@ -1135,6 +1170,52 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         name: '_ActiveTripMapView',
       );
     }
+  }
+
+  void _updateOverlaysWithoutRoute({
+    required AppLocalizations l10n,
+    required LatLng pickup,
+    required DriverLocation? driverLocation,
+  }) {
+    final driver = driverLocation == null
+        ? null
+        : LatLng(driverLocation.latitude, driverLocation.longitude);
+    final shouldUpdate = _route != null ||
+        !_samePosition(_pickup, pickup) ||
+        !_samePosition(_driver, driver) ||
+        !_sameHeading(_driverHeading, driverLocation?.heading) ||
+        _shouldRefreshDriverIcon;
+    if (!shouldUpdate) {
+      return;
+    }
+    _route = null;
+    _polylinePointCount = null;
+    _pickup = pickup;
+    _driver = driver;
+    _driverHeading = driverLocation?.heading;
+    _shouldRefreshDriverIcon = false;
+    _markers = <Marker>{
+      Marker(
+        markerId: const MarkerId('pickup'),
+        position: pickup,
+        infoWindow: InfoWindow(
+          title: l10n.driverActiveTripPickupMarker,
+        ),
+      ),
+      if (driver != null)
+        Marker(
+          markerId: const MarkerId('driver'),
+          position: driver,
+          icon: _driverMarkerIcon ?? BitmapDescriptor.defaultMarker,
+          flat: true,
+          anchor: const Offset(0.5, 0.5),
+          rotation: widget.headingCalculator.toMapRotation(driverLocation),
+          infoWindow: InfoWindow(
+            title: l10n.driverActiveTripDriverMarker,
+          ),
+        ),
+    };
+    _polylines = const <Polyline>{};
   }
 
   bool _samePosition(LatLng? first, LatLng? second) {

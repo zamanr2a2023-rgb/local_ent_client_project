@@ -1141,6 +1141,12 @@ abstract class AppLocalizations {
   /// **'Marcar chegada'**
   String get driverActiveTripMarkArrived;
 
+  /// No description provided for @driverActiveTripActions.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ações'**
+  String get driverActiveTripActions;
+
   /// No description provided for @driverActiveTripOpenNavigation.
   ///
   /// In pt_PT, this message translates to:
@@ -2964,6 +2970,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Contactar motorista'**
   String get clientTripCurrentContactDriverButton;
+
+  /// No description provided for @clientTripCurrentDetailsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes da viagem'**
+  String get clientTripCurrentDetailsAction;
 
   /// No description provided for @clientTripCurrentContactDriverTitle.
   ///

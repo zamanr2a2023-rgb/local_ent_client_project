@@ -1,9 +1,11 @@
 import 'dart:developer' as developer;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
@@ -36,6 +38,8 @@ import '../providers/current_trip_extension_request_controller.dart';
 import '../providers/current_trip_surcharge_response_controller.dart';
 import '../providers/current_trip_route_provider.dart';
 
+const bool _enableExtensionWindowPhase = false;
+
 class ClientTripCurrentScreen extends ConsumerStatefulWidget {
   const ClientTripCurrentScreen({super.key});
 
@@ -47,7 +51,6 @@ class ClientTripCurrentScreen extends ConsumerStatefulWidget {
 
 class _ClientTripCurrentScreenState
     extends ConsumerState<ClientTripCurrentScreen> {
-  static const bool _enableExtensionWindowPhase = false;
   GoogleMapController? _mapController;
   DateTime? _lastSurchargePromptAt;
   bool _isSurchargeSheetOpen = false;
@@ -311,76 +314,162 @@ class _TripBody extends ConsumerWidget {
     final driverName = driverContact?.name ?? trip.participants.driverId;
     final vehicleName = trip.transportType.name;
     final plateNumber = trip.participants.vehicleId;
+    final showFullMap = trip.state == TripState.driverEnRoute;
 
     return Column(
       children: [
         _StatusBanner(statusLabel: statusLabel),
         Expanded(
-          child: locationAsync.when(
-            data: (location) => _TripMapView(
-              trip: trip,
-              driverLocation: location,
-              routeState: routeState,
-              onMapCreated: onMapCreated,
-              headingCalculator: headingCalculator,
-            ),
-            loading: () => _TripMapView(
-              trip: trip,
-              driverLocation: null,
-              routeState: routeState,
-              onMapCreated: onMapCreated,
-              headingCalculator: headingCalculator,
-            ),
-            error: (error, _) => _MapPlaceholder(
-              message: l10n.clientTripCurrentMapError,
-            ),
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _TripInfoPanel(
-                  pickupEtaLabel: pickupEtaLabel,
-                  pickupDistanceLabel: pickupDistanceLabel,
-                  driverName: driverName,
-                  vehicleName: vehicleName,
-                  plateNumber: plateNumber,
-                  onContactDriver: () => _handleContactDriver(
-                    context,
-                    l10n,
-                    driverPhone,
-                  ),
-                  isCancelling: actionState.isCancelling,
-                  canCancelTrip: canCancelTrip,
-                  onCancelTrip: () => _handleCancelTrip(
-                    context,
-                    ref,
-                    trip,
-                    l10n,
+          child: Stack(
+            children: [
+              locationAsync.when(
+                data: (location) => _TripMapView(
+                  trip: trip,
+                  driverLocation: location,
+                  routeState: routeState,
+                  onMapCreated: onMapCreated,
+                  headingCalculator: headingCalculator,
+                ),
+                loading: () => _TripMapView(
+                  trip: trip,
+                  driverLocation: null,
+                  routeState: routeState,
+                  onMapCreated: onMapCreated,
+                  headingCalculator: headingCalculator,
+                ),
+                error: (error, _) => _MapPlaceholder(
+                  message: l10n.clientTripCurrentMapError,
+                ),
+              ),
+              if (showFullMap)
+                Positioned(
+                  right: AppSpacing.s16,
+                  bottom: AppSpacing.s16,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s8,
+                      vertical: AppSpacing.s8,
+                    ),
+                    child: FloatingActionButton.extended(
+                      onPressed: () => _showTripInfoSheet(
+                        context: context,
+                        l10n: l10n,
+                        pickupEtaLabel: pickupEtaLabel,
+                        pickupDistanceLabel: pickupDistanceLabel,
+                        driverName: driverName,
+                        vehicleName: vehicleName,
+                        plateNumber: plateNumber,
+                        onContactDriver: () => _handleContactDriver(
+                          context,
+                          l10n,
+                          driverPhone,
+                        ),
+                        isCancelling: actionState.isCancelling,
+                        canCancelTrip: canCancelTrip,
+                        onCancelTrip: () => _handleCancelTrip(
+                          context,
+                          ref,
+                          trip,
+                          l10n,
+                        ),
+                      ),
+                      icon: const Icon(Icons.info_outline),
+                      label: Text(l10n.clientTripCurrentDetailsAction),
+                      backgroundColor: AppColors.brand,
+                      foregroundColor: AppColors.surface,
+                    ),
                   ),
                 ),
-                if (_enableExtensionWindowPhase &&
-                    trip.state == TripState.extensionWindow) ...[
-                  const SizedBox(height: AppSpacing.s16),
-                  _ExtensionWindowCard(
-                    trip: trip,
-                    canRequestExtension: canRequestExtension,
-                    isRequesting: extensionRequestState.isSubmitting,
-                    onRequestExtension: () => ref
-                        .read(tripExtensionRequestProvider.notifier)
-                      .requestExtension(trip: trip),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
         ),
+        if (!showFullMap)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.s24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _TripInfoPanel(
+                    pickupEtaLabel: pickupEtaLabel,
+                    pickupDistanceLabel: pickupDistanceLabel,
+                    driverName: driverName,
+                    vehicleName: vehicleName,
+                    plateNumber: plateNumber,
+                    onContactDriver: () => _handleContactDriver(
+                      context,
+                      l10n,
+                      driverPhone,
+                    ),
+                    isCancelling: actionState.isCancelling,
+                    canCancelTrip: canCancelTrip,
+                    onCancelTrip: () => _handleCancelTrip(
+                      context,
+                      ref,
+                      trip,
+                      l10n,
+                    ),
+                  ),
+                  if (_enableExtensionWindowPhase &&
+                      trip.state == TripState.extensionWindow) ...[
+                    const SizedBox(height: AppSpacing.s16),
+                    _ExtensionWindowCard(
+                      trip: trip,
+                      canRequestExtension: canRequestExtension,
+                      isRequesting: extensionRequestState.isSubmitting,
+                      onRequestExtension: () => ref
+                          .read(tripExtensionRequestProvider.notifier)
+                        .requestExtension(trip: trip),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  void _showTripInfoSheet({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required String pickupEtaLabel,
+    required String pickupDistanceLabel,
+    required String? driverName,
+    required String? vehicleName,
+    required String? plateNumber,
+    required VoidCallback onContactDriver,
+    required bool isCancelling,
+    required bool canCancelTrip,
+    required VoidCallback onCancelTrip,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.s24),
+        ),
+      ),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: _TripInfoPanel(
+            pickupEtaLabel: pickupEtaLabel,
+            pickupDistanceLabel: pickupDistanceLabel,
+            driverName: driverName,
+            vehicleName: vehicleName,
+            plateNumber: plateNumber,
+            onContactDriver: onContactDriver,
+            isCancelling: isCancelling,
+            canCancelTrip: canCancelTrip,
+            onCancelTrip: onCancelTrip,
+          ),
+        ),
+      ),
     );
   }
 
@@ -567,11 +656,14 @@ class _TripMapViewState extends State<_TripMapView> {
   DriverLocation? _lastDriverLocation;
   BitmapDescriptor? _driverMarkerIcon;
   bool _isLoadingDriverIcon = false;
+  BitmapDescriptor? _destinationMarkerIcon;
+  bool _isLoadingDestinationIcon = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _loadDriverMarkerIconIfNeeded();
+    _loadDestinationMarkerIconIfNeeded();
   }
 
   @override
@@ -609,6 +701,7 @@ class _TripMapViewState extends State<_TripMapView> {
       Marker(
         markerId: const MarkerId('destination'),
         position: destination,
+        icon: _destinationMarkerIcon ?? BitmapDescriptor.defaultMarker,
         infoWindow: InfoWindow(
           title: l10n.clientDashboardCurrentTripDestinationLabel,
         ),
@@ -720,6 +813,55 @@ class _TripMapViewState extends State<_TripMapView> {
     }
   }
 
+  Future<void> _loadDestinationMarkerIconIfNeeded() async {
+    if (_destinationMarkerIcon != null || _isLoadingDestinationIcon) {
+      return;
+    }
+    _isLoadingDestinationIcon = true;
+    try {
+      final configuration = createLocalImageConfiguration(context);
+      final icon = await _loadResizedMarker(
+        configuration,
+        assetPath: 'assets/icons/race-flag-100.png',
+        targetWidth: 64,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _destinationMarkerIcon = icon;
+        _isLoadingDestinationIcon = false;
+      });
+    } catch (error, stackTrace) {
+      _isLoadingDestinationIcon = false;
+      developer.log(
+        'Failed to load destination marker icon.',
+        name: '_TripMapView',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<BitmapDescriptor> _loadResizedMarker(
+    ImageConfiguration configuration, {
+    required String assetPath,
+    required int targetWidth,
+  }) async {
+    final data = await rootBundle.load(assetPath);
+    final codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(),
+      targetWidth: targetWidth,
+    );
+    final frame = await codec.getNextFrame();
+    final bytes =
+        await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    if (bytes == null) {
+      return BitmapDescriptor.defaultMarker;
+    }
+    return BitmapDescriptor.bytes(bytes.buffer.asUint8List());
+  }
+
   Set<Polyline> _buildPolylines(
     List<TripRouteEstimate> routes,
     List<TripRouteSegment> segments,
@@ -748,6 +890,7 @@ class _TripMapViewState extends State<_TripMapView> {
     }
     return polylines;
   }
+
 }
 
 class _TripInfoPanel extends StatelessWidget {
