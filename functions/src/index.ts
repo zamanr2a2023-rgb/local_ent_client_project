@@ -255,7 +255,8 @@ function getProjectId(): string {
 }
 
 function getDriverAcceptanceTimeoutTaskUrl(projectId: string): string {
-  return `https://${TASKS_REGION}-${projectId}.cloudfunctions.net/${DRIVER_ACCEPTANCE_TIMEOUT_HANDLER}`;
+  const host = `${TASKS_REGION}-${projectId}.cloudfunctions.net`;
+  return `https://${host}/${DRIVER_ACCEPTANCE_TIMEOUT_HANDLER}`;
 }
 
 function parseDriverAcceptanceTimeoutPayload(
@@ -295,7 +296,10 @@ function parseRequestTripPayload(data: unknown): RequestTripPayload {
   const tripId = payload.tripId;
   const tripData = payload.tripData;
   if (typeof tripId !== "string" || tripId.trim().length === 0) {
-    throw new HttpsError("invalid-argument", "Identificador da viagem inválido.");
+    throw new HttpsError(
+      "invalid-argument",
+      "Identificador da viagem inválido.",
+    );
   }
   if (!tripData || typeof tripData !== "object") {
     throw new HttpsError("invalid-argument", "Dados da viagem inválidos.");
@@ -306,23 +310,15 @@ function parseRequestTripPayload(data: unknown): RequestTripPayload {
   };
 }
 
-function extractEstimatedTotalCents(
-  tripData: Record<string, unknown>,
-): number {
+function extractEstimatedTotalCents(tripData: Record<string, unknown>): number {
   const pricingSnapshot = tripData.pricingSnapshot;
   if (!pricingSnapshot || typeof pricingSnapshot !== "object") {
-    throw new HttpsError(
-      "invalid-argument",
-      "Preço estimado em falta.",
-    );
+    throw new HttpsError("invalid-argument", "Preço estimado em falta.");
   }
   const estimatedTotalCents = (pricingSnapshot as Record<string, unknown>)
     .estimatedTotalCents;
   if (typeof estimatedTotalCents !== "number") {
-    throw new HttpsError(
-      "invalid-argument",
-      "Preço estimado inválido.",
-    );
+    throw new HttpsError("invalid-argument", "Preço estimado inválido.");
   }
   return estimatedTotalCents;
 }
@@ -347,10 +343,7 @@ export const requestTrip = onCall(
         tripId,
         clientId,
       });
-      throw new HttpsError(
-        "failed-precondition",
-        "Saldo indisponível.",
-      );
+      throw new HttpsError("failed-precondition", "Saldo indisponível.");
     }
 
     const eligibility = parseTripEligibilitySnapshot(balanceSnapshot.data());
@@ -361,10 +354,7 @@ export const requestTrip = onCall(
         balanceCents: eligibility.balanceCents,
         debtLimitCents: eligibility.debtLimitCents,
       });
-      throw new HttpsError(
-        "failed-precondition",
-        "Saldo insuficiente.",
-      );
+      throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
     if (eligibility.balanceCents < estimatedTotalCents) {
       logger.warn("Trip request rejected: insufficient funds.", {
@@ -373,10 +363,7 @@ export const requestTrip = onCall(
         balanceCents: eligibility.balanceCents,
         estimatedTotalCents,
       });
-      throw new HttpsError(
-        "failed-precondition",
-        "Saldo insuficiente.",
-      );
+      throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
 
     const tripPayload = {
@@ -402,10 +389,7 @@ export const requestTrip = onCall(
           tripId,
           clientId,
         });
-        throw new HttpsError(
-          "already-exists",
-          "Viagem já existe.",
-        );
+        throw new HttpsError("already-exists", "Viagem já existe.");
       }
       transaction.set(tripRef, tripPayload);
     });
@@ -680,9 +664,7 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
     const beforePaymentStatus = normalizePaymentStatus(
       beforeData?.paymentStatus,
     );
-    const afterPaymentStatus = normalizePaymentStatus(
-      afterData?.paymentStatus,
-    );
+    const afterPaymentStatus = normalizePaymentStatus(afterData?.paymentStatus);
     const shouldFinalize =
       afterStatus === "COMPLETED" &&
       (beforeStatus !== "COMPLETED" ||
@@ -786,7 +768,10 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
     }
 
     const now = new Date();
-    if (now.getTime() - extensionWindowAt.getTime() < TRIP_EXTENSION_WINDOW_MS) {
+    if (
+      now.getTime() - extensionWindowAt.getTime() <
+      TRIP_EXTENSION_WINDOW_MS
+    ) {
       return;
     }
 
@@ -869,21 +854,19 @@ export const activateReservationsForDay = onSchedule(
     const lockRef = firestore
       .collection("jobs")
       .doc(`activateReservations_${scheduledDayKey}`);
-    const lockClaimed = await firestore.runTransaction(
-      async (transaction) => {
-        const lockSnapshot = await transaction.get(lockRef);
-        if (lockSnapshot.exists) {
-          return false;
-        }
+    const lockClaimed = await firestore.runTransaction(async (transaction) => {
+      const lockSnapshot = await transaction.get(lockRef);
+      if (lockSnapshot.exists) {
+        return false;
+      }
 
-        transaction.set(lockRef, {
-          status: "running",
-          scheduledDayKey,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-        return true;
-      },
-    );
+      transaction.set(lockRef, {
+        status: "running",
+        scheduledDayKey,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      return true;
+    });
     if (!lockClaimed) {
       logger.info("Reservation activation lock already claimed.", {
         scheduledDayKey,
@@ -1228,7 +1211,10 @@ export const sendScheduledEventNotifications = onSchedule(
         continue;
       }
 
-      if (!reminderEvaluation.shouldSend30 && !reminderEvaluation.shouldSend15) {
+      if (
+        !reminderEvaluation.shouldSend30 &&
+        !reminderEvaluation.shouldSend15
+      ) {
         continue;
       }
 
@@ -1359,7 +1345,8 @@ async function fetchAvailableDrivers(): Promise<DriverStatusSnapshot[]> {
 
   const drivers = snapshot.docs.map((doc) => {
     const data = doc.data() ?? {};
-    const vehicleId = typeof data.vehicleId === "string" ? data.vehicleId : null;
+    const vehicleId =
+      typeof data.vehicleId === "string" ? data.vehicleId : null;
     const currentTripId =
       typeof data.currentTripId === "string" ? data.currentTripId : null;
     const isBusy = data.isBusy === true || currentTripId !== null;
@@ -1803,7 +1790,10 @@ function parseCoordinates(payload: unknown): Coordinates | null {
     return null;
   }
   const record = payload as Record<string, unknown>;
-  const arrayLatitude = parseListCoordinate(record[DRIVER_LOCATION_COORDS_FIELD], 0);
+  const arrayLatitude = parseListCoordinate(
+    record[DRIVER_LOCATION_COORDS_FIELD],
+    0,
+  );
   const arrayLongitude = parseListCoordinate(
     record[DRIVER_LOCATION_COORDS_FIELD],
     1,
@@ -1942,9 +1932,7 @@ async function finalizeTripPayment({
       }
 
       const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
-      const meteringSnapshot = parseMeteringSnapshot(
-        tripData.meteringSnapshot,
-      );
+      const meteringSnapshot = parseMeteringSnapshot(tripData.meteringSnapshot);
       const discountConfig = await fetchClientDiscountConfig({
         transaction,
         clientId,
@@ -2744,9 +2732,10 @@ async function notifyAssignedDriverForTrip(params: {
     distanceKm != null ? `${distanceKm.toFixed(1)} km` : null,
     etaMinutes != null ? `${etaMinutes} min` : null,
   ].filter((value): value is string => Boolean(value));
-  const body = details.length > 0
-    ? `${pickupLabel} → ${destinationLabel} · ${details.join(" · ")}`
-    : `${pickupLabel} → ${destinationLabel}`;
+  const body =
+    details.length > 0
+      ? `${pickupLabel} → ${destinationLabel} · ${details.join(" · ")}`
+      : `${pickupLabel} → ${destinationLabel}`;
 
   await notifyDriver(driverId, {
     title: "Novo pedido de viagem",
@@ -2970,10 +2959,16 @@ async function updateDriverAvailability(
     .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
     .set(
       { isAvailable, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
-      { merge: true },
-    );
+    { merge: true },
+  );
   logger.info("Driver availability updated.", { driverId, isAvailable });
 }
+
+type DriverTripAction =
+  | "set"
+  | "cleared"
+  | "skipped_other_trip"
+  | "unchanged";
 
 async function updateDriverTripState(params: {
   tripId: string;
@@ -2983,50 +2978,52 @@ async function updateDriverTripState(params: {
 }): Promise<void> {
   const { tripId, driverId, vehicleId, isBusy } = params;
   const driverRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`);
-  let action: "set" | "cleared" | "skipped_other_trip" | "unchanged" =
-    "unchanged";
+  const action = await firestore.runTransaction<DriverTripAction>(
+    async (transaction) => {
+      const snapshot = await transaction.get(driverRef);
+      const data = snapshot.data() ?? {};
+      const currentTripId =
+        typeof data.currentTripId === "string" ? data.currentTripId : null;
 
-  await firestore.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(driverRef);
-    const data = snapshot.data() ?? {};
-    const currentTripId =
-      typeof data.currentTripId === "string" ? data.currentTripId : null;
+      let transactionAction: DriverTripAction = "unchanged";
 
-    if (isBusy) {
+      if (isBusy) {
+        if (currentTripId && currentTripId !== tripId) {
+          transactionAction = "skipped_other_trip";
+          return transactionAction;
+        }
+        transactionAction = "set";
+        const updatePayload: Record<string, unknown> = {
+          currentTripId: tripId,
+          isBusy: true,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        if (vehicleId && data.vehicleId !== vehicleId) {
+          updatePayload.vehicleId = vehicleId;
+        }
+        transaction.set(driverRef, updatePayload, { merge: true });
+        return transactionAction;
+      }
+
       if (currentTripId && currentTripId !== tripId) {
-        action = "skipped_other_trip";
-        return;
+        transactionAction = "skipped_other_trip";
+        return transactionAction;
       }
-      action = "set";
-      const updatePayload: Record<string, unknown> = {
-        currentTripId: tripId,
-        isBusy: true,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      };
-      if (vehicleId && data.vehicleId !== vehicleId) {
-        updatePayload.vehicleId = vehicleId;
+      if (currentTripId !== null || data.isBusy === true) {
+        transactionAction = "cleared";
       }
-      transaction.set(driverRef, updatePayload, { merge: true });
-      return;
-    }
-
-    if (currentTripId && currentTripId !== tripId) {
-      action = "skipped_other_trip";
-      return;
-    }
-    if (currentTripId !== null || data.isBusy === true) {
-      action = "cleared";
-    }
-    transaction.set(
-      driverRef,
-      {
-        currentTripId: admin.firestore.FieldValue.delete(),
-        isBusy: false,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  });
+      transaction.set(
+        driverRef,
+        {
+          currentTripId: admin.firestore.FieldValue.delete(),
+          isBusy: false,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+      return transactionAction;
+    },
+  );
 
   if (action === "skipped_other_trip") {
     logger.warn("Driver trip state not updated due to another active trip.", {
