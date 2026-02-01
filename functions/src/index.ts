@@ -12,10 +12,11 @@ import {
   onDocumentCreated,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import { CloudTasksClient } from "@google-cloud/tasks";
 import {
   EVENT_REMINDER_WINDOW_MINUTES,
   ScheduledEventSnapshot,
@@ -46,6 +47,9 @@ const realtimeDb = admin.database();
 const messaging = admin.messaging();
 
 const ASSIGNMENT_TIMEOUT_MS = 5 * 60 * 1000;
+const TASKS_REGION = "europe-southwest1";
+const DRIVER_ACCEPTANCE_TIMEOUT_QUEUE = "driver-acceptance-timeouts";
+const DRIVER_ACCEPTANCE_TIMEOUT_HANDLER = "handleDriverAcceptanceTimeout";
 const RESERVATION_ACTIVATION_HOUR = 5;
 const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;
@@ -180,6 +184,11 @@ type TripEligibilitySnapshot = {
   debtLimitCents: number;
 };
 
+type DriverAcceptanceTimeoutPayload = {
+  tripId: string;
+  clientId?: string;
+  assignmentTimeoutTaskId: string;
+};
 
 function parseTimestampToDate(value: unknown): Date | null {
   if (value instanceof admin.firestore.Timestamp) {
@@ -208,6 +217,60 @@ function parseTripEligibilitySnapshot(
         ? data.debtLimitCents
         : DEFAULT_DEBT_LIMIT_CENTS,
   };
+}
+
+function getProjectId(): string {
+  const projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT;
+  if (projectId) {
+    return projectId;
+  }
+  const firebaseConfig = process.env.FIREBASE_CONFIG;
+  if (firebaseConfig) {
+    try {
+      const parsed = JSON.parse(firebaseConfig);
+      if (typeof parsed.projectId === "string" && parsed.projectId.length > 0) {
+        return parsed.projectId;
+      }
+    } catch (error) {
+      logger.warn("Failed to parse FIREBASE_CONFIG for projectId.", {
+        error,
+      });
+    }
+  }
+  throw new Error("Project ID não disponível para Cloud Tasks.");
+}
+
+function getDriverAcceptanceTimeoutTaskUrl(projectId: string): string {
+  return `https://${TASKS_REGION}-${projectId}.cloudfunctions.net/${DRIVER_ACCEPTANCE_TIMEOUT_HANDLER}`;
+}
+
+function parseDriverAcceptanceTimeoutPayload(
+  body: unknown,
+): DriverAcceptanceTimeoutPayload | null {
+  const raw =
+    typeof body === "string"
+      ? body
+      : Buffer.isBuffer(body)
+        ? body.toString()
+        : body;
+  const parsed =
+    typeof raw === "string"
+      ? (JSON.parse(raw) as Record<string, unknown>)
+      : (raw as Record<string, unknown> | null);
+  if (!parsed || typeof parsed !== "object") {
+    return null;
+  }
+  const tripId = typeof parsed.tripId === "string" ? parsed.tripId.trim() : "";
+  const assignmentTimeoutTaskId =
+    typeof parsed.assignmentTimeoutTaskId === "string"
+      ? parsed.assignmentTimeoutTaskId.trim()
+      : "";
+  if (!tripId || !assignmentTimeoutTaskId) {
+    return null;
+  }
+  const clientId =
+    typeof parsed.clientId === "string" ? parsed.clientId.trim() : undefined;
+  return { tripId, clientId, assignmentTimeoutTaskId };
 }
 
 function parseRequestTripPayload(data: unknown): RequestTripPayload {
@@ -523,7 +586,7 @@ export const handleTripStatusUpdates = onDocumentUpdated(
     if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
       logger.info("Trip assigned to driver, notifying.", { tripId });
       await notifyAssignedDriverForTrip({ tripId, tripData: afterData });
-      await waitForDriverAcceptance(tripId, clientId);
+      await enqueueDriverAcceptanceTimeout(tripId, clientId);
       return;
     }
 
@@ -2836,23 +2899,141 @@ async function assignNextDriverForTrip(params: {
   return { attempted: true, assignedDriverId: assignment.id };
 }
 
-async function waitForDriverAcceptance(
+async function enqueueDriverAcceptanceTimeout(
   tripId: string,
   clientId?: string,
 ): Promise<void> {
-  logger.info("Starting assignment timeout timer.", { tripId });
-  await new Promise((resolve) => setTimeout(resolve, ASSIGNMENT_TIMEOUT_MS));
+  const projectId = getProjectId();
+  const tasksClient = new CloudTasksClient();
+  const taskId = `assignment-timeout-${tripId}-${Date.now()}`;
+  const taskName = tasksClient.taskPath(
+    projectId,
+    TASKS_REGION,
+    DRIVER_ACCEPTANCE_TIMEOUT_QUEUE,
+    taskId,
+  );
+  const payload: DriverAcceptanceTimeoutPayload = {
+    tripId,
+    clientId,
+    assignmentTimeoutTaskId: taskId,
+  };
+  await firestore.doc(`trips/${tripId}`).update({
+    assignmentTimeoutTaskId: taskId,
+    timeoutEnqueuedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
 
-  const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
-  const tripData = tripSnapshot.data();
-  const status = tripData?.status?.toString()?.toUpperCase();
-  if (status !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
-    logger.info("Trip no longer waiting for driver.", { tripId, status });
-    return;
+  logger.info("Enqueueing driver acceptance timeout task.", {
+    tripId,
+    taskId,
+    queue: DRIVER_ACCEPTANCE_TIMEOUT_QUEUE,
+  });
+
+  const scheduleTimeSeconds =
+    Math.floor(Date.now() / 1000) + Math.ceil(ASSIGNMENT_TIMEOUT_MS / 1000);
+  const parent = tasksClient.queuePath(
+    projectId,
+    TASKS_REGION,
+    DRIVER_ACCEPTANCE_TIMEOUT_QUEUE,
+  );
+  const serviceAccountEmail = `${projectId}@appspot.gserviceaccount.com`;
+  try {
+    await tasksClient.createTask({
+      parent,
+      task: {
+        name: taskName,
+        scheduleTime: { seconds: scheduleTimeSeconds },
+        httpRequest: {
+          httpMethod: "POST",
+          url: getDriverAcceptanceTimeoutTaskUrl(projectId),
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: Buffer.from(JSON.stringify(payload)).toString("base64"),
+          oidcToken: {
+            serviceAccountEmail,
+          },
+        },
+      },
+    });
+    logger.info("Driver acceptance timeout task enqueued.", {
+      tripId,
+      taskId,
+      scheduleTimeSeconds,
+    });
+  } catch (error: unknown) {
+    logger.error("Failed to enqueue driver acceptance timeout task.", {
+      tripId,
+      taskId,
+      error,
+    });
+    throw error;
   }
-
-  await markTripNoDriversAvailable(tripId, clientId, "driver_timeout");
 }
+
+export const handleDriverAcceptanceTimeout = onRequest(
+  {
+    region: "europe-southwest1",
+  },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      res.status(405).send("Método não permitido.");
+      return;
+    }
+    let payload: DriverAcceptanceTimeoutPayload | null = null;
+    try {
+      payload = parseDriverAcceptanceTimeoutPayload(req.body);
+    } catch (error) {
+      logger.error("Failed to parse driver acceptance timeout payload.", {
+        error,
+      });
+    }
+    if (!payload) {
+      logger.warn("Driver acceptance timeout payload inválido.");
+      res.status(400).send("Payload inválido.");
+      return;
+    }
+
+    logger.info("Processing driver acceptance timeout task.", {
+      tripId: payload.tripId,
+      taskId: payload.assignmentTimeoutTaskId,
+      taskName: req.header("X-CloudTasks-TaskName"),
+    });
+
+    const tripRef = firestore.doc(`trips/${payload.tripId}`);
+    const tripSnapshot = await tripRef.get();
+    const tripData = tripSnapshot.data();
+    if (!tripData) {
+      logger.warn("Trip not found for driver acceptance timeout.", {
+        tripId: payload.tripId,
+      });
+      res.status(200).send("Trip inexistente.");
+      return;
+    }
+
+    const currentStatus = normalizeTripStatus(tripData.status);
+    const taskId = tripData.assignmentTimeoutTaskId?.toString();
+    if (
+      currentStatus !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE" ||
+      taskId !== payload.assignmentTimeoutTaskId
+    ) {
+      logger.info("Driver acceptance timeout skipped; status changed.", {
+        tripId: payload.tripId,
+        currentStatus,
+        taskId,
+        payloadTaskId: payload.assignmentTimeoutTaskId,
+      });
+      res.status(200).send("Ignorado.");
+      return;
+    }
+
+    await markTripNoDriversAvailable(
+      payload.tripId,
+      payload.clientId,
+      "driver_timeout",
+    );
+    res.status(200).send("Atualizado.");
+  },
+);
 
 async function markTripUnfulfilled(
   tripId: string,
