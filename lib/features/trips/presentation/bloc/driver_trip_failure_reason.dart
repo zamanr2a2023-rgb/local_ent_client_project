@@ -1,4 +1,0 @@
-enum DriverTripFailureReason {
-  watchFailed,
-  updateFailed,
-}

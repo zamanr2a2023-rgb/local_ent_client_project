@@ -1,0 +1,175 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_typography.dart';
+import '../../ui/components/app_button.dart';
+import '../navigation/app_navigator_key.dart';
+import '../../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../../features/auth/presentation/providers/auth_destination_provider.dart';
+import '../../../features/auth/presentation/providers/auth_status_provider.dart';
+import '../../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
+import '../../../features/onboarding/presentation/providers/onboarding_status_provider.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  Future<void> _resetOnboarding(BuildContext context, WidgetRef ref) async {
+    developer.log(
+      'Pedido para repor onboarding.',
+      name: 'SettingsScreen',
+    );
+    await ref.read(resetOnboardingProvider)();
+    ref.invalidate(onboardingStatusProvider);
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).settingsResetDone)),
+    );
+  }
+
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    developer.log(
+      'A pedir confirmação para terminar sessão.',
+      name: 'SettingsScreen',
+    );
+    final shouldSignOut = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.settingsSignOutTitle),
+          content: Text(l10n.settingsSignOutDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.settingsSignOutCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.settingsSignOutAction),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldSignOut != true || !context.mounted) {
+      return;
+    }
+    await _signOut(context, ref);
+  }
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    developer.log(
+      'Pedido para terminar sessão.',
+      name: 'SettingsScreen',
+    );
+    showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox(
+                width: AppSpacing.s24,
+                height: AppSpacing.s24,
+                child: CircularProgressIndicator(),
+              ),
+              const SizedBox(width: AppSpacing.s16),
+              Expanded(child: Text(l10n.settingsSignOutLoading)),
+            ],
+          ),
+        );
+      },
+    );
+    try {
+      await ref.read(logoutUserProvider)();
+      ref.invalidate(authStatusProvider);
+      ref.invalidate(authDestinationProvider);
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao terminar sessão.',
+        name: 'SettingsScreen',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsSignOutError)),
+        );
+      }
+    } finally {
+      final navigator = AppNavigatorKey.root.currentState;
+      if (navigator == null) {
+        developer.log(
+          'Navegador raiz indisponível para fechar diálogo de logout.',
+          name: 'SettingsScreen',
+        );
+      } else if (navigator.canPop()) {
+        navigator.pop();
+      } else {
+        developer.log(
+          'Sem rotas para fechar após logout.',
+          name: 'SettingsScreen',
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(l10n.settingsTitle),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.settingsDescription,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              Text(
+                l10n.settingsAccountSection,
+                style: AppTypography.title,
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              AppPrimaryButton(
+                label: l10n.settingsSignOutAction,
+                onPressed: () => _confirmSignOut(context, ref),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              if (kDebugMode) ...[
+                Text(
+                  l10n.settingsDeveloperSection,
+                  style: AppTypography.title,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                AppPrimaryButton(
+                  label: l10n.settingsResetOnboarding,
+                  onPressed: () => _resetOnboarding(context, ref),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

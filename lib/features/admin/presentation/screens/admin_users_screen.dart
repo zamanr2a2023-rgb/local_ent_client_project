@@ -1,0 +1,474 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../auth/domain/entities/profile_role.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
+import '../../domain/entities/admin_user.dart';
+import '../../domain/entities/admin_user_draft.dart';
+import '../../domain/entities/admin_user_update.dart';
+import '../providers/admin_user_action_controller.dart';
+import '../providers/admin_user_action_state.dart';
+import '../providers/admin_driver_vehicle_assignment_controller.dart';
+import '../providers/admin_driver_vehicle_assignment_state.dart';
+import '../providers/admin_driver_vehicle_assignments_provider.dart';
+import '../providers/admin_vehicle_list_provider.dart';
+import '../providers/admin_users_list_provider.dart';
+import '../widgets/admin_user_card.dart';
+import '../widgets/admin_assign_vehicle_sheet.dart';
+import '../widgets/admin_user_form_sheet.dart';
+
+class AdminUsersScreen extends ConsumerStatefulWidget {
+  const AdminUsersScreen({super.key});
+
+  @override
+  ConsumerState<AdminUsersScreen> createState() => _AdminUsersScreenState();
+}
+
+class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    ref.listen(adminUserActionControllerProvider, (previous, next) {
+      if (next.status == AdminUserActionStatus.success) {
+        final message = next.action == AdminUserActionType.update
+            ? l10n.adminUsersUpdateSuccess
+            : next.action == AdminUserActionType.delete
+                ? l10n.adminUsersDeleteSuccess
+                : l10n.adminUsersCreateSuccess;
+        _showSnackBar(context, message, isError: false);
+        ref.read(adminUserActionControllerProvider.notifier).reset();
+      }
+      if (next.status == AdminUserActionStatus.error) {
+        final message = _errorMessage(next.error, l10n);
+        _showSnackBar(context, message, isError: true);
+      }
+    });
+    ref.listen(adminDriverVehicleAssignmentControllerProvider, (previous, next) {
+      if (next.status == AdminDriverVehicleAssignmentStatus.success) {
+        _showSnackBar(
+          context,
+          l10n.adminDriverVehicleAssignSuccess,
+          isError: false,
+        );
+        ref
+            .read(adminDriverVehicleAssignmentControllerProvider.notifier)
+            .reset();
+      }
+      if (next.status == AdminDriverVehicleAssignmentStatus.error) {
+        _showSnackBar(
+          context,
+          l10n.adminDriverVehicleAssignError,
+          isError: true,
+        );
+      }
+    });
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(l10n.adminUsersTitle),
+        actions: [
+          SettingsActionButton(tooltip: l10n.settingsAction),
+        ],
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.adminUsersHeadline,
+                style: AppTypography.headline,
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                l10n.adminUsersDescription,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              AppPrimaryButton(
+                label: l10n.adminUsersPrimaryAction,
+                onPressed: () => _openCreateSheet(context),
+              ),
+              const SizedBox(height: AppSpacing.s24),
+              Text(
+                l10n.adminUsersListTitle,
+                style: AppTypography.title,
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              Expanded(child: _buildUsersList(context, l10n)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUsersList(BuildContext context, AppLocalizations l10n) {
+    final usersAsync = ref.watch(adminUsersListProvider);
+    final assignments = ref.watch(driverToVehicleAssignmentMapProvider);
+
+    return usersAsync.when(
+      data: (users) {
+        if (users.isEmpty) {
+          return _EmptyState(
+            title: l10n.adminUsersEmptyTitle,
+            description: l10n.adminUsersEmptyDescription,
+          );
+        }
+        return ListView.separated(
+          itemCount: users.length,
+          separatorBuilder: (context, index) =>
+              const SizedBox(height: AppSpacing.s12),
+          itemBuilder: (context, index) {
+            final user = users[index];
+            final assignedVehicleId = assignments[user.id];
+            return AdminUserCard(
+              user: user,
+              onTap: () => _openEditSheet(context, user),
+              assignedVehicleId: assignedVehicleId,
+              onAssignVehicle: user.role == ProfileRole.driver
+                  ? () => _openAssignVehicleSheet(
+                        context,
+                        user,
+                        assignedVehicleId,
+                      )
+                  : null,
+              onDelete: () => _confirmDelete(context, user),
+            );
+          },
+        );
+      },
+      loading: () => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              l10n.adminUsersLoadingMessage,
+              style: AppTypography.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      error: (error, stackTrace) {
+        developer.log(
+          'Falha ao carregar utilizadores.',
+          name: 'AdminUsersScreen',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return _ErrorState(
+          title: l10n.adminUsersLoadErrorTitle,
+          actionLabel: l10n.adminUsersLoadErrorAction,
+          onRetry: () => ref.invalidate(adminUsersListProvider),
+        );
+      },
+    );
+  }
+
+  void _openCreateSheet(BuildContext context) {
+    developer.log(
+      'A abrir formulário de criação de utilizador.',
+      name: 'AdminUsersScreen',
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final actionState = ref.watch(adminUserActionControllerProvider);
+            return AdminUserFormSheet(
+              mode: AdminUserFormMode.create,
+              isSubmitting: actionState.isLoading,
+              errorMessage: _sheetErrorMessage(actionState, context),
+              onSubmit: (payload) {
+                final availability =
+                    payload.role == ProfileRole.driver
+                        ? payload.driverAvailability
+                        : false;
+                return ref
+                    .read(adminUserActionControllerProvider.notifier)
+                    .createUser(
+                      AdminUserDraft(
+                        name: payload.name,
+                        email: payload.email,
+                        password: payload.password,
+                        phone: payload.phone,
+                        role: payload.role,
+                        isActive: payload.isActive,
+                        driverAvailability: availability,
+                      ),
+                      photoBytes: payload.photoBytes,
+                      photoContentType: payload.photoContentType,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openEditSheet(BuildContext context, AdminUser user) {
+    developer.log(
+      'A abrir edição do utilizador ${user.id}.',
+      name: 'AdminUsersScreen',
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final actionState = ref.watch(adminUserActionControllerProvider);
+            return AdminUserFormSheet(
+              mode: AdminUserFormMode.edit,
+              user: user,
+              isSubmitting: actionState.isLoading,
+              errorMessage: _sheetErrorMessage(actionState, context),
+              onSubmit: (payload) {
+                final availability =
+                    payload.role == ProfileRole.driver
+                        ? payload.driverAvailability
+                        : false;
+                return ref
+                    .read(adminUserActionControllerProvider.notifier)
+                    .updateUser(
+                      AdminUserUpdate(
+                        id: user.id,
+                        name: payload.name,
+                        phone: payload.phone,
+                        email: payload.email.isEmpty ? null : payload.email,
+                        role: payload.role,
+                        isActive: payload.isActive,
+                        driverAvailability: availability,
+                      ),
+                      photoBytes: payload.photoBytes,
+                      photoContentType: payload.photoContentType,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, AdminUser user) async {
+    final l10n = AppLocalizations.of(context);
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.adminUsersDeleteTitle),
+          content: Text(l10n.adminUsersDeleteDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.adminUsersDeleteCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.adminUsersDeleteConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (shouldDelete != true) {
+      return;
+    }
+    await ref
+        .read(adminUserActionControllerProvider.notifier)
+        .deleteUser(user.id);
+  }
+
+  void _openAssignVehicleSheet(
+    BuildContext context,
+    AdminUser driver,
+    String? assignedVehicleId,
+  ) {
+    developer.log(
+      'A abrir atribuição de viatura para ${driver.id}.',
+      name: 'AdminUsersScreen',
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final vehiclesAsync = ref.watch(adminVehicleListProvider);
+            final assignmentState =
+                ref.watch(adminDriverVehicleAssignmentControllerProvider);
+            final vehicles = vehiclesAsync.maybeWhen(
+              data: (items) =>
+                  items.where((vehicle) => vehicle.isActive).toList(),
+              orElse: () => const <Vehicle>[],
+            );
+            return AdminAssignVehicleSheet(
+              driver: driver,
+              vehicles: vehicles,
+              assignedVehicleId: assignedVehicleId,
+              isSubmitting: assignmentState.isLoading,
+              onAssign: (vehicleId) {
+                return ref
+                    .read(
+                      adminDriverVehicleAssignmentControllerProvider.notifier,
+                    )
+                    .assignVehicleToDriver(
+                      driverId: driver.id,
+                      vehicleId: vehicleId,
+                    );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String? _sheetErrorMessage(
+    AdminUserActionState actionState,
+    BuildContext context,
+  ) {
+    if (actionState.status != AdminUserActionStatus.error) {
+      return null;
+    }
+    final l10n = AppLocalizations.of(context);
+    return _errorMessage(actionState.error, l10n);
+  }
+
+  String _errorMessage(
+    AdminUserActionError? error,
+    AppLocalizations l10n,
+  ) {
+    switch (error) {
+      case AdminUserActionError.missingFields:
+        return l10n.adminUsersMissingFieldsError;
+      case AdminUserActionError.emailInUse:
+        return l10n.adminUsersEmailInUseError;
+      case AdminUserActionError.weakPassword:
+        return l10n.adminUsersWeakPasswordError;
+      case AdminUserActionError.invalidEmail:
+        return l10n.adminUsersInvalidEmailError;
+      case AdminUserActionError.operationNotAllowed:
+        return l10n.adminUsersOperationNotAllowedError;
+      case AdminUserActionError.requestFailed:
+        return l10n.adminUsersRequestFailedError;
+      case null:
+        return l10n.adminUsersRequestFailedError;
+    }
+  }
+
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    required bool isError,
+  }) {
+    final color = isError
+        ? Theme.of(context).colorScheme.error
+        : AppColors.brand;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: color,
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.title,
+    required this.description,
+  });
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: AppTypography.title,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              description,
+              style: AppTypography.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({
+    required this.title,
+    required this.actionLabel,
+    required this.onRetry,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: AppTypography.title,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            AppPrimaryButton(
+              label: actionLabel,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

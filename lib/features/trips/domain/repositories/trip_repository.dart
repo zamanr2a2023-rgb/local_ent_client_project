@@ -1,0 +1,80 @@
+import '../entities/client_trip_filter.dart';
+import '../entities/trip.dart';
+import '../entities/trip_date_range.dart';
+import '../entities/trip_metering_snapshot.dart';
+import '../entities/trip_state.dart';
+import '../entities/trip_cancellation_actor.dart';
+import '../entities/trip_cancellation_type.dart';
+
+abstract class TripRepository {
+  Future<Trip?> fetchTrip(String tripId);
+
+  Future<void> createTrip(Trip trip);
+
+  Stream<Trip?> watchTripById(String tripId);
+
+  Stream<Trip?> watchAssignedTripForDriver(String driverId);
+
+  Stream<Trip?> watchActiveTripForDriver(String driverId);
+
+  Stream<Trip?> watchActiveTripForClient(String clientId);
+
+  Future<void> updateTripStatus({
+    required String tripId,
+    required TripState state,
+    String? actorId,
+    String? reason,
+    String? assignedDriverId,
+    int? assignmentAttempt,
+  });
+
+  Future<void> cancelTrip({
+    required String tripId,
+    required TripCancellationActor actor,
+    required TripCancellationType type,
+    required int feeCents,
+    String? reason,
+  });
+
+  Future<void> updateTripMeteringSnapshot({
+    required String tripId,
+    required TripMeteringSnapshot snapshot,
+  });
+
+  Future<void> requestTripExtension({
+    required String tripId,
+  });
+
+  Future<void> respondTripExtension({
+    required String tripId,
+    required bool isAccepted,
+  });
+
+  Future<void> proposeTripSurcharge({
+    required Trip trip,
+    required String driverId,
+    required int amountCents,
+    required String reason,
+  });
+
+  Future<void> respondTripSurcharge({
+    required Trip trip,
+    required String clientId,
+    required bool isApproved,
+  });
+
+  Future<void> requestTripPaymentRetry({
+    required String tripId,
+    required String actorId,
+  });
+
+  Future<List<Trip>> fetchTripsForClient({
+    required String clientId,
+    ClientTripFilter? filter,
+  });
+
+  Future<List<Trip>> fetchTripsForDriver({
+    required String driverId,
+    TripDateRange? dateRange,
+  });
+}

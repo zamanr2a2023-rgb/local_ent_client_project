@@ -1,0 +1,206 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/admin/data/providers/admin_repository_provider.dart';
+import '../../features/admin/data/providers/admin_audit_repository_provider.dart';
+import '../../features/admin/data/providers/admin_balances_repository_provider.dart';
+import '../../features/admin/data/providers/admin_driver_vehicle_assignment_repository_provider.dart';
+import '../../features/admin/data/providers/admin_transport_type_repository_provider.dart';
+import '../../features/admin/data/providers/admin_users_repository_provider.dart';
+import '../../features/admin/domain/providers/admin_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_audit_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_balances_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_driver_vehicle_assignment_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_transport_type_domain_providers.dart';
+import '../../features/admin/domain/providers/admin_users_domain_providers.dart';
+import '../../features/auth/data/providers/auth_repository_provider.dart';
+import '../../features/auth/data/providers/user_profile_repository_provider.dart';
+import '../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../features/auth/domain/providers/user_profile_domain_providers.dart';
+import '../../features/client/data/providers/balance_repository_provider.dart';
+import '../../features/client/data/providers/client_repository_provider.dart';
+import '../../features/client/data/providers/location_repository_provider.dart';
+import '../../features/client/data/providers/places_repository_provider.dart';
+import '../../features/client/data/providers/transport_type_repository_provider.dart';
+import '../../features/client/domain/providers/client_domain_providers.dart';
+import '../../features/driver/data/providers/driver_repository_provider.dart';
+import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_heartbeat_store_provider.dart';
+import '../../features/driver/data/providers/driver_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_status_store_provider.dart';
+import '../../features/driver/domain/providers/driver_domain_providers.dart';
+import '../../features/events/data/providers/scheduled_event_id_generator_provider.dart';
+import '../../features/events/data/providers/scheduled_event_repository_provider.dart';
+import '../../features/events/domain/providers/events_domain_providers.dart';
+import '../../features/fleet/data/providers/vehicle_id_generator_provider.dart';
+import '../../features/fleet/data/providers/vehicle_repository_provider.dart';
+import '../../features/fleet/domain/providers/vehicle_domain_providers.dart';
+import '../../features/onboarding/data/providers/onboarding_repository_provider.dart';
+import '../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
+import '../../features/notifications/data/providers/notification_token_repository_provider.dart';
+import '../../features/notifications/data/providers/notification_event_repository_provider.dart';
+import '../../features/notifications/domain/providers/notification_domain_providers.dart';
+import '../../features/pricing/data/providers/pricing_repository_provider.dart';
+import '../../features/pricing/data/providers/pricing_schedule_repository_provider.dart';
+import '../../features/pricing/data/providers/current_tariff_repository_provider.dart';
+import '../../features/pricing/data/providers/special_day_repository_provider.dart';
+import '../../features/pricing/data/providers/tariff_repository_provider.dart';
+import '../../features/pricing/domain/providers/pricing_domain_providers.dart';
+import '../../features/reports/data/providers/reports_repository_provider.dart';
+import '../../features/reports/domain/providers/reports_domain_providers.dart';
+import '../../features/trips/data/providers/trips_repository_provider.dart';
+import '../../features/trips/data/providers/trip_event_repository_provider.dart';
+import '../../features/trips/data/providers/trip_assignment_repository_provider.dart';
+import '../../features/trips/data/providers/trip_id_generator_provider.dart';
+import '../../features/trips/data/providers/trip_route_repository_provider.dart';
+import '../../features/trips/data/providers/trip_repository_provider.dart';
+import '../../features/trips/data/providers/trip_cancellation_settings_repository_provider.dart';
+import '../../features/trips/data/providers/trip_path_repository_provider.dart';
+import '../../features/trips/data/providers/trip_navigation_repository_provider.dart';
+import '../../features/trips/data/providers/trip_driver_contact_repository_provider.dart';
+import '../../features/trips/data/providers/reservation_id_generator_provider.dart';
+import '../../features/trips/data/providers/reservation_repository_provider.dart';
+import '../../features/trips/domain/providers/reservation_domain_providers.dart';
+import '../../features/trips/domain/providers/trips_domain_providers.dart';
+import '../../core/services/providers/connectivity_service_provider.dart';
+import '../../core/data/network/providers/connectivity_service_provider.dart';
+
+List<Override> buildProviderOverrides() {
+  return <Override>[
+    connectivityServiceProvider.overrideWith((ref) {
+      return ref.watch(connectivityServiceImplementationProvider);
+    }),
+    adminRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminRepositoryImplementationProvider);
+    }),
+    adminAuditRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminAuditRepositoryImplementationProvider);
+    }),
+    adminUsersRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminUsersRepositoryImplementationProvider);
+    }),
+    adminBalancesRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminBalancesRepositoryImplementationProvider);
+    }),
+    adminDriverVehicleAssignmentRepositoryProvider.overrideWith((ref) {
+      return ref.watch(
+        adminDriverVehicleAssignmentRepositoryImplementationProvider,
+      );
+    }),
+    adminTransportTypeRepositoryProvider.overrideWith((ref) {
+      return ref.watch(adminTransportTypeRepositoryImplementationProvider);
+    }),
+    authRepositoryProvider.overrideWith((ref) {
+      return ref.watch(authRepositoryImplementationProvider);
+    }),
+    userProfileRepositoryProvider.overrideWith((ref) {
+      return ref.watch(userProfileRepositoryImplementationProvider);
+    }),
+    clientRepositoryProvider.overrideWith((ref) {
+      return ref.watch(clientRepositoryImplementationProvider);
+    }),
+    balanceRepositoryProvider.overrideWith((ref) {
+      return ref.watch(balanceRepositoryImplementationProvider);
+    }),
+    placesRepositoryProvider.overrideWith((ref) {
+      return ref.watch(placesRepositoryImplementationProvider);
+    }),
+    locationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(locationRepositoryImplementationProvider);
+    }),
+    transportTypeRepositoryProvider.overrideWith((ref) {
+      return ref.watch(transportTypeRepositoryImplementationProvider);
+    }),
+    driverRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverRepositoryImplementationProvider);
+    }),
+    driverLocationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverLocationRepositoryImplementationProvider);
+    }),
+    driverHeartbeatStoreProvider.overrideWith((ref) {
+      return ref.watch(driverHeartbeatStoreImplementationProvider);
+    }),
+    driverDeviceLocationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(driverDeviceLocationRepositoryImplementationProvider);
+    }),
+    driverStatusStoreProvider.overrideWith((ref) {
+      return ref.watch(driverStatusStoreImplementationProvider);
+    }),
+    scheduledEventRepositoryProvider.overrideWith((ref) {
+      return ref.watch(scheduledEventRepositoryImplementationProvider);
+    }),
+    scheduledEventIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(scheduledEventIdGeneratorImplementationProvider);
+    }),
+    vehicleRepositoryProvider.overrideWith((ref) {
+      return ref.watch(vehicleRepositoryImplementationProvider);
+    }),
+    vehicleIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(vehicleIdGeneratorImplementationProvider);
+    }),
+    onboardingRepositoryProvider.overrideWith((ref) {
+      return ref.watch(onboardingRepositoryImplementationProvider);
+    }),
+    notificationTokenRepositoryProvider.overrideWith((ref) {
+      return ref.watch(notificationTokenRepositoryImplementationProvider);
+    }),
+    notificationEventRepositoryProvider.overrideWith((ref) {
+      return ref.watch(notificationEventRepositoryImplementationProvider);
+    }),
+    pricingRepositoryProvider.overrideWith((ref) {
+      return ref.watch(pricingRepositoryImplementationProvider);
+    }),
+    pricingScheduleRepositoryProvider.overrideWith((ref) {
+      return ref.watch(pricingScheduleRepositoryImplementationProvider);
+    }),
+    specialDayRepositoryProvider.overrideWith((ref) {
+      return ref.watch(specialDayRepositoryImplementationProvider);
+    }),
+    tariffRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tariffRepositoryImplementationProvider);
+    }),
+    currentTariffRepositoryProvider.overrideWith((ref) {
+      return ref.watch(currentTariffRepositoryImplementationProvider);
+    }),
+    reportsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(reportsRepositoryImplementationProvider);
+    }),
+    tripsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripsRepositoryImplementationProvider);
+    }),
+    tripAssignmentRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripAssignmentRepositoryImplementationProvider);
+    }),
+    tripRouteRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripRouteRepositoryImplementationProvider);
+    }),
+    tripPathRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripPathRepositoryImplementationProvider);
+    }),
+    tripNavigationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripNavigationRepositoryImplementationProvider);
+    }),
+    tripDriverContactRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripDriverContactRepositoryImplementationProvider);
+    }),
+    tripRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripRepositoryImplementationProvider);
+    }),
+    tripCancellationSettingsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(
+        tripCancellationSettingsRepositoryImplementationProvider,
+      );
+    }),
+    tripEventRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripEventRepositoryImplementationProvider);
+    }),
+    tripIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(tripIdGeneratorImplementationProvider);
+    }),
+    reservationRepositoryProvider.overrideWith((ref) {
+      return ref.watch(reservationRepositoryImplementationProvider);
+    }),
+    reservationIdGeneratorProvider.overrideWith((ref) {
+      return ref.watch(reservationIdGeneratorImplementationProvider);
+    }),
+  ];
+}

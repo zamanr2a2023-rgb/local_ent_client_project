@@ -1,144 +1,104 @@
 import 'package:flutter/material.dart';
-
-import 'colors.dart';
-import 'elevation.dart';
-import 'radius.dart';
-import 'typography.dart';
+import 'app_colors.dart';
+import 'app_typography.dart';
 
 class AppTheme {
-  const AppTheme._();
+  AppTheme._();
 
   static ThemeData light() {
-    debugPrint('AppTheme: building light theme');
-
-    final colorScheme = const ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
-      primaryContainer: AppColors.primaryContainer,
-      onPrimaryContainer: AppColors.onPrimaryContainer,
-      secondary: AppColors.secondary,
-      onSecondary: AppColors.onSecondary,
-      secondaryContainer: AppColors.secondaryContainer,
-      onSecondaryContainer: AppColors.onSecondaryContainer,
-      tertiary: AppColors.tertiary,
-      onTertiary: AppColors.onTertiary,
-      tertiaryContainer: AppColors.tertiaryContainer,
-      onTertiaryContainer: AppColors.onTertiaryContainer,
-      error: AppColors.error,
-      onError: AppColors.onError,
-      errorContainer: AppColors.errorContainer,
-      onErrorContainer: AppColors.onErrorContainer,
-      surface: AppColors.surface,
-      onSurface: AppColors.onSurface,
-      onSurfaceVariant: AppColors.onSurfaceVariant,
-      surfaceDim: AppColors.surfaceDim,
-      surfaceBright: AppColors.surfaceBright,
-      surfaceContainerLowest: AppColors.surfaceContainerLowest,
-      surfaceContainerLow: AppColors.surfaceContainerLow,
-      surfaceContainer: AppColors.surfaceContainer,
-      surfaceContainerHigh: AppColors.surfaceContainerHigh,
-      surfaceContainerHighest: AppColors.surfaceContainerHighest,
-      outline: AppColors.outline,
-      outlineVariant: AppColors.outlineVariant,
-      shadow: AppColors.shadow,
-      scrim: AppColors.scrim,
-      inverseSurface: AppColors.inverseSurface,
-      onInverseSurface: AppColors.onInverseSurface,
-      inversePrimary: AppColors.inversePrimary,
-      surfaceTint: AppColors.surfaceTint,
-    );
-
-    final textTheme = AppTypography.textTheme();
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.brand,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.brand,
+          surface: AppColors.surface,
+          error: AppColors.error,
+          shadow: AppColors.shadow,
+        );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
-      textTheme: textTheme,
-      scaffoldBackgroundColor: colorScheme.surface,
-      appBarTheme: AppBarTheme(
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: AppColors.background,
+      textTheme: AppTypography.textTheme,
+
+      dividerTheme: const DividerThemeData(color: AppColors.divider),
+
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        centerTitle: true,
       ),
+
       cardTheme: CardThemeData(
-        color: colorScheme.surface,
-        elevation: AppElevation.card,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
-        shadowColor: AppElevation.shadow,
-        surfaceTintColor: AppElevation.surfaceTint,
+        color: AppColors.surface,
+        elevation: 2,
+        shadowColor: AppColors.shadow,
+        surfaceTintColor: Colors.transparent,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        clipBehavior: Clip.antiAlias,
       ),
-      dividerTheme: DividerThemeData(
-        color: colorScheme.outlineVariant,
-        thickness: 1,
-        space: 1,
+
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.surfaceElevated,
+        selectedColor: AppColors.brandContainer,
+        side: BorderSide.none,
+        labelStyle: AppTypography.bodySmall.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: colorScheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.button,
-          borderSide: BorderSide(color: colorScheme.outline),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.button,
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadius.button,
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.button,
-          borderSide: BorderSide(color: colorScheme.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.button,
-          borderSide: BorderSide(color: colorScheme.error, width: 2),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: const StadiumBorder(),
+          textStyle: AppTypography.body.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          textStyle: textTheme.labelLarge,
-          elevation: AppElevation.floating,
-          shadowColor: AppElevation.shadow,
-          surfaceTintColor: AppElevation.surfaceTint,
-        ),
-      ),
+
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: colorScheme.primary,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
-          side: BorderSide(color: colorScheme.outline),
-          textStyle: textTheme.labelLarge,
+          minimumSize: const Size(0, 52),
+          shape: const StadiumBorder(),
+          side: const BorderSide(color: AppColors.border),
+          foregroundColor: AppColors.textPrimary,
+          textStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: colorScheme.primary,
-          textStyle: textTheme.labelLarge,
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.brand, width: 1.4),
         ),
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: colorScheme.inverseSurface,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onInverseSurface,
-        ),
-        actionTextColor: colorScheme.inversePrimary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
-        surfaceTintColor: AppElevation.surfaceTint,
-        elevation: AppElevation.sheet,
-        shadowColor: AppElevation.shadow,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheet),
-      ),
+
+      // Avoid forcing iOS platform globally unless you explicitly want Material widgets
+      // to behave like iOS everywhere; it can reduce perceived quality on Android.
+      // platform: TargetPlatform.iOS,
     );
   }
 }

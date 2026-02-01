@@ -1,0 +1,495 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../app/config/environment_config.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/services/currency_formatter.dart';
+import '../../domain/entities/trip_draft.dart';
+import '../../../trips/domain/entities/geo_bounds.dart';
+import '../../../trips/domain/entities/trip_route_estimate.dart';
+import '../providers/trip_draft_provider.dart';
+import '../providers/trip_preview_provider.dart';
+
+class ClientTripPreviewScreen extends ConsumerStatefulWidget {
+  const ClientTripPreviewScreen({super.key});
+
+  @override
+  ConsumerState<ClientTripPreviewScreen> createState() {
+    return _ClientTripPreviewScreenState();
+  }
+}
+
+class _ClientTripPreviewScreenState
+    extends ConsumerState<ClientTripPreviewScreen> {
+  static const double _sheetHeightFactor = 0.60;
+
+  @override
+  Widget build(BuildContext context) {
+    final draft = ref.watch(tripDraftProvider);
+    final previewState = ref.watch(tripPreviewProvider);
+    final screenHeight = MediaQuery.of(context).size.height;
+    final sheetHeight = screenHeight * _sheetHeightFactor;
+    final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
+    final locale = Localizations.localeOf(context).toString();
+    final distanceFormat = NumberFormat('#0.0', locale);
+    final minuteFormat = NumberFormat.decimalPattern(locale);
+    final currencyFormat = euroCurrencyFormatter.forLocale(locale);
+    final distanceText = previewState.route == null
+        ? 'A calcular'
+        : '${distanceFormat.format(previewState.route!.distanceKm)} km';
+    final etaText = previewState.route == null
+        ? 'A calcular'
+        : '${minuteFormat.format(previewState.route!.durationMinutes)} min';
+    final priceText = previewState.estimatedTotalCents == null
+        ? 'A calcular'
+        : currencyFormat.format(previewState.estimatedTotalCents! / 100);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pré-visualização da viagem')),
+      body: Stack(
+        children: <Widget>[
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: sheetHeight,
+            child: _MapView(
+              draft: draft,
+              route: previewState.route,
+              routeBounds: previewState.routeBounds,
+              isLoading: previewState.isLoading,
+              errorMessage: previewState.errorMessage,
+              bottomPadding: AppSpacing.s12,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: sheetHeight,
+            child: _PreviewBottomSheet(
+              pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
+              destinationAddress:
+                  draft?.destinationAddress ?? 'Destino por definir',
+              transportType: transportTypeName,
+              distanceText: distanceText,
+              etaText: etaText,
+              priceText: priceText,
+              errorMessage: previewState.errorMessage,
+              onConfirm:
+                  previewState.errorMessage == null &&
+                      previewState.route != null
+                  ? _handleConfirm
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _handleConfirm() {
+    developer.log(
+      'Pedido de viagem confirmado.',
+      name: 'ClientTripPreviewScreen',
+    );
+    Navigator.of(context).pushNamed('/client/trip/confirm');
+  }
+}
+
+class _MapView extends StatefulWidget {
+  const _MapView({
+    required this.draft,
+    required this.route,
+    required this.routeBounds,
+    required this.isLoading,
+    required this.errorMessage,
+    required this.bottomPadding,
+  });
+
+  final TripDraft? draft;
+  final TripRouteEstimate? route;
+  final GeoBounds? routeBounds;
+  final bool isLoading;
+  final String? errorMessage;
+  final double bottomPadding;
+
+  @override
+  State<_MapView> createState() => _MapViewState();
+}
+
+class _MapViewState extends State<_MapView> {
+  GoogleMapController? _mapController;
+  Set<Marker> _markers = const {};
+  Set<Polyline> _polylines = const {};
+  TripRouteEstimate? _route;
+  TripRouteEstimate? _lastFittedRoute;
+  int? _polylinePointCount;
+  LatLng? _pickup;
+  LatLng? _destination;
+
+  @override
+  void didUpdateWidget(_MapView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _fitRouteIfNeeded();
+  }
+
+  @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pickupLat = widget.draft?.pickupLatitude;
+    final pickupLng = widget.draft?.pickupLongitude;
+    final destinationLat = widget.draft?.destinationLatitude;
+    final destinationLng = widget.draft?.destinationLongitude;
+    if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
+      return const _MapPlaceholder(
+        message: 'Mapa indisponível sem chave Google Maps.',
+      );
+    }
+    if (pickupLat == null ||
+        pickupLng == null ||
+        destinationLat == null ||
+        destinationLng == null) {
+      return const _MapPlaceholder(
+        message: 'Confirma a recolha e o destino para ver o mapa.',
+      );
+    }
+    if (widget.errorMessage != null) {
+      return _MapPlaceholder(message: widget.errorMessage!);
+    }
+    if (widget.isLoading || widget.route == null) {
+      return const _MapPlaceholder(
+        message: 'A carregar rota…',
+        showLoader: true,
+      );
+    }
+    final pickup = LatLng(pickupLat, pickupLng);
+    final destination = LatLng(destinationLat, destinationLng);
+    _updateOverlaysIfNeeded(
+      pickup: pickup,
+      destination: destination,
+      route: widget.route!,
+    );
+    return GoogleMap(
+      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
+      myLocationButtonEnabled: false,
+      compassEnabled: false,
+      mapToolbarEnabled: false,
+      rotateGesturesEnabled: false,
+      scrollGesturesEnabled: false,
+      tiltGesturesEnabled: false,
+      zoomGesturesEnabled: false,
+      zoomControlsEnabled: false,
+      padding: EdgeInsets.only(
+        bottom: widget.bottomPadding,
+        top: AppSpacing.s12,
+      ),
+      markers: _markers,
+      polylines: _polylines,
+      onMapCreated: _handleMapCreated,
+    );
+  }
+
+  void _handleMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+    developer.log(
+      'Mapa criado para pré-visualização da viagem.',
+      name: '_MapView',
+    );
+    _fitRouteIfNeeded();
+  }
+
+  void _fitRouteIfNeeded() {
+    final routeBounds = widget.routeBounds;
+    if (_mapController == null ||
+        widget.route == null ||
+        routeBounds == null ||
+        widget.route == _lastFittedRoute) {
+      return;
+    }
+    _lastFittedRoute = widget.route;
+    final bounds = LatLngBounds(
+      southwest: LatLng(routeBounds.minLat, routeBounds.minLng),
+      northeast: LatLng(routeBounds.maxLat, routeBounds.maxLng),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _mapController?.moveCamera(
+        CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
+      );
+    });
+  }
+
+  void _updateOverlaysIfNeeded({
+    required LatLng pickup,
+    required LatLng destination,
+    required TripRouteEstimate route,
+  }) {
+    final shouldUpdate =
+        _route != route ||
+        _polylinePointCount != route.polylinePoints.length ||
+        !_samePosition(_pickup, pickup) ||
+        !_samePosition(_destination, destination);
+    if (!shouldUpdate) {
+      return;
+    }
+    _route = route;
+    _polylinePointCount = route.polylinePoints.length;
+    _pickup = pickup;
+    _destination = destination;
+    _markers = <Marker>{
+      Marker(
+        markerId: const MarkerId('pickup'),
+        position: pickup,
+        infoWindow: const InfoWindow(title: 'Recolha'),
+      ),
+      Marker(
+        markerId: const MarkerId('destination'),
+        position: destination,
+        infoWindow: const InfoWindow(title: 'Destino'),
+      ),
+    };
+    _polylines = <Polyline>{
+      Polyline(
+        polylineId: const PolylineId('route'),
+        points: route.polylinePoints
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList(),
+        color: AppColors.brand,
+        width: 4,
+      ),
+    };
+    developer.log(
+      'Overlays recomputed for route ${_routeLabel(pickup, destination)} (points: ${route.polylinePoints.length}).',
+      name: '_MapView',
+    );
+  }
+
+  String _routeLabel(LatLng pickup, LatLng destination) {
+    return '${pickup.latitude},${pickup.longitude}'
+        '→${destination.latitude},${destination.longitude}';
+  }
+
+  bool _samePosition(LatLng? first, LatLng? second) {
+    if (first == null && second == null) {
+      return true;
+    }
+    if (first == null || second == null) {
+      return false;
+    }
+    return first.latitude == second.latitude &&
+        first.longitude == second.longitude;
+  }
+}
+
+class _MapPlaceholder extends StatelessWidget {
+  const _MapPlaceholder({required this.message, this.showLoader = false});
+
+  final String message;
+  final bool showLoader;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.background,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (showLoader) ...<Widget>[
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.s16),
+              ],
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewBottomSheet extends StatelessWidget {
+  const _PreviewBottomSheet({
+    required this.pickupAddress,
+    required this.destinationAddress,
+    required this.transportType,
+    required this.distanceText,
+    required this.etaText,
+    required this.priceText,
+    required this.errorMessage,
+    required this.onConfirm,
+  });
+
+  final String pickupAddress;
+  final String destinationAddress;
+  final String transportType;
+  final String distanceText;
+  final String etaText;
+  final String priceText;
+  final String? errorMessage;
+  final VoidCallback? onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.s24),
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: AppColors.overlay,
+              blurRadius: 12,
+              offset: Offset(0, -4),
+            ),
+          ],
+        ),
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Resumo da viagem',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _RouteLineItem(
+                  icon: Icons.radio_button_checked,
+                  label: 'Recolha',
+                  value: pickupAddress,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                _RouteLineItem(
+                  icon: Icons.location_on,
+                  label: 'Destino',
+                  value: destinationAddress,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _InfoRow(label: 'Tipo de transporte', value: transportType),
+                const SizedBox(height: AppSpacing.s8),
+                _InfoRow(label: 'Distância estimada', value: distanceText),
+                const SizedBox(height: AppSpacing.s8),
+                _InfoRow(label: 'Tempo estimado', value: etaText),
+                const SizedBox(height: AppSpacing.s8),
+                _InfoRow(
+                  label: 'Preço estimado',
+                  value: priceText,
+                  valueStyle: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
+                ),
+                if (errorMessage != null) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    errorMessage!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: 'Confirmar pedido de viagem',
+                  onPressed: onConfirm,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RouteLineItem extends StatelessWidget {
+  const _RouteLineItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(icon, color: AppColors.brand, size: 20),
+        const SizedBox(width: AppSpacing.s12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              Text(value, style: Theme.of(context).textTheme.bodyMedium),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value, this.valueStyle});
+
+  final String label;
+  final String value;
+  final TextStyle? valueStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.s12),
+        Text(
+          value,
+          style: valueStyle ?? Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
+}

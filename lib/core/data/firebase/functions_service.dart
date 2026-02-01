@@ -1,0 +1,33 @@
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart';
+
+class FunctionsService {
+  FunctionsService(this._functions);
+
+  final FirebaseFunctions _functions;
+  static const Map<String, String> _callableRegions = {
+    'requestTrip': 'europe-southwest1',
+    'adminDeleteUser': 'europe-southwest1',
+    'retryTripPayment': 'europe-southwest1',
+  };
+
+  Future<T?> call<T>({
+    required String name,
+    Map<String, dynamic>? parameters,
+  }) async {
+    final region = _callableRegions[name];
+    debugPrint(
+      'FunctionsService: a chamar $name'
+      '${region == null ? '' : ' na região $region'}.',
+    );
+    final functions = region == null
+        ? _functions
+        : FirebaseFunctions.instanceFor(
+            app: _functions.app,
+            region: region,
+          );
+    final callable = functions.httpsCallable(name);
+    final result = await callable.call<T>(parameters);
+    return result.data;
+  }
+}

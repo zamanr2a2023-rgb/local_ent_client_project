@@ -1,36 +1,46 @@
-import 'lat_lng.dart';
-
-enum TripStatus {
-  requested,
-  accepted,
-  arrived,
-  started,
-  completed,
-  cancelled,
-}
+import 'trip_location.dart';
+import 'trip_metering_snapshot.dart';
+import 'trip_participants.dart';
+import 'trip_pricing_snapshot.dart';
+import 'trip_state.dart';
+import 'trip_timestamps.dart';
+import 'trip_transport_type.dart';
+import 'trip_extension_request.dart';
+import 'trip_cancellation_info.dart';
+import 'trip_payment.dart';
+import 'trip_receipt.dart';
+import 'trip_surcharge_request.dart';
 
 class Trip {
+  final String id;
+  final TripState state;
+  final TripParticipants participants;
+  final TripLocation pickup;
+  final TripLocation destination;
+  final TripTransportType transportType;
+  final TripPricingSnapshot pricingSnapshot;
+  final TripTimestamps timestamps;
+  final TripMeteringSnapshot? meteringSnapshot;
+  final TripExtensionRequest extensionRequest;
+  final TripCancellationInfo? cancellationInfo;
+  final TripSurchargeRequest surchargeRequest;
+  final TripPayment payment;
+  final TripReceipt? receipt;
+
   const Trip({
     required this.id,
-    required this.clientId,
-    required this.driverId,
+    required this.state,
+    required this.participants,
     required this.pickup,
     required this.destination,
-    required this.status,
-    required this.estimatedPrice,
-    required this.distanceKm,
-    required this.durationMinutes,
-    required this.createdAt,
+    required this.transportType,
+    required this.pricingSnapshot,
+    required this.timestamps,
+    this.meteringSnapshot,
+    required this.extensionRequest,
+    this.cancellationInfo,
+    this.surchargeRequest = const TripSurchargeRequest.none(),
+    this.payment = const TripPayment.none(),
+    this.receipt,
   });
-
-  final String id;
-  final String clientId;
-  final String driverId;
-  final LatLngEntity pickup;
-  final LatLngEntity destination;
-  final TripStatus status;
-  final double estimatedPrice;
-  final double distanceKm;
-  final int durationMinutes;
-  final DateTime createdAt;
 }
