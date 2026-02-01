@@ -64,8 +64,6 @@ const ACTIVE_TRIP_STATUSES = [
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
-const USERS_COLLECTION = "users";
-const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
 const DRIVER_LOCATION_PATH = "driverLocations";
 const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
@@ -1181,22 +1179,20 @@ export const monitorDriverHeartbeat = onSchedule(
 );
 
 async function fetchAvailableDrivers(): Promise<string[]> {
-  const eligibleDriverIds = await fetchEligibleDriverIds();
-  if (eligibleDriverIds.length === 0) {
-    logger.info("No eligible drivers found for availability check.");
+  const snapshot = await firestore
+    .collection(DRIVER_STATUS_COLLECTION)
+    .where("isActive", "==", true)
+    .where("availabilityEnabled", "==", true)
+    .where("isAvailable", "==", true)
+    .get();
+
+  if (snapshot.empty) {
+    logger.info("No available drivers found for availability check.");
     return [];
   }
 
-  const snapshots = await fetchDriverStatusSnapshots({
-    driverIds: eligibleDriverIds,
-    queryBuilder: (collection) => collection.where("isAvailable", "==", true),
-  });
-  const driverIds = snapshots.flatMap((snapshot) =>
-    snapshot.docs.map((doc) => doc.id),
-  );
-
+  const driverIds = snapshot.docs.map((doc) => doc.id);
   logger.info("Available drivers fetched.", {
-    eligibleCount: eligibleDriverIds.length,
     availableCount: driverIds.length,
   });
   return driverIds;
@@ -1204,10 +1200,9 @@ async function fetchAvailableDrivers(): Promise<string[]> {
 
 async function fetchEligibleDriverIds(): Promise<string[]> {
   const snapshot = await firestore
-    .collection(USERS_COLLECTION)
-    .where("role", "==", "driver")
+    .collection(DRIVER_STATUS_COLLECTION)
     .where("isActive", "==", true)
-    .where("availability", "==", true)
+    .where("availabilityEnabled", "==", true)
     .get();
 
   if (snapshot.empty) {
@@ -1435,7 +1430,7 @@ async function selectDriverVehicleCandidate(params: {
 }): Promise<DriverVehicleCandidate | null> {
   const { candidates, window, reservedAssignments } = params;
   for (const candidate of candidates) {
-    const vehicleId = await fetchActiveVehicleIdForDriver(candidate.id);
+    const vehicleId = await fetchVehicleIdFromDriverStatus(candidate.id);
     if (!vehicleId) {
       logger.info("Driver missing active vehicle assignment.", {
         driverId: candidate.id,
@@ -1524,31 +1519,18 @@ async function fetchNearbyDriverCandidates(params: {
   return results;
 }
 
-async function fetchActiveVehicleIdForDriver(
+async function fetchVehicleIdFromDriverStatus(
   driverId: string,
 ): Promise<string | null> {
-  const assignmentSnapshot = await firestore
-    .doc(`${DRIVER_VEHICLE_ASSIGNMENT_COLLECTION}/${driverId}`)
+  const snapshot = await firestore
+    .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
     .get();
-  const assignmentVehicleId = assignmentSnapshot.data()?.vehicleId;
-  if (typeof assignmentVehicleId !== "string" || assignmentVehicleId.length === 0) {
-    logger.info("Driver missing vehicle assignment.", { driverId });
+  const vehicleId = snapshot.data()?.vehicleId;
+  if (typeof vehicleId !== "string" || vehicleId.length === 0) {
+    logger.info("Driver missing vehicle assignment on status.", { driverId });
     return null;
   }
-
-  const vehicleSnapshot = await firestore
-    .doc(`vehicles/${assignmentVehicleId}`)
-    .get();
-  const vehicleData = vehicleSnapshot.data();
-  if (vehicleData?.isActive === true) {
-    return assignmentVehicleId;
-  }
-
-  logger.info("Assigned vehicle inactive or missing.", {
-    driverId,
-    vehicleId: assignmentVehicleId,
-  });
-  return null;
+  return vehicleId;
 }
 
 async function hasActiveTripForVehicle(vehicleId: string): Promise<boolean> {
