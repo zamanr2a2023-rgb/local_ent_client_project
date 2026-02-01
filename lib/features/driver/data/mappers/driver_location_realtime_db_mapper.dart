@@ -1,11 +1,19 @@
+import '../../../../core/data/geo/geohash_encoder.dart';
 import '../../domain/entities/driver_location.dart';
 
 class DriverLocationRealtimeDbMapper {
   const DriverLocationRealtimeDbMapper();
 
+  static const _geohashPrecision = 9;
+
   DriverLocation? fromJson(Map<String, dynamic> data) {
-    final latitude = _asDouble(data['lat'] ?? data['latitude']);
-    final longitude = _asDouble(data['lng'] ?? data['longitude']);
+    final listCoordinates = data['l'];
+    final arrayLatitude = _asListCoordinate(listCoordinates, index: 0);
+    final arrayLongitude = _asListCoordinate(listCoordinates, index: 1);
+    final latitude =
+        arrayLatitude ?? _asDouble(data['lat'] ?? data['latitude']);
+    final longitude =
+        arrayLongitude ?? _asDouble(data['lng'] ?? data['longitude']);
     if (latitude == null || longitude == null) {
       return null;
     }
@@ -22,9 +30,14 @@ class DriverLocationRealtimeDbMapper {
   Map<String, dynamic> toJson(DriverLocation location) {
     final updatedAt =
         location.updatedAt ?? location.lastUpdatedAt ?? DateTime.now();
+    final geohash = const GeoHashEncoder().encode(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      precision: _geohashPrecision,
+    );
     final data = <String, dynamic>{
-      'lat': location.latitude,
-      'lng': location.longitude,
+      'l': <double>[location.latitude, location.longitude],
+      'g': geohash,
       'ts': updatedAt.millisecondsSinceEpoch,
     };
     if (location.heading != null) {
@@ -34,6 +47,13 @@ class DriverLocationRealtimeDbMapper {
       data['speed'] = location.speed;
     }
     return data;
+  }
+
+  double? _asListCoordinate(Object? value, {required int index}) {
+    if (value is List && value.length > index) {
+      return _asDouble(value[index]);
+    }
+    return null;
   }
 
   double? _asDouble(Object? value) {

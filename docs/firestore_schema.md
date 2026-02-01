@@ -295,8 +295,8 @@ Localização do condutor é mantida apenas no Realtime Database em
 ## Realtime Database
 
 ### driverLocations/{driverId}
-- lat (double)
-- lng (double)
+- l (array<double>, [lat, lng])
+- g (string, geohash)
 - heading (double?)
 - speed (double?)
 - ts (epoch em milissegundos)
