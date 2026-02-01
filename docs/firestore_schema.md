@@ -139,6 +139,7 @@ Localização do condutor é mantida apenas no Realtime Database em
 
 ### trips/{tripId}
 - status (string, ver estados abaixo)
+- isActive (bool)
 - clientId (string)
 - assignedDriverId (string?)
 - vehicleId (string?)
