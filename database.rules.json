@@ -6,7 +6,7 @@
     "driverLocations": {
       ".indexOn": ["g"],
       "$driverId": {
-        ".read": "auth != null && auth.uid === $driverId",
+        ".read": "auth != null",
         ".write": "auth != null && auth.uid === $driverId",
         ".validate": "!newData.exists() || (newData.child('g').isString() && newData.child('g').val().matches(/^[0-9bcdefghjkmnpqrstuvwxyz]{9}$/) && newData.child('ts').isNumber() && (((newData.child('l/0').isNumber() && newData.child('l/1').isNumber() && newData.child('l/0').val() >= -90 && newData.child('l/0').val() <= 90 && newData.child('l/1').val() >= -180 && newData.child('l/1').val() <= 180)) || (newData.child('lat').isNumber() && newData.child('lng').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180)) && (!newData.child('heading').exists() || newData.child('heading').isNumber()) && (!newData.child('speed').exists() || newData.child('speed').isNumber()))"
       }

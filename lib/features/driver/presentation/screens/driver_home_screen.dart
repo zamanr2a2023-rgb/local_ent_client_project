@@ -16,6 +16,7 @@ import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
+import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -39,6 +40,7 @@ class DriverHomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(driverHomeControllerProvider);
     final controller = ref.read(driverHomeControllerProvider.notifier);
+    final authStatus = ref.watch(authStatusProvider).asData?.value;
     final activeTripState = ref.watch(driverActiveTripControllerProvider);
     final incomingRequestState =
         ref.watch(driverIncomingRequestControllerProvider);
@@ -68,6 +70,13 @@ class DriverHomeScreen extends ConsumerWidget {
         Navigator.of(context).pushReplacementNamed('/driver/trip/current');
       });
       return const _DriverTripRedirectLoading();
+    }
+
+    if (state.errorType == DriverHomeErrorType.missingDriverId &&
+        authStatus?.isAvailable == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.refresh();
+      });
     }
 
     return Scaffold(
