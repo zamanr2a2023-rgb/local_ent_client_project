@@ -39,7 +39,7 @@ class BuildDriverRatingsSummary {
     });
     final totalRatings = ratings.length;
     final averageStars = totalRatings == 0
-        ? 0
+        ? 0.0
         : totalStars / totalRatings;
     return DriverRatingsSummary(
       averageStars: averageStars,

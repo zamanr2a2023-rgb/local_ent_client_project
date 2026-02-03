@@ -362,22 +362,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String clientTripDriverName(Object name) {
-    return 'Motorista: ${name}';
+    return 'Motorista: $name';
   }
 
   @override
   String clientTripDriverVehicle(Object vehicle) {
-    return 'Viatura: ${vehicle}';
+    return 'Viatura: $vehicle';
   }
 
   @override
   String clientTripDriverPlate(Object plate) {
-    return 'Matrícula: ${plate}';
+    return 'Matrícula: $plate';
   }
 
   @override
   String clientTripDriverPhone(Object phone) {
-    return 'Contacto: ${phone}';
+    return 'Contacto: $phone';
   }
 
   @override
@@ -430,7 +430,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adminDriverRatingsSubtitle(Object driverName) {
-    return 'Resumo para ${driverName}';
+    return 'Resumo para $driverName';
   }
 
   @override
@@ -445,12 +445,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adminDriverRatingsAverage(Object average) {
-    return 'Média: ${average} ★';
+    return 'Média: $average ★';
   }
 
   @override
   String adminDriverRatingsCount(Object count) {
-    return '${count} avaliações';
+    return '$count avaliações';
   }
 
   @override
@@ -458,7 +458,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String adminDriverRatingsClient(Object clientName) {
-    return 'Cliente: ${clientName}';
+    return 'Cliente: $clientName';
   }
 
   @override
@@ -2726,22 +2726,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String clientTripDriverName(Object name) {
-    return 'Motorista: ${name}';
+    return 'Motorista: $name';
   }
 
   @override
   String clientTripDriverVehicle(Object vehicle) {
-    return 'Viatura: ${vehicle}';
+    return 'Viatura: $vehicle';
   }
 
   @override
   String clientTripDriverPlate(Object plate) {
-    return 'Matrícula: ${plate}';
+    return 'Matrícula: $plate';
   }
 
   @override
   String clientTripDriverPhone(Object phone) {
-    return 'Contacto: ${phone}';
+    return 'Contacto: $phone';
   }
 
   @override
@@ -2794,7 +2794,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String adminDriverRatingsSubtitle(Object driverName) {
-    return 'Resumo para ${driverName}';
+    return 'Resumo para $driverName';
   }
 
   @override
@@ -2809,12 +2809,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String adminDriverRatingsAverage(Object average) {
-    return 'Média: ${average} ★';
+    return 'Média: $average ★';
   }
 
   @override
   String adminDriverRatingsCount(Object count) {
-    return '${count} avaliações';
+    return '$count avaliações';
   }
 
   @override
@@ -2822,7 +2822,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String adminDriverRatingsClient(Object clientName) {
-    return 'Cliente: ${clientName}';
+    return 'Cliente: $clientName';
   }
 
   @override

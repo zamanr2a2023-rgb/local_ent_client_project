@@ -285,7 +285,7 @@ class FirestoreService {
     if (_schemaValidator == null) {
       return;
     }
-    final validation = _schemaValidator!.validateWrite(
+    final validation = _schemaValidator.validateWrite(
       path: path,
       data: data,
       action: action,

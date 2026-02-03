@@ -2138,7 +2138,7 @@ function enforceReservationUpdatePayload(params: {
   throw new HttpsError("internal", "Payload de reserva inválido.");
 }
 
-function isNonEmptyString(value: unknown): boolean {
+function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
