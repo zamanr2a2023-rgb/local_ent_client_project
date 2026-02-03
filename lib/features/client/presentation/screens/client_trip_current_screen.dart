@@ -79,9 +79,9 @@ class _ClientTripCurrentScreenState
     ) {
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.errorMessage!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.errorMessage!)));
         ref.read(currentTripActionProvider.notifier).clearOutcome();
       }
       if (next.didCancel && next.didCancel != previous?.didCancel) {
@@ -128,19 +128,18 @@ class _ClientTripCurrentScreenState
         if (_isSurchargeSheetOpen && Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
         ref.read(tripSurchargeResponseProvider.notifier).clearOutcome();
       }
     });
     ref.listen<Trip?>(currentTripProvider, (previous, next) {
       if (next == null) {
         if (previous != null && mounted) {
-          Navigator.of(context).pushNamedAndRemoveUntil(
-            '/client/dashboard',
-            (route) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil('/client/dashboard', (route) => false);
         }
         return;
       }
@@ -194,10 +193,9 @@ class _ClientTripCurrentScreenState
       name: 'ClientTripCurrentScreen',
       level: 1000,
     );
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/client/dashboard',
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil('/client/dashboard', (route) => false);
   }
 
   void _fitRouteIfNeeded(GeoBounds? routeBounds) {
@@ -257,8 +255,10 @@ class _ClientTripCurrentScreenState
       builder: (context) {
         return _SurchargeApprovalSheet(
           title: l10n.clientTripSurchargeApprovalTitle,
-          description:
-              l10n.clientTripSurchargeApprovalDescription(amountLabel, reason),
+          description: l10n.clientTripSurchargeApprovalDescription(
+            amountLabel,
+            reason,
+          ),
           approveLabel: l10n.clientTripSurchargeApprove,
           rejectLabel: l10n.clientTripSurchargeReject,
           trip: trip,
@@ -284,8 +284,7 @@ class _TripBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final statusLabel = _tripStatusLabel(l10n, trip.state);
-    final headingCalculator =
-        ref.watch(driverMarkerHeadingCalculatorProvider);
+    final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
     final canCancelTrip = ref.watch(canCancelTripProvider)(trip.state);
     final locationAsync = ref.watch(currentTripDriverLocationProvider);
     final actionState = ref.watch(currentTripActionProvider);
@@ -321,13 +320,13 @@ class _TripBody extends ConsumerWidget {
     final isRouteLoading = routeState.isLoading && route == null;
     final distanceLabel = route == null
         ? (isRouteLoading
-            ? l10n.clientTripCurrentRouteLoading
-            : l10n.clientTripCurrentRouteUnavailable)
+              ? l10n.clientTripCurrentRouteLoading
+              : l10n.clientTripCurrentRouteUnavailable)
         : '${distanceFormat.format(route.distanceKm)} km';
     final etaLabel = route == null
         ? (isRouteLoading
-            ? l10n.clientTripCurrentRouteLoading
-            : l10n.clientTripCurrentRouteUnavailable)
+              ? l10n.clientTripCurrentRouteLoading
+              : l10n.clientTripCurrentRouteUnavailable)
         : '${minuteFormat.format(route.durationMinutes)} min';
     final driverName = driverContact?.name.isNotEmpty == true
         ? driverContact?.name
@@ -335,7 +334,8 @@ class _TripBody extends ConsumerWidget {
     final vehicleName = vehicle?.model ?? trip.transportType.name;
     final plateNumber =
         trip.participants.vehicleSummary?.plate ?? vehicle?.plate;
-    final driverPhotoUrl = trip.participants.driverSummary?.photoUrl;
+    final driverPhotoUrl =
+        driverContact?.photoUrl ?? trip.participants.driverSummary?.photoUrl;
     final vehiclePhotoUrl = vehicle?.photoUrl;
     final showFullMap = _shouldShowFullMap(trip.state);
     final canShowDriverInfo = trip.participants.driverId?.isNotEmpty == true;
@@ -361,9 +361,8 @@ class _TripBody extends ConsumerWidget {
                   onMapCreated: onMapCreated,
                   headingCalculator: headingCalculator,
                 ),
-                error: (error, _) => _MapPlaceholder(
-                  message: l10n.clientTripCurrentMapError,
-                ),
+                error: (error, _) =>
+                    _MapPlaceholder(message: l10n.clientTripCurrentMapError),
               ),
               if (showFullMap)
                 Positioned(
@@ -394,19 +393,12 @@ class _TripBody extends ConsumerWidget {
                           driverPhotoUrl: driverPhotoUrl,
                           vehiclePhotoUrl: vehiclePhotoUrl,
                         ),
-                        onContactDriver: () => _handleContactDriver(
-                          context,
-                          l10n,
-                          driverPhone,
-                        ),
+                        onContactDriver: () =>
+                            _handleContactDriver(context, l10n, driverPhone),
                         isCancelling: actionState.isCancelling,
                         canCancelTrip: canCancelTrip,
-                        onCancelTrip: () => _handleCancelTrip(
-                          context,
-                          ref,
-                          trip,
-                          l10n,
-                        ),
+                        onCancelTrip: () =>
+                            _handleCancelTrip(context, ref, trip, l10n),
                       ),
                       icon: const Icon(Icons.info_outline),
                       label: Text(l10n.clientTripCurrentDetailsAction),
@@ -444,19 +436,12 @@ class _TripBody extends ConsumerWidget {
                       driverPhotoUrl: driverPhotoUrl,
                       vehiclePhotoUrl: vehiclePhotoUrl,
                     ),
-                    onContactDriver: () => _handleContactDriver(
-                      context,
-                      l10n,
-                      driverPhone,
-                    ),
+                    onContactDriver: () =>
+                        _handleContactDriver(context, l10n, driverPhone),
                     isCancelling: actionState.isCancelling,
                     canCancelTrip: canCancelTrip,
-                    onCancelTrip: () => _handleCancelTrip(
-                      context,
-                      ref,
-                      trip,
-                      l10n,
-                    ),
+                    onCancelTrip: () =>
+                        _handleCancelTrip(context, ref, trip, l10n),
                   ),
                   if (_enableExtensionWindowPhase &&
                       trip.state == TripState.extensionWindow) ...[
@@ -467,7 +452,7 @@ class _TripBody extends ConsumerWidget {
                       isRequesting: extensionRequestState.isSubmitting,
                       onRequestExtension: () => ref
                           .read(tripExtensionRequestProvider.notifier)
-                        .requestExtension(trip: trip),
+                          .requestExtension(trip: trip),
                     ),
                   ],
                 ],
@@ -510,8 +495,7 @@ class _TripBody extends ConsumerWidget {
             left: AppSpacing.s24,
             right: AppSpacing.s24,
             top: AppSpacing.s24,
-            bottom: AppSpacing.s24 +
-                MediaQuery.of(context).viewInsets.bottom,
+            bottom: AppSpacing.s24 + MediaQuery.of(context).viewInsets.bottom,
           ),
           child: _TripInfoPanel(
             routeTitle: routeTitle,
@@ -634,10 +618,7 @@ class _TripBody extends ConsumerWidget {
     );
   }
 
-  AsyncValue<TripDriverContact?> _watchDriverContact(
-    WidgetRef ref,
-    Trip trip,
-  ) {
+  AsyncValue<TripDriverContact?> _watchDriverContact(WidgetRef ref, Trip trip) {
     final driverId = trip.participants.driverId;
     if (driverId == null || driverId.isEmpty) {
       return const AsyncValue<TripDriverContact?>.data(null);
@@ -696,7 +677,7 @@ class _TripBody extends ConsumerWidget {
           builder: (context, snapshot) {
             final isReady =
                 snapshot.connectionState == ConnectionState.done &&
-                    snapshot.hasData;
+                snapshot.hasData;
             final quote = snapshot.data;
             return AlertDialog(
               title: Text(l10n.clientTripCurrentCancelConfirmTitle),
@@ -708,11 +689,7 @@ class _TripBody extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.s12),
                   if (isReady)
                     Text(
-                      _formatCancellationFee(
-                        context,
-                        l10n,
-                        quote!,
-                      ),
+                      _formatCancellationFee(context, l10n, quote!),
                       style: AppTypography.bodySmall,
                     )
                   else ...[
@@ -827,9 +804,7 @@ class _TripMapViewState extends State<_TripMapView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
-      return _MapPlaceholder(
-        message: l10n.clientTripCurrentMapMissingKey,
-      );
+      return _MapPlaceholder(message: l10n.clientTripCurrentMapMissingKey);
     }
     final pickup = LatLng(
       widget.trip.pickup.latitude,
@@ -879,9 +854,7 @@ class _TripMapViewState extends State<_TripMapView> {
           onMapCreated: widget.onMapCreated,
         ),
         if (widget.routeState.isLoading && widget.routeState.routes.isEmpty)
-          _MapOverlayMessage(
-            message: l10n.clientTripCurrentMapLoadingMessage,
-          ),
+          _MapOverlayMessage(message: l10n.clientTripCurrentMapLoadingMessage),
         if (widget.routeState.errorMessage != null &&
             widget.routeState.routes.isEmpty)
           _MapOverlayMessage(message: widget.routeState.errorMessage!),
@@ -903,9 +876,7 @@ class _TripMapViewState extends State<_TripMapView> {
       flat: true,
       anchor: const Offset(0.5, 0.5),
       rotation: widget.headingCalculator.toMapRotation(driverLocation),
-      infoWindow: InfoWindow(
-        title: l10n.clientTripCurrentDriverLabel,
-      ),
+      infoWindow: InfoWindow(title: l10n.clientTripCurrentDriverLabel),
     );
     developer.log(
       'Driver marker updated (heading: ${driverLocation.heading}, rotation: ${widget.headingCalculator.toMapRotation(driverLocation)}).',
@@ -913,10 +884,7 @@ class _TripMapViewState extends State<_TripMapView> {
     );
   }
 
-  bool _sameDriverLocation(
-    DriverLocation? first,
-    DriverLocation? second,
-  ) {
+  bool _sameDriverLocation(DriverLocation? first, DriverLocation? second) {
     if (first == null && second == null) {
       return true;
     }
@@ -947,10 +915,7 @@ class _TripMapViewState extends State<_TripMapView> {
         _isLoadingDriverIcon = false;
         _refreshDriverMarker(widget.driverLocation);
       });
-      developer.log(
-        'Driver marker icon loaded.',
-        name: '_TripMapView',
-      );
+      developer.log('Driver marker icon loaded.', name: '_TripMapView');
     } catch (error, stackTrace) {
       _isLoadingDriverIcon = false;
       developer.log(
@@ -971,8 +936,8 @@ class _TripMapViewState extends State<_TripMapView> {
       final configuration = createLocalImageConfiguration(context);
       final icon = await _loadResizedMarker(
         configuration,
-        assetPath: 'assets/icons/race-flag-100.png',
-        targetWidth: 64,
+        assetPath: 'assets/icons/dropoff.jpeg',
+        targetWidth: 48,
       );
       if (!mounted) {
         return;
@@ -1003,8 +968,7 @@ class _TripMapViewState extends State<_TripMapView> {
       targetWidth: targetWidth,
     );
     final frame = await codec.getNextFrame();
-    final bytes =
-        await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    final bytes = await frame.image.toByteData(format: ui.ImageByteFormat.png);
     if (bytes == null) {
       return BitmapDescriptor.defaultMarker;
     }
@@ -1021,8 +985,7 @@ class _TripMapViewState extends State<_TripMapView> {
     final polylines = <Polyline>{};
     for (var index = 0; index < routes.length; index += 1) {
       final route = routes[index];
-      final segmentType =
-          index < segments.length ? segments[index].type : null;
+      final segmentType = index < segments.length ? segments[index].type : null;
       final color = segmentType == TripRouteSegmentType.pickupToDestination
           ? AppColors.textSecondary
           : AppColors.brand;
@@ -1039,7 +1002,6 @@ class _TripMapViewState extends State<_TripMapView> {
     }
     return polylines;
   }
-
 }
 
 class _TripInfoPanel extends StatelessWidget {
@@ -1098,10 +1060,7 @@ class _TripInfoPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            routeTitle,
-            style: AppTypography.title,
-          ),
+          Text(routeTitle, style: AppTypography.title),
           const SizedBox(height: AppSpacing.s12),
           Row(
             children: [
@@ -1147,9 +1106,7 @@ class _TripInfoPanel extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: onViewDriverInfo,
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.s12,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
                   side: const BorderSide(color: AppColors.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppSpacing.s8),
@@ -1173,9 +1130,7 @@ class _TripInfoPanel extends StatelessWidget {
             child: OutlinedButton(
               onPressed: canCancelTrip && !isCancelling ? onCancelTrip : null,
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppSpacing.s16,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
                 side: const BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.s8),
@@ -1228,9 +1183,7 @@ class _InfoMetric extends StatelessWidget {
         const SizedBox(height: AppSpacing.s4),
         Text(
           value,
-          style: AppTypography.bodySmall.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -1333,8 +1286,7 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 Text(
-                  AppLocalizations.of(context)
-                      .clientTripSurchargeSubmitting,
+                  AppLocalizations.of(context).clientTripSurchargeSubmitting,
                   style: AppTypography.bodySmall,
                 ),
               ],

@@ -155,6 +155,8 @@ type TripPricingSnapshot = {
   perKmCents: number;
   perMinCents: number;
   perWaitMinCents: number;
+  appliedMultiplierId?: string;
+  appliedMultiplier?: number;
   multipliers: Record<string, number>;
   estimatedTotalCents?: number;
 };
@@ -204,7 +206,7 @@ type TripChargeBreakdown = {
   totalMinutes: number;
   totalWaitMinutes: number;
   hasMeteringData: boolean;
-  calculatedFrom: "metering" | "estimate";
+  calculatedFrom: "metering" | "fallback" | "estimate";
 };
 
 type RequestTripPayload = {
@@ -2360,6 +2362,12 @@ async function finalizeTripPayment({
 
       const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
       const meteringSnapshot = parseMeteringSnapshot(tripData.meteringSnapshot);
+      const tripTimestamps = {
+        arrivedAt: parseFirestoreDate(tripData.arrivedAt),
+        startedAt: parseFirestoreDate(tripData.startedAt),
+        arrivedDestinationAt: parseFirestoreDate(tripData.arrivedDestinationAt),
+        completedAt: parseFirestoreDate(tripData.completedAt),
+      };
       const discountConfig = await fetchClientDiscountConfig({
         transaction,
         clientId,
@@ -2376,6 +2384,7 @@ async function finalizeTripPayment({
         meteringSnapshot,
         discountConfig,
         surchargeCents,
+        tripTimestamps,
       );
       logger.info("Charge breakdown computed.", {
         tripId,
@@ -2504,15 +2513,27 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
       perKmCents: 0,
       perMinCents: 0,
       perWaitMinCents: 0,
+      appliedMultiplierId: undefined,
+      appliedMultiplier: 1,
       multipliers: {},
     };
   }
   const record = value as Record<string, unknown>;
+  const appliedMultiplierRaw = record.appliedMultiplier;
+  const appliedMultiplier =
+    typeof appliedMultiplierRaw === "number" && !Number.isNaN(appliedMultiplierRaw)
+      ? appliedMultiplierRaw
+      : 1;
   return {
     baseCents: parseNumber(record.baseCents),
     perKmCents: parseNumber(record.perKmCents),
     perMinCents: parseNumber(record.perMinCents),
     perWaitMinCents: parseNumber(record.perWaitMinCents),
+    appliedMultiplierId:
+      typeof record.appliedMultiplierId === "string"
+        ? record.appliedMultiplierId
+        : undefined,
+    appliedMultiplier,
     multipliers: parseMultiplierMap(record.multipliers),
     estimatedTotalCents:
       typeof record.estimatedTotalCents === "number"
@@ -2570,6 +2591,18 @@ function parseMultiplierMap(value: unknown): Record<string, number> {
 
 function parseNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
+}
+
+function parseFirestoreDate(value: unknown): Date | undefined {
+  if (value instanceof Date) {
+    return value;
+  }
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+  const maybeTimestamp = value as { toDate?: () => Date };
+  const date = maybeTimestamp.toDate?.();
+  return date instanceof Date ? date : undefined;
 }
 
 async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
@@ -3035,54 +3068,95 @@ function buildChargeBreakdown(
   metering: TripMeteringSnapshot | null,
   discountConfig: ClientDiscountConfig,
   surchargeCents: number,
+  timestamps?: {
+    arrivedAt?: Date;
+    startedAt?: Date;
+    arrivedDestinationAt?: Date;
+    completedAt?: Date;
+  },
 ): TripChargeBreakdown {
-  if (!metering) {
-    const subtotalCents = pricing.estimatedTotalCents ?? 0;
-    logger.warn("Metering snapshot missing, using estimate.", {
-      subtotalCents,
-    });
-    const { discountCents, breakdown } = applyDiscounts({
-      discountConfig,
-      subtotalCents,
-      timeEligibleCents: 0,
-      distanceEligibleCents: 0,
-    });
-    const totalCents =
-      Math.max(subtotalCents - discountCents, 0) + surchargeCents;
-    return {
-      baseCents: pricing.baseCents,
-      distanceCents: 0,
-      timeCents: 0,
-      waitCents: 0,
-      penaltiesCents: 0,
-      surchargeCents,
-      subtotalCents,
-      multiplierId: undefined,
-      multiplierValue: 1,
-      multiplierChargeCents: 0,
-      discountCents,
-      discountBreakdown: breakdown,
-      totalCents,
-      totalDistanceKm: 0,
-      totalMinutes: 0,
-      totalWaitMinutes: 0,
-      hasMeteringData: false,
-      calculatedFrom: "estimate",
-    };
+  const hasMetering =
+    metering != null &&
+    (metering.totalMinutes > 0 ||
+      metering.totalWaitMinutes > 0 ||
+      metering.totalDistanceKm > 0);
+  let resolvedMetering = metering;
+  let resolvedFrom: "metering" | "fallback" | "estimate" = hasMetering
+    ? "metering"
+    : "estimate";
+  if (!hasMetering && timestamps) {
+    const arrivedAt = timestamps.arrivedAt;
+    const startedAt = timestamps.startedAt;
+    const finishedAt =
+      timestamps.arrivedDestinationAt ?? timestamps.completedAt;
+    const waitMinutes =
+      arrivedAt && startedAt
+        ? Math.max(
+            0,
+            Math.floor((startedAt.getTime() - arrivedAt.getTime()) / 60000),
+          )
+        : 0;
+    const tripMinutes =
+      startedAt && finishedAt
+        ? Math.max(
+            0,
+            Math.floor((finishedAt.getTime() - startedAt.getTime()) / 60000),
+          )
+        : 0;
+    if (waitMinutes > 0 || tripMinutes > 0) {
+      resolvedMetering = {
+        totalMinutes: tripMinutes,
+        totalWaitMinutes: waitMinutes,
+        totalDistanceKm: 0,
+        estimatedCostCents: 0,
+        activeMultiplierId: undefined,
+      };
+      resolvedFrom = "fallback";
+    }
   }
 
-  const distanceCents = Math.round(
-    pricing.perKmCents * metering.totalDistanceKm,
-  );
-  const timeCents = pricing.perMinCents * metering.totalMinutes;
-  const waitCents = pricing.perWaitMinCents * metering.totalWaitMinutes;
+  const totalDistanceKm = resolvedMetering?.totalDistanceKm ?? 0;
+  const totalMinutes = resolvedMetering?.totalMinutes ?? 0;
+  const totalWaitMinutes = resolvedMetering?.totalWaitMinutes ?? 0;
+  const distanceCents = Math.round(pricing.perKmCents * totalDistanceKm);
+  const timeCents = pricing.perMinCents * totalMinutes;
+  const waitCents = pricing.perWaitMinCents * totalWaitMinutes;
   const baseSubtotalCents =
     pricing.baseCents + distanceCents + timeCents + waitCents;
 
-  const multiplierValue = metering.activeMultiplierId
-    ? (pricing.multipliers[metering.activeMultiplierId] ?? 1)
-    : 1;
-  const subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
+  const meteringMultiplier =
+    resolvedMetering?.activeMultiplierId != null
+      ? pricing.multipliers[resolvedMetering.activeMultiplierId] ?? null
+      : null;
+  let multiplierValue = 1;
+  let multiplierId: string | undefined =
+    resolvedMetering?.activeMultiplierId ?? pricing.appliedMultiplierId;
+  if (meteringMultiplier != null) {
+    multiplierValue = meteringMultiplier;
+    multiplierId = resolvedMetering?.activeMultiplierId ?? multiplierId;
+  } else if (pricing.appliedMultiplier && pricing.appliedMultiplier > 0) {
+    multiplierValue = pricing.appliedMultiplier;
+    multiplierId = pricing.appliedMultiplierId ?? multiplierId;
+    logger.info("Multiplier fallback to appliedMultiplier.", {
+      multiplierValue,
+      multiplierId,
+    });
+  }
+
+  let subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
+  if (
+    resolvedFrom === "estimate" &&
+    typeof pricing.estimatedTotalCents === "number"
+  ) {
+    if (subtotalCents < pricing.estimatedTotalCents) {
+      logger.info("Applying estimate floor.", {
+        subtotalCents,
+        estimatedTotalCents: pricing.estimatedTotalCents,
+      });
+      subtotalCents = pricing.estimatedTotalCents;
+    }
+  }
+
   const multiplierChargeCents = subtotalCents - baseSubtotalCents;
   const { discountCents, breakdown } = applyDiscounts({
     discountConfig,
@@ -3110,17 +3184,17 @@ function buildChargeBreakdown(
     penaltiesCents: 0,
     surchargeCents,
     subtotalCents,
-    multiplierId: metering.activeMultiplierId,
+    multiplierId,
     multiplierValue,
     multiplierChargeCents,
     discountCents,
     discountBreakdown: breakdown,
     totalCents,
-    totalDistanceKm: metering.totalDistanceKm,
-    totalMinutes: metering.totalMinutes,
-    totalWaitMinutes: metering.totalWaitMinutes,
-    hasMeteringData: true,
-    calculatedFrom: "metering",
+    totalDistanceKm: totalDistanceKm,
+    totalMinutes: totalMinutes,
+    totalWaitMinutes: totalWaitMinutes,
+    hasMeteringData: resolvedFrom !== "estimate",
+    calculatedFrom: resolvedFrom,
   };
 }
 

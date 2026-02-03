@@ -318,7 +318,8 @@ class _ClientTripWaitingScreenState
     final vehiclePlate =
         trip.participants.vehicleSummary?.plate ?? vehicle?.plate;
     final vehiclePhoto = vehicle?.photoUrl;
-    final driverPhoto = trip.participants.driverSummary?.photoUrl;
+    final driverPhoto =
+        driverContact?.photoUrl ?? trip.participants.driverSummary?.photoUrl;
     if ((driverName == null || driverName.isEmpty) &&
         (vehiclePlate == null || vehiclePlate.isEmpty) &&
         (driverPhone == null || driverPhone.isEmpty)) {

@@ -18,12 +18,12 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
     required WatchActiveTripForClient watchActiveTripForClient,
     required WatchTripById watchTripById,
     required GetCurrentUserId getCurrentUserId,
-    required CurrentTripController currentTripController,
+    required CurrentTripController Function() getCurrentTripController,
     required IsActiveTripState isActiveTripState,
   })  : _watchActiveTripForClient = watchActiveTripForClient,
         _watchTripById = watchTripById,
         _getCurrentUserId = getCurrentUserId,
-        _currentTripController = currentTripController,
+        _getCurrentTripController = getCurrentTripController,
         _isActiveTripState = isActiveTripState,
         super(const AsyncValue.loading()) {
     _subscribe();
@@ -32,7 +32,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   final WatchActiveTripForClient _watchActiveTripForClient;
   final WatchTripById _watchTripById;
   final GetCurrentUserId _getCurrentUserId;
-  final CurrentTripController _currentTripController;
+  final CurrentTripController Function() _getCurrentTripController;
   final IsActiveTripState _isActiveTripState;
 
   StreamSubscription<Trip?>? _subscription;
@@ -46,7 +46,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
         'Sem clientId para observar viagem ativa.',
         name: 'ClientActiveTripController',
       );
-      _currentTripController.clear();
+      _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
       return;
     }
@@ -76,16 +76,9 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
       'Atualização de viagem ativa do cliente: ${trip?.id ?? 'nenhuma'}.',
       name: 'ClientActiveTripController',
     );
-    if (!_currentTripController.mounted) {
-      developer.log(
-        'CurrentTripController já foi descartado. Ignorar atualização.',
-        name: 'ClientActiveTripController',
-      );
-      return;
-    }
     if (trip == null) {
       _clearTripDetailsSubscription();
-      _currentTripController.clear();
+      _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
       return;
     }
@@ -98,7 +91,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
         name: 'ClientActiveTripController',
       );
       _clearTripDetailsSubscription();
-      _currentTripController.clear();
+      _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
       return;
     }
@@ -140,7 +133,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
         level: 1000,
       );
       _clearTripDetailsSubscription();
-      _currentTripController.clear();
+      _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
       return;
     }
@@ -155,7 +148,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
         level: 1000,
       );
       _clearTripDetailsSubscription();
-      _currentTripController.clear();
+      _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
       return;
     }
@@ -163,7 +156,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   }
 
   void _applyTripSnapshot(Trip trip) {
-    _currentTripController.setTrip(trip);
+    _getCurrentTripController().setTrip(trip);
     state = AsyncValue.data(trip);
   }
 
@@ -192,7 +185,7 @@ final clientActiveTripProvider = StateNotifierProvider.autoDispose<
     watchActiveTripForClient: ref.watch(watchActiveTripForClientProvider),
     watchTripById: ref.watch(watchTripByIdProvider),
     getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-    currentTripController: ref.read(currentTripProvider.notifier),
+    getCurrentTripController: () => ref.read(currentTripProvider.notifier),
     isActiveTripState: ref.watch(isActiveTripStateProvider),
   );
 });

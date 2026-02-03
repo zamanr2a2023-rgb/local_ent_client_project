@@ -98,11 +98,15 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         'Tentativa $attempt de atribuição para ${candidate.id}.',
         name: 'TripAssignmentRepositoryImpl',
       );
+      final driverSummary = await _fetchDriverSummary(candidate.id);
+      final vehicleSummary = await _fetchVehicleSummary(candidate.vehicleId);
       await _firestoreService.updateDocument(
         path: _tripPath(trip.id),
         data: {
           'assignedDriverId': candidate.id,
           'vehicleId': candidate.vehicleId,
+          if (driverSummary != null) 'driverSummary': driverSummary,
+          if (vehicleSummary != null) 'vehicleSummary': vehicleSummary,
           'status': _mapper.stateToValue(TripState.driverAssignedWaitingAcceptance),
           'updatedAt': FieldValue.serverTimestamp(),
           'driverAssignedAt': FieldValue.serverTimestamp(),
@@ -211,6 +215,59 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       name: 'TripAssignmentRepositoryImpl',
     );
     return null;
+  }
+
+  Future<Map<String, dynamic>?> _fetchDriverSummary(String driverId) async {
+    try {
+      final profile =
+          await _firestoreService.getDocument<Map<String, dynamic>>(
+        path: 'users/$driverId',
+        fromFirestore: (json) => json,
+      );
+      if (profile == null) {
+        return null;
+      }
+      final name = (profile['name'] as String?)?.trim();
+      final photoUrl = (profile['photoUrl'] as String?)?.trim();
+      if ((name == null || name.isEmpty) &&
+          (photoUrl == null || photoUrl.isEmpty)) {
+        return null;
+      }
+      return {
+        if (name != null && name.isNotEmpty) 'displayName': name,
+        if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
+      };
+    } catch (error) {
+      developer.log(
+        'Erro ao obter resumo do motorista $driverId: $error',
+        name: 'TripAssignmentRepositoryImpl',
+      );
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> _fetchVehicleSummary(String vehicleId) async {
+    try {
+      final vehicle =
+          await _firestoreService.getDocument<Map<String, dynamic>>(
+        path: 'vehicles/$vehicleId',
+        fromFirestore: (json) => json,
+      );
+      if (vehicle == null) {
+        return null;
+      }
+      final plate = (vehicle['plate'] as String?)?.trim();
+      if (plate == null || plate.isEmpty) {
+        return null;
+      }
+      return {'plate': plate};
+    } catch (error) {
+      developer.log(
+        'Erro ao obter resumo da viatura $vehicleId: $error',
+        name: 'TripAssignmentRepositoryImpl',
+      );
+      return null;
+    }
   }
 
   Future<bool> _isVehicleAvailableForWindow({

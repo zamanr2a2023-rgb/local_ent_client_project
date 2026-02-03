@@ -20,6 +20,7 @@ class TripDriverContactSnapshotValidator implements FirestoreCollectionValidator
     builder.requireString(data, 'driverId');
     builder.requireString(data, 'name');
     builder.requireString(data, 'phone');
+    builder.optionalString(data, 'photoUrl');
     return builder.build();
   }
 
@@ -42,6 +43,7 @@ class TripDriverContactSnapshotValidator implements FirestoreCollectionValidator
     builder.optionalString(data, 'driverId');
     builder.optionalString(data, 'name');
     builder.optionalString(data, 'phone');
+    builder.optionalString(data, 'photoUrl');
     return builder.build();
   }
 }
