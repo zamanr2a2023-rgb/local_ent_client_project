@@ -34,6 +34,7 @@ import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
+import '../providers/client_active_trip_provider.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
@@ -68,6 +69,7 @@ class _ClientTripCurrentScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.watch(clientActiveTripProvider);
     final trip = ref.watch(currentTripProvider);
     final routeState = ref.watch(currentTripRouteProvider);
     _fitRouteIfNeeded(routeState.routeBounds);

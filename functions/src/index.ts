@@ -63,6 +63,11 @@ const INACTIVE_TRIP_STATUSES = new Set([
   "NO_SHOW",
   "NO_DRIVERS_AVAILABLE",
 ]);
+const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
+  "CANCELLED_BY_CLIENT",
+  "CANCELLED_BY_DRIVER",
+  "NO_SHOW",
+]);
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
@@ -629,6 +634,23 @@ export const handleTripStatusUpdates = onDocumentUpdated(
       if (reassignment.attempted && !reassignment.assignedDriverId) {
         await markTripNoDriversAvailable(tripId, clientId, "no_drivers");
       }
+    }
+
+    if (AVAILABILITY_RESTORE_TRIP_STATUSES.has(afterStatus)) {
+      const availabilityDriverId = assignedDriverId ?? previousDriverId ?? "";
+      if (!availabilityDriverId) {
+        logger.warn("Cancelled trip missing driver for availability restore.", {
+          tripId,
+          afterStatus,
+        });
+        return;
+      }
+      logger.info("Restoring driver availability after trip cancellation.", {
+        tripId,
+        driverId: availabilityDriverId,
+        afterStatus,
+      });
+      await updateDriverAvailability(availabilityDriverId, true);
     }
   },
 );
