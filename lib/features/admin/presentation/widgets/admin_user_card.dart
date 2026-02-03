@@ -14,6 +14,7 @@ class AdminUserCard extends StatelessWidget {
     this.onAssignVehicle,
     this.assignedVehicleId,
     this.onDelete,
+    this.onViewRatings,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class AdminUserCard extends StatelessWidget {
   final VoidCallback? onAssignVehicle;
   final String? assignedVehicleId;
   final VoidCallback? onDelete;
+  final VoidCallback? onViewRatings;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +114,13 @@ class AdminUserCard extends StatelessWidget {
                       color: AppColors.icon,
                       tooltip: l10n.adminDriverVehicleAssignAction,
                       onPressed: onAssignVehicle,
+                    ),
+                  if (onViewRatings != null)
+                    IconButton(
+                      icon: const Icon(Icons.star_outline),
+                      color: AppColors.icon,
+                      tooltip: l10n.adminDriverRatingsAction,
+                      onPressed: onViewRatings,
                     ),
                   const Icon(
                     Icons.edit_outlined,

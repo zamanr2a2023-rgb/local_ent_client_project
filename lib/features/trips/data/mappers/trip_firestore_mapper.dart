@@ -21,6 +21,7 @@ import '../../domain/entities/trip_receipt.dart';
 import '../../domain/entities/trip_discount_breakdown.dart';
 import '../../domain/entities/trip_surcharge_request.dart';
 import '../../domain/entities/trip_surcharge_status.dart';
+import '../../domain/entities/trip_rating.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -46,6 +47,7 @@ class TripFirestoreMapper {
       surchargeRequest: _mapSurchargeRequest(json['manualSurcharge']),
       payment: _mapPayment(json, state),
       receipt: _mapReceipt(json['receipt']),
+      rating: _mapRating(json['rating']),
     );
   }
 
@@ -148,6 +150,22 @@ class TripFirestoreMapper {
     return {
       'plate': summary.plate,
     };
+  }
+
+  TripRating? _mapRating(Object? value) {
+    if (value is Map) {
+      final stars = value['stars'] as int? ?? 0;
+      if (stars <= 0) {
+        return null;
+      }
+      return TripRating(
+        stars: stars,
+        feedback: value['feedback'] as String?,
+        createdAt: _mapDate(value['createdAt']),
+        clientId: value['clientId'] as String?,
+      );
+    }
+    return null;
   }
 
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {
