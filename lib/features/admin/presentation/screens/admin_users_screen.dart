@@ -24,6 +24,7 @@ import '../providers/admin_users_list_provider.dart';
 import '../widgets/admin_user_card.dart';
 import '../widgets/admin_assign_vehicle_sheet.dart';
 import '../widgets/admin_user_form_sheet.dart';
+import '../widgets/driver_ratings_sheet.dart';
 
 class AdminUsersScreen extends ConsumerStatefulWidget {
   const AdminUsersScreen({super.key});
@@ -143,6 +144,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         assignedVehicleId,
                       )
                   : null,
+              onViewRatings: user.role == ProfileRole.driver
+                  ? () => _openDriverRatingsSheet(context, user)
+                  : null,
               onDelete: () => _confirmDelete(context, user),
             );
           },
@@ -222,6 +226,29 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           },
         );
       },
+    );
+  }
+
+  void _openDriverRatingsSheet(BuildContext context, AdminUser user) {
+    developer.log(
+      'A abrir avaliações do motorista ${user.id}.',
+      name: 'AdminUsersScreen',
+      level: 1000,
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => SafeArea(
+        top: false,
+        child: DriverRatingsSheet(
+          driverId: user.id,
+          driverName: user.name.isEmpty ? (user.email ?? user.id) : user.name,
+        ),
+      ),
     );
   }
 

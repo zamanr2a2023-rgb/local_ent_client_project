@@ -18,6 +18,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/providers/driver_domain_providers.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
@@ -32,11 +33,13 @@ import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
+import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
 import '../providers/current_trip_surcharge_response_controller.dart';
 import '../providers/current_trip_route_provider.dart';
+import '../widgets/trip_driver_info_card.dart';
 
 const bool _enableExtensionWindowPhase = false;
 
@@ -294,6 +297,11 @@ class _TripBody extends ConsumerWidget {
       data: (contact) => contact,
       orElse: () => null,
     );
+    final vehicleState = _watchVehicle(ref, trip);
+    final vehicle = vehicleState.maybeWhen(
+      data: (value) => value,
+      orElse: () => null,
+    );
     final driverPhone = driverContact?.phone;
     final isPrePickup = _isPrePickupState(trip.state);
     final routeTitle = isPrePickup
@@ -322,9 +330,12 @@ class _TripBody extends ConsumerWidget {
     final driverName = driverContact?.name.isNotEmpty == true
         ? driverContact?.name
         : trip.participants.driverSummary?.displayName;
-    final vehicleName = trip.transportType.name;
+    final vehicleName = vehicle?.model ?? trip.transportType.name;
     final plateNumber = trip.participants.vehicleSummary?.plate;
+    final driverPhotoUrl = trip.participants.driverSummary?.photoUrl;
+    final vehiclePhotoUrl = vehicle?.photoUrl;
     final showFullMap = _shouldShowFullMap(trip.state);
+    final canShowDriverInfo = trip.participants.driverId?.isNotEmpty == true;
 
     return Column(
       children: [
@@ -370,6 +381,16 @@ class _TripBody extends ConsumerWidget {
                         driverName: driverName,
                         vehicleName: vehicleName,
                         plateNumber: plateNumber,
+                        canShowDriverInfo: canShowDriverInfo,
+                        onViewDriverInfo: () => _showDriverInfoSheet(
+                          context,
+                          driverName: driverName,
+                          driverPhone: driverPhone,
+                          vehicleName: vehicleName,
+                          plateNumber: plateNumber,
+                          driverPhotoUrl: driverPhotoUrl,
+                          vehiclePhotoUrl: vehiclePhotoUrl,
+                        ),
                         onContactDriver: () => _handleContactDriver(
                           context,
                           l10n,
@@ -410,6 +431,16 @@ class _TripBody extends ConsumerWidget {
                     driverName: driverName,
                     vehicleName: vehicleName,
                     plateNumber: plateNumber,
+                    canShowDriverInfo: canShowDriverInfo,
+                    onViewDriverInfo: () => _showDriverInfoSheet(
+                      context,
+                      driverName: driverName,
+                      driverPhone: driverPhone,
+                      vehicleName: vehicleName,
+                      plateNumber: plateNumber,
+                      driverPhotoUrl: driverPhotoUrl,
+                      vehiclePhotoUrl: vehiclePhotoUrl,
+                    ),
                     onContactDriver: () => _handleContactDriver(
                       context,
                       l10n,
@@ -453,6 +484,8 @@ class _TripBody extends ConsumerWidget {
     required String? driverName,
     required String? vehicleName,
     required String? plateNumber,
+    required bool canShowDriverInfo,
+    required VoidCallback onViewDriverInfo,
     required VoidCallback onContactDriver,
     required bool isCancelling,
     required bool canCancelTrip,
@@ -477,6 +510,8 @@ class _TripBody extends ConsumerWidget {
             driverName: driverName,
             vehicleName: vehicleName,
             plateNumber: plateNumber,
+            canShowDriverInfo: canShowDriverInfo,
+            onViewDriverInfo: onViewDriverInfo,
             onContactDriver: onContactDriver,
             isCancelling: isCancelling,
             canCancelTrip: canCancelTrip,
@@ -544,6 +579,49 @@ class _TripBody extends ConsumerWidget {
       case TripState.noShow:
         return false;
     }
+  }
+
+  AsyncValue<Vehicle?> _watchVehicle(WidgetRef ref, Trip trip) {
+    return ref.watch(tripVehicleProvider(trip.participants.vehicleId));
+  }
+
+  void _showDriverInfoSheet(
+    BuildContext context, {
+    required String? driverName,
+    required String? driverPhone,
+    required String? vehicleName,
+    required String? plateNumber,
+    required String? driverPhotoUrl,
+    required String? vehiclePhotoUrl,
+  }) {
+    developer.log(
+      'A abrir detalhes do motorista para a viagem em curso.',
+      name: 'ClientTripCurrentScreen',
+      level: 1000,
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.s24),
+        ),
+      ),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: TripDriverInfoCard(
+            driverName: driverName,
+            vehicleName: vehicleName,
+            plateNumber: plateNumber,
+            driverPhone: driverPhone,
+            driverPhotoUrl: driverPhotoUrl,
+            vehiclePhotoUrl: vehiclePhotoUrl,
+          ),
+        ),
+      ),
+    );
   }
 
   AsyncValue<TripDriverContact?> _watchDriverContact(
@@ -962,6 +1040,8 @@ class _TripInfoPanel extends StatelessWidget {
     required this.driverName,
     required this.vehicleName,
     required this.plateNumber,
+    required this.canShowDriverInfo,
+    required this.onViewDriverInfo,
     required this.onContactDriver,
     required this.isCancelling,
     required this.canCancelTrip,
@@ -974,6 +1054,8 @@ class _TripInfoPanel extends StatelessWidget {
   final String? driverName;
   final String? vehicleName;
   final String? plateNumber;
+  final bool canShowDriverInfo;
+  final VoidCallback onViewDriverInfo;
   final VoidCallback onContactDriver;
   final bool isCancelling;
   final bool canCancelTrip;
@@ -1048,6 +1130,28 @@ class _TripInfoPanel extends StatelessWidget {
             l10n.clientTripCurrentVehiclePlate(resolvedPlate),
             style: AppTypography.bodySmall,
           ),
+          if (canShowDriverInfo) ...[
+            const SizedBox(height: AppSpacing.s12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onViewDriverInfo,
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.s12,
+                  ),
+                  side: const BorderSide(color: AppColors.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppSpacing.s8),
+                  ),
+                ),
+                child: Text(
+                  l10n.clientTripCurrentDriverInfoAction,
+                  style: AppTypography.bodySmall,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.s16),
           AppPrimaryButton(
             label: l10n.clientTripCurrentContactDriverButton,

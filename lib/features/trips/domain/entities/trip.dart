@@ -10,6 +10,7 @@ import 'trip_cancellation_info.dart';
 import 'trip_payment.dart';
 import 'trip_receipt.dart';
 import 'trip_surcharge_request.dart';
+import 'trip_rating.dart';
 
 class Trip {
   final String id;
@@ -26,6 +27,7 @@ class Trip {
   final TripSurchargeRequest surchargeRequest;
   final TripPayment payment;
   final TripReceipt? receipt;
+  final TripRating? rating;
 
   const Trip({
     required this.id,
@@ -42,5 +44,6 @@ class Trip {
     this.surchargeRequest = const TripSurchargeRequest.none(),
     this.payment = const TripPayment.none(),
     this.receipt,
+    this.rating,
   });
 }

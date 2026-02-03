@@ -678,6 +678,38 @@ class TripRepositoryImpl implements TripRepository {
     );
   }
 
+  @override
+  Future<void> submitTripRating({
+    required String tripId,
+    required int stars,
+    String? feedback,
+    required String clientId,
+  }) {
+    final path = _tripPath(tripId);
+    final trimmedFeedback = feedback?.trim();
+    developer.log(
+      'Cliente a avaliar viagem $tripId com $stars estrelas.',
+      name: 'TripRepositoryImpl',
+      level: 1000,
+    );
+    return _writeExecutor.execute(
+      description: 'Avaliar viagem $tripId',
+      action: () => _firestoreService.updateDocument(
+        path: path,
+        data: {
+          'rating': {
+            'stars': stars,
+            if (trimmedFeedback != null && trimmedFeedback.isNotEmpty)
+              'feedback': trimmedFeedback,
+            'clientId': clientId,
+            'createdAt': FieldValue.serverTimestamp(),
+          },
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+      ),
+    );
+  }
+
   List<String>? _statusFilter(ClientTripStatus? status) {
     if (status == null) {
       return null;

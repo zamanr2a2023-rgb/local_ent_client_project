@@ -8,14 +8,17 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_driver_contact.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
+import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_request_cancellation_provider.dart';
+import '../widgets/trip_driver_info_card.dart';
 
 class ClientTripWaitingArgs {
   const ClientTripWaitingArgs({required this.tripId});
@@ -85,7 +88,9 @@ class _ClientTripWaitingScreenState
       isAwaitingAssignment,
     );
     final driverContactState = _watchDriverContact(trip);
-    final driverInfo = _buildDriverInfo(l10n, trip, driverContactState);
+    final vehicleState = _watchVehicle(trip);
+    final driverInfo =
+        _buildDriverInfo(l10n, trip, driverContactState, vehicleState);
 
     return Scaffold(
       appBar: AppBar(
@@ -292,6 +297,7 @@ class _ClientTripWaitingScreenState
     AppLocalizations l10n,
     Trip? trip,
     AsyncValue<TripDriverContact?> driverContactState,
+    AsyncValue<Vehicle?> vehicleState,
   ) {
     if (trip == null ||
         trip.state != TripState.driverAssignedWaitingAcceptance) {
@@ -306,52 +312,28 @@ class _ClientTripWaitingScreenState
         : trip.participants.driverSummary?.displayName;
     final driverPhone = driverContact?.phone;
     final vehiclePlate = trip.participants.vehicleSummary?.plate;
+    final vehiclePhoto = vehicleState.maybeWhen(
+      data: (vehicle) => vehicle?.photoUrl,
+      orElse: () => null,
+    );
+    final driverPhoto = trip.participants.driverSummary?.photoUrl;
     if ((driverName == null || driverName.isEmpty) &&
         (vehiclePlate == null || vehiclePlate.isEmpty) &&
         (driverPhone == null || driverPhone.isEmpty)) {
       return null;
     }
-    final rows = <Widget>[
-      Text(
-        l10n.tripRequestWaitingDriverInfoTitle,
-        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
-        textAlign: TextAlign.center,
-      ),
-    ];
-    if (driverName != null && driverName.isNotEmpty) {
-      rows.add(const SizedBox(height: AppSpacing.s8));
-      rows.add(
-        Text(
-          '${l10n.tripRequestWaitingDriverNameLabel} $driverName',
-          style: AppTypography.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-      );
-    }
-    if (vehiclePlate != null && vehiclePlate.isNotEmpty) {
-      rows.add(const SizedBox(height: AppSpacing.s4));
-      rows.add(
-        Text(
-          '${l10n.tripRequestWaitingVehicleLabel} $vehiclePlate',
-          style: AppTypography.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-      );
-    }
-    if (driverPhone != null && driverPhone.isNotEmpty) {
-      rows.add(const SizedBox(height: AppSpacing.s4));
-      rows.add(
-        Text(
-          '${l10n.tripRequestWaitingDriverPhoneLabel} $driverPhone',
-          style: AppTypography.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: rows,
+    return TripDriverInfoCard(
+      driverName: driverName,
+      vehicleName: trip.transportType.name,
+      plateNumber: vehiclePlate,
+      driverPhone: driverPhone,
+      driverPhotoUrl: driverPhoto,
+      vehiclePhotoUrl: vehiclePhoto,
     );
+  }
+
+  AsyncValue<Vehicle?> _watchVehicle(Trip? trip) {
+    return ref.watch(tripVehicleProvider(trip?.participants.vehicleId));
   }
 
   @override
