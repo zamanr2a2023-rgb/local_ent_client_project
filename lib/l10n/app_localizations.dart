@@ -916,7 +916,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripPaymentPendingMessage.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.'**
+  /// **'Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.'**
   String get tripPaymentPendingMessage;
 
   /// No description provided for @tripPaymentFailedTitle.

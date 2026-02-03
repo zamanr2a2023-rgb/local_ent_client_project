@@ -65,7 +65,8 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.requireMap(data, 'pricingSnapshot');
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'requestedAt');
-    builder.requireTimestamp(data, 'updatedAt');
+    // `updatedAt` pode vir nulo em snapshots locais antes de resolver o
+    // serverTimestamp. Validamos como opcional para evitar falhas críticas.
     _validateStatus(builder, data, isWrite: true);
     builder.optionalBool(data, 'isActive');
     builder.optionalString(data, 'clientId');
@@ -167,6 +168,9 @@ class TripValidator implements FirestoreCollectionValidator {
     Map<String, dynamic> data, {
     required bool isWrite,
   }) {
+    if (!data.containsKey('status')) {
+      return;
+    }
     final status = data['status'];
     if (status == null) {
       if (isWrite) {

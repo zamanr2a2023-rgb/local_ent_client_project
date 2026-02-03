@@ -333,7 +333,8 @@ class _TripBody extends ConsumerWidget {
         ? driverContact?.name
         : trip.participants.driverSummary?.displayName;
     final vehicleName = vehicle?.model ?? trip.transportType.name;
-    final plateNumber = trip.participants.vehicleSummary?.plate;
+    final plateNumber =
+        trip.participants.vehicleSummary?.plate ?? vehicle?.plate;
     final driverPhotoUrl = trip.participants.driverSummary?.photoUrl;
     final vehiclePhotoUrl = vehicle?.photoUrl;
     final showFullMap = _shouldShowFullMap(trip.state);
@@ -495,6 +496,7 @@ class _TripBody extends ConsumerWidget {
   }) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -503,8 +505,14 @@ class _TripBody extends ConsumerWidget {
       ),
       builder: (context) => SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            left: AppSpacing.s24,
+            right: AppSpacing.s24,
+            top: AppSpacing.s24,
+            bottom: AppSpacing.s24 +
+                MediaQuery.of(context).viewInsets.bottom,
+          ),
           child: _TripInfoPanel(
             routeTitle: routeTitle,
             etaLabel: etaLabel,

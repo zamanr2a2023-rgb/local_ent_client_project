@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/balance.dart';
@@ -6,10 +8,18 @@ class BalanceFirestoreMapper {
   const BalanceFirestoreMapper();
 
   Balance fromJson(Map<String, dynamic> json, {required String clientId}) {
+    final debtLimitCents =
+        _readIntOrDefault(json, 'debtLimitCents', defaultValue: -2000);
+    if (!json.containsKey('debtLimitCents')) {
+      developer.log(
+        'debtLimitCents em falta para $clientId. A usar valor por omissão.',
+        name: 'BalanceFirestoreMapper',
+      );
+    }
     return Balance(
       clientId: clientId,
       balanceCents: _requireInt(json, 'balanceCents'),
-      debtLimitCents: _requireInt(json, 'debtLimitCents'),
+      debtLimitCents: debtLimitCents,
       updatedAt: _mapDate(json['updatedAt']),
     );
   }
@@ -44,5 +54,20 @@ class BalanceFirestoreMapper {
       return value.round();
     }
     throw StateError('$key inválido no saldo.');
+  }
+
+  int _readIntOrDefault(
+    Map<String, dynamic> json,
+    String key, {
+    required int defaultValue,
+  }) {
+    final value = json[key];
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.round();
+    }
+    return defaultValue;
   }
 }

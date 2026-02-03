@@ -63,10 +63,34 @@ class DriverHomeScreen extends ConsumerWidget {
 
     if (canShowActiveTrip && !stayOnDashboard) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        final latestTrip =
+            ref.read(driverActiveTripControllerProvider).trip;
+        final latestStayOnDashboard =
+            ref.read(driverDashboardOverrideProvider);
+        final latestCanShowActiveTrip = latestTrip != null
+            ? ref.read(isActiveTripStateProvider)(
+                latestTrip.state,
+                paymentStatus: latestTrip.payment.status,
+              )
+            : false;
+        if (!latestCanShowActiveTrip || latestStayOnDashboard) {
+          developer.log(
+            'Redirecionamento para viagem ativa ignorado (estado atualizado).',
+            name: 'DriverHomeScreen',
+          );
+          return;
+        }
         final currentRoute = ModalRoute.of(context)?.settings.name;
         if (currentRoute == '/driver/trip/current') {
           return;
         }
+        developer.log(
+          'A redirecionar para viagem ativa ${latestTrip?.id ?? ''}.',
+          name: 'DriverHomeScreen',
+        );
         Navigator.of(context).pushReplacementNamed('/driver/trip/current');
       });
       return const _DriverTripRedirectLoading();
@@ -172,7 +196,9 @@ class DriverHomeScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (incomingRequestState.trip == null) ...[
+              if (incomingRequestState.trip == null &&
+                  !canShowActiveTrip &&
+                  !activeTripState.isLoading) ...[
                 const SizedBox(height: AppSpacing.s24),
                 _EmptyTripCard(
                   title: l10n.driverNoActiveTripTitle,

@@ -110,6 +110,20 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
             latitude: driverLocation.latitude,
             longitude: driverLocation.longitude,
           );
+    if (currentOrigin == null) {
+      if (state.routes.isNotEmpty) {
+        developer.log(
+          'Localização do motorista indisponível. A manter rota atual.',
+          name: 'CurrentTripRouteController',
+        );
+      } else {
+        developer.log(
+          'Localização do motorista indisponível. A aguardar antes de calcular rota.',
+          name: 'CurrentTripRouteController',
+        );
+      }
+      return;
+    }
     final decision = _shouldRequestRouteUpdate(
       now: now,
       lastRoutedAt: _lastRoutedAt,

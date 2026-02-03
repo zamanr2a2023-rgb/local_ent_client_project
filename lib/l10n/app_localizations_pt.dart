@@ -469,7 +469,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tripPaymentPendingMessage =>
-      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.';
+      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.';
 
   @override
   String get tripPaymentFailedTitle => 'Pagamento falhou';
@@ -2833,7 +2833,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get tripPaymentPendingMessage =>
-      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.';
+      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.';
 
   @override
   String get tripPaymentFailedTitle => 'Pagamento falhou';

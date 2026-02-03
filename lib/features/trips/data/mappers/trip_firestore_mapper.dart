@@ -72,6 +72,7 @@ class TripFirestoreMapper {
         ..._paymentToJson(trip.payment),
       'createdAt': FieldValue.serverTimestamp(),
       'requestedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 

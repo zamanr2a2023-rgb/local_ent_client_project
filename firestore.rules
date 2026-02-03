@@ -11,7 +11,11 @@ service cloud.firestore {
     }
 
     function myRole() {
-      return isSignedIn() ? userDoc(request.auth.uid).data.role : null;
+      return isSignedIn()
+        ? (userDoc(request.auth.uid).data.role != null
+          ? userDoc(request.auth.uid).data.role
+          : request.auth.token.role)
+        : null;
     }
 
     function hasRole(role) {
@@ -206,7 +210,8 @@ service cloud.firestore {
     }
 
     match /balances/{clientId} {
-      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == clientId && isClient());
+      allow read: if isAdmin()
+        || (isSignedIn() && request.auth.uid == clientId);
       allow write: if isAdmin();
     }
 

@@ -175,6 +175,12 @@
     }
   },
   "adminDriverRatingsAction": "Ver avaliações",
+  "tripPaymentPendingTitle": "Pagamento pendente",
+  "tripPaymentPendingMessage": "Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.",
+  "tripPaymentFailedTitle": "Pagamento falhou",
+  "tripPaymentFailedMessage": "Não foi possível concluir o pagamento desta viagem. Tente novamente ou contacte o apoio.",
+  "tripPaymentRetryAction": "Tentar novamente",
+  "tripPaymentRetryFailed": "Não foi possível reenviar o pagamento. Tente novamente.",
   "tripRequestTitle": "Pedido de viagem",
   "tripRequestLoading": "A criar pedido de viagem...",
   "tripRequestPendingDriver": "A procurar o seu motorista...",

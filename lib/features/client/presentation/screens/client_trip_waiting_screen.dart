@@ -311,11 +311,13 @@ class _ClientTripWaitingScreenState
         ? driverContact?.name
         : trip.participants.driverSummary?.displayName;
     final driverPhone = driverContact?.phone;
-    final vehiclePlate = trip.participants.vehicleSummary?.plate;
-    final vehiclePhoto = vehicleState.maybeWhen(
-      data: (vehicle) => vehicle?.photoUrl,
+    final vehicle = vehicleState.maybeWhen(
+      data: (value) => value,
       orElse: () => null,
     );
+    final vehiclePlate =
+        trip.participants.vehicleSummary?.plate ?? vehicle?.plate;
+    final vehiclePhoto = vehicle?.photoUrl;
     final driverPhoto = trip.participants.driverSummary?.photoUrl;
     if ((driverName == null || driverName.isEmpty) &&
         (vehiclePlate == null || vehiclePlate.isEmpty) &&
@@ -324,7 +326,7 @@ class _ClientTripWaitingScreenState
     }
     return TripDriverInfoCard(
       driverName: driverName,
-      vehicleName: trip.transportType.name,
+      vehicleName: vehicle?.model ?? trip.transportType.name,
       plateNumber: vehiclePlate,
       driverPhone: driverPhone,
       driverPhotoUrl: driverPhoto,

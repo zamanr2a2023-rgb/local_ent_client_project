@@ -125,7 +125,9 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final canShowRating = isClient &&
               (trip.state == TripState.completed ||
                   trip.state == TripState.chargeApplied) &&
-              (payment.isPaid || payment.status == TripPaymentStatus.none);
+              (payment.isPaid ||
+                  payment.isPending ||
+                  payment.status == TripPaymentStatus.none);
           final ratingState = canShowRating
               ? ref.watch(tripRatingControllerProvider(trip.id))
               : const TripRatingState();
@@ -138,11 +140,15 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final routeState = ref.watch(clientTripRouteProvider(tripId));
           final eventsState = ref.watch(clientTripEventsProvider(tripId));
           final balanceState = ref.watch(clientBalanceProvider);
+          final chargeAppliedAt = payment.paidAt ??
+              trip.timestamps.completedAt ??
+              trip.timestamps.updatedAt;
           final balanceImpact = shouldShowReceipt && receipt != null
               ? _resolveBalanceImpact(
                   ref,
                   balanceState,
                   receipt.totalCents,
+                  chargeAppliedAt,
                 )
               : null;
           final dateLabel = _tripDateLabel(summary?.date, l10n);
@@ -426,6 +432,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     AsyncValue<Balance?> balanceState,
     int chargedCents,
+    DateTime? chargeAppliedAt,
   ) {
     return balanceState.maybeWhen(
       data: (balance) {
@@ -435,6 +442,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return ref.watch(computeBalanceImpactProvider)(
           balance: balance,
           chargedCents: chargedCents,
+          chargeAppliedAt: chargeAppliedAt,
+          balanceUpdatedAt: balance.updatedAt,
         );
       },
       orElse: () => null,
