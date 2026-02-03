@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,11 +14,21 @@ import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../screens/driver_home_screen.dart';
 
-class DriverActiveTripScreen extends ConsumerWidget {
+class DriverActiveTripScreen extends ConsumerStatefulWidget {
   const DriverActiveTripScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DriverActiveTripScreen> createState() {
+    return _DriverActiveTripScreenState();
+  }
+}
+
+class _DriverActiveTripScreenState
+    extends ConsumerState<DriverActiveTripScreen> {
+  bool _hasRedirected = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final activeTripState = ref.watch(driverActiveTripControllerProvider);
     final activeTripController =
@@ -31,6 +43,30 @@ class DriverActiveTripScreen extends ConsumerWidget {
             paymentStatus: activeTrip.payment.status,
           )
         : false;
+
+    ref.listen<DriverActiveTripState>(
+      driverActiveTripControllerProvider,
+      (previous, next) {
+        final previousTrip = previous?.trip;
+        if (previousTrip == null) {
+          return;
+        }
+        if (next.trip != null || _hasRedirected) {
+          return;
+        }
+        _hasRedirected = true;
+        final currentRoute = ModalRoute.of(context)?.settings.name;
+        if (currentRoute == '/driver/home') {
+          return;
+        }
+        developer.log(
+          'CRITICAL: Viagem terminou. A navegar para /driver/home.',
+          name: 'DriverActiveTripScreen',
+          level: 1000,
+        );
+        Navigator.of(context).pushReplacementNamed('/driver/home');
+      },
+    );
 
     ref.listen<DriverActiveTripState>(
       driverActiveTripControllerProvider,
@@ -56,13 +92,6 @@ class DriverActiveTripScreen extends ConsumerWidget {
     );
 
     if (!canShowActiveTrip) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final currentRoute = ModalRoute.of(context)?.settings.name;
-        if (currentRoute == '/driver/home') {
-          return;
-        }
-        Navigator.of(context).pushReplacementNamed('/driver/home');
-      });
       return const _DriverTripRedirectLoading();
     }
 
