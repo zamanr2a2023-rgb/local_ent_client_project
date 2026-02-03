@@ -4,20 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../pricing/domain/entities/tariff.dart';
-import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
-import '../../../trips/domain/entities/trip_location.dart';
-import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
-import '../../../trips/domain/entities/trip_request.dart';
-import '../../../trips/domain/entities/trip_transport_type.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/check_driver_availability.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
 import '../../../auth/domain/providers/auth_domain_providers.dart';
-import '../../../pricing/domain/providers/pricing_domain_providers.dart';
 import '../../domain/providers/client_domain_providers.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../domain/usecases/validate_trip_eligibility.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../domain/usecases/build_trip_request.dart';
 
 enum TripRequestFailure {
   missingData,
@@ -50,19 +45,19 @@ class TripRequestController extends StateNotifier<TripRequestState> {
   TripRequestController({
     required RequestTrip requestTrip,
     required GetCurrentUserId getCurrentUserId,
-    required ResolveTariffMultiplier resolveTariffMultiplier,
+    required BuildTripRequest buildTripRequest,
     required ValidateTripEligibility validateTripEligibility,
     required CheckDriverAvailability checkDriverAvailability,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
-       _resolveTariffMultiplier = resolveTariffMultiplier,
+       _buildTripRequest = buildTripRequest,
        _validateTripEligibility = validateTripEligibility,
        _checkDriverAvailability = checkDriverAvailability,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
   final GetCurrentUserId _getCurrentUserId;
-  final ResolveTariffMultiplier _resolveTariffMultiplier;
+  final BuildTripRequest _buildTripRequest;
   final ValidateTripEligibility _validateTripEligibility;
   final CheckDriverAvailability _checkDriverAvailability;
 
@@ -94,13 +89,13 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       state = state.copyWith(failure: TripRequestFailure.missingData);
       return;
     }
-    if (draft == null ||
-        draft.pickupLatitude == null ||
-        draft.pickupLongitude == null ||
-        draft.pickupAddress == null ||
-        draft.transportType == null ||
-        tariff == null ||
-        estimatedTotalCents == null) {
+    final buildResult = _buildTripRequest(
+      clientId: clientId,
+      draft: draft,
+      tariff: tariff,
+      estimatedTotalCents: estimatedTotalCents,
+    );
+    if (!buildResult.isSuccess) {
       developer.log(
         'Dados insuficientes para criar viagem.',
         name: 'TripRequestController',
@@ -108,9 +103,10 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       state = state.copyWith(failure: TripRequestFailure.missingData);
       return;
     }
+    final totalCents = estimatedTotalCents!;
     final eligibility = await _validateTripEligibility(
       clientId: clientId,
-      estimatedTotalCents: estimatedTotalCents,
+      estimatedTotalCents: totalCents,
     );
     if (!eligibility.isEligible) {
       if (eligibility.status != TripEligibilityStatus.balanceUnavailable) {
@@ -136,44 +132,7 @@ class TripRequestController extends StateNotifier<TripRequestState> {
       'A submeter pedido de viagem.',
       name: 'TripRequestController',
     );
-    final multiplierSelection = _resolveTariffMultiplier(
-      rules: tariff.multiplierRules,
-      tripStart: DateTime.now(),
-      transportMultiplier: draft.transportType!.multiplier,
-    );
-    developer.log(
-      'Multiplicador aplicado: '
-      '${multiplierSelection.multiplier} (regra ${multiplierSelection.id}).',
-      name: 'TripRequestController',
-    );
-    final request = TripRequest(
-      clientId: clientId,
-      pickup: TripLocation(
-        latitude: draft.pickupLatitude!,
-        longitude: draft.pickupLongitude!,
-        address: draft.pickupAddress!,
-      ),
-      destination: TripLocation(
-        latitude: draft.destinationLatitude,
-        longitude: draft.destinationLongitude,
-        address: draft.destinationAddress,
-      ),
-      transportType: TripTransportType(
-        id: draft.transportType!.id,
-        name: draft.transportType!.name,
-      ),
-      pricingSnapshot: TripPricingSnapshot(
-        baseCents: tariff.baseCents,
-        perKmCents: tariff.perKmCents,
-        perMinCents: tariff.perMinCents,
-        perWaitMinCents: tariff.perWaitMinCents,
-        lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
-        noShowFeeCents: tariff.penaltyFees.noShowCents,
-        appliedMultiplierId: multiplierSelection.id,
-        appliedMultiplier: multiplierSelection.multiplier,
-        estimatedTotalCents: estimatedTotalCents,
-      ),
-    );
+    final request = buildResult.request!;
     try {
       final hasAvailableDrivers = await _checkDriverAvailability();
       if (!hasAvailableDrivers) {
@@ -211,7 +170,7 @@ final tripRequestProvider =
       return TripRequestController(
         requestTrip: ref.watch(requestTripProvider),
         getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-        resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
+        buildTripRequest: ref.watch(buildTripRequestProvider),
         validateTripEligibility: ref.watch(validateTripEligibilityProvider),
         checkDriverAvailability: ref.watch(checkDriverAvailabilityProvider),
       );

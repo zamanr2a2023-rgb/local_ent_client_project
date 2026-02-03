@@ -378,19 +378,19 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       return null;
     }
     final listCoordinates = payload['l'];
-    final latitude = _parseListCoordinate(listCoordinates, index: 0) ??
-        payload['lat'] ??
-        payload['latitude'];
-    final longitude = _parseListCoordinate(listCoordinates, index: 1) ??
-        payload['lng'] ??
-        payload['longitude'];
-    if (latitude is! num || longitude is! num) {
+    final latitude = _parseListCoordinate(listCoordinates, index: 0);
+    final longitude = _parseListCoordinate(listCoordinates, index: 1);
+    if (latitude == null || longitude == null) {
+      return null;
+    }
+    final updatedAt = _parseEpochTimestamp(payload['ts']);
+    if (updatedAt == null) {
       return null;
     }
     return _DriverLocation(
       latitude: latitude.toDouble(),
       longitude: longitude.toDouble(),
-      updatedAt: _parseEpochTimestamp(payload['ts'] ?? payload['updatedAt']),
+      updatedAt: updatedAt,
     );
   }
 
@@ -404,13 +404,6 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   DateTime? _parseEpochTimestamp(Object? value) {
     if (value is num) {
       return DateTime.fromMillisecondsSinceEpoch(value.toInt());
-    }
-    if (value is String) {
-      final parsed = int.tryParse(value);
-      if (parsed != null) {
-        return DateTime.fromMillisecondsSinceEpoch(parsed);
-      }
-      return DateTime.tryParse(value);
     }
     if (value is DateTime) {
       return value;
@@ -473,8 +466,8 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     if (payload == null) {
       return null;
     }
-    final latitude = payload['latitude'] ?? payload['lat'];
-    final longitude = payload['longitude'] ?? payload['lng'];
+    final latitude = payload['latitude'];
+    final longitude = payload['longitude'];
     if (latitude is num && longitude is num) {
       return _TripCoordinates(
         latitude: latitude.toDouble(),

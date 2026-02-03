@@ -39,6 +39,7 @@ class DriverStatusFirestoreMapper {
     if (status.isBusy != null) {
       data['isBusy'] = status.isBusy;
     }
+    data['updatedAt'] = FieldValue.serverTimestamp();
     return data;
   }
 

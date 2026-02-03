@@ -16,6 +16,8 @@ import '../usecases/get_client_status.dart';
 import '../usecases/get_transport_types.dart';
 import '../usecases/compute_balance_impact.dart';
 import '../usecases/validate_trip_eligibility.dart';
+import '../usecases/build_trip_request.dart';
+import '../../../pricing/domain/providers/pricing_domain_providers.dart';
 
 final clientRepositoryProvider = Provider<ClientRepository>((ref) {
   throw UnimplementedError('ClientRepository deve ser fornecido.');
@@ -88,4 +90,8 @@ final getTransportTypesProvider = Provider<GetTransportTypes>((ref) {
 final getDefaultTransportTypeProvider =
     Provider<GetDefaultTransportType>((ref) {
   return GetDefaultTransportType(ref.watch(transportTypeRepositoryProvider));
+});
+
+final buildTripRequestProvider = Provider<BuildTripRequest>((ref) {
+  return BuildTripRequest(ref.watch(resolveTariffMultiplierProvider));
 });

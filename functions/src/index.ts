@@ -56,12 +56,28 @@ const DRIVER_LOCATION_STALE_MS = 60 * 1000;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 const INACTIVE_TRIP_STATUSES = new Set([
   "COMPLETED",
-  "CHARGED",
   "CHARGE_APPLIED",
   "CANCELLED_BY_CLIENT",
   "CANCELLED_BY_DRIVER",
   "NO_SHOW",
   "NO_DRIVERS_AVAILABLE",
+]);
+const VALID_TRIP_STATUSES = new Set([
+  "REQUESTED",
+  "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+  "DRIVER_ACCEPTED",
+  "DRIVER_DECLINED",
+  "NO_DRIVERS_AVAILABLE",
+  "DRIVER_EN_ROUTE",
+  "DRIVER_ARRIVED",
+  "IN_TRIP",
+  "ARRIVED_DESTINATION",
+  "EXTENSION_WINDOW",
+  "COMPLETED",
+  "CHARGE_APPLIED",
+  "CANCELLED_BY_CLIENT",
+  "CANCELLED_BY_DRIVER",
+  "NO_SHOW",
 ]);
 const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
   "CANCELLED_BY_CLIENT",
@@ -308,20 +324,22 @@ export const requestTrip = onCall(
       throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
 
-    const tripPayload = {
+    const tripPayload = buildTripCreatePayload({
       clientId,
-      pickup: tripData.pickup,
-      destination: tripData.destination ?? null,
-      transportType: tripData.transportType,
-      pricingSnapshot: tripData.pricingSnapshot,
-      meteringSnapshot: tripData.meteringSnapshot ?? null,
-      assignedDriverId: tripData.assignedDriverId ?? null,
-      vehicleId: tripData.vehicleId ?? null,
+      pickup: tripData.pickup as TripLocationPayload,
+      destination: (tripData.destination as TripLocationPayload) ?? null,
+      transportType: tripData.transportType as TransportTypePayload,
+      pricingSnapshot: tripData.pricingSnapshot as TripPricingSnapshot,
+      meteringSnapshot: (tripData.meteringSnapshot as TripMeteringSnapshot) ?? null,
+      assignedDriverId: (tripData.assignedDriverId as string) ?? null,
+      vehicleId: (tripData.vehicleId as string) ?? null,
       status: "REQUESTED",
-      isActive: isTripActiveStatus("REQUESTED"),
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
+    });
+    enforceTripCreatePayload({
+      payload: tripPayload,
+      context: "requestTrip",
+      errorCode: "invalid-argument",
+    });
 
     await firestore.runTransaction(async (transaction) => {
       const tripRef = firestore.doc(`trips/${tripId}`);
@@ -495,13 +513,18 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     });
 
     const tripRef = firestore.doc(`trips/${tripId}`);
-    await tripRef.update({
+    const tripUpdatePayload = {
       assignedDriverId: assignedCandidate.id,
       vehicleId: assignedCandidate.vehicleId,
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceTripUpdatePayload({
+      payload: tripUpdatePayload,
+      context: "assignDriverOnTripCreation",
     });
+    await tripRef.update(tripUpdatePayload);
   },
 );
 
@@ -518,10 +541,15 @@ export const syncDriverVehicleAssignment = onDocumentWritten(
     );
 
     if (!afterData) {
-      await driverStatusRef.set(
-        { vehicleId: admin.firestore.FieldValue.delete() },
-        { merge: true },
-      );
+      const statusPayload = {
+        vehicleId: admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: statusPayload,
+        context: "syncDriverVehicleAssignment.remove",
+      });
+      await driverStatusRef.set(statusPayload, { merge: true });
       logger.info("Driver vehicle assignment removed; status cleared.", {
         driverId,
       });
@@ -530,23 +558,30 @@ export const syncDriverVehicleAssignment = onDocumentWritten(
 
     const vehicleId = afterData.vehicleId?.toString() ?? "";
     if (!vehicleId) {
-      await driverStatusRef.set(
-        { vehicleId: admin.firestore.FieldValue.delete() },
-        { merge: true },
-      );
+      const statusPayload = {
+        vehicleId: admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: statusPayload,
+        context: "syncDriverVehicleAssignment.missingVehicleId",
+      });
+      await driverStatusRef.set(statusPayload, { merge: true });
       logger.warn("Driver assignment missing vehicleId; status cleared.", {
         driverId,
       });
       return;
     }
 
-    await driverStatusRef.set(
-      {
-        vehicleId,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    const statusPayload = {
+      vehicleId,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceDriverStatusPayload({
+      payload: statusPayload,
+      context: "syncDriverVehicleAssignment",
+    });
+    await driverStatusRef.set(statusPayload, { merge: true });
     logger.info("Driver status vehicleId synced.", {
       driverId,
       vehicleId,
@@ -584,7 +619,15 @@ export const handleTripStatusUpdates = onDocumentUpdated(
         afterStatus,
         isActive: shouldBeActive,
       });
-      await tripRef.update({ isActive: shouldBeActive });
+      const tripUpdatePayload = {
+        isActive: shouldBeActive,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: tripUpdatePayload,
+        context: "handleTripStatusUpdates.isActive",
+      });
+      await tripRef.update(tripUpdatePayload);
     }
     const clientId = afterData.clientId?.toString();
     const assignedDriverId = afterData.assignedDriverId?.toString();
@@ -811,7 +854,7 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
 
         const eventSnapshot = await transaction.get(eventRef);
 
-        transaction.update(tripRef, {
+        const tripUpdatePayload = {
           status: "COMPLETED",
           completedAt: admin.firestore.FieldValue.serverTimestamp(),
           paymentStatus: "PENDING",
@@ -819,16 +862,26 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
           paymentPaidAt: admin.firestore.FieldValue.delete(),
           paymentFailedAt: admin.firestore.FieldValue.delete(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceTripUpdatePayload({
+          payload: tripUpdatePayload,
+          context: "autoCompleteExtensionWindow",
         });
+        transaction.update(tripRef, tripUpdatePayload);
 
         if (!eventSnapshot.exists) {
-          transaction.set(eventRef, {
+          const eventPayload = {
             fromState: "extension_window",
             toState: "completed",
             actorId: "system",
             eventType: "state_transition",
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          };
+          enforceTripEventPayload({
+            payload: eventPayload,
+            context: "autoCompleteExtensionWindow",
           });
+          transaction.set(eventRef, eventPayload);
         }
       });
     } catch (error) {
@@ -1328,13 +1381,17 @@ export const monitorDriverHeartbeat = onSchedule(
         data: { driverId },
       });
 
-      await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
-        {
-          lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+      const statusPayload = {
+        lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: statusPayload,
+        context: "driverHeartbeatAlert",
+      });
+      await firestore
+        .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
+        .set(statusPayload, { merge: true });
     }
   },
 );
@@ -1927,6 +1984,333 @@ function isTripActiveStatus(status: string): boolean {
   return status.length > 0 && !INACTIVE_TRIP_STATUSES.has(status);
 }
 
+type TripCreatePayloadParams = {
+  clientId: string;
+  pickup: TripLocationPayload;
+  destination: TripLocationPayload | null;
+  transportType: TransportTypePayload;
+  pricingSnapshot: TripPricingSnapshot;
+  meteringSnapshot?: TripMeteringSnapshot | null;
+  assignedDriverId?: string | null;
+  vehicleId?: string | null;
+  status: string;
+  extra?: Record<string, unknown>;
+};
+
+function buildTripCreatePayload(params: TripCreatePayloadParams): Record<string, unknown> {
+  const {
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    pricingSnapshot,
+    meteringSnapshot,
+    assignedDriverId,
+    vehicleId,
+    status,
+    extra,
+  } = params;
+
+  return {
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    pricingSnapshot,
+    meteringSnapshot: meteringSnapshot ?? null,
+    assignedDriverId: assignedDriverId ?? null,
+    vehicleId: vehicleId ?? null,
+    status,
+    isActive: isTripActiveStatus(status),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...(extra ?? {}),
+  };
+}
+
+function enforceTripCreatePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+  errorCode?: "invalid-argument" | "internal";
+}): void {
+  const { payload, context, errorCode = "internal" } = params;
+  const issues = validateTripCreatePayload(payload);
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Trip payload inválido.", { context, issues, payload });
+  throw new HttpsError(errorCode, "Payload de viagem inválido.");
+}
+
+function validateTripCreatePayload(payload: Record<string, unknown>): string[] {
+  const issues: string[] = [];
+  if (!isNonEmptyString(payload.clientId)) {
+    issues.push("clientId inválido");
+  }
+  if (!isLocationPayload(payload.pickup)) {
+    issues.push("pickup inválido");
+  }
+  if (!isLocationPayload(payload.destination)) {
+    issues.push("destination inválido");
+  }
+  if (!isTransportTypePayload(payload.transportType)) {
+    issues.push("transportType inválido");
+  }
+  if (!isPricingSnapshotPayload(payload.pricingSnapshot)) {
+    issues.push("pricingSnapshot inválido");
+  }
+  if (!isNonEmptyString(payload.status)) {
+    issues.push("status inválido");
+  } else if (payload.status !== payload.status.toString().toUpperCase()) {
+    issues.push("status não está em maiúsculas");
+  }
+  if (typeof payload.isActive !== "boolean") {
+    issues.push("isActive inválido");
+  }
+  if (!payload.createdAt) {
+    issues.push("createdAt em falta");
+  }
+  if (!payload.requestedAt) {
+    issues.push("requestedAt em falta");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  return issues;
+}
+
+function enforceTripEventPayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (!isNonEmptyString(payload.fromState)) {
+    issues.push("fromState inválido");
+  }
+  if (!isNonEmptyString(payload.toState)) {
+    issues.push("toState inválido");
+  }
+  if (!isNonEmptyString(payload.actorId)) {
+    issues.push("actorId inválido");
+  }
+  if (!isNonEmptyString(payload.eventType)) {
+    issues.push("eventType inválido");
+  }
+  if (!payload.createdAt) {
+    issues.push("createdAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Trip event payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de evento de viagem inválido.");
+}
+
+function enforceReservationUpdatePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  const status = payload.status;
+  if (status != null) {
+    if (!isNonEmptyString(status)) {
+      issues.push("status inválido");
+    } else if (status !== status.toString().toLowerCase()) {
+      issues.push("status não está em minúsculas");
+    }
+  }
+  if (payload.scheduledDayKey != null && !isNonEmptyString(payload.scheduledDayKey)) {
+    issues.push("scheduledDayKey inválido");
+  }
+  if (payload.scheduledMinutesLocal != null && typeof payload.scheduledMinutesLocal !== "number") {
+    issues.push("scheduledMinutesLocal inválido");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Reservation payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de reserva inválido.");
+}
+
+function isNonEmptyString(value: unknown): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isLocationPayload(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.latitude === "number" &&
+    typeof payload.longitude === "number" &&
+    isNonEmptyString(payload.address)
+  );
+}
+
+function isTransportTypePayload(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return isNonEmptyString(payload.id) && isNonEmptyString(payload.name);
+}
+
+function isPricingSnapshotPayload(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.baseCents === "number" &&
+    typeof payload.perKmCents === "number" &&
+    typeof payload.perMinCents === "number" &&
+    typeof payload.perWaitMinCents === "number"
+  );
+}
+
+function enforceTripUpdatePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (payload.status != null) {
+    if (!isNonEmptyString(payload.status)) {
+      issues.push("status inválido");
+    } else if (payload.status !== payload.status.toString().toUpperCase()) {
+      issues.push("status não está em maiúsculas");
+    } else if (!VALID_TRIP_STATUSES.has(payload.status.toString())) {
+      issues.push(`status desconhecido: ${payload.status}`);
+    }
+  }
+  if (payload.isActive != null && typeof payload.isActive !== "boolean") {
+    issues.push("isActive inválido");
+  }
+  if (payload.assignedDriverId != null && !isNonEmptyString(payload.assignedDriverId)) {
+    issues.push("assignedDriverId inválido");
+  }
+  if (payload.vehicleId != null && !isNonEmptyString(payload.vehicleId)) {
+    issues.push("vehicleId inválido");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Trip update payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de atualização de viagem inválido.");
+}
+
+function enforceDriverStatusPayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (payload.isAvailable != null && typeof payload.isAvailable !== "boolean") {
+    issues.push("isAvailable inválido");
+  }
+  if (
+    payload.availabilityEnabled != null &&
+    typeof payload.availabilityEnabled !== "boolean"
+  ) {
+    issues.push("availabilityEnabled inválido");
+  }
+  if (payload.isBusy != null && typeof payload.isBusy !== "boolean") {
+    issues.push("isBusy inválido");
+  }
+  if (payload.currentTripId != null && !isNonEmptyString(payload.currentTripId)) {
+    if (!isFirestoreSentinel(payload.currentTripId)) {
+      issues.push("currentTripId inválido");
+    }
+  }
+  if (payload.vehicleId != null && !isNonEmptyString(payload.vehicleId)) {
+    if (!isFirestoreSentinel(payload.vehicleId)) {
+      issues.push("vehicleId inválido");
+    }
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("DriverStatus payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de estado do motorista inválido.");
+}
+
+function enforceBalancePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (payload.balanceCents != null && typeof payload.balanceCents !== "number") {
+    issues.push("balanceCents inválido");
+  }
+  if (
+    payload.debtLimitCents != null &&
+    typeof payload.debtLimitCents !== "number"
+  ) {
+    issues.push("debtLimitCents inválido");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Balance payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de saldo inválido.");
+}
+
+function enforceBalanceAdjustmentPayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (!isNonEmptyString(payload.clientId)) {
+    issues.push("clientId inválido");
+  }
+  if (!isNonEmptyString(payload.adminId)) {
+    issues.push("adminId inválido");
+  }
+  if (typeof payload.deltaCents !== "number") {
+    issues.push("deltaCents inválido");
+  }
+  if (!isNonEmptyString(payload.reason)) {
+    issues.push("reason inválido");
+  }
+  if (!payload.createdAt) {
+    issues.push("createdAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Balance adjustment payload inválido.", {
+    context,
+    issues,
+    payload,
+  });
+  throw new HttpsError(
+    "internal",
+    "Payload de ajuste de saldo inválido.",
+  );
+}
+
+function isFirestoreSentinel(value: unknown): boolean {
+  return typeof value === "object" && value !== null;
+}
+
 async function finalizeTripPayment({
   tripId,
   clientId,
@@ -2017,19 +2401,23 @@ async function finalizeTripPayment({
       const ledgerSnapshot = await transaction.get(ledgerRef);
       const chargeEventSnapshot = await transaction.get(chargeEventRef);
 
-      transaction.set(
-        balanceRef,
-        {
-          balanceCents: updatedBalanceCents,
-          debtLimitCents,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+      const balancePayload = {
+        balanceCents: updatedBalanceCents,
+        debtLimitCents,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ...(balanceSnapshot.exists
+          ? {}
+          : { createdAt: admin.firestore.FieldValue.serverTimestamp() }),
+      };
+      enforceBalancePayload({
+        payload: balancePayload,
+        context: "finalizeTripPayment",
+      });
+      transaction.set(balanceRef, balancePayload, { merge: true });
 
       const sanitizedReceipt = sanitizeForFirestore(chargeBreakdown);
-      transaction.update(tripRef, {
-        status: "CHARGED",
+      const tripUpdatePayload = {
+        status: "CHARGE_APPLIED",
         finalCostCents: chargeBreakdown.totalCents,
         receipt: sanitizedReceipt,
         chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2037,26 +2425,42 @@ async function finalizeTripPayment({
         paymentPaidAt: admin.firestore.FieldValue.serverTimestamp(),
         paymentFailedAt: admin.firestore.FieldValue.delete(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: tripUpdatePayload,
+        context: "finalizeTripPayment",
       });
+      transaction.update(tripRef, tripUpdatePayload);
 
       if (!ledgerSnapshot.exists) {
-        transaction.set(ledgerRef, {
+        const ledgerPayload = {
           clientId,
           adminId: "system",
           deltaCents: -chargeBreakdown.totalCents,
           reason: "Cobrança da viagem",
           tripId,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceBalanceAdjustmentPayload({
+          payload: ledgerPayload,
+          context: "finalizeTripPayment",
         });
+        transaction.set(ledgerRef, ledgerPayload);
       }
 
       if (!chargeEventSnapshot.exists) {
-        transaction.set(chargeEventRef, {
+        const eventPayload = {
           fromState: "completed",
-          toState: "charged",
+          toState: "charge_applied",
           actorId: "system",
+          eventType: "state_transition",
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceTripEventPayload({
+          payload: eventPayload,
+          context: "finalizeTripPayment",
         });
+        transaction.set(chargeEventRef, eventPayload);
       }
 
       logger.info("Trip charged and balance updated.", {
@@ -2071,25 +2475,23 @@ async function finalizeTripPayment({
     });
   } catch (error) {
     logger.error("Failed to finalize trip payment.", { tripId, error, reason });
-    await tripRef.set(
-      {
-        paymentStatus: "FAILED",
-        paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    const failurePayload = {
+      paymentStatus: "FAILED",
+      paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceTripUpdatePayload({
+      payload: failurePayload,
+      context: "finalizeTripPayment.failure",
+    });
+    await tripRef.set(failurePayload, { merge: true });
   }
 }
 
 function hasChargeApplied(tripData: Record<string, unknown>): boolean {
   const status = normalizeTripStatus(tripData.status);
   const paymentStatus = normalizePaymentStatus(tripData.paymentStatus);
-  if (
-    status === "CHARGED" ||
-    status === "CHARGE_APPLIED" ||
-    paymentStatus === "PAID"
-  ) {
+  if (status === "CHARGE_APPLIED" || paymentStatus === "PAID") {
     return true;
   }
   return tripData.chargeAppliedAt != null || tripData.finalCostCents != null;
@@ -2263,6 +2665,43 @@ async function createTripFromReservation(params: {
     estimatedTotalCents,
   };
 
+  const tripPayload = buildTripCreatePayload({
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    pricingSnapshot,
+    meteringSnapshot: {
+      totalMinutes: 0,
+      totalWaitMinutes: 0,
+      totalDistanceKm: 0,
+      estimatedCostCents: 0,
+    },
+    assignedDriverId,
+    vehicleId,
+    status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+    extra: {
+      reservationId,
+      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+  });
+  enforceTripCreatePayload({
+    payload: tripPayload,
+    context: "createTripFromReservation",
+  });
+
+  const tripEventPayload = {
+    fromState: "requested",
+    toState: "driver_assigned_waiting_acceptance",
+    actorId: assignedDriverId,
+    eventType: "state_transition",
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceTripEventPayload({
+    payload: tripEventPayload,
+    context: "createTripFromReservation",
+  });
+
   let createdTripId: string | null = null;
   await firestore.runTransaction(async (transaction) => {
     const reservationSnapshot = await transaction.get(reservationRef);
@@ -2293,42 +2732,23 @@ async function createTripFromReservation(params: {
       });
     }
 
-    transaction.set(tripRef, {
-      clientId,
-      pickup,
-      destination,
-      transportType,
-      status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-      assignedDriverId,
-      vehicleId,
-      pricingSnapshot,
-      meteringSnapshot: {
-        totalMinutes: 0,
-        totalWaitMinutes: 0,
-        totalDistanceKm: 0,
-        estimatedCostCents: 0,
-      },
-      reservationId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
-      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+    transaction.set(tripRef, tripPayload);
 
-    transaction.set(eventRef, {
-      fromState: "requested",
-      toState: "driver_assigned_waiting_acceptance",
-      actorId: assignedDriverId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+    transaction.set(eventRef, tripEventPayload);
 
-    transaction.update(reservationRef, {
+    const reservationPayload = {
       status: "pending",
       tripId,
       assignedDriverId,
       ...scheduleUpdates,
       activatedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceReservationUpdatePayload({
+      payload: reservationPayload,
+      context: "createTripFromReservation",
     });
+    transaction.update(reservationRef, reservationPayload);
 
     createdTripId = tripId;
   });
@@ -2370,13 +2790,18 @@ async function markReservationFailed(params: {
     });
   }
 
-  await reservationRef.update({
+  const reservationPayload = {
     status: "failed",
     failureReason: reason,
     failedAt: admin.firestore.FieldValue.serverTimestamp(),
     ...scheduleUpdates,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceReservationUpdatePayload({
+    payload: reservationPayload,
+    context: "markReservationFailed",
   });
+  await reservationRef.update(reservationPayload);
   logger.warn("Reservation marked as failed.", { reservationId, reason });
   if (clientId) {
     await notifyClientReservationFailed(clientId, reservationId);
@@ -3019,12 +3444,17 @@ async function updateDriverAvailability(
   driverId: string,
   isAvailable: boolean,
 ): Promise<void> {
+  const statusPayload = {
+    isAvailable,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceDriverStatusPayload({
+    payload: statusPayload,
+    context: "updateDriverAvailability",
+  });
   await firestore
     .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
-    .set(
-      { isAvailable, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
-      { merge: true },
-    );
+    .set(statusPayload, { merge: true });
   logger.info("Driver availability updated.", { driverId, isAvailable });
 }
 
@@ -3061,6 +3491,10 @@ async function updateDriverTripState(params: {
         if (vehicleId && data.vehicleId !== vehicleId) {
           updatePayload.vehicleId = vehicleId;
         }
+        enforceDriverStatusPayload({
+          payload: updatePayload,
+          context: "updateDriverTripState.set",
+        });
         transaction.set(driverRef, updatePayload, { merge: true });
         return transactionAction;
       }
@@ -3072,15 +3506,16 @@ async function updateDriverTripState(params: {
       if (currentTripId !== null || data.isBusy === true) {
         transactionAction = "cleared";
       }
-      transaction.set(
-        driverRef,
-        {
-          currentTripId: admin.firestore.FieldValue.delete(),
-          isBusy: false,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+      const clearPayload = {
+        currentTripId: admin.firestore.FieldValue.delete(),
+        isBusy: false,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: clearPayload,
+        context: "updateDriverTripState.clear",
+      });
+      transaction.set(driverRef, clearPayload, { merge: true });
       return transactionAction;
     },
   );
@@ -3164,14 +3599,19 @@ async function assignNextDriverForTrip(params: {
       });
       return false;
     }
-    transaction.update(tripRef, {
+    const tripUpdatePayload = {
       assignedDriverId: assignment.id,
       vehicleId: assignment.vehicleId,
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
       assignmentAttempts: admin.firestore.FieldValue.increment(1),
+    };
+    enforceTripUpdatePayload({
+      payload: tripUpdatePayload,
+      context: "assignNextDriverForTrip",
     });
+    transaction.update(tripRef, tripUpdatePayload);
     return true;
   });
   if (!updated) {
@@ -3227,12 +3667,17 @@ export const sweepDriverAcceptanceTimeouts = onSchedule(
         if (!assignedAt || assignedAt > cutoff) {
           return false;
         }
-        transaction.update(doc.ref, {
+        const tripUpdatePayload = {
           status: "NO_DRIVERS_AVAILABLE",
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
           unfulfilledReason: "driver_timeout",
+        };
+        enforceTripUpdatePayload({
+          payload: tripUpdatePayload,
+          context: "sweepDriverAcceptanceTimeouts",
         });
+        transaction.update(doc.ref, tripUpdatePayload);
         return true;
       });
 
@@ -3263,12 +3708,17 @@ async function markTripNoDriversAvailable(
   clientId: string | undefined,
   reason: string,
 ): Promise<void> {
-  await firestore.doc(`trips/${tripId}`).update({
+  const tripUpdatePayload = {
     status: "NO_DRIVERS_AVAILABLE",
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledReason: reason,
+  };
+  enforceTripUpdatePayload({
+    payload: tripUpdatePayload,
+    context: "markTripNoDriversAvailable",
   });
+  await firestore.doc(`trips/${tripId}`).update(tripUpdatePayload);
   logger.warn("Trip marked as no drivers available.", { tripId, reason });
   if (clientId) {
     await notifyClientUnfulfilled(clientId, tripId, reason);

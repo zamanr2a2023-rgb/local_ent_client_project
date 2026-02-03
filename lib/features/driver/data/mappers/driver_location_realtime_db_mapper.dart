@@ -8,20 +8,24 @@ class DriverLocationRealtimeDbMapper {
 
   DriverLocation? fromJson(Map<String, dynamic> data) {
     final listCoordinates = data['l'];
-    final arrayLatitude = _asListCoordinate(listCoordinates, index: 0);
-    final arrayLongitude = _asListCoordinate(listCoordinates, index: 1);
-    final latitude =
-        arrayLatitude ?? _asDouble(data['lat'] ?? data['latitude']);
-    final longitude =
-        arrayLongitude ?? _asDouble(data['lng'] ?? data['longitude']);
-    if (latitude == null || longitude == null) {
+    final latitude = _asListCoordinate(listCoordinates, index: 0);
+    final longitude = _asListCoordinate(listCoordinates, index: 1);
+    final geohash = data['g'];
+    if (latitude == null ||
+        longitude == null ||
+        geohash is! String ||
+        geohash.isEmpty) {
+      return null;
+    }
+    final updatedAt = _asDateTime(data['ts']);
+    if (updatedAt == null) {
       return null;
     }
 
     return DriverLocation(
       latitude: latitude,
       longitude: longitude,
-      updatedAt: _asDateTime(data['ts'] ?? data['updatedAt']),
+      updatedAt: updatedAt,
       heading: _asDouble(data['heading']),
       speed: _asDouble(data['speed']),
     );
@@ -74,13 +78,6 @@ class DriverLocationRealtimeDbMapper {
     }
     if (value is num) {
       return DateTime.fromMillisecondsSinceEpoch(value.toInt());
-    }
-    if (value is String) {
-      final timestamp = int.tryParse(value);
-      if (timestamp != null) {
-        return DateTime.fromMillisecondsSinceEpoch(timestamp);
-      }
-      return DateTime.tryParse(value);
     }
     return null;
   }

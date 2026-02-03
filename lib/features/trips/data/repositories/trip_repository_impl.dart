@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
+import '../../../../core/data/firebase/validation/firestore_write_action.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
@@ -232,7 +233,7 @@ class TripRepositoryImpl implements TripRepository {
           );
           throw StateError('Driver not assigned');
         }
-        transaction.update(docRef, {
+        final updatePayload = {
           'status': _mapper.stateToValue(state),
           if (reason != null) 'driverDeclineReason': reason,
           if (assignedDriverId != null) 'assignedDriverId': assignedDriverId,
@@ -245,7 +246,13 @@ class TripRepositoryImpl implements TripRepository {
           if (state == TripState.driverDeclined)
             'driverDeclinedAt': FieldValue.serverTimestamp(),
           if (state == TripState.driverDeclined) 'declinedByDriverId': actorId,
-        });
+        };
+        _firestoreService.validateWrite(
+          path: path,
+          data: updatePayload,
+          action: FirestoreWriteAction.update,
+        );
+        transaction.update(docRef, updatePayload);
       });
     }
     return _firestoreService
@@ -349,7 +356,7 @@ class TripRepositoryImpl implements TripRepository {
         _eventPath(tripId, eventId),
       );
 
-      transaction.update(docRef, {
+      final tripPayload = {
         'status': _mapper.stateToValue(cancellationState),
         'cancelledAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
@@ -359,14 +366,27 @@ class TripRepositoryImpl implements TripRepository {
           'feeCents': feeCents,
           if (reason != null && reason.isNotEmpty) 'reason': reason,
         },
-      });
-      transaction.set(eventRef, {
+      };
+      _firestoreService.validateWrite(
+        path: path,
+        data: tripPayload,
+        action: FirestoreWriteAction.update,
+      );
+      transaction.update(docRef, tripPayload);
+
+      final eventPayload = {
         'fromState': _eventStateToValue(currentState),
         'toState': _eventStateToValue(cancellationState),
         'actorId': _mapper.cancellationActorToValue(actor),
         'eventType': _eventTypeToValue(TripEventType.stateTransition),
         'createdAt': FieldValue.serverTimestamp(),
-      });
+      };
+      _firestoreService.validateWrite(
+        path: _eventPath(tripId, eventId),
+        data: eventPayload,
+        action: FirestoreWriteAction.create,
+      );
+      transaction.set(eventRef, eventPayload);
     });
   }
 
@@ -463,7 +483,7 @@ class TripRepositoryImpl implements TripRepository {
           'amountCents': amountCents,
         };
 
-        batch.update(tripRef, {
+        final tripPayload = {
           'manualSurcharge': {
             'status': _surchargeStatusToValue(TripSurchargeStatus.requested),
             'amountCents': amountCents,
@@ -474,8 +494,15 @@ class TripRepositoryImpl implements TripRepository {
             'respondedBy': FieldValue.delete(),
           },
           'updatedAt': FieldValue.serverTimestamp(),
-        });
-        batch.set(eventRef, {
+        };
+        _firestoreService.validateWrite(
+          path: _tripPath(tripId),
+          data: tripPayload,
+          action: FirestoreWriteAction.update,
+        );
+        batch.update(tripRef, tripPayload);
+
+        final eventPayload = {
           'fromState': _eventStateToValue(trip.state),
           'toState': _eventStateToValue(trip.state),
           'actorId': driverId,
@@ -485,8 +512,15 @@ class TripRepositoryImpl implements TripRepository {
             'reason': reason,
           },
           'createdAt': FieldValue.serverTimestamp(),
-        });
-        batch.set(auditRef, {
+        };
+        _firestoreService.validateWrite(
+          path: _eventPath(tripId, eventId),
+          data: eventPayload,
+          action: FirestoreWriteAction.create,
+        );
+        batch.set(eventRef, eventPayload);
+
+        final auditPayload = {
           'actionType': 'trip_surcharge',
           'adminId': driverId,
           'adminName': driverId,
@@ -495,7 +529,13 @@ class TripRepositoryImpl implements TripRepository {
           'after': afterValues,
           'subject': tripId,
           'createdAt': FieldValue.serverTimestamp(),
-        });
+        };
+        _firestoreService.validateWrite(
+          path: 'audit/$auditId',
+          data: auditPayload,
+          action: FirestoreWriteAction.create,
+        );
+        batch.set(auditRef, auditPayload);
       }),
     );
   }
@@ -537,7 +577,7 @@ class TripRepositoryImpl implements TripRepository {
             ? 'Aprovado pelo cliente'
             : 'Rejeitado pelo cliente';
 
-        batch.update(tripRef, {
+        final tripPayload = {
           'manualSurcharge': {
             'status': _surchargeStatusToValue(status),
             'amountCents': trip.surchargeRequest.amountCents,
@@ -551,8 +591,15 @@ class TripRepositoryImpl implements TripRepository {
             'respondedBy': clientId,
           },
           'updatedAt': FieldValue.serverTimestamp(),
-        });
-        batch.set(eventRef, {
+        };
+        _firestoreService.validateWrite(
+          path: _tripPath(tripId),
+          data: tripPayload,
+          action: FirestoreWriteAction.update,
+        );
+        batch.update(tripRef, tripPayload);
+
+        final eventPayload = {
           'fromState': _eventStateToValue(trip.state),
           'toState': _eventStateToValue(trip.state),
           'actorId': clientId,
@@ -567,8 +614,15 @@ class TripRepositoryImpl implements TripRepository {
             'approved': isApproved,
           },
           'createdAt': FieldValue.serverTimestamp(),
-        });
-        batch.set(auditRef, {
+        };
+        _firestoreService.validateWrite(
+          path: _eventPath(tripId, eventId),
+          data: eventPayload,
+          action: FirestoreWriteAction.create,
+        );
+        batch.set(eventRef, eventPayload);
+
+        final auditPayload = {
           'actionType': 'trip_surcharge',
           'adminId': clientId,
           'adminName': clientId,
@@ -577,7 +631,13 @@ class TripRepositoryImpl implements TripRepository {
           'after': afterValues,
           'subject': tripId,
           'createdAt': FieldValue.serverTimestamp(),
-        });
+        };
+        _firestoreService.validateWrite(
+          path: 'audit/$auditId',
+          data: auditPayload,
+          action: FirestoreWriteAction.create,
+        );
+        batch.set(auditRef, auditPayload);
       }),
     );
   }
