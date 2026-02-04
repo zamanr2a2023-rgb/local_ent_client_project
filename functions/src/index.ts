@@ -83,6 +83,8 @@ const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
   "CANCELLED_BY_CLIENT",
   "CANCELLED_BY_DRIVER",
   "NO_SHOW",
+  "COMPLETED",
+  "CHARGE_APPLIED",
 ]);
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
@@ -476,7 +478,10 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     logger.info("Finding available drivers for trip.", { tripId });
     const availableDrivers = await fetchAvailableDrivers();
     if (availableDrivers.length === 0) {
-      logger.warn("No available drivers found.", { tripId });
+      logger.warn("No available drivers found.", {
+        tripId,
+        availableDrivers: availableDrivers.length,
+      });
       await markTripUnfulfilled(tripId, clientId, "no_drivers");
       return;
     }
@@ -486,7 +491,10 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       pickupLocation,
     );
     if (candidates.length === 0) {
-      logger.warn("No driver locations available.", { tripId });
+      logger.warn("No driver locations available.", {
+        tripId,
+        availableDrivers: availableDrivers.length,
+      });
       await markTripUnfulfilled(tripId, clientId, "no_locations");
       return;
     }
@@ -502,7 +510,10 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       reservedAssignments: [],
     });
     if (!assignedCandidate) {
-      logger.warn("No available vehicle for trip.", { tripId });
+      logger.warn("No available vehicle for trip.", {
+        tripId,
+        candidates: candidates.length,
+      });
       await markTripUnfulfilled(tripId, clientId, "no_vehicles");
       return;
     }
@@ -514,10 +525,17 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       distanceKm: assignedCandidate.distanceKm,
     });
 
+    const [driverSummary, vehicleSummary] = await Promise.all([
+      fetchDriverSummary(assignedCandidate.id),
+      fetchVehicleSummary(assignedCandidate.vehicleId),
+    ]);
+
     const tripRef = firestore.doc(`trips/${tripId}`);
     const tripUpdatePayload = {
       assignedDriverId: assignedCandidate.id,
       vehicleId: assignedCandidate.vehicleId,
+      ...(driverSummary ? { driverSummary } : {}),
+      ...(vehicleSummary ? { vehicleSummary } : {}),
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -529,6 +547,56 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     await tripRef.update(tripUpdatePayload);
   },
 );
+
+async function fetchDriverSummary(
+  driverId: string,
+): Promise<Record<string, unknown> | null> {
+  try {
+    const snapshot = await firestore.doc(`users/${driverId}`).get();
+    if (!snapshot.exists) {
+      return null;
+    }
+    const data = snapshot.data() ?? {};
+    const name =
+      typeof data.name === "string" ? data.name.trim() : "";
+    const photoUrl =
+      typeof data.photoUrl === "string" ? data.photoUrl.trim() : "";
+    if (!name && !photoUrl) {
+      return null;
+    }
+    return {
+      ...(name ? { displayName: name } : {}),
+      ...(photoUrl ? { photoUrl } : {}),
+    };
+  } catch (error) {
+    logger.warn("Failed to fetch driver summary.", { driverId, error });
+    return null;
+  }
+}
+
+async function fetchVehicleSummary(
+  vehicleId?: string | null,
+): Promise<Record<string, unknown> | null> {
+  if (!vehicleId) {
+    return null;
+  }
+  try {
+    const snapshot = await firestore.doc(`vehicles/${vehicleId}`).get();
+    if (!snapshot.exists) {
+      return null;
+    }
+    const data = snapshot.data() ?? {};
+    const plate =
+      typeof data.plate === "string" ? data.plate.trim() : "";
+    if (!plate) {
+      return null;
+    }
+    return { plate };
+  } catch (error) {
+    logger.warn("Failed to fetch vehicle summary.", { vehicleId, error });
+    return null;
+  }
+}
 
 export const syncDriverVehicleAssignment = onDocumentWritten(
   {
@@ -1686,16 +1754,22 @@ async function selectDriverVehicleCandidate(params: {
   reservedAssignments: ReservedAssignment[];
 }): Promise<DriverVehicleCandidate | null> {
   const { candidates, window, reservedAssignments } = params;
+  let missingVehicleCount = 0;
+  let busyCount = 0;
+  let reservedCount = 0;
+  let reservationConflictCount = 0;
   for (const candidate of candidates) {
     const { driverStatus } = candidate;
     const vehicleId = driverStatus.vehicleId;
     if (!vehicleId) {
+      missingVehicleCount += 1;
       logger.info("Driver missing active vehicle assignment.", {
         driverId: candidate.id,
       });
       continue;
     }
     if (driverStatus.isBusy || driverStatus.currentTripId) {
+      busyCount += 1;
       logger.info("Driver currently marked busy, skipping.", {
         driverId: candidate.id,
         currentTripId: driverStatus.currentTripId,
@@ -1705,6 +1779,7 @@ async function selectDriverVehicleCandidate(params: {
     if (
       isReservedInMemory(reservedAssignments, candidate.id, vehicleId, window)
     ) {
+      reservedCount += 1;
       logger.info("Driver or vehicle already reserved in activation batch.", {
         driverId: candidate.id,
         vehicleId,
@@ -1716,6 +1791,7 @@ async function selectDriverVehicleCandidate(params: {
       window,
     });
     if (hasReservationConflict) {
+      reservationConflictCount += 1;
       logger.info("Driver has overlapping reservation window.", {
         driverId: candidate.id,
       });
@@ -1723,6 +1799,13 @@ async function selectDriverVehicleCandidate(params: {
     }
     return { ...candidate, vehicleId };
   }
+  logger.warn("No driver vehicle candidate available after filtering.", {
+    totalCandidates: candidates.length,
+    missingVehicleCount,
+    busyCount,
+    reservedCount,
+    reservationConflictCount,
+  });
   return null;
 }
 

@@ -936,7 +936,7 @@ class _TripMapViewState extends State<_TripMapView> {
       final configuration = createLocalImageConfiguration(context);
       final icon = await _loadResizedMarker(
         configuration,
-        assetPath: 'assets/icons/dropoff.jpeg',
+        assetPath: 'assets/icons/race-flag-100.png',
         targetWidth: 48,
       );
       if (!mounted) {

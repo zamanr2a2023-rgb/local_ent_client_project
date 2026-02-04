@@ -28,6 +28,7 @@ class Trip {
   final TripPayment payment;
   final TripReceipt? receipt;
   final TripRating? rating;
+  final String? unfulfilledReason;
 
   const Trip({
     required this.id,
@@ -45,5 +46,6 @@ class Trip {
     this.payment = const TripPayment.none(),
     this.receipt,
     this.rating,
+    this.unfulfilledReason,
   });
 }

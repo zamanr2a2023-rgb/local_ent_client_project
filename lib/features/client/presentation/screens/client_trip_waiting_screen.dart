@@ -192,7 +192,8 @@ class _ClientTripWaitingScreenState
     }
     if (trip.state == TripState.noDriversAvailable) {
       developer.log(
-        'Sem motoristas disponíveis para a viagem ${trip.id}.',
+        'Sem motoristas disponíveis para a viagem ${trip.id}. '
+        'Motivo=${trip.unfulfilledReason ?? 'indisponível'}.',
         name: 'ClientTripWaitingScreen',
         level: 1000,
       );

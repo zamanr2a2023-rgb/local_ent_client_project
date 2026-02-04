@@ -45,6 +45,7 @@ class TripFirestoreMapper {
       payment: _mapPayment(json),
       receipt: _mapReceipt(json['receipt']),
       rating: _mapRating(json['rating']),
+      unfulfilledReason: json['unfulfilledReason'] as String?,
     );
   }
 

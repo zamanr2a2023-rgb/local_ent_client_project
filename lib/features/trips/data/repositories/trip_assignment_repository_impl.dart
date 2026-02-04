@@ -47,14 +47,24 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       'A consultar motoristas disponíveis com filtro isAvailable=true.',
       name: 'TripAssignmentRepositoryImpl',
     );
-    final availableDrivers = await _firestoreService.getCollectionQuery<String>(
-      path: _driverStatusCollection,
-      queryBuilder: (collection) => collection
-          .where('isAvailable', isEqualTo: true)
-          .limit(1),
-      fromFirestore: (json, id) => id,
-    );
-    return availableDrivers.isNotEmpty;
+    try {
+      final availableDrivers =
+          await _firestoreService.getCollectionQuery<String>(
+        path: _driverStatusCollection,
+        queryBuilder: (collection) => collection
+            .where('isAvailable', isEqualTo: true)
+            .limit(1),
+        fromFirestore: (json, id) => id,
+      );
+      return availableDrivers.isNotEmpty;
+    } catch (error) {
+      developer.log(
+        'Erro ao validar motoristas disponíveis: $error',
+        name: 'TripAssignmentRepositoryImpl',
+        level: 1000,
+      );
+      rethrow;
+    }
   }
 
   @override
