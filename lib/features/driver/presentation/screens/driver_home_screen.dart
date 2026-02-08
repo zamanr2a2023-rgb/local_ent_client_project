@@ -628,6 +628,7 @@ class ActiveTripBody extends StatelessWidget {
     required this.onOpenSurcharge,
     required this.onCancelTrip,
     required this.errorMessage,
+    required this.isCriticalActionEnabled,
   });
 
   final DriverActiveTripState tripState;
@@ -640,6 +641,7 @@ class ActiveTripBody extends StatelessWidget {
   final VoidCallback onOpenSurcharge;
   final VoidCallback onCancelTrip;
   final String? errorMessage;
+  final bool isCriticalActionEnabled;
 
   static const bool _enableExtensionWindowPhase = false;
 
@@ -734,15 +736,17 @@ class ActiveTripBody extends StatelessWidget {
                         canOpenNavigation: canOpenNavigation,
                         isNavigationLaunching: isNavigationLaunching,
                         onOpenNavigation: onOpenNavigation,
-                        canCancelTrip: canCancelTrip,
+                        canCancelTrip: canCancelTrip && isCriticalActionEnabled,
                         isActionLoading: isActionLoading,
                         onCancelTrip: onCancelTrip,
-                        canProposeSurcharge: canProposeSurcharge,
+                        canProposeSurcharge:
+                            canProposeSurcharge && isCriticalActionEnabled,
                         isSurchargeSubmitting: tripState.isSurchargeSubmitting,
                         onOpenSurcharge: onOpenSurcharge,
                         showExtensionCard: showExtensionCard,
                         extensionStatus: extensionStatus,
                         onRespondExtension: onRespondExtension,
+                        isCriticalActionEnabled: isCriticalActionEnabled,
                       ),
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.brand,
@@ -753,7 +757,9 @@ class ActiveTripBody extends StatelessWidget {
                       const SizedBox(height: AppSpacing.s12),
                       FloatingActionButton.extended(
                         heroTag: 'driver-next-step',
-                        onPressed: isActionLoading ? null : nextStepAction,
+                        onPressed: isActionLoading || !isCriticalActionEnabled
+                            ? null
+                            : nextStepAction,
                         label: Text(nextStepLabel),
                         icon: const Icon(Icons.check_circle_outline),
                         backgroundColor: AppColors.brand,
@@ -787,6 +793,7 @@ class ActiveTripBody extends StatelessWidget {
     required bool showExtensionCard,
     required TripExtensionStatus extensionStatus,
     required ValueChanged<bool> onRespondExtension,
+    required bool isCriticalActionEnabled,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -834,7 +841,7 @@ class ActiveTripBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s16),
                 _ExtensionRequestCard(
                   status: extensionStatus,
-                  isLoading: isActionLoading,
+                  isLoading: isActionLoading || !isCriticalActionEnabled,
                   onAccept: () => onRespondExtension(true),
                   onDecline: () => onRespondExtension(false),
                 ),

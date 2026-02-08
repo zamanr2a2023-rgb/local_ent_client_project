@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
+import '../../../../core/data/network/queued_write_criticality.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
@@ -60,10 +61,7 @@ class TripRepositoryImpl implements TripRepository {
   @override
   Future<Trip?> fetchTrip(String tripId) {
     final path = _tripPath(tripId);
-    developer.log(
-      'A obter viagem em $path.',
-      name: 'TripRepositoryImpl',
-    );
+    developer.log('A obter viagem em $path.', name: 'TripRepositoryImpl');
     return _firestoreService.getDocument(
       path: path,
       fromFirestore: (json) => _mapper.fromJson(json, id: tripId),
@@ -78,6 +76,7 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Criar viagem ${trip.id} via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'requestTrip',
         parameters: {
@@ -91,10 +90,7 @@ class TripRepositoryImpl implements TripRepository {
   @override
   Stream<Trip?> watchTripById(String tripId) {
     final path = _tripPath(tripId);
-    developer.log(
-      'A observar viagem em $path.',
-      name: 'TripRepositoryImpl',
-    );
+    developer.log('A observar viagem em $path.', name: 'TripRepositoryImpl');
     return _firestoreService.streamDocument(
       path: path,
       fromFirestore: (json) => _mapper.fromJson(json, id: tripId),
@@ -112,10 +108,7 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
-              .where(
-                'status',
-                isEqualTo: 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
-              )
+              .where('status', isEqualTo: 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE')
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
@@ -158,10 +151,7 @@ class TripRepositoryImpl implements TripRepository {
         .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForClient));
   }
 
-  Trip? _resolveActiveTrip(
-    List<Trip> trips,
-    Set<TripState> allowedStates,
-  ) {
+  Trip? _resolveActiveTrip(List<Trip> trips, Set<TripState> allowedStates) {
     for (final trip in trips) {
       if (allowedStates.contains(trip.state)) {
         return trip;
@@ -185,6 +175,7 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Transição de estado da viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'transitionTripState',
         parameters: {
@@ -213,6 +204,7 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Cancelar viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'cancelTrip',
         parameters: {
@@ -253,6 +245,7 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Pedir extensão da viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'requestTripExtension',
         parameters: {'tripId': tripId},
@@ -271,12 +264,10 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Responder extensão da viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'respondTripExtension',
-        parameters: {
-          'tripId': tripId,
-          'isAccepted': isAccepted,
-        },
+        parameters: {'tripId': tripId, 'isAccepted': isAccepted},
       ),
     );
   }
@@ -295,6 +286,7 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Propor sobretaxa $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'handleTripFinancialAction',
         parameters: {
@@ -322,6 +314,7 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Responder sobretaxa $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'handleTripFinancialAction',
         parameters: {
@@ -345,19 +338,22 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Reprocessar pagamento da viagem $tripId via função',
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'handleTripFinancialAction',
-        parameters: {
-          'tripId': tripId,
-          'action': 'retry_payment',
-          'actorId': actorId,
-        },
-      ).then((_) {
-        developer.log(
-          'Pedido de reprocessamento enviado para $tripId.',
-          name: 'TripRepositoryImpl',
-        );
-      }),
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService
+          .call<Map<String, dynamic>>(
+            name: 'handleTripFinancialAction',
+            parameters: {
+              'tripId': tripId,
+              'action': 'retry_payment',
+              'actorId': actorId,
+            },
+          )
+          .then((_) {
+            developer.log(
+              'Pedido de reprocessamento enviado para $tripId.',
+              name: 'TripRepositoryImpl',
+            );
+          }),
     );
   }
 
@@ -388,10 +384,7 @@ class TripRepositoryImpl implements TripRepository {
           );
         }
         if (range?.end != null) {
-          query = query.where(
-            'createdAt',
-            isLessThanOrEqualTo: range!.end,
-          );
+          query = query.where('createdAt', isLessThanOrEqualTo: range!.end);
         }
         return query;
       },
@@ -421,10 +414,7 @@ class TripRepositoryImpl implements TripRepository {
           );
         }
         if (dateRange?.end != null) {
-          query = query.where(
-            'createdAt',
-            isLessThanOrEqualTo: dateRange!.end,
-          );
+          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
         }
         return query;
       },
@@ -504,5 +494,4 @@ class TripRepositoryImpl implements TripRepository {
   String _tripPath(String tripId) {
     return 'trips/$tripId';
   }
-
 }

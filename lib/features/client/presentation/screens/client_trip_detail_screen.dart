@@ -30,16 +30,14 @@ import '../../../trips/domain/entities/trip_receipt.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../providers/trip_rating_controller.dart';
 import '../providers/client_trip_events_provider.dart';
 import '../providers/client_trip_detail_provider.dart';
 import '../providers/client_trip_route_provider.dart';
 
 class ClientTripDetailScreen extends ConsumerWidget {
-  const ClientTripDetailScreen({
-    super.key,
-    required this.tripId,
-  });
+  const ClientTripDetailScreen({super.key, required this.tripId});
 
   final String tripId;
 
@@ -88,33 +86,33 @@ class ClientTripDetailScreen extends ConsumerWidget {
               description: l10n.clientTripDetailMissingBody,
             );
           }
-          ref.listen<TripRatingState>(
-            tripRatingControllerProvider(trip.id),
-            (previous, next) {
-              if (next.didSubmit && next.didSubmit != previous?.didSubmit) {
-                _showSnackBar(
-                  context,
-                  l10n.clientTripRatingSuccess,
-                  isError: false,
-                );
-                ref
-                    .read(tripRatingControllerProvider(trip.id).notifier)
-                    .clearOutcome();
-                ref.invalidate(clientTripDetailProvider(trip.id));
-              }
-              if (next.errorCode != null &&
-                  next.errorCode != previous?.errorCode) {
-                _showSnackBar(
-                  context,
-                  _ratingErrorMessage(l10n, next.errorCode!),
-                  isError: true,
-                );
-                ref
-                    .read(tripRatingControllerProvider(trip.id).notifier)
-                    .clearOutcome();
-              }
-            },
-          );
+          ref.listen<TripRatingState>(tripRatingControllerProvider(trip.id), (
+            previous,
+            next,
+          ) {
+            if (next.didSubmit && next.didSubmit != previous?.didSubmit) {
+              _showSnackBar(
+                context,
+                l10n.clientTripRatingSuccess,
+                isError: false,
+              );
+              ref
+                  .read(tripRatingControllerProvider(trip.id).notifier)
+                  .clearOutcome();
+              ref.invalidate(clientTripDetailProvider(trip.id));
+            }
+            if (next.errorCode != null &&
+                next.errorCode != previous?.errorCode) {
+              _showSnackBar(
+                context,
+                _ratingErrorMessage(l10n, next.errorCode!),
+                isError: true,
+              );
+              ref
+                  .read(tripRatingControllerProvider(trip.id).notifier)
+                  .clearOutcome();
+            }
+          });
           final summary = ref.watch(buildClientTripSummaryProvider)(trip);
           final payment = trip.payment;
           final shouldShowPaymentStatus =
@@ -122,7 +120,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   trip.state == TripState.chargeApplied) &&
               payment.status != TripPaymentStatus.none;
           final shouldShowReceipt = shouldShowPaymentStatus && payment.isPaid;
-          final canShowRating = isClient &&
+          final canShowRating =
+              isClient &&
               (trip.state == TripState.completed ||
                   trip.state == TripState.chargeApplied) &&
               (payment.isPaid ||
@@ -134,13 +133,17 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final TripReceipt? receipt = shouldShowReceipt
               ? ref.watch(buildTripReceiptProvider)(trip)
               : null;
+          final isCriticalActionEnabled = ref.watch(
+            criticalTripActionAvailabilityProvider,
+          );
           final retryActorId = payment.isFailed
               ? (isAdmin ? currentUserId : trip.participants.clientId)
               : null;
           final routeState = ref.watch(clientTripRouteProvider(tripId));
           final eventsState = ref.watch(clientTripEventsProvider(tripId));
           final balanceState = ref.watch(clientBalanceProvider);
-          final chargeAppliedAt = payment.paidAt ??
+          final chargeAppliedAt =
+              payment.paidAt ??
               trip.timestamps.completedAt ??
               trip.timestamps.updatedAt;
           final balanceImpact = shouldShowReceipt && receipt != null
@@ -195,34 +198,35 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   failedTitle: l10n.tripPaymentFailedTitle,
                   failedMessage: l10n.tripPaymentFailedMessage,
                   retryLabel: l10n.tripPaymentRetryAction,
-                  onRetry: retryActorId == null
+                  onRetry: retryActorId == null || !isCriticalActionEnabled
                       ? null
                       : () => _retryPayment(
-                            context,
-                            ref,
-                            trip,
-                            actorId: retryActorId,
-                          ),
+                          context,
+                          ref,
+                          trip,
+                          actorId: retryActorId,
+                        ),
                 ),
               if (isAdmin) ...[
                 const SizedBox(height: AppSpacing.s16),
                 _AdminActionsCard(
-                  onRetryPayment: retryActorId == null
+                  onRetryPayment:
+                      retryActorId == null || !isCriticalActionEnabled
                       ? null
                       : () => _retryPayment(
-                            context,
-                            ref,
-                            trip,
-                            actorId: retryActorId,
-                          ),
+                          context,
+                          ref,
+                          trip,
+                          actorId: retryActorId,
+                        ),
                   onAdjustBalance: trip.participants.clientId.isEmpty
                       ? null
                       : () => _openBalanceAdjustmentSheet(
-                            context,
-                            ref,
-                            clientId: trip.participants.clientId,
-                            clientName: l10n.adminBalancesAnonymousClient,
-                          ),
+                          context,
+                          ref,
+                          clientId: trip.participants.clientId,
+                          clientName: l10n.adminBalancesAnonymousClient,
+                        ),
                 ),
               ],
               if (shouldShowReceipt && receipt != null) ...[
@@ -274,9 +278,10 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   onSubmit: currentUserId == null
                       ? null
                       : () => ref
-                          .read(
-                              tripRatingControllerProvider(trip.id).notifier)
-                          .submit(trip: trip, clientId: currentUserId),
+                            .read(
+                              tripRatingControllerProvider(trip.id).notifier,
+                            )
+                            .submit(trip: trip, clientId: currentUserId),
                 ),
               ],
             ],
@@ -340,7 +345,9 @@ class ClientTripDetailScreen extends ConsumerWidget {
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).tripPaymentRetryFailed)),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).tripPaymentRetryFailed),
+          ),
         );
       }
     }
@@ -371,22 +378,21 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 AppLocalizations.of(context),
                 state.error,
               ),
-              onSubmit: ({
-                required String amountText,
-                required String reason,
-                required bool isCredit,
-              }) {
-                return ref
-                    .read(
-                      adminBalanceAdjustmentControllerProvider.notifier,
-                    )
-                    .submitAdjustment(
-                      clientId: clientId,
-                      amountText: amountText,
-                      reason: reason,
-                      isCredit: isCredit,
-                    );
-              },
+              onSubmit:
+                  ({
+                    required String amountText,
+                    required String reason,
+                    required bool isCredit,
+                  }) {
+                    return ref
+                        .read(adminBalanceAdjustmentControllerProvider.notifier)
+                        .submitAdjustment(
+                          clientId: clientId,
+                          amountText: amountText,
+                          reason: reason,
+                          isCredit: isCredit,
+                        );
+                  },
             );
           },
         );
@@ -402,12 +408,9 @@ class ClientTripDetailScreen extends ConsumerWidget {
     final color = isError
         ? Theme.of(context).colorScheme.error
         : Theme.of(context).colorScheme.primary;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: color,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
   }
 
   String? _adjustmentErrorMessage(
@@ -552,10 +555,7 @@ class _PaymentStatusCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: onRetry,
-                child: Text(retryLabel),
-              ),
+              child: TextButton(onPressed: onRetry, child: Text(retryLabel)),
             ),
           ],
         ],
@@ -652,10 +652,7 @@ class _DetailCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.s16),
-          _DetailRow(
-            label: l10n.clientTripsPickupLabel,
-            value: pickup,
-          ),
+          _DetailRow(label: l10n.clientTripsPickupLabel, value: pickup),
           const SizedBox(height: AppSpacing.s12),
           _DetailRow(
             label: l10n.clientTripsDestinationLabel,
@@ -754,10 +751,7 @@ class _TripMapContent extends StatelessWidget {
           routeBounds: routeSnapshot.routeBounds,
         );
       },
-      loading: () => _MapPlaceholder(
-        message: loadingMessage,
-        showLoader: true,
-      ),
+      loading: () => _MapPlaceholder(message: loadingMessage, showLoader: true),
       error: (error, stackTrace) {
         developer.log(
           'Erro ao carregar mapa da viagem: $error',
@@ -806,10 +800,11 @@ class _TripMapSnapshotState extends State<_TripMapSnapshot> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final pickup =
-        LatLng(widget.pickup.latitude, widget.pickup.longitude);
-    final destination =
-        LatLng(widget.destination.latitude, widget.destination.longitude);
+    final pickup = LatLng(widget.pickup.latitude, widget.pickup.longitude);
+    final destination = LatLng(
+      widget.destination.latitude,
+      widget.destination.longitude,
+    );
     final markers = <Marker>{
       Marker(
         markerId: const MarkerId('pickup'),
@@ -833,10 +828,7 @@ class _TripMapSnapshotState extends State<_TripMapSnapshot> {
       ),
     };
     return GoogleMap(
-      initialCameraPosition: CameraPosition(
-        target: pickup,
-        zoom: 13,
-      ),
+      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
       myLocationButtonEnabled: false,
       zoomControlsEnabled: false,
       scrollGesturesEnabled: false,
@@ -1007,18 +999,14 @@ class _TripReceiptSection extends StatelessWidget {
             value: currencyFormat.format(receipt.subtotalCents / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(
-            label: labels.discount,
-            value: discountValue,
-          ),
+          _ReceiptLineItem(label: labels.discount, value: discountValue),
           const Divider(height: AppSpacing.s24),
           _ReceiptLineItem(
             label: totalLabel,
             value: currencyFormat.format(receipt.totalCents / 100),
-            valueStyle: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(color: AppColors.brand),
+            valueStyle: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
           ),
         ],
       ),
@@ -1078,17 +1066,15 @@ class _TripChargeImpactSection extends StatelessWidget {
         }
         return _ReceiptLineItem(
           label: balanceLabel,
-          value: currencyFormat.format(balanceImpact!.updatedBalanceCents / 100),
+          value: currencyFormat.format(
+            balanceImpact!.updatedBalanceCents / 100,
+          ),
         );
       },
-      loading: () => _ReceiptLineItem(
-        label: balanceLabel,
-        value: balanceLoading,
-      ),
-      error: (error, stackTrace) => _ReceiptLineItem(
-        label: balanceLabel,
-        value: balanceUnavailable,
-      ),
+      loading: () =>
+          _ReceiptLineItem(label: balanceLabel, value: balanceLoading),
+      error: (error, stackTrace) =>
+          _ReceiptLineItem(label: balanceLabel, value: balanceUnavailable),
     );
   }
 }
@@ -1141,10 +1127,9 @@ class _ReceiptLineItem extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(width: AppSpacing.s12),
@@ -1159,10 +1144,7 @@ class _ReceiptLineItem extends StatelessWidget {
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.child,
-  });
+  const _SectionCard({required this.title, required this.child});
 
   final String title;
   final Widget child;
@@ -1179,10 +1161,7 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.s16),
           child,
         ],
@@ -1192,10 +1171,7 @@ class _SectionCard extends StatelessWidget {
 }
 
 class _TimelineItem extends StatelessWidget {
-  const _TimelineItem({
-    required this.title,
-    required this.subtitle,
-  });
+  const _TimelineItem({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -1225,10 +1201,9 @@ class _TimelineItem extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s4),
                 Text(
                   subtitle,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -1274,10 +1249,9 @@ class _DetailRow extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: AppColors.textSecondary),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.s4),
         Text(value, style: AppTypography.body),
@@ -1304,20 +1278,16 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .bodySmall
-            ?.copyWith(color: AppColors.brand),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: AppColors.brand),
       ),
     );
   }
 }
 
 class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder({
-    required this.message,
-    this.showLoader = false,
-  });
+  const _MapPlaceholder({required this.message, this.showLoader = false});
 
   final String message;
   final bool showLoader;
@@ -1395,10 +1365,7 @@ class _TripRatingSection extends StatelessWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.clientTripRatingTitle,
-                  style: AppTypography.title,
-                ),
+                Text(l10n.clientTripRatingTitle, style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s8),
                 Text(
                   l10n.clientTripRatingDescription,
@@ -1457,10 +1424,7 @@ class _TripRatingSection extends StatelessWidget {
                 if (rating.feedback != null &&
                     rating.feedback!.trim().isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.s12),
-                  Text(
-                    rating.feedback!.trim(),
-                    style: AppTypography.bodySmall,
-                  ),
+                  Text(rating.feedback!.trim(), style: AppTypography.bodySmall),
                 ],
               ],
             ),

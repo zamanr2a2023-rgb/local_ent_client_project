@@ -6,6 +6,7 @@ import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../pricing/domain/entities/tariff.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/check_driver_availability.dart';
+import '../../../trips/domain/usecases/can_execute_critical_trip_action.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
 import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../domain/providers/client_domain_providers.dart';
@@ -19,6 +20,7 @@ enum TripRequestFailure {
   insufficientFunds,
   noDrivers,
   requestFailed,
+  offline,
 }
 
 class TripRequestState {
@@ -48,11 +50,13 @@ class TripRequestController extends StateNotifier<TripRequestState> {
     required BuildTripRequest buildTripRequest,
     required ValidateTripEligibility validateTripEligibility,
     required CheckDriverAvailability checkDriverAvailability,
+    required CanExecuteCriticalTripAction canExecuteCriticalTripAction,
   }) : _requestTrip = requestTrip,
        _getCurrentUserId = getCurrentUserId,
        _buildTripRequest = buildTripRequest,
        _validateTripEligibility = validateTripEligibility,
        _checkDriverAvailability = checkDriverAvailability,
+       _canExecuteCriticalTripAction = canExecuteCriticalTripAction,
        super(const TripRequestState());
 
   final RequestTrip _requestTrip;
@@ -60,6 +64,7 @@ class TripRequestController extends StateNotifier<TripRequestState> {
   final BuildTripRequest _buildTripRequest;
   final ValidateTripEligibility _validateTripEligibility;
   final CheckDriverAvailability _checkDriverAvailability;
+  final CanExecuteCriticalTripAction _canExecuteCriticalTripAction;
 
   Future<void> submit({
     required TripDraft? draft,
@@ -78,6 +83,15 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         'Viagem já criada, a ignorar novo pedido.',
         name: 'TripRequestController',
       );
+      return;
+    }
+    if (!_canExecuteCriticalTripAction()) {
+      developer.log(
+        'Pedido de viagem bloqueado por falta de internet.',
+        name: 'TripRequestController',
+        level: 1000,
+      );
+      state = state.copyWith(failure: TripRequestFailure.offline);
       return;
     }
     final clientId = _getCurrentUserId();
@@ -173,5 +187,8 @@ final tripRequestProvider =
         buildTripRequest: ref.watch(buildTripRequestProvider),
         validateTripEligibility: ref.watch(validateTripEligibilityProvider),
         checkDriverAvailability: ref.watch(checkDriverAvailabilityProvider),
+        canExecuteCriticalTripAction: ref.watch(
+          canExecuteCriticalTripActionProvider,
+        ),
       );
     });

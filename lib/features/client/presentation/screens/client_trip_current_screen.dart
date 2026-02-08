@@ -30,6 +30,7 @@ import '../../../trips/domain/entities/trip_route_segment.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
@@ -286,6 +287,9 @@ class _TripBody extends ConsumerWidget {
     final statusLabel = _tripStatusLabel(l10n, trip.state);
     final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
     final canCancelTrip = ref.watch(canCancelTripProvider)(trip.state);
+    final isCriticalActionEnabled = ref.watch(
+      criticalTripActionAvailabilityProvider,
+    );
     final locationAsync = ref.watch(currentTripDriverLocationProvider);
     final actionState = ref.watch(currentTripActionProvider);
     final extensionRequestState = ref.watch(tripExtensionRequestProvider);
@@ -396,7 +400,7 @@ class _TripBody extends ConsumerWidget {
                         onContactDriver: () =>
                             _handleContactDriver(context, l10n, driverPhone),
                         isCancelling: actionState.isCancelling,
-                        canCancelTrip: canCancelTrip,
+                        canCancelTrip: canCancelTrip && isCriticalActionEnabled,
                         onCancelTrip: () =>
                             _handleCancelTrip(context, ref, trip, l10n),
                       ),
@@ -439,7 +443,7 @@ class _TripBody extends ConsumerWidget {
                     onContactDriver: () =>
                         _handleContactDriver(context, l10n, driverPhone),
                     isCancelling: actionState.isCancelling,
-                    canCancelTrip: canCancelTrip,
+                    canCancelTrip: canCancelTrip && isCriticalActionEnabled,
                     onCancelTrip: () =>
                         _handleCancelTrip(context, ref, trip, l10n),
                   ),
@@ -448,7 +452,8 @@ class _TripBody extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.s16),
                     _ExtensionWindowCard(
                       trip: trip,
-                      canRequestExtension: canRequestExtension,
+                      canRequestExtension:
+                          canRequestExtension && isCriticalActionEnabled,
                       isRequesting: extensionRequestState.isSubmitting,
                       onRequestExtension: () => ref
                           .read(tripExtensionRequestProvider.notifier)
@@ -668,6 +673,20 @@ class _TripBody extends ConsumerWidget {
       'A confirmar cancelamento da viagem ${trip.id}.',
       name: 'ClientTripCurrentScreen',
     );
+    final isCriticalActionEnabled = ref.read(
+      criticalTripActionAvailabilityProvider,
+    );
+    if (!isCriticalActionEnabled) {
+      developer.log(
+        'Cancelamento crítico bloqueado por falta de internet para ${trip.id}.',
+        name: 'ClientTripCurrentScreen',
+        level: 1000,
+      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.connectivityOfflineTitle)));
+      return;
+    }
     final quoteFuture = ref.read(getTripCancellationQuoteProvider)(trip);
     showDialog<void>(
       context: context,
@@ -1236,6 +1255,9 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final responseState = ref.watch(tripSurchargeResponseProvider);
     final controller = ref.read(tripSurchargeResponseProvider.notifier);
+    final isCriticalActionEnabled = ref.watch(
+      criticalTripActionAvailabilityProvider,
+    );
     final isLoading = responseState.isSubmitting;
 
     return AnimatedPadding(
@@ -1257,7 +1279,7 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.s24),
           AppPrimaryButton(
             label: approveLabel,
-            onPressed: isLoading
+            onPressed: isLoading || !isCriticalActionEnabled
                 ? null
                 : () {
                     controller.respond(trip: trip, isApproved: true);
@@ -1267,7 +1289,7 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: isLoading
+              onPressed: isLoading || !isCriticalActionEnabled
                   ? null
                   : () {
                       controller.respond(trip: trip, isApproved: false);

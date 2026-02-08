@@ -81,7 +81,9 @@ class _ClientTripNextStepScreenState
                   onPressed: _submitRequest,
                 ),
               ],
-              if (!isLoading && failureMessage == null && previewError != null) ...[
+              if (!isLoading &&
+                  failureMessage == null &&
+                  previewError != null) ...[
                 Text(
                   previewError,
                   style: AppTypography.body,
@@ -179,6 +181,8 @@ class _ClientTripNextStepScreenState
         return l10n.tripRequestNoDrivers;
       case TripRequestFailure.requestFailed:
         return l10n.tripRequestError;
+      case TripRequestFailure.offline:
+        return l10n.connectivityOfflineTitle;
       case null:
         return null;
     }
