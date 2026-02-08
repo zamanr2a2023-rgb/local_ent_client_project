@@ -26,6 +26,7 @@ import '../../features/driver/data/providers/driver_repository_provider.dart';
 import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_heartbeat_store_provider.dart';
 import '../../features/driver/data/providers/driver_location_repository_provider.dart';
+import '../../features/driver/data/providers/driver_presence_store_provider.dart';
 import '../../features/driver/data/providers/driver_status_store_provider.dart';
 import '../../features/driver/domain/providers/driver_domain_providers.dart';
 import '../../features/events/data/providers/scheduled_event_id_generator_provider.dart';
@@ -124,6 +125,9 @@ List<Override> buildProviderOverrides() {
     }),
     driverStatusStoreProvider.overrideWith((ref) {
       return ref.watch(driverStatusStoreImplementationProvider);
+    }),
+    driverPresenceStoreProvider.overrideWith((ref) {
+      return ref.watch(driverPresenceStoreImplementationProvider);
     }),
     scheduledEventRepositoryProvider.overrideWith((ref) {
       return ref.watch(scheduledEventRepositoryImplementationProvider);

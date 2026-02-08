@@ -6,6 +6,14 @@ class RealtimeDbService {
 
   final FirebaseDatabase _database;
 
+  Stream<bool> watchConnectionState() {
+    const path = '/.info/connected';
+    debugPrint('RealtimeDbService: a observar ligação em $path.');
+    return _database.ref(path).onValue.map((event) {
+      return event.snapshot.value as bool? ?? false;
+    }).distinct();
+  }
+
   Stream<Map<String, dynamic>?> streamDriverLocation(String driverId) {
     final path = '/driverLocations/$driverId';
     debugPrint(
@@ -30,6 +38,27 @@ class RealtimeDbService {
     await _database.ref(path).set(value);
   }
 
+  Future<void> updateValue({
+    required String path,
+    required Map<String, Object?> value,
+  }) async {
+    debugPrint('RealtimeDbService: a atualizar dados em $path.');
+    await _database.ref(path).update(value);
+  }
+
+  Future<void> setOnDisconnect({
+    required String path,
+    required Map<String, Object?> value,
+  }) async {
+    debugPrint('RealtimeDbService: a configurar onDisconnect em $path.');
+    await _database.ref(path).onDisconnect().update(value);
+  }
+
+  Future<void> cancelOnDisconnect({required String path}) async {
+    debugPrint('RealtimeDbService: a cancelar onDisconnect em $path.');
+    await _database.ref(path).onDisconnect().cancel();
+  }
+
   Future<void> clearValue({required String path}) async {
     debugPrint('RealtimeDbService: a remover dados em $path.');
     await _database.ref(path).remove();
@@ -40,7 +69,9 @@ class RealtimeDbService {
     final snapshot = await _database.ref(path).get();
     final value = snapshot.value;
     if (value is Map<Object?, Object?>) {
-      return value.map((key, entryValue) => MapEntry(key.toString(), entryValue));
+      return value.map(
+        (key, entryValue) => MapEntry(key.toString(), entryValue),
+      );
     }
     return null;
   }
