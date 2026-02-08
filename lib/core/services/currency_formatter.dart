@@ -7,15 +7,26 @@ import '../domain/value_objects/money.dart';
 class CurrencyFormatter {
   static const String defaultCurrencySymbol = "€";
 
-  CurrencyFormatter({
-    this.currencyCode = CurrencyCode.eur,
-  });
+  CurrencyFormatter({this.defaultCurrencyCode});
 
-  final CurrencyCode currencyCode;
+  static CurrencyCode _displayCurrency = CurrencyCode.eur;
+
+  static CurrencyCode get displayCurrency => _displayCurrency;
+
+  static void setDisplayCurrency(CurrencyCode currency) {
+    _displayCurrency = currency;
+    developer.log(
+      'Moeda de visualização ativa: ${currency.code}.',
+      name: 'CurrencyFormatter',
+    );
+  }
+
+  final CurrencyCode? defaultCurrencyCode;
   final Map<String, NumberFormat> _cachedFormats = {};
 
   NumberFormat forLocale(String locale, {CurrencyCode? overrideCurrencyCode}) {
-    final effectiveCurrency = overrideCurrencyCode ?? currencyCode;
+    final effectiveCurrency =
+        overrideCurrencyCode ?? defaultCurrencyCode ?? _displayCurrency;
     final cacheKey = '$locale-${effectiveCurrency.code}';
     final cached = _cachedFormats[cacheKey];
     if (cached != null) {
@@ -34,12 +45,24 @@ class CurrencyFormatter {
     return formatter;
   }
 
-  String formatAmount(num amount, {required String locale, CurrencyCode? currency}) {
+  String formatAmount(
+    num amount, {
+    required String locale,
+    CurrencyCode? currency,
+  }) {
     return forLocale(locale, overrideCurrencyCode: currency).format(amount);
   }
 
-  String formatMoney(Money money, {required String locale}) {
-    return formatAmount(money.amount, locale: locale, currency: money.currency);
+  String formatMoney(
+    Money money, {
+    required String locale,
+    CurrencyCode? currency,
+  }) {
+    return formatMinor(
+      money.amountMinor,
+      locale: locale,
+      currency: currency ?? _displayCurrency,
+    );
   }
 
   String formatMinor(
