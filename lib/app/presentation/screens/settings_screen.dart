@@ -10,6 +10,8 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
 import '../navigation/app_navigator_key.dart';
+import '../../../core/domain/value_objects/money.dart';
+import '../providers/display_currency_controller.dart';
 import '../../../features/auth/domain/providers/auth_domain_providers.dart';
 import '../../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../../features/auth/presentation/providers/auth_status_provider.dart';
@@ -20,10 +22,7 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   Future<void> _resetOnboarding(BuildContext context, WidgetRef ref) async {
-    developer.log(
-      'Pedido para repor onboarding.',
-      name: 'SettingsScreen',
-    );
+    developer.log('Pedido para repor onboarding.', name: 'SettingsScreen');
     await ref.read(resetOnboardingProvider)();
     ref.invalidate(onboardingStatusProvider);
     if (!context.mounted) {
@@ -68,10 +67,7 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    developer.log(
-      'Pedido para terminar sessão.',
-      name: 'SettingsScreen',
-    );
+    developer.log('Pedido para terminar sessão.', name: 'SettingsScreen');
     showDialog<void>(
       context: context,
       useRootNavigator: true,
@@ -104,9 +100,9 @@ class SettingsScreen extends ConsumerWidget {
         stackTrace: stackTrace,
       );
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsSignOutError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.settingsSignOutError)));
       }
     } finally {
       final navigator = AppNavigatorKey.root.currentState;
@@ -126,29 +122,77 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  String _currencyLabel(CurrencyCode currency) {
+    switch (currency) {
+      case CurrencyCode.eur:
+        return 'Euro (€)';
+      case CurrencyCode.usd:
+        return 'Dólar dos EUA (US\$)';
+      case CurrencyCode.gbp:
+        return 'Libra esterlina (£)';
+    }
+  }
+
+  Widget _buildCurrencySelector(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(displayCurrencyControllerProvider);
+    final current = state.valueOrNull ?? CurrencyCode.eur;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Moeda de visualização', style: AppTypography.title),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          'Escolha em que moeda pretende ver os valores na app.',
+          style: AppTypography.body,
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        DropdownButtonFormField<CurrencyCode>(
+          initialValue: current,
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+          items: CurrencyCode.values
+              .map(
+                (currency) => DropdownMenuItem<CurrencyCode>(
+                  value: currency,
+                  child: Text(_currencyLabel(currency)),
+                ),
+              )
+              .toList(),
+          onChanged: state.isLoading
+              ? null
+              : (currency) {
+                  if (currency == null) {
+                    return;
+                  }
+                  developer.log(
+                    'Seleção de moeda de visualização: ${currency.code}.',
+                    name: 'SettingsScreen',
+                  );
+                  ref
+                      .read(displayCurrencyControllerProvider.notifier)
+                      .updateCurrency(currency);
+                },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.settingsTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.settingsDescription,
-                style: AppTypography.body,
-              ),
+              Text(l10n.settingsDescription, style: AppTypography.body),
               const SizedBox(height: AppSpacing.s24),
-              Text(
-                l10n.settingsAccountSection,
-                style: AppTypography.title,
-              ),
+              _buildCurrencySelector(context, ref),
+              const SizedBox(height: AppSpacing.s24),
+              Text(l10n.settingsAccountSection, style: AppTypography.title),
               const SizedBox(height: AppSpacing.s12),
               AppPrimaryButton(
                 label: l10n.settingsSignOutAction,
@@ -156,10 +200,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.s24),
               if (kDebugMode) ...[
-                Text(
-                  l10n.settingsDeveloperSection,
-                  style: AppTypography.title,
-                ),
+                Text(l10n.settingsDeveloperSection, style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s12),
                 AppPrimaryButton(
                   label: l10n.settingsResetOnboarding,

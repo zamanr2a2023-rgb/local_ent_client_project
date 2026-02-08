@@ -95,7 +95,7 @@ class BuildTripReceipt {
             snapshot.totalDistanceKm > 0);
     if (hasSnapshotData) {
       return _ResolvedMetering(
-        totalDistanceKm: snapshot!.totalDistanceKm,
+        totalDistanceKm: snapshot.totalDistanceKm,
         totalMinutes: snapshot.totalMinutes,
         totalWaitMinutes: snapshot.totalWaitMinutes,
         hasMeteringData: true,

@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../auth/domain/providers/auth_domain_providers.dart';
 import '../../domain/entities/balance_adjustment_draft.dart';
 import '../../domain/providers/admin_balances_domain_providers.dart';
@@ -87,7 +88,7 @@ class AdminBalanceAdjustmentController
         BalanceAdjustmentDraft(
           clientId: clientId,
           adminId: adminId,
-          deltaCents: signedDelta,
+          delta: Money(amountMinor: signedDelta, currency: CurrencyCode.eur),
           reason: trimmedReason,
         ),
       );

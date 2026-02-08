@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/trip_location.dart';
@@ -101,15 +102,15 @@ class BuildTripRequest {
         name: transportType.name,
       ),
       pricingSnapshot: TripPricingSnapshot(
-        baseCents: tariff.baseCents,
-        perKmCents: tariff.perKmCents,
-        perMinCents: tariff.perMinCents,
-        perWaitMinCents: tariff.perWaitMinCents,
-        lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
-        noShowFeeCents: tariff.penaltyFees.noShowCents,
+        base: tariff.base,
+        perKm: tariff.perKm,
+        perMinute: tariff.perMinute,
+        perWaitMinute: tariff.perWaitMinute,
+        lateCancellationFee: tariff.penaltyFees.lateCancellation,
+        noShowFee: tariff.penaltyFees.noShow,
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
-        estimatedTotalCents: estimatedTotalCents,
+        estimatedTotal: Money(amountMinor: estimatedTotalCents, currency: tariff.base.currency),
       ),
     );
     return TripRequestBuildResult.success(request);

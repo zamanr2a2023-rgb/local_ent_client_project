@@ -72,13 +72,13 @@ Localização do condutor é mantida apenas no Realtime Database em
 - updatedAt (timestamp)
 
 ### tariffs/{tariffId}
-- baseCents (int)
-- perKmCents (int)
-- perMinCents (int)
-- perWaitMinCents (int)
+- base (money)
+- perKm (money)
+- perMinute (money)
+- perWaitMinute (money)
 - penaltyFees (map)
-  - lateCancellationCents (int)
-  - noShowCents (int)
+  - lateCancellation (money)
+  - noShow (money)
 - multiplierRules (array<map>)
   - id (string)
   - type (string: `day_of_week`, `time_range`, `holiday`)
@@ -90,6 +90,11 @@ Localização do condutor é mantida apenas no Realtime Database em
   - holidayDates (array<string YYYY-MM-DD>, opcional)
 - createdAt (timestamp)
 - updatedAt (timestamp)
+
+### settings/global
+- operationCurrency (string, obrigatório, ex: `EUR`)
+
+`money` = map obrigatório no formato `{ amountMinor: int, currency: string }`.
 
 ### pricingSchedules/{scheduleId}
 - dateFrom (timestamp)
@@ -106,15 +111,15 @@ Localização do condutor é mantida apenas no Realtime Database em
 - label (string)
 
 ### balances/{clientId}
-- balanceCents (int)
-- debtLimitCents (int, default `-2000`)
+- balance (money)
+- debtLimit (money, default `{amountMinor: -2000, currency: settings/global.operationCurrency}`)
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
 ### balance_adjustments/{adjustmentId}
 - clientId (string)
 - adminId (string)
-- deltaCents (int)
+- delta (money)
 - reason (string)
 - tripId (string?, opcional)
 - createdAt (timestamp)
@@ -151,7 +156,7 @@ Localização do condutor é mantida apenas no Realtime Database em
 - driverDeclineReason (string?)
 - assignmentAttempts (int?)
 - reservationId (string?, opcional)
-- finalCostCents (int?, opcional)
+- finalCost (money?, opcional)
 - pickup (map)
   - latitude (double)
   - longitude (double)
@@ -172,18 +177,18 @@ Localização do condutor é mantida apenas no Realtime Database em
 - vehicleSummary (map?)
   - plate (string)
 - pricingSnapshot (map)
-  - baseCents (int)
-  - perKmCents (int)
-  - perMinCents (int)
-  - perWaitMinCents (int)
-  - lateCancellationFeeCents (int)
-  - noShowFeeCents (int)
+  - base (money)
+  - perKm (money)
+  - perMinute (money)
+  - perWaitMinute (money)
+  - lateCancellationFee (money)
+  - noShowFee (money)
   - appliedMultiplierId (string?, regra aplicada)
   - appliedMultiplier (double)
   - pricingScheduleId (string?, opcional)
   - specialDayId (string?, opcional)
   - multipliers (map<string,double>)
-  - estimatedTotalCents (int?)
+  - estimatedTotal (money?)
 - meteringSnapshot (map?)
   - totalMinutes (int)
   - totalWaitMinutes (int)
@@ -197,11 +202,11 @@ Localização do condutor é mantida apenas no Realtime Database em
 - cancellation (map?)
   - actor (string: `CLIENT`, `DRIVER`, `SYSTEM`)
   - type (string: `PRE_ARRIVAL`, `POST_ARRIVAL`, `NO_SHOW`, `DRIVER`)
-  - feeCents (int)
+  - fee (money)
   - reason (string?)
 - manualSurcharge (map?)
   - status (string: `none`, `requested`, `approved`, `rejected`)
-  - amountCents (int)
+  - amount (money)
   - reason (string?)
   - requestedAt (timestamp?)
   - respondedAt (timestamp?)
@@ -342,3 +347,7 @@ Os estados de `trips.status` e `paymentStatus` são tratados de forma
 - heading (double?)
 - speed (double?)
 - ts (epoch em milissegundos)
+
+## Migração
+- Script idempotente: `scripts/migrate_money_fields.ts`.
+- Regista alterações de `settings/global.operationCurrency` em `audit` com `actionType=operation_currency_update`.

@@ -99,7 +99,7 @@ class DriverHomeScreen extends ConsumerWidget {
           return;
         }
         developer.log(
-          'A redirecionar para viagem ativa ${latestTrip?.id ?? ''}.',
+          'A redirecionar para viagem ativa ${latestTrip.id}.',
           name: 'DriverHomeScreen',
         );
         Navigator.of(context).pushReplacementNamed('/driver/trip/current');
