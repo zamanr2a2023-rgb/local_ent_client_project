@@ -25,6 +25,7 @@ import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
@@ -694,7 +695,10 @@ class ActiveTripBody extends StatelessWidget {
 
     return Column(
       children: [
-        _StatusBanner(statusLabel: _driverTripStatusLabel(l10n, trip.state)),
+        _StatusBanner(
+          statusLabel: _driverTripStatusLabel(l10n, trip.state),
+          trip: trip,
+        ),
         Expanded(
           child: Stack(
             children: [
@@ -1240,13 +1244,29 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   }
 }
 
-class _StatusBanner extends StatelessWidget {
-  const _StatusBanner({required this.statusLabel});
+class _StatusBanner extends ConsumerWidget {
+  const _StatusBanner({required this.statusLabel, required this.trip});
 
   final String statusLabel;
+  final Trip trip;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
+    final timerLabel = timerAsync.when(
+      data: (timer) {
+        final totalSeconds = timer.value.inSeconds;
+        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+        final suffix = timer.mode.name == 'countdown'
+            ? 'restante'
+            : 'decorrido';
+        return '$minutes:$seconds · $suffix';
+      },
+      loading: () => 'A carregar temporizador…',
+      error: (error, stackTrace) => 'Temporizador indisponível.',
+    );
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -1254,9 +1274,16 @@ class _StatusBanner extends StatelessWidget {
         vertical: AppSpacing.s16,
       ),
       color: AppColors.surface,
-      child: Text(
-        statusLabel,
-        style: AppTypography.title.copyWith(color: AppColors.brand),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            statusLabel,
+            style: AppTypography.title.copyWith(color: AppColors.brand),
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Text(timerLabel, style: AppTypography.caption),
+        ],
       ),
     );
   }

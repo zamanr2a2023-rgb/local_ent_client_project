@@ -29,6 +29,7 @@ class Trip {
   final TripReceipt? receipt;
   final TripRating? rating;
   final String? unfulfilledReason;
+  final DateTime? statusEnteredAt;
 
   const Trip({
     required this.id,
@@ -47,5 +48,6 @@ class Trip {
     this.receipt,
     this.rating,
     this.unfulfilledReason,
+    this.statusEnteredAt,
   });
 }
