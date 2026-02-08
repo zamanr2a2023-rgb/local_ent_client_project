@@ -91,6 +91,7 @@ const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 const JOB_LOCK_TTL_DAYS = 7;
 const TRIP_EVENT_TTL_DAYS = 90;
+const FCM_TOKEN_CLEANUP_BATCH_SIZE = 300;
 const CALLABLE_RUNTIME_OPTIONS = {
   region: "europe-southwest1",
   minInstances: 1,
@@ -1714,6 +1715,53 @@ export const monitorDriverHeartbeat = onSchedule(
     }
   },
 );
+
+export const pruneStaleFcmTokens = onSchedule(
+  {
+    schedule: "0 */6 * * *",
+    timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+    region: "europe-west1",
+  },
+  async () => {
+    const now = admin.firestore.Timestamp.now();
+    logger.info("Starting stale FCM token cleanup.", {
+      now: now.toDate().toISOString(),
+      batchSize: FCM_TOKEN_CLEANUP_BATCH_SIZE,
+    });
+
+    let deletedCount = 0;
+    while (true) {
+      const snapshot = await firestore
+        .collectionGroup("fcmTokens")
+        .where("tokenExpiresAt", "<=", now)
+        .limit(FCM_TOKEN_CLEANUP_BATCH_SIZE)
+        .get();
+
+      if (snapshot.empty) {
+        logger.info("FCM token cleanup finished.", { deletedCount });
+        return;
+      }
+
+      const batch = firestore.batch();
+      for (const doc of snapshot.docs) {
+        batch.delete(doc.ref);
+      }
+      await batch.commit();
+      deletedCount += snapshot.size;
+
+      logger.info("Deleted stale FCM token batch.", {
+        deletedInBatch: snapshot.size,
+        deletedCount,
+      });
+
+      if (snapshot.size < FCM_TOKEN_CLEANUP_BATCH_SIZE) {
+        logger.info("FCM token cleanup finished.", { deletedCount });
+        return;
+      }
+    }
+  },
+);
+
 
 async function fetchAvailableDrivers(): Promise<DriverStatusSnapshot[]> {
   const snapshot = await firestore
@@ -3802,6 +3850,7 @@ async function fetchUserTokens(userId: string): Promise<string[]> {
 const INVALID_TOKEN_ERROR_CODES = new Set([
   "messaging/registration-token-not-registered",
   "messaging/invalid-argument",
+  "messaging/invalid-registration-token",
 ]);
 
 type MulticastMessagePayload = {
