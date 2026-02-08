@@ -16,16 +16,24 @@ class TripDriverContactRepositoryImpl implements TripDriverContactRepository {
   @override
   Future<TripDriverContact?> fetchContactSnapshot(String tripId) async {
     final path = 'trips/$tripId/$_snapshotCollection/$tripId';
-    final contact = await _firestoreService.getDocument(
-      path: path,
-      fromFirestore: _mapper.fromJson,
-    );
-    if (contact == null) {
+    try {
+      final contact = await _firestoreService.getDocument(
+        path: path,
+        fromFirestore: _mapper.fromJson,
+      );
+      if (contact == null) {
+        developer.log(
+          'Snapshot de contacto indisponível para a viagem $tripId.',
+          name: 'TripDriverContactRepository',
+        );
+      }
+      return contact;
+    } catch (error) {
       developer.log(
-        'Snapshot de contacto indisponível para a viagem $tripId.',
+        'Erro ao obter snapshot de contacto para $tripId: $error',
         name: 'TripDriverContactRepository',
       );
+      return null;
     }
-    return contact;
   }
 }

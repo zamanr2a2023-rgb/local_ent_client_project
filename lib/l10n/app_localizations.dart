@@ -733,6 +733,180 @@ abstract class AppLocalizations {
   /// **'Saldo indisponível'**
   String get clientTripDetailBalanceUnavailable;
 
+  /// No description provided for @clientTripDriverInfoTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Informações do motorista'**
+  String get clientTripDriverInfoTitle;
+
+  /// No description provided for @clientTripDriverInfoUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get clientTripDriverInfoUnavailable;
+
+  /// No description provided for @clientTripDriverName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista: {name}'**
+  String clientTripDriverName(Object name);
+
+  /// No description provided for @clientTripDriverVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura: {vehicle}'**
+  String clientTripDriverVehicle(Object vehicle);
+
+  /// No description provided for @clientTripDriverPlate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Matrícula: {plate}'**
+  String clientTripDriverPlate(Object plate);
+
+  /// No description provided for @clientTripDriverPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contacto: {phone}'**
+  String clientTripDriverPhone(Object phone);
+
+  /// No description provided for @clientTripCurrentDriverInfoAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver detalhes do motorista'**
+  String get clientTripCurrentDriverInfoAction;
+
+  /// No description provided for @clientTripRatingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliar viagem'**
+  String get clientTripRatingTitle;
+
+  /// No description provided for @clientTripRatingDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Como foi a tua experiência com o motorista?'**
+  String get clientTripRatingDescription;
+
+  /// No description provided for @clientTripRatingFeedbackLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Comentário (opcional)'**
+  String get clientTripRatingFeedbackLabel;
+
+  /// No description provided for @clientTripRatingFeedbackHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Partilha o que correu bem ou o que podemos melhorar.'**
+  String get clientTripRatingFeedbackHint;
+
+  /// No description provided for @clientTripRatingSubmit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Enviar avaliação'**
+  String get clientTripRatingSubmit;
+
+  /// No description provided for @clientTripRatingSubmitting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar avaliação...'**
+  String get clientTripRatingSubmitting;
+
+  /// No description provided for @clientTripRatingSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliação enviada. Obrigado!'**
+  String get clientTripRatingSuccess;
+
+  /// No description provided for @clientTripRatingMissing.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Seleciona uma classificação antes de enviar.'**
+  String get clientTripRatingMissing;
+
+  /// No description provided for @clientTripRatingInvalid.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A avaliação deve ter entre 1 e 5 estrelas.'**
+  String get clientTripRatingInvalid;
+
+  /// No description provided for @clientTripRatingClientMissing.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível associar o cliente à avaliação.'**
+  String get clientTripRatingClientMissing;
+
+  /// No description provided for @clientTripRatingError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível enviar a avaliação. Tenta novamente.'**
+  String get clientTripRatingError;
+
+  /// No description provided for @clientTripRatingSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliação enviada'**
+  String get clientTripRatingSummaryTitle;
+
+  /// No description provided for @adminDriverRatingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Avaliações do motorista'**
+  String get adminDriverRatingsTitle;
+
+  /// No description provided for @adminDriverRatingsSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo para {driverName}'**
+  String adminDriverRatingsSubtitle(Object driverName);
+
+  /// No description provided for @adminDriverRatingsLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar avaliações...'**
+  String get adminDriverRatingsLoading;
+
+  /// No description provided for @adminDriverRatingsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as avaliações.'**
+  String get adminDriverRatingsError;
+
+  /// No description provided for @adminDriverRatingsEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem avaliações registadas.'**
+  String get adminDriverRatingsEmpty;
+
+  /// No description provided for @adminDriverRatingsAverage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Média: {average} ★'**
+  String adminDriverRatingsAverage(Object average);
+
+  /// No description provided for @adminDriverRatingsCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count} avaliações'**
+  String adminDriverRatingsCount(Object count);
+
+  /// No description provided for @adminDriverRatingsDateUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data indisponível'**
+  String get adminDriverRatingsDateUnavailable;
+
+  /// No description provided for @adminDriverRatingsClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente: {clientName}'**
+  String adminDriverRatingsClient(Object clientName);
+
+  /// No description provided for @adminDriverRatingsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver avaliações'**
+  String get adminDriverRatingsAction;
+
   /// No description provided for @tripPaymentPendingTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -742,7 +916,7 @@ abstract class AppLocalizations {
   /// No description provided for @tripPaymentPendingMessage.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.'**
+  /// **'Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.'**
   String get tripPaymentPendingMessage;
 
   /// No description provided for @tripPaymentFailedTitle.
@@ -4006,7 +4180,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDriverVehicleAssignedVehicle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Viatura: {vehicleId}'**
+  /// **'Viatura atribuída'**
   String adminDriverVehicleAssignedVehicle(Object vehicleId);
 
   /// No description provided for @adminDriverVehicleAssignedVehicleEmpty.

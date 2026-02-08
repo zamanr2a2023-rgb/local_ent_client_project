@@ -4,6 +4,7 @@ import '../repositories/vehicle_repository.dart';
 import '../services/vehicle_id_generator.dart';
 import '../usecases/create_vehicle.dart';
 import '../usecases/delete_vehicle.dart';
+import '../usecases/get_vehicle_by_id.dart';
 import '../usecases/update_vehicle.dart';
 import '../usecases/upload_vehicle_photo.dart';
 import '../usecases/watch_vehicles.dart';
@@ -25,6 +26,10 @@ final createVehicleProvider = Provider<CreateVehicle>((ref) {
     ref.watch(vehicleRepositoryProvider),
     ref.watch(vehicleIdGeneratorProvider),
   );
+});
+
+final getVehicleByIdProvider = Provider<GetVehicleById>((ref) {
+  return GetVehicleById(ref.watch(vehicleRepositoryProvider));
 });
 
 final updateVehicleProvider = Provider<UpdateVehicle>((ref) {

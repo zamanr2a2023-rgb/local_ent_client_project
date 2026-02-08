@@ -21,16 +21,14 @@ import '../../domain/entities/trip_receipt.dart';
 import '../../domain/entities/trip_discount_breakdown.dart';
 import '../../domain/entities/trip_surcharge_request.dart';
 import '../../domain/entities/trip_surcharge_status.dart';
+import '../../domain/entities/trip_rating.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
 
   Trip fromJson(Map<String, dynamic> json, {required String id}) {
     final cancellationInfo = _mapCancellationInfo(json);
-    final state = _mapState(
-      json['status'],
-      cancellationInfo: cancellationInfo,
-    );
+    final state = _mapState(json['status']);
     return Trip(
       id: id,
       state: state,
@@ -44,8 +42,10 @@ class TripFirestoreMapper {
       extensionRequest: _mapExtensionRequest(json),
       cancellationInfo: cancellationInfo,
       surchargeRequest: _mapSurchargeRequest(json['manualSurcharge']),
-      payment: _mapPayment(json, state),
+      payment: _mapPayment(json),
       receipt: _mapReceipt(json['receipt']),
+      rating: _mapRating(json['rating']),
+      unfulfilledReason: json['unfulfilledReason'] as String?,
     );
   }
 
@@ -73,6 +73,7 @@ class TripFirestoreMapper {
         ..._paymentToJson(trip.payment),
       'createdAt': FieldValue.serverTimestamp(),
       'requestedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 
@@ -102,8 +103,9 @@ class TripFirestoreMapper {
   }
 
   TripParticipants _mapParticipants(Map<String, dynamic> json) {
+    final clientId = _requireNonEmptyString(json, 'clientId');
     return TripParticipants(
-      clientId: json['clientId'] as String? ?? '',
+      clientId: clientId,
       driverId: json['assignedDriverId'] as String?,
       vehicleId: json['vehicleId'] as String?,
       clientSummary: _mapUserSummary(json['clientSummary']),
@@ -150,47 +152,53 @@ class TripFirestoreMapper {
     };
   }
 
-  TripPricingSnapshot _mapPricingSnapshot(Object? value) {
+  TripRating? _mapRating(Object? value) {
     if (value is Map) {
-      return TripPricingSnapshot(
-        baseCents: value['baseCents'] as int? ?? 0,
-        perKmCents: value['perKmCents'] as int? ?? 0,
-        perMinCents: value['perMinCents'] as int? ?? 0,
-        perWaitMinCents: value['perWaitMinCents'] as int? ?? 0,
-        lateCancellationFeeCents:
-            value['lateCancellationFeeCents'] as int? ?? 0,
-        noShowFeeCents: value['noShowFeeCents'] as int? ?? 0,
-        appliedMultiplierId: value['appliedMultiplierId'] as String?,
-        appliedMultiplier:
-            (value['appliedMultiplier'] as num?)?.toDouble() ?? 1,
-        pricingScheduleId: value['pricingScheduleId'] as String?,
-        specialDayId: value['specialDayId'] as String?,
-        multipliers: _mapMultipliers(value['multipliers']),
-        estimatedTotalCents: value['estimatedTotalCents'] as int?,
+      final stars = value['stars'] as int? ?? 0;
+      if (stars <= 0) {
+        return null;
+      }
+      return TripRating(
+        stars: stars,
+        feedback: value['feedback'] as String?,
+        createdAt: _mapDate(value['createdAt']),
+        clientId: value['clientId'] as String?,
       );
     }
-    return const TripPricingSnapshot(
-      baseCents: 0,
-      perKmCents: 0,
-      perMinCents: 0,
-      perWaitMinCents: 0,
-      lateCancellationFeeCents: 0,
-      noShowFeeCents: 0,
+    return null;
+  }
+
+  TripPricingSnapshot _mapPricingSnapshot(Object? value) {
+    final map = _requireMap(value, 'pricingSnapshot');
+    return TripPricingSnapshot(
+      baseCents: _requireInt(map, 'baseCents'),
+      perKmCents: _requireInt(map, 'perKmCents'),
+      perMinCents: _requireInt(map, 'perMinCents'),
+      perWaitMinCents: _requireInt(map, 'perWaitMinCents'),
+      lateCancellationFeeCents: _requireInt(map, 'lateCancellationFeeCents'),
+      noShowFeeCents: _requireInt(map, 'noShowFeeCents'),
+      appliedMultiplierId: map['appliedMultiplierId'] as String?,
+      appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
+      pricingScheduleId: map['pricingScheduleId'] as String?,
+      specialDayId: map['specialDayId'] as String?,
+      multipliers: _mapMultipliers(map['multipliers']),
+      estimatedTotalCents: map['estimatedTotalCents'] as int?,
     );
   }
 
   TripMeteringSnapshot? _mapMeteringSnapshot(Object? value) {
-    if (value is Map) {
-      return TripMeteringSnapshot(
-        totalMinutes: value['totalMinutes'] as int? ?? 0,
-        totalWaitMinutes: value['totalWaitMinutes'] as int? ?? 0,
-        totalDistanceKm: (value['totalDistanceKm'] as num?)?.toDouble() ?? 0,
-        estimatedCostCents: value['estimatedCostCents'] as int? ?? 0,
-        activeMultiplierId: value['activeMultiplierId'] as String?,
-        lastUpdatedAt: _mapDate(value['lastUpdatedAt']),
-      );
+    if (value == null) {
+      return null;
     }
-    return null;
+    final map = _requireMap(value, 'meteringSnapshot');
+    return TripMeteringSnapshot(
+      totalMinutes: _requireInt(map, 'totalMinutes'),
+      totalWaitMinutes: _requireInt(map, 'totalWaitMinutes'),
+      totalDistanceKm: _requireDouble(map, 'totalDistanceKm'),
+      estimatedCostCents: _requireInt(map, 'estimatedCostCents'),
+      activeMultiplierId: map['activeMultiplierId'] as String?,
+      lastUpdatedAt: _mapDate(map['lastUpdatedAt']),
+    );
   }
 
   TripTimestamps _mapTimestamps(Map<String, dynamic> json) {
@@ -219,23 +227,16 @@ class TripFirestoreMapper {
 
   TripCancellationInfo? _mapCancellationInfo(Map<String, dynamic> json) {
     final raw = json['cancellation'];
-    if (raw is Map) {
-      return TripCancellationInfo(
-        actor: _mapCancellationActor(raw['actor']),
-        type: _mapCancellationType(raw['type']),
-        feeCents: raw['feeCents'] as int? ?? 0,
-        reason: raw['reason'] as String?,
-      );
+    if (raw == null) {
+      return null;
     }
-    if (json['cancellationReason'] != null) {
-      return TripCancellationInfo(
-        actor: TripCancellationActor.client,
-        type: TripCancellationType.postArrival,
-        feeCents: json['cancellationFeeCents'] as int? ?? 0,
-        reason: json['cancellationReason'] as String?,
-      );
-    }
-    return null;
+    final map = _requireMap(raw, 'cancellation');
+    return TripCancellationInfo(
+      actor: _mapCancellationActor(map['actor']),
+      type: _mapCancellationType(map['type']),
+      feeCents: _requireInt(map, 'feeCents'),
+      reason: map['reason'] as String?,
+    );
   }
 
   Map<String, dynamic> _pricingSnapshotToJson(TripPricingSnapshot snapshot) {
@@ -275,14 +276,12 @@ class TripFirestoreMapper {
   }
 
   TripLocation _mapLocation(Object? value) {
-    if (value is Map) {
-      return TripLocation(
-        latitude: (value['latitude'] as num?)?.toDouble() ?? 0,
-        longitude: (value['longitude'] as num?)?.toDouble() ?? 0,
-        address: value['address'] as String? ?? '',
-      );
-    }
-    return const TripLocation(latitude: 0, longitude: 0, address: '');
+    final map = _requireMap(value, 'location');
+    return TripLocation(
+      latitude: _requireDouble(map, 'latitude'),
+      longitude: _requireDouble(map, 'longitude'),
+      address: _requireNonEmptyString(map, 'address'),
+    );
   }
 
   TripReceipt? _mapReceipt(Object? value) {
@@ -325,45 +324,18 @@ class TripFirestoreMapper {
     );
   }
 
-  TripPayment _mapPayment(Map<String, dynamic> json, TripState state) {
-    final paymentValue = json['payment'];
-    final paymentJson = paymentValue is Map ? paymentValue : null;
-    final statusValue = paymentJson?['status'] ?? json['paymentStatus'];
-    final pendingAt =
-        _mapDate(paymentJson?['pendingAt'] ?? json['paymentPendingAt']);
-    final paidAt = _mapDate(paymentJson?['paidAt'] ?? json['paymentPaidAt']);
-    final failedAt =
-        _mapDate(paymentJson?['failedAt'] ?? json['paymentFailedAt']);
-    final status = _mapPaymentStatus(
-      statusValue,
-      fallback: _inferPaymentStatus(state, json),
-    );
+  TripPayment _mapPayment(Map<String, dynamic> json) {
+    final statusValue = json['paymentStatus'];
+    final pendingAt = _mapDate(json['paymentPendingAt']);
+    final paidAt = _mapDate(json['paymentPaidAt']);
+    final failedAt = _mapDate(json['paymentFailedAt']);
+    final status = _mapPaymentStatus(statusValue);
     return TripPayment(
       status: status,
       pendingAt: pendingAt,
       paidAt: paidAt,
       failedAt: failedAt,
     );
-  }
-
-  TripPaymentStatus _inferPaymentStatus(
-    TripState state,
-    Map<String, dynamic> json,
-  ) {
-    if ((json['cancellation'] != null || json['cancelledAt'] != null) &&
-        json['finalCostCents'] == null &&
-        json['chargeAppliedAt'] == null) {
-      return TripPaymentStatus.none;
-    }
-    if (state == TripState.chargeApplied ||
-        json['chargeAppliedAt'] != null ||
-        json['finalCostCents'] != null) {
-      return TripPaymentStatus.paid;
-    }
-    if (state == TripState.completed) {
-      return TripPaymentStatus.pending;
-    }
-    return TripPaymentStatus.none;
   }
 
   Map<String, dynamic> _paymentToJson(TripPayment payment) {
@@ -378,22 +350,22 @@ class TripFirestoreMapper {
     };
   }
 
-  TripPaymentStatus _mapPaymentStatus(
-    Object? value, {
-    required TripPaymentStatus fallback,
-  }) {
-    final raw = value?.toString().toLowerCase();
+  TripPaymentStatus _mapPaymentStatus(Object? value) {
+    if (value == null) {
+      return TripPaymentStatus.none;
+    }
+    final raw = value.toString().toUpperCase();
     switch (raw) {
-      case 'pending':
+      case 'PENDING':
         return TripPaymentStatus.pending;
-      case 'paid':
+      case 'PAID':
         return TripPaymentStatus.paid;
-      case 'failed':
+      case 'FAILED':
         return TripPaymentStatus.failed;
-      case 'none':
+      case 'NONE':
         return TripPaymentStatus.none;
       default:
-        return fallback;
+        throw StateError('paymentStatus inválido: $value');
     }
   }
 
@@ -413,7 +385,10 @@ class TripFirestoreMapper {
   }
 
   TripSurchargeStatus _mapSurchargeStatus(Object? value) {
-    final raw = value?.toString().toLowerCase();
+    if (value == null) {
+      return TripSurchargeStatus.none;
+    }
+    final raw = value.toString().toLowerCase();
     switch (raw) {
       case 'requested':
         return TripSurchargeStatus.requested;
@@ -421,8 +396,10 @@ class TripFirestoreMapper {
         return TripSurchargeStatus.approved;
       case 'rejected':
         return TripSurchargeStatus.rejected;
-      default:
+      case 'none':
         return TripSurchargeStatus.none;
+      default:
+        throw StateError('manualSurcharge.status inválido: $value');
     }
   }
 
@@ -456,13 +433,11 @@ class TripFirestoreMapper {
   }
 
   TripTransportType _mapTransportType(Object? value) {
-    if (value is Map) {
-      return TripTransportType(
-        id: value['id'] as String? ?? '',
-        name: value['name'] as String? ?? '',
-      );
-    }
-    return const TripTransportType(id: '', name: '');
+    final map = _requireMap(value, 'transportType');
+    return TripTransportType(
+      id: _requireNonEmptyString(map, 'id'),
+      name: _requireNonEmptyString(map, 'name'),
+    );
   }
 
   Map<String, dynamic> _transportTypeToJson(TripTransportType transportType) {
@@ -479,106 +454,88 @@ class TripFirestoreMapper {
     return {};
   }
 
-  TripState _mapState(
-    Object? value, {
-    TripCancellationInfo? cancellationInfo,
-  }) {
-    final raw = value?.toString();
-    switch (raw?.toLowerCase()) {
-      case 'requested':
+  TripState _mapState(Object? value) {
+    final raw = value?.toString().toUpperCase();
+    switch (raw) {
+      case 'REQUESTED':
         return TripState.requested;
-      case 'driver_assigned_waiting_acceptance':
-      case 'driver_assigned':
-      case 'accepted':
+      case 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE':
         return TripState.driverAssignedWaitingAcceptance;
-      case 'driver_accepted':
+      case 'DRIVER_ACCEPTED':
         return TripState.driverAccepted;
-      case 'driver_en_route':
+      case 'DRIVER_EN_ROUTE':
         return TripState.driverEnRoute;
-      case 'driver_declined':
+      case 'DRIVER_DECLINED':
         return TripState.driverDeclined;
-      case 'no_drivers_available':
-      case 'unfulfilled':
+      case 'NO_DRIVERS_AVAILABLE':
         return TripState.noDriversAvailable;
-      case 'driver_arrived':
+      case 'DRIVER_ARRIVED':
         return TripState.driverArrived;
-      case 'arrived':
-      case 'inprogress':
-      case 'in_progress':
+      case 'IN_TRIP':
         return TripState.inTrip;
-      case 'in_trip':
-        return TripState.inTrip;
-      case 'arrived_destination':
+      case 'ARRIVED_DESTINATION':
         return TripState.arrivedDestination;
-      case 'extension_window':
+      case 'EXTENSION_WINDOW':
         return TripState.extensionWindow;
-      case 'completed':
+      case 'COMPLETED':
         return TripState.completed;
-      case 'charged':
-      case 'charge_applied':
+      case 'CHARGE_APPLIED':
         return TripState.chargeApplied;
-      case 'cancelled_by_client':
+      case 'CANCELLED_BY_CLIENT':
         return TripState.cancelledByClient;
-      case 'cancelled_by_driver':
+      case 'CANCELLED_BY_DRIVER':
         return TripState.cancelledByDriver;
-      case 'no_show':
+      case 'NO_SHOW':
         return TripState.noShow;
-      case 'cancelled':
-        if (cancellationInfo?.type == TripCancellationType.noShow) {
-          return TripState.noShow;
-        }
-        if (cancellationInfo?.actor == TripCancellationActor.driver) {
-          return TripState.cancelledByDriver;
-        }
-        return TripState.cancelledByClient;
-      default:
-        return TripState.requested;
     }
+    throw StateError('Estado de viagem inválido: $value');
   }
 
   TripExtensionStatus _mapExtensionStatus(Object? value) {
-    final raw = value?.toString().toLowerCase();
+    if (value == null) {
+      return TripExtensionStatus.none;
+    }
+    final raw = value.toString().toUpperCase();
     switch (raw) {
-      case 'requested':
+      case 'REQUESTED':
         return TripExtensionStatus.requested;
-      case 'accepted':
+      case 'ACCEPTED':
         return TripExtensionStatus.accepted;
-      case 'declined':
+      case 'DECLINED':
         return TripExtensionStatus.declined;
-      default:
+      case 'NONE':
         return TripExtensionStatus.none;
+      default:
+        throw StateError('extensionRequestStatus inválido: $value');
     }
   }
 
   TripCancellationActor _mapCancellationActor(Object? value) {
-    final raw = value?.toString().toLowerCase();
+    final raw = value?.toString().toUpperCase();
     switch (raw) {
-      case 'driver':
+      case 'DRIVER':
         return TripCancellationActor.driver;
-      case 'system':
+      case 'SYSTEM':
         return TripCancellationActor.system;
-      case 'client':
-      default:
+      case 'CLIENT':
         return TripCancellationActor.client;
     }
+    throw StateError('cancellation.actor inválido: $value');
   }
 
   TripCancellationType _mapCancellationType(Object? value) {
-    final raw = value?.toString().toLowerCase();
+    final raw = value?.toString().toUpperCase();
     switch (raw) {
-      case 'post_arrival':
-      case 'postarrival':
-        return TripCancellationType.postArrival;
-      case 'no_show':
-      case 'noshow':
-        return TripCancellationType.noShow;
-      case 'driver':
-        return TripCancellationType.driver;
-      case 'pre_arrival':
-      case 'prearrival':
-      default:
+      case 'PRE_ARRIVAL':
         return TripCancellationType.preArrival;
+      case 'POST_ARRIVAL':
+        return TripCancellationType.postArrival;
+      case 'NO_SHOW':
+        return TripCancellationType.noShow;
+      case 'DRIVER':
+        return TripCancellationType.driver;
     }
+    throw StateError('cancellation.type inválido: $value');
   }
 
   String cancellationActorToValue(TripCancellationActor actor) {
@@ -677,5 +634,42 @@ class TripFirestoreMapper {
       return DateTime.tryParse(value);
     }
     return null;
+  }
+
+  Map<String, dynamic> _requireMap(Object? value, String field) {
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
+    }
+    throw StateError('$field inválido.');
+  }
+
+  String _requireNonEmptyString(
+    Map<String, dynamic> data,
+    String key,
+  ) {
+    final value = data[key];
+    if (value is String && value.trim().isNotEmpty) {
+      return value;
+    }
+    throw StateError('$key inválido.');
+  }
+
+  int _requireInt(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.round();
+    }
+    throw StateError('$key inválido.');
+  }
+
+  double _requireDouble(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value is num) {
+      return value.toDouble();
+    }
+    throw StateError('$key inválido.');
   }
 }

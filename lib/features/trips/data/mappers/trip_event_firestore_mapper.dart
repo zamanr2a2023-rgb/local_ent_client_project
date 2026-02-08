@@ -36,50 +36,40 @@ class TripEventFirestoreMapper {
   }
 
   TripState _mapState(Object? value) {
-    final raw = value?.toString();
-    switch (raw?.toString().toLowerCase()) {
-      case 'requested':
+    final raw = value?.toString().toUpperCase();
+    switch (raw) {
+      case 'REQUESTED':
         return TripState.requested;
-      case 'driver_assigned_waiting_acceptance':
-      case 'driver_assigned':
-      case 'accepted':
+      case 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE':
         return TripState.driverAssignedWaitingAcceptance;
-      case 'driver_accepted':
+      case 'DRIVER_ACCEPTED':
         return TripState.driverAccepted;
-      case 'driver_en_route':
+      case 'DRIVER_EN_ROUTE':
         return TripState.driverEnRoute;
-      case 'driver_declined':
+      case 'DRIVER_DECLINED':
         return TripState.driverDeclined;
-      case 'no_drivers_available':
-      case 'unfulfilled':
+      case 'NO_DRIVERS_AVAILABLE':
         return TripState.noDriversAvailable;
-      case 'driver_arrived':
+      case 'DRIVER_ARRIVED':
         return TripState.driverArrived;
-      case 'arrived':
-      case 'inprogress':
-      case 'in_progress':
-      case 'in_trip':
+      case 'IN_TRIP':
         return TripState.inTrip;
-      case 'arrived_destination':
+      case 'ARRIVED_DESTINATION':
         return TripState.arrivedDestination;
-      case 'extension_window':
+      case 'EXTENSION_WINDOW':
         return TripState.extensionWindow;
-      case 'completed':
+      case 'COMPLETED':
         return TripState.completed;
-      case 'charged':
-      case 'charge_applied':
+      case 'CHARGE_APPLIED':
         return TripState.chargeApplied;
-      case 'cancelled_by_client':
+      case 'CANCELLED_BY_CLIENT':
         return TripState.cancelledByClient;
-      case 'cancelled_by_driver':
+      case 'CANCELLED_BY_DRIVER':
         return TripState.cancelledByDriver;
-      case 'no_show':
+      case 'NO_SHOW':
         return TripState.noShow;
-      case 'cancelled':
-        return TripState.cancelledByClient;
-      default:
-        return TripState.requested;
     }
+    throw StateError('Estado de viagem inválido: $value');
   }
 
   String _stateToValue(TripState state) {
@@ -127,9 +117,9 @@ class TripEventFirestoreMapper {
       case 'surcharge_rejected':
         return TripEventType.surchargeRejected;
       case 'state_transition':
-      default:
         return TripEventType.stateTransition;
     }
+    throw StateError('eventType inválido: $value');
   }
 
   String _eventTypeToValue(TripEventType type) {

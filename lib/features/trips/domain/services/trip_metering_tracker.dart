@@ -32,7 +32,9 @@ class TripMeteringTracker {
   int _initialTripMinutes = 0;
   double _totalDistanceKm = 0;
   String? _activeMultiplierId;
+  DateTime? _lastSnapshotAt;
   bool _isPersisting = false;
+  bool _isFinalizing = false;
 
   void handleTripUpdate({required Trip? trip, required String? actorId}) {
     if (trip == null) {
@@ -59,7 +61,7 @@ class TripMeteringTracker {
 
     if (trip.state == TripState.driverArrived) {
       _cancelExtensionTimer();
-      _startWaitingIfNeeded();
+      _startWaitingIfNeeded(trip);
       _ensureTicking();
       if (isNewTrip || stateChanged) {
         _persistSnapshotSafely();
@@ -97,6 +99,7 @@ class TripMeteringTracker {
 
     if (trip.state == TripState.completed ||
         trip.state == TripState.chargeApplied) {
+      _persistFinalSnapshotIfNeeded(trip);
       _resetTracking();
     }
   }
@@ -140,31 +143,58 @@ class TripMeteringTracker {
     _initialTripMinutes = snapshot?.totalMinutes ?? 0;
     _totalDistanceKm = snapshot?.totalDistanceKm ?? 0;
     _activeMultiplierId = snapshot?.activeMultiplierId;
+    _lastSnapshotAt = snapshot?.lastUpdatedAt;
     _waitStartedAt = null;
     _tripStartedAt = null;
     _lastLocation = null;
   }
 
-  void _startWaitingIfNeeded() {
+  void _startWaitingIfNeeded(Trip trip) {
     if (_waitStartedAt != null) {
       return;
     }
-    _waitStartedAt = DateTime.now();
+    var baseline = _lastSnapshotAt ??
+        (_initialWaitMinutes == 0 ? trip.timestamps.arrivedAt : null);
+    final arrivedAt = trip.timestamps.arrivedAt;
+    if (arrivedAt != null &&
+        (baseline == null || arrivedAt.isAfter(baseline))) {
+      baseline = arrivedAt;
+    }
+    _waitStartedAt = baseline ?? DateTime.now();
     _tripStartedAt = null;
     developer.log(
       'A iniciar contagem de espera.',
       name: 'TripMeteringTracker',
     );
+    if (baseline != null) {
+      developer.log(
+        'Contagem de espera baseada em ${baseline.toIso8601String()}.',
+        name: 'TripMeteringTracker',
+      );
+    }
   }
 
   void _startTripIfNeeded(Trip trip) {
     if (_tripStartedAt == null) {
-      _tripStartedAt = DateTime.now();
+      var baseline = _lastSnapshotAt ??
+          (_initialTripMinutes == 0 ? trip.timestamps.startedAt : null);
+      final startedAt = trip.timestamps.startedAt;
+      if (startedAt != null &&
+          (baseline == null || startedAt.isAfter(baseline))) {
+        baseline = startedAt;
+      }
+      _tripStartedAt = baseline ?? DateTime.now();
       _waitStartedAt = null;
       developer.log(
         'A iniciar contagem de viagem.',
         name: 'TripMeteringTracker',
       );
+      if (baseline != null) {
+        developer.log(
+          'Contagem de viagem baseada em ${baseline.toIso8601String()}.',
+          name: 'TripMeteringTracker',
+        );
+      }
     }
     _activeMultiplierId ??= trip.pricingSnapshot.appliedMultiplierId ??
         (trip.pricingSnapshot.multipliers.containsKey(trip.transportType.id)
@@ -300,6 +330,7 @@ class TripMeteringTracker {
         tripId: trip.id,
         snapshot: snapshot,
       );
+      _lastSnapshotAt = now;
     } catch (error) {
       developer.log(
         'Erro ao atualizar medição da viagem ${trip.id}: $error',
@@ -308,6 +339,73 @@ class TripMeteringTracker {
     } finally {
       _isPersisting = false;
     }
+  }
+
+  void _persistFinalSnapshotIfNeeded(Trip trip) {
+    if (_isFinalizing) {
+      return;
+    }
+    final existing = trip.meteringSnapshot;
+    final now = DateTime.now();
+    final resolvedWaitMinutes = _resolveWaitMinutes(trip, now);
+    final resolvedTripMinutes = _resolveTripMinutes(trip, now);
+    final resolvedDistanceKm = _resolveDistanceKm(trip);
+    final hasExistingValues = existing != null &&
+        (existing.totalMinutes > 0 ||
+            existing.totalWaitMinutes > 0 ||
+            existing.totalDistanceKm > 0);
+    if (resolvedWaitMinutes == 0 &&
+        resolvedTripMinutes == 0 &&
+        resolvedDistanceKm == 0 &&
+        hasExistingValues) {
+      return;
+    }
+    if (resolvedWaitMinutes == 0 &&
+        resolvedTripMinutes == 0 &&
+        resolvedDistanceKm == 0 &&
+        existing == null) {
+      developer.log(
+        'Metering final em falta para ${trip.id}. Sem dados suficientes.',
+        name: 'TripMeteringTracker',
+      );
+      return;
+    }
+    final activeMultiplierId =
+        _activeMultiplierId ?? _resolveFallbackMultiplierId(trip);
+    final estimatedCostCents = _estimateCost(
+      trip,
+      totalWaitMinutes: resolvedWaitMinutes,
+      totalTripMinutes: resolvedTripMinutes,
+      totalDistanceKm: resolvedDistanceKm,
+    );
+    final snapshot = TripMeteringSnapshot(
+      totalMinutes: resolvedTripMinutes,
+      totalWaitMinutes: resolvedWaitMinutes,
+      totalDistanceKm: resolvedDistanceKm,
+      estimatedCostCents: estimatedCostCents,
+      activeMultiplierId: activeMultiplierId,
+      lastUpdatedAt: now,
+    );
+    _isFinalizing = true;
+    developer.log(
+      'A persistir metering final ${trip.id}: '
+      'min=${snapshot.totalMinutes}, espera=${snapshot.totalWaitMinutes}, '
+      'km=${snapshot.totalDistanceKm.toStringAsFixed(3)}.',
+      name: 'TripMeteringTracker',
+    );
+    _tripRepository
+        .updateTripMeteringSnapshot(
+          tripId: trip.id,
+          snapshot: snapshot,
+        )
+        .catchError((error) {
+      developer.log(
+        'Erro ao persistir metering final ${trip.id}: $error',
+        name: 'TripMeteringTracker',
+      );
+    }).whenComplete(() {
+      _isFinalizing = false;
+    });
   }
 
   int _computeWaitMinutes(DateTime now) {
@@ -326,6 +424,55 @@ class TripMeteringTracker {
     }
     final elapsedMinutes = now.difference(tripStartedAt).inMinutes;
     return _initialTripMinutes + math.max(0, elapsedMinutes);
+  }
+
+  int _resolveWaitMinutes(Trip trip, DateTime now) {
+    final computed = _computeWaitMinutes(now);
+    if (computed > 0) {
+      return computed;
+    }
+    final arrivedAt = trip.timestamps.arrivedAt;
+    final startedAt = trip.timestamps.startedAt ??
+        trip.timestamps.arrivedDestinationAt ??
+        trip.timestamps.completedAt;
+    if (arrivedAt == null || startedAt == null) {
+      return _initialWaitMinutes;
+    }
+    final minutes = startedAt.difference(arrivedAt).inMinutes;
+    return math.max(_initialWaitMinutes, math.max(0, minutes));
+  }
+
+  int _resolveTripMinutes(Trip trip, DateTime now) {
+    final computed = _computeTripMinutes(now);
+    if (computed > 0) {
+      return computed;
+    }
+    final startedAt = trip.timestamps.startedAt;
+    final finishedAt = trip.timestamps.arrivedDestinationAt ??
+        trip.timestamps.completedAt ??
+        now;
+    if (startedAt == null) {
+      return _initialTripMinutes;
+    }
+    final minutes = finishedAt.difference(startedAt).inMinutes;
+    return math.max(_initialTripMinutes, math.max(0, minutes));
+  }
+
+  double _resolveDistanceKm(Trip trip) {
+    final existing = trip.meteringSnapshot?.totalDistanceKm ?? 0;
+    return math.max(existing, _totalDistanceKm);
+  }
+
+  String? _resolveFallbackMultiplierId(Trip trip) {
+    final applied = trip.pricingSnapshot.appliedMultiplierId;
+    if (applied != null && applied.isNotEmpty) {
+      return applied;
+    }
+    if (trip.pricingSnapshot.multipliers
+        .containsKey(trip.transportType.id)) {
+      return trip.transportType.id;
+    }
+    return null;
   }
 
   int _estimateCost(
@@ -386,6 +533,7 @@ class TripMeteringTracker {
     _totalDistanceKm = 0;
     _activeMultiplierId = null;
     _isPersisting = false;
+    _isFinalizing = false;
   }
 
   void _cancelExtensionTimer() {

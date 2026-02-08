@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'dart:math' as math;
 
 import '../entities/trip.dart';
 import '../entities/trip_receipt.dart';
@@ -13,10 +14,10 @@ class BuildTripReceipt {
       return storedReceipt;
     }
     final pricing = trip.pricingSnapshot;
-    final metering = trip.meteringSnapshot;
-    final totalDistanceKm = metering?.totalDistanceKm ?? 0;
-    final totalMinutes = metering?.totalMinutes ?? 0;
-    final totalWaitMinutes = metering?.totalWaitMinutes ?? 0;
+    final metering = _resolveMetering(trip);
+    final totalDistanceKm = metering.totalDistanceKm;
+    final totalMinutes = metering.totalMinutes;
+    final totalWaitMinutes = metering.totalWaitMinutes;
     final baseCents = pricing.baseCents;
     final distanceChargeCents =
         (pricing.perKmCents * totalDistanceKm).round();
@@ -33,16 +34,21 @@ class BuildTripReceipt {
         waitChargeCents +
         penaltiesCents;
     final multiplier = _resolveMultiplier(trip);
-    final subtotalCents = (baseSubtotalCents * multiplier).round();
+    final rawSubtotalCents = (baseSubtotalCents * multiplier).round();
+    final subtotalCents = !metering.hasMeteringData &&
+            pricing.estimatedTotalCents != null
+        ? math.max(rawSubtotalCents, pricing.estimatedTotalCents!)
+        : rawSubtotalCents;
     final discountCents = 0;
     final totalCents = subtotalCents - discountCents + surchargeCents;
     final multiplierChargeCents = subtotalCents - baseSubtotalCents;
 
-    if (metering?.estimatedCostCents != null &&
-        metering!.estimatedCostCents != totalCents) {
+    if (trip.meteringSnapshot?.estimatedCostCents != null &&
+        trip.meteringSnapshot!.estimatedCostCents != totalCents) {
       developer.log(
         'Totais divergentes para a viagem ${trip.id}. '
-        'Recebido ${metering.estimatedCostCents} vs calculado $totalCents.',
+        'Recebido ${trip.meteringSnapshot!.estimatedCostCents} '
+        'vs calculado $totalCents.',
         name: 'BuildTripReceipt',
       );
     }
@@ -62,20 +68,69 @@ class BuildTripReceipt {
       totalDistanceKm: totalDistanceKm,
       totalMinutes: totalMinutes,
       totalWaitMinutes: totalWaitMinutes,
-      hasMeteringData: metering != null,
+      hasMeteringData: metering.hasMeteringData,
     );
   }
 
   double _resolveMultiplier(Trip trip) {
     final pricing = trip.pricingSnapshot;
-    if (pricing.appliedMultiplierId != null ||
-        pricing.appliedMultiplier != 1.0) {
+    final activeMultiplierId = trip.meteringSnapshot?.activeMultiplierId;
+    if (activeMultiplierId != null) {
+      final mapped = pricing.multipliers[activeMultiplierId];
+      if (mapped != null) {
+        return mapped;
+      }
+    }
+    if (pricing.appliedMultiplier > 0) {
       return pricing.appliedMultiplier;
     }
-    final activeMultiplierId = trip.meteringSnapshot?.activeMultiplierId;
-    if (activeMultiplierId == null) {
-      return 1.0;
-    }
-    return pricing.multipliers[activeMultiplierId] ?? 1.0;
+    return 1.0;
   }
+
+  _ResolvedMetering _resolveMetering(Trip trip) {
+    final snapshot = trip.meteringSnapshot;
+    final hasSnapshotData = snapshot != null &&
+        (snapshot.totalMinutes > 0 ||
+            snapshot.totalWaitMinutes > 0 ||
+            snapshot.totalDistanceKm > 0);
+    if (hasSnapshotData) {
+      return _ResolvedMetering(
+        totalDistanceKm: snapshot!.totalDistanceKm,
+        totalMinutes: snapshot.totalMinutes,
+        totalWaitMinutes: snapshot.totalWaitMinutes,
+        hasMeteringData: true,
+      );
+    }
+    final arrivedAt = trip.timestamps.arrivedAt;
+    final startedAt = trip.timestamps.startedAt;
+    final finishedAt =
+        trip.timestamps.arrivedDestinationAt ?? trip.timestamps.completedAt;
+    final waitMinutes = arrivedAt != null && startedAt != null
+        ? math.max(0, startedAt.difference(arrivedAt).inMinutes)
+        : 0;
+    final tripMinutes = startedAt != null && finishedAt != null
+        ? math.max(0, finishedAt.difference(startedAt).inMinutes)
+        : 0;
+    final hasFallback = waitMinutes > 0 || tripMinutes > 0;
+    return _ResolvedMetering(
+      totalDistanceKm: snapshot?.totalDistanceKm ?? 0,
+      totalMinutes: hasFallback ? tripMinutes : 0,
+      totalWaitMinutes: hasFallback ? waitMinutes : 0,
+      hasMeteringData: hasFallback,
+    );
+  }
+}
+
+class _ResolvedMetering {
+  final double totalDistanceKm;
+  final int totalMinutes;
+  final int totalWaitMinutes;
+  final bool hasMeteringData;
+
+  const _ResolvedMetering({
+    required this.totalDistanceKm,
+    required this.totalMinutes,
+    required this.totalWaitMinutes,
+    required this.hasMeteringData,
+  });
 }

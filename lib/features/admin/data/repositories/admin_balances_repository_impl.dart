@@ -89,6 +89,9 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       'balanceCents': FieldValue.increment(draft.deltaCents),
       if (currentBalance == null)
         'debtLimitCents': _defaultDebtLimitCents,
+      if (currentBalance == null)
+        'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
     await _firestoreService.setDocument<Map<String, dynamic>>(
       path: balancePath,

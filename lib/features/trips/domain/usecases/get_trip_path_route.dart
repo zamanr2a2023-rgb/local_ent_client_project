@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import '../entities/trip_path_point.dart';
@@ -16,6 +17,13 @@ class GetTripPathRoute {
       return null;
     }
     final distanceKm = _calculateDistance(points);
+    if (distanceKm <= 0) {
+      developer.log(
+        'Percurso sem distância útil para a viagem $tripId. A ignorar.',
+        name: 'GetTripPathRoute',
+      );
+      return null;
+    }
     final durationMinutes = _calculateDurationMinutes(points);
     return TripRouteEstimate(
       distanceKm: distanceKm,

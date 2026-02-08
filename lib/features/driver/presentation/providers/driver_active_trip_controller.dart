@@ -719,7 +719,9 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   bool _shouldRestoreAvailability(TripState state) {
     return state == TripState.cancelledByClient ||
         state == TripState.cancelledByDriver ||
-        state == TripState.noShow;
+        state == TripState.noShow ||
+        state == TripState.completed ||
+        state == TripState.chargeApplied;
   }
 
   Future<void> _restoreDriverAvailability() async {

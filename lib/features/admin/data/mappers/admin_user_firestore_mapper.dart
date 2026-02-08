@@ -17,7 +17,6 @@ class AdminUserFirestoreMapper {
       photoUrl: json['photoUrl'] as String?,
       role: _mapRole(json['role']),
       isActive: json['isActive'] as bool? ?? false,
-      driverAvailability: json['availability'] as bool?,
       createdAt: _mapTimestamp(json['createdAt']),
       updatedAt: _mapTimestamp(json['updatedAt']),
     );
@@ -30,7 +29,6 @@ class AdminUserFirestoreMapper {
       'email': draft.email,
       'role': _roleToValue(draft.role),
       'isActive': draft.isActive,
-      'availability': draft.driverAvailability,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -43,7 +41,6 @@ class AdminUserFirestoreMapper {
       'email': update.email,
       'role': _roleToValue(update.role),
       'isActive': update.isActive,
-      'availability': update.driverAvailability,
       'updatedAt': FieldValue.serverTimestamp(),
     };
     if (update.photoUrl != null) {

@@ -16,6 +16,7 @@ import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
+import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -31,19 +32,23 @@ import '../providers/driver_home_controller.dart';
 class DriverHomeScreen extends ConsumerWidget {
   const DriverHomeScreen({super.key});
 
-  static final driverDashboardOverrideProvider =
-      StateProvider<bool>((ref) => false);
+  static final driverDashboardOverrideProvider = StateProvider<bool>(
+    (ref) => false,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(driverHomeControllerProvider);
     final controller = ref.read(driverHomeControllerProvider.notifier);
+    final authStatus = ref.watch(authStatusProvider).asData?.value;
     final activeTripState = ref.watch(driverActiveTripControllerProvider);
-    final incomingRequestState =
-        ref.watch(driverIncomingRequestControllerProvider);
-    final incomingRequestController =
-        ref.read(driverIncomingRequestControllerProvider.notifier);
+    final incomingRequestState = ref.watch(
+      driverIncomingRequestControllerProvider,
+    );
+    final incomingRequestController = ref.read(
+      driverIncomingRequestControllerProvider.notifier,
+    );
     final profileState = ref.watch(currentUserProfileProvider);
     final activeTrip = activeTripState.trip;
     final isActiveTripState = ref.watch(isActiveTripStateProvider);
@@ -55,19 +60,58 @@ class DriverHomeScreen extends ConsumerWidget {
         : false;
     final stayOnDashboard = ref.watch(driverDashboardOverrideProvider);
 
+    ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (
+      previous,
+      next,
+    ) {
+      final hadTrip = previous?.trip != null;
+      if (hadTrip && next.trip == null) {
+        controller.refresh();
+      }
+    });
+
     if (!canShowActiveTrip && stayOnDashboard) {
       ref.read(driverDashboardOverrideProvider.notifier).state = false;
     }
 
     if (canShowActiveTrip && !stayOnDashboard) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        final latestTrip = ref.read(driverActiveTripControllerProvider).trip;
+        final latestStayOnDashboard = ref.read(driverDashboardOverrideProvider);
+        final latestCanShowActiveTrip = latestTrip != null
+            ? ref.read(isActiveTripStateProvider)(
+                latestTrip.state,
+                paymentStatus: latestTrip.payment.status,
+              )
+            : false;
+        if (!latestCanShowActiveTrip || latestStayOnDashboard) {
+          developer.log(
+            'Redirecionamento para viagem ativa ignorado (estado atualizado).',
+            name: 'DriverHomeScreen',
+          );
+          return;
+        }
         final currentRoute = ModalRoute.of(context)?.settings.name;
         if (currentRoute == '/driver/trip/current') {
           return;
         }
+        developer.log(
+          'A redirecionar para viagem ativa ${latestTrip?.id ?? ''}.',
+          name: 'DriverHomeScreen',
+        );
         Navigator.of(context).pushReplacementNamed('/driver/trip/current');
       });
       return const _DriverTripRedirectLoading();
+    }
+
+    if (state.errorType == DriverHomeErrorType.missingDriverId &&
+        authStatus?.isAvailable == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.refresh();
+      });
     }
 
     return Scaffold(
@@ -96,15 +140,9 @@ class DriverHomeScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.driverHomeHeadline,
-                style: AppTypography.headline,
-              ),
+              Text(l10n.driverHomeHeadline, style: AppTypography.headline),
               const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.driverHomeBody,
-                style: AppTypography.body,
-              ),
+              Text(l10n.driverHomeBody, style: AppTypography.body),
               const SizedBox(height: AppSpacing.s24),
               _AvailabilityCard(
                 isAvailable: state.isAvailable,
@@ -119,11 +157,11 @@ class DriverHomeScreen extends ConsumerWidget {
                 AppPrimaryButton(
                   label: l10n.driverHomeGoToActiveTrip,
                   onPressed: () {
-                    ref
-                        .read(driverDashboardOverrideProvider.notifier)
-                        .state = false;
-                    Navigator.of(context)
-                        .pushReplacementNamed('/driver/trip/current');
+                    ref.read(driverDashboardOverrideProvider.notifier).state =
+                        false;
+                    Navigator.of(
+                      context,
+                    ).pushReplacementNamed('/driver/trip/current');
                   },
                 ),
               ],
@@ -141,9 +179,7 @@ class DriverHomeScreen extends ConsumerWidget {
               ],
               if (state.errorType != null) ...[
                 const SizedBox(height: AppSpacing.s16),
-                _ErrorCard(
-                  message: _errorMessage(l10n, state.errorType!),
-                ),
+                _ErrorCard(message: _errorMessage(l10n, state.errorType!)),
               ],
               if (activeTripState.errorType != null) ...[
                 const SizedBox(height: AppSpacing.s16),
@@ -163,7 +199,9 @@ class DriverHomeScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              if (incomingRequestState.trip == null) ...[
+              if (incomingRequestState.trip == null &&
+                  !canShowActiveTrip &&
+                  !activeTripState.isLoading) ...[
                 const SizedBox(height: AppSpacing.s24),
                 _EmptyTripCard(
                   title: l10n.driverNoActiveTripTitle,
@@ -176,7 +214,6 @@ class DriverHomeScreen extends ConsumerWidget {
       ),
     );
   }
-
 }
 
 class _DriverTripRedirectLoading extends StatelessWidget {
@@ -186,9 +223,7 @@ class _DriverTripRedirectLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }
@@ -267,8 +302,7 @@ class _AvatarBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageProvider =
-        photoUrl == null ? null : NetworkImage(photoUrl!);
+    final imageProvider = photoUrl == null ? null : NetworkImage(photoUrl!);
     return Container(
       width: AppSpacing.s40,
       height: AppSpacing.s40,
@@ -278,15 +312,9 @@ class _AvatarBadge extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: imageProvider == null
-          ? const Icon(
-              Icons.person_outline,
-              color: AppColors.icon,
-            )
+          ? const Icon(Icons.person_outline, color: AppColors.icon)
           : ClipOval(
-              child: Image(
-                image: imageProvider,
-                fit: BoxFit.cover,
-              ),
+              child: Image(image: imageProvider, fit: BoxFit.cover),
             ),
     );
   }
@@ -318,10 +346,7 @@ class _AvailabilityCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.driverAvailabilityTitle,
-            style: AppTypography.title,
-          ),
+          Text(l10n.driverAvailabilityTitle, style: AppTypography.title),
           const SizedBox(height: AppSpacing.s12),
           SwitchListTile.adaptive(
             value: isAvailable,
@@ -335,10 +360,7 @@ class _AvailabilityCard extends StatelessWidget {
                   : l10n.driverAvailabilityOffline,
               style: AppTypography.body,
             ),
-            subtitle: Text(
-              helperText,
-              style: AppTypography.bodySmall,
-            ),
+            subtitle: Text(helperText, style: AppTypography.bodySmall),
           ),
           if (isLoading) ...[
             const SizedBox(height: AppSpacing.s8),
@@ -364,10 +386,7 @@ class _AvailabilityCard extends StatelessWidget {
 }
 
 class _EmptyTripCard extends StatelessWidget {
-  const _EmptyTripCard({
-    required this.title,
-    required this.description,
-  });
+  const _EmptyTripCard({required this.title, required this.description});
 
   final String title;
   final String description;
@@ -647,7 +666,7 @@ class ActiveTripBody extends StatelessWidget {
     final canCancelTrip = tripState.canCancelTrip;
     final canProposeSurcharge =
         trip.surchargeRequest.status == TripSurchargeStatus.none ||
-            trip.surchargeRequest.status == TripSurchargeStatus.rejected;
+        trip.surchargeRequest.status == TripSurchargeStatus.rejected;
     final isActionLoading = tripState.isActionLoading;
     final isNavigationLaunching = tripState.isNavigationLaunching;
     final extensionStatus = trip.extensionRequest.status;
@@ -695,8 +714,9 @@ class ActiveTripBody extends StatelessWidget {
                     if (canOpenNavigation)
                       FloatingActionButton.small(
                         heroTag: 'driver-navigation',
-                        onPressed:
-                            isNavigationLaunching ? null : onOpenNavigation,
+                        onPressed: isNavigationLaunching
+                            ? null
+                            : onOpenNavigation,
                         backgroundColor: AppColors.surface,
                         foregroundColor: AppColors.brand,
                         tooltip: l10n.driverActiveTripOpenNavigation,
@@ -798,17 +818,14 @@ class ActiveTripBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.s4),
               Text(
                 routeLabel,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.brand,
-                ),
+                style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
               ),
               if (canOpenNavigation) ...[
                 const SizedBox(height: AppSpacing.s16),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed:
-                        isNavigationLaunching ? null : onOpenNavigation,
+                    onPressed: isNavigationLaunching ? null : onOpenNavigation,
                     child: Text(l10n.driverActiveTripOpenNavigation),
                   ),
                 ),
@@ -911,9 +928,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
-      return _MapPlaceholder(
-        message: l10n.driverActiveTripMapMissingKey,
-      );
+      return _MapPlaceholder(message: l10n.driverActiveTripMapMissingKey);
     }
     if (widget.errorMessage != null) {
       return _MapPlaceholder(message: widget.errorMessage!);
@@ -967,7 +982,8 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     final driver = driverLocation == null
         ? null
         : LatLng(driverLocation.latitude, driverLocation.longitude);
-    final shouldUpdate = _route != route ||
+    final shouldUpdate =
+        _route != route ||
         _polylinePointCount != route.polylinePoints.length ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_destination, destination) ||
@@ -991,9 +1007,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
-        infoWindow: InfoWindow(
-          title: l10n.driverActiveTripPickupMarker,
-        ),
+        infoWindow: InfoWindow(title: l10n.driverActiveTripPickupMarker),
       ),
       if (showDestination)
         Marker(
@@ -1012,9 +1026,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
           flat: true,
           anchor: const Offset(0.5, 0.5),
           rotation: widget.headingCalculator.toMapRotation(driverLocation),
-          infoWindow: InfoWindow(
-            title: l10n.driverActiveTripDriverMarker,
-          ),
+          infoWindow: InfoWindow(title: l10n.driverActiveTripDriverMarker),
         ),
     };
     _polylines = <Polyline>{
@@ -1048,7 +1060,8 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     final driver = driverLocation == null
         ? null
         : LatLng(driverLocation.latitude, driverLocation.longitude);
-    final shouldUpdate = _route != null ||
+    final shouldUpdate =
+        _route != null ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_destination, destination) ||
         !_samePosition(_driver, driver) ||
@@ -1071,9 +1084,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
-        infoWindow: InfoWindow(
-          title: l10n.driverActiveTripPickupMarker,
-        ),
+        infoWindow: InfoWindow(title: l10n.driverActiveTripPickupMarker),
       ),
       if (showDestination)
         Marker(
@@ -1092,9 +1103,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
           flat: true,
           anchor: const Offset(0.5, 0.5),
           rotation: widget.headingCalculator.toMapRotation(driverLocation),
-          infoWindow: InfoWindow(
-            title: l10n.driverActiveTripDriverMarker,
-          ),
+          infoWindow: InfoWindow(title: l10n.driverActiveTripDriverMarker),
         ),
     };
     _polylines = const <Polyline>{};
@@ -1140,10 +1149,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         _shouldRefreshDriverIcon = true;
         _isLoadingDriverIcon = false;
       });
-      developer.log(
-        'Driver marker icon loaded.',
-        name: '_ActiveTripMapView',
-      );
+      developer.log('Driver marker icon loaded.', name: '_ActiveTripMapView');
     } catch (error, stackTrace) {
       _isLoadingDriverIcon = false;
       developer.log(
@@ -1165,7 +1171,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       final icon = await _loadResizedMarker(
         configuration,
         assetPath: 'assets/icons/race-flag-100.png',
-        targetWidth: 64,
+        targetWidth: 48,
       );
       if (!mounted) {
         return;
@@ -1197,8 +1203,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       targetWidth: targetWidth,
     );
     final frame = await codec.getNextFrame();
-    final bytes =
-        await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    final bytes = await frame.image.toByteData(format: ui.ImageByteFormat.png);
     if (bytes == null) {
       return BitmapDescriptor.defaultMarker;
     }
@@ -1251,10 +1256,7 @@ class _StatusBanner extends StatelessWidget {
 }
 
 class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder({
-    required this.message,
-    this.showLoader = false,
-  });
+  const _MapPlaceholder({required this.message, this.showLoader = false});
 
   final String message;
   final bool showLoader;

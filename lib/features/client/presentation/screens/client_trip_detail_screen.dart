@@ -8,6 +8,8 @@ import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/rating_stars.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/profile_role.dart';
@@ -28,6 +30,7 @@ import '../../../trips/domain/entities/trip_receipt.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../providers/trip_rating_controller.dart';
 import '../providers/client_trip_events_provider.dart';
 import '../providers/client_trip_detail_provider.dart';
 import '../providers/client_trip_route_provider.dart';
@@ -50,6 +53,10 @@ class ClientTripDetailScreen extends ConsumerWidget {
     );
     final isAdmin = profileState.maybeWhen(
       data: (profile) => profile?.role == ProfileRole.admin,
+      orElse: () => false,
+    );
+    final isClient = profileState.maybeWhen(
+      data: (profile) => profile?.role == ProfileRole.client,
       orElse: () => false,
     );
     if (isAdmin) {
@@ -81,6 +88,33 @@ class ClientTripDetailScreen extends ConsumerWidget {
               description: l10n.clientTripDetailMissingBody,
             );
           }
+          ref.listen<TripRatingState>(
+            tripRatingControllerProvider(trip.id),
+            (previous, next) {
+              if (next.didSubmit && next.didSubmit != previous?.didSubmit) {
+                _showSnackBar(
+                  context,
+                  l10n.clientTripRatingSuccess,
+                  isError: false,
+                );
+                ref
+                    .read(tripRatingControllerProvider(trip.id).notifier)
+                    .clearOutcome();
+                ref.invalidate(clientTripDetailProvider(trip.id));
+              }
+              if (next.errorCode != null &&
+                  next.errorCode != previous?.errorCode) {
+                _showSnackBar(
+                  context,
+                  _ratingErrorMessage(l10n, next.errorCode!),
+                  isError: true,
+                );
+                ref
+                    .read(tripRatingControllerProvider(trip.id).notifier)
+                    .clearOutcome();
+              }
+            },
+          );
           final summary = ref.watch(buildClientTripSummaryProvider)(trip);
           final payment = trip.payment;
           final shouldShowPaymentStatus =
@@ -88,6 +122,15 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   trip.state == TripState.chargeApplied) &&
               payment.status != TripPaymentStatus.none;
           final shouldShowReceipt = shouldShowPaymentStatus && payment.isPaid;
+          final canShowRating = isClient &&
+              (trip.state == TripState.completed ||
+                  trip.state == TripState.chargeApplied) &&
+              (payment.isPaid ||
+                  payment.isPending ||
+                  payment.status == TripPaymentStatus.none);
+          final ratingState = canShowRating
+              ? ref.watch(tripRatingControllerProvider(trip.id))
+              : const TripRatingState();
           final TripReceipt? receipt = shouldShowReceipt
               ? ref.watch(buildTripReceiptProvider)(trip)
               : null;
@@ -97,11 +140,15 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final routeState = ref.watch(clientTripRouteProvider(tripId));
           final eventsState = ref.watch(clientTripEventsProvider(tripId));
           final balanceState = ref.watch(clientBalanceProvider);
+          final chargeAppliedAt = payment.paidAt ??
+              trip.timestamps.completedAt ??
+              trip.timestamps.updatedAt;
           final balanceImpact = shouldShowReceipt && receipt != null
               ? _resolveBalanceImpact(
                   ref,
                   balanceState,
                   receipt.totalCents,
+                  chargeAppliedAt,
                 )
               : null;
           final dateLabel = _tripDateLabel(summary?.date, l10n);
@@ -210,6 +257,26 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   receiptTotalCents: receipt.totalCents,
                   balanceImpact: balanceImpact,
                   balanceState: balanceState,
+                ),
+              ],
+              if (canShowRating) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _TripRatingSection(
+                  trip: trip,
+                  ratingState: ratingState,
+                  isSubmitting: ratingState.isSubmitting,
+                  onRatingChanged: (value) => ref
+                      .read(tripRatingControllerProvider(trip.id).notifier)
+                      .updateRating(value),
+                  onFeedbackChanged: (value) => ref
+                      .read(tripRatingControllerProvider(trip.id).notifier)
+                      .updateFeedback(value),
+                  onSubmit: currentUserId == null
+                      ? null
+                      : () => ref
+                          .read(
+                              tripRatingControllerProvider(trip.id).notifier)
+                          .submit(trip: trip, clientId: currentUserId),
                 ),
               ],
             ],
@@ -365,6 +432,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     AsyncValue<Balance?> balanceState,
     int chargedCents,
+    DateTime? chargeAppliedAt,
   ) {
     return balanceState.maybeWhen(
       data: (balance) {
@@ -374,6 +442,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return ref.watch(computeBalanceImpactProvider)(
           balance: balance,
           chargedCents: chargedCents,
+          chargeAppliedAt: chargeAppliedAt,
+          balanceUpdatedAt: balance.updatedAt,
         );
       },
       orElse: () => null,
@@ -1275,6 +1345,125 @@ class _MapPlaceholder extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+String _ratingErrorMessage(AppLocalizations l10n, String code) {
+  switch (code) {
+    case 'missing_rating':
+      return l10n.clientTripRatingMissing;
+    case 'invalid_rating':
+      return l10n.clientTripRatingInvalid;
+    case 'missing_client':
+      return l10n.clientTripRatingClientMissing;
+    default:
+      return l10n.clientTripRatingError;
+  }
+}
+
+class _TripRatingSection extends StatelessWidget {
+  const _TripRatingSection({
+    required this.trip,
+    required this.ratingState,
+    required this.isSubmitting,
+    required this.onRatingChanged,
+    required this.onFeedbackChanged,
+    required this.onSubmit,
+  });
+
+  final Trip trip;
+  final TripRatingState ratingState;
+  final bool isSubmitting;
+  final ValueChanged<int> onRatingChanged;
+  final ValueChanged<String> onFeedbackChanged;
+  final VoidCallback? onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final rating = trip.rating;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: rating == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.clientTripRatingTitle,
+                  style: AppTypography.title,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  l10n.clientTripRatingDescription,
+                  style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                RatingStars(
+                  rating: ratingState.rating,
+                  onChanged: onRatingChanged,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextField(
+                  maxLines: 4,
+                  onChanged: onFeedbackChanged,
+                  decoration: InputDecoration(
+                    labelText: l10n.clientTripRatingFeedbackLabel,
+                    hintText: l10n.clientTripRatingFeedbackHint,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                AppPrimaryButton(
+                  label: l10n.clientTripRatingSubmit,
+                  onPressed: isSubmitting || ratingState.rating == 0
+                      ? null
+                      : onSubmit,
+                ),
+                if (isSubmitting) ...[
+                  const SizedBox(height: AppSpacing.s8),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: AppSpacing.s16,
+                        height: AppSpacing.s16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Text(
+                        l10n.clientTripRatingSubmitting,
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.clientTripRatingSummaryTitle,
+                  style: AppTypography.title,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                RatingStars(rating: rating.stars),
+                if (rating.feedback != null &&
+                    rating.feedback!.trim().isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(
+                    rating.feedback!.trim(),
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }

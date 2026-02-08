@@ -28,22 +28,6 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   final TripEventFirestoreMapper _eventMapper;
   final TripStateMachine _stateMachine;
 
-  static const _activeTripStatuses = <String>[
-    'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
-    'DRIVER_ACCEPTED',
-    'DRIVER_EN_ROUTE',
-    'DRIVER_ARRIVED',
-    'IN_TRIP',
-    'ARRIVED_DESTINATION',
-    'EXTENSION_WINDOW',
-    'COMPLETED',
-    'CHARGE_APPLIED',
-    'CHARGED',
-    'CANCELLED_BY_CLIENT',
-    'CANCELLED_BY_DRIVER',
-    'NO_SHOW',
-    'NO_DRIVERS_AVAILABLE',
-  ];
   static const _activeReservationStatuses = <String>[
     'scheduled',
     'pending',
@@ -63,14 +47,24 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       'A consultar motoristas disponíveis com filtro isAvailable=true.',
       name: 'TripAssignmentRepositoryImpl',
     );
-    final availableDrivers = await _firestoreService.getCollectionQuery<String>(
-      path: _driverStatusCollection,
-      queryBuilder: (collection) => collection
-          .where('isAvailable', isEqualTo: true)
-          .limit(1),
-      fromFirestore: (json, id) => id,
-    );
-    return availableDrivers.isNotEmpty;
+    try {
+      final availableDrivers =
+          await _firestoreService.getCollectionQuery<String>(
+        path: _driverStatusCollection,
+        queryBuilder: (collection) => collection
+            .where('isAvailable', isEqualTo: true)
+            .limit(1),
+        fromFirestore: (json, id) => id,
+      );
+      return availableDrivers.isNotEmpty;
+    } catch (error) {
+      developer.log(
+        'Erro ao validar motoristas disponíveis: $error',
+        name: 'TripAssignmentRepositoryImpl',
+        level: 1000,
+      );
+      rethrow;
+    }
   }
 
   @override
@@ -114,11 +108,15 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
         'Tentativa $attempt de atribuição para ${candidate.id}.',
         name: 'TripAssignmentRepositoryImpl',
       );
+      final driverSummary = await _fetchDriverSummary(candidate.id);
+      final vehicleSummary = await _fetchVehicleSummary(candidate.vehicleId);
       await _firestoreService.updateDocument(
         path: _tripPath(trip.id),
         data: {
           'assignedDriverId': candidate.id,
           'vehicleId': candidate.vehicleId,
+          if (driverSummary != null) 'driverSummary': driverSummary,
+          if (vehicleSummary != null) 'vehicleSummary': vehicleSummary,
           'status': _mapper.stateToValue(TripState.driverAssignedWaitingAcceptance),
           'updatedAt': FieldValue.serverTimestamp(),
           'driverAssignedAt': FieldValue.serverTimestamp(),
@@ -229,6 +227,59 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     return null;
   }
 
+  Future<Map<String, dynamic>?> _fetchDriverSummary(String driverId) async {
+    try {
+      final profile =
+          await _firestoreService.getDocument<Map<String, dynamic>>(
+        path: 'users/$driverId',
+        fromFirestore: (json) => json,
+      );
+      if (profile == null) {
+        return null;
+      }
+      final name = (profile['name'] as String?)?.trim();
+      final photoUrl = (profile['photoUrl'] as String?)?.trim();
+      if ((name == null || name.isEmpty) &&
+          (photoUrl == null || photoUrl.isEmpty)) {
+        return null;
+      }
+      return {
+        if (name != null && name.isNotEmpty) 'displayName': name,
+        if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
+      };
+    } catch (error) {
+      developer.log(
+        'Erro ao obter resumo do motorista $driverId: $error',
+        name: 'TripAssignmentRepositoryImpl',
+      );
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> _fetchVehicleSummary(String vehicleId) async {
+    try {
+      final vehicle =
+          await _firestoreService.getDocument<Map<String, dynamic>>(
+        path: 'vehicles/$vehicleId',
+        fromFirestore: (json) => json,
+      );
+      if (vehicle == null) {
+        return null;
+      }
+      final plate = (vehicle['plate'] as String?)?.trim();
+      if (plate == null || plate.isEmpty) {
+        return null;
+      }
+      return {'plate': plate};
+    } catch (error) {
+      developer.log(
+        'Erro ao obter resumo da viatura $vehicleId: $error',
+        name: 'TripAssignmentRepositoryImpl',
+      );
+      return null;
+    }
+  }
+
   Future<bool> _isVehicleAvailableForWindow({
     required String driverId,
     required String vehicleId,
@@ -243,34 +294,22 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   }
 
   Future<bool> _hasActiveTrip(String vehicleId) async {
-    for (final statuses in _chunkStatuses(_activeTripStatuses)) {
-      final activeTrips = await _firestoreService.getCollectionQuery<String>(
-        path: 'trips',
-        queryBuilder: (collection) => collection
-            .where('vehicleId', isEqualTo: vehicleId)
-            .where('status', whereIn: statuses)
-            .limit(1),
-        fromFirestore: (json, id) => id,
+    final activeTrips = await _firestoreService.getCollectionQuery<String>(
+      path: 'trips',
+      queryBuilder: (collection) => collection
+          .where('vehicleId', isEqualTo: vehicleId)
+          .where('isActive', isEqualTo: true)
+          .limit(1),
+      fromFirestore: (json, id) => id,
+    );
+    if (activeTrips.isNotEmpty) {
+      developer.log(
+        'Viatura $vehicleId com viagem ativa (isActive=true).',
+        name: 'TripAssignmentRepositoryImpl',
       );
-      if (activeTrips.isNotEmpty) {
-        developer.log(
-          'Viatura $vehicleId com viagem ativa em ${statuses.join(', ')}.',
-          name: 'TripAssignmentRepositoryImpl',
-        );
-        return true;
-      }
+      return true;
     }
     return false;
-  }
-
-  Iterable<List<String>> _chunkStatuses(List<String> statuses) sync* {
-    const chunkSize = 10;
-    for (var index = 0; index < statuses.length; index += chunkSize) {
-      yield statuses.sublist(
-        index,
-        math.min(index + chunkSize, statuses.length),
-      );
-    }
   }
 
   Future<bool> _hasOverlappingReservations(
@@ -405,28 +444,33 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     if (payload == null) {
       return null;
     }
-    final latitude = payload['lat'] ?? payload['latitude'];
-    final longitude = payload['lng'] ?? payload['longitude'];
-    if (latitude is! num || longitude is! num) {
+    final listCoordinates = payload['l'];
+    final latitude = _parseListCoordinate(listCoordinates, index: 0);
+    final longitude = _parseListCoordinate(listCoordinates, index: 1);
+    if (latitude == null || longitude == null) {
+      return null;
+    }
+    final updatedAt = _parseEpochTimestamp(payload['ts']);
+    if (updatedAt == null) {
       return null;
     }
     return _DriverLocation(
       latitude: latitude.toDouble(),
       longitude: longitude.toDouble(),
-      updatedAt: _parseEpochTimestamp(payload['ts'] ?? payload['updatedAt']),
+      updatedAt: updatedAt,
     );
+  }
+
+  num? _parseListCoordinate(Object? value, {required int index}) {
+    if (value is List && value.length > index && value[index] is num) {
+      return value[index] as num;
+    }
+    return null;
   }
 
   DateTime? _parseEpochTimestamp(Object? value) {
     if (value is num) {
       return DateTime.fromMillisecondsSinceEpoch(value.toInt());
-    }
-    if (value is String) {
-      final parsed = int.tryParse(value);
-      if (parsed != null) {
-        return DateTime.fromMillisecondsSinceEpoch(parsed);
-      }
-      return DateTime.tryParse(value);
     }
     if (value is DateTime) {
       return value;
@@ -489,8 +533,8 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     if (payload == null) {
       return null;
     }
-    final latitude = payload['latitude'] ?? payload['lat'];
-    final longitude = payload['longitude'] ?? payload['lng'];
+    final latitude = payload['latitude'];
+    final longitude = payload['longitude'];
     if (latitude is num && longitude is num) {
       return _TripCoordinates(
         latitude: latitude.toDouble(),

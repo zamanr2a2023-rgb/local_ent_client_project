@@ -65,7 +65,7 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
   late final TextEditingController _capacityController;
   late final TextEditingController _notesController;
   late bool _isActive;
-  VehicleTransportType? _selectedTransportType;
+  String? _selectedTransportTypeId;
   Uint8List? _photoBytes;
   String? _photoContentType;
 
@@ -80,7 +80,7 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
     );
     _notesController = TextEditingController(text: vehicle?.notes ?? '');
     _isActive = vehicle?.isActive ?? true;
-    _selectedTransportType = vehicle?.defaultTransportType;
+    _selectedTransportTypeId = vehicle?.defaultTransportType?.id;
   }
 
   @override
@@ -115,6 +115,7 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminVehicleFormMode.create;
+    final transportTypes = _uniqueTransportTypes(widget.transportTypes);
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
     final safeBottomInset =
         rawBottomInset.isFinite && rawBottomInset > 0 ? rawBottomInset : 0.0;
@@ -200,25 +201,25 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: AppSpacing.s12),
-              DropdownButtonFormField<VehicleTransportType?>(
-                initialValue: _selectedTransportType,
+              DropdownButtonFormField<String?>(
+                initialValue: _selectedTransportTypeId,
                 decoration:
                     _inputDecoration(l10n.adminFleetDefaultTransportLabel),
                 items: [
-                  DropdownMenuItem<VehicleTransportType?>(
+                  DropdownMenuItem<String?>(
                     value: null,
                     child: Text(l10n.adminFleetDefaultTransportPlaceholder),
                   ),
-                  ...widget.transportTypes.map(
+                  ...transportTypes.map(
                     (type) => DropdownMenuItem(
-                      value: type,
+                      value: type.id,
                       child: Text(type.name),
                     ),
                   ),
                 ],
                 onChanged: (value) {
                   setState(() {
-                    _selectedTransportType = value;
+                    _selectedTransportTypeId = value;
                   });
                 },
               ),
@@ -277,7 +278,8 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       capacity: _capacityController.text,
       isActive: _isActive,
       notes: _notesController.text,
-      defaultTransportType: _selectedTransportType,
+      defaultTransportType:
+          _resolveTransportType(widget.transportTypes, _selectedTransportTypeId),
       photoBytes: _photoBytes,
       photoContentType: _photoContentType,
     );
@@ -321,5 +323,30 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       return 'image/gif';
     }
     return 'image/jpeg';
+  }
+
+  VehicleTransportType? _resolveTransportType(
+    List<VehicleTransportType> transportTypes,
+    String? transportTypeId,
+  ) {
+    if (transportTypeId == null || transportTypeId.isEmpty) {
+      return null;
+    }
+    for (final type in transportTypes) {
+      if (type.id == transportTypeId) {
+        return type;
+      }
+    }
+    return null;
+  }
+
+  List<VehicleTransportType> _uniqueTransportTypes(
+    List<VehicleTransportType> transportTypes,
+  ) {
+    final unique = <String, VehicleTransportType>{};
+    for (final type in transportTypes) {
+      unique[type.id] = type;
+    }
+    return unique.values.toList();
   }
 }

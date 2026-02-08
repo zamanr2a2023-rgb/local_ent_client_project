@@ -72,6 +72,8 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
 
   String? _driverId;
   static const _availabilitySyncWarningThreshold = Duration(seconds: 5);
+  int _retryAttempts = 0;
+  static const int _maxRetryAttempts = 5;
 
   Future<void> _loadInitialState() async {
     developer.log(
@@ -89,13 +91,29 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         isLoading: false,
         errorType: DriverHomeErrorType.missingDriverId,
       );
+      _scheduleRetryIfNeeded();
       return;
     }
     _driverId = driverId;
+    _retryAttempts = 0;
     try {
       await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
+      final needsStatusBackfill =
+          status == null ||
+          status.isActive == null ||
+          status.availabilityEnabled == null;
+      if (needsStatusBackfill) {
+        await saveDriverStatusForDriver(
+          driverId,
+          DriverStatus(
+            isAvailable: isAvailable,
+            isActive: status?.isActive,
+            availabilityEnabled: status?.availabilityEnabled,
+          ),
+        );
+      }
       state = state.copyWith(
         isAvailable: isAvailable,
         isLoading: false,
@@ -113,6 +131,23 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
         errorType: DriverHomeErrorType.loadFailed,
       );
     }
+  }
+
+  Future<void> refresh() async {
+    await _loadInitialState();
+  }
+
+  void _scheduleRetryIfNeeded() {
+    if (_retryAttempts >= _maxRetryAttempts) {
+      return;
+    }
+    _retryAttempts += 1;
+    Future.delayed(const Duration(seconds: 2), () {
+      if (_driverId != null) {
+        return;
+      }
+      _loadInitialState();
+    });
   }
 
   Future<void> toggleAvailability(bool isAvailable) async {
@@ -155,6 +190,14 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
   Future<void> _syncAvailabilitySharing(bool isAvailable) async {
     final stopwatch = Stopwatch()..start();
     try {
+      if (_driverId == null) {
+        final driverId = getCurrentUserId();
+        if (driverId == null) {
+          throw StateError('Driver ID indisponível para partilha.');
+        }
+        _driverId = driverId;
+        await locationSharingCoordinator.setDriverContext(driverId);
+      }
       await locationSharingCoordinator.updateAvailability(isAvailable);
       stopwatch.stop();
       if (stopwatch.elapsed > _availabilitySyncWarningThreshold) {

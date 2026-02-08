@@ -106,6 +106,81 @@
   "clientTripDetailBalanceUpdatedLabel": "Saldo após cobrança",
   "clientTripDetailBalanceLoading": "A calcular saldo…",
   "clientTripDetailBalanceUnavailable": "Saldo indisponível",
+  "clientTripDriverInfoTitle": "Informações do motorista",
+  "clientTripDriverInfoUnavailable": "Indisponível",
+  "clientTripDriverName": "Motorista: {name}",
+  "@clientTripDriverName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "clientTripDriverVehicle": "Viatura: {vehicle}",
+  "@clientTripDriverVehicle": {
+    "placeholders": {
+      "vehicle": {}
+    }
+  },
+  "clientTripDriverPlate": "Matrícula: {plate}",
+  "@clientTripDriverPlate": {
+    "placeholders": {
+      "plate": {}
+    }
+  },
+  "clientTripDriverPhone": "Contacto: {phone}",
+  "@clientTripDriverPhone": {
+    "placeholders": {
+      "phone": {}
+    }
+  },
+  "clientTripCurrentDriverInfoAction": "Ver detalhes do motorista",
+  "clientTripRatingTitle": "Avaliar viagem",
+  "clientTripRatingDescription": "Como foi a tua experiência com o motorista?",
+  "clientTripRatingFeedbackLabel": "Comentário (opcional)",
+  "clientTripRatingFeedbackHint": "Partilha o que correu bem ou o que podemos melhorar.",
+  "clientTripRatingSubmit": "Enviar avaliação",
+  "clientTripRatingSubmitting": "A enviar avaliação...",
+  "clientTripRatingSuccess": "Avaliação enviada. Obrigado!",
+  "clientTripRatingMissing": "Seleciona uma classificação antes de enviar.",
+  "clientTripRatingInvalid": "A avaliação deve ter entre 1 e 5 estrelas.",
+  "clientTripRatingClientMissing": "Não foi possível associar o cliente à avaliação.",
+  "clientTripRatingError": "Não foi possível enviar a avaliação. Tenta novamente.",
+  "clientTripRatingSummaryTitle": "Avaliação enviada",
+  "adminDriverRatingsTitle": "Avaliações do motorista",
+  "adminDriverRatingsSubtitle": "Resumo para {driverName}",
+  "@adminDriverRatingsSubtitle": {
+    "placeholders": {
+      "driverName": {}
+    }
+  },
+  "adminDriverRatingsLoading": "A carregar avaliações...",
+  "adminDriverRatingsError": "Não foi possível carregar as avaliações.",
+  "adminDriverRatingsEmpty": "Sem avaliações registadas.",
+  "adminDriverRatingsAverage": "Média: {average} ★",
+  "@adminDriverRatingsAverage": {
+    "placeholders": {
+      "average": {}
+    }
+  },
+  "adminDriverRatingsCount": "{count} avaliações",
+  "@adminDriverRatingsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "adminDriverRatingsDateUnavailable": "Data indisponível",
+  "adminDriverRatingsClient": "Cliente: {clientName}",
+  "@adminDriverRatingsClient": {
+    "placeholders": {
+      "clientName": {}
+    }
+  },
+  "adminDriverRatingsAction": "Ver avaliações",
+  "tripPaymentPendingTitle": "Pagamento pendente",
+  "tripPaymentPendingMessage": "Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.",
+  "tripPaymentFailedTitle": "Pagamento falhou",
+  "tripPaymentFailedMessage": "Não foi possível concluir o pagamento desta viagem. Tente novamente ou contacte o apoio.",
+  "tripPaymentRetryAction": "Tentar novamente",
+  "tripPaymentRetryFailed": "Não foi possível reenviar o pagamento. Tente novamente.",
   "tripRequestTitle": "Pedido de viagem",
   "tripRequestLoading": "A criar pedido de viagem...",
   "tripRequestPendingDriver": "A procurar o seu motorista...",

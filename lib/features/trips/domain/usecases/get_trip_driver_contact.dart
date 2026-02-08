@@ -43,6 +43,7 @@ class GetTripDriverContact {
       driverId: profile.uid,
       name: profile.name,
       phone: profile.phone,
+      photoUrl: profile.photoUrl,
     );
   }
 }

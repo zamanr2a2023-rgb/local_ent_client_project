@@ -12,8 +12,8 @@
 3. **Admin lê e edita qualquer utilizador** → permitido.
 
 ### trips
-1. **Cliente lê uma viagem onde `participants.clientId` é o seu UID** → permitido.
-2. **Motorista lê uma viagem onde `participants.driverId` é o seu UID** → permitido.
+1. **Cliente lê uma viagem onde `clientId` é o seu UID** → permitido.
+2. **Motorista lê uma viagem onde `assignedDriverId` é o seu UID** → permitido.
 3. **Cliente/motorista tenta ler viagem sem associação** → bloqueado.
 4. **Admin lê qualquer viagem** → permitido.
 
@@ -30,8 +30,6 @@
 
 ### tripEvents
 1. **Admin cria evento** → permitido.
-2. **Função (role `function`) cria evento** → permitido.
-3. **Cliente/motorista cria evento** → bloqueado.
-4. **Admin tenta atualizar/apagar evento** → bloqueado (append-only).
-5. **Cliente/motorista lê eventos da sua viagem** → permitido.
-
+2. **Cliente/motorista cria evento da sua viagem** → permitido.
+3. **Admin tenta atualizar/apagar evento** → bloqueado (append-only).
+4. **Cliente/motorista lê eventos da sua viagem** → permitido.

@@ -11,8 +11,8 @@ class ReservationFirestoreMapper {
   Reservation fromJson(Map<String, dynamic> json, {required String id}) {
     return Reservation(
       id: id,
-      clientId: json['clientId'] as String? ?? '',
-      scheduledAt: _mapDate(json['scheduledAt']) ?? DateTime(1970),
+      clientId: _requireNonEmptyString(json, 'clientId'),
+      scheduledAt: _requireDate(json['scheduledAt'], 'scheduledAt'),
       status: _mapStatus(json['status']),
       pickup: _mapLocation(json['pickup']),
       destination: _mapLocation(json['destination']),
@@ -27,6 +27,9 @@ class ReservationFirestoreMapper {
     return {
       'clientId': reservation.clientId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
+      'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
+      'scheduledMinutesLocal':
+          _calculateScheduledMinutesLocal(reservation.scheduledAt),
       'status': _statusToValue(reservation.status),
       'pickup': _locationToJson(reservation.pickup),
       'destination': _locationToJson(reservation.destination),
@@ -41,6 +44,9 @@ class ReservationFirestoreMapper {
   Map<String, dynamic> toUpdateJson(Reservation reservation) {
     return {
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
+      'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
+      'scheduledMinutesLocal':
+          _calculateScheduledMinutesLocal(reservation.scheduledAt),
       'status': _statusToValue(reservation.status),
       'pickup': _locationToJson(reservation.pickup),
       'destination': _locationToJson(reservation.destination),
@@ -52,7 +58,10 @@ class ReservationFirestoreMapper {
   }
 
   ReservationStatus _mapStatus(Object? value) {
-    final raw = value?.toString();
+    if (value == null) {
+      throw StateError('status inválido.');
+    }
+    final raw = value.toString().toLowerCase();
     switch (raw) {
       case 'scheduled':
         return ReservationStatus.scheduled;
@@ -65,8 +74,9 @@ class ReservationFirestoreMapper {
       case 'completed':
         return ReservationStatus.completed;
       case 'pending':
-      default:
         return ReservationStatus.pending;
+      default:
+        throw StateError('status inválido: $value');
     }
   }
 
@@ -101,14 +111,12 @@ class ReservationFirestoreMapper {
   }
 
   TripLocation _mapLocation(Object? value) {
-    if (value is Map) {
-      return TripLocation(
-        latitude: (value['latitude'] as num?)?.toDouble() ?? 0,
-        longitude: (value['longitude'] as num?)?.toDouble() ?? 0,
-        address: value['address'] as String? ?? '',
-      );
-    }
-    return const TripLocation(latitude: 0, longitude: 0, address: '');
+    final map = _requireMap(value, 'location');
+    return TripLocation(
+      latitude: _requireDouble(map, 'latitude'),
+      longitude: _requireDouble(map, 'longitude'),
+      address: _requireNonEmptyString(map, 'address'),
+    );
   }
 
   Map<String, dynamic> _locationToJson(TripLocation location) {
@@ -120,18 +128,63 @@ class ReservationFirestoreMapper {
   }
 
   TripTransportType _mapTransportType(Object? value) {
-    if (value is Map) {
-      return TripTransportType(
-        id: value['id'] as String? ?? '',
-        name: value['name'] as String? ?? '',
-      );
-    }
-    return const TripTransportType(id: '', name: '');
+    final map = _requireMap(value, 'transportType');
+    return TripTransportType(
+      id: _requireNonEmptyString(map, 'id'),
+      name: _requireNonEmptyString(map, 'name'),
+    );
   }
 
   Map<String, dynamic> _transportTypeToJson(
     TripTransportType transportType,
   ) {
     return {'id': transportType.id, 'name': transportType.name};
+  }
+
+  DateTime _requireDate(Object? value, String field) {
+    final parsed = _mapDate(value);
+    if (parsed != null) {
+      return parsed;
+    }
+    throw StateError('$field inválido.');
+  }
+
+  Map<String, dynamic> _requireMap(Object? value, String field) {
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
+    }
+    throw StateError('$field inválido.');
+  }
+
+  String _requireNonEmptyString(
+    Map<String, dynamic> data,
+    String key,
+  ) {
+    final value = data[key];
+    if (value is String && value.trim().isNotEmpty) {
+      return value;
+    }
+    throw StateError('$key inválido.');
+  }
+
+  double _requireDouble(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value is num) {
+      return value.toDouble();
+    }
+    throw StateError('$key inválido.');
+  }
+
+  String _formatScheduledDayKey(DateTime scheduledAt) {
+    final local = scheduledAt.toLocal();
+    final year = local.year.toString().padLeft(4, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
+  int _calculateScheduledMinutesLocal(DateTime scheduledAt) {
+    final local = scheduledAt.toLocal();
+    return local.hour * 60 + local.minute;
   }
 }
