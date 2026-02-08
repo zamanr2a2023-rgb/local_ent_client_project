@@ -44,6 +44,7 @@ class DriverLocationStreamer {
 
     final initialLocation = await _deviceLocationRepository
         .fetchCurrentLocation();
+    _lastLocation = initialLocation;
     await _sendLocation(initialLocation);
 
     _subscription = _deviceLocationRepository

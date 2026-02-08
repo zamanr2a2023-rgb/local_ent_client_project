@@ -1,0 +1,105 @@
+import '../firestore_collection_validator.dart';
+import '../firestore_validation_builder.dart';
+import '../firestore_validation_result.dart';
+import '../firestore_write_action.dart';
+
+class UserValidator implements FirestoreCollectionValidator {
+  @override
+  String get collectionKey => 'users';
+
+  static const _allowedRoles = <String>{'client', 'driver', 'admin'};
+
+  @override
+  FirestoreValidationResult validateRead(
+    String path,
+    Map<String, dynamic> data,
+  ) {
+    final builder = FirestoreValidationBuilder(
+      path: path,
+      collectionKey: collectionKey,
+      mode: FirestoreValidationMode.read,
+    );
+    builder.requireString(data, 'role');
+    builder.requireString(data, 'name');
+    builder.requireString(data, 'phone');
+    builder.requireBool(data, 'isActive');
+    builder.requireTimestamp(data, 'createdAt');
+    builder.requireTimestamp(data, 'updatedAt');
+    _validateRole(builder, data, isWrite: true);
+    builder.optionalString(data, 'name');
+    builder.optionalString(data, 'phone');
+    builder.optionalString(data, 'email');
+    builder.optionalString(data, 'photoUrl');
+    builder.optionalBool(data, 'isActive');
+    builder.optionalNum(data, 'discountPercentGlobal');
+    builder.optionalNum(data, 'discountPercentByTime');
+    builder.optionalNum(data, 'discountPercentByDistance');
+    builder.optionalInt(data, 'discountFixedCents');
+    builder.optionalTimestamp(data, 'createdAt');
+    builder.optionalTimestamp(data, 'updatedAt');
+    return builder.build();
+  }
+
+  @override
+  FirestoreValidationResult validateWrite(
+    String path,
+    Map<String, dynamic> data,
+    FirestoreWriteAction action,
+  ) {
+    final builder = FirestoreValidationBuilder(
+      path: path,
+      collectionKey: collectionKey,
+      mode: FirestoreValidationMode.write,
+    );
+    if (action == FirestoreWriteAction.create) {
+      builder.requireString(data, 'role');
+      builder.requireString(data, 'name');
+      builder.requireString(data, 'phone');
+      builder.requireBool(data, 'isActive');
+      builder.requireTimestamp(data, 'createdAt');
+      builder.requireTimestamp(data, 'updatedAt');
+    }
+    _validateRole(builder, data, isWrite: true);
+    builder.optionalString(data, 'name');
+    builder.optionalString(data, 'phone');
+    builder.optionalString(data, 'email');
+    builder.optionalString(data, 'photoUrl');
+    builder.optionalBool(data, 'isActive');
+    builder.optionalNum(data, 'discountPercentGlobal');
+    builder.optionalNum(data, 'discountPercentByTime');
+    builder.optionalNum(data, 'discountPercentByDistance');
+    builder.optionalInt(data, 'discountFixedCents');
+    builder.optionalTimestamp(data, 'createdAt');
+    builder.optionalTimestamp(data, 'updatedAt');
+    return builder.build();
+  }
+
+  void _validateRole(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isWrite,
+  }) {
+    final role = data['role'];
+    if (role == null) {
+      if (isWrite) {
+        builder.critical('role em falta.');
+      }
+      return;
+    }
+    if (role is! String) {
+      if (isWrite) {
+        builder.critical('role deve ser string.');
+      } else {
+        builder.warn('role deve ser string.');
+      }
+      return;
+    }
+    if (!_allowedRoles.contains(role)) {
+      if (isWrite) {
+        builder.critical('role inválido: $role.');
+      } else {
+        builder.warn('role inválido: $role.');
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/validation/firestore_write_action.dart';
 import '../../domain/entities/driver_vehicle_assignment.dart';
 import '../../domain/repositories/admin_driver_vehicle_assignment_repository.dart';
 
@@ -49,10 +50,16 @@ class AdminDriverVehicleAssignmentRepositoryImpl
       final assignmentRef = _firestoreService.document(
         'driverVehicleAssignments/$driverId',
       );
-      batch.set(assignmentRef, {
+      final payload = {
         'vehicleId': vehicleId,
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      };
+      _firestoreService.validateWrite(
+        path: 'driverVehicleAssignments/$driverId',
+        data: payload,
+        action: FirestoreWriteAction.create,
+      );
+      batch.set(assignmentRef, payload);
     });
   }
 

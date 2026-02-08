@@ -99,7 +99,8 @@ test('permite transição de estado válida para cliente e bloqueia transição 
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
   const cancelAction = updateDoc(doc(clientDb, 'trips', 'trip-2'), {
     status: 'CANCELLED_BY_CLIENT',
-    cancelledAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    cancelledAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
   });
 
   await assertSucceeds(cancelAction);
@@ -130,7 +131,8 @@ test('permite transição de estado válida para condutor e bloqueia transição
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
   const acceptAction = updateDoc(doc(driverDb, 'trips', 'trip-3'), {
     status: 'DRIVER_ACCEPTED',
-    driverAcceptedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    driverAcceptedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
   });
 
   await assertSucceeds(acceptAction);
@@ -149,7 +151,9 @@ test('restringe ajustes de saldo apenas a admin', async () => {
     balanceWriteFixtures.map(async (fixture) => {
       const db = getAuthedFirestore(testEnv, fixture);
       const action = setDoc(doc(db, 'balances', fixture.uid), {
-        amount: 25,
+        balanceCents: 2500,
+        debtLimitCents: -2000,
+        createdAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
         updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
       });
 

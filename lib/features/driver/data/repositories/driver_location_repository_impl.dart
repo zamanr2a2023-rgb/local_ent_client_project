@@ -21,11 +21,27 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
       name: 'DriverLocationRepositoryImpl',
     );
     return _realtimeDbService.streamDriverLocation(driverId).map((payload) {
-      final location = payload == null ? null : _mapper.fromJson(payload);
-      if (location == null) {
+      if (payload == null) {
         developer.log(
           'Localização vazia para o condutor $driverId.',
           name: 'DriverLocationRepositoryImpl',
+        );
+        return null;
+      }
+      if (!_isValidPayload(payload)) {
+        developer.log(
+          'Payload de localização RTDB inválido para o condutor $driverId.',
+          name: 'DriverLocationRepositoryImpl',
+          level: 1000,
+        );
+        return null;
+      }
+      final location = _mapper.fromJson(payload);
+      if (location == null) {
+        developer.log(
+          'Localização inválida para o condutor $driverId.',
+          name: 'DriverLocationRepositoryImpl',
+          level: 1000,
         );
         return null;
       }
@@ -58,9 +74,18 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
       'A atualizar localização do condutor em $path via RTDB.',
       name: 'DriverLocationRepositoryImpl',
     );
+    final payload = _mapper.toJson(location);
+    if (!_isValidPayload(payload)) {
+      developer.log(
+        'CRITICAL: payload RTDB inválido para $driverId.',
+        name: 'DriverLocationRepositoryImpl',
+        level: 1000,
+      );
+      throw StateError('Payload RTDB inválido.');
+    }
     await _realtimeDbService.setValue(
       path: path,
-      value: _mapper.toJson(location),
+      value: payload,
     );
   }
 
@@ -72,5 +97,31 @@ class DriverLocationRepositoryImpl implements DriverLocationRepository {
       name: 'DriverLocationRepositoryImpl',
     );
     return _realtimeDbService.clearValue(path: path);
+  }
+
+  bool _isValidPayload(Map<String, dynamic> payload) {
+    final coordinates = payload['l'];
+    if (coordinates is! List || coordinates.length < 2) {
+      return false;
+    }
+    if (coordinates[0] is! num || coordinates[1] is! num) {
+      return false;
+    }
+    final geohash = payload['g'];
+    if (geohash is! String || geohash.isEmpty) {
+      return false;
+    }
+    if (payload['ts'] is! num) {
+      return false;
+    }
+    final heading = payload['heading'];
+    if (heading != null && heading is! num) {
+      return false;
+    }
+    final speed = payload['speed'];
+    if (speed != null && speed is! num) {
+      return false;
+    }
+    return true;
   }
 }

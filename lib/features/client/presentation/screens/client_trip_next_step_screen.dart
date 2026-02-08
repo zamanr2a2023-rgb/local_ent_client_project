@@ -35,6 +35,7 @@ class _ClientTripNextStepScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final requestState = ref.watch(tripRequestProvider);
+    final previewState = ref.watch(tripPreviewProvider);
     ref.listen<TripRequestState>(tripRequestProvider, (previous, next) {
       final trip = next.trip;
       if (trip != null && trip != previous?.trip) {
@@ -47,7 +48,10 @@ class _ClientTripNextStepScreenState
       }
     });
     final failureMessage = _failureMessage(l10n, requestState.failure);
-    final isLoading = requestState.isSubmitting;
+    final shouldAutoSubmit = _shouldAutoSubmit(requestState, previewState);
+    final isLoading =
+        requestState.isSubmitting || previewState.isLoading || shouldAutoSubmit;
+    final previewError = previewState.errorMessage;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tripRequestTitle)),
       body: Center(
@@ -68,6 +72,32 @@ class _ClientTripNextStepScreenState
               if (!isLoading && failureMessage != null) ...[
                 Text(
                   failureMessage,
+                  style: AppTypography.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: l10n.tripRequestRetry,
+                  onPressed: _submitRequest,
+                ),
+              ],
+              if (!isLoading && failureMessage == null && previewError != null) ...[
+                Text(
+                  previewError,
+                  style: AppTypography.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: l10n.tripRequestRetry,
+                  onPressed: _retryPreview,
+                ),
+              ],
+              if (!isLoading &&
+                  failureMessage == null &&
+                  previewError == null) ...[
+                Text(
+                  l10n.tripRequestMissingData,
                   style: AppTypography.body,
                   textAlign: TextAlign.center,
                 ),
@@ -128,6 +158,15 @@ class _ClientTripNextStepScreenState
       '/client/trip/waiting',
       arguments: ClientTripWaitingArgs(tripId: tripId),
     );
+  }
+
+  void _retryPreview() {
+    final draft = ref.read(tripDraftProvider);
+    developer.log(
+      'A recarregar pré-visualização antes de submeter pedido.',
+      name: 'ClientTripNextStepScreen',
+    );
+    ref.read(tripPreviewProvider.notifier).loadPreview(draft);
   }
 
   String? _failureMessage(AppLocalizations l10n, TripRequestFailure? failure) {

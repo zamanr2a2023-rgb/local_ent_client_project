@@ -1,0 +1,117 @@
+import 'dart:developer' as developer;
+
+import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
+import '../../../trips/domain/entities/trip_location.dart';
+import '../../../trips/domain/entities/trip_pricing_snapshot.dart';
+import '../../../trips/domain/entities/trip_request.dart';
+import '../../../trips/domain/entities/trip_transport_type.dart';
+import '../entities/trip_draft.dart';
+
+enum TripRequestBuildFailure {
+  missingData,
+}
+
+class TripRequestBuildResult {
+  final TripRequest? request;
+  final TripRequestBuildFailure? failure;
+
+  const TripRequestBuildResult._({this.request, this.failure});
+
+  bool get isSuccess => request != null;
+
+  const TripRequestBuildResult.success(TripRequest request)
+      : this._(request: request);
+
+  const TripRequestBuildResult.failure(TripRequestBuildFailure failure)
+      : this._(failure: failure);
+}
+
+class BuildTripRequest {
+  BuildTripRequest(this._resolveTariffMultiplier);
+
+  final ResolveTariffMultiplier _resolveTariffMultiplier;
+
+  TripRequestBuildResult call({
+    required String? clientId,
+    required TripDraft? draft,
+    required Tariff? tariff,
+    required int? estimatedTotalCents,
+    DateTime? tripStart,
+  }) {
+    if (clientId == null || clientId.isEmpty) {
+      return const TripRequestBuildResult.failure(
+        TripRequestBuildFailure.missingData,
+      );
+    }
+    if (draft == null || tariff == null || estimatedTotalCents == null) {
+      return const TripRequestBuildResult.failure(
+        TripRequestBuildFailure.missingData,
+      );
+    }
+    final pickupLatitude = draft.pickupLatitude;
+    final pickupLongitude = draft.pickupLongitude;
+    final pickupAddress = draft.pickupAddress;
+    if (pickupLatitude == null ||
+        pickupLongitude == null ||
+        pickupAddress == null ||
+        pickupAddress.trim().isEmpty) {
+      return const TripRequestBuildResult.failure(
+        TripRequestBuildFailure.missingData,
+      );
+    }
+    final destinationAddress = draft.destinationAddress;
+    if (destinationAddress.trim().isEmpty) {
+      return const TripRequestBuildResult.failure(
+        TripRequestBuildFailure.missingData,
+      );
+    }
+    final transportType = draft.transportType;
+    if (transportType == null ||
+        transportType.id.isEmpty ||
+        transportType.name.isEmpty) {
+      return const TripRequestBuildResult.failure(
+        TripRequestBuildFailure.missingData,
+      );
+    }
+    final multiplierSelection = _resolveTariffMultiplier(
+      rules: tariff.multiplierRules,
+      tripStart: tripStart ?? DateTime.now(),
+      transportMultiplier: transportType.multiplier,
+    );
+    developer.log(
+      'Multiplicador aplicado: '
+      '${multiplierSelection.multiplier} (regra ${multiplierSelection.id}).',
+      name: 'BuildTripRequest',
+    );
+    final request = TripRequest(
+      clientId: clientId,
+      pickup: TripLocation(
+        latitude: pickupLatitude,
+        longitude: pickupLongitude,
+        address: pickupAddress,
+      ),
+      destination: TripLocation(
+        latitude: draft.destinationLatitude,
+        longitude: draft.destinationLongitude,
+        address: destinationAddress,
+      ),
+      transportType: TripTransportType(
+        id: transportType.id,
+        name: transportType.name,
+      ),
+      pricingSnapshot: TripPricingSnapshot(
+        baseCents: tariff.baseCents,
+        perKmCents: tariff.perKmCents,
+        perMinCents: tariff.perMinCents,
+        perWaitMinCents: tariff.perWaitMinCents,
+        lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
+        noShowFeeCents: tariff.penaltyFees.noShowCents,
+        appliedMultiplierId: multiplierSelection.id,
+        appliedMultiplier: multiplierSelection.multiplier,
+        estimatedTotalCents: estimatedTotalCents,
+      ),
+    );
+    return TripRequestBuildResult.success(request);
+  }
+}

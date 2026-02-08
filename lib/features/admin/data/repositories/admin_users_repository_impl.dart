@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:typed_data';
 
@@ -8,6 +9,7 @@ import '../../../../core/data/firebase/admin_user_auth_service.dart';
 import '../../../../core/data/firebase/firebase_storage_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
+import '../../../../core/data/firebase/validation/firestore_write_action.dart';
 import '../../../../core/data/media/image_compression_service.dart';
 import '../../../../core/data/media/media_file_extension.dart';
 import '../../../auth/domain/entities/profile_role.dart';
@@ -40,11 +42,17 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   @override
   Stream<List<AdminUser>> watchUsers() {
     developer.log('A observar utilizadores.', name: 'AdminUsersRepositoryImpl');
-    return _firestoreService.streamCollection(
+    final usersStream = _firestoreService.streamCollection(
       path: 'users',
       queryBuilder: (collection) => collection,
       fromFirestore: _mapper.fromJson,
     );
+    final driverStatusStream = _firestoreService.streamCollection(
+      path: 'driverStatus',
+      queryBuilder: (collection) => collection,
+      fromFirestore: _mapDriverAvailability,
+    );
+    return _combineUsersAndDriverStatus(usersStream, driverStatusStream);
   }
 
   @override
@@ -66,17 +74,46 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       }
       await _firestoreService.runBatch((batch) async {
         final userRef = _firestoreService.document('users/${user.uid}');
-        batch.set(userRef, _mapper.toCreateJson(draft));
+        final userPayload = _mapper.toCreateJson(draft);
+        _firestoreService.validateWrite(
+          path: 'users/${user.uid}',
+          data: userPayload,
+          action: FirestoreWriteAction.create,
+        );
+        batch.set(userRef, userPayload);
         if (draft.role == ProfileRole.client) {
           final balanceRef = _firestoreService.document(
             'balances/${user.uid}',
           );
-          batch.set(balanceRef, {
+          final balancePayload = {
             'balanceCents': 0,
             'debtLimitCents': _defaultDebtLimitCents,
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
-          });
+          };
+          _firestoreService.validateWrite(
+            path: 'balances/${user.uid}',
+            data: balancePayload,
+            action: FirestoreWriteAction.create,
+          );
+          batch.set(balanceRef, balancePayload);
+        }
+        if (draft.role == ProfileRole.driver) {
+          final statusRef = _firestoreService.document(
+            'driverStatus/${user.uid}',
+          );
+          final statusPayload = {
+            'isAvailable': false,
+            'isActive': draft.isActive,
+            'availabilityEnabled': draft.driverAvailability,
+            'updatedAt': FieldValue.serverTimestamp(),
+          };
+          _firestoreService.validateWrite(
+            path: 'driverStatus/${user.uid}',
+            data: statusPayload,
+            action: FirestoreWriteAction.create,
+          );
+          batch.set(statusRef, statusPayload);
         }
       });
       developer.log(
@@ -121,6 +158,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       path: 'users/${update.id}',
       data: _mapper.toUpdateJson(update),
     );
+    await _syncDriverAvailability(update);
   }
 
   @override
@@ -158,6 +196,107 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     );
   }
 
+  Stream<List<AdminUser>> _combineUsersAndDriverStatus(
+    Stream<List<AdminUser>> usersStream,
+    Stream<List<_DriverAvailabilitySnapshot>> statusStream,
+  ) {
+    final controller = StreamController<List<AdminUser>>();
+    List<AdminUser> users = <AdminUser>[];
+    Map<String, _DriverAvailabilitySnapshot> statuses =
+        <String, _DriverAvailabilitySnapshot>{};
+    late StreamSubscription<List<AdminUser>> usersSubscription;
+    late StreamSubscription<List<_DriverAvailabilitySnapshot>>
+        statusSubscription;
+
+    void emit() {
+      final merged = users.map((user) {
+        final status = statuses[user.id];
+        final availability =
+            status?.availabilityEnabled ?? status?.isAvailable;
+        return AdminUser(
+          id: user.id,
+          name: user.name,
+          phone: user.phone,
+          role: user.role,
+          isActive: user.isActive,
+          email: user.email,
+          photoUrl: user.photoUrl,
+          driverAvailability:
+              user.role == ProfileRole.driver ? availability : null,
+          createdAt: user.createdAt,
+          updatedAt: user.updatedAt,
+        );
+      }).toList();
+      controller.add(merged);
+    }
+
+    controller.onListen = () {
+      usersSubscription = usersStream.listen((event) {
+        users = event;
+        emit();
+      });
+      statusSubscription = statusStream.listen((event) {
+        statuses = {
+          for (final snapshot in event) snapshot.driverId: snapshot,
+        };
+        emit();
+      });
+    };
+
+    controller.onCancel = () async {
+      await usersSubscription.cancel();
+      await statusSubscription.cancel();
+      await controller.close();
+    };
+
+    return controller.stream;
+  }
+
+  _DriverAvailabilitySnapshot _mapDriverAvailability(
+    Map<String, dynamic> json,
+    String id,
+  ) {
+    return _DriverAvailabilitySnapshot(
+      driverId: id,
+      availabilityEnabled: json['availabilityEnabled'] as bool?,
+      isAvailable: json['isAvailable'] as bool?,
+    );
+  }
+
+  Future<void> _syncDriverAvailability(AdminUserUpdate update) async {
+    final isDriver = update.role == ProfileRole.driver;
+    final availability = update.driverAvailability;
+    if (!isDriver) {
+      await _firestoreService.setDocument<Map<String, dynamic>>(
+        path: 'driverStatus/${update.id}',
+        value: <String, dynamic>{
+          'availabilityEnabled': false,
+          'isAvailable': false,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        toFirestore: (value) => value,
+        options: SetOptions(merge: true),
+      );
+      return;
+    }
+    if (availability == null) {
+      return;
+    }
+    final statusPayload = <String, dynamic>{
+      'availabilityEnabled': availability,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    if (!availability) {
+      statusPayload['isAvailable'] = false;
+    }
+    await _firestoreService.setDocument<Map<String, dynamic>>(
+      path: 'driverStatus/${update.id}',
+      value: statusPayload,
+      toFirestore: (value) => value,
+      options: SetOptions(merge: true),
+    );
+  }
+
   AdminUserCreationException _mapAuthException(
     FirebaseAuthException error,
     String email,
@@ -179,4 +318,16 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         );
     }
   }
+}
+
+class _DriverAvailabilitySnapshot {
+  const _DriverAvailabilitySnapshot({
+    required this.driverId,
+    required this.availabilityEnabled,
+    required this.isAvailable,
+  });
+
+  final String driverId;
+  final bool? availabilityEnabled;
+  final bool? isAvailable;
 }

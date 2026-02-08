@@ -10,7 +10,6 @@
 - email (string?)
 - photoUrl (string?)
 - isActive (bool)
-- availability (bool, apenas para condutores)
 - discountPercentGlobal (double?)
 - discountPercentByTime (double?)
 - discountPercentByDistance (double?)
@@ -18,8 +17,8 @@
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
-Para condutores, `isActive` e `availability` vivem em `users/{uid}` como fonte de
-verdade.
+Para condutores, `isActive`, `availabilityEnabled` e `isAvailable` vivem em
+`driverStatus/{uid}`.
 
 #### users/{uid}/fcmTokens/{token}
 - token (string)
@@ -52,8 +51,14 @@ Os campos `users/{driverId}.vehicleId` e `vehicles/{vehicleId}.driverId` estão
 **descontinuados** e não devem ser escritos.
 
 ### driverStatus/{driverId}
+- isActive (bool)
+- availabilityEnabled (bool)
 - isAvailable (bool)
+- vehicleId (string?)
 - lastSeenAt (timestamp)
+- currentTripId (string?)
+- isBusy (bool?)
+- lastHeartbeatAlertAt (timestamp?, opcional)
 - updatedAt (timestamp)
 
 Localização do condutor é mantida apenas no Realtime Database em
@@ -103,6 +108,7 @@ Localização do condutor é mantida apenas no Realtime Database em
 ### balances/{clientId}
 - balanceCents (int)
 - debtLimitCents (int, default `-2000`)
+- createdAt (timestamp)
 - updatedAt (timestamp)
 
 ### balance_adjustments/{adjustmentId}
@@ -110,6 +116,7 @@ Localização do condutor é mantida apenas no Realtime Database em
 - adminId (string)
 - deltaCents (int)
 - reason (string)
+- tripId (string?, opcional)
 - createdAt (timestamp)
 
 ### audit/{entryId}
@@ -135,6 +142,7 @@ Localização do condutor é mantida apenas no Realtime Database em
 
 ### trips/{tripId}
 - status (string, ver estados abaixo)
+- isActive (bool)
 - clientId (string)
 - assignedDriverId (string?)
 - vehicleId (string?)
@@ -142,6 +150,8 @@ Localização do condutor é mantida apenas no Realtime Database em
 - declinedByDriverId (string?)
 - driverDeclineReason (string?)
 - assignmentAttempts (int?)
+- reservationId (string?, opcional)
+- finalCostCents (int?, opcional)
 - pickup (map)
   - latitude (double)
   - longitude (double)
@@ -217,6 +227,7 @@ Localização do condutor é mantida apenas no Realtime Database em
   - totalMinutes (int)
   - totalWaitMinutes (int)
   - hasMeteringData (bool)
+  - calculatedFrom (string?, `metering` ou `estimate`)
   - discountBreakdown (map?)
     - discountPercentGlobal (double?)
     - discountPercentByTime (double?)
@@ -227,6 +238,11 @@ Localização do condutor é mantida apenas no Realtime Database em
     - discountDistanceCents (int)
     - discountFixedCentsApplied (int)
     - discountTotalCents (int)
+- rating (map?)
+  - stars (int)
+  - feedback (string?)
+  - clientId (string?)
+  - createdAt (timestamp?)
 - createdAt (timestamp)
 - requestedAt (timestamp)
 - updatedAt (timestamp)
@@ -256,9 +272,16 @@ Localização do condutor é mantida apenas no Realtime Database em
 - longitude (double)
 - timestamp (timestamp)
 
+### trips/{tripId}/driverContactSnapshots/{tripId}
+- driverId (string)
+- name (string)
+- phone (string)
+
 ### reservations/{reservationId}
 - clientId (string)
 - scheduledAt (timestamp)
+- scheduledDayKey (string, `YYYY-MM-DD` em Europe/Lisbon)
+- scheduledMinutesLocal (int?, minutos desde 00:00 no fuso Europe/Lisbon)
 - status (string: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`,
   `completed`)
 - pickup (map)
@@ -273,8 +296,24 @@ Localização do condutor é mantida apenas no Realtime Database em
   - id (string)
   - name (string)
 - assignedDriverId (string?)
+- tripId (string?, opcional)
+- activatedAt (timestamp?, opcional)
+- failedAt (timestamp?, opcional)
+- failureReason (string?, opcional)
 - createdAt (timestamp)
 - updatedAt (timestamp)
+
+### config/cancellation_policy
+- preArrivalFeeCents (int)
+- postArrivalFeeCents (int)
+- noShowFeeCents (int)
+- noShowMinutes (int)
+
+### jobs/{lockId}
+- status (string: `running`, `completed`)
+- scheduledDayKey (string)
+- createdAt (timestamp)
+- releasedAt (timestamp?)
 
 ## Estados da viagem
 
@@ -284,6 +323,9 @@ Localização do condutor é mantida apenas no Realtime Database em
 
 `no_drivers_available`, `driver_declined`, `cancelled_by_client`,
 `cancelled_by_driver` e `no_show` podem surgir conforme o fluxo.
+
+Os estados de `trips.status` e `paymentStatus` são tratados de forma
+**case-insensitive** (a escrita canónica é em maiúsculas).
 
 ## Estratégia de timestamps do servidor
 
@@ -295,8 +337,8 @@ Localização do condutor é mantida apenas no Realtime Database em
 ## Realtime Database
 
 ### driverLocations/{driverId}
-- lat (double)
-- lng (double)
+- l (array<double>, [lat, lng])
+- g (string, geohash)
 - heading (double?)
 - speed (double?)
 - ts (epoch em milissegundos)

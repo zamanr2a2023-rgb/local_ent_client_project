@@ -1,6 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import 'validation/firestore_path_parser.dart';
+import 'validation/firestore_schema_validation_exception.dart';
+import 'validation/firestore_schema_validator.dart';
+import 'validation/firestore_validation_result.dart';
+import 'validation/firestore_write_action.dart';
+
 typedef FromFirestore<T> = T Function(Map<String, dynamic> json);
 typedef ToFirestore<T> = Map<String, dynamic> Function(T value);
 typedef FromFirestoreCollection<T> =
@@ -8,9 +14,10 @@ typedef FromFirestoreCollection<T> =
 typedef TransactionHandler<T> = Future<T> Function(Transaction transaction);
 
 class FirestoreService {
-  FirestoreService(this._firestore);
+  FirestoreService(this._firestore, [this._schemaValidator]);
 
   final FirebaseFirestore _firestore;
+  final FirestoreSchemaValidator? _schemaValidator;
 
   Future<T?> getDocument<T>({
     required String path,
@@ -29,6 +36,14 @@ class FirestoreService {
       return null;
     }
 
+    final validation = _validateRead(path, data);
+    if (validation != null && !validation.isValid) {
+      _logCriticalValidation(path, validation.criticalIssues);
+      return null;
+    }
+    if (validation != null && validation.hasWarnings) {
+      _logWarningValidation(path, validation.warnings);
+    }
     return fromFirestore(data);
   }
 
@@ -39,7 +54,15 @@ class FirestoreService {
     SetOptions? options,
   }) async {
     debugPrint('FirestoreService: a gravar documento em $path.');
-    await _firestore.doc(path).set(toFirestore(value), options);
+    final payload = toFirestore(value);
+    _validateWrite(
+      path: path,
+      data: payload,
+      action: options?.merge == true
+          ? FirestoreWriteAction.merge
+          : FirestoreWriteAction.create,
+    );
+    await _firestore.doc(path).set(payload, options);
   }
 
   Future<List<T>> getCollection<T>({
@@ -53,10 +76,23 @@ class FirestoreService {
       return <T>[];
     }
 
-    return snapshot.docs
-        .where((doc) => doc.data().isNotEmpty)
-        .map((doc) => fromFirestore(doc.data(), doc.id))
-        .toList();
+    final results = <T>[];
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      if (data.isEmpty) {
+        continue;
+      }
+      final validation = _validateRead('$path/${doc.id}', data);
+      if (validation != null && !validation.isValid) {
+        _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
+        continue;
+      }
+      if (validation != null && validation.hasWarnings) {
+        _logWarningValidation('$path/${doc.id}', validation.warnings);
+      }
+      results.add(fromFirestore(data, doc.id));
+    }
+    return results;
   }
 
   Future<List<T>> getCollectionQuery<T>({
@@ -74,10 +110,23 @@ class FirestoreService {
       debugPrint('FirestoreService: coleção filtrada vazia em $path.');
       return <T>[];
     }
-    return snapshot.docs
-        .where((doc) => doc.data().isNotEmpty)
-        .map((doc) => fromFirestore(doc.data(), doc.id))
-        .toList();
+    final results = <T>[];
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      if (data.isEmpty) {
+        continue;
+      }
+      final validation = _validateRead('$path/${doc.id}', data);
+      if (validation != null && !validation.isValid) {
+        _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
+        continue;
+      }
+      if (validation != null && validation.hasWarnings) {
+        _logWarningValidation('$path/${doc.id}', validation.warnings);
+      }
+      results.add(fromFirestore(data, doc.id));
+    }
+    return results;
   }
 
   Future<QuerySnapshot<Map<String, dynamic>>> getCollectionQuerySnapshot({
@@ -89,7 +138,20 @@ class FirestoreService {
   }) async {
     debugPrint('FirestoreService: a obter snapshot de coleção em $path.');
     final collection = _firestore.collection(path);
-    return queryBuilder(collection).get();
+    final snapshot = await queryBuilder(collection).get();
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      if (data.isEmpty) {
+        continue;
+      }
+      final validation = _validateRead('$path/${doc.id}', data);
+      if (validation != null && !validation.isValid) {
+        _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
+      } else if (validation != null && validation.hasWarnings) {
+        _logWarningValidation('$path/${doc.id}', validation.warnings);
+      }
+    }
+    return snapshot;
   }
 
   Stream<List<T>> streamCollection<T>({
@@ -107,10 +169,23 @@ class FirestoreService {
         debugPrint('FirestoreService: coleção vazia em $path.');
         return <T>[];
       }
-      return snapshot.docs
-          .where((doc) => doc.data().isNotEmpty)
-          .map((doc) => fromFirestore(doc.data(), doc.id))
-          .toList();
+      final results = <T>[];
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        if (data.isEmpty) {
+          continue;
+        }
+        final validation = _validateRead('$path/${doc.id}', data);
+        if (validation != null && !validation.isValid) {
+          _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
+          continue;
+        }
+        if (validation != null && validation.hasWarnings) {
+          _logWarningValidation('$path/${doc.id}', validation.warnings);
+        }
+        results.add(fromFirestore(data, doc.id));
+      }
+      return results;
     });
   }
 
@@ -129,6 +204,14 @@ class FirestoreService {
         debugPrint('FirestoreService: documento vazio em $path.');
         return null;
       }
+      final validation = _validateRead(path, data);
+      if (validation != null && !validation.isValid) {
+        _logCriticalValidation(path, validation.criticalIssues);
+        return null;
+      }
+      if (validation != null && validation.hasWarnings) {
+        _logWarningValidation(path, validation.warnings);
+      }
       return fromFirestore(data);
     });
   }
@@ -138,6 +221,11 @@ class FirestoreService {
     required Map<String, dynamic> data,
   }) async {
     debugPrint('FirestoreService: a atualizar documento em $path.');
+    _validateWrite(
+      path: path,
+      data: data,
+      action: FirestoreWriteAction.update,
+    );
     await _firestore.doc(path).update(data);
   }
 
@@ -161,6 +249,18 @@ class FirestoreService {
     return _firestore.runTransaction(action);
   }
 
+  void validateWrite({
+    required String path,
+    required Map<String, dynamic> data,
+    required FirestoreWriteAction action,
+  }) {
+    _validateWrite(
+      path: path,
+      data: data,
+      action: action,
+    );
+  }
+
   DocumentReference<Map<String, dynamic>> document(String path) {
     return _firestore.doc(path);
   }
@@ -168,5 +268,50 @@ class FirestoreService {
   String generateDocumentId(String collectionPath) {
     debugPrint('FirestoreService: a gerar id em $collectionPath.');
     return _firestore.collection(collectionPath).doc().id;
+  }
+
+  FirestoreValidationResult? _validateRead(
+    String path,
+    Map<String, dynamic> data,
+  ) {
+    return _schemaValidator?.validateRead(path: path, data: data);
+  }
+
+  void _validateWrite({
+    required String path,
+    required Map<String, dynamic> data,
+    required FirestoreWriteAction action,
+  }) {
+    if (_schemaValidator == null) {
+      return;
+    }
+    final validation = _schemaValidator.validateWrite(
+      path: path,
+      data: data,
+      action: action,
+    );
+    if (!validation.isValid) {
+      _logCriticalValidation(path, validation.criticalIssues);
+      throw FirestoreSchemaValidationException(
+        path: path,
+        collectionKey: FirestorePathParser.collectionKeyFromPath(path),
+        issues: validation.criticalIssues,
+      );
+    }
+    if (validation.hasWarnings) {
+      _logWarningValidation(path, validation.warnings);
+    }
+  }
+
+  void _logCriticalValidation(String path, List<String> issues) {
+    debugPrint(
+      'FirestoreService: CRITICAL validação falhou em $path: ${issues.join(' | ')}',
+    );
+  }
+
+  void _logWarningValidation(String path, List<String> warnings) {
+    debugPrint(
+      'FirestoreService: validação com avisos em $path: ${warnings.join(' | ')}',
+    );
   }
 }

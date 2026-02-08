@@ -77,4 +77,11 @@ abstract class TripRepository {
     required String driverId,
     TripDateRange? dateRange,
   });
+
+  Future<void> submitTripRating({
+    required String tripId,
+    required int stars,
+    String? feedback,
+    required String clientId,
+  });
 }

@@ -12,6 +12,7 @@ import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
 import '../../domain/entities/admin_user.dart';
+import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../providers/admin_vehicle_action_controller.dart';
 import '../providers/admin_vehicle_action_state.dart';
 import '../providers/admin_vehicle_list_provider.dart';
@@ -115,6 +116,14 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
   }
 
   Widget _buildFleetList(BuildContext context, AppLocalizations l10n) {
+    final authStatus = ref.watch(authStatusProvider).asData?.value;
+    if (authStatus == null || !authStatus.isAvailable) {
+      return _ErrorState(
+        title: l10n.authErrorTitle,
+        actionLabel: l10n.authErrorRetry,
+        onRetry: () => ref.invalidate(authStatusProvider),
+      );
+    }
     final vehiclesAsync = ref.watch(adminVehicleListProvider);
     final vehicleAssignments = ref.watch(vehicleToDriverAssignmentMapProvider);
     final driversAsync = ref.watch(adminDriverUsersProvider);

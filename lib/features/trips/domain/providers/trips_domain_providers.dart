@@ -29,6 +29,7 @@ import '../usecases/check_driver_availability.dart';
 import '../usecases/decline_assigned_trip.dart';
 import '../usecases/build_client_trip_overview.dart';
 import '../usecases/build_client_trip_summary.dart';
+import '../usecases/build_driver_ratings_summary.dart';
 import '../usecases/build_trip_timeline.dart';
 import '../usecases/build_trip_tracking_segments.dart';
 import '../usecases/format_extension_countdown.dart';
@@ -60,6 +61,7 @@ import '../usecases/respond_trip_extension.dart';
 import '../usecases/respond_trip_surcharge.dart';
 import '../usecases/should_request_route_update.dart';
 import '../usecases/start_trip.dart';
+import '../usecases/submit_trip_rating.dart';
 import '../usecases/transition_trip_state.dart';
 import '../usecases/watch_active_trip_for_client.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
@@ -149,6 +151,11 @@ final getTripByIdProvider = Provider<GetTripById>((ref) {
 final buildClientTripSummaryProvider = Provider<BuildClientTripSummary>((ref) {
   return const BuildClientTripSummary();
 });
+
+final buildDriverRatingsSummaryProvider =
+    Provider<BuildDriverRatingsSummary>((ref) {
+      return const BuildDriverRatingsSummary();
+    });
 
 final buildClientTripOverviewProvider = Provider<BuildClientTripOverview>((
   ref,
@@ -373,6 +380,10 @@ final proposeTripSurchargeProvider = Provider<ProposeTripSurcharge>((ref) {
 
 final respondTripSurchargeProvider = Provider<RespondTripSurcharge>((ref) {
   return RespondTripSurcharge(ref.watch(tripRepositoryProvider));
+});
+
+final submitTripRatingProvider = Provider<SubmitTripRating>((ref) {
+  return SubmitTripRating(ref.watch(tripRepositoryProvider));
 });
 
 final transitionTripStateProvider = Provider<TransitionTripState>((ref) {

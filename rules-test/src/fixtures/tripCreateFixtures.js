@@ -4,7 +4,7 @@ export const tripCreateFixtures = [
   {
     label: 'cliente',
     ...roleFixtures.client,
-    shouldAllow: true
+    shouldAllow: false
   },
   {
     label: 'condutor',
@@ -14,6 +14,6 @@ export const tripCreateFixtures = [
   {
     label: 'admin',
     ...roleFixtures.admin,
-    shouldAllow: false
+    shouldAllow: true
   }
 ];

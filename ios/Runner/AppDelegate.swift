@@ -8,7 +8,7 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    if let apiKey = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String,
+    if let apiKey = "AIzaSyDUlRl-fztbs0icNzShKOOYi0DP1XPZ5aQ" as? String,
        !apiKey.isEmpty {
       GMSServices.provideAPIKey(apiKey)
       NSLog("AppDelegate: Google Maps API key configured.")
@@ -23,7 +23,7 @@ import UIKit
       )
       channel.setMethodCallHandler { call, result in
         if call.method == "isGoogleMapsAvailable" {
-          let apiKey = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String
+          let apiKey = "AIzaSyDUlRl-fztbs0icNzShKOOYi0DP1XPZ5aQ" as? String
           let isAvailable = (apiKey?.isEmpty == false)
           if isAvailable {
             NSLog("AppDelegate: Google Maps availability check passed.")

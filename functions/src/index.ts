@@ -7,9 +7,10 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-import { setGlobalOptions } from "firebase-functions";
+import { setGlobalOptions } from "firebase-functions/v2";
 import {
   onDocumentCreated,
+  onDocumentWritten,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -51,35 +52,82 @@ const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
+const DRIVER_LOCATION_STALE_MS = 60 * 1000;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
-const ACTIVE_TRIP_STATUSES = [
+const INACTIVE_TRIP_STATUSES = new Set([
+  "COMPLETED",
+  "CHARGE_APPLIED",
+  "CANCELLED_BY_CLIENT",
+  "CANCELLED_BY_DRIVER",
+  "NO_SHOW",
+  "NO_DRIVERS_AVAILABLE",
+]);
+const VALID_TRIP_STATUSES = new Set([
+  "REQUESTED",
   "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
   "DRIVER_ACCEPTED",
+  "DRIVER_DECLINED",
+  "NO_DRIVERS_AVAILABLE",
   "DRIVER_EN_ROUTE",
   "DRIVER_ARRIVED",
   "IN_TRIP",
   "ARRIVED_DESTINATION",
   "EXTENSION_WINDOW",
-];
+  "COMPLETED",
+  "CHARGE_APPLIED",
+  "CANCELLED_BY_CLIENT",
+  "CANCELLED_BY_DRIVER",
+  "NO_SHOW",
+]);
+const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
+  "CANCELLED_BY_CLIENT",
+  "CANCELLED_BY_DRIVER",
+  "NO_SHOW",
+  "COMPLETED",
+  "CHARGE_APPLIED",
+]);
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
-const USERS_COLLECTION = "users";
-const DRIVER_VEHICLE_ASSIGNMENT_COLLECTION = "driverVehicleAssignments";
+const DRIVER_LOCATION_PATH = "driverLocations";
+const DRIVER_LOCATION_GEOHASH_FIELD = "g";
+const DRIVER_LOCATION_COORDS_FIELD = "l";
+const DRIVER_CANDIDATE_RADIUS_KM = 12;
+const MAX_DRIVER_CANDIDATES = 30;
 
 type Coordinates = {
   latitude: number;
   longitude: number;
 };
 
-type DriverCandidate = {
+type DriverStatusSnapshot = {
+  driverId: string;
+  vehicleId: string | null;
+  lastSeenAt: Date | null;
+  availabilityEnabled: boolean;
+  currentTripId: string | null;
+  isBusy: boolean;
+};
+
+type NearbyDriverCandidate = {
   id: string;
   location: Coordinates;
   distanceKm: number;
 };
 
+type DriverCandidate = NearbyDriverCandidate & {
+  driverStatus: DriverStatusSnapshot;
+};
+
 type DriverVehicleCandidate = DriverCandidate & {
   vehicleId: string;
+};
+
+type GeoQueryBounds = {
+  start: string;
+  end: string;
+  hash: string;
+  precision: number;
 };
 
 type ReservationWindow = {
@@ -109,6 +157,8 @@ type TripPricingSnapshot = {
   perKmCents: number;
   perMinCents: number;
   perWaitMinCents: number;
+  appliedMultiplierId?: string;
+  appliedMultiplier?: number;
   multipliers: Record<string, number>;
   estimatedTotalCents?: number;
 };
@@ -158,7 +208,7 @@ type TripChargeBreakdown = {
   totalMinutes: number;
   totalWaitMinutes: number;
   hasMeteringData: boolean;
-  calculatedFrom: "metering" | "estimate";
+  calculatedFrom: "metering" | "fallback" | "estimate";
 };
 
 type RequestTripPayload = {
@@ -170,7 +220,6 @@ type TripEligibilitySnapshot = {
   balanceCents: number;
   debtLimitCents: number;
 };
-
 
 function parseTimestampToDate(value: unknown): Date | null {
   if (value instanceof admin.firestore.Timestamp) {
@@ -209,7 +258,10 @@ function parseRequestTripPayload(data: unknown): RequestTripPayload {
   const tripId = payload.tripId;
   const tripData = payload.tripData;
   if (typeof tripId !== "string" || tripId.trim().length === 0) {
-    throw new HttpsError("invalid-argument", "Identificador da viagem inválido.");
+    throw new HttpsError(
+      "invalid-argument",
+      "Identificador da viagem inválido.",
+    );
   }
   if (!tripData || typeof tripData !== "object") {
     throw new HttpsError("invalid-argument", "Dados da viagem inválidos.");
@@ -220,23 +272,15 @@ function parseRequestTripPayload(data: unknown): RequestTripPayload {
   };
 }
 
-function extractEstimatedTotalCents(
-  tripData: Record<string, unknown>,
-): number {
+function extractEstimatedTotalCents(tripData: Record<string, unknown>): number {
   const pricingSnapshot = tripData.pricingSnapshot;
   if (!pricingSnapshot || typeof pricingSnapshot !== "object") {
-    throw new HttpsError(
-      "invalid-argument",
-      "Preço estimado em falta.",
-    );
+    throw new HttpsError("invalid-argument", "Preço estimado em falta.");
   }
   const estimatedTotalCents = (pricingSnapshot as Record<string, unknown>)
     .estimatedTotalCents;
   if (typeof estimatedTotalCents !== "number") {
-    throw new HttpsError(
-      "invalid-argument",
-      "Preço estimado inválido.",
-    );
+    throw new HttpsError("invalid-argument", "Preço estimado inválido.");
   }
   return estimatedTotalCents;
 }
@@ -261,10 +305,7 @@ export const requestTrip = onCall(
         tripId,
         clientId,
       });
-      throw new HttpsError(
-        "failed-precondition",
-        "Saldo indisponível.",
-      );
+      throw new HttpsError("failed-precondition", "Saldo indisponível.");
     }
 
     const eligibility = parseTripEligibilitySnapshot(balanceSnapshot.data());
@@ -275,10 +316,7 @@ export const requestTrip = onCall(
         balanceCents: eligibility.balanceCents,
         debtLimitCents: eligibility.debtLimitCents,
       });
-      throw new HttpsError(
-        "failed-precondition",
-        "Saldo insuficiente.",
-      );
+      throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
     if (eligibility.balanceCents < estimatedTotalCents) {
       logger.warn("Trip request rejected: insufficient funds.", {
@@ -287,25 +325,25 @@ export const requestTrip = onCall(
         balanceCents: eligibility.balanceCents,
         estimatedTotalCents,
       });
-      throw new HttpsError(
-        "failed-precondition",
-        "Saldo insuficiente.",
-      );
+      throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
 
-    const tripPayload = {
+    const tripPayload = buildTripCreatePayload({
       clientId,
-      pickup: tripData.pickup,
-      destination: tripData.destination ?? null,
-      transportType: tripData.transportType,
-      pricingSnapshot: tripData.pricingSnapshot,
-      meteringSnapshot: tripData.meteringSnapshot ?? null,
-      assignedDriverId: tripData.assignedDriverId ?? null,
-      vehicleId: tripData.vehicleId ?? null,
+      pickup: tripData.pickup as TripLocationPayload,
+      destination: (tripData.destination as TripLocationPayload) ?? null,
+      transportType: tripData.transportType as TransportTypePayload,
+      pricingSnapshot: tripData.pricingSnapshot as TripPricingSnapshot,
+      meteringSnapshot: (tripData.meteringSnapshot as TripMeteringSnapshot) ?? null,
+      assignedDriverId: (tripData.assignedDriverId as string) ?? null,
+      vehicleId: (tripData.vehicleId as string) ?? null,
       status: "REQUESTED",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
+    });
+    enforceTripCreatePayload({
+      payload: tripPayload,
+      context: "requestTrip",
+      errorCode: "invalid-argument",
+    });
 
     await firestore.runTransaction(async (transaction) => {
       const tripRef = firestore.doc(`trips/${tripId}`);
@@ -315,10 +353,7 @@ export const requestTrip = onCall(
           tripId,
           clientId,
         });
-        throw new HttpsError(
-          "already-exists",
-          "Viagem já existe.",
-        );
+        throw new HttpsError("already-exists", "Viagem já existe.");
       }
       transaction.set(tripRef, tripPayload);
     });
@@ -433,7 +468,9 @@ export const assignDriverOnTripCreation = onDocumentCreated(
 
     const destinationLocation = parseCoordinates(tripData?.destination);
     if (!destinationLocation) {
-      logger.error("Trip destination location missing or invalid.", { tripId });
+      logger.error("Trip destination location missing or invalid.", {
+        tripId,
+      });
       await markTripUnfulfilled(tripId, clientId, "destination_missing");
       return;
     }
@@ -441,7 +478,10 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     logger.info("Finding available drivers for trip.", { tripId });
     const availableDrivers = await fetchAvailableDrivers();
     if (availableDrivers.length === 0) {
-      logger.warn("No available drivers found.", { tripId });
+      logger.warn("No available drivers found.", {
+        tripId,
+        availableDrivers: availableDrivers.length,
+      });
       await markTripUnfulfilled(tripId, clientId, "no_drivers");
       return;
     }
@@ -451,7 +491,10 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       pickupLocation,
     );
     if (candidates.length === 0) {
-      logger.warn("No driver locations available.", { tripId });
+      logger.warn("No driver locations available.", {
+        tripId,
+        availableDrivers: availableDrivers.length,
+      });
       await markTripUnfulfilled(tripId, clientId, "no_locations");
       return;
     }
@@ -467,7 +510,10 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       reservedAssignments: [],
     });
     if (!assignedCandidate) {
-      logger.warn("No available vehicle for trip.", { tripId });
+      logger.warn("No available vehicle for trip.", {
+        tripId,
+        candidates: candidates.length,
+      });
       await markTripUnfulfilled(tripId, clientId, "no_vehicles");
       return;
     }
@@ -479,13 +525,136 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       distanceKm: assignedCandidate.distanceKm,
     });
 
+    const [driverSummary, vehicleSummary] = await Promise.all([
+      fetchDriverSummary(assignedCandidate.id),
+      fetchVehicleSummary(assignedCandidate.vehicleId),
+    ]);
+
     const tripRef = firestore.doc(`trips/${tripId}`);
-    await tripRef.update({
+    const tripUpdatePayload = {
       assignedDriverId: assignedCandidate.id,
       vehicleId: assignedCandidate.vehicleId,
+      ...(driverSummary ? { driverSummary } : {}),
+      ...(vehicleSummary ? { vehicleSummary } : {}),
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceTripUpdatePayload({
+      payload: tripUpdatePayload,
+      context: "assignDriverOnTripCreation",
+    });
+    await tripRef.update(tripUpdatePayload);
+  },
+);
+
+async function fetchDriverSummary(
+  driverId: string,
+): Promise<Record<string, unknown> | null> {
+  try {
+    const snapshot = await firestore.doc(`users/${driverId}`).get();
+    if (!snapshot.exists) {
+      return null;
+    }
+    const data = snapshot.data() ?? {};
+    const name =
+      typeof data.name === "string" ? data.name.trim() : "";
+    const photoUrl =
+      typeof data.photoUrl === "string" ? data.photoUrl.trim() : "";
+    if (!name && !photoUrl) {
+      return null;
+    }
+    return {
+      ...(name ? { displayName: name } : {}),
+      ...(photoUrl ? { photoUrl } : {}),
+    };
+  } catch (error) {
+    logger.warn("Failed to fetch driver summary.", { driverId, error });
+    return null;
+  }
+}
+
+async function fetchVehicleSummary(
+  vehicleId?: string | null,
+): Promise<Record<string, unknown> | null> {
+  if (!vehicleId) {
+    return null;
+  }
+  try {
+    const snapshot = await firestore.doc(`vehicles/${vehicleId}`).get();
+    if (!snapshot.exists) {
+      return null;
+    }
+    const data = snapshot.data() ?? {};
+    const plate =
+      typeof data.plate === "string" ? data.plate.trim() : "";
+    if (!plate) {
+      return null;
+    }
+    return { plate };
+  } catch (error) {
+    logger.warn("Failed to fetch vehicle summary.", { vehicleId, error });
+    return null;
+  }
+}
+
+export const syncDriverVehicleAssignment = onDocumentWritten(
+  {
+    document: "driverVehicleAssignments/{driverId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const driverId = event.params.driverId;
+    const afterData = event.data?.after?.data();
+    const driverStatusRef = firestore.doc(
+      `${DRIVER_STATUS_COLLECTION}/${driverId}`,
+    );
+
+    if (!afterData) {
+      const statusPayload = {
+        vehicleId: admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: statusPayload,
+        context: "syncDriverVehicleAssignment.remove",
+      });
+      await driverStatusRef.set(statusPayload, { merge: true });
+      logger.info("Driver vehicle assignment removed; status cleared.", {
+        driverId,
+      });
+      return;
+    }
+
+    const vehicleId = afterData.vehicleId?.toString() ?? "";
+    if (!vehicleId) {
+      const statusPayload = {
+        vehicleId: admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: statusPayload,
+        context: "syncDriverVehicleAssignment.missingVehicleId",
+      });
+      await driverStatusRef.set(statusPayload, { merge: true });
+      logger.warn("Driver assignment missing vehicleId; status cleared.", {
+        driverId,
+      });
+      return;
+    }
+
+    const statusPayload = {
+      vehicleId,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceDriverStatusPayload({
+      payload: statusPayload,
+      context: "syncDriverVehicleAssignment",
+    });
+    await driverStatusRef.set(statusPayload, { merge: true });
+    logger.info("Driver status vehicleId synced.", {
+      driverId,
+      vehicleId,
     });
   },
 );
@@ -508,13 +677,54 @@ export const handleTripStatusUpdates = onDocumentUpdated(
       return;
     }
     const tripId = event.params.tripId;
+    const tripRef = event.data?.after.ref;
+    const shouldBeActive = isTripActiveStatus(afterStatus);
+    const wasActive = isTripActiveStatus(beforeStatus);
+    const currentIsActive =
+      typeof afterData.isActive === "boolean" ? afterData.isActive : null;
+    if (currentIsActive !== shouldBeActive && tripRef) {
+      logger.info("Updating trip isActive based on status change.", {
+        tripId,
+        beforeStatus,
+        afterStatus,
+        isActive: shouldBeActive,
+      });
+      const tripUpdatePayload = {
+        isActive: shouldBeActive,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: tripUpdatePayload,
+        context: "handleTripStatusUpdates.isActive",
+      });
+      await tripRef.update(tripUpdatePayload);
+    }
     const clientId = afterData.clientId?.toString();
     const assignedDriverId = afterData.assignedDriverId?.toString();
+    const previousDriverId = beforeData?.assignedDriverId?.toString();
+    const vehicleId = afterData.vehicleId?.toString();
+
+    if (shouldBeActive && assignedDriverId) {
+      if (!wasActive || previousDriverId !== assignedDriverId) {
+        await updateDriverTripState({
+          tripId,
+          driverId: assignedDriverId,
+          vehicleId,
+          isBusy: true,
+        });
+      }
+    } else if (!shouldBeActive && wasActive && previousDriverId) {
+      await updateDriverTripState({
+        tripId,
+        driverId: previousDriverId,
+        vehicleId,
+        isBusy: false,
+      });
+    }
 
     if (afterStatus === "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
       logger.info("Trip assigned to driver, notifying.", { tripId });
       await notifyAssignedDriverForTrip({ tripId, tripData: afterData });
-      await waitForDriverAcceptance(tripId, clientId);
       return;
     }
 
@@ -538,6 +748,23 @@ export const handleTripStatusUpdates = onDocumentUpdated(
         await markTripNoDriversAvailable(tripId, clientId, "no_drivers");
       }
     }
+
+    if (AVAILABILITY_RESTORE_TRIP_STATUSES.has(afterStatus)) {
+      const availabilityDriverId = assignedDriverId ?? previousDriverId ?? "";
+      if (!availabilityDriverId) {
+        logger.warn("Cancelled trip missing driver for availability restore.", {
+          tripId,
+          afterStatus,
+        });
+        return;
+      }
+      logger.info("Restoring driver availability after trip cancellation.", {
+        tripId,
+        driverId: availabilityDriverId,
+        afterStatus,
+      });
+      await updateDriverAvailability(availabilityDriverId, true);
+    }
   },
 );
 
@@ -559,9 +786,7 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
     const beforePaymentStatus = normalizePaymentStatus(
       beforeData?.paymentStatus,
     );
-    const afterPaymentStatus = normalizePaymentStatus(
-      afterData?.paymentStatus,
-    );
+    const afterPaymentStatus = normalizePaymentStatus(afterData?.paymentStatus);
     const shouldFinalize =
       afterStatus === "COMPLETED" &&
       (beforeStatus !== "COMPLETED" ||
@@ -665,7 +890,10 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
     }
 
     const now = new Date();
-    if (now.getTime() - extensionWindowAt.getTime() < TRIP_EXTENSION_WINDOW_MS) {
+    if (
+      now.getTime() - extensionWindowAt.getTime() <
+      TRIP_EXTENSION_WINDOW_MS
+    ) {
       return;
     }
 
@@ -696,7 +924,7 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
 
         const eventSnapshot = await transaction.get(eventRef);
 
-        transaction.update(tripRef, {
+        const tripUpdatePayload = {
           status: "COMPLETED",
           completedAt: admin.firestore.FieldValue.serverTimestamp(),
           paymentStatus: "PENDING",
@@ -704,16 +932,26 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
           paymentPaidAt: admin.firestore.FieldValue.delete(),
           paymentFailedAt: admin.firestore.FieldValue.delete(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceTripUpdatePayload({
+          payload: tripUpdatePayload,
+          context: "autoCompleteExtensionWindow",
         });
+        transaction.update(tripRef, tripUpdatePayload);
 
         if (!eventSnapshot.exists) {
-          transaction.set(eventRef, {
+          const eventPayload = {
             fromState: "extension_window",
             toState: "completed",
             actorId: "system",
             eventType: "state_transition",
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          };
+          enforceTripEventPayload({
+            payload: eventPayload,
+            context: "autoCompleteExtensionWindow",
           });
+          transaction.set(eventRef, eventPayload);
         }
       });
     } catch (error) {
@@ -730,6 +968,7 @@ export const activateReservationsForDay = onSchedule(
     schedule: "0 5 * * *",
     timeZone: RESERVATION_ACTIVATION_TIMEZONE,
     region: "europe-west1",
+    maxInstances: 1,
   },
   async () => {
     const now = new Date();
@@ -740,165 +979,216 @@ export const activateReservationsForDay = onSchedule(
       return;
     }
 
+    const scheduledDayKey = buildScheduledDayKey(
+      now,
+      RESERVATION_ACTIVATION_TIMEZONE,
+    );
+    const lockRef = firestore
+      .collection("jobs")
+      .doc(`activateReservations_${scheduledDayKey}`);
+    const lockClaimed = await firestore.runTransaction(async (transaction) => {
+      const lockSnapshot = await transaction.get(lockRef);
+      if (lockSnapshot.exists) {
+        return false;
+      }
+
+      transaction.set(lockRef, {
+        status: "running",
+        scheduledDayKey,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      return true;
+    });
+    if (!lockClaimed) {
+      logger.info("Reservation activation lock already claimed.", {
+        scheduledDayKey,
+        lockPath: lockRef.path,
+      });
+      return;
+    }
+
+    logger.info("Reservation activation lock claimed.", {
+      scheduledDayKey,
+      lockPath: lockRef.path,
+    });
+
     const bounds = getLocalDayBounds(now, RESERVATION_ACTIVATION_TIMEZONE);
     logger.info("Activating reservations for day.", {
+      scheduledDayKey,
       start: bounds.start.toISOString(),
       end: bounds.end.toISOString(),
     });
 
-    const snapshot = await firestore
-      .collection("reservations")
-      .where("status", "==", "scheduled")
-      .where(
-        "scheduledAt",
-        ">=",
-        admin.firestore.Timestamp.fromDate(bounds.start),
-      )
-      .where("scheduledAt", "<", admin.firestore.Timestamp.fromDate(bounds.end))
-      .get();
+    try {
+      const snapshot = await firestore
+        .collection("reservations")
+        .where("status", "==", "scheduled")
+        .where("scheduledDayKey", "==", scheduledDayKey)
+        .get();
 
-    if (snapshot.empty) {
-      logger.info("No reservations scheduled for activation window.");
-      return;
-    }
-
-    const availableDrivers = await fetchAvailableDrivers();
-    if (availableDrivers.length === 0) {
-      logger.warn("No available drivers found.", {
-        reservations: snapshot.size,
-      });
-      await Promise.all(
-        snapshot.docs.map((doc) =>
-          markReservationFailed({
-            reservationId: doc.id,
-            clientId: doc.data().clientId?.toString(),
-            reason: "no_available_resources",
-          }),
-        ),
-      );
-      return;
-    }
-
-    const reservedAssignments: ReservedAssignment[] = [];
-
-    const tariffSnapshot = await fetchCurrentTariffSnapshot();
-    for (const doc of snapshot.docs) {
-      const reservationId = doc.id;
-      const reservationData = doc.data();
-      const clientId = reservationData.clientId?.toString();
-      if (!clientId) {
-        logger.error("Reservation missing clientId.", { reservationId });
-        await markReservationFailed({
-          reservationId,
-          clientId: undefined,
-          reason: "missing_client",
-        });
-        continue;
+      if (snapshot.empty) {
+        logger.info("No reservations scheduled for activation window.");
+        return;
       }
 
-      const pickup = parseTripLocation(reservationData.pickup);
-      const destination = parseTripLocation(reservationData.destination);
-      const transportType = parseTransportType(reservationData.transportType);
-      if (!pickup || !destination || !transportType) {
-        logger.error("Reservation missing route data.", {
-          reservationId,
-          hasPickup: Boolean(pickup),
-          hasDestination: Boolean(destination),
-          hasTransport: Boolean(transportType),
+      const availableDrivers = await fetchAvailableDrivers();
+      if (availableDrivers.length === 0) {
+        logger.warn("No available drivers found.", {
+          reservations: snapshot.size,
         });
-        await markReservationFailed({
-          reservationId,
-          clientId,
-          reason: "missing_route",
-        });
-        continue;
-      }
-
-      const scheduledAt = reservationData.scheduledAt?.toDate?.();
-      if (!(scheduledAt instanceof Date)) {
-        logger.error("Reservation missing scheduledAt.", { reservationId });
-        await markReservationFailed({
-          reservationId,
-          clientId,
-          reason: "missing_schedule",
-        });
-        continue;
-      }
-
-      try {
-        const reservationWindow = buildReservationWindow({
-          start: scheduledAt,
-          pickup,
-          destination,
-        });
-        const candidates = await resolveDriverCandidates(
-          availableDrivers,
-          pickup,
+        await Promise.all(
+          snapshot.docs.map((doc) =>
+            markReservationFailed({
+              reservationId: doc.id,
+              clientId: doc.data().clientId?.toString(),
+              reason: "no_available_resources",
+            }),
+          ),
         );
-        if (candidates.length === 0) {
-          logger.warn("No driver locations available for reservation.", {
+        return;
+      }
+
+      const reservedAssignments: ReservedAssignment[] = [];
+
+      const tariffSnapshot = await fetchCurrentTariffSnapshot();
+      for (const doc of snapshot.docs) {
+        const reservationId = doc.id;
+        const reservationData = doc.data();
+        const clientId = reservationData.clientId?.toString();
+        if (!clientId) {
+          logger.error("Reservation missing clientId.", { reservationId });
+          await markReservationFailed({
             reservationId,
+            clientId: undefined,
+            reason: "missing_client",
+          });
+          continue;
+        }
+
+        const pickup = parseTripLocation(reservationData.pickup);
+        const destination = parseTripLocation(reservationData.destination);
+        const transportType = parseTransportType(reservationData.transportType);
+        if (!pickup || !destination || !transportType) {
+          logger.error("Reservation missing route data.", {
+            reservationId,
+            hasPickup: Boolean(pickup),
+            hasDestination: Boolean(destination),
+            hasTransport: Boolean(transportType),
           });
           await markReservationFailed({
             reservationId,
             clientId,
-            reason: "no_available_resources",
+            reason: "missing_route",
           });
           continue;
         }
-        const assignment = await selectDriverVehicleCandidate({
-          candidates,
-          window: reservationWindow,
-          reservedAssignments,
-        });
-        if (!assignment) {
-          logger.warn("No available driver/vehicle for reservation.", {
+
+        const scheduledAt = reservationData.scheduledAt?.toDate?.();
+        if (!(scheduledAt instanceof Date)) {
+          logger.error("Reservation missing scheduledAt.", { reservationId });
+          await markReservationFailed({
             reservationId,
+            clientId,
+            reason: "missing_schedule",
+          });
+          continue;
+        }
+
+        try {
+          const reservationWindow = buildReservationWindow({
+            start: scheduledAt,
+            pickup,
+            destination,
+          });
+          const candidates = await resolveDriverCandidates(
+            availableDrivers,
+            pickup,
+          );
+          if (candidates.length === 0) {
+            logger.warn("No driver locations available for reservation.", {
+              reservationId,
+            });
+            await markReservationFailed({
+              reservationId,
+              clientId,
+              reason: "no_available_resources",
+            });
+            continue;
+          }
+          const assignment = await selectDriverVehicleCandidate({
+            candidates,
+            window: reservationWindow,
+            reservedAssignments,
+          });
+          if (!assignment) {
+            logger.warn("No available driver/vehicle for reservation.", {
+              reservationId,
+            });
+            await markReservationFailed({
+              reservationId,
+              clientId,
+              reason: "no_available_resources",
+            });
+            continue;
+          }
+          const tripId = await createTripFromReservation({
+            reservationId,
+            clientId,
+            pickup,
+            destination,
+            transportType,
+            tariffSnapshot,
+            assignedDriverId: assignment.id,
+            vehicleId: assignment.vehicleId,
+          });
+          if (!tripId) {
+            logger.info("Reservation activation skipped.", {
+              reservationId,
+              clientId,
+            });
+            continue;
+          }
+          reservedAssignments.push({
+            driverId: assignment.id,
+            vehicleId: assignment.vehicleId,
+            window: reservationWindow,
+          });
+          logger.info("Reservation activated into trip.", {
+            reservationId,
+            tripId,
+            clientId,
+          });
+        } catch (error) {
+          logger.error("Failed to activate reservation into trip.", {
+            reservationId,
+            clientId,
+            error,
           });
           await markReservationFailed({
             reservationId,
             clientId,
-            reason: "no_available_resources",
+            reason: "trip_creation_failed",
           });
-          continue;
         }
-        const tripId = await createTripFromReservation({
-          reservationId,
-          clientId,
-          pickup,
-          destination,
-          transportType,
-          tariffSnapshot,
-          assignedDriverId: assignment.id,
-          vehicleId: assignment.vehicleId,
-        });
-        if (!tripId) {
-          logger.info("Reservation activation skipped.", {
-            reservationId,
-            clientId,
-          });
-          continue;
-        }
-        reservedAssignments.push({
-          driverId: assignment.id,
-          vehicleId: assignment.vehicleId,
-          window: reservationWindow,
-        });
-        logger.info("Reservation activated into trip.", {
-          reservationId,
-          tripId,
-          clientId,
+      }
+    } finally {
+      try {
+        await lockRef.set(
+          {
+            status: "completed",
+            releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+        logger.info("Reservation activation lock released.", {
+          scheduledDayKey,
+          lockPath: lockRef.path,
         });
       } catch (error) {
-        logger.error("Failed to activate reservation into trip.", {
-          reservationId,
-          clientId,
+        logger.error("Failed to release reservation activation lock.", {
+          scheduledDayKey,
+          lockPath: lockRef.path,
           error,
-        });
-        await markReservationFailed({
-          reservationId,
-          clientId,
-          reason: "trip_creation_failed",
         });
       }
     }
@@ -1053,7 +1343,10 @@ export const sendScheduledEventNotifications = onSchedule(
         continue;
       }
 
-      if (!reminderEvaluation.shouldSend30 && !reminderEvaluation.shouldSend15) {
+      if (
+        !reminderEvaluation.shouldSend30 &&
+        !reminderEvaluation.shouldSend15
+      ) {
         continue;
       }
 
@@ -1158,45 +1451,71 @@ export const monitorDriverHeartbeat = onSchedule(
         data: { driverId },
       });
 
-      await firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`).set(
-        {
-          lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+      const statusPayload = {
+        lastHeartbeatAlertAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: statusPayload,
+        context: "driverHeartbeatAlert",
+      });
+      await firestore
+        .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
+        .set(statusPayload, { merge: true });
     }
   },
 );
 
-async function fetchAvailableDrivers(): Promise<string[]> {
-  const eligibleDriverIds = await fetchEligibleDriverIds();
-  if (eligibleDriverIds.length === 0) {
-    logger.info("No eligible drivers found for availability check.");
+async function fetchAvailableDrivers(): Promise<DriverStatusSnapshot[]> {
+  const snapshot = await firestore
+    .collection(DRIVER_STATUS_COLLECTION)
+    .where("isAvailable", "==", true)
+    .get();
+
+  if (snapshot.empty) {
+    logger.info("No available drivers found for availability check.");
     return [];
   }
 
-  const snapshots = await fetchDriverStatusSnapshots({
-    driverIds: eligibleDriverIds,
-    queryBuilder: (collection) => collection.where("isAvailable", "==", true),
+  let inactiveCount = 0;
+  let availabilityDisabledCount = 0;
+  const drivers = snapshot.docs.flatMap((doc) => {
+    const data = doc.data() ?? {};
+    if (data.isActive === false) {
+      inactiveCount += 1;
+      return [];
+    }
+    if (data.availabilityEnabled === false) {
+      availabilityDisabledCount += 1;
+      return [];
+    }
+    const vehicleId =
+      typeof data.vehicleId === "string" ? data.vehicleId : null;
+    const currentTripId =
+      typeof data.currentTripId === "string" ? data.currentTripId : null;
+    const isBusy = data.isBusy === true || currentTripId !== null;
+    return {
+      driverId: doc.id,
+      vehicleId,
+      lastSeenAt: parseTimestampToDate(data.lastSeenAt),
+      availabilityEnabled: data.availabilityEnabled === true,
+      currentTripId,
+      isBusy,
+    };
   });
-  const driverIds = snapshots.flatMap((snapshot) =>
-    snapshot.docs.map((doc) => doc.id),
-  );
-
   logger.info("Available drivers fetched.", {
-    eligibleCount: eligibleDriverIds.length,
-    availableCount: driverIds.length,
+    availableCount: drivers.length,
+    inactiveFiltered: inactiveCount,
+    availabilityDisabledFiltered: availabilityDisabledCount,
   });
-  return driverIds;
+  return drivers;
 }
 
 async function fetchEligibleDriverIds(): Promise<string[]> {
   const snapshot = await firestore
-    .collection(USERS_COLLECTION)
-    .where("role", "==", "driver")
+    .collection(DRIVER_STATUS_COLLECTION)
     .where("isActive", "==", true)
-    .where("availability", "==", true)
+    .where("availabilityEnabled", "==", true)
     .get();
 
   if (snapshot.empty) {
@@ -1240,24 +1559,193 @@ function splitIntoChunks<T>(items: T[], size: number): T[][] {
   return chunks;
 }
 
+const GEOHASH_BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
+const GEOHASH_NEIGHBORS = {
+  right: {
+    even: "bc01fg45238967deuvhjyznpkmstqrwx",
+    odd: "p0r21436x8zb9dcf5h7kjnmqesgutwvy",
+  },
+  left: {
+    even: "238967debc01fg45kmstqrwxuvhjyznp",
+    odd: "14365h7k9dcfesgujnmqp0r2twvyx8zb",
+  },
+  top: {
+    even: "p0r21436x8zb9dcf5h7kjnmqesgutwvy",
+    odd: "bc01fg45238967deuvhjyznpkmstqrwx",
+  },
+  bottom: {
+    even: "14365h7k9dcfesgujnmqp0r2twvyx8zb",
+    odd: "238967debc01fg45kmstqrwxuvhjyznp",
+  },
+} as const;
+const GEOHASH_BORDERS = {
+  right: { even: "bcfguvyz", odd: "prxz" },
+  left: { even: "0145hjnp", odd: "028b" },
+  top: { even: "prxz", odd: "bcfguvyz" },
+  bottom: { even: "028b", odd: "0145hjnp" },
+} as const;
+
+function buildGeohashQueryBounds(
+  pickup: Coordinates,
+  radiusKm: number,
+): GeoQueryBounds[] {
+  const precision = precisionForRadiusKm(radiusKm);
+  const hash = encodeGeohash({
+    latitude: pickup.latitude,
+    longitude: pickup.longitude,
+    precision,
+  });
+  const hashes = new Set([hash, ...geohashNeighbors(hash)]);
+  return Array.from(hashes).map((candidateHash) => ({
+    start: candidateHash,
+    end: `${candidateHash}\uf8ff`,
+    hash: candidateHash,
+    precision,
+  }));
+}
+
+function geohashNeighbors(hash: string): string[] {
+  const north = calculateAdjacent(hash, "top");
+  const south = calculateAdjacent(hash, "bottom");
+  const east = calculateAdjacent(hash, "right");
+  const west = calculateAdjacent(hash, "left");
+  return [
+    north,
+    south,
+    east,
+    west,
+    calculateAdjacent(north, "right"),
+    calculateAdjacent(north, "left"),
+    calculateAdjacent(south, "right"),
+    calculateAdjacent(south, "left"),
+  ].filter((neighbor) => neighbor.length > 0);
+}
+
+function calculateAdjacent(
+  hash: string,
+  direction: "right" | "left" | "top" | "bottom",
+): string {
+  if (!hash) {
+    return "";
+  }
+  const lowerHash = hash.toLowerCase();
+  const type = lowerHash.length % 2 === 0 ? "even" : "odd";
+  const lastChar = lowerHash[lowerHash.length - 1];
+  let base = lowerHash.slice(0, -1);
+  if (GEOHASH_BORDERS[direction][type].includes(lastChar) && base.length > 0) {
+    base = calculateAdjacent(base, direction);
+  }
+  const neighborIndex = GEOHASH_NEIGHBORS[direction][type].indexOf(lastChar);
+  if (neighborIndex < 0) {
+    return base;
+  }
+  return base + GEOHASH_BASE32[neighborIndex];
+}
+
+function encodeGeohash(params: {
+  latitude: number;
+  longitude: number;
+  precision: number;
+}): string {
+  const { latitude, longitude, precision } = params;
+  let latMin = -90.0;
+  let latMax = 90.0;
+  let lonMin = -180.0;
+  let lonMax = 180.0;
+  let isEven = true;
+  let bit = 0;
+  let ch = 0;
+  let hash = "";
+  while (hash.length < precision) {
+    if (isEven) {
+      const mid = (lonMin + lonMax) / 2;
+      if (longitude >= mid) {
+        ch |= 1 << (4 - bit);
+        lonMin = mid;
+      } else {
+        lonMax = mid;
+      }
+    } else {
+      const mid = (latMin + latMax) / 2;
+      if (latitude >= mid) {
+        ch |= 1 << (4 - bit);
+        latMin = mid;
+      } else {
+        latMax = mid;
+      }
+    }
+    isEven = !isEven;
+    if (bit < 4) {
+      bit += 1;
+    } else {
+      hash += GEOHASH_BASE32[ch];
+      bit = 0;
+      ch = 0;
+    }
+  }
+  return hash;
+}
+
+function precisionForRadiusKm(radiusKm: number): number {
+  const precisionToKm = new Map<number, number>([
+    [1, 5000],
+    [2, 1250],
+    [3, 156],
+    [4, 39.1],
+    [5, 4.89],
+    [6, 1.22],
+    [7, 0.153],
+    [8, 0.0382],
+    [9, 0.00477],
+  ]);
+  const targetKm = radiusKm * 2;
+  let selectedPrecision = 1;
+  for (const [precision, km] of precisionToKm.entries()) {
+    if (km >= targetKm) {
+      selectedPrecision = precision;
+    } else {
+      break;
+    }
+  }
+  return selectedPrecision;
+}
+
 async function resolveDriverCandidates(
-  driverIds: string[],
+  availableDrivers: DriverStatusSnapshot[],
   pickup: Coordinates,
 ): Promise<DriverCandidate[]> {
-  const candidates: DriverCandidate[] = [];
-  await Promise.all(
-    driverIds.map(async (driverId) => {
-      const location = await fetchDriverLocation(driverId);
-      if (!location) {
-        return;
-      }
-      const distanceKm = calculateDistanceKm(pickup, location);
-      candidates.push({ id: driverId, location, distanceKm });
-    }),
-  );
+  const nearbyCandidates = await fetchNearbyDriverCandidates({
+    pickup,
+    radiusKm: DRIVER_CANDIDATE_RADIUS_KM,
+  });
+  if (nearbyCandidates.length === 0) {
+    return [];
+  }
 
-  candidates.sort((a, b) => a.distanceKm - b.distanceKm);
-  return candidates;
+  const availableDriverMap = new Map(
+    availableDrivers.map((driver) => [driver.driverId, driver]),
+  );
+  const filteredCandidates = nearbyCandidates.flatMap((candidate) => {
+    const driverStatus = availableDriverMap.get(candidate.id);
+    if (!driverStatus) {
+      return [];
+    }
+    return [{ ...candidate, driverStatus }];
+  });
+  if (filteredCandidates.length !== nearbyCandidates.length) {
+    logger.info("Filtered candidates by driverStatus availability.", {
+      before: nearbyCandidates.length,
+      after: filteredCandidates.length,
+    });
+  }
+  filteredCandidates.sort((a, b) => a.distanceKm - b.distanceKm);
+  if (filteredCandidates.length > MAX_DRIVER_CANDIDATES) {
+    logger.info("Limiting candidates to closest drivers.", {
+      total: filteredCandidates.length,
+      limitedTo: MAX_DRIVER_CANDIDATES,
+    });
+  }
+  return filteredCandidates.slice(0, MAX_DRIVER_CANDIDATES);
 }
 
 async function selectDriverVehicleCandidate(params: {
@@ -1266,26 +1754,36 @@ async function selectDriverVehicleCandidate(params: {
   reservedAssignments: ReservedAssignment[];
 }): Promise<DriverVehicleCandidate | null> {
   const { candidates, window, reservedAssignments } = params;
+  let missingVehicleCount = 0;
+  let busyCount = 0;
+  let reservedCount = 0;
+  let reservationConflictCount = 0;
   for (const candidate of candidates) {
-    const vehicleId = await fetchActiveVehicleIdForDriver(candidate.id);
+    const { driverStatus } = candidate;
+    const vehicleId = driverStatus.vehicleId;
     if (!vehicleId) {
+      missingVehicleCount += 1;
       logger.info("Driver missing active vehicle assignment.", {
         driverId: candidate.id,
+      });
+      continue;
+    }
+    if (driverStatus.isBusy || driverStatus.currentTripId) {
+      busyCount += 1;
+      logger.info("Driver currently marked busy, skipping.", {
+        driverId: candidate.id,
+        currentTripId: driverStatus.currentTripId,
       });
       continue;
     }
     if (
       isReservedInMemory(reservedAssignments, candidate.id, vehicleId, window)
     ) {
+      reservedCount += 1;
       logger.info("Driver or vehicle already reserved in activation batch.", {
         driverId: candidate.id,
         vehicleId,
       });
-      continue;
-    }
-    const hasActiveTrip = await hasActiveTripForVehicle(vehicleId);
-    if (hasActiveTrip) {
-      logger.info("Vehicle has active trip, skipping.", { vehicleId });
       continue;
     }
     const hasReservationConflict = await hasOverlappingReservations({
@@ -1293,6 +1791,7 @@ async function selectDriverVehicleCandidate(params: {
       window,
     });
     if (hasReservationConflict) {
+      reservationConflictCount += 1;
       logger.info("Driver has overlapping reservation window.", {
         driverId: candidate.id,
       });
@@ -1300,59 +1799,81 @@ async function selectDriverVehicleCandidate(params: {
     }
     return { ...candidate, vehicleId };
   }
-  return null;
-}
-
-async function fetchDriverLocation(
-  driverId: string,
-): Promise<Coordinates | null> {
-  const realtimeSnapshot = await realtimeDb
-    .ref(`driverLocations/${driverId}`)
-    .get();
-  const realtimeData = realtimeSnapshot.val();
-  const realtimeLocation = parseCoordinates(realtimeData);
-  if (realtimeLocation) {
-    return realtimeLocation;
-  }
-  logger.warn("Driver location missing in RTDB.", { driverId });
-  return null;
-}
-
-async function fetchActiveVehicleIdForDriver(
-  driverId: string,
-): Promise<string | null> {
-  const assignmentSnapshot = await firestore
-    .doc(`${DRIVER_VEHICLE_ASSIGNMENT_COLLECTION}/${driverId}`)
-    .get();
-  const assignmentVehicleId = assignmentSnapshot.data()?.vehicleId;
-  if (typeof assignmentVehicleId !== "string" || assignmentVehicleId.length === 0) {
-    logger.info("Driver missing vehicle assignment.", { driverId });
-    return null;
-  }
-
-  const vehicleSnapshot = await firestore
-    .doc(`vehicles/${assignmentVehicleId}`)
-    .get();
-  const vehicleData = vehicleSnapshot.data();
-  if (vehicleData?.isActive === true) {
-    return assignmentVehicleId;
-  }
-
-  logger.info("Assigned vehicle inactive or missing.", {
-    driverId,
-    vehicleId: assignmentVehicleId,
+  logger.warn("No driver vehicle candidate available after filtering.", {
+    totalCandidates: candidates.length,
+    missingVehicleCount,
+    busyCount,
+    reservedCount,
+    reservationConflictCount,
   });
   return null;
 }
 
-async function hasActiveTripForVehicle(vehicleId: string): Promise<boolean> {
-  const snapshot = await firestore
-    .collection("trips")
-    .where("vehicleId", "==", vehicleId)
-    .where("status", "in", ACTIVE_TRIP_STATUSES)
-    .limit(1)
-    .get();
-  return !snapshot.empty;
+async function fetchNearbyDriverCandidates(params: {
+  pickup: Coordinates;
+  radiusKm: number;
+}): Promise<NearbyDriverCandidate[]> {
+  const { pickup, radiusKm } = params;
+  const bounds = buildGeohashQueryBounds(pickup, radiusKm);
+  logger.info("Querying RTDB driver locations by geohash bounds.", {
+    radiusKm,
+    bounds: bounds.length,
+  });
+  const snapshots = await Promise.all(
+    bounds.map((bound) =>
+      realtimeDb
+        .ref(DRIVER_LOCATION_PATH)
+        .orderByChild(DRIVER_LOCATION_GEOHASH_FIELD)
+        .startAt(bound.start)
+        .endAt(bound.end)
+        .get(),
+    ),
+  );
+
+  const candidates = new Map<string, NearbyDriverCandidate>();
+  for (const snapshot of snapshots) {
+    snapshot.forEach((childSnapshot) => {
+      const driverId = childSnapshot.key;
+      if (!driverId) {
+        return;
+      }
+      const payload = childSnapshot.val();
+      const locationTimestamp = parseLocationTimestamp(payload);
+      if (locationTimestamp !== null) {
+        const ageMs = Date.now() - locationTimestamp;
+        if (ageMs > DRIVER_LOCATION_STALE_MS) {
+          logger.info("Discarding driver candidate due to stale location.", {
+            driverId,
+            ageMs,
+            cutoffMs: DRIVER_LOCATION_STALE_MS,
+            locationTimestamp,
+          });
+          return;
+        }
+      }
+      const location = parseCoordinates(payload);
+      if (!location) {
+        logger.warn("Driver location missing coordinates in RTDB.", {
+          driverId,
+        });
+        return;
+      }
+      const distanceKm = calculateDistanceKm(pickup, location);
+      if (distanceKm > radiusKm) {
+        return;
+      }
+      const existing = candidates.get(driverId);
+      if (!existing || distanceKm < existing.distanceKm) {
+        candidates.set(driverId, { id: driverId, location, distanceKm });
+      }
+    });
+  }
+
+  const results = Array.from(candidates.values());
+  logger.info("Driver candidates collected from RTDB.", {
+    count: results.length,
+  });
+  return results;
 }
 
 async function hasOverlappingReservations(params: {
@@ -1360,21 +1881,15 @@ async function hasOverlappingReservations(params: {
   window: ReservationWindow;
 }): Promise<boolean> {
   const { driverId, window } = params;
-  const dayBounds = getDayBounds(window.start);
+  const scheduledDayKey = buildScheduledDayKey(
+    window.start,
+    RESERVATION_ACTIVATION_TIMEZONE,
+  );
   const snapshot = await firestore
     .collection("reservations")
     .where("assignedDriverId", "==", driverId)
     .where("status", "in", ACTIVE_RESERVATION_STATUSES)
-    .where(
-      "scheduledAt",
-      ">=",
-      admin.firestore.Timestamp.fromDate(dayBounds.start),
-    )
-    .where(
-      "scheduledAt",
-      "<",
-      admin.firestore.Timestamp.fromDate(dayBounds.end),
-    )
+    .where("scheduledDayKey", "==", scheduledDayKey)
     .get();
 
   for (const doc of snapshot.docs) {
@@ -1447,12 +1962,12 @@ function isReservedInMemory(
   );
 }
 
-function getDayBounds(date: Date): ReservationWindow {
-  const start = new Date(date);
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 1);
-  return { start, end };
+function parseLocationTimestamp(payload: unknown): number | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const record = payload as Record<string, unknown>;
+  return typeof record.ts === "number" ? record.ts : null;
 }
 
 function parseCoordinates(payload: unknown): Coordinates | null {
@@ -1460,22 +1975,42 @@ function parseCoordinates(payload: unknown): Coordinates | null {
     return null;
   }
   const record = payload as Record<string, unknown>;
+  const arrayLatitude = parseListCoordinate(
+    record[DRIVER_LOCATION_COORDS_FIELD],
+    0,
+  );
+  const arrayLongitude = parseListCoordinate(
+    record[DRIVER_LOCATION_COORDS_FIELD],
+    1,
+  );
   const latitude =
-    typeof record.latitude === "number"
+    arrayLatitude ??
+    (typeof record.latitude === "number"
       ? record.latitude
       : typeof record.lat === "number"
         ? record.lat
-        : null;
+        : null);
   const longitude =
-    typeof record.longitude === "number"
+    arrayLongitude ??
+    (typeof record.longitude === "number"
       ? record.longitude
       : typeof record.lng === "number"
         ? record.lng
-        : null;
+        : null);
   if (latitude === null || longitude === null) {
     return null;
   }
   return { latitude, longitude };
+}
+
+function parseListCoordinate(value: unknown, index: number): number | null {
+  if (Array.isArray(value) && value.length > index) {
+    const entry = value[index];
+    if (typeof entry === "number") {
+      return entry;
+    }
+  }
+  return null;
 }
 
 function parseTripLocation(payload: unknown): TripLocationPayload | null {
@@ -1530,6 +2065,337 @@ function normalizePaymentStatus(value: unknown): string {
   return value?.toString()?.toUpperCase() ?? "";
 }
 
+function isTripActiveStatus(status: string): boolean {
+  return status.length > 0 && !INACTIVE_TRIP_STATUSES.has(status);
+}
+
+type TripCreatePayloadParams = {
+  clientId: string;
+  pickup: TripLocationPayload;
+  destination: TripLocationPayload | null;
+  transportType: TransportTypePayload;
+  pricingSnapshot: TripPricingSnapshot;
+  meteringSnapshot?: TripMeteringSnapshot | null;
+  assignedDriverId?: string | null;
+  vehicleId?: string | null;
+  status: string;
+  extra?: Record<string, unknown>;
+};
+
+function buildTripCreatePayload(params: TripCreatePayloadParams): Record<string, unknown> {
+  const {
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    pricingSnapshot,
+    meteringSnapshot,
+    assignedDriverId,
+    vehicleId,
+    status,
+    extra,
+  } = params;
+
+  return {
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    pricingSnapshot,
+    meteringSnapshot: meteringSnapshot ?? null,
+    assignedDriverId: assignedDriverId ?? null,
+    vehicleId: vehicleId ?? null,
+    status,
+    isActive: isTripActiveStatus(status),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...(extra ?? {}),
+  };
+}
+
+function enforceTripCreatePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+  errorCode?: "invalid-argument" | "internal";
+}): void {
+  const { payload, context, errorCode = "internal" } = params;
+  const issues = validateTripCreatePayload(payload);
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Trip payload inválido.", { context, issues, payload });
+  throw new HttpsError(errorCode, "Payload de viagem inválido.");
+}
+
+function validateTripCreatePayload(payload: Record<string, unknown>): string[] {
+  const issues: string[] = [];
+  if (!isNonEmptyString(payload.clientId)) {
+    issues.push("clientId inválido");
+  }
+  if (!isLocationPayload(payload.pickup)) {
+    issues.push("pickup inválido");
+  }
+  if (!isLocationPayload(payload.destination)) {
+    issues.push("destination inválido");
+  }
+  if (!isTransportTypePayload(payload.transportType)) {
+    issues.push("transportType inválido");
+  }
+  if (!isPricingSnapshotPayload(payload.pricingSnapshot)) {
+    issues.push("pricingSnapshot inválido");
+  }
+  if (!isNonEmptyString(payload.status)) {
+    issues.push("status inválido");
+  } else if (payload.status !== payload.status.toString().toUpperCase()) {
+    issues.push("status não está em maiúsculas");
+  }
+  if (typeof payload.isActive !== "boolean") {
+    issues.push("isActive inválido");
+  }
+  if (!payload.createdAt) {
+    issues.push("createdAt em falta");
+  }
+  if (!payload.requestedAt) {
+    issues.push("requestedAt em falta");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  return issues;
+}
+
+function enforceTripEventPayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (!isNonEmptyString(payload.fromState)) {
+    issues.push("fromState inválido");
+  }
+  if (!isNonEmptyString(payload.toState)) {
+    issues.push("toState inválido");
+  }
+  if (!isNonEmptyString(payload.actorId)) {
+    issues.push("actorId inválido");
+  }
+  if (!isNonEmptyString(payload.eventType)) {
+    issues.push("eventType inválido");
+  }
+  if (!payload.createdAt) {
+    issues.push("createdAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Trip event payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de evento de viagem inválido.");
+}
+
+function enforceReservationUpdatePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  const status = payload.status;
+  if (status != null) {
+    if (!isNonEmptyString(status)) {
+      issues.push("status inválido");
+    } else if (status !== status.toString().toLowerCase()) {
+      issues.push("status não está em minúsculas");
+    }
+  }
+  if (payload.scheduledDayKey != null && !isNonEmptyString(payload.scheduledDayKey)) {
+    issues.push("scheduledDayKey inválido");
+  }
+  if (payload.scheduledMinutesLocal != null && typeof payload.scheduledMinutesLocal !== "number") {
+    issues.push("scheduledMinutesLocal inválido");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Reservation payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de reserva inválido.");
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isLocationPayload(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.latitude === "number" &&
+    typeof payload.longitude === "number" &&
+    isNonEmptyString(payload.address)
+  );
+}
+
+function isTransportTypePayload(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return isNonEmptyString(payload.id) && isNonEmptyString(payload.name);
+}
+
+function isPricingSnapshotPayload(value: unknown): boolean {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.baseCents === "number" &&
+    typeof payload.perKmCents === "number" &&
+    typeof payload.perMinCents === "number" &&
+    typeof payload.perWaitMinCents === "number"
+  );
+}
+
+function enforceTripUpdatePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (payload.status != null) {
+    if (!isNonEmptyString(payload.status)) {
+      issues.push("status inválido");
+    } else if (payload.status !== payload.status.toString().toUpperCase()) {
+      issues.push("status não está em maiúsculas");
+    } else if (!VALID_TRIP_STATUSES.has(payload.status.toString())) {
+      issues.push(`status desconhecido: ${payload.status}`);
+    }
+  }
+  if (payload.isActive != null && typeof payload.isActive !== "boolean") {
+    issues.push("isActive inválido");
+  }
+  if (payload.assignedDriverId != null && !isNonEmptyString(payload.assignedDriverId)) {
+    issues.push("assignedDriverId inválido");
+  }
+  if (payload.vehicleId != null && !isNonEmptyString(payload.vehicleId)) {
+    issues.push("vehicleId inválido");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Trip update payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de atualização de viagem inválido.");
+}
+
+function enforceDriverStatusPayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (payload.isAvailable != null && typeof payload.isAvailable !== "boolean") {
+    issues.push("isAvailable inválido");
+  }
+  if (
+    payload.availabilityEnabled != null &&
+    typeof payload.availabilityEnabled !== "boolean"
+  ) {
+    issues.push("availabilityEnabled inválido");
+  }
+  if (payload.isBusy != null && typeof payload.isBusy !== "boolean") {
+    issues.push("isBusy inválido");
+  }
+  if (payload.currentTripId != null && !isNonEmptyString(payload.currentTripId)) {
+    if (!isFirestoreSentinel(payload.currentTripId)) {
+      issues.push("currentTripId inválido");
+    }
+  }
+  if (payload.vehicleId != null && !isNonEmptyString(payload.vehicleId)) {
+    if (!isFirestoreSentinel(payload.vehicleId)) {
+      issues.push("vehicleId inválido");
+    }
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("DriverStatus payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de estado do motorista inválido.");
+}
+
+function enforceBalancePayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (payload.balanceCents != null && typeof payload.balanceCents !== "number") {
+    issues.push("balanceCents inválido");
+  }
+  if (
+    payload.debtLimitCents != null &&
+    typeof payload.debtLimitCents !== "number"
+  ) {
+    issues.push("debtLimitCents inválido");
+  }
+  if (!payload.updatedAt) {
+    issues.push("updatedAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Balance payload inválido.", { context, issues, payload });
+  throw new HttpsError("internal", "Payload de saldo inválido.");
+}
+
+function enforceBalanceAdjustmentPayload(params: {
+  payload: Record<string, unknown>;
+  context: string;
+}): void {
+  const { payload, context } = params;
+  const issues: string[] = [];
+  if (!isNonEmptyString(payload.clientId)) {
+    issues.push("clientId inválido");
+  }
+  if (!isNonEmptyString(payload.adminId)) {
+    issues.push("adminId inválido");
+  }
+  if (typeof payload.deltaCents !== "number") {
+    issues.push("deltaCents inválido");
+  }
+  if (!isNonEmptyString(payload.reason)) {
+    issues.push("reason inválido");
+  }
+  if (!payload.createdAt) {
+    issues.push("createdAt em falta");
+  }
+  if (issues.length === 0) {
+    return;
+  }
+  logger.error("Balance adjustment payload inválido.", {
+    context,
+    issues,
+    payload,
+  });
+  throw new HttpsError(
+    "internal",
+    "Payload de ajuste de saldo inválido.",
+  );
+}
+
+function isFirestoreSentinel(value: unknown): boolean {
+  return typeof value === "object" && value !== null;
+}
+
 async function finalizeTripPayment({
   tripId,
   clientId,
@@ -1578,9 +2444,13 @@ async function finalizeTripPayment({
       }
 
       const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
-      const meteringSnapshot = parseMeteringSnapshot(
-        tripData.meteringSnapshot,
-      );
+      const meteringSnapshot = parseMeteringSnapshot(tripData.meteringSnapshot);
+      const tripTimestamps = {
+        arrivedAt: parseFirestoreDate(tripData.arrivedAt),
+        startedAt: parseFirestoreDate(tripData.startedAt),
+        arrivedDestinationAt: parseFirestoreDate(tripData.arrivedDestinationAt),
+        completedAt: parseFirestoreDate(tripData.completedAt),
+      };
       const discountConfig = await fetchClientDiscountConfig({
         transaction,
         clientId,
@@ -1597,6 +2467,7 @@ async function finalizeTripPayment({
         meteringSnapshot,
         discountConfig,
         surchargeCents,
+        tripTimestamps,
       );
       logger.info("Charge breakdown computed.", {
         tripId,
@@ -1622,45 +2493,66 @@ async function finalizeTripPayment({
       const ledgerSnapshot = await transaction.get(ledgerRef);
       const chargeEventSnapshot = await transaction.get(chargeEventRef);
 
-      transaction.set(
-        balanceRef,
-        {
-          balanceCents: updatedBalanceCents,
-          debtLimitCents,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+      const balancePayload = {
+        balanceCents: updatedBalanceCents,
+        debtLimitCents,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ...(balanceSnapshot.exists
+          ? {}
+          : { createdAt: admin.firestore.FieldValue.serverTimestamp() }),
+      };
+      enforceBalancePayload({
+        payload: balancePayload,
+        context: "finalizeTripPayment",
+      });
+      transaction.set(balanceRef, balancePayload, { merge: true });
 
-      transaction.update(tripRef, {
-        status: "CHARGED",
+      const sanitizedReceipt = sanitizeForFirestore(chargeBreakdown);
+      const tripUpdatePayload = {
+        status: "CHARGE_APPLIED",
         finalCostCents: chargeBreakdown.totalCents,
-        receipt: chargeBreakdown,
+        receipt: sanitizedReceipt,
         chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
         paymentStatus: "PAID",
         paymentPaidAt: admin.firestore.FieldValue.serverTimestamp(),
         paymentFailedAt: admin.firestore.FieldValue.delete(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: tripUpdatePayload,
+        context: "finalizeTripPayment",
       });
+      transaction.update(tripRef, tripUpdatePayload);
 
       if (!ledgerSnapshot.exists) {
-        transaction.set(ledgerRef, {
+        const ledgerPayload = {
           clientId,
           adminId: "system",
           deltaCents: -chargeBreakdown.totalCents,
           reason: "Cobrança da viagem",
           tripId,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceBalanceAdjustmentPayload({
+          payload: ledgerPayload,
+          context: "finalizeTripPayment",
         });
+        transaction.set(ledgerRef, ledgerPayload);
       }
 
       if (!chargeEventSnapshot.exists) {
-        transaction.set(chargeEventRef, {
+        const eventPayload = {
           fromState: "completed",
-          toState: "charged",
+          toState: "charge_applied",
           actorId: "system",
+          eventType: "state_transition",
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceTripEventPayload({
+          payload: eventPayload,
+          context: "finalizeTripPayment",
         });
+        transaction.set(chargeEventRef, eventPayload);
       }
 
       logger.info("Trip charged and balance updated.", {
@@ -1675,25 +2567,23 @@ async function finalizeTripPayment({
     });
   } catch (error) {
     logger.error("Failed to finalize trip payment.", { tripId, error, reason });
-    await tripRef.set(
-      {
-        paymentStatus: "FAILED",
-        paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    const failurePayload = {
+      paymentStatus: "FAILED",
+      paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceTripUpdatePayload({
+      payload: failurePayload,
+      context: "finalizeTripPayment.failure",
+    });
+    await tripRef.set(failurePayload, { merge: true });
   }
 }
 
 function hasChargeApplied(tripData: Record<string, unknown>): boolean {
   const status = normalizeTripStatus(tripData.status);
   const paymentStatus = normalizePaymentStatus(tripData.paymentStatus);
-  if (
-    status === "CHARGED" ||
-    status === "CHARGE_APPLIED" ||
-    paymentStatus === "PAID"
-  ) {
+  if (status === "CHARGE_APPLIED" || paymentStatus === "PAID") {
     return true;
   }
   return tripData.chargeAppliedAt != null || tripData.finalCostCents != null;
@@ -1706,15 +2596,27 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
       perKmCents: 0,
       perMinCents: 0,
       perWaitMinCents: 0,
+      appliedMultiplierId: undefined,
+      appliedMultiplier: 1,
       multipliers: {},
     };
   }
   const record = value as Record<string, unknown>;
+  const appliedMultiplierRaw = record.appliedMultiplier;
+  const appliedMultiplier =
+    typeof appliedMultiplierRaw === "number" && !Number.isNaN(appliedMultiplierRaw)
+      ? appliedMultiplierRaw
+      : 1;
   return {
     baseCents: parseNumber(record.baseCents),
     perKmCents: parseNumber(record.perKmCents),
     perMinCents: parseNumber(record.perMinCents),
     perWaitMinCents: parseNumber(record.perWaitMinCents),
+    appliedMultiplierId:
+      typeof record.appliedMultiplierId === "string"
+        ? record.appliedMultiplierId
+        : undefined,
+    appliedMultiplier,
     multipliers: parseMultiplierMap(record.multipliers),
     estimatedTotalCents:
       typeof record.estimatedTotalCents === "number"
@@ -1772,6 +2674,18 @@ function parseMultiplierMap(value: unknown): Record<string, number> {
 
 function parseNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
+}
+
+function parseFirestoreDate(value: unknown): Date | undefined {
+  if (value instanceof Date) {
+    return value;
+  }
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+  const maybeTimestamp = value as { toDate?: () => Date };
+  const date = maybeTimestamp.toDate?.();
+  return date instanceof Date ? date : undefined;
 }
 
 async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
@@ -1867,10 +2781,48 @@ async function createTripFromReservation(params: {
     estimatedTotalCents,
   };
 
+  const tripPayload = buildTripCreatePayload({
+    clientId,
+    pickup,
+    destination,
+    transportType,
+    pricingSnapshot,
+    meteringSnapshot: {
+      totalMinutes: 0,
+      totalWaitMinutes: 0,
+      totalDistanceKm: 0,
+      estimatedCostCents: 0,
+    },
+    assignedDriverId,
+    vehicleId,
+    status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+    extra: {
+      reservationId,
+      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+  });
+  enforceTripCreatePayload({
+    payload: tripPayload,
+    context: "createTripFromReservation",
+  });
+
+  const tripEventPayload = {
+    fromState: "requested",
+    toState: "driver_assigned_waiting_acceptance",
+    actorId: assignedDriverId,
+    eventType: "state_transition",
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceTripEventPayload({
+    payload: tripEventPayload,
+    context: "createTripFromReservation",
+  });
+
   let createdTripId: string | null = null;
   await firestore.runTransaction(async (transaction) => {
     const reservationSnapshot = await transaction.get(reservationRef);
-    const currentStatus = reservationSnapshot.data()?.status?.toString();
+    const reservationData = reservationSnapshot.data();
+    const currentStatus = reservationData?.status?.toString();
     if (currentStatus !== "scheduled") {
       logger.info("Reservation no longer scheduled.", {
         reservationId,
@@ -1879,44 +2831,52 @@ async function createTripFromReservation(params: {
       return;
     }
 
-    transaction.set(tripRef, {
-      clientId,
-      pickup,
-      destination,
-      transportType,
-      status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-      assignedDriverId,
-      vehicleId,
-      pricingSnapshot,
-      meteringSnapshot: {
-        totalMinutes: 0,
-        totalWaitMinutes: 0,
-        totalDistanceKm: 0,
-        estimatedCostCents: 0,
-      },
-      reservationId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
-      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+    const scheduledAt = reservationData?.scheduledAt?.toDate?.();
+    const scheduleUpdates: Record<string, unknown> = {};
+    if (scheduledAt instanceof Date) {
+      scheduleUpdates.scheduledDayKey = buildScheduledDayKey(
+        scheduledAt,
+        RESERVATION_ACTIVATION_TIMEZONE,
+      );
+      scheduleUpdates.scheduledMinutesLocal = buildScheduledMinutesLocal(
+        scheduledAt,
+        RESERVATION_ACTIVATION_TIMEZONE,
+      );
+    } else {
+      logger.warn("Reservation missing scheduledAt for schedule metadata.", {
+        reservationId,
+      });
+    }
 
-    transaction.set(eventRef, {
-      fromState: "requested",
-      toState: "driver_assigned_waiting_acceptance",
-      actorId: assignedDriverId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+    transaction.set(tripRef, tripPayload);
 
-    transaction.update(reservationRef, {
+    transaction.set(eventRef, tripEventPayload);
+
+    const reservationPayload = {
       status: "pending",
       tripId,
       assignedDriverId,
+      ...scheduleUpdates,
       activatedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    enforceReservationUpdatePayload({
+      payload: reservationPayload,
+      context: "createTripFromReservation",
     });
+    transaction.update(reservationRef, reservationPayload);
 
     createdTripId = tripId;
   });
+
+  if (createdTripId) {
+    await updateDriverTripState({
+      tripId: createdTripId,
+      driverId: assignedDriverId,
+      vehicleId,
+      isBusy: true,
+    });
+  }
 
   return createdTripId;
 }
@@ -1928,12 +2888,36 @@ async function markReservationFailed(params: {
 }): Promise<void> {
   const { reservationId, clientId, reason } = params;
   const reservationRef = firestore.doc(`reservations/${reservationId}`);
-  await reservationRef.update({
+  const reservationSnapshot = await reservationRef.get();
+  const scheduledAt = reservationSnapshot.data()?.scheduledAt?.toDate?.();
+  const scheduleUpdates: Record<string, unknown> = {};
+  if (scheduledAt instanceof Date) {
+    scheduleUpdates.scheduledDayKey = buildScheduledDayKey(
+      scheduledAt,
+      RESERVATION_ACTIVATION_TIMEZONE,
+    );
+    scheduleUpdates.scheduledMinutesLocal = buildScheduledMinutesLocal(
+      scheduledAt,
+      RESERVATION_ACTIVATION_TIMEZONE,
+    );
+  } else {
+    logger.warn("Reservation missing scheduledAt for failure metadata.", {
+      reservationId,
+    });
+  }
+
+  const reservationPayload = {
     status: "failed",
     failureReason: reason,
     failedAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...scheduleUpdates,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceReservationUpdatePayload({
+    payload: reservationPayload,
+    context: "markReservationFailed",
   });
+  await reservationRef.update(reservationPayload);
   logger.warn("Reservation marked as failed.", { reservationId, reason });
   if (clientId) {
     await notifyClientReservationFailed(clientId, reservationId);
@@ -2006,6 +2990,19 @@ function getLocalDateParts(
     minute: values.minute ?? date.getUTCMinutes(),
     second: values.second ?? date.getUTCSeconds(),
   };
+}
+
+function buildScheduledDayKey(date: Date, timeZone: string): string {
+  const parts = getLocalDateParts(date, timeZone);
+  const year = parts.year.toString().padStart(4, "0");
+  const month = parts.month.toString().padStart(2, "0");
+  const day = parts.day.toString().padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function buildScheduledMinutesLocal(date: Date, timeZone: string): number {
+  const parts = getLocalDateParts(date, timeZone);
+  return parts.hour * 60 + parts.minute;
 }
 
 function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
@@ -2154,54 +3151,95 @@ function buildChargeBreakdown(
   metering: TripMeteringSnapshot | null,
   discountConfig: ClientDiscountConfig,
   surchargeCents: number,
+  timestamps?: {
+    arrivedAt?: Date;
+    startedAt?: Date;
+    arrivedDestinationAt?: Date;
+    completedAt?: Date;
+  },
 ): TripChargeBreakdown {
-  if (!metering) {
-    const subtotalCents = pricing.estimatedTotalCents ?? 0;
-    logger.warn("Metering snapshot missing, using estimate.", {
-      subtotalCents,
-    });
-    const { discountCents, breakdown } = applyDiscounts({
-      discountConfig,
-      subtotalCents,
-      timeEligibleCents: 0,
-      distanceEligibleCents: 0,
-    });
-    const totalCents =
-      Math.max(subtotalCents - discountCents, 0) + surchargeCents;
-    return {
-      baseCents: pricing.baseCents,
-      distanceCents: 0,
-      timeCents: 0,
-      waitCents: 0,
-      penaltiesCents: 0,
-      surchargeCents,
-      subtotalCents,
-      multiplierId: undefined,
-      multiplierValue: 1,
-      multiplierChargeCents: 0,
-      discountCents,
-      discountBreakdown: breakdown,
-      totalCents,
-      totalDistanceKm: 0,
-      totalMinutes: 0,
-      totalWaitMinutes: 0,
-      hasMeteringData: false,
-      calculatedFrom: "estimate",
-    };
+  const hasMetering =
+    metering != null &&
+    (metering.totalMinutes > 0 ||
+      metering.totalWaitMinutes > 0 ||
+      metering.totalDistanceKm > 0);
+  let resolvedMetering = metering;
+  let resolvedFrom: "metering" | "fallback" | "estimate" = hasMetering
+    ? "metering"
+    : "estimate";
+  if (!hasMetering && timestamps) {
+    const arrivedAt = timestamps.arrivedAt;
+    const startedAt = timestamps.startedAt;
+    const finishedAt =
+      timestamps.arrivedDestinationAt ?? timestamps.completedAt;
+    const waitMinutes =
+      arrivedAt && startedAt
+        ? Math.max(
+            0,
+            Math.floor((startedAt.getTime() - arrivedAt.getTime()) / 60000),
+          )
+        : 0;
+    const tripMinutes =
+      startedAt && finishedAt
+        ? Math.max(
+            0,
+            Math.floor((finishedAt.getTime() - startedAt.getTime()) / 60000),
+          )
+        : 0;
+    if (waitMinutes > 0 || tripMinutes > 0) {
+      resolvedMetering = {
+        totalMinutes: tripMinutes,
+        totalWaitMinutes: waitMinutes,
+        totalDistanceKm: 0,
+        estimatedCostCents: 0,
+        activeMultiplierId: undefined,
+      };
+      resolvedFrom = "fallback";
+    }
   }
 
-  const distanceCents = Math.round(
-    pricing.perKmCents * metering.totalDistanceKm,
-  );
-  const timeCents = pricing.perMinCents * metering.totalMinutes;
-  const waitCents = pricing.perWaitMinCents * metering.totalWaitMinutes;
+  const totalDistanceKm = resolvedMetering?.totalDistanceKm ?? 0;
+  const totalMinutes = resolvedMetering?.totalMinutes ?? 0;
+  const totalWaitMinutes = resolvedMetering?.totalWaitMinutes ?? 0;
+  const distanceCents = Math.round(pricing.perKmCents * totalDistanceKm);
+  const timeCents = pricing.perMinCents * totalMinutes;
+  const waitCents = pricing.perWaitMinCents * totalWaitMinutes;
   const baseSubtotalCents =
     pricing.baseCents + distanceCents + timeCents + waitCents;
 
-  const multiplierValue = metering.activeMultiplierId
-    ? (pricing.multipliers[metering.activeMultiplierId] ?? 1)
-    : 1;
-  const subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
+  const meteringMultiplier =
+    resolvedMetering?.activeMultiplierId != null
+      ? pricing.multipliers[resolvedMetering.activeMultiplierId] ?? null
+      : null;
+  let multiplierValue = 1;
+  let multiplierId: string | undefined =
+    resolvedMetering?.activeMultiplierId ?? pricing.appliedMultiplierId;
+  if (meteringMultiplier != null) {
+    multiplierValue = meteringMultiplier;
+    multiplierId = resolvedMetering?.activeMultiplierId ?? multiplierId;
+  } else if (pricing.appliedMultiplier && pricing.appliedMultiplier > 0) {
+    multiplierValue = pricing.appliedMultiplier;
+    multiplierId = pricing.appliedMultiplierId ?? multiplierId;
+    logger.info("Multiplier fallback to appliedMultiplier.", {
+      multiplierValue,
+      multiplierId,
+    });
+  }
+
+  let subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
+  if (
+    resolvedFrom === "estimate" &&
+    typeof pricing.estimatedTotalCents === "number"
+  ) {
+    if (subtotalCents < pricing.estimatedTotalCents) {
+      logger.info("Applying estimate floor.", {
+        subtotalCents,
+        estimatedTotalCents: pricing.estimatedTotalCents,
+      });
+      subtotalCents = pricing.estimatedTotalCents;
+    }
+  }
+
   const multiplierChargeCents = subtotalCents - baseSubtotalCents;
   const { discountCents, breakdown } = applyDiscounts({
     discountConfig,
@@ -2229,18 +3267,38 @@ function buildChargeBreakdown(
     penaltiesCents: 0,
     surchargeCents,
     subtotalCents,
-    multiplierId: metering.activeMultiplierId,
+    multiplierId,
     multiplierValue,
     multiplierChargeCents,
     discountCents,
     discountBreakdown: breakdown,
     totalCents,
-    totalDistanceKm: metering.totalDistanceKm,
-    totalMinutes: metering.totalMinutes,
-    totalWaitMinutes: metering.totalWaitMinutes,
-    hasMeteringData: true,
-    calculatedFrom: "metering",
+    totalDistanceKm: totalDistanceKm,
+    totalMinutes: totalMinutes,
+    totalWaitMinutes: totalWaitMinutes,
+    hasMeteringData: resolvedFrom !== "estimate",
+    calculatedFrom: resolvedFrom,
   };
+}
+
+function sanitizeForFirestore<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value
+      .map((entry) => sanitizeForFirestore(entry))
+      .filter((entry) => entry !== undefined) as T;
+  }
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const sanitized: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(record)) {
+      if (entry === undefined) {
+        continue;
+      }
+      sanitized[key] = sanitizeForFirestore(entry);
+    }
+    return sanitized as T;
+  }
+  return value;
 }
 
 async function createDriverHeartbeatAlert(driverId: string): Promise<void> {
@@ -2320,9 +3378,10 @@ async function notifyAssignedDriverForTrip(params: {
     distanceKm != null ? `${distanceKm.toFixed(1)} km` : null,
     etaMinutes != null ? `${etaMinutes} min` : null,
   ].filter((value): value is string => Boolean(value));
-  const body = details.length > 0
-    ? `${pickupLabel} → ${destinationLabel} · ${details.join(" · ")}`
-    : `${pickupLabel} → ${destinationLabel}`;
+  const body =
+    details.length > 0
+      ? `${pickupLabel} → ${destinationLabel} · ${details.join(" · ")}`
+      : `${pickupLabel} → ${destinationLabel}`;
 
   await notifyDriver(driverId, {
     title: "Novo pedido de viagem",
@@ -2542,13 +3601,99 @@ async function updateDriverAvailability(
   driverId: string,
   isAvailable: boolean,
 ): Promise<void> {
+  const statusPayload = {
+    isAvailable,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceDriverStatusPayload({
+    payload: statusPayload,
+    context: "updateDriverAvailability",
+  });
   await firestore
     .doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`)
-    .set(
-      { isAvailable, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
-      { merge: true },
-    );
+    .set(statusPayload, { merge: true });
   logger.info("Driver availability updated.", { driverId, isAvailable });
+}
+
+type DriverTripAction = "set" | "cleared" | "skipped_other_trip" | "unchanged";
+
+async function updateDriverTripState(params: {
+  tripId: string;
+  driverId: string;
+  vehicleId?: string;
+  isBusy: boolean;
+}): Promise<void> {
+  const { tripId, driverId, vehicleId, isBusy } = params;
+  const driverRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`);
+  const action = await firestore.runTransaction<DriverTripAction>(
+    async (transaction) => {
+      const snapshot = await transaction.get(driverRef);
+      const data = snapshot.data() ?? {};
+      const currentTripId =
+        typeof data.currentTripId === "string" ? data.currentTripId : null;
+
+      let transactionAction: DriverTripAction = "unchanged";
+
+      if (isBusy) {
+        if (currentTripId && currentTripId !== tripId) {
+          transactionAction = "skipped_other_trip";
+          return transactionAction;
+        }
+        transactionAction = "set";
+        const updatePayload: Record<string, unknown> = {
+          currentTripId: tripId,
+          isBusy: true,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        if (vehicleId && data.vehicleId !== vehicleId) {
+          updatePayload.vehicleId = vehicleId;
+        }
+        enforceDriverStatusPayload({
+          payload: updatePayload,
+          context: "updateDriverTripState.set",
+        });
+        transaction.set(driverRef, updatePayload, { merge: true });
+        return transactionAction;
+      }
+
+      if (currentTripId && currentTripId !== tripId) {
+        transactionAction = "skipped_other_trip";
+        return transactionAction;
+      }
+      if (currentTripId !== null || data.isBusy === true) {
+        transactionAction = "cleared";
+      }
+      const clearPayload = {
+        currentTripId: admin.firestore.FieldValue.delete(),
+        isBusy: false,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: clearPayload,
+        context: "updateDriverTripState.clear",
+      });
+      transaction.set(driverRef, clearPayload, { merge: true });
+      return transactionAction;
+    },
+  );
+
+  if (action === "skipped_other_trip") {
+    logger.warn("Driver trip state not updated due to another active trip.", {
+      driverId,
+      tripId,
+      isBusy,
+    });
+    return;
+  }
+
+  if (action === "set" || action === "cleared") {
+    logger.info("Driver trip state updated.", {
+      driverId,
+      tripId,
+      isBusy,
+      action,
+    });
+  }
 }
 
 type ReassignmentResult = {
@@ -2571,7 +3716,7 @@ async function assignNextDriverForTrip(params: {
   const availableDrivers = await fetchAvailableDrivers();
   const excluded = new Set(excludedDriverIds);
   const remainingDrivers = availableDrivers.filter(
-    (driverId) => !excluded.has(driverId),
+    (driver) => !excluded.has(driver.driverId),
   );
   if (remainingDrivers.length === 0) {
     logger.warn("No remaining drivers for reassignment.", { tripId });
@@ -2611,14 +3756,19 @@ async function assignNextDriverForTrip(params: {
       });
       return false;
     }
-    transaction.update(tripRef, {
+    const tripUpdatePayload = {
       assignedDriverId: assignment.id,
       vehicleId: assignment.vehicleId,
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
       assignmentAttempts: admin.firestore.FieldValue.increment(1),
+    };
+    enforceTripUpdatePayload({
+      payload: tripUpdatePayload,
+      context: "assignNextDriverForTrip",
     });
+    transaction.update(tripRef, tripUpdatePayload);
     return true;
   });
   if (!updated) {
@@ -2631,23 +3781,76 @@ async function assignNextDriverForTrip(params: {
   return { attempted: true, assignedDriverId: assignment.id };
 }
 
-async function waitForDriverAcceptance(
-  tripId: string,
-  clientId?: string,
-): Promise<void> {
-  logger.info("Starting assignment timeout timer.", { tripId });
-  await new Promise((resolve) => setTimeout(resolve, ASSIGNMENT_TIMEOUT_MS));
+export const sweepDriverAcceptanceTimeouts = onSchedule(
+  {
+    schedule: "* * * * *",
+    timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+    region: "europe-west1",
+  },
+  async () => {
+    const cutoff = new Date(Date.now() - ASSIGNMENT_TIMEOUT_MS);
+    logger.info("Sweeping driver acceptance timeouts.", {
+      cutoff: cutoff.toISOString(),
+    });
 
-  const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
-  const tripData = tripSnapshot.data();
-  const status = tripData?.status?.toString()?.toUpperCase();
-  if (status !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
-    logger.info("Trip no longer waiting for driver.", { tripId, status });
-    return;
-  }
+    const snapshot = await firestore
+      .collection("trips")
+      .where("status", "==", "DRIVER_ASSIGNED_WAITING_ACCEPTANCE")
+      .where("driverAssignedAt", "<=", admin.firestore.Timestamp.fromDate(cutoff))
+      .limit(50)
+      .get();
 
-  await markTripNoDriversAvailable(tripId, clientId, "driver_timeout");
-}
+    if (snapshot.empty) {
+      logger.info("No trips overdue for driver acceptance.");
+      return;
+    }
+
+    for (const doc of snapshot.docs) {
+      const tripId = doc.id;
+      const tripData = doc.data() ?? {};
+      const clientId = tripData.clientId?.toString();
+
+      const didUpdate = await firestore.runTransaction(async (transaction) => {
+        const freshSnapshot = await transaction.get(doc.ref);
+        const data = freshSnapshot.data();
+        if (!data) {
+          return false;
+        }
+        const currentStatus = normalizeTripStatus(data.status);
+        if (currentStatus !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
+          return false;
+        }
+        const assignedAt = parseTimestampToDate(data.driverAssignedAt);
+        if (!assignedAt || assignedAt > cutoff) {
+          return false;
+        }
+        const tripUpdatePayload = {
+          status: "NO_DRIVERS_AVAILABLE",
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
+          unfulfilledReason: "driver_timeout",
+        };
+        enforceTripUpdatePayload({
+          payload: tripUpdatePayload,
+          context: "sweepDriverAcceptanceTimeouts",
+        });
+        transaction.update(doc.ref, tripUpdatePayload);
+        return true;
+      });
+
+      if (!didUpdate) {
+        continue;
+      }
+
+      logger.warn("Trip marked as no drivers available due to timeout.", {
+        tripId,
+      });
+      if (clientId) {
+        await notifyClientUnfulfilled(clientId, tripId, "driver_timeout");
+      }
+    }
+  },
+);
 
 async function markTripUnfulfilled(
   tripId: string,
@@ -2662,12 +3865,17 @@ async function markTripNoDriversAvailable(
   clientId: string | undefined,
   reason: string,
 ): Promise<void> {
-  await firestore.doc(`trips/${tripId}`).update({
+  const tripUpdatePayload = {
     status: "NO_DRIVERS_AVAILABLE",
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledReason: reason,
+  };
+  enforceTripUpdatePayload({
+    payload: tripUpdatePayload,
+    context: "markTripNoDriversAvailable",
   });
+  await firestore.doc(`trips/${tripId}`).update(tripUpdatePayload);
   logger.warn("Trip marked as no drivers available.", { tripId, reason });
   if (clientId) {
     await notifyClientUnfulfilled(clientId, tripId, reason);

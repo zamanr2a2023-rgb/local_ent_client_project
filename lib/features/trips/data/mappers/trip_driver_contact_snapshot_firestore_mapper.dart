@@ -8,6 +8,7 @@ class TripDriverContactSnapshotFirestoreMapper {
       driverId: json['driverId'] as String? ?? '',
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
+      photoUrl: json['photoUrl'] as String?,
     );
   }
 }

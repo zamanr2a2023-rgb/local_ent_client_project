@@ -10,6 +10,11 @@ class DriverRepositoryImpl implements DriverRepository {
       'A carregar estado de motorista.',
       name: 'DriverRepositoryImpl',
     );
-    return const DriverStatus(isAvailable: true);
+    return const DriverStatus(
+      isAvailable: true,
+      isActive: true,
+      availabilityEnabled: true,
+      isBusy: false,
+    );
   }
 }

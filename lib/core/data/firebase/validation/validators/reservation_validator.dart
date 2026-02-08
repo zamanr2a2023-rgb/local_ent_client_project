@@ -1,0 +1,175 @@
+import '../firestore_collection_validator.dart';
+import '../firestore_validation_builder.dart';
+import '../firestore_validation_result.dart';
+import '../firestore_write_action.dart';
+
+class ReservationValidator implements FirestoreCollectionValidator {
+  @override
+  String get collectionKey => 'reservations';
+
+  static const _allowedStatuses = <String>{
+    'scheduled',
+    'pending',
+    'confirmed',
+    'cancelled',
+    'failed',
+    'completed',
+  };
+
+  @override
+  FirestoreValidationResult validateRead(
+    String path,
+    Map<String, dynamic> data,
+  ) {
+    final builder = FirestoreValidationBuilder(
+      path: path,
+      collectionKey: collectionKey,
+      mode: FirestoreValidationMode.read,
+    );
+    builder.requireString(data, 'clientId');
+    builder.requireTimestamp(data, 'scheduledAt');
+    builder.requireString(data, 'status');
+    builder.requireMap(data, 'pickup');
+    builder.requireMap(data, 'destination');
+    builder.requireMap(data, 'transportType');
+    builder.requireTimestamp(data, 'createdAt');
+    builder.requireTimestamp(data, 'updatedAt');
+    _validateStatus(builder, data, isWrite: true);
+    builder.optionalString(data, 'scheduledDayKey');
+    builder.optionalInt(data, 'scheduledMinutesLocal');
+    builder.optionalString(data, 'assignedDriverId');
+    builder.optionalString(data, 'tripId');
+    builder.optionalTimestamp(data, 'activatedAt');
+    builder.optionalTimestamp(data, 'failedAt');
+    builder.optionalString(data, 'failureReason');
+    _validateLocation(builder, data, 'pickup', requireFields: true);
+    _validateLocation(builder, data, 'destination', requireFields: true);
+    _validateTransportType(builder, data, 'transportType', requireFields: true);
+    return builder.build();
+  }
+
+  @override
+  FirestoreValidationResult validateWrite(
+    String path,
+    Map<String, dynamic> data,
+    FirestoreWriteAction action,
+  ) {
+    final builder = FirestoreValidationBuilder(
+      path: path,
+      collectionKey: collectionKey,
+      mode: FirestoreValidationMode.write,
+    );
+    if (action == FirestoreWriteAction.create) {
+      builder.requireString(data, 'clientId');
+      builder.requireTimestamp(data, 'scheduledAt');
+      builder.requireString(data, 'status');
+      builder.requireMap(data, 'pickup');
+      builder.requireMap(data, 'destination');
+      builder.requireMap(data, 'transportType');
+      builder.requireTimestamp(data, 'createdAt');
+      builder.requireTimestamp(data, 'updatedAt');
+    }
+    _validateStatus(builder, data, isWrite: true);
+    builder.optionalString(data, 'scheduledDayKey');
+    builder.optionalInt(data, 'scheduledMinutesLocal');
+    builder.optionalString(data, 'assignedDriverId');
+    builder.optionalString(data, 'tripId');
+    builder.optionalTimestamp(data, 'activatedAt');
+    builder.optionalTimestamp(data, 'failedAt');
+    builder.optionalString(data, 'failureReason');
+    final requireFields = action == FirestoreWriteAction.create;
+    _validateLocation(builder, data, 'pickup', requireFields: requireFields);
+    _validateLocation(
+      builder,
+      data,
+      'destination',
+      requireFields: requireFields,
+    );
+    _validateTransportType(
+      builder,
+      data,
+      'transportType',
+      requireFields: requireFields,
+    );
+    builder.optionalTimestamp(data, 'createdAt');
+    builder.optionalTimestamp(data, 'updatedAt');
+    return builder.build();
+  }
+
+  void _validateStatus(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isWrite,
+  }) {
+    final status = data['status'];
+    if (status == null) {
+      if (isWrite) {
+        builder.critical('status em falta.');
+      }
+      return;
+    }
+    if (status is! String) {
+      if (isWrite) {
+        builder.critical('status deve ser string.');
+      } else {
+        builder.warn('status deve ser string.');
+      }
+      return;
+    }
+    if (isWrite && status != status.toLowerCase()) {
+      builder.critical('status deve estar em minúsculas.');
+      return;
+    }
+    if (!_allowedStatuses.contains(status.toLowerCase())) {
+      if (isWrite) {
+        builder.critical('status inválido: $status.');
+      } else {
+        builder.warn('status inválido: $status.');
+      }
+    }
+  }
+
+  void _validateLocation(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    bool requireFields = false,
+  }) {
+    final location = requireFields
+        ? builder.requireMap(data, key)
+        : builder.optionalMap(data, key);
+    if (location == null) {
+      return;
+    }
+    if (requireFields) {
+      builder.requireNum(location, 'latitude');
+      builder.requireNum(location, 'longitude');
+      builder.requireNonEmptyString(location, 'address');
+      return;
+    }
+    builder.optionalNum(location, 'latitude');
+    builder.optionalNum(location, 'longitude');
+    builder.optionalString(location, 'address');
+  }
+
+  void _validateTransportType(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    bool requireFields = false,
+  }) {
+    final transportType = requireFields
+        ? builder.requireMap(data, key)
+        : builder.optionalMap(data, key);
+    if (transportType == null) {
+      return;
+    }
+    if (requireFields) {
+      builder.requireNonEmptyString(transportType, 'id');
+      builder.requireNonEmptyString(transportType, 'name');
+      return;
+    }
+    builder.optionalString(transportType, 'id');
+    builder.optionalString(transportType, 'name');
+  }
+}

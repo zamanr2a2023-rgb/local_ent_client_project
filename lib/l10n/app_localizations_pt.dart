@@ -355,11 +355,121 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripDetailBalanceUnavailable => 'Saldo indisponível';
 
   @override
+  String get clientTripDriverInfoTitle => 'Informações do motorista';
+
+  @override
+  String get clientTripDriverInfoUnavailable => 'Indisponível';
+
+  @override
+  String clientTripDriverName(Object name) {
+    return 'Motorista: $name';
+  }
+
+  @override
+  String clientTripDriverVehicle(Object vehicle) {
+    return 'Viatura: $vehicle';
+  }
+
+  @override
+  String clientTripDriverPlate(Object plate) {
+    return 'Matrícula: $plate';
+  }
+
+  @override
+  String clientTripDriverPhone(Object phone) {
+    return 'Contacto: $phone';
+  }
+
+  @override
+  String get clientTripCurrentDriverInfoAction => 'Ver detalhes do motorista';
+
+  @override
+  String get clientTripRatingTitle => 'Avaliar viagem';
+
+  @override
+  String get clientTripRatingDescription =>
+      'Como foi a tua experiência com o motorista?';
+
+  @override
+  String get clientTripRatingFeedbackLabel => 'Comentário (opcional)';
+
+  @override
+  String get clientTripRatingFeedbackHint =>
+      'Partilha o que correu bem ou o que podemos melhorar.';
+
+  @override
+  String get clientTripRatingSubmit => 'Enviar avaliação';
+
+  @override
+  String get clientTripRatingSubmitting => 'A enviar avaliação...';
+
+  @override
+  String get clientTripRatingSuccess => 'Avaliação enviada. Obrigado!';
+
+  @override
+  String get clientTripRatingMissing =>
+      'Seleciona uma classificação antes de enviar.';
+
+  @override
+  String get clientTripRatingInvalid =>
+      'A avaliação deve ter entre 1 e 5 estrelas.';
+
+  @override
+  String get clientTripRatingClientMissing =>
+      'Não foi possível associar o cliente à avaliação.';
+
+  @override
+  String get clientTripRatingError =>
+      'Não foi possível enviar a avaliação. Tenta novamente.';
+
+  @override
+  String get clientTripRatingSummaryTitle => 'Avaliação enviada';
+
+  @override
+  String get adminDriverRatingsTitle => 'Avaliações do motorista';
+
+  @override
+  String adminDriverRatingsSubtitle(Object driverName) {
+    return 'Resumo para $driverName';
+  }
+
+  @override
+  String get adminDriverRatingsLoading => 'A carregar avaliações...';
+
+  @override
+  String get adminDriverRatingsError =>
+      'Não foi possível carregar as avaliações.';
+
+  @override
+  String get adminDriverRatingsEmpty => 'Sem avaliações registadas.';
+
+  @override
+  String adminDriverRatingsAverage(Object average) {
+    return 'Média: $average ★';
+  }
+
+  @override
+  String adminDriverRatingsCount(Object count) {
+    return '$count avaliações';
+  }
+
+  @override
+  String get adminDriverRatingsDateUnavailable => 'Data indisponível';
+
+  @override
+  String adminDriverRatingsClient(Object clientName) {
+    return 'Cliente: $clientName';
+  }
+
+  @override
+  String get adminDriverRatingsAction => 'Ver avaliações';
+
+  @override
   String get tripPaymentPendingTitle => 'Pagamento pendente';
 
   @override
   String get tripPaymentPendingMessage =>
-      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.';
+      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.';
 
   @override
   String get tripPaymentFailedTitle => 'Pagamento falhou';
@@ -2609,11 +2719,121 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripDetailBalanceUnavailable => 'Saldo indisponível';
 
   @override
+  String get clientTripDriverInfoTitle => 'Informações do motorista';
+
+  @override
+  String get clientTripDriverInfoUnavailable => 'Indisponível';
+
+  @override
+  String clientTripDriverName(Object name) {
+    return 'Motorista: $name';
+  }
+
+  @override
+  String clientTripDriverVehicle(Object vehicle) {
+    return 'Viatura: $vehicle';
+  }
+
+  @override
+  String clientTripDriverPlate(Object plate) {
+    return 'Matrícula: $plate';
+  }
+
+  @override
+  String clientTripDriverPhone(Object phone) {
+    return 'Contacto: $phone';
+  }
+
+  @override
+  String get clientTripCurrentDriverInfoAction => 'Ver detalhes do motorista';
+
+  @override
+  String get clientTripRatingTitle => 'Avaliar viagem';
+
+  @override
+  String get clientTripRatingDescription =>
+      'Como foi a tua experiência com o motorista?';
+
+  @override
+  String get clientTripRatingFeedbackLabel => 'Comentário (opcional)';
+
+  @override
+  String get clientTripRatingFeedbackHint =>
+      'Partilha o que correu bem ou o que podemos melhorar.';
+
+  @override
+  String get clientTripRatingSubmit => 'Enviar avaliação';
+
+  @override
+  String get clientTripRatingSubmitting => 'A enviar avaliação...';
+
+  @override
+  String get clientTripRatingSuccess => 'Avaliação enviada. Obrigado!';
+
+  @override
+  String get clientTripRatingMissing =>
+      'Seleciona uma classificação antes de enviar.';
+
+  @override
+  String get clientTripRatingInvalid =>
+      'A avaliação deve ter entre 1 e 5 estrelas.';
+
+  @override
+  String get clientTripRatingClientMissing =>
+      'Não foi possível associar o cliente à avaliação.';
+
+  @override
+  String get clientTripRatingError =>
+      'Não foi possível enviar a avaliação. Tenta novamente.';
+
+  @override
+  String get clientTripRatingSummaryTitle => 'Avaliação enviada';
+
+  @override
+  String get adminDriverRatingsTitle => 'Avaliações do motorista';
+
+  @override
+  String adminDriverRatingsSubtitle(Object driverName) {
+    return 'Resumo para $driverName';
+  }
+
+  @override
+  String get adminDriverRatingsLoading => 'A carregar avaliações...';
+
+  @override
+  String get adminDriverRatingsError =>
+      'Não foi possível carregar as avaliações.';
+
+  @override
+  String get adminDriverRatingsEmpty => 'Sem avaliações registadas.';
+
+  @override
+  String adminDriverRatingsAverage(Object average) {
+    return 'Média: $average ★';
+  }
+
+  @override
+  String adminDriverRatingsCount(Object count) {
+    return '$count avaliações';
+  }
+
+  @override
+  String get adminDriverRatingsDateUnavailable => 'Data indisponível';
+
+  @override
+  String adminDriverRatingsClient(Object clientName) {
+    return 'Cliente: $clientName';
+  }
+
+  @override
+  String get adminDriverRatingsAction => 'Ver avaliações';
+
+  @override
   String get tripPaymentPendingTitle => 'Pagamento pendente';
 
   @override
   String get tripPaymentPendingMessage =>
-      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo e a avaliação estarão disponíveis.';
+      'Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.';
 
   @override
   String get tripPaymentFailedTitle => 'Pagamento falhou';
