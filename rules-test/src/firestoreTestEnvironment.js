@@ -3,23 +3,28 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 
-const DEFAULT_EMULATOR_HOST = '127.0.0.1';
-const DEFAULT_EMULATOR_PORT = 8080;
+import { parseEmulatorHostAndPort } from './emulatorHostParser.js';
+
 const DEFAULT_PROJECT_ID = 'rules-test-local-transport';
+const DEFAULT_FIRESTORE_PORT = 8080;
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
-const rulesPath = resolve(currentDir, '../../firestore.rules');
+const firestoreRulesPath = resolve(currentDir, '../../firestore.rules');
 
-export async function createTestEnvironment() {
-  const projectId = process.env.FIREBASE_PROJECT_ID ?? DEFAULT_PROJECT_ID;
-  const host = process.env.FIRESTORE_EMULATOR_HOST ?? DEFAULT_EMULATOR_HOST;
-  const port = Number.parseInt(process.env.FIRESTORE_EMULATOR_PORT ?? `${DEFAULT_EMULATOR_PORT}`, 10);
+export async function createFirestoreTestEnvironment() {
+  const projectId = process.env.FIREBASE_PROJECT_ID ?? process.env.GCLOUD_PROJECT ?? DEFAULT_PROJECT_ID;
+  const { host, port } = parseEmulatorHostAndPort({
+    emulatorHost: process.env.FIRESTORE_EMULATOR_HOST,
+    explicitPort: process.env.FIRESTORE_EMULATOR_PORT,
+    defaultPort: DEFAULT_FIRESTORE_PORT,
+    emulatorName: 'firestore'
+  });
 
   console.info('[rules-test] Initializing Firestore emulator test environment.', {
     projectId,
     host,
     port,
-    rulesPath
+    rulesPath: firestoreRulesPath
   });
 
   return initializeTestEnvironment({
@@ -27,7 +32,7 @@ export async function createTestEnvironment() {
     firestore: {
       host,
       port,
-      rules: readFileSync(rulesPath, 'utf8')
+      rules: readFileSync(firestoreRulesPath, 'utf8')
     }
   });
 }

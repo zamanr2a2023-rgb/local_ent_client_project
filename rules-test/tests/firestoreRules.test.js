@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { Timestamp, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { createTestEnvironment, getAuthedFirestore, getUnauthedFirestore } from '../src/testEnvironment.js';
+import { createFirestoreTestEnvironment, getAuthedFirestore, getUnauthedFirestore } from '../src/firestoreTestEnvironment.js';
 import { seedDocument } from '../src/firestoreSeeder.js';
 import { cancellationPolicyFixture } from '../src/fixtures/configFixtures.js';
 import { roleFixtures } from '../src/fixtures/roleFixtures.js';
@@ -12,7 +12,7 @@ import { tripCreateFixtures } from '../src/fixtures/tripCreateFixtures.js';
 let testEnv;
 
 test.before(async () => {
-  testEnv = await createTestEnvironment();
+  testEnv = await createFirestoreTestEnvironment();
 });
 
 test.after(async () => {
