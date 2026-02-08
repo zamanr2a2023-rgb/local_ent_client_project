@@ -89,6 +89,11 @@ const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
   "CHARGE_APPLIED",
 ]);
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
+const CALLABLE_RUNTIME_OPTIONS = {
+  region: "europe-southwest1",
+  minInstances: 1,
+  concurrency: 40,
+};
 
 const DRIVER_STATUS_COLLECTION = "driverStatus";
 const DRIVER_LOCATION_PATH = "driverLocations";
@@ -172,6 +177,68 @@ type TripMeteringSnapshot = {
   estimatedCostCents: number;
   activeMultiplierId?: string;
 };
+
+function buildOperationLockRef(operationId: string): admin.firestore.DocumentReference {
+  return firestore.collection("jobs").doc(`op_${operationId}`);
+}
+
+async function acquireOperationLock(params: {
+  operationId: string;
+  operationType: string;
+  tripId?: string;
+}): Promise<boolean> {
+  const { operationId, operationType, tripId } = params;
+  const lockRef = buildOperationLockRef(operationId);
+  const lockClaimed = await firestore.runTransaction(async (transaction) => {
+    const lockSnapshot = await transaction.get(lockRef);
+    if (lockSnapshot.exists) {
+      return false;
+    }
+    transaction.set(lockRef, {
+      operationId,
+      operationType,
+      tripId: tripId ?? null,
+      status: "running",
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    return true;
+  });
+  if (!lockClaimed) {
+    logger.info("Operation lock already claimed, skipping duplicate execution.", {
+      operationId,
+      operationType,
+      tripId,
+      lockPath: lockRef.path,
+    });
+    return false;
+  }
+  logger.info("Operation lock claimed.", {
+    operationId,
+    operationType,
+    tripId,
+    lockPath: lockRef.path,
+  });
+  return true;
+}
+
+async function completeOperationLock(params: {
+  operationId: string;
+  status: "completed" | "failed";
+  errorMessage?: string;
+}): Promise<void> {
+  const { operationId, status, errorMessage } = params;
+  const lockRef = buildOperationLockRef(operationId);
+  await lockRef.set(
+    {
+      status,
+      errorMessage: errorMessage ?? null,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+}
 
 type ClientDiscountConfig = {
   discountPercentGlobal?: number;
@@ -422,8 +489,8 @@ export const requestTrip = onCall(
       errorCode: "invalid-argument",
     });
 
-    await firestore.runTransaction(async (transaction) => {
-      const tripRef = firestore.doc(`trips/${tripId}`);
+      await firestore.runTransaction(async (transaction) => {
+        const tripRef = firestore.doc(`trips/${tripId}`);
       const existing = await transaction.get(tripRef);
       if (existing.exists) {
         logger.warn("Trip request rejected: trip already exists.", {
@@ -524,11 +591,23 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     }
 
     const tripId = event.params.tripId;
-    const tripData = snapshot.data();
-    const status = tripData?.status?.toString()?.toUpperCase();
-    const clientId = tripData?.clientId?.toString();
+    const operationId = `assign_trip_creation_${event.id ?? tripId}`;
+    const lockClaimed = await acquireOperationLock({
+      operationId,
+      operationType: "assign_driver_on_trip_creation",
+      tripId,
+    });
+    if (!lockClaimed) {
+      return;
+    }
 
-    if (status !== "REQUESTED") {
+    let operationError: Error | null = null;
+    try {
+      const tripData = snapshot.data();
+      const status = tripData?.status?.toString()?.toUpperCase();
+      const clientId = tripData?.clientId?.toString();
+
+      if (status !== "REQUESTED") {
       logger.info("Trip status is not REQUESTED, skipping.", {
         tripId,
         status,
@@ -539,12 +618,12 @@ export const assignDriverOnTripCreation = onDocumentCreated(
     const pickupLocation = parseCoordinates(tripData?.pickup);
     if (!pickupLocation) {
       logger.error("Trip pickup location missing or invalid.", { tripId });
-      await markTripUnfulfilled(tripId, clientId, "pickup_missing");
-      return;
-    }
+        await markTripUnfulfilled(tripId, clientId, "pickup_missing");
+        return;
+      }
 
-    const destinationLocation = parseCoordinates(tripData?.destination);
-    if (!destinationLocation) {
+      const destinationLocation = parseCoordinates(tripData?.destination);
+      if (!destinationLocation) {
       logger.error("Trip destination location missing or invalid.", {
         tripId,
       });
@@ -552,9 +631,9 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       return;
     }
 
-    logger.info("Finding available drivers for trip.", { tripId });
-    const availableDrivers = await fetchAvailableDrivers();
-    if (availableDrivers.length === 0) {
+      logger.info("Finding available drivers for trip.", { tripId });
+      const availableDrivers = await fetchAvailableDrivers();
+      if (availableDrivers.length === 0) {
       logger.warn("No available drivers found.", {
         tripId,
         availableDrivers: availableDrivers.length,
@@ -563,11 +642,11 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       return;
     }
 
-    const candidates = await resolveDriverCandidates(
+      const candidates = await resolveDriverCandidates(
       availableDrivers,
       pickupLocation,
     );
-    if (candidates.length === 0) {
+      if (candidates.length === 0) {
       logger.warn("No driver locations available.", {
         tripId,
         availableDrivers: availableDrivers.length,
@@ -576,17 +655,17 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       return;
     }
 
-    const tripWindow = buildReservationWindow({
+      const tripWindow = buildReservationWindow({
       start: new Date(),
       pickup: pickupLocation,
       destination: destinationLocation,
     });
-    const assignedCandidate = await selectDriverVehicleCandidate({
+      const assignedCandidate = await selectDriverVehicleCandidate({
       candidates,
       window: tripWindow,
       reservedAssignments: [],
     });
-    if (!assignedCandidate) {
+      if (!assignedCandidate) {
       logger.warn("No available vehicle for trip.", {
         tripId,
         candidates: candidates.length,
@@ -595,34 +674,66 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       return;
     }
 
-    logger.info("Assigning nearest driver with vehicle.", {
+      logger.info("Assigning nearest driver with vehicle.", {
       tripId,
       driverId: assignedCandidate.id,
       vehicleId: assignedCandidate.vehicleId,
       distanceKm: assignedCandidate.distanceKm,
     });
 
-    const [driverSummary, vehicleSummary] = await Promise.all([
+      const [driverSummary, vehicleSummary] = await Promise.all([
       fetchDriverSummary(assignedCandidate.id),
       fetchVehicleSummary(assignedCandidate.vehicleId),
     ]);
 
-    const tripRef = firestore.doc(`trips/${tripId}`);
-    const tripUpdatePayload = {
-      assignedDriverId: assignedCandidate.id,
-      vehicleId: assignedCandidate.vehicleId,
-      ...(driverSummary ? { driverSummary } : {}),
-      ...(vehicleSummary ? { vehicleSummary } : {}),
-      status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
-      statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
-    };
-    enforceTripUpdatePayload({
-      payload: tripUpdatePayload,
-      context: "assignDriverOnTripCreation",
+      const tripRef = firestore.doc(`trips/${tripId}`);
+      await firestore.runTransaction(async (transaction) => {
+      const freshSnapshot = await transaction.get(tripRef);
+      const freshData = freshSnapshot.data();
+      if (!freshData) {
+        logger.warn("Trip missing during assignment transaction.", { tripId });
+        return;
+      }
+      const currentStatus = normalizeTripStatus(freshData.status);
+      const currentAssignedDriverId =
+        typeof freshData.assignedDriverId === "string" && freshData.assignedDriverId.trim()
+          ? freshData.assignedDriverId
+          : null;
+      if (currentStatus !== "REQUESTED" || currentAssignedDriverId) {
+        logger.info("Trip assignment skipped by CAS guard.", {
+          tripId,
+          currentStatus,
+          currentAssignedDriverId,
+          operationId,
+        });
+        return;
+      }
+      const tripUpdatePayload = {
+        assignedDriverId: assignedCandidate.id,
+        vehicleId: assignedCandidate.vehicleId,
+        ...(driverSummary ? { driverSummary } : {}),
+        ...(vehicleSummary ? { vehicleSummary } : {}),
+        status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+        statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: tripUpdatePayload,
+        context: "assignDriverOnTripCreation",
+      });
+      transaction.update(tripRef, tripUpdatePayload);
     });
-    await tripRef.update(tripUpdatePayload);
+    } catch (error) {
+      operationError = error instanceof Error ? error : new Error("assignment_failed");
+      throw error;
+    } finally {
+      await completeOperationLock({
+        operationId,
+        status: operationError ? "failed" : "completed",
+        ...(operationError ? { errorMessage: operationError.message } : {}),
+      });
+    }
   },
 );
 
@@ -875,9 +986,24 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
     }
 
     const tripId = event.params.tripId;
+    const operationId = `finalize_trip_completion_${event.id ?? tripId}`;
+    const lockClaimed = await acquireOperationLock({
+      operationId,
+      operationType: "finalize_trip_on_completion",
+      tripId,
+    });
+    if (!lockClaimed) {
+      return;
+    }
+
     const clientId = afterData?.clientId?.toString();
     if (!clientId) {
       logger.error("Completed trip missing clientId.", { tripId });
+      await completeOperationLock({
+        operationId,
+        status: "failed",
+        errorMessage: "missing_client_id",
+      });
       return;
     }
 
@@ -886,14 +1012,24 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
       clientId,
       paymentStatus: afterPaymentStatus,
     });
-    await finalizeTripPayment({ tripId, clientId, reason: "on_completion" });
+    let operationError: Error | null = null;
+    try {
+      await finalizeTripPayment({ tripId, clientId, reason: "on_completion" });
+    } catch (error) {
+      operationError = error instanceof Error ? error : new Error("finalize_failed");
+      throw error;
+    } finally {
+      await completeOperationLock({
+        operationId,
+        status: operationError ? "failed" : "completed",
+        ...(operationError ? { errorMessage: operationError.message } : {}),
+      });
+    }
   },
 );
 
 export const retryTripPayment = onCall(
-  {
-    region: "europe-southwest1",
-  },
+  CALLABLE_RUNTIME_OPTIONS,
   async (request) => {
     if (!request.auth?.uid) {
       logger.warn("Retry trip payment rejected: unauthenticated.");
@@ -992,7 +1128,7 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
     }
 
     const tripId = event.params.tripId;
-    const tripRef = firestore.doc(`trips/${tripId}`);
+      const tripRef = firestore.doc(`trips/${tripId}`);
     const eventRef = firestore
       .collection("tripEvents")
       .doc(tripId)
@@ -1000,7 +1136,7 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
       .doc("auto_completed");
 
     try {
-      await firestore.runTransaction(async (transaction) => {
+        await firestore.runTransaction(async (transaction) => {
         const tripSnapshot = await transaction.get(tripRef);
         const tripData = tripSnapshot.data();
         if (!tripData) {
@@ -1126,8 +1262,8 @@ export const activateReservationsForDay = onSchedule(
         return;
       }
 
-      const availableDrivers = await fetchAvailableDrivers();
-      if (availableDrivers.length === 0) {
+        const availableDrivers = await fetchAvailableDrivers();
+        if (availableDrivers.length === 0) {
         logger.warn("No available drivers found.", {
           reservations: snapshot.size,
         });
@@ -1195,11 +1331,11 @@ export const activateReservationsForDay = onSchedule(
             pickup,
             destination,
           });
-          const candidates = await resolveDriverCandidates(
+            const candidates = await resolveDriverCandidates(
             availableDrivers,
             pickup,
           );
-          if (candidates.length === 0) {
+            if (candidates.length === 0) {
             logger.warn("No driver locations available for reservation.", {
               reservationId,
             });
@@ -2513,7 +2649,7 @@ async function finalizeTripPayment({
     .doc("charge_applied");
 
   try {
-    await firestore.runTransaction(async (transaction) => {
+      await firestore.runTransaction(async (transaction) => {
       const tripSnapshot = await transaction.get(tripRef);
       const tripData = tripSnapshot.data();
       if (!tripData) {
@@ -3922,8 +4058,18 @@ export const sweepDriverAcceptanceTimeouts = onSchedule(
   },
   async () => {
     const cutoff = new Date(Date.now() - ASSIGNMENT_TIMEOUT_MS);
+    const cutoffMinuteKey = Math.floor(cutoff.getTime() / 60000).toString();
+    const operationId = `sweep_driver_acceptance_timeouts_${cutoffMinuteKey}`;
+    const lockClaimed = await acquireOperationLock({
+      operationId,
+      operationType: "sweep_driver_acceptance_timeouts",
+    });
+    if (!lockClaimed) {
+      return;
+    }
     logger.info("Sweeping driver acceptance timeouts.", {
       cutoff: cutoff.toISOString(),
+      operationId,
     });
 
     const snapshot = await firestore
@@ -3935,53 +4081,66 @@ export const sweepDriverAcceptanceTimeouts = onSchedule(
 
     if (snapshot.empty) {
       logger.info("No trips overdue for driver acceptance.");
+      await completeOperationLock({ operationId, status: "completed" });
       return;
     }
 
-    for (const doc of snapshot.docs) {
-      const tripId = doc.id;
-      const tripData = doc.data() ?? {};
-      const clientId = tripData.clientId?.toString();
+    let operationError: Error | null = null;
+    try {
+      for (const doc of snapshot.docs) {
+        const tripId = doc.id;
+        const tripData = doc.data() ?? {};
+        const clientId = tripData.clientId?.toString();
 
-      const didUpdate = await firestore.runTransaction(async (transaction) => {
-        const freshSnapshot = await transaction.get(doc.ref);
-        const data = freshSnapshot.data();
-        if (!data) {
-          return false;
-        }
-        const currentStatus = normalizeTripStatus(data.status);
-        if (currentStatus !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
-          return false;
-        }
-        const assignedAt = parseTimestampToDate(data.driverAssignedAt);
-        if (!assignedAt || assignedAt > cutoff) {
-          return false;
-        }
-        const tripUpdatePayload = {
-          status: "NO_DRIVERS_AVAILABLE",
-          statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
-          unfulfilledReason: "driver_timeout",
-        };
-        enforceTripUpdatePayload({
-          payload: tripUpdatePayload,
-          context: "sweepDriverAcceptanceTimeouts",
+        const didUpdate = await firestore.runTransaction(async (transaction) => {
+          const freshSnapshot = await transaction.get(doc.ref);
+          const data = freshSnapshot.data();
+          if (!data) {
+            return false;
+          }
+          const currentStatus = normalizeTripStatus(data.status);
+          if (currentStatus !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
+            return false;
+          }
+          const assignedAt = parseTimestampToDate(data.driverAssignedAt);
+          if (!assignedAt || assignedAt > cutoff) {
+            return false;
+          }
+          const tripUpdatePayload = {
+            status: "NO_DRIVERS_AVAILABLE",
+            statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
+            unfulfilledReason: "driver_timeout",
+          };
+          enforceTripUpdatePayload({
+            payload: tripUpdatePayload,
+            context: "sweepDriverAcceptanceTimeouts",
+          });
+          transaction.update(doc.ref, tripUpdatePayload);
+          return true;
         });
-        transaction.update(doc.ref, tripUpdatePayload);
-        return true;
-      });
 
-      if (!didUpdate) {
-        continue;
-      }
+        if (!didUpdate) {
+          continue;
+        }
 
-      logger.warn("Trip marked as no drivers available due to timeout.", {
-        tripId,
-      });
-      if (clientId) {
-        await notifyClientUnfulfilled(clientId, tripId, "driver_timeout");
+        logger.warn("Trip marked as no drivers available due to timeout.", {
+          tripId,
+        });
+        if (clientId) {
+          await notifyClientUnfulfilled(clientId, tripId, "driver_timeout");
+        }
       }
+    } catch (error) {
+      operationError = error instanceof Error ? error : new Error("sweep_failed");
+      throw error;
+    } finally {
+      await completeOperationLock({
+        operationId,
+        status: operationError ? "failed" : "completed",
+        ...(operationError ? { errorMessage: operationError.message } : {}),
+      });
     }
   },
 );

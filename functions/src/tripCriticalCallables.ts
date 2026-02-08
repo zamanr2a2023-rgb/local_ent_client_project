@@ -25,6 +25,12 @@ function toSnakeCaseStatus(status: string): string {
   return status.toLowerCase();
 }
 
+const CALLABLE_RUNTIME_OPTIONS = {
+  region: "europe-southwest1",
+  minInstances: 1,
+  concurrency: 40,
+};
+
 const TRIP_STATE_MACHINE: Record<string, ReadonlySet<string>> = {
   REQUESTED: new Set([
     "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
@@ -156,7 +162,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   } = deps;
 
   const transitionTripState = onCall(
-    { region: "europe-southwest1" },
+    CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
       const requesterId = request.auth?.uid;
       if (!requesterId) {
@@ -269,7 +275,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   );
 
   const cancelTrip = onCall(
-    { region: "europe-southwest1" },
+    CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
       const requesterId = request.auth?.uid;
       if (!requesterId) {
@@ -363,7 +369,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   );
 
   const requestTripExtension = onCall(
-    { region: "europe-southwest1" },
+    CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
       const requesterId = request.auth?.uid;
       if (!requesterId) {
@@ -428,7 +434,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   );
 
   const respondTripExtension = onCall(
-    { region: "europe-southwest1" },
+    CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
       const requesterId = request.auth?.uid;
       if (!requesterId) {
@@ -503,7 +509,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   );
 
   const handleTripFinancialAction = onCall(
-    { region: "europe-southwest1" },
+    CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
       const requesterId = request.auth?.uid;
       if (!requesterId) {
