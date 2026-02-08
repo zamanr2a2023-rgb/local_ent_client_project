@@ -116,6 +116,12 @@ Localização do condutor é mantida apenas no Realtime Database em
 - createdAt (timestamp)
 - updatedAt (timestamp)
 
+Regra de autorização de débito no servidor (contrato):
+- `creditLimitMinor = abs(debtLimit.amountMinor)`
+- `balanceAfterMinor = balance.amountMinor - debitAmountMinor`
+- A cobrança/pedido só é aceite quando `balanceAfterMinor >= -creditLimitMinor`.
+- Em violação, APIs devolvem `failed-precondition` com `details.reason = LIMIT_EXCEEDED`.
+
 ### balance_adjustments/{adjustmentId}
 - clientId (string)
 - adminId (string)
@@ -216,6 +222,7 @@ Localização do condutor é mantida apenas no Realtime Database em
 - paymentPendingAt (timestamp?)
 - paymentPaidAt (timestamp?)
 - paymentFailedAt (timestamp?)
+- paymentFailureReason (string?, opcional para observabilidade)
 - receipt (map?)
   - baseCents (int)
   - distanceCents (int)
