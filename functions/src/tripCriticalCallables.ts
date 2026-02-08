@@ -30,6 +30,7 @@ const CALLABLE_RUNTIME_OPTIONS = {
   minInstances: 1,
   concurrency: 40,
 };
+const TRIP_EVENT_TTL_DAYS = 90;
 
 const TRIP_STATE_MACHINE: Record<string, ReadonlySet<string>> = {
   REQUESTED: new Set([
@@ -93,6 +94,11 @@ function assertTransitionAllowed(
   }
 }
 
+function buildTripEventTtlDate(): admin.firestore.Timestamp {
+  const ttlDate = new Date(Date.now() + TRIP_EVENT_TTL_DAYS * 24 * 60 * 60 * 1000);
+  return admin.firestore.Timestamp.fromDate(ttlDate);
+}
+
 async function assertIsAdmin(
   firestore: admin.firestore.Firestore,
   userId: string,
@@ -119,6 +125,7 @@ function buildTripEventPayload(params: {
     eventType,
     ...(metadata ? { metadata } : {}),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    tripEventExpiresAt: buildTripEventTtlDate(),
   };
 }
 

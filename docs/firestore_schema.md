@@ -28,6 +28,7 @@ Para condutores, `isActive`, `availabilityEnabled` e `isAvailable` vivem em
 - createdAt (timestamp)
 - updatedAt (timestamp)
 - lastSeenAt (timestamp)
+- tokenExpiresAt (timestamp, TTL para limpeza automática de tokens inativos/obsoletos)
 
 ### vehicles/{vehicleId}
 - plate (string)
@@ -272,6 +273,7 @@ Regra de autorização de débito no servidor (contrato):
 - chargeAppliedAt (timestamp?)
 
 ### tripEvents/{tripId}/events/{eventId}
+- tripEventExpiresAt (timestamp, TTL para retenção limitada de histórico operacional)
 - fromState (string)
 - toState (string)
 - actorId (string)
@@ -284,6 +286,7 @@ Regra de autorização de débito no servidor (contrato):
 - latitude (double)
 - longitude (double)
 - timestamp (timestamp)
+- pathPointExpiresAt (timestamp, TTL para limpeza automática de pontos históricos de rota)
 
 ### trips/{tripId}/driverContactSnapshots/{tripId}
 - driverId (string)
@@ -323,10 +326,14 @@ Regra de autorização de débito no servidor (contrato):
 - noShowMinutes (int)
 
 ### jobs/{lockId}
-- status (string: `running`, `completed`)
-- scheduledDayKey (string)
+- status (string: `running`, `completed`, `failed`)
+- scheduledDayKey (string?, opcional para locks de scheduler)
+- operationType (string?, opcional para locks de operação)
+- tripId (string?, opcional)
 - createdAt (timestamp)
+- updatedAt (timestamp?)
 - releasedAt (timestamp?)
+- expiresAt (timestamp, TTL para limpeza automática de locks operacionais)
 
 ## Estados da viagem
 

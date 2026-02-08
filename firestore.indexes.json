@@ -301,5 +301,30 @@
       "fieldPath": "after",
       "indexes": []
     }
+    ,
+    {
+      "collectionGroup": "jobs",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "events",
+      "fieldPath": "tripEventExpiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "pathPoints",
+      "fieldPath": "pathPointExpiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "fcmTokens",
+      "fieldPath": "tokenExpiresAt",
+      "ttl": true,
+      "indexes": []
+    }
   ]
 }

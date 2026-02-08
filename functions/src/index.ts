@@ -89,6 +89,8 @@ const AVAILABILITY_RESTORE_TRIP_STATUSES = new Set([
   "CHARGE_APPLIED",
 ]);
 const ACTIVE_RESERVATION_STATUSES = ["scheduled", "pending", "confirmed"];
+const JOB_LOCK_TTL_DAYS = 7;
+const TRIP_EVENT_TTL_DAYS = 90;
 const CALLABLE_RUNTIME_OPTIONS = {
   region: "europe-southwest1",
   minInstances: 1,
@@ -182,6 +184,17 @@ function buildOperationLockRef(operationId: string): admin.firestore.DocumentRef
   return firestore.collection("jobs").doc(`op_${operationId}`);
 }
 
+function buildTtlTimestamp(days: number): admin.firestore.Timestamp {
+  const ttlDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  return admin.firestore.Timestamp.fromDate(ttlDate);
+}
+
+function buildTripEventTtlField(): Record<string, unknown> {
+  return {
+    tripEventExpiresAt: buildTtlTimestamp(TRIP_EVENT_TTL_DAYS),
+  };
+}
+
 async function acquireOperationLock(params: {
   operationId: string;
   operationType: string;
@@ -201,6 +214,7 @@ async function acquireOperationLock(params: {
       status: "running",
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
     });
     return true;
   });
@@ -235,6 +249,7 @@ async function completeOperationLock(params: {
       errorMessage: errorMessage ?? null,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
     },
     { merge: true },
   );
@@ -1177,6 +1192,7 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
             actorId: "system",
             eventType: "state_transition",
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            ...buildTripEventTtlField(),
           };
           enforceTripEventPayload({
             payload: eventPayload,
@@ -1227,6 +1243,7 @@ export const activateReservationsForDay = onSchedule(
         status: "running",
         scheduledDayKey,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
       });
       return true;
     });
@@ -1408,6 +1425,7 @@ export const activateReservationsForDay = onSchedule(
           {
             status: "completed",
             releasedAt: admin.firestore.FieldValue.serverTimestamp(),
+            expiresAt: buildTtlTimestamp(JOB_LOCK_TTL_DAYS),
           },
           { merge: true },
         );
@@ -2418,6 +2436,9 @@ function enforceTripEventPayload(params: {
   if (!payload.createdAt) {
     issues.push("createdAt em falta");
   }
+  if (!payload.tripEventExpiresAt) {
+    issues.push("tripEventExpiresAt em falta");
+  }
   if (issues.length === 0) {
     return;
   }
@@ -2783,6 +2804,7 @@ async function finalizeTripPayment({
           reason: "Cobrança da viagem",
           tripId,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          ...buildTripEventTtlField(),
         };
         enforceBalanceAdjustmentPayload({
           payload: ledgerPayload,
@@ -2798,6 +2820,7 @@ async function finalizeTripPayment({
           actorId: "system",
           eventType: "state_transition",
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          ...buildTripEventTtlField(),
         };
         enforceTripEventPayload({
           payload: eventPayload,
@@ -3080,6 +3103,7 @@ async function createTripFromReservation(params: {
     actorId: assignedDriverId,
     eventType: "state_transition",
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...buildTripEventTtlField(),
   };
   enforceTripEventPayload({
     payload: tripEventPayload,

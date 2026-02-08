@@ -20,6 +20,7 @@ class TripPathPointValidator implements FirestoreCollectionValidator {
     builder.requireNum(data, 'latitude');
     builder.requireNum(data, 'longitude');
     builder.requireTimestamp(data, 'timestamp');
+    builder.optionalTimestamp(data, 'pathPointExpiresAt');
     return builder.build();
   }
 
@@ -38,10 +39,12 @@ class TripPathPointValidator implements FirestoreCollectionValidator {
       builder.requireNum(data, 'latitude');
       builder.requireNum(data, 'longitude');
       builder.requireTimestamp(data, 'timestamp');
+      builder.requireTimestamp(data, 'pathPointExpiresAt');
     }
     builder.optionalNum(data, 'latitude');
     builder.optionalNum(data, 'longitude');
     builder.optionalTimestamp(data, 'timestamp');
+    builder.optionalTimestamp(data, 'pathPointExpiresAt');
     return builder.build();
   }
 }

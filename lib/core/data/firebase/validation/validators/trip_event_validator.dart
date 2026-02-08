@@ -23,6 +23,7 @@ class TripEventValidator implements FirestoreCollectionValidator {
     builder.requireString(data, 'eventType');
     builder.requireTimestamp(data, 'createdAt');
     builder.optionalMap(data, 'metadata');
+    builder.optionalTimestamp(data, 'tripEventExpiresAt');
     return builder.build();
   }
 
@@ -43,6 +44,7 @@ class TripEventValidator implements FirestoreCollectionValidator {
       builder.requireString(data, 'actorId');
       builder.requireString(data, 'eventType');
       builder.requireTimestamp(data, 'createdAt');
+      builder.requireTimestamp(data, 'tripEventExpiresAt');
     }
     builder.optionalString(data, 'fromState');
     builder.optionalString(data, 'toState');
@@ -50,6 +52,7 @@ class TripEventValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'eventType');
     builder.optionalMap(data, 'metadata');
     builder.optionalTimestamp(data, 'createdAt');
+    builder.optionalTimestamp(data, 'tripEventExpiresAt');
     return builder.build();
   }
 }
