@@ -9,8 +9,34 @@ Este documento lista as funções exportadas em `functions/src/index.ts`, o resp
 - **Fluxo de consumo**:
   1. App cliente chama `FunctionsService.call('requestTrip')`.
   2. `TripRepositoryImpl` envia o pedido e recebe `tripId`.
-  3. A função valida saldo, cria o documento em `trips/{tripId}` e inicia o fluxo de atribuição do motorista.
+  3. A função valida o saldo projetado com a regra única `balanceAfter >= -creditLimitMinor`, cria o documento em `trips/{tripId}` e inicia o fluxo de atribuição do motorista.
 - **Necessária**: **Sim**. É o ponto de entrada para pedidos de viagem no cliente.
+
+#### Contrato de limite de crédito (estável)
+- Regra única para validação financeira: `balanceAfterMinor >= -creditLimitMinor`.
+- `creditLimitMinor = abs(debtLimit.amountMinor)` (ou `abs(debtLimitCents)` no formato legado).
+- Quando a regra falha, o erro devolvido é sempre:
+  - `code`: `failed-precondition`
+  - `details.reason`: `LIMIT_EXCEEDED`
+
+Exemplo de erro (`requestTrip`):
+
+```json
+{
+  "error": {
+    "status": "FAILED_PRECONDITION",
+    "message": "Limite de crédito excedido.",
+    "details": {
+      "reason": "LIMIT_EXCEEDED",
+      "operation": "request_trip",
+      "balanceBeforeMinor": 500,
+      "debitAmountMinor": 1200,
+      "balanceAfterMinor": -700,
+      "creditLimitMinor": 600
+    }
+  }
+}
+```
 
 ## Funções Firestore (document triggers)
 
@@ -34,9 +60,28 @@ Este documento lista as funções exportadas em `functions/src/index.ts`, o resp
 - **Trigger**: `onDocumentUpdated` em `trips/{tripId}`.
 - **Fluxo de consumo**:
   1. Viagem passa a `COMPLETED` ou entra em pagamento pendente.
-  2. A função calcula custos, aplica descontos e cobra saldo.
+  2. A função calcula custos, aplica descontos e revalida limite dentro da transação antes de cobrar saldo.
   3. Atualiza `balances`, `balance_adjustments` e eventos de cobrança.
 - **Necessária**: **Sim**. É o fecho financeiro da viagem e evita inconsistências de saldo.
+
+Exemplo de erro (`retryTripPayment`/cobrança manual quando excede limite):
+
+```json
+{
+  "error": {
+    "status": "FAILED_PRECONDITION",
+    "message": "Limite de crédito excedido.",
+    "details": {
+      "reason": "LIMIT_EXCEEDED",
+      "operation": "finalize_trip_payment",
+      "balanceBeforeMinor": -300,
+      "debitAmountMinor": 500,
+      "balanceAfterMinor": -800,
+      "creditLimitMinor": 500
+    }
+  }
+}
+```
 
 ### `notifyDriverOnAdminEventCreation`
 - **Trigger**: `onDocumentCreated` em `events/{eventId}`.

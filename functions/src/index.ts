@@ -227,6 +227,15 @@ type TripEligibilitySnapshot = {
   debtLimit: MoneyPayload;
 };
 
+type LimitExceededDetails = {
+  reason: "LIMIT_EXCEEDED";
+  operation: string;
+  balanceBeforeMinor: number;
+  debitAmountMinor: number;
+  balanceAfterMinor: number;
+  creditLimitMinor: number;
+};
+
 
 function isMoneyPayload(value: unknown): value is MoneyPayload {
   if (!value || typeof value !== "object") {
@@ -305,6 +314,49 @@ function extractEstimatedTotalAmountMinor(tripData: Record<string, unknown>): nu
   return estimatedTotal.amountMinor;
 }
 
+function resolveCreditLimitMinor(debtLimitMinor: number): number {
+  return Math.abs(debtLimitMinor);
+}
+
+function isBalanceWithinCreditLimit({
+  balanceAfterMinor,
+  creditLimitMinor,
+}: {
+  balanceAfterMinor: number;
+  creditLimitMinor: number;
+}): boolean {
+  return balanceAfterMinor >= -creditLimitMinor;
+}
+
+function buildLimitExceededDetails({
+  operation,
+  balanceBeforeMinor,
+  debitAmountMinor,
+  creditLimitMinor,
+}: {
+  operation: string;
+  balanceBeforeMinor: number;
+  debitAmountMinor: number;
+  creditLimitMinor: number;
+}): LimitExceededDetails {
+  return {
+    reason: "LIMIT_EXCEEDED",
+    operation,
+    balanceBeforeMinor,
+    debitAmountMinor,
+    balanceAfterMinor: balanceBeforeMinor - debitAmountMinor,
+    creditLimitMinor,
+  };
+}
+
+function throwLimitExceededError(details: LimitExceededDetails): never {
+  throw new HttpsError(
+    "failed-precondition",
+    "Limite de crédito excedido.",
+    details,
+  );
+}
+
 export const requestTrip = onCall(
   {
     region: "europe-southwest1",
@@ -329,23 +381,27 @@ export const requestTrip = onCall(
     }
 
     const eligibility = parseTripEligibilitySnapshot(balanceSnapshot.data());
-    if (eligibility.balance.amountMinor <= eligibility.debtLimit.amountMinor) {
-      logger.warn("Trip request rejected: debt limit exceeded.", {
+    const creditLimitMinor = resolveCreditLimitMinor(
+      eligibility.debtLimit.amountMinor,
+    );
+    const projectedDetails = buildLimitExceededDetails({
+      operation: "request_trip",
+      balanceBeforeMinor: eligibility.balance.amountMinor,
+      debitAmountMinor: Math.max(estimatedTotalAmountMinor, 0),
+      creditLimitMinor,
+    });
+    if (
+      !isBalanceWithinCreditLimit({
+        balanceAfterMinor: projectedDetails.balanceAfterMinor,
+        creditLimitMinor,
+      })
+    ) {
+      logger.warn("Trip request rejected: projected balance exceeds credit limit.", {
         tripId,
         clientId,
-        balance: eligibility.balance,
-        debtLimit: eligibility.debtLimit,
+        ...projectedDetails,
       });
-      throw new HttpsError("failed-precondition", "Saldo insuficiente.");
-    }
-    if (eligibility.balance.amountMinor < estimatedTotalAmountMinor) {
-      logger.warn("Trip request rejected: insufficient funds.", {
-        tripId,
-        clientId,
-        balance: eligibility.balance,
-        estimatedTotalAmountMinor,
-      });
-      throw new HttpsError("failed-precondition", "Saldo insuficiente.");
+      throwLimitExceededError(projectedDetails);
     }
 
     const tripPayload = buildTripCreatePayload({
@@ -2500,6 +2556,27 @@ async function finalizeTripPayment({
       const balanceData = balanceSnapshot.data() ?? {};
       const balanceCents = parseNumber(balanceData.balanceCents);
       const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
+      const creditLimitMinor = resolveCreditLimitMinor(debtLimitCents);
+      const limitCheckDetails = buildLimitExceededDetails({
+        operation: "finalize_trip_payment",
+        balanceBeforeMinor: balanceCents,
+        debitAmountMinor: Math.max(chargeBreakdown.totalCents, 0),
+        creditLimitMinor,
+      });
+      if (
+        !isBalanceWithinCreditLimit({
+          balanceAfterMinor: limitCheckDetails.balanceAfterMinor,
+          creditLimitMinor,
+        })
+      ) {
+        logger.warn("Trip payment rejected by credit limit during transaction.", {
+          tripId,
+          clientId,
+          finalizeReason: reason,
+          ...limitCheckDetails,
+        });
+        throwLimitExceededError(limitCheckDetails);
+      }
       const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
       logger.info("Balance impact computed.", {
         tripId,
@@ -2583,9 +2660,26 @@ async function finalizeTripPayment({
       });
     });
   } catch (error) {
+    const httpError = error as Partial<HttpsError> | undefined;
+    let paymentFailureReason: string | null = null;
+    if (httpError?.details != null) {
+      const details = httpError.details as Partial<LimitExceededDetails>;
+      if (details.reason === "LIMIT_EXCEEDED") {
+        paymentFailureReason = "LIMIT_EXCEEDED";
+        logger.warn("Trip payment blocked by credit limit.", {
+          tripId,
+          reason,
+          details,
+        });
+        if (reason === "manual") {
+          throw error;
+        }
+      }
+    }
     logger.error("Failed to finalize trip payment.", { tripId, error, reason });
     const failurePayload = {
       paymentStatus: "FAILED",
+      paymentFailureReason,
       paymentFailedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
@@ -2795,7 +2889,7 @@ async function createTripFromReservation(params: {
 
   const pricingSnapshot: TripPricingSnapshot = {
     ...tariffSnapshot,
-    estimatedTotalAmountMinor,
+    estimatedTotalCents,
   };
 
   const tripPayload = buildTripCreatePayload({
@@ -3251,7 +3345,7 @@ function buildChargeBreakdown(
     if (subtotalCents < pricing.estimatedTotalCents) {
       logger.info("Applying estimate floor.", {
         subtotalCents,
-        estimatedTotalCents: pricing.estimatedTotalAmountMinor,
+        estimatedTotalCents: pricing.estimatedTotalCents,
       });
       subtotalCents = pricing.estimatedTotalCents;
     }
