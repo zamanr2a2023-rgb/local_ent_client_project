@@ -2,17 +2,19 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:developer' as developer;
 
+import '../../error/connectivity_failures.dart';
 import '../../services/connectivity_service.dart';
+import 'queued_write_criticality.dart';
 
 class QueuedWriteExecutor {
   QueuedWriteExecutor(this._connectivityService) {
-    _subscription = _connectivityService.onConnectivityChanged.listen(
-      (isOnline) {
-        if (isOnline) {
-          _flushQueue();
-        }
-      },
-    );
+    _subscription = _connectivityService.onConnectivityChanged.listen((
+      isOnline,
+    ) {
+      if (isOnline) {
+        _flushQueue();
+      }
+    });
   }
 
   final ConnectivityService _connectivityService;
@@ -23,6 +25,8 @@ class QueuedWriteExecutor {
   Future<void> execute({
     required String description,
     required Future<void> Function() action,
+    QueuedWriteCriticality criticality =
+        QueuedWriteCriticality.retryableAfterReconnect,
   }) async {
     if (_connectivityService.isOnline) {
       developer.log(
@@ -31,6 +35,16 @@ class QueuedWriteExecutor {
       );
       await action();
       return;
+    }
+    if (criticality == QueuedWriteCriticality.requiresOnlineNow) {
+      developer.log(
+        'Sem ligação. Escrita crítica bloqueada: $description.',
+        name: 'QueuedWriteExecutor',
+        level: 1000,
+      );
+      throw ConnectivityFailures.criticalOperationRequiresInternet(
+        operationDescription: description,
+      );
     }
     developer.log(
       'Sem ligação. A enfileirar escrita: $description.',
