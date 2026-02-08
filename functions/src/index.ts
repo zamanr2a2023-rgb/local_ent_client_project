@@ -22,6 +22,7 @@ import {
   ScheduledEventSnapshot,
   evaluateEventReminder,
 } from "./eventReminderEvaluator";
+import { buildTripCriticalCallables } from "./tripCriticalCallables";
 
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
@@ -941,6 +942,22 @@ export const retryTripPayment = onCall(
     return { tripId, status: "submitted" };
   },
 );
+
+const tripCriticalCallables = buildTripCriticalCallables({
+  firestore,
+  validTripStatuses: VALID_TRIP_STATUSES,
+  normalizeTripStatus,
+  enforceTripUpdatePayload,
+  enforceTripEventPayload,
+  finalizeTripPayment,
+});
+
+export const transitionTripState = tripCriticalCallables.transitionTripState;
+export const cancelTrip = tripCriticalCallables.cancelTrip;
+export const requestTripExtension = tripCriticalCallables.requestTripExtension;
+export const respondTripExtension = tripCriticalCallables.respondTripExtension;
+export const handleTripFinancialAction =
+  tripCriticalCallables.handleTripFinancialAction;
 
 const TRIP_EXTENSION_WINDOW_MS = 60 * 1000;
 
