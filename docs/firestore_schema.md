@@ -152,6 +152,7 @@ Regra de autorização de débito no servidor (contrato):
 - updatedAt (timestamp)
 
 ### trips/{tripId}
+- **Autorização**: leitura para participantes (cliente/condutor) e admin; escrita direta apenas para admin. Alterações de estado e campos financeiros por cliente/condutor devem ser feitas via Cloud Functions/callables.
 - status (string, ver estados abaixo)
 - isActive (bool)
 - clientId (string)

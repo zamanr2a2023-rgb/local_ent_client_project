@@ -172,7 +172,7 @@ service cloud.firestore {
     match /trips/{tripId} {
       allow read: if isAdmin() || isTripClient() || isTripDriver();
       allow create: if isAdmin();
-      allow update: if isAdmin() || isTripClient() || isTripDriver();
+      allow update: if isAdmin();
       allow delete: if false;
     }
 

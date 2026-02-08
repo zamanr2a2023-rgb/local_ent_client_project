@@ -80,7 +80,7 @@ test('valida criação de viagens por função', async () => {
   );
 });
 
-test('permite transição de estado válida para cliente e bloqueia transição inválida', async () => {
+test('bloqueia updates diretos de cliente em trips, mesmo para campos de estado', async () => {
   await Promise.all([
     seedRole(roleFixtures.client),
     seedRole(roleFixtures.driver)
@@ -97,25 +97,21 @@ test('permite transição de estado válida para cliente e bloqueia transição 
   );
 
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
-  const cancelAction = updateDoc(doc(clientDb, 'trips', 'trip-2'), {
-    status: 'CANCELLED_BY_CLIENT',
-    cancelledAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
-    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
-  });
 
-  await assertSucceeds(cancelAction);
-
-  const invalidAction = updateDoc(doc(clientDb, 'trips', 'trip-2'), {
-    status: 'DRIVER_ACCEPTED'
-  });
-
-  await assertFails(invalidAction);
+  await assertFails(
+    updateDoc(doc(clientDb, 'trips', 'trip-2'), {
+      status: 'CANCELLED_BY_CLIENT',
+      cancelledAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+      updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    })
+  );
 });
 
-test('permite transição de estado válida para condutor e bloqueia transição inválida', async () => {
+test('bloqueia updates diretos de condutor em trips e mantém admin autorizado', async () => {
   await Promise.all([
     seedRole(roleFixtures.client),
-    seedRole(roleFixtures.driver)
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.admin)
   ]);
 
   await seedDocument(
@@ -129,19 +125,23 @@ test('permite transição de estado válida para condutor e bloqueia transição
   );
 
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
-  const acceptAction = updateDoc(doc(driverDb, 'trips', 'trip-3'), {
-    status: 'DRIVER_ACCEPTED',
-    driverAcceptedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
-    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
-  });
+  const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
 
-  await assertSucceeds(acceptAction);
+  await assertFails(
+    updateDoc(doc(driverDb, 'trips', 'trip-3'), {
+      status: 'DRIVER_ACCEPTED',
+      driverAcceptedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+      updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    })
+  );
 
-  const invalidAction = updateDoc(doc(driverDb, 'trips', 'trip-3'), {
-    status: 'IN_TRIP'
-  });
-
-  await assertFails(invalidAction);
+  await assertSucceeds(
+    updateDoc(doc(adminDb, 'trips', 'trip-3'), {
+      status: 'DRIVER_ACCEPTED',
+      driverAcceptedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+      updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    })
+  );
 });
 
 test('restringe ajustes de saldo apenas a admin', async () => {
