@@ -357,6 +357,101 @@ function throwLimitExceededError(details: LimitExceededDetails): never {
   );
 }
 
+function toSnakeCaseStatus(status: string): string {
+  return status.toLowerCase();
+}
+
+const TRIP_STATE_MACHINE: Record<string, ReadonlySet<string>> = {
+  REQUESTED: new Set(["DRIVER_ASSIGNED_WAITING_ACCEPTANCE", "NO_DRIVERS_AVAILABLE", "CANCELLED_BY_CLIENT"]),
+  DRIVER_ASSIGNED_WAITING_ACCEPTANCE: new Set([
+    "DRIVER_ACCEPTED",
+    "DRIVER_DECLINED",
+    "CANCELLED_BY_CLIENT",
+    "CANCELLED_BY_DRIVER",
+    "NO_SHOW",
+  ]),
+  DRIVER_ACCEPTED: new Set(["DRIVER_EN_ROUTE", "CANCELLED_BY_CLIENT", "CANCELLED_BY_DRIVER", "NO_SHOW"]),
+  DRIVER_DECLINED: new Set(["DRIVER_ASSIGNED_WAITING_ACCEPTANCE", "NO_DRIVERS_AVAILABLE"]),
+  DRIVER_EN_ROUTE: new Set(["DRIVER_ARRIVED", "CANCELLED_BY_CLIENT", "CANCELLED_BY_DRIVER", "NO_SHOW"]),
+  DRIVER_ARRIVED: new Set(["IN_TRIP", "CANCELLED_BY_CLIENT", "CANCELLED_BY_DRIVER", "NO_SHOW"]),
+  IN_TRIP: new Set(["ARRIVED_DESTINATION", "CANCELLED_BY_DRIVER"]),
+  ARRIVED_DESTINATION: new Set(["EXTENSION_WINDOW", "COMPLETED"]),
+  EXTENSION_WINDOW: new Set(["COMPLETED"]),
+  COMPLETED: new Set(["CHARGE_APPLIED"]),
+  CHARGE_APPLIED: new Set(),
+  CANCELLED_BY_CLIENT: new Set(),
+  CANCELLED_BY_DRIVER: new Set(),
+  NO_SHOW: new Set(),
+  NO_DRIVERS_AVAILABLE: new Set(),
+};
+
+function assertTransitionAllowed(fromStatus: string, toStatus: string, context: string): void {
+  const allowed = TRIP_STATE_MACHINE[fromStatus];
+  if (!allowed?.has(toStatus)) {
+    logger.warn("Trip transition blocked by state machine.", {
+      context,
+      fromStatus,
+      toStatus,
+    });
+    throw new HttpsError("failed-precondition", "Transição de estado inválida.");
+  }
+}
+
+async function assertIsAdmin(userId: string): Promise<void> {
+  const snapshot = await firestore.doc(`users/${userId}`).get();
+  const role = snapshot.data()?.role?.toString();
+  if (role !== "admin") {
+    throw new HttpsError("permission-denied", "Permissões insuficientes.");
+  }
+}
+
+function buildTripEventPayload(params: {
+  fromStatus: string;
+  toStatus: string;
+  actorId: string;
+  eventType: string;
+  metadata?: Record<string, unknown>;
+}): Record<string, unknown> {
+  const { fromStatus, toStatus, actorId, eventType, metadata } = params;
+  return {
+    fromState: toSnakeCaseStatus(fromStatus),
+    toState: toSnakeCaseStatus(toStatus),
+    actorId,
+    eventType,
+    ...(metadata ? { metadata } : {}),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function buildAuditPayload(params: {
+  actionType: string;
+  actorId: string;
+  subject: string;
+  reason: string;
+  before?: Record<string, unknown>;
+  after?: Record<string, unknown>;
+}): Record<string, unknown> {
+  const { actionType, actorId, subject, reason, before, after } = params;
+  return {
+    actionType,
+    adminId: actorId,
+    adminName: actorId,
+    reason,
+    ...(before ? { before } : {}),
+    ...(after ? { after } : {}),
+    subject,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function parseTripId(data: Record<string, unknown> | null): string {
+  const tripId = typeof data?.tripId === "string" ? data.tripId.trim() : "";
+  if (!tripId) {
+    throw new HttpsError("invalid-argument", "Viagem inválida.");
+  }
+  return tripId;
+}
+
 export const requestTrip = onCall(
   {
     region: "europe-southwest1",
@@ -939,6 +1034,501 @@ export const retryTripPayment = onCall(
     await finalizeTripPayment({ tripId, clientId, reason: "manual" });
 
     return { tripId, status: "submitted" };
+  },
+);
+
+export const transitionTripState = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    const requesterId = request.auth?.uid;
+    if (!requesterId) {
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseTripId(data);
+    const targetStatus = normalizeTripStatus(data?.targetStatus);
+    if (!VALID_TRIP_STATUSES.has(targetStatus)) {
+      throw new HttpsError("invalid-argument", "Estado de destino inválido.");
+    }
+
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
+    const auditRef = firestore.collection("audit").doc();
+    const requesterSnapshot = await firestore.doc(`users/${requesterId}`).get();
+    const isAdmin = requesterSnapshot.data()?.role?.toString() === "admin";
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+
+      const currentStatus = normalizeTripStatus(tripData.status);
+      assertTransitionAllowed(currentStatus, targetStatus, "transitionTripState");
+
+      const clientId = tripData.clientId?.toString();
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      const isOwner = requesterId === clientId || requesterId === assignedDriverId;
+      if (!isOwner && !isAdmin) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+
+      const updatePayload: Record<string, unknown> = {
+        status: targetStatus,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      if (targetStatus === "DRIVER_ACCEPTED") {
+        updatePayload.acceptedAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.acceptedDriverId = requesterId;
+      }
+      if (targetStatus === "DRIVER_DECLINED") {
+        updatePayload.driverDeclinedAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.declinedByDriverId = requesterId;
+      }
+      if (targetStatus === "DRIVER_EN_ROUTE") {
+        updatePayload.driverEnRouteAt = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (targetStatus === "DRIVER_ARRIVED") {
+        updatePayload.arrivedAt = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (targetStatus === "IN_TRIP") {
+        updatePayload.startedAt = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (targetStatus === "ARRIVED_DESTINATION") {
+        updatePayload.arrivedDestinationAt = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (targetStatus === "EXTENSION_WINDOW") {
+        updatePayload.extensionWindowAt = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (targetStatus === "COMPLETED") {
+        updatePayload.completedAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.paymentStatus = "PENDING";
+        updatePayload.paymentPendingAt = admin.firestore.FieldValue.serverTimestamp();
+        updatePayload.paymentPaidAt = admin.firestore.FieldValue.delete();
+        updatePayload.paymentFailedAt = admin.firestore.FieldValue.delete();
+      }
+
+      enforceTripUpdatePayload({ payload: updatePayload, context: "transitionTripState" });
+      transaction.update(tripRef, updatePayload);
+
+      const eventPayload = buildTripEventPayload({
+        fromStatus: currentStatus,
+        toStatus: targetStatus,
+        actorId: requesterId,
+        eventType: "state_transition",
+        metadata: {
+          reason: typeof data?.reason === "string" ? data.reason : null,
+          assignedDriverId: typeof data?.assignedDriverId === "string" ? data.assignedDriverId : null,
+          assignmentAttempt: typeof data?.assignmentAttempt === "number" ? data.assignmentAttempt : null,
+        },
+      });
+      enforceTripEventPayload({ payload: eventPayload, context: "transitionTripState" });
+      transaction.set(eventRef, eventPayload);
+
+      const auditPayload = buildAuditPayload({
+        actionType: "trip_state_transition",
+        actorId: requesterId,
+        subject: tripId,
+        reason: "Transição de estado da viagem",
+        before: { status: currentStatus },
+        after: { status: targetStatus },
+      });
+      transaction.set(auditRef, auditPayload);
+    });
+
+    logger.info("Trip transition executed.", { tripId, targetStatus, requesterId });
+    return { tripId, status: targetStatus };
+  },
+);
+
+export const cancelTrip = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    const requesterId = request.auth?.uid;
+    if (!requesterId) {
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseTripId(data);
+    const actor = data?.actor?.toString();
+    const type = data?.type?.toString();
+    const feeCents = typeof data?.feeCents === "number" ? data.feeCents : 0;
+    if (!actor || !type) {
+      throw new HttpsError("invalid-argument", "Parâmetros de cancelamento inválidos.");
+    }
+
+    const targetStatus =
+      type === "noShow"
+        ? "NO_SHOW"
+        : actor === "driver" || type === "driver"
+          ? "CANCELLED_BY_DRIVER"
+          : "CANCELLED_BY_CLIENT";
+
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
+    const auditRef = firestore.collection("audit").doc();
+    const requesterSnapshot = await firestore.doc(`users/${requesterId}`).get();
+    const isAdmin = requesterSnapshot.data()?.role?.toString() === "admin";
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+
+      const currentStatus = normalizeTripStatus(tripData.status);
+      assertTransitionAllowed(currentStatus, targetStatus, "cancelTrip");
+
+      const clientId = tripData.clientId?.toString();
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      const actorMatchesUser =
+        (actor === "client" && requesterId === clientId) ||
+        (actor === "driver" && requesterId === assignedDriverId);
+      if (!actorMatchesUser && !isAdmin) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+
+      const cancellationReason =
+        typeof data?.reason === "string" && data.reason.trim().length > 0
+          ? data.reason.trim()
+          : "Cancelamento solicitado";
+
+      const updatePayload = {
+        status: targetStatus,
+        cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        cancellation: {
+          actor,
+          type,
+          feeCents,
+          reason: cancellationReason,
+        },
+      };
+      enforceTripUpdatePayload({ payload: updatePayload, context: "cancelTrip" });
+      transaction.update(tripRef, updatePayload);
+
+      const eventPayload = buildTripEventPayload({
+        fromStatus: currentStatus,
+        toStatus: targetStatus,
+        actorId: requesterId,
+        eventType: "state_transition",
+      });
+      enforceTripEventPayload({ payload: eventPayload, context: "cancelTrip" });
+      transaction.set(eventRef, eventPayload);
+
+      const auditPayload = buildAuditPayload({
+        actionType: "trip_cancel",
+        actorId: requesterId,
+        subject: tripId,
+        reason: cancellationReason,
+        before: { status: currentStatus },
+        after: { status: targetStatus, actor, type, feeCents },
+      });
+      transaction.set(auditRef, auditPayload);
+    });
+
+    logger.info("Trip cancelled.", { tripId, requesterId, actor, type });
+    return { tripId, status: targetStatus };
+  },
+);
+
+export const requestTripExtension = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    const requesterId = request.auth?.uid;
+    if (!requesterId) {
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseTripId(data);
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
+    const auditRef = firestore.collection("audit").doc();
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+
+      const status = normalizeTripStatus(tripData.status);
+      if (status !== "ARRIVED_DESTINATION" && status !== "EXTENSION_WINDOW") {
+        throw new HttpsError("failed-precondition", "Estado atual não permite pedir extensão.");
+      }
+
+      const clientId = tripData.clientId?.toString();
+      if (requesterId !== clientId) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+
+      const updatePayload = {
+        extensionRequestStatus: "requested",
+        extensionRequestedAt: admin.firestore.FieldValue.serverTimestamp(),
+        extensionRespondedAt: admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({ payload: updatePayload, context: "requestTripExtension" });
+      transaction.update(tripRef, updatePayload);
+
+      const eventPayload = buildTripEventPayload({
+        fromStatus: status,
+        toStatus: status,
+        actorId: requesterId,
+        eventType: "extension_requested",
+      });
+      enforceTripEventPayload({ payload: eventPayload, context: "requestTripExtension" });
+      transaction.set(eventRef, eventPayload);
+
+      const auditPayload = buildAuditPayload({
+        actionType: "trip_extension_request",
+        actorId: requesterId,
+        subject: tripId,
+        reason: "Pedido de extensão",
+      });
+      transaction.set(auditRef, auditPayload);
+    });
+
+    return { tripId, extensionRequestStatus: "requested" };
+  },
+);
+
+export const respondTripExtension = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    const requesterId = request.auth?.uid;
+    if (!requesterId) {
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseTripId(data);
+    const isAccepted = data?.isAccepted === true;
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
+    const auditRef = firestore.collection("audit").doc();
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+
+      const status = normalizeTripStatus(tripData.status);
+      if (status !== "EXTENSION_WINDOW" && status !== "ARRIVED_DESTINATION") {
+        throw new HttpsError("failed-precondition", "Estado atual não permite responder extensão.");
+      }
+
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      if (requesterId !== assignedDriverId) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+
+      const extensionRequestStatus = tripData.extensionRequestStatus?.toString()?.toLowerCase();
+      if (extensionRequestStatus !== "requested") {
+        throw new HttpsError("failed-precondition", "Não existe pedido de extensão pendente.");
+      }
+
+      const resolvedStatus = isAccepted ? "accepted" : "declined";
+      const updatePayload = {
+        extensionRequestStatus: resolvedStatus,
+        extensionRespondedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({ payload: updatePayload, context: "respondTripExtension" });
+      transaction.update(tripRef, updatePayload);
+
+      const eventPayload = buildTripEventPayload({
+        fromStatus: status,
+        toStatus: status,
+        actorId: requesterId,
+        eventType: isAccepted ? "extension_accepted" : "extension_declined",
+      });
+      enforceTripEventPayload({ payload: eventPayload, context: "respondTripExtension" });
+      transaction.set(eventRef, eventPayload);
+
+      const auditPayload = buildAuditPayload({
+        actionType: "trip_extension_response",
+        actorId: requesterId,
+        subject: tripId,
+        reason: isAccepted ? "Extensão aceite" : "Extensão rejeitada",
+      });
+      transaction.set(auditRef, auditPayload);
+    });
+
+    return { tripId, isAccepted };
+  },
+);
+
+export const handleTripFinancialAction = onCall(
+  {
+    region: "europe-southwest1",
+  },
+  async (request) => {
+    const requesterId = request.auth?.uid;
+    if (!requesterId) {
+      throw new HttpsError("unauthenticated", "Autenticação necessária.");
+    }
+
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseTripId(data);
+    const action = data?.action?.toString();
+    if (!action) {
+      throw new HttpsError("invalid-argument", "Ação financeira inválida.");
+    }
+
+    if (action === "retry_payment") {
+      const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+      const clientId = tripData.clientId?.toString();
+      if (!clientId) {
+        throw new HttpsError("failed-precondition", "Viagem sem cliente associado.");
+      }
+      if (requesterId !== clientId) {
+        await assertIsAdmin(requesterId);
+      }
+      await finalizeTripPayment({ tripId, clientId, reason: "manual" });
+      const auditPayload = buildAuditPayload({
+        actionType: "trip_payment_retry",
+        actorId: requesterId,
+        subject: tripId,
+        reason: "Reprocessamento manual de pagamento",
+      });
+      await firestore.collection("audit").doc().set(auditPayload);
+      return { tripId, status: "submitted" };
+    }
+
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
+    const auditRef = firestore.collection("audit").doc();
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+
+      const currentSurcharge =
+        tripData.manualSurcharge && typeof tripData.manualSurcharge === "object"
+          ? (tripData.manualSurcharge as Record<string, unknown>)
+          : {};
+      const currentStatus = currentSurcharge.status?.toString()?.toLowerCase() ?? "none";
+
+      if (action === "propose_surcharge") {
+        const amountCents = typeof data?.amountCents === "number" ? data.amountCents : null;
+        const reason = typeof data?.reason === "string" ? data.reason.trim() : "";
+        if (!amountCents || amountCents <= 0 || !reason) {
+          throw new HttpsError("invalid-argument", "Dados de sobretaxa inválidos.");
+        }
+        const assignedDriverId = tripData.assignedDriverId?.toString();
+        if (requesterId !== assignedDriverId) {
+          throw new HttpsError("permission-denied", "Permissões insuficientes.");
+        }
+        if (currentStatus === "requested") {
+          throw new HttpsError("failed-precondition", "Já existe uma sobretaxa pendente.");
+        }
+
+        const updatePayload = {
+          manualSurcharge: {
+            status: "requested",
+            amountCents,
+            reason,
+            requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+            respondedAt: admin.firestore.FieldValue.delete(),
+            requestedBy: requesterId,
+            respondedBy: admin.firestore.FieldValue.delete(),
+          },
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceTripUpdatePayload({ payload: updatePayload, context: "handleTripFinancialAction.propose" });
+        transaction.update(tripRef, updatePayload);
+
+        const eventPayload = buildTripEventPayload({
+          fromStatus: normalizeTripStatus(tripData.status),
+          toStatus: normalizeTripStatus(tripData.status),
+          actorId: requesterId,
+          eventType: "surcharge_proposed",
+          metadata: { amountCents, reason },
+        });
+        enforceTripEventPayload({ payload: eventPayload, context: "handleTripFinancialAction.propose" });
+        transaction.set(eventRef, eventPayload);
+
+        const auditPayload = buildAuditPayload({
+          actionType: "trip_surcharge",
+          actorId: requesterId,
+          subject: tripId,
+          reason,
+          before: { status: currentStatus, amountCents: currentSurcharge.amountCents ?? 0 },
+          after: { status: "requested", amountCents },
+        });
+        transaction.set(auditRef, auditPayload);
+        return;
+      }
+
+      if (action === "respond_surcharge") {
+        const isApproved = data?.isApproved === true;
+        const clientId = tripData.clientId?.toString();
+        if (requesterId !== clientId) {
+          throw new HttpsError("permission-denied", "Permissões insuficientes.");
+        }
+        if (currentStatus !== "requested") {
+          throw new HttpsError("failed-precondition", "Não existe sobretaxa pendente.");
+        }
+
+        const nextStatus = isApproved ? "approved" : "rejected";
+        const updatePayload = {
+          manualSurcharge: {
+            ...currentSurcharge,
+            status: nextStatus,
+            respondedAt: admin.firestore.FieldValue.serverTimestamp(),
+            respondedBy: requesterId,
+          },
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        };
+        enforceTripUpdatePayload({ payload: updatePayload, context: "handleTripFinancialAction.respond" });
+        transaction.update(tripRef, updatePayload);
+
+        const eventPayload = buildTripEventPayload({
+          fromStatus: normalizeTripStatus(tripData.status),
+          toStatus: normalizeTripStatus(tripData.status),
+          actorId: requesterId,
+          eventType: isApproved ? "surcharge_approved" : "surcharge_rejected",
+          metadata: {
+            amountCents: currentSurcharge.amountCents ?? 0,
+            reason: currentSurcharge.reason ?? null,
+            approved: isApproved,
+          },
+        });
+        enforceTripEventPayload({ payload: eventPayload, context: "handleTripFinancialAction.respond" });
+        transaction.set(eventRef, eventPayload);
+
+        const auditPayload = buildAuditPayload({
+          actionType: "trip_surcharge",
+          actorId: requesterId,
+          subject: tripId,
+          reason: isApproved ? "Aprovado pelo cliente" : "Rejeitado pelo cliente",
+          before: { status: currentStatus, amountCents: currentSurcharge.amountCents ?? 0 },
+          after: { status: nextStatus, amountCents: currentSurcharge.amountCents ?? 0 },
+        });
+        transaction.set(auditRef, auditPayload);
+        return;
+      }
+
+      throw new HttpsError("invalid-argument", "Ação financeira inválida.");
+    });
+
+    return { tripId, action, status: "applied" };
   },
 );
 
