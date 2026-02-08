@@ -614,6 +614,7 @@ export const assignDriverOnTripCreation = onDocumentCreated(
       ...(driverSummary ? { driverSummary } : {}),
       ...(vehicleSummary ? { vehicleSummary } : {}),
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+      statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     };
@@ -1019,6 +1020,7 @@ export const autoCompleteTripExtensionWindow = onDocumentUpdated(
 
         const tripUpdatePayload = {
           status: "COMPLETED",
+          statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
           completedAt: admin.firestore.FieldValue.serverTimestamp(),
           paymentStatus: "PENDING",
           paymentPendingAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2199,6 +2201,7 @@ function buildTripCreatePayload(params: TripCreatePayloadParams): Record<string,
     assignedDriverId: assignedDriverId ?? null,
     vehicleId: vehicleId ?? null,
     status,
+    statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
     isActive: isTripActiveStatus(status),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     requestedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2621,6 +2624,7 @@ async function finalizeTripPayment({
       const sanitizedReceipt = sanitizeForFirestore(chargeBreakdown);
       const tripUpdatePayload = {
         status: "CHARGE_APPLIED",
+        statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
         finalCostCents: chargeBreakdown.totalCents,
         receipt: sanitizedReceipt,
         chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -3888,6 +3892,7 @@ async function assignNextDriverForTrip(params: {
       assignedDriverId: assignment.id,
       vehicleId: assignment.vehicleId,
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+      statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
       assignmentAttempts: admin.firestore.FieldValue.increment(1),
@@ -3954,6 +3959,7 @@ export const sweepDriverAcceptanceTimeouts = onSchedule(
         }
         const tripUpdatePayload = {
           status: "NO_DRIVERS_AVAILABLE",
+          statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
           unfulfilledReason: "driver_timeout",
@@ -3995,6 +4001,7 @@ async function markTripNoDriversAvailable(
 ): Promise<void> {
   const tripUpdatePayload = {
     status: "NO_DRIVERS_AVAILABLE",
+    statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
     unfulfilledReason: reason,

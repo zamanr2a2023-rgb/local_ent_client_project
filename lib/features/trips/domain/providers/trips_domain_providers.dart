@@ -41,6 +41,7 @@ import '../usecases/get_extension_window_remaining.dart';
 import '../usecases/get_trip_cancellation_quote.dart';
 import '../usecases/get_trip_driver_contact.dart';
 import '../usecases/get_trip_route.dart';
+import '../usecases/get_trip_status_timer.dart';
 import '../usecases/get_trips_status.dart';
 import '../usecases/get_trip_events.dart';
 import '../usecases/get_trip_path_route.dart';
@@ -171,6 +172,10 @@ final buildClientTripOverviewProvider = Provider<BuildClientTripOverview>((
 
 final getTripRouteProvider = Provider<GetTripRoute>((ref) {
   return GetTripRoute(ref.watch(tripRouteRepositoryProvider));
+});
+
+final getTripStatusTimerProvider = Provider<GetTripStatusTimer>((ref) {
+  return const GetTripStatusTimer();
 });
 
 final getTripDriverContactProvider = Provider<GetTripDriverContact>((ref) {

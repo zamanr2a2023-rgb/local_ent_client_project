@@ -15,6 +15,7 @@ import '../../domain/entities/balance.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
+import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/client_active_trip_provider.dart';
 import '../providers/client_balance_provider.dart';
 
@@ -103,8 +104,10 @@ class ClientDashboardScreen extends ConsumerWidget {
                               key: const ValueKey('active'),
                               title: l10n.clientDashboardCurrentTripTitle,
                               trip: currentTrip,
-                              statusLabel:
-                                  _tripStatusLabel(l10n, currentTrip.state),
+                              statusLabel: _tripStatusLabel(
+                                l10n,
+                                currentTrip.state,
+                              ),
                               onViewTrip: () {
                                 developer.log(
                                   'CRITICAL: A navegar para /client/trip/current. Estado: ${currentTrip.state.name}.',
@@ -168,9 +171,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                           'Agendar para amanhã selecionado.',
                           name: 'ClientDashboardScreen',
                         );
-                        Navigator.of(
-                          context,
-                        ).pushNamed('/client/reservations');
+                        Navigator.of(context).pushNamed('/client/reservations');
                       },
                       favorites: [
                         l10n.clientDashboardFavoriteHome,
@@ -215,11 +216,7 @@ class ClientDashboardScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.s8),
               Row(
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: colorScheme.error,
-                  ),
+                  Icon(Icons.info_outline, size: 18, color: colorScheme.error),
                   const SizedBox(width: AppSpacing.s8),
                   Expanded(
                     child: Text(
@@ -264,8 +261,7 @@ class _AvatarBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageProvider =
-        photoUrl == null ? null : NetworkImage(photoUrl!);
+    final imageProvider = photoUrl == null ? null : NetworkImage(photoUrl!);
     return Container(
       width: AppSpacing.s40,
       height: AppSpacing.s40,
@@ -275,15 +271,9 @@ class _AvatarBadge extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: imageProvider == null
-          ? const Icon(
-              Icons.person_outline,
-              color: AppColors.icon,
-            )
+          ? const Icon(Icons.person_outline, color: AppColors.icon)
           : ClipOval(
-              child: Image(
-                image: imageProvider,
-                fit: BoxFit.cover,
-              ),
+              child: Image(image: imageProvider, fit: BoxFit.cover),
             ),
     );
   }
@@ -454,7 +444,7 @@ String _tripStatusLabel(AppLocalizations l10n, TripState state) {
   }
 }
 
-class _CurrentTripCard extends StatelessWidget {
+class _CurrentTripCard extends ConsumerWidget {
   const _CurrentTripCard({
     super.key,
     required this.title,
@@ -469,8 +459,22 @@ class _CurrentTripCard extends StatelessWidget {
   final VoidCallback onViewTrip;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
+    final timerText = timerAsync.when(
+      data: (timer) {
+        final totalSeconds = timer.value.inSeconds;
+        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+        final suffix = timer.mode.name == 'countdown'
+            ? 'restante'
+            : 'decorrido';
+        return '$minutes:$seconds · $suffix';
+      },
+      loading: () => 'A carregar temporizador…',
+      error: (error, stackTrace) => 'Temporizador indisponível.',
+    );
 
     return Card(
       child: Padding(
@@ -506,6 +510,8 @@ class _CurrentTripCard extends StatelessWidget {
               icon: Icons.location_on_outlined,
             ),
             const SizedBox(height: AppSpacing.s12),
+            Text(timerText, style: AppTypography.caption),
+            const SizedBox(height: AppSpacing.s8),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
@@ -762,10 +768,7 @@ class _QuickAccessSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final destinations = [
       for (final label in favorites)
-        _QuickDestination(
-          label: label,
-          icon: _iconForDestination(label, l10n),
-        ),
+        _QuickDestination(label: label, icon: _iconForDestination(label, l10n)),
       _QuickDestination(
         label: l10n.clientDashboardFavoriteAdd,
         icon: Icons.add,

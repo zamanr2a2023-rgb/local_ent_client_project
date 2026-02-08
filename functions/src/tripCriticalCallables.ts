@@ -195,6 +195,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
 
         const updatePayload: Record<string, unknown> = {
           status: targetStatus,
+          statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         };
         if (targetStatus === "DRIVER_ACCEPTED") {
@@ -323,6 +324,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
 
         const updatePayload = {
           status: targetStatus,
+          statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
           cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           cancellation: {
