@@ -122,7 +122,8 @@ class DriverActiveTripState {
   }
 }
 
-class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
+class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
+    with WidgetsBindingObserver {
   DriverActiveTripController({
     required this.getCurrentUserId,
     required this.watchActiveTripForDriver,
@@ -148,6 +149,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   })  : canOpenExternalNavigation =
             canOpenExternalNavigation ?? const CanOpenExternalNavigation(),
         super(DriverActiveTripState.initial()) {
+    WidgetsBinding.instance.addObserver(this);
     _subscribe();
   }
 
@@ -708,7 +710,32 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
+    if (lifecycleState == AppLifecycleState.resumed) {
+      developer.log(
+        'App resumed. A retomar listeners de viagem ativa do motorista.',
+        name: 'DriverActiveTripController',
+      );
+      _subscribe();
+      return;
+    }
+    if (lifecycleState == AppLifecycleState.inactive ||
+        lifecycleState == AppLifecycleState.paused ||
+        lifecycleState == AppLifecycleState.detached) {
+      developer.log(
+        'App em background. A desligar listeners de viagem ativa do motorista.',
+        name: 'DriverActiveTripController',
+      );
+      _tripSubscription?.cancel();
+      _tripSubscription = null;
+      _locationSubscription?.cancel();
+      _locationSubscription = null;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tripSubscription?.cancel();
     _locationSubscription?.cancel();
     tripMeteringTracker.dispose();
@@ -744,8 +771,9 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState> {
   }
 }
 
-final driverActiveTripControllerProvider =
-    StateNotifierProvider<DriverActiveTripController, DriverActiveTripState>((
+final driverActiveTripControllerProvider = StateNotifierProvider.autoDispose<
+    DriverActiveTripController,
+    DriverActiveTripState>((
       ref,
     ) {
   return DriverActiveTripController(
