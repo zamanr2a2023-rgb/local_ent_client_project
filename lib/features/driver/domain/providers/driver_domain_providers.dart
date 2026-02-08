@@ -4,6 +4,7 @@ import '../repositories/driver_repository.dart';
 import '../repositories/driver_device_location_repository.dart';
 import '../repositories/driver_heartbeat_store.dart';
 import '../repositories/driver_location_repository.dart';
+import '../repositories/driver_presence_store.dart';
 import '../repositories/driver_status_store.dart';
 import '../services/driver_location_sharing_coordinator.dart';
 import '../services/driver_marker_heading_calculator.dart';
@@ -32,11 +33,17 @@ final driverHeartbeatStoreProvider = Provider<DriverHeartbeatStore>((ref) {
 
 final driverDeviceLocationRepositoryProvider =
     Provider<DriverDeviceLocationRepository>((ref) {
-  throw UnimplementedError('DriverDeviceLocationRepository deve ser fornecido.');
-});
+      throw UnimplementedError(
+        'DriverDeviceLocationRepository deve ser fornecido.',
+      );
+    });
 
 final driverStatusStoreProvider = Provider<DriverStatusStore>((ref) {
   throw UnimplementedError('DriverStatusStore deve ser fornecido.');
+});
+
+final driverPresenceStoreProvider = Provider<DriverPresenceStore>((ref) {
+  throw UnimplementedError('DriverPresenceStore deve ser fornecido.');
 });
 
 final getDriverStatusProvider = Provider<GetDriverStatus>((ref) {
@@ -49,9 +56,13 @@ final getDriverStatusForDriverProvider = Provider<GetDriverStatusForDriver>((
   return GetDriverStatusForDriver(ref.watch(driverStatusStoreProvider));
 });
 
-final saveDriverStatusForDriverProvider =
-    Provider<SaveDriverStatusForDriver>((ref) {
-  return SaveDriverStatusForDriver(ref.watch(driverStatusStoreProvider));
+final saveDriverStatusForDriverProvider = Provider<SaveDriverStatusForDriver>((
+  ref,
+) {
+  return SaveDriverStatusForDriver(
+    ref.watch(driverStatusStoreProvider),
+    ref.watch(driverPresenceStoreProvider),
+  );
 });
 
 final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
@@ -59,26 +70,29 @@ final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
     ref.watch(driverDeviceLocationRepositoryProvider),
     ref.watch(driverLocationRepositoryProvider),
     ref.watch(driverHeartbeatStoreProvider),
+    ref.watch(driverPresenceStoreProvider),
   );
 });
 
-final shouldShareDriverLocationProvider =
-    Provider<ShouldShareDriverLocation>((ref) {
+final shouldShareDriverLocationProvider = Provider<ShouldShareDriverLocation>((
+  ref,
+) {
   return ShouldShareDriverLocation(ref.watch(isActiveTripStateProvider));
 });
 
 final driverLocationSharingCoordinatorProvider =
     Provider<DriverLocationSharingCoordinator>((ref) {
-  return DriverLocationSharingCoordinator(
-    streamer: ref.watch(driverLocationStreamerProvider),
-    shouldShareDriverLocation: ref.watch(shouldShareDriverLocationProvider),
-  );
-});
+      return DriverLocationSharingCoordinator(
+        streamer: ref.watch(driverLocationStreamerProvider),
+        shouldShareDriverLocation: ref.watch(shouldShareDriverLocationProvider),
+        presenceStore: ref.watch(driverPresenceStoreProvider),
+      );
+    });
 
 final driverMarkerHeadingCalculatorProvider =
     Provider<DriverMarkerHeadingCalculator>((ref) {
-  return const DriverMarkerHeadingCalculator();
-});
+      return const DriverMarkerHeadingCalculator();
+    });
 
 final watchDriverLocationProvider = Provider<WatchDriverLocation>((ref) {
   return WatchDriverLocation(ref.watch(driverLocationRepositoryProvider));
@@ -88,7 +102,8 @@ final cleanupDriverSessionProvider = Provider<CleanupDriverSession>((ref) {
   return CleanupDriverSession(
     statusStore: ref.watch(driverStatusStoreProvider),
     locationRepository: ref.watch(driverLocationRepositoryProvider),
-    locationSharingCoordinator:
-        ref.watch(driverLocationSharingCoordinatorProvider),
+    locationSharingCoordinator: ref.watch(
+      driverLocationSharingCoordinatorProvider,
+    ),
   );
 });

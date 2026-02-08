@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../trips/domain/entities/trip_state.dart';
+import '../repositories/driver_presence_store.dart';
 import '../usecases/driver_location_streamer.dart';
 import '../usecases/should_share_driver_location.dart';
 
@@ -8,11 +9,14 @@ class DriverLocationSharingCoordinator {
   DriverLocationSharingCoordinator({
     required DriverLocationStreamer streamer,
     required ShouldShareDriverLocation shouldShareDriverLocation,
-  })  : _streamer = streamer,
-        _shouldShareDriverLocation = shouldShareDriverLocation;
+    required DriverPresenceStore presenceStore,
+  }) : _streamer = streamer,
+       _shouldShareDriverLocation = shouldShareDriverLocation,
+       _presenceStore = presenceStore;
 
   final DriverLocationStreamer _streamer;
   final ShouldShareDriverLocation _shouldShareDriverLocation;
+  final DriverPresenceStore _presenceStore;
 
   static const _streamInterval = Duration(seconds: 30);
   static const _distanceThresholdMeters = 25;
@@ -25,11 +29,22 @@ class DriverLocationSharingCoordinator {
 
   Future<void> setDriverContext(String driverId) async {
     _driverId = driverId;
+    await _presenceStore.startSession(
+      driverId: driverId,
+      isAvailable: _isAvailable,
+    );
     await _refreshStreaming();
   }
 
   Future<void> updateAvailability(bool isAvailable) async {
     _isAvailable = isAvailable;
+    final driverId = _driverId;
+    if (driverId != null && driverId.isNotEmpty) {
+      await _presenceStore.syncAvailability(
+        driverId: driverId,
+        isAvailable: isAvailable,
+      );
+    }
     await _refreshStreaming();
   }
 
@@ -43,6 +58,10 @@ class DriverLocationSharingCoordinator {
       'A terminar partilha de localização e a limpar contexto.',
       name: 'DriverLocationSharingCoordinator',
     );
+    final driverId = _driverId;
+    if (driverId != null && driverId.isNotEmpty) {
+      await _presenceStore.stopSession(driverId);
+    }
     await _streamer.stop();
     _driverId = null;
     _isAvailable = false;

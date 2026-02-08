@@ -1,12 +1,14 @@
 import 'dart:developer' as developer;
 
 import '../entities/driver_status.dart';
+import '../repositories/driver_presence_store.dart';
 import '../repositories/driver_status_store.dart';
 
 class SaveDriverStatusForDriver {
-  const SaveDriverStatusForDriver(this._store);
+  const SaveDriverStatusForDriver(this._store, this._presenceStore);
 
   final DriverStatusStore _store;
+  final DriverPresenceStore _presenceStore;
 
   Future<void> call(String driverId, DriverStatus status) async {
     developer.log(
@@ -15,12 +17,15 @@ class SaveDriverStatusForDriver {
     );
     final currentStatus = await _store.fetchStatus(driverId);
     final mergedStatus = _mergeStatus(currentStatus, status);
-    return _store.saveStatus(driverId, mergedStatus);
+    await _store.saveStatus(driverId, mergedStatus);
+    await _presenceStore.syncAvailability(
+      driverId: driverId,
+      isAvailable: mergedStatus.isAvailable,
+    );
   }
 
   DriverStatus _mergeStatus(DriverStatus? current, DriverStatus incoming) {
-    final resolvedIsActive =
-        incoming.isActive ?? current?.isActive ?? true;
+    final resolvedIsActive = incoming.isActive ?? current?.isActive ?? true;
     final resolvedAvailabilityEnabled =
         incoming.availabilityEnabled ?? current?.availabilityEnabled ?? true;
     if (current == null) {

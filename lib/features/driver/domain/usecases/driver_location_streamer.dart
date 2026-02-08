@@ -5,17 +5,20 @@ import '../entities/driver_location.dart';
 import '../repositories/driver_device_location_repository.dart';
 import '../repositories/driver_heartbeat_store.dart';
 import '../repositories/driver_location_repository.dart';
+import '../repositories/driver_presence_store.dart';
 
 class DriverLocationStreamer {
   DriverLocationStreamer(
     this._deviceLocationRepository,
     this._locationRepository,
     this._heartbeatStore,
+    this._presenceStore,
   );
 
   final DriverDeviceLocationRepository _deviceLocationRepository;
   final DriverLocationRepository _locationRepository;
   final DriverHeartbeatStore _heartbeatStore;
+  final DriverPresenceStore _presenceStore;
 
   StreamSubscription<DriverLocation>? _subscription;
   Timer? _timer;
@@ -48,9 +51,7 @@ class DriverLocationStreamer {
     await _sendLocation(initialLocation);
 
     _subscription = _deviceLocationRepository
-        .watchLocationUpdates(
-          distanceThresholdMeters: distanceThresholdMeters,
-        )
+        .watchLocationUpdates(distanceThresholdMeters: distanceThresholdMeters)
         .listen(_handleLocationUpdate);
 
     _timer = Timer.periodic(interval, (_) {
@@ -105,6 +106,7 @@ class DriverLocationStreamer {
     await Future.wait([
       _locationRepository.updateLocation(driverId, payload),
       _heartbeatStore.updateLastSeenAt(driverId),
+      _presenceStore.updateHeartbeat(driverId),
     ]);
   }
 
