@@ -54,6 +54,7 @@ const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
 const DRIVER_LOCATION_STALE_MS = 60 * 1000;
 const DEFAULT_DEBT_LIMIT_CENTS = -2000;
+const OPERATION_CURRENCY_CODE = "EUR";
 const INACTIVE_TRIP_STATUSES = new Set([
   "COMPLETED",
   "CHARGE_APPLIED",
@@ -216,10 +217,28 @@ type RequestTripPayload = {
   tripData: Record<string, unknown>;
 };
 
-type TripEligibilitySnapshot = {
-  balanceCents: number;
-  debtLimitCents: number;
+type MoneyPayload = {
+  amountMinor: number;
+  currency: string;
 };
+
+type TripEligibilitySnapshot = {
+  balance: MoneyPayload;
+  debtLimit: MoneyPayload;
+};
+
+
+function isMoneyPayload(value: unknown): value is MoneyPayload {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.amountMinor === "number" &&
+    typeof payload.currency === "string" &&
+    payload.currency.trim().length > 0
+  );
+}
 
 function parseTimestampToDate(value: unknown): Date | null {
   if (value instanceof admin.firestore.Timestamp) {
@@ -240,13 +259,15 @@ function parseTimestampToDate(value: unknown): Date | null {
 function parseTripEligibilitySnapshot(
   data: FirebaseFirestore.DocumentData | undefined,
 ): TripEligibilitySnapshot {
+  const balanceRaw = data?.balance;
+  const debtLimitRaw = data?.debtLimit;
   return {
-    balanceCents:
-      typeof data?.balanceCents === "number" ? data.balanceCents : 0,
-    debtLimitCents:
-      typeof data?.debtLimitCents === "number"
-        ? data.debtLimitCents
-        : DEFAULT_DEBT_LIMIT_CENTS,
+    balance: isMoneyPayload(balanceRaw)
+      ? balanceRaw
+      : { amountMinor: 0, currency: OPERATION_CURRENCY_CODE },
+    debtLimit: isMoneyPayload(debtLimitRaw)
+      ? debtLimitRaw
+      : { amountMinor: DEFAULT_DEBT_LIMIT_CENTS, currency: OPERATION_CURRENCY_CODE },
   };
 }
 
@@ -272,17 +293,16 @@ function parseRequestTripPayload(data: unknown): RequestTripPayload {
   };
 }
 
-function extractEstimatedTotalCents(tripData: Record<string, unknown>): number {
+function extractEstimatedTotalAmountMinor(tripData: Record<string, unknown>): number {
   const pricingSnapshot = tripData.pricingSnapshot;
   if (!pricingSnapshot || typeof pricingSnapshot !== "object") {
     throw new HttpsError("invalid-argument", "Preço estimado em falta.");
   }
-  const estimatedTotalCents = (pricingSnapshot as Record<string, unknown>)
-    .estimatedTotalCents;
-  if (typeof estimatedTotalCents !== "number") {
-    throw new HttpsError("invalid-argument", "Preço estimado inválido.");
+  const estimatedTotal = (pricingSnapshot as Record<string, unknown>).estimatedTotal;
+  if (!isMoneyPayload(estimatedTotal)) {
+    throw new HttpsError("invalid-argument", "Preço estimado inválido (moeda em falta).");
   }
-  return estimatedTotalCents;
+  return estimatedTotal.amountMinor;
 }
 
 export const requestTrip = onCall(
@@ -297,7 +317,7 @@ export const requestTrip = onCall(
 
     const { tripId, tripData } = parseRequestTripPayload(request.data);
     const clientId = request.auth.uid;
-    const estimatedTotalCents = extractEstimatedTotalCents(tripData);
+    const estimatedTotalAmountMinor = extractEstimatedTotalAmountMinor(tripData);
 
     const balanceSnapshot = await firestore.doc(`balances/${clientId}`).get();
     if (!balanceSnapshot.exists) {
@@ -309,21 +329,21 @@ export const requestTrip = onCall(
     }
 
     const eligibility = parseTripEligibilitySnapshot(balanceSnapshot.data());
-    if (eligibility.balanceCents <= eligibility.debtLimitCents) {
+    if (eligibility.balance.amountMinor <= eligibility.debtLimit.amountMinor) {
       logger.warn("Trip request rejected: debt limit exceeded.", {
         tripId,
         clientId,
-        balanceCents: eligibility.balanceCents,
-        debtLimitCents: eligibility.debtLimitCents,
+        balance: eligibility.balance,
+        debtLimit: eligibility.debtLimit,
       });
       throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
-    if (eligibility.balanceCents < estimatedTotalCents) {
+    if (eligibility.balance.amountMinor < estimatedTotalAmountMinor) {
       logger.warn("Trip request rejected: insufficient funds.", {
         tripId,
         clientId,
-        balanceCents: eligibility.balanceCents,
-        estimatedTotalCents,
+        balance: eligibility.balance,
+        estimatedTotalAmountMinor,
       });
       throw new HttpsError("failed-precondition", "Saldo insuficiente.");
     }
@@ -361,7 +381,7 @@ export const requestTrip = onCall(
     logger.info("Trip request created.", {
       tripId,
       clientId,
-      estimatedTotalCents,
+      estimatedTotalAmountMinor,
     });
 
     return { tripId };
@@ -2253,10 +2273,10 @@ function isPricingSnapshotPayload(value: unknown): boolean {
   }
   const payload = value as Record<string, unknown>;
   return (
-    typeof payload.baseCents === "number" &&
-    typeof payload.perKmCents === "number" &&
-    typeof payload.perMinCents === "number" &&
-    typeof payload.perWaitMinCents === "number"
+    isMoneyPayload(payload.base) &&
+    isMoneyPayload(payload.perKm) &&
+    isMoneyPayload(payload.perMinute) &&
+    isMoneyPayload(payload.perWaitMinute)
   );
 }
 
@@ -2338,14 +2358,11 @@ function enforceBalancePayload(params: {
 }): void {
   const { payload, context } = params;
   const issues: string[] = [];
-  if (payload.balanceCents != null && typeof payload.balanceCents !== "number") {
-    issues.push("balanceCents inválido");
+  if (payload.balance != null && !isMoneyPayload(payload.balance)) {
+    issues.push("balance inválido ou sem currency");
   }
-  if (
-    payload.debtLimitCents != null &&
-    typeof payload.debtLimitCents !== "number"
-  ) {
-    issues.push("debtLimitCents inválido");
+  if (payload.debtLimit != null && !isMoneyPayload(payload.debtLimit)) {
+    issues.push("debtLimit inválido ou sem currency");
   }
   if (!payload.updatedAt) {
     issues.push("updatedAt em falta");
@@ -2369,8 +2386,8 @@ function enforceBalanceAdjustmentPayload(params: {
   if (!isNonEmptyString(payload.adminId)) {
     issues.push("adminId inválido");
   }
-  if (typeof payload.deltaCents !== "number") {
-    issues.push("deltaCents inválido");
+  if (!isMoneyPayload(payload.delta)) {
+    issues.push("delta inválido ou sem currency");
   }
   if (!isNonEmptyString(payload.reason)) {
     issues.push("reason inválido");
@@ -2778,7 +2795,7 @@ async function createTripFromReservation(params: {
 
   const pricingSnapshot: TripPricingSnapshot = {
     ...tariffSnapshot,
-    estimatedTotalCents,
+    estimatedTotalAmountMinor,
   };
 
   const tripPayload = buildTripCreatePayload({
@@ -3234,7 +3251,7 @@ function buildChargeBreakdown(
     if (subtotalCents < pricing.estimatedTotalCents) {
       logger.info("Applying estimate floor.", {
         subtotalCents,
-        estimatedTotalCents: pricing.estimatedTotalCents,
+        estimatedTotalCents: pricing.estimatedTotalAmountMinor,
       });
       subtotalCents = pricing.estimatedTotalCents;
     }

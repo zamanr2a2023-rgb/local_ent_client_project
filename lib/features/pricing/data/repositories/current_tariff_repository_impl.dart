@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/tariff.dart';
 import '../../domain/entities/tariff_penalty_fees.dart';
 import '../../domain/repositories/current_tariff_repository.dart';
@@ -28,10 +29,10 @@ class CurrentTariffRepositoryImpl implements CurrentTariffRepository {
     );
     return const Tariff(
       id: _defaultTariffId,
-      baseCents: 250,
-      perKmCents: 120,
-      perMinCents: 30,
-      perWaitMinCents: 10,
+      base: Money(amountMinor: 250, currency: CurrencyCode.eur),
+      perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
+      perMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
+      perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
       penaltyFees: TariffPenaltyFees.empty(),
       multiplierRules: [],
     );

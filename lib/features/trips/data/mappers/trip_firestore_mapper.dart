@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_extension_request.dart';
 import '../../domain/entities/trip_extension_status.dart';
@@ -171,18 +172,20 @@ class TripFirestoreMapper {
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {
     final map = _requireMap(value, 'pricingSnapshot');
     return TripPricingSnapshot(
-      baseCents: _requireInt(map, 'baseCents'),
-      perKmCents: _requireInt(map, 'perKmCents'),
-      perMinCents: _requireInt(map, 'perMinCents'),
-      perWaitMinCents: _requireInt(map, 'perWaitMinCents'),
-      lateCancellationFeeCents: _requireInt(map, 'lateCancellationFeeCents'),
-      noShowFeeCents: _requireInt(map, 'noShowFeeCents'),
+      base: Money.fromJson(map['base'], fieldName: 'pricingSnapshot.base'),
+      perKm: Money.fromJson(map['perKm'], fieldName: 'pricingSnapshot.perKm'),
+      perMinute: Money.fromJson(map['perMinute'], fieldName: 'pricingSnapshot.perMinute'),
+      perWaitMinute: Money.fromJson(map['perWaitMinute'], fieldName: 'pricingSnapshot.perWaitMinute'),
+      lateCancellationFee: Money.fromJson(map['lateCancellationFee'], fieldName: 'pricingSnapshot.lateCancellationFee'),
+      noShowFee: Money.fromJson(map['noShowFee'], fieldName: 'pricingSnapshot.noShowFee'),
       appliedMultiplierId: map['appliedMultiplierId'] as String?,
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
       multipliers: _mapMultipliers(map['multipliers']),
-      estimatedTotalCents: map['estimatedTotalCents'] as int?,
+      estimatedTotal: map['estimatedTotal'] == null
+          ? null
+          : Money.fromJson(map['estimatedTotal'], fieldName: 'pricingSnapshot.estimatedTotal'),
     );
   }
 
@@ -241,12 +244,12 @@ class TripFirestoreMapper {
 
   Map<String, dynamic> _pricingSnapshotToJson(TripPricingSnapshot snapshot) {
     return {
-      'baseCents': snapshot.baseCents,
-      'perKmCents': snapshot.perKmCents,
-      'perMinCents': snapshot.perMinCents,
-      'perWaitMinCents': snapshot.perWaitMinCents,
-      'lateCancellationFeeCents': snapshot.lateCancellationFeeCents,
-      'noShowFeeCents': snapshot.noShowFeeCents,
+      'base': snapshot.base.toJson(),
+      'perKm': snapshot.perKm.toJson(),
+      'perMinute': snapshot.perMinute.toJson(),
+      'perWaitMinute': snapshot.perWaitMinute.toJson(),
+      'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
+      'noShowFee': snapshot.noShowFee.toJson(),
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
@@ -255,8 +258,8 @@ class TripFirestoreMapper {
       if (snapshot.specialDayId != null)
         'specialDayId': snapshot.specialDayId,
       'multipliers': snapshot.multipliers,
-      if (snapshot.estimatedTotalCents != null)
-        'estimatedTotalCents': snapshot.estimatedTotalCents,
+      if (snapshot.estimatedTotal != null)
+        'estimatedTotal': snapshot.estimatedTotal!.toJson(),
     };
   }
 
@@ -375,7 +378,10 @@ class TripFirestoreMapper {
     }
     return TripSurchargeRequest(
       status: _mapSurchargeStatus(value['status']),
-      amountCents: value['amountCents'] as int? ?? 0,
+      amount: Money.fromJson(
+        value['amount'] ?? {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        fieldName: 'manualSurcharge.amount',
+      ),
       reason: value['reason'] as String?,
       requestedAt: _mapDate(value['requestedAt']),
       respondedAt: _mapDate(value['respondedAt']),

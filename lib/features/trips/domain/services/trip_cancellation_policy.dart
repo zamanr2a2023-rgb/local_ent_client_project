@@ -18,17 +18,17 @@ class TripCancellationPolicy {
       if (_isNoShow(trip, settings)) {
         return TripCancellationQuote(
           type: TripCancellationType.noShow,
-          feeCents: settings.noShowFeeCents,
+          fee: settings.noShowFee,
         );
       }
       return TripCancellationQuote(
         type: TripCancellationType.postArrival,
-        feeCents: settings.postArrivalFeeCents,
+        fee: settings.postArrivalFee,
       );
     }
     return TripCancellationQuote(
       type: TripCancellationType.preArrival,
-      feeCents: settings.preArrivalFeeCents,
+      fee: settings.preArrivalFee,
     );
   }
 

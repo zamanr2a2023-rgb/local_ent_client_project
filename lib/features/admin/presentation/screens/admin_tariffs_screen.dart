@@ -10,6 +10,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
@@ -539,13 +540,13 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
     final tariff = Tariff(
       id: currentTariff?.id ?? 'default',
-      baseCents: base,
-      perKmCents: perKm,
-      perMinCents: perMin,
-      perWaitMinCents: perWait,
+      base: Money(amountMinor: base, currency: CurrencyCode.eur),
+      perKm: Money(amountMinor: perKm, currency: CurrencyCode.eur),
+      perMinute: Money(amountMinor: perMin, currency: CurrencyCode.eur),
+      perWaitMinute: Money(amountMinor: perWait, currency: CurrencyCode.eur),
       penaltyFees: TariffPenaltyFees(
-        lateCancellationCents: lateCancellation,
-        noShowCents: noShow,
+        lateCancellation: Money(amountMinor: lateCancellation, currency: CurrencyCode.eur),
+        noShow: Money(amountMinor: noShow, currency: CurrencyCode.eur),
       ),
       multiplierRules: rules,
       createdAt: currentTariff?.createdAt,

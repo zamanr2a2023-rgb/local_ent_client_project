@@ -57,12 +57,12 @@ class SaveTariffWithAudit {
       return <String, dynamic>{};
     }
     return {
-      'baseCents': tariff.baseCents,
-      'perKmCents': tariff.perKmCents,
-      'perMinCents': tariff.perMinCents,
-      'perWaitMinCents': tariff.perWaitMinCents,
-      'lateCancellationCents': tariff.penaltyFees.lateCancellationCents,
-      'noShowCents': tariff.penaltyFees.noShowCents,
+      'base': tariff.base.toJson(),
+      'perKm': tariff.perKm.toJson(),
+      'perMinute': tariff.perMinute.toJson(),
+      'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'lateCancellation': tariff.penaltyFees.lateCancellation.toJson(),
+      'noShow': tariff.penaltyFees.noShow.toJson(),
       'multiplierRules': _mapRules(tariff.multiplierRules),
     };
   }

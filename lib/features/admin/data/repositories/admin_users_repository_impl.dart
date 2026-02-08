@@ -11,6 +11,7 @@ import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/firebase/validation/firestore_write_action.dart';
 import '../../../../core/data/media/image_compression_service.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/data/media/media_file_extension.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
@@ -30,7 +31,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     this._mapper,
   );
 
-  static const int _defaultDebtLimitCents = -2000;
+  static const int _defaultDebtLimitMinor = -2000;
 
   final AdminUserAuthService _authService;
   final FirestoreService _firestoreService;
@@ -86,8 +87,8 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
             'balances/${user.uid}',
           );
           final balancePayload = {
-            'balanceCents': 0,
-            'debtLimitCents': _defaultDebtLimitCents,
+            'balance': const Money(amountMinor: 0, currency: CurrencyCode.eur).toJson(),
+            'debtLimit': Money(amountMinor: _defaultDebtLimitMinor, currency: CurrencyCode.eur).toJson(),
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
           };
