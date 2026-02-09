@@ -30,6 +30,17 @@ Para condutores, `isActive`, `availabilityEnabled` e `isAvailable` vivem em
 - lastSeenAt (timestamp)
 - tokenExpiresAt (timestamp, TTL para limpeza automática de tokens inativos/obsoletos)
 
+
+### driversPublic/{driverId}
+- initials (string)
+- displayName (string, versão pública para cliente)
+- photoUrl (string?, opcional)
+- rating (double?, opcional)
+- vehicleSummary (map?, opcional)
+  - plate (string?)
+  - model (string?)
+- updatedAt (timestamp)
+
 ### vehicles/{vehicleId}
 - plate (string)
 - model (string)

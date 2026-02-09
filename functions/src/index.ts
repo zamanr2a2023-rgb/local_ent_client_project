@@ -574,6 +574,7 @@ export const adminDeleteUser = onCall(
     batch.delete(firestore.doc(`balances/${trimmedUserId}`));
     batch.delete(firestore.doc(`driverStatus/${trimmedUserId}`));
     batch.delete(firestore.doc(`driverVehicleAssignments/${trimmedUserId}`));
+    batch.delete(firestore.doc(`driversPublic/${trimmedUserId}`));
     await batch.commit();
 
     try {
@@ -757,7 +758,7 @@ async function fetchDriverSummary(
   driverId: string,
 ): Promise<Record<string, unknown> | null> {
   try {
-    const snapshot = await firestore.doc(`users/${driverId}`).get();
+    const snapshot = await firestore.doc(`driversPublic/${driverId}`).get();
     if (!snapshot.exists) {
       return null;
     }
@@ -3681,6 +3682,129 @@ async function notifyDriver(
     context: "driver",
   });
 }
+
+function buildDriverPublicProfile(data: Record<string, unknown>): Record<string, unknown> | null {
+  const role = data.role?.toString();
+  if (role != "driver") {
+    return null;
+  }
+  const name = typeof data.name === "string" ? data.name.trim() : "";
+  const photoUrl = typeof data.photoUrl === "string" ? data.photoUrl.trim() : "";
+  const rating = typeof data.rating === "number" ? data.rating : null;
+  const initials = name
+    .split(" ")
+    .map((chunk) => chunk.trim())
+     .filter((chunk) => chunk.length > 0)
+    .map((chunk) => chunk[0].toUpperCase())
+    .slice(0, 2)
+    .join("");
+
+  return {
+    "initials": initials,
+    "displayName": initials,
+    "photoUrl": photoUrl,
+    "rating": rating,
+    "updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+async function fetchDriverPublicVehicleSummary(
+  driverId: string,
+): Promise<Record<string, unknown> | null> {
+  const assignmentSnapshot = await firestore.doc(`driverVehicleAssignments/${driverId}`).get();
+  const vehicleId = assignmentSnapshot.data()?.vehicleId?.toString();
+  if (!vehicleId) {
+    return null;
+  }
+  const vehicleSnapshot = await firestore.doc(`vehicles/${vehicleId}`).get();
+  const vehicleData = vehicleSnapshot.data();
+  if (!vehicleData) {
+    return null;
+  }
+  const plate = vehicleData.plate?.toString().trim() ?? "";
+  const model = vehicleData.model?.toString().trim() ?? "";
+  if (!plate && !model) {
+    return null;
+  }
+  return {
+    "plate": plate,
+    "model": model,
+  };
+}
+
+export const syncDriversPublicProfile = onDocumentWritten(
+  {
+    document: "users/{uid}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const userId = event.params.uid;
+    const afterData = event.data?.after.data() as Record<string, unknown> | undefined;
+    const driversPublicRef = firestore.doc(`driversPublic/${userId}`);
+
+    if (!afterData) {
+      logger.info("User deleted, removing driversPublic profile.", { userId });
+      await driversPublicRef.delete();
+      return;
+    }
+
+    const publicProfile = buildDriverPublicProfile(afterData);
+    if (!publicProfile) {
+      logger.info("User is not driver, ensuring driversPublic profile removal.", {
+        userId,
+      });
+      await driversPublicRef.delete();
+      return;
+    }
+
+    const vehicleSummary = await fetchDriverPublicVehicleSummary(userId);
+    const payload: Record<string, unknown> = {
+      ...publicProfile,
+      "vehicleSummary": vehicleSummary,
+    };
+
+    logger.info("Syncing driversPublic profile.", {
+      userId,
+      hasPhoto: Boolean(publicProfile["photoUrl"]),
+      hasRating: publicProfile["rating"] != null,
+      hasVehicleSummary: vehicleSummary != null,
+    });
+
+    await driversPublicRef.set(payload, { merge: true });
+  },
+);
+
+export const syncDriversPublicVehicle = onDocumentWritten(
+  {
+    document: "driverVehicleAssignments/{driverId}",
+    region: "europe-southwest1",
+  },
+  async (event) => {
+    const driverId = event.params.driverId;
+    const driversPublicRef = firestore.doc(`driversPublic/${driverId}`);
+    const driversPublicSnapshot = await driversPublicRef.get();
+    if (!driversPublicSnapshot.exists) {
+      logger.info("driversPublic profile missing, skipping vehicle sync.", {
+        driverId,
+      });
+      return;
+    }
+
+    const vehicleSummary = await fetchDriverPublicVehicleSummary(driverId);
+    await driversPublicRef.set(
+      {
+        "vehicleSummary": vehicleSummary,
+        "updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    logger.info("driversPublic vehicle summary synced.", {
+      driverId,
+      hasVehicleSummary: vehicleSummary != null,
+    });
+  },
+);
 
 async function fetchUserName(userId: string): Promise<string | null> {
   const snapshot = await firestore.doc(`users/${userId}`).get();

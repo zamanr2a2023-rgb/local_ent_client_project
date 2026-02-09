@@ -10,6 +10,7 @@ import 'validators/balance_validator.dart';
 import 'validators/cancellation_policy_validator.dart';
 import 'validators/driver_status_validator.dart';
 import 'validators/driver_vehicle_assignment_validator.dart';
+import 'validators/drivers_public_validator.dart';
 import 'validators/event_validator.dart';
 import 'validators/pricing_schedule_validator.dart';
 import 'validators/reservation_validator.dart';
@@ -70,6 +71,7 @@ class FirestoreSchemaValidator {
     UserFcmTokenValidator(),
     DriverStatusValidator(),
     DriverVehicleAssignmentValidator(),
+    DriversPublicValidator(),
     VehicleValidator(),
     TransportTypeValidator(),
     TariffValidator(),

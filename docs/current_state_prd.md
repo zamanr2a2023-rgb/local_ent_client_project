@@ -60,7 +60,7 @@ Local Transport is a role-based internal mobility app where **clients** request 
 | Action | Client | Driver | Admin | Enforced where | Evidence |
 |---|---:|---:|---:|---|---|
 | Read own user profile | ✅ | ✅ | ✅ | Firestore rules | `firestore.rules` `match /users/{uid}` |
-| Read other driver public profile data | ✅ (rule allows reading driver docs) | ⚠️ unclear scope | ✅ | Firestore rules | `firestore.rules` `allow read` users where `resource.data.role == 'driver'` |
+| Read other driver public profile data | ✅ via `driversPublic/{driverId}` | ✅ scoped public fields only | ✅ | Firestore rules + data split | `firestore.rules` `match /driversPublic/{driverId}` |
 | Delete user account + related docs | ❌ | ❌ | ✅ | Callable check + Auth Admin SDK | `functions/src/index.ts` `adminDeleteUser` |
 | Request trip | ✅ | ❌ | (indirect) | Callable auth/financial checks | `functions/src/index.ts` `requestTrip` |
 | Transition trip state | ✅ (if participant) | ✅ (if participant) | ✅ | Callable ownership/role + state machine | `functions/src/tripCriticalCallables.ts` `transitionTripState` |

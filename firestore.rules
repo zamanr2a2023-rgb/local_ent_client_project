@@ -130,8 +130,7 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if (isSignedIn()
-        && (request.auth.uid == uid || resource.data.role == 'driver'))
+      allow read: if (isSignedIn() && request.auth.uid == uid)
         || hasAdminAccess();
       allow create: if (isSignedIn()
         && request.auth.uid == uid
@@ -142,6 +141,12 @@ service cloud.firestore {
         && request.resource.data.role == resource.data.role)
         || hasAdminAccess();
       allow delete: if hasAdminAccess();
+    }
+
+    match /driversPublic/{driverId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if hasAdminAccess()
+        || (isSignedIn() && request.auth.uid == driverId);
     }
 
     match /users/{uid}/fcmTokens/{tokenId} {

@@ -180,3 +180,41 @@ test('permite leitura de configuração de cancelamento para utilizadores autent
   await assertSucceeds(getDoc(doc(authedDb, 'config', 'cancellation_policy')));
   await assertFails(getDoc(doc(unauthedDb, 'config', 'cancellation_policy')));
 });
+
+
+test('protege users de condutor e expõe apenas driversPublic', async () => {
+  const otherClient = { uid: 'client-2', role: 'client' };
+
+  await Promise.all([
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.client),
+    seedRole(otherClient),
+    seedRole(roleFixtures.admin)
+  ]);
+
+  await seedDocument(testEnv, ['users', roleFixtures.driver.uid], {
+    role: 'driver',
+    name: 'Condutor Privado',
+    phone: '+351900000000',
+    createdAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+  });
+
+  await seedDocument(testEnv, ['driversPublic', roleFixtures.driver.uid], {
+    initials: 'CP',
+    displayName: 'CP',
+    rating: 4.9,
+    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+  });
+
+  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+  const otherDb = getAuthedFirestore(testEnv, otherClient);
+  const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
+
+  await assertFails(getDoc(doc(clientDb, 'users', roleFixtures.driver.uid)));
+  await assertFails(getDoc(doc(otherDb, 'users', roleFixtures.driver.uid)));
+  await assertSucceeds(getDoc(doc(adminDb, 'users', roleFixtures.driver.uid)));
+
+  await assertSucceeds(getDoc(doc(clientDb, 'driversPublic', roleFixtures.driver.uid)));
+  await assertSucceeds(getDoc(doc(otherDb, 'driversPublic', roleFixtures.driver.uid)));
+});
