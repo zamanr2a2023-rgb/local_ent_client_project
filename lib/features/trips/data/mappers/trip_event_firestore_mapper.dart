@@ -7,6 +7,8 @@ import '../../domain/entities/trip_state.dart';
 class TripEventFirestoreMapper {
   const TripEventFirestoreMapper();
 
+  static const int _tripEventTtlDays = 90;
+
   TripEvent fromJson(
     Map<String, dynamic> json, {
     required String id,
@@ -32,6 +34,9 @@ class TripEventFirestoreMapper {
       'eventType': _eventTypeToValue(event.type),
       if (event.metadata.isNotEmpty) 'metadata': event.metadata,
       'createdAt': FieldValue.serverTimestamp(),
+      'tripEventExpiresAt': Timestamp.fromDate(
+        DateTime.now().add(const Duration(days: _tripEventTtlDays)),
+      ),
     };
   }
 

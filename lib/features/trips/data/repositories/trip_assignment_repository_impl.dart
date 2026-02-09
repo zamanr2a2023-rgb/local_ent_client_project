@@ -231,13 +231,15 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     try {
       final profile =
           await _firestoreService.getDocument<Map<String, dynamic>>(
-        path: 'users/$driverId',
+        path: 'driversPublic/$driverId',
         fromFirestore: (json) => json,
       );
       if (profile == null) {
         return null;
       }
-      final name = (profile['name'] as String?)?.trim();
+      final name = ((profile['displayName'] as String?) ??
+              (profile['initials'] as String?))
+          ?.trim();
       final photoUrl = (profile['photoUrl'] as String?)?.trim();
       if ((name == null || name.isEmpty) &&
           (photoUrl == null || photoUrl.isEmpty)) {

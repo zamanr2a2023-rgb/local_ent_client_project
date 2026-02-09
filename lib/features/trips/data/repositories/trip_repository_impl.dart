@@ -126,8 +126,9 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
+              .where('isActive', isEqualTo: true)
               .orderBy('updatedAt', descending: true)
-              .limit(5),
+              .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
         .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForDriver));
@@ -144,8 +145,9 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('clientId', isEqualTo: clientId)
+              .where('isActive', isEqualTo: true)
               .orderBy('updatedAt', descending: true)
-              .limit(5),
+              .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
         .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForClient));

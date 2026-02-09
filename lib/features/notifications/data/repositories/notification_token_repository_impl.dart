@@ -10,6 +10,8 @@ import '../../../../core/data/firebase/messaging_service.dart';
 class NotificationTokenRepositoryImpl implements NotificationTokenRepository {
   NotificationTokenRepositoryImpl(this._firestoreService, this._messagingService);
 
+  static const int _tokenTtlDays = 60;
+
   final FirestoreService _firestoreService;
   final MessagingService _messagingService;
 
@@ -34,6 +36,9 @@ class NotificationTokenRepositoryImpl implements NotificationTokenRepository {
         'updatedAt': FieldValue.serverTimestamp(),
         'lastSeenAt': FieldValue.serverTimestamp(),
         'enabled': true,
+        'tokenExpiresAt': Timestamp.fromDate(
+          DateTime.now().add(const Duration(days: _tokenTtlDays)),
+        ),
         if (appVersion.isNotEmpty) 'appVersion': appVersion,
       },
       toFirestore: (value) => value,
@@ -67,6 +72,9 @@ class NotificationTokenRepositoryImpl implements NotificationTokenRepository {
         data: <String, dynamic>{
           'enabled': false,
           'updatedAt': FieldValue.serverTimestamp(),
+          'tokenExpiresAt': Timestamp.fromDate(
+            DateTime.now().add(const Duration(days: _tokenTtlDays)),
+          ),
         },
       );
       developer.log(

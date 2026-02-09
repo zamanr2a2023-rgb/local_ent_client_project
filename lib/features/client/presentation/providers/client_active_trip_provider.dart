@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
@@ -13,7 +14,8 @@ import '../../../trips/domain/usecases/watch_active_trip_for_client.dart';
 import '../../../trips/domain/usecases/watch_trip_by_id.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 
-class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
+class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
+    with WidgetsBindingObserver {
   ClientActiveTripController({
     required WatchActiveTripForClient watchActiveTripForClient,
     required WatchTripById watchTripById,
@@ -26,6 +28,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
         _getCurrentTripController = getCurrentTripController,
         _isActiveTripState = isActiveTripState,
         super(const AsyncValue.loading()) {
+    WidgetsBinding.instance.addObserver(this);
     _subscribe();
   }
 
@@ -167,11 +170,35 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      developer.log(
+        'App resumed. A retomar listeners de viagem ativa do cliente.',
+        name: 'ClientActiveTripController',
+      );
+      _subscribe();
+      return;
+    }
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      developer.log(
+        'App em background. A desligar listeners de viagem ativa do cliente.',
+        name: 'ClientActiveTripController',
+      );
+      _subscription?.cancel();
+      _subscription = null;
+      _clearTripDetailsSubscription();
+    }
+  }
+
+  @override
   void dispose() {
     developer.log(
       'A terminar observação de viagem ativa do cliente.',
       name: 'ClientActiveTripController',
     );
+    WidgetsBinding.instance.removeObserver(this);
     _subscription?.cancel();
     _clearTripDetailsSubscription();
     super.dispose();

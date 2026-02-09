@@ -5,11 +5,16 @@ import '../../domain/entities/trip_path_point.dart';
 class TripPathPointFirestoreMapper {
   const TripPathPointFirestoreMapper();
 
+  static const int _pathPointTtlDays = 30;
+
   Map<String, dynamic> toJson(TripPathPoint point) {
     return {
       'latitude': point.latitude,
       'longitude': point.longitude,
       'timestamp': Timestamp.fromDate(point.timestamp),
+      'pathPointExpiresAt': Timestamp.fromDate(
+        DateTime.now().add(const Duration(days: _pathPointTtlDays)),
+      ),
     };
   }
 
