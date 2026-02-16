@@ -1,28 +1,83 @@
-# This file configures the analyzer, which statically analyzes Dart code to
-# check for errors, warnings, and lints.
-#
-# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
-# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
-# invoked from the command line by running `flutter analyze`.
+include: package:very_good_analysis/analysis_options.yaml
 
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
-include: package:flutter_lints/flutter.yaml
+analyzer:
+  language:
+    # Baseline faseada: evita bloquear a migração por inferência estrita legada.
+    strict-inference: false
+    # Baseline faseada: legado usa tipos dinâmicos em pontos de integração.
+    strict-raw-types: false
+  exclude:
+    - build/**
 
 linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
-
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+    # Faseado: documentação completa será exigida após consolidação de arquitetura.
+    public_member_api_docs: false
+    # Faseado: ajuste gradual de estilo visual.
+    lines_longer_than_80_chars: false
+    # Faseado: abstrações de um membro serão reduzidas durante a modularização final.
+    one_member_abstracts: false
+    # Faseado: assinatura legada ainda usa booleanos posicionais.
+    avoid_positional_boolean_parameters: false
+    # Faseado: ordenação de construtores será normalizada em lote.
+    sort_constructors_first: false
+    # Faseado: anotação explícita de API pública será reforçada depois do cleanup.
+    type_annotate_public_apis: false
+    # Faseado: migração para imports package será feita por módulo.
+    always_use_package_imports: false
+    # Faseado: ordenação de diretivas será padronizada em lote.
+    directives_ordering: false
+    # Faseado: simplificação de cascatas será tratada no polishing.
+    cascade_invocations: false
+    # Faseado: mantém clareza sem reescritas mecânicas extensas.
+    avoid_redundant_argument_values: false
+    # Faseado: reordenação de parâmetros fica para revisão de API.
+    always_put_required_named_parameters_first: false
+    # Faseado: const correctness será otimizada após estabilização funcional.
+    prefer_const_constructors: false
+    # Faseado: tipos explícitos adicionais serão aplicados incrementalmente.
+    specify_nonobvious_property_types: false
+    # Faseado: evita churn em variáveis locais durante hardening.
+    omit_local_variable_types: false
+    # Faseado: refatoração de bool null-safety em etapa dedicada.
+    use_if_null_to_convert_nulls_to_bools: false
+    # Faseado: literais inteiros serão normalizados numa passada de estilo.
+    prefer_int_literals: false
+    # Faseado: conversão para setters dedicada a etapa posterior.
+    use_setters_to_change_properties: false
+    # Faseado: simplificação de lambdas será feita com autocorreções controladas.
+    unnecessary_lambdas: false
+    # Faseado: componente de rendering será atualizado em lote.
+    use_colored_box: false
+    # Faseado: const locals será aplicado com formatação final.
+    prefer_const_declarations: false
+    # Faseado: estilo de raw strings será uniformizado em PR de estilo.
+    use_raw_strings: false
+    # Faseado: ordenação de dependências segue política de manutenção separada.
+    sort_pub_dependencies: false
+    # Faseado: migração para construtores fica para revisão de API utilitária.
+    prefer_constructors_over_static_methods: false
+    # Faseado: igualdade imutável será tratada junto de refatoração de modelos.
+    avoid_equals_and_hash_code_on_mutable_classes: false
+    # Faseado: ordenação de construtores sem nome será padronizada mais tarde.
+    sort_unnamed_constructors_first: false
+    # Faseado: convenção de aspas será aplicada por autoformat/lote.
+    prefer_single_quotes: false
+    # Faseado: ajustes de reassignment serão feitos com revisão de legibilidade.
+    parameter_assignments: false
+    # Faseado: política de switch defaults será aplicada após revisão de domínio.
+    no_default_cases: false
+    # Faseado: alinhamento de nomes em overrides legados fica para cleanup final.
+    avoid_renaming_method_parameters: false
+    # Faseado: casts nulos serão revisados num passe dedicado a parsing defensivo.
+    cast_nullable_to_non_nullable: false
+    # Faseado: migração de catches para tipos específicos será feita em lote.
+    avoid_catches_without_on_clauses: false
+    # Faseado: simplificação de expressões booleanas será aplicada com cleanup visual.
+    avoid_bool_literals_in_conditional_expressions: false
+    # Faseado: remoção de breaks redundantes será tratada no ajuste final de switch.
+    unnecessary_breaks: false
+    # Faseado: const literals imutáveis será aplicado após estabilização de widgets.
+    prefer_const_literals_to_create_immutables: false
+    # Faseado: estilo de raw strings desnecessárias será uniformizado em lote.
+    unnecessary_raw_strings: false

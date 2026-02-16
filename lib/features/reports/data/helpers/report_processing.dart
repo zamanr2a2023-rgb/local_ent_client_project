@@ -64,8 +64,7 @@ List<Map<String, Object?>> buildReportRowsInIsolate(
   final type = _reportTypeFromName(input[_rowsTypeKey] as String);
   final startMs = input[_rowsStartMsKey] as int;
   final endMs = input[_rowsEndMsKey] as int;
-  final records = (input[_rowsRecordsKey] as List)
-      .cast<Map<String, Object?>>();
+  final records = (input[_rowsRecordsKey] as List).cast<Map<String, Object?>>();
   final start = DateTime.fromMillisecondsSinceEpoch(startMs);
   final end = DateTime.fromMillisecondsSinceEpoch(endMs);
   final Map<String, _SerializableReportAccumulator> groups = {};
@@ -106,8 +105,7 @@ List<Map<String, Object?>> buildReportRowsInIsolate(
       final bDate = (b[_rowPeriodStartMsKey] as int?) ?? 0;
       return aDate.compareTo(bDate);
     }
-    return (a[_rowLabelKey] as String)
-        .compareTo(b[_rowLabelKey] as String);
+    return (a[_rowLabelKey] as String).compareTo(b[_rowLabelKey] as String);
   });
 
   return rows;
@@ -171,8 +169,7 @@ Map<String, Object?> buildReportCsvInput({
 String buildReportCsvInIsolate(Map<String, Object?> input) {
   final type = _reportTypeFromName(input[_csvTypeKey] as String);
   final locale = input[_csvLocaleKey] as String;
-  final rows = (input[_csvRowsKey] as List)
-      .cast<Map<String, Object?>>();
+  final rows = (input[_csvRowsKey] as List).cast<Map<String, Object?>>();
   final buffer = StringBuffer();
   final currencyFormat = euroCurrencyFormatter.forLocale(locale);
   final distanceFormat = NumberFormat('#0.0', locale);

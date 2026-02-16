@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../trips/domain/entities/trip.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 
 final managerOperationalTripsProvider = FutureProvider.autoDispose<List<Trip>>((
   ref,

@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../pricing/domain/entities/tariff.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/check_driver_availability.dart';
 import '../../../trips/domain/usecases/can_execute_critical_trip_action.dart';
 import '../../../trips/domain/usecases/request_trip.dart';
-import '../../../auth/domain/providers/auth_domain_providers.dart';
-import '../../domain/providers/client_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
+import '../../application/providers/client_domain_providers.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../domain/usecases/validate_trip_eligibility.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -127,7 +127,7 @@ class TripRequestController extends StateNotifier<TripRequestState> {
         developer.log(
           'CRITICAL: Pedido de viagem rejeitado por saldo. '
           'Estado=${eligibility.status} saldo='
-          '${eligibility.balance?.balanceCents} total=$estimatedTotalCents.',
+          '${eligibility.balance?.balanceMinor} total=$estimatedTotalCents.',
           name: 'TripRequestController',
           level: 1000,
         );

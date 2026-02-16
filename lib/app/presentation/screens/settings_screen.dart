@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
@@ -12,10 +13,10 @@ import '../../ui/components/app_button.dart';
 import '../navigation/app_navigator_key.dart';
 import '../../../core/domain/value_objects/money.dart';
 import '../providers/display_currency_controller.dart';
-import '../../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../../features/auth/presentation/providers/auth_status_provider.dart';
-import '../../../features/onboarding/domain/providers/onboarding_domain_providers.dart';
+import '../../../features/onboarding/application/providers/onboarding_domain_providers.dart';
 import '../../../features/onboarding/presentation/providers/onboarding_status_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -68,25 +69,27 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     developer.log('Pedido para terminar sessão.', name: 'SettingsScreen');
-    showDialog<void>(
-      context: context,
-      useRootNavigator: true,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          content: Row(
-            children: [
-              const SizedBox(
-                width: AppSpacing.s24,
-                height: AppSpacing.s24,
-                child: CircularProgressIndicator(),
-              ),
-              const SizedBox(width: AppSpacing.s16),
-              Expanded(child: Text(l10n.settingsSignOutLoading)),
-            ],
-          ),
-        );
-      },
+    unawaited(
+      showDialog<void>(
+        context: context,
+        useRootNavigator: true,
+        barrierDismissible: false,
+        builder: (context) {
+          return AlertDialog(
+            content: Row(
+              children: [
+                const SizedBox(
+                  width: AppSpacing.s24,
+                  height: AppSpacing.s24,
+                  child: CircularProgressIndicator(),
+                ),
+                const SizedBox(width: AppSpacing.s16),
+                Expanded(child: Text(l10n.settingsSignOutLoading)),
+              ],
+            ),
+          );
+        },
+      ),
     );
     try {
       await ref.read(logoutUserProvider)();
@@ -130,6 +133,10 @@ class SettingsScreen extends ConsumerWidget {
         return 'Dólar dos EUA (US\$)';
       case CurrencyCode.gbp:
         return 'Libra esterlina (£)';
+      case CurrencyCode.jpy:
+        return 'Iene japonês (¥)';
+      case CurrencyCode.bhd:
+        return 'Dinar baremita (BD)';
     }
   }
 

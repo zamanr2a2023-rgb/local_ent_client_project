@@ -6,7 +6,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../features/auth/domain/entities/auth_destination.dart';
 import '../../features/auth/domain/exceptions/user_profile_exceptions.dart';
-import '../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../../features/auth/presentation/screens/profile_missing_screen.dart';

@@ -4,10 +4,10 @@ import 'dart:developer' as developer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_location.dart';
-import '../../domain/providers/driver_domain_providers.dart';
+import '../../application/providers/driver_domain_providers.dart';
 import '../../domain/services/driver_location_sharing_coordinator.dart';
 import '../../domain/usecases/get_driver_status_for_driver.dart';
 import '../../domain/usecases/save_driver_status_for_driver.dart';
@@ -20,7 +20,7 @@ import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_path_point.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/services/trip_metering_tracker.dart';
 import '../../../trips/domain/services/trip_path_recorder.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
@@ -146,9 +146,9 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     required this.saveDriverStatusForDriver,
     required this.locationSharingCoordinator,
     CanOpenExternalNavigation? canOpenExternalNavigation,
-  })  : canOpenExternalNavigation =
-            canOpenExternalNavigation ?? const CanOpenExternalNavigation(),
-        super(DriverActiveTripState.initial()) {
+  }) : canOpenExternalNavigation =
+           canOpenExternalNavigation ?? const CanOpenExternalNavigation(),
+       super(DriverActiveTripState.initial()) {
     WidgetsBinding.instance.addObserver(this);
     _subscribe();
   }
@@ -771,34 +771,38 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   }
 }
 
-final driverActiveTripControllerProvider = StateNotifierProvider.autoDispose<
-    DriverActiveTripController,
-    DriverActiveTripState>((
+final driverActiveTripControllerProvider =
+    StateNotifierProvider.autoDispose<
+      DriverActiveTripController,
+      DriverActiveTripState
+    >((
       ref,
     ) {
-  return DriverActiveTripController(
-    getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-    watchActiveTripForDriver: ref.watch(watchActiveTripForDriverProvider),
-    watchDriverLocation: ref.watch(watchDriverLocationProvider),
-    getTripRoute: ref.watch(getTripRouteProvider),
-    shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
-    markDriverArrived: ref.watch(markDriverArrivedProvider),
-    markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
-    respondTripExtension: ref.watch(respondTripExtensionProvider),
-    startTrip: ref.watch(startTripProvider),
-    proposeTripSurcharge: ref.watch(proposeTripSurchargeProvider),
-    tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
-    tripPathRecorder: ref.watch(tripPathRecorderProvider),
-    canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
-    cancelTrip: ref.watch(cancelTripProvider),
-    openTripPickupNavigation: ref.watch(openTripPickupNavigationProvider),
-    openTripDestinationNavigation:
-        ref.watch(openTripDestinationNavigationProvider),
-    canOpenExternalNavigation: ref.watch(canOpenExternalNavigationProvider),
-    getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
-    saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
-    locationSharingCoordinator:
-        ref.watch(driverLocationSharingCoordinatorProvider),
-    isActiveTripState: ref.watch(isActiveTripStateProvider),
-  );
-});
+      return DriverActiveTripController(
+        getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+        watchActiveTripForDriver: ref.watch(watchActiveTripForDriverProvider),
+        watchDriverLocation: ref.watch(watchDriverLocationProvider),
+        getTripRoute: ref.watch(getTripRouteProvider),
+        shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
+        markDriverArrived: ref.watch(markDriverArrivedProvider),
+        markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
+        respondTripExtension: ref.watch(respondTripExtensionProvider),
+        startTrip: ref.watch(startTripProvider),
+        proposeTripSurcharge: ref.watch(proposeTripSurchargeProvider),
+        tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),
+        tripPathRecorder: ref.watch(tripPathRecorderProvider),
+        canDriverCancelTrip: ref.watch(canDriverCancelTripProvider),
+        cancelTrip: ref.watch(cancelTripProvider),
+        openTripPickupNavigation: ref.watch(openTripPickupNavigationProvider),
+        openTripDestinationNavigation: ref.watch(
+          openTripDestinationNavigationProvider,
+        ),
+        canOpenExternalNavigation: ref.watch(canOpenExternalNavigationProvider),
+        getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
+        saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
+        locationSharingCoordinator: ref.watch(
+          driverLocationSharingCoordinatorProvider,
+        ),
+        isActiveTripState: ref.watch(isActiveTripStateProvider),
+      );
+    });

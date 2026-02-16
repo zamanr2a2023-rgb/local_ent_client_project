@@ -5,14 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../pricing/domain/entities/tariff.dart';
-import '../../../pricing/domain/providers/pricing_domain_providers.dart';
+import '../../../pricing/application/providers/pricing_domain_providers.dart';
 import '../../../pricing/domain/usecases/estimate_trip_price.dart';
 import '../../../pricing/domain/usecases/get_current_tariff.dart';
 import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/calculate_points_bounds.dart';
 import '../../../trips/domain/usecases/calculate_route_bounds.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
@@ -72,8 +72,8 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
     required CalculateRouteBounds calculateRouteBounds,
     required CalculatePointsBounds calculatePointsBounds,
     required TripDraft? draft,
-  })  : _isConfigured = true,
-        super(const TripPreviewState()) {
+  }) : _isConfigured = true,
+       super(const TripPreviewState()) {
     _getTripRoute = getTripRoute;
     _getCurrentTariff = getCurrentTariff;
     _estimateTripPrice = estimateTripPrice;
@@ -84,14 +84,13 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
   }
 
   TripPreviewController._unconfigured()
-      : _isConfigured = false,
-        super(
-          const TripPreviewState(
-            isLoading: false,
-            errorMessage:
-                'Pré-visualização indisponível. Tenta novamente.',
-          ),
-        );
+    : _isConfigured = false,
+      super(
+        const TripPreviewState(
+          isLoading: false,
+          errorMessage: 'Pré-visualização indisponível. Tenta novamente.',
+        ),
+      );
 
   final bool _isConfigured;
   late final GetTripRoute _getTripRoute;
@@ -179,8 +178,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
       );
       state = state.copyWith(
         isLoading: false,
-        errorMessage:
-            'Não foi possível calcular a viagem. Tenta novamente.',
+        errorMessage: 'Não foi possível calcular a viagem. Tenta novamente.',
         routeBounds: null,
       );
     }
@@ -218,22 +216,23 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
 }
 
 final tripPreviewProvider =
-    StateNotifierProvider.autoDispose<TripPreviewController, TripPreviewState>(
-        (ref) {
-  final draft = ref.watch(tripDraftProvider);
-  final controller = TripPreviewController.configured(
-    getTripRoute: ref.watch(getTripRouteProvider),
-    getCurrentTariff: ref.watch(getCurrentTariffProvider),
-    estimateTripPrice: ref.watch(estimateTripPriceProvider),
-    resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
-    calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
-    calculatePointsBounds: ref.watch(calculatePointsBoundsProvider),
-    draft: draft,
-  );
-  ref.listen<TripDraft?>(tripDraftProvider, (previous, next) {
-    if (previous != next) {
-      unawaited(controller.loadPreview(next));
-    }
-  });
-  return controller;
-});
+    StateNotifierProvider.autoDispose<TripPreviewController, TripPreviewState>((
+      ref,
+    ) {
+      final draft = ref.watch(tripDraftProvider);
+      final controller = TripPreviewController.configured(
+        getTripRoute: ref.watch(getTripRouteProvider),
+        getCurrentTariff: ref.watch(getCurrentTariffProvider),
+        estimateTripPrice: ref.watch(estimateTripPriceProvider),
+        resolveTariffMultiplier: ref.watch(resolveTariffMultiplierProvider),
+        calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
+        calculatePointsBounds: ref.watch(calculatePointsBoundsProvider),
+        draft: draft,
+      );
+      ref.listen<TripDraft?>(tripDraftProvider, (previous, next) {
+        if (previous != next) {
+          unawaited(controller.loadPreview(next));
+        }
+      });
+      return controller;
+    });

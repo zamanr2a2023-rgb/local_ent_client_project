@@ -2,8 +2,8 @@ class FirestoreValidationResult {
   FirestoreValidationResult({
     List<String>? criticalIssues,
     List<String>? warnings,
-  })  : criticalIssues = criticalIssues ?? <String>[],
-        warnings = warnings ?? <String>[];
+  }) : criticalIssues = criticalIssues ?? <String>[],
+       warnings = warnings ?? <String>[];
 
   final List<String> criticalIssues;
   final List<String> warnings;

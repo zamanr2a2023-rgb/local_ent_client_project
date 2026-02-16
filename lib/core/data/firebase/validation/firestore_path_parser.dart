@@ -1,6 +1,7 @@
 class FirestorePathParser {
   static String collectionKeyFromPath(String path) {
-    final segments = path.split('/')
+    final segments = path
+        .split('/')
         .where((segment) => segment.trim().isNotEmpty)
         .toList();
     if (segments.isEmpty) {

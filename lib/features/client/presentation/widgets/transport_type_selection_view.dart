@@ -51,8 +51,8 @@ class TransportTypeSelectionView extends StatelessWidget {
                   Text(
                     state.errorMessage!,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.s16),
@@ -65,8 +65,9 @@ class TransportTypeSelectionView extends StatelessWidget {
                               const SizedBox(height: AppSpacing.s12),
                           itemBuilder: (context, index) {
                             final type = state.types[index];
-                            final multiplierText =
-                                numberFormat.format(type.multiplier);
+                            final multiplierText = numberFormat.format(
+                              type.multiplier,
+                            );
                             return _TransportTypeCard(
                               type: type,
                               multiplierText: multiplierText,
@@ -104,8 +105,9 @@ class _TransportTypeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cardColor = isSelected ? AppColors.brand : AppColors.surface;
     final textColor = isSelected ? AppColors.surface : AppColors.textPrimary;
-    final subtitleColor =
-        isSelected ? AppColors.surface : AppColors.textSecondary;
+    final subtitleColor = isSelected
+        ? AppColors.surface
+        : AppColors.textSecondary;
     return Material(
       color: cardColor,
       borderRadius: BorderRadius.circular(AppSpacing.s16),
@@ -122,10 +124,9 @@ class _TransportTypeCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       type.name,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(color: textColor),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: textColor),
                     ),
                   ),
                   Container(
@@ -139,10 +140,9 @@ class _TransportTypeCard extends StatelessWidget {
                     ),
                     child: Text(
                       'x$multiplierText',
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(color: textColor),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(color: textColor),
                     ),
                   ),
                 ],
@@ -150,10 +150,9 @@ class _TransportTypeCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.s8),
               Text(
                 type.description,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: subtitleColor),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: subtitleColor),
               ),
             ],
           ),

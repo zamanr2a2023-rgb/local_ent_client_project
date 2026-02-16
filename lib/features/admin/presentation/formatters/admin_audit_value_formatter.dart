@@ -32,9 +32,11 @@ class AdminAuditValueFormatter {
         .map((key) {
           final definition = definitions[key];
           final label = definition?.label ?? key;
-          final beforeValue = definition?.formatter(entry.beforeValues[key]) ??
+          final beforeValue =
+              definition?.formatter(entry.beforeValues[key]) ??
               _formatValue(entry.beforeValues[key]);
-          final afterValue = definition?.formatter(entry.afterValues[key]) ??
+          final afterValue =
+              definition?.formatter(entry.afterValues[key]) ??
               _formatValue(entry.afterValues[key]);
           return AuditValueChange(
             label: label,

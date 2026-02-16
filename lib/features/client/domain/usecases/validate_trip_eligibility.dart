@@ -41,7 +41,7 @@ class ValidateTripEligibility {
         balance: balance,
       );
     }
-    if (balance.balanceCents < estimatedTotalCents) {
+    if (balance.balanceMinor < estimatedTotalCents) {
       return TripEligibilityResult(
         status: TripEligibilityStatus.insufficientFunds,
         balance: balance,

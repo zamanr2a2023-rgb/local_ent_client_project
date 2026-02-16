@@ -1,19 +1,28 @@
+import '../../../../core/domain/value_objects/money.dart';
+
 class Balance {
   final String clientId;
-  final int balanceCents;
-  final int debtLimitCents;
+  final Money balance;
+  final Money debtLimit;
   final DateTime? updatedAt;
 
-  const Balance({
+  Balance({
     required this.clientId,
-    required this.balanceCents,
-    this.debtLimitCents = -2000,
+    required this.balance,
+    required this.debtLimit,
     this.updatedAt,
-  });
+  }) : assert(
+         balance.currency == debtLimit.currency,
+         'Saldo e limite devem usar a mesma moeda.',
+       );
 
-  double get balanceAmount => balanceCents / 100;
+  int get balanceMinor => balance.amountMinor;
 
-  double get debtLimitAmount => debtLimitCents / 100;
+  int get debtLimitMinor => debtLimit.amountMinor;
 
-  bool get isBlockedByDebtLimit => balanceCents <= debtLimitCents;
+  double get balanceAmount => balance.amount;
+
+  double get debtLimitAmount => debtLimit.amount;
+
+  bool get isBlockedByDebtLimit => balance.compareTo(debtLimit) <= 0;
 }

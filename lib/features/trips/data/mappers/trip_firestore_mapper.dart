@@ -311,7 +311,11 @@ class TripFirestoreMapper {
     return TripCancellationInfo(
       actor: _mapCancellationActor(map['actor']),
       type: _mapCancellationType(map['type']),
-      feeCents: _requireInt(map, 'feeCents'),
+      feeCents: _readMoneyMinorOrLegacyInt(
+        map,
+        moneyKey: 'fee',
+        legacyKey: 'feeCents',
+      ),
       reason: map['reason'] as String?,
     );
   }
@@ -746,6 +750,18 @@ class TripFirestoreMapper {
       return value.round();
     }
     throw StateError('$key inválido.');
+  }
+
+  int _readMoneyMinorOrLegacyInt(
+    Map<String, dynamic> data, {
+    required String moneyKey,
+    required String legacyKey,
+  }) {
+    final moneyValue = data[moneyKey];
+    if (moneyValue != null) {
+      return Money.fromJson(moneyValue, fieldName: moneyKey).amountMinor;
+    }
+    return _requireInt(data, legacyKey);
   }
 
   double _requireDouble(Map<String, dynamic> data, String key) {

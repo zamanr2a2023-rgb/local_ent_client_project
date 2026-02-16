@@ -14,9 +14,9 @@ class AdminTariffState {
   });
 
   const AdminTariffState.idle()
-      : status = AdminTariffStatus.idle,
-        tariff = null,
-        errorMessage = null;
+    : status = AdminTariffStatus.idle,
+      tariff = null,
+      errorMessage = null;
 
   bool get isLoading => status == AdminTariffStatus.loading;
 

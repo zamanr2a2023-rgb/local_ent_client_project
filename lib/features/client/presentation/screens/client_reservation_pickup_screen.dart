@@ -96,8 +96,7 @@ class _ClientReservationPickupScreenState
         onSuggestionSelected: (suggestion) {
           ref.read(pickupStepProvider.notifier).selectSuggestion(suggestion);
         },
-        errorMessage:
-            state.isPermissionDenied ? null : state.errorMessage,
+        errorMessage: state.isPermissionDenied ? null : state.errorMessage,
         permissionMessage: state.isPermissionDenied
             ? state.errorMessage ?? 'Permissão de localização negada.'
             : null,
@@ -139,15 +138,17 @@ class _ClientReservationPickupScreenState
     if (target == null) {
       return;
     }
-    ref.read(pickupStepProvider.notifier).updatePlaceFromPin(
+    ref
+        .read(pickupStepProvider.notifier)
+        .updatePlaceFromPin(
           latitude: target.latitude,
           longitude: target.longitude,
         );
   }
 
   void _handleConfirm(PlaceDetails placeDetails) {
-    final target = _mapTarget ??
-        LatLng(placeDetails.latitude, placeDetails.longitude);
+    final target =
+        _mapTarget ?? LatLng(placeDetails.latitude, placeDetails.longitude);
     final updatedPlace = PlaceDetails(
       formattedAddress: placeDetails.formattedAddress,
       latitude: target.latitude,

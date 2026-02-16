@@ -82,7 +82,7 @@ class TariffFirestoreMapper {
   List<TariffMultiplierRule> _mapMultiplierRules(Object? value) {
     if (value is List) {
       return value
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((rule) => _mapRule(rule))
           .whereType<TariffMultiplierRule>()
           .toList();
@@ -90,7 +90,7 @@ class TariffFirestoreMapper {
     return const [];
   }
 
-  TariffMultiplierRule? _mapRule(Map<dynamic, dynamic> value) {
+  TariffMultiplierRule? _mapRule(Map<Object?, Object?> value) {
     final type = _mapMultiplierType(value['type']);
     if (type == null) {
       return null;
@@ -173,8 +173,10 @@ class TariffFirestoreMapper {
           },
         if (rule.holidayDates.isNotEmpty)
           'holidayDates': rule.holidayDates
-              .map((date) =>
-                  '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}')
+              .map(
+                (date) =>
+                    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+              )
               .toList(),
       };
     }).toList();

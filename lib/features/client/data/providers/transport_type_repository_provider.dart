@@ -8,9 +8,9 @@ import '../repositories/transport_type_repository_impl.dart';
 
 final transportTypeRepositoryImplementationProvider =
     Provider<TransportTypeRepository>((ref) {
-  return TransportTypeRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    const TransportTypeFirestoreMapper(),
-    transportTypeCatalog,
-  );
-});
+      return TransportTypeRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        const TransportTypeFirestoreMapper(),
+        transportTypeCatalog,
+      );
+    });

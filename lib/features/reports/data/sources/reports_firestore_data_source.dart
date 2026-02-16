@@ -62,7 +62,10 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
       name: 'ReportsFirestoreDataSource',
     );
     if (trips.isEmpty) {
-      return const ReportTripPage(records: <ReportTripRecord>[], nextCursor: null);
+      return const ReportTripPage(
+        records: <ReportTripRecord>[],
+        nextCursor: null,
+      );
     }
 
     final clientIds = <String>{};
@@ -84,7 +87,9 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     final driverNames = await _fetchUserNames(driverIds);
     final vehicleNames = await _fetchVehicleNames(vehicleIds);
 
-    final missingStartedAt = trips.where((trip) => trip.startedAt == null).length;
+    final missingStartedAt = trips
+        .where((trip) => trip.startedAt == null)
+        .length;
     if (missingStartedAt > 0) {
       developer.log(
         'CRITICAL: $missingStartedAt viagens concluídas sem horário de início.',
@@ -134,15 +139,16 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     );
     final result = <String, String>{};
     for (final chunk in _chunkIds(ids)) {
-      final snapshots = await _firestoreService.getCollectionQuery<_IdNameSnapshot>(
-        path: 'users',
-        queryBuilder: (collection) =>
-            collection.where(FieldPath.documentId, whereIn: chunk),
-        fromFirestore: (json, id) => _IdNameSnapshot(
-          id: id,
-          name: json['name'] as String? ?? '',
-        ),
-      );
+      final snapshots = await _firestoreService
+          .getCollectionQuery<_IdNameSnapshot>(
+            path: 'users',
+            queryBuilder: (collection) =>
+                collection.where(FieldPath.documentId, whereIn: chunk),
+            fromFirestore: (json, id) => _IdNameSnapshot(
+              id: id,
+              name: json['name'] as String? ?? '',
+            ),
+          );
       for (final snapshot in snapshots) {
         if (snapshot.name.isNotEmpty) {
           result[snapshot.id] = snapshot.name;
@@ -162,15 +168,16 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     );
     final result = <String, String>{};
     for (final chunk in _chunkIds(ids)) {
-      final snapshots = await _firestoreService.getCollectionQuery<_IdNameSnapshot>(
-        path: 'vehicles',
-        queryBuilder: (collection) =>
-            collection.where(FieldPath.documentId, whereIn: chunk),
-        fromFirestore: (json, id) => _IdNameSnapshot(
-          id: id,
-          name: _vehicleLabelFromJson(json),
-        ),
-      );
+      final snapshots = await _firestoreService
+          .getCollectionQuery<_IdNameSnapshot>(
+            path: 'vehicles',
+            queryBuilder: (collection) =>
+                collection.where(FieldPath.documentId, whereIn: chunk),
+            fromFirestore: (json, id) => _IdNameSnapshot(
+              id: id,
+              name: _vehicleLabelFromJson(json),
+            ),
+          );
       for (final snapshot in snapshots) {
         if (snapshot.name.isNotEmpty) {
           result[snapshot.id] = snapshot.name;

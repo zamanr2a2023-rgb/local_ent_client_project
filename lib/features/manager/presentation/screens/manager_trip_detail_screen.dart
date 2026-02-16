@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../auth/domain/providers/auth_domain_providers.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
 class ManagerTripDetailScreen extends ConsumerStatefulWidget {

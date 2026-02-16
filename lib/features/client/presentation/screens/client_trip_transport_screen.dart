@@ -20,9 +20,7 @@ class _ClientTripTransportScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final draft = ref.read(tripDraftProvider);
-      ref
-          .read(transportStepProvider.notifier)
-          .loadTypes(draft?.transportType);
+      ref.read(transportStepProvider.notifier).loadTypes(draft?.transportType);
     });
   }
 
@@ -50,7 +48,8 @@ class _ClientTripTransportScreenState
     final state = ref.watch(transportStepProvider);
     final draft = ref.watch(tripDraftProvider);
 
-    final canProceed = (state.selectedType ?? draft?.transportType) != null &&
+    final canProceed =
+        (state.selectedType ?? draft?.transportType) != null &&
         draft?.pickupLatitude != null &&
         draft?.destinationLatitude != null;
 

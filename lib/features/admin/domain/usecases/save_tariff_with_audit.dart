@@ -11,8 +11,8 @@ class SaveTariffWithAudit {
   SaveTariffWithAudit({
     required TariffRepository tariffRepository,
     required AdminAuditRepository auditRepository,
-  })  : _tariffRepository = tariffRepository,
-        _auditRepository = auditRepository;
+  }) : _tariffRepository = tariffRepository,
+       _auditRepository = auditRepository;
 
   final TariffRepository _tariffRepository;
   final AdminAuditRepository _auditRepository;
@@ -81,8 +81,10 @@ class SaveTariffWithAudit {
           },
         if (rule.holidayDates.isNotEmpty)
           'holidayDates': rule.holidayDates
-              .map((date) =>
-                  '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}')
+              .map(
+                (date) =>
+                    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+              )
               .toList(),
       };
     }).toList();

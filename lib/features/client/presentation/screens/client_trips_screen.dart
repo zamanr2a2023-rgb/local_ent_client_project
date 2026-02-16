@@ -76,7 +76,9 @@ class ClientTripsScreen extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: _EmptyState(
                   title: AppLocalizations.of(context).clientTripsEmptyTitle,
-                  description: AppLocalizations.of(context).clientTripsEmptyBody,
+                  description: AppLocalizations.of(
+                    context,
+                  ).clientTripsEmptyBody,
                 ),
               ),
             )
@@ -369,10 +371,9 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .bodySmall
-            ?.copyWith(color: AppColors.brand),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: AppColors.brand),
       ),
     );
   }

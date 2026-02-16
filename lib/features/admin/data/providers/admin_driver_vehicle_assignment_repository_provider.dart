@@ -6,7 +6,7 @@ import '../repositories/admin_driver_vehicle_assignment_repository_impl.dart';
 
 final adminDriverVehicleAssignmentRepositoryImplementationProvider =
     Provider<AdminDriverVehicleAssignmentRepository>((ref) {
-  return AdminDriverVehicleAssignmentRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-  );
-});
+      return AdminDriverVehicleAssignmentRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+      );
+    });

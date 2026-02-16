@@ -1744,7 +1744,7 @@ export const pruneStaleFcmTokens = onSchedule(
     });
 
     let deletedCount = 0;
-    while (true) {
+    for (;;) {
       const snapshot = await firestore
         .collectionGroup("fcmTokens")
         .where("tokenExpiresAt", "<=", now)
@@ -2792,13 +2792,13 @@ async function finalizeTripPayment({
       });
 
       const balanceSnapshot = await transaction.get(balanceRef);
-      const balanceData = balanceSnapshot.data() ?? {};
-      const balanceCents = parseNumber(balanceData.balanceCents);
-      const debtLimitCents = parseNumber(balanceData.debtLimitCents, -2000);
-      const creditLimitMinor = resolveCreditLimitMinor(debtLimitCents);
+      const eligibilitySnapshot = parseTripEligibilitySnapshot(balanceSnapshot.data());
+      const balanceMinor = eligibilitySnapshot.balance.amountMinor;
+      const debtLimitMinor = eligibilitySnapshot.debtLimit.amountMinor;
+      const creditLimitMinor = resolveCreditLimitMinor(debtLimitMinor);
       const limitCheckDetails = buildLimitExceededDetails({
         operation: "finalize_trip_payment",
-        balanceBeforeMinor: balanceCents,
+        balanceBeforeMinor: balanceMinor,
         debitAmountMinor: Math.max(chargeBreakdown.totalCents, 0),
         creditLimitMinor,
       });
@@ -2816,19 +2816,25 @@ async function finalizeTripPayment({
         });
         throwLimitExceededError(limitCheckDetails);
       }
-      const updatedBalanceCents = balanceCents - chargeBreakdown.totalCents;
+      const updatedBalanceMinor = balanceMinor - chargeBreakdown.totalCents;
       logger.info("Balance impact computed.", {
         tripId,
-        balanceCents,
-        updatedBalanceCents,
-        debtLimitCents,
+        balanceMinor,
+        updatedBalanceMinor,
+        debtLimitMinor,
       });
       const ledgerSnapshot = await transaction.get(ledgerRef);
       const chargeEventSnapshot = await transaction.get(chargeEventRef);
 
       const balancePayload = {
-        balanceCents: updatedBalanceCents,
-        debtLimitCents,
+        balance: {
+          amountMinor: updatedBalanceMinor,
+          currency: OPERATION_CURRENCY_CODE,
+        },
+        debtLimit: {
+          amountMinor: debtLimitMinor,
+          currency: OPERATION_CURRENCY_CODE,
+        },
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         ...(balanceSnapshot.exists
           ? {}
@@ -2895,7 +2901,7 @@ async function finalizeTripPayment({
         tripId,
         clientId,
         totalCents: chargeBreakdown.totalCents,
-        updatedBalanceCents,
+        updatedBalanceMinor,
         ledgerRecorded: !ledgerSnapshot.exists,
         tripEventRecorded: !chargeEventSnapshot.exists,
         reason,
@@ -2960,21 +2966,21 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
     typeof appliedMultiplierRaw === "number" && !Number.isNaN(appliedMultiplierRaw)
       ? appliedMultiplierRaw
       : 1;
+  const estimatedTotalRaw = record.estimatedTotal;
   return {
-    baseCents: parseNumber(record.baseCents),
-    perKmCents: parseNumber(record.perKmCents),
-    perMinCents: parseNumber(record.perMinCents),
-    perWaitMinCents: parseNumber(record.perWaitMinCents),
+    baseCents: parseMoneyAmountMinor(record.base),
+    perKmCents: parseMoneyAmountMinor(record.perKm),
+    perMinCents: parseMoneyAmountMinor(record.perMinute),
+    perWaitMinCents: parseMoneyAmountMinor(record.perWaitMinute),
     appliedMultiplierId:
       typeof record.appliedMultiplierId === "string"
         ? record.appliedMultiplierId
         : undefined,
     appliedMultiplier,
     multipliers: parseMultiplierMap(record.multipliers),
-    estimatedTotalCents:
-      typeof record.estimatedTotalCents === "number"
-        ? record.estimatedTotalCents
-        : undefined,
+    estimatedTotalCents: isMoneyPayload(estimatedTotalRaw)
+      ? estimatedTotalRaw.amountMinor
+      : undefined,
   };
 }
 
@@ -3007,7 +3013,7 @@ function resolveApprovedSurchargeCents(
   if (status !== "approved") {
     return 0;
   }
-  return parseNumber(record.amountCents);
+  return parseMoneyAmountMinor(record.amount);
 }
 
 function parseMultiplierMap(value: unknown): Record<string, number> {
@@ -3027,6 +3033,13 @@ function parseMultiplierMap(value: unknown): Record<string, number> {
 
 function parseNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
+}
+
+function parseMoneyAmountMinor(value: unknown, fallback = 0): number {
+  if (!isMoneyPayload(value)) {
+    return fallback;
+  }
+  return value.amountMinor;
 }
 
 function parseFirestoreDate(value: unknown): Date | undefined {
@@ -3061,16 +3074,11 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
   }
 
   const multipliers = parseMultiplierMap(data.multipliers);
-  const baseMinor = resolveMinorAmount(data.base, data.baseCents, fallback.baseCents);
-  const perKmMinor = resolveMinorAmount(data.perKm, data.perKmCents, fallback.perKmCents);
-  const perMinMinor = resolveMinorAmount(
-    data.perMinute,
-    data.perMinCents,
-    fallback.perMinCents,
-  );
-  const perWaitMinMinor = resolveMinorAmount(
+  const baseMinor = parseMoneyAmountMinor(data.base, fallback.baseCents);
+  const perKmMinor = parseMoneyAmountMinor(data.perKm, fallback.perKmCents);
+  const perMinMinor = parseMoneyAmountMinor(data.perMinute, fallback.perMinCents);
+  const perWaitMinMinor = parseMoneyAmountMinor(
     data.perWaitMinute,
-    data.perWaitMinCents,
     fallback.perWaitMinCents,
   );
   return {
@@ -3081,23 +3089,6 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
     multipliers:
       Object.keys(multipliers).length > 0 ? multipliers : fallback.multipliers,
   };
-}
-
-function resolveMinorAmount(
-  moneyPayload: unknown,
-  legacyMinor: unknown,
-  fallback: number,
-): number {
-  if (moneyPayload && typeof moneyPayload === "object") {
-    const amountMinor = (moneyPayload as Record<string, unknown>).amountMinor;
-    if (typeof amountMinor === "number" && !Number.isNaN(amountMinor)) {
-      return amountMinor;
-    }
-  }
-  if (typeof legacyMinor === "number" && !Number.isNaN(legacyMinor)) {
-    return legacyMinor;
-  }
-  return fallback;
 }
 
 function estimateTripTotalCents(params: {

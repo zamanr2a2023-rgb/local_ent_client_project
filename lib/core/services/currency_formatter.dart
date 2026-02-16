@@ -61,7 +61,7 @@ class CurrencyFormatter {
     return formatMinor(
       money.amountMinor,
       locale: locale,
-      currency: currency ?? _displayCurrency,
+      currency: currency ?? money.currency,
     );
   }
 
@@ -70,7 +70,13 @@ class CurrencyFormatter {
     required String locale,
     CurrencyCode? currency,
   }) {
-    return formatAmount(amountMinor / 100, locale: locale, currency: currency);
+    final effectiveCurrency = currency ?? _displayCurrency;
+    final decimalAmount = amountMinor / effectiveCurrency.minorUnitFactor;
+    return formatAmount(
+      decimalAmount,
+      locale: locale,
+      currency: effectiveCurrency,
+    );
   }
 }
 

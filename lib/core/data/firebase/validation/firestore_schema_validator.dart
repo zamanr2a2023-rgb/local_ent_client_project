@@ -27,10 +27,10 @@ import 'validators/vehicle_validator.dart';
 
 class FirestoreSchemaValidator {
   FirestoreSchemaValidator({List<FirestoreCollectionValidator>? validators})
-      : _validators = {
-          for (final validator in validators ?? _defaultValidators)
-            validator.collectionKey: validator,
-        };
+    : _validators = {
+        for (final validator in validators ?? _defaultValidators)
+          validator.collectionKey: validator,
+      };
 
   final Map<String, FirestoreCollectionValidator> _validators;
 
@@ -67,25 +67,25 @@ class FirestoreSchemaValidator {
 
   static final List<FirestoreCollectionValidator> _defaultValidators =
       <FirestoreCollectionValidator>[
-    UserValidator(),
-    UserFcmTokenValidator(),
-    DriverStatusValidator(),
-    DriverVehicleAssignmentValidator(),
-    DriversPublicValidator(),
-    VehicleValidator(),
-    TransportTypeValidator(),
-    TariffValidator(),
-    PricingScheduleValidator(),
-    SpecialDayValidator(),
-    BalanceValidator(),
-    BalanceAdjustmentValidator(),
-    AuditEntryValidator(),
-    EventValidator(),
-    TripValidator(),
-    TripEventValidator(),
-    TripPathPointValidator(),
-    ReservationValidator(),
-    TripDriverContactSnapshotValidator(),
-    CancellationPolicyValidator(),
-  ];
+        UserValidator(),
+        UserFcmTokenValidator(),
+        DriverStatusValidator(),
+        DriverVehicleAssignmentValidator(),
+        DriversPublicValidator(),
+        VehicleValidator(),
+        TransportTypeValidator(),
+        TariffValidator(),
+        PricingScheduleValidator(),
+        SpecialDayValidator(),
+        BalanceValidator(),
+        BalanceAdjustmentValidator(),
+        AuditEntryValidator(),
+        EventValidator(),
+        TripValidator(),
+        TripEventValidator(),
+        TripPathPointValidator(),
+        ReservationValidator(),
+        TripDriverContactSnapshotValidator(),
+        CancellationPolicyValidator(),
+      ];
 }

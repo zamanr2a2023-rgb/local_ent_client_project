@@ -11,7 +11,7 @@ import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_route_segment.dart';
 import '../../../trips/domain/entities/trip_route_segment_type.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/build_trip_tracking_segments.dart';
 import '../../../trips/domain/usecases/calculate_route_bounds.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
@@ -59,12 +59,12 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
     required MergeGeoBounds mergeGeoBounds,
     required BuildTripTrackingSegments buildTripTrackingSegments,
     required ShouldRequestRouteUpdate shouldRequestRouteUpdate,
-  })  : _getTripRoute = getTripRoute,
-        _calculateRouteBounds = calculateRouteBounds,
-        _mergeGeoBounds = mergeGeoBounds,
-        _buildTripTrackingSegments = buildTripTrackingSegments,
-        _shouldRequestRouteUpdate = shouldRequestRouteUpdate,
-        super(const CurrentTripRouteState());
+  }) : _getTripRoute = getTripRoute,
+       _calculateRouteBounds = calculateRouteBounds,
+       _mergeGeoBounds = mergeGeoBounds,
+       _buildTripTrackingSegments = buildTripTrackingSegments,
+       _shouldRequestRouteUpdate = shouldRequestRouteUpdate,
+       super(const CurrentTripRouteState());
 
   final GetTripRoute _getTripRoute;
   final CalculateRouteBounds _calculateRouteBounds;
@@ -212,8 +212,7 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
       );
       state = state.copyWith(
         isLoading: false,
-        errorMessage:
-            'Não foi possível carregar a rota. Tenta novamente.',
+        errorMessage: 'Não foi possível carregar a rota. Tenta novamente.',
         routes: const [],
         segments: const [],
         routeBounds: null,
@@ -299,50 +298,55 @@ class CurrentTripRouteController extends StateNotifier<CurrentTripRouteState> {
   }
 }
 
-final currentTripRouteProvider = StateNotifierProvider.autoDispose<
-    CurrentTripRouteController, CurrentTripRouteState>((ref) {
-  final controller = CurrentTripRouteController(
-    getTripRoute: ref.watch(getTripRouteProvider),
-    calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
-    mergeGeoBounds: ref.watch(mergeGeoBoundsProvider),
-    buildTripTrackingSegments: ref.watch(buildTripTrackingSegmentsProvider),
-    shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
-  );
-  ref.listen<Trip?>(currentTripProvider, (previous, next) {
-    unawaited(
-      controller.loadRoute(
-        trip: next,
-        driverLocation:
-            ref.read(currentTripDriverLocationProvider).asData?.value,
-      ),
-    );
-  });
-  ref.listen<AsyncValue<DriverLocation?>>(
-    currentTripDriverLocationProvider,
-    (previous, next) {
-      final trip = ref.read(currentTripProvider);
-      if (trip == null) {
-        return;
-      }
-      next.when(
-        data: (location) {
-          unawaited(
-            controller.loadRoute(
-              trip: trip,
-              driverLocation: location,
-            ),
-          );
-        },
-        loading: () {},
-        error: (error, stackTrace) {
-          developer.log(
-            'Erro ao acompanhar localização do motorista: $error',
-            name: 'CurrentTripRouteProvider',
-            stackTrace: stackTrace,
+final currentTripRouteProvider =
+    StateNotifierProvider.autoDispose<
+      CurrentTripRouteController,
+      CurrentTripRouteState
+    >((ref) {
+      final controller = CurrentTripRouteController(
+        getTripRoute: ref.watch(getTripRouteProvider),
+        calculateRouteBounds: ref.watch(calculateRouteBoundsProvider),
+        mergeGeoBounds: ref.watch(mergeGeoBoundsProvider),
+        buildTripTrackingSegments: ref.watch(buildTripTrackingSegmentsProvider),
+        shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
+      );
+      ref.listen<Trip?>(currentTripProvider, (previous, next) {
+        unawaited(
+          controller.loadRoute(
+            trip: next,
+            driverLocation: ref
+                .read(currentTripDriverLocationProvider)
+                .asData
+                ?.value,
+          ),
+        );
+      });
+      ref.listen<AsyncValue<DriverLocation?>>(
+        currentTripDriverLocationProvider,
+        (previous, next) {
+          final trip = ref.read(currentTripProvider);
+          if (trip == null) {
+            return;
+          }
+          next.when(
+            data: (location) {
+              unawaited(
+                controller.loadRoute(
+                  trip: trip,
+                  driverLocation: location,
+                ),
+              );
+            },
+            loading: () {},
+            error: (error, stackTrace) {
+              developer.log(
+                'Erro ao acompanhar localização do motorista: $error',
+                name: 'CurrentTripRouteProvider',
+                stackTrace: stackTrace,
+              );
+            },
           );
         },
       );
-    },
-  );
-  return controller;
-});
+      return controller;
+    });

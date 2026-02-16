@@ -3,20 +3,22 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../domain/entities/balance_adjustment_draft.dart';
-import '../../domain/providers/admin_balances_domain_providers.dart';
+import '../../application/providers/admin_balances_domain_providers.dart';
 import '../../domain/usecases/apply_balance_adjustment.dart';
 import 'admin_balance_adjustment_state.dart';
 
-final adminBalanceAdjustmentControllerProvider = StateNotifierProvider<
-    AdminBalanceAdjustmentController,
-    AdminBalanceAdjustmentState>((ref) {
-  return AdminBalanceAdjustmentController(
-    ref.watch(applyBalanceAdjustmentProvider),
-    ref.watch(getCurrentUserIdProvider).call,
-  );
-});
+final adminBalanceAdjustmentControllerProvider =
+    StateNotifierProvider<
+      AdminBalanceAdjustmentController,
+      AdminBalanceAdjustmentState
+    >((ref) {
+      return AdminBalanceAdjustmentController(
+        ref.watch(applyBalanceAdjustmentProvider),
+        ref.watch(getCurrentUserIdProvider).call,
+      );
+    });
 
 class AdminBalanceAdjustmentController
     extends StateNotifier<AdminBalanceAdjustmentState> {

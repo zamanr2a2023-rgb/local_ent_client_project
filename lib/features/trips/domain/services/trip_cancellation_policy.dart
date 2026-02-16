@@ -38,6 +38,7 @@ class TripCancellationPolicy {
       return false;
     }
     final now = _clock.now();
-    return now.difference(arrivedAt) >= Duration(minutes: settings.noShowMinutes);
+    return now.difference(arrivedAt) >=
+        Duration(minutes: settings.noShowMinutes);
   }
 }

@@ -8,15 +8,15 @@ import 'reports_filter_state.dart';
 
 class ReportsFilterController extends StateNotifier<ReportsFilterState> {
   ReportsFilterController()
-      : super(
-          ReportsFilterState(
-            type: ReportType.client,
-            dateRange: DateTimeRange(
-              start: DateTime.now().subtract(const Duration(days: 30)),
-              end: DateTime.now(),
-            ),
+    : super(
+        ReportsFilterState(
+          type: ReportType.client,
+          dateRange: DateTimeRange(
+            start: DateTime.now().subtract(const Duration(days: 30)),
+            end: DateTime.now(),
           ),
-        );
+        ),
+      );
 
   void updateType(ReportType type) {
     developer.log(
@@ -37,5 +37,5 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
 
 final reportsFilterProvider =
     StateNotifierProvider<ReportsFilterController, ReportsFilterState>((ref) {
-  return ReportsFilterController();
-});
+      return ReportsFilterController();
+    });

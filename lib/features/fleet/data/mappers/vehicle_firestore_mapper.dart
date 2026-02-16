@@ -16,8 +16,7 @@ class VehicleFirestoreMapper {
       capacity: capacity,
       isActive: json['isActive'] as bool? ?? false,
       notes: json['notes'] as String? ?? '',
-      defaultTransportType:
-          _mapTransportType(json['defaultTransportType']),
+      defaultTransportType: _mapTransportType(json['defaultTransportType']),
       photoUrl: json['photoUrl'] as String?,
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
@@ -31,8 +30,9 @@ class VehicleFirestoreMapper {
       'capacity': vehicle.capacity,
       'isActive': vehicle.isActive,
       'notes': vehicle.notes,
-      'defaultTransportType':
-          _transportTypeToJson(vehicle.defaultTransportType),
+      'defaultTransportType': _transportTypeToJson(
+        vehicle.defaultTransportType,
+      ),
       'photoUrl': vehicle.photoUrl,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),

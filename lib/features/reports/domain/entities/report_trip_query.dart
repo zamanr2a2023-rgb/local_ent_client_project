@@ -35,8 +35,8 @@ class ReportTripQuery {
     final normalizedMax = maxRecords <= 0
         ? boundedPageSize
         : maxRecords < boundedPageSize
-            ? boundedPageSize
-            : maxRecords;
+        ? boundedPageSize
+        : maxRecords;
     return ReportTripQuery._(
       dateRange: dateRange,
       dateField: dateField,

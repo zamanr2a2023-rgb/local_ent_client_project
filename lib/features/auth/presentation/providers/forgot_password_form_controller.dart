@@ -6,8 +6,8 @@ import 'auth_form_state.dart';
 
 final forgotPasswordFormControllerProvider =
     StateNotifierProvider<ForgotPasswordFormController, AuthFormState>((ref) {
-  return ForgotPasswordFormController();
-});
+      return ForgotPasswordFormController();
+    });
 
 class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
   ForgotPasswordFormController() : super(const AuthFormState.idle());

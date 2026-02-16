@@ -5,7 +5,9 @@ import '../../domain/repositories/balance_repository.dart';
 import '../mappers/balance_firestore_mapper.dart';
 import '../repositories/balance_repository_impl.dart';
 
-final balanceRepositoryImplementationProvider = Provider<BalanceRepository>((ref) {
+final balanceRepositoryImplementationProvider = Provider<BalanceRepository>((
+  ref,
+) {
   return BalanceRepositoryImpl(
     ref.watch(firestoreServiceProvider),
     const BalanceFirestoreMapper(),

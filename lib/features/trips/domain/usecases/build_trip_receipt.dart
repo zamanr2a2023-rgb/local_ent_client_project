@@ -19,24 +19,24 @@ class BuildTripReceipt {
     final totalMinutes = metering.totalMinutes;
     final totalWaitMinutes = metering.totalWaitMinutes;
     final baseCents = pricing.baseCents;
-    final distanceChargeCents =
-        (pricing.perKmCents * totalDistanceKm).round();
+    final distanceChargeCents = (pricing.perKmCents * totalDistanceKm).round();
     final timeChargeCents = pricing.perMinCents * totalMinutes;
     final waitChargeCents = pricing.perWaitMinCents * totalWaitMinutes;
     final penaltiesCents = trip.cancellationInfo?.feeCents ?? 0;
     final surchargeCents =
         trip.surchargeRequest.status == TripSurchargeStatus.approved
-            ? trip.surchargeRequest.amountCents
-            : 0;
-    final baseSubtotalCents = baseCents +
+        ? trip.surchargeRequest.amountCents
+        : 0;
+    final baseSubtotalCents =
+        baseCents +
         distanceChargeCents +
         timeChargeCents +
         waitChargeCents +
         penaltiesCents;
     final multiplier = _resolveMultiplier(trip);
     final rawSubtotalCents = (baseSubtotalCents * multiplier).round();
-    final subtotalCents = !metering.hasMeteringData &&
-            pricing.estimatedTotalCents != null
+    final subtotalCents =
+        !metering.hasMeteringData && pricing.estimatedTotalCents != null
         ? math.max(rawSubtotalCents, pricing.estimatedTotalCents!)
         : rawSubtotalCents;
     final discountCents = 0;
@@ -89,7 +89,8 @@ class BuildTripReceipt {
 
   _ResolvedMetering _resolveMetering(Trip trip) {
     final snapshot = trip.meteringSnapshot;
-    final hasSnapshotData = snapshot != null &&
+    final hasSnapshotData =
+        snapshot != null &&
         (snapshot.totalMinutes > 0 ||
             snapshot.totalWaitMinutes > 0 ||
             snapshot.totalDistanceKm > 0);

@@ -10,12 +10,12 @@ class ClientProfileFirestoreMapper {
       phone: json['phone'] as String? ?? '',
       email: json['email'] as String? ?? '',
       isActive: json['isActive'] as bool? ?? false,
-      discountPercentGlobal:
-          (json['discountPercentGlobal'] as num?)?.toDouble(),
-      discountPercentByTime:
-          (json['discountPercentByTime'] as num?)?.toDouble(),
-      discountPercentByDistance:
-          (json['discountPercentByDistance'] as num?)?.toDouble(),
+      discountPercentGlobal: (json['discountPercentGlobal'] as num?)
+          ?.toDouble(),
+      discountPercentByTime: (json['discountPercentByTime'] as num?)
+          ?.toDouble(),
+      discountPercentByDistance: (json['discountPercentByDistance'] as num?)
+          ?.toDouble(),
       discountFixedCents: json['discountFixedCents'] as int?,
     );
   }

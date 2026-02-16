@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_result.dart';
-import '../../domain/providers/reports_domain_providers.dart';
+import '../../application/providers/reports_domain_providers.dart';
 import 'reports_filter_controller.dart';
 
 final reportsResultsProvider = FutureProvider<ReportResult>((ref) {

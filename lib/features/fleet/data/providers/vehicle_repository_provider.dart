@@ -7,8 +7,9 @@ import '../../domain/repositories/vehicle_repository.dart';
 import '../mappers/vehicle_firestore_mapper.dart';
 import '../repositories/vehicle_repository_impl.dart';
 
-final vehicleRepositoryImplementationProvider =
-    Provider<VehicleRepository>((ref) {
+final vehicleRepositoryImplementationProvider = Provider<VehicleRepository>((
+  ref,
+) {
   return VehicleRepositoryImpl(
     ref.watch(firestoreServiceProvider),
     ref.watch(firebaseStorageServiceProvider),

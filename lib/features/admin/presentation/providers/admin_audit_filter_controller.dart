@@ -8,21 +8,21 @@ import 'admin_audit_filter_state.dart';
 
 final adminAuditFilterProvider =
     StateNotifierProvider<AdminAuditFilterController, AdminAuditFilterState>(
-  (ref) => AdminAuditFilterController(),
-);
+      (ref) => AdminAuditFilterController(),
+    );
 
 class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
   AdminAuditFilterController()
-      : super(
-          AdminAuditFilterState(
-            dateRange: DateTimeRange(
-              start: DateTime.now().subtract(const Duration(days: 30)),
-              end: DateTime.now(),
-            ),
-            actionType: null,
-            adminUserId: '',
+    : super(
+        AdminAuditFilterState(
+          dateRange: DateTimeRange(
+            start: DateTime.now().subtract(const Duration(days: 30)),
+            end: DateTime.now(),
           ),
-        );
+          actionType: null,
+          adminUserId: '',
+        ),
+      );
 
   void updateActionType(AuditActionType? actionType) {
     developer.log(

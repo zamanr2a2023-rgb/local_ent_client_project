@@ -18,7 +18,9 @@ class ConnectivityStatusBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final isOffline = ref.watch(connectivityStatusProvider).maybeWhen(
+    final isOffline = ref
+        .watch(connectivityStatusProvider)
+        .maybeWhen(
           data: (isOnline) => !isOnline,
           orElse: () => false,
         );

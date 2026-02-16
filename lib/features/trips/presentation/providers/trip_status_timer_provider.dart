@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_status_timer.dart';
-import '../../domain/providers/trips_domain_providers.dart';
+import '../../application/providers/trips_domain_providers.dart';
 
 final tripStatusTimerStreamProvider = StreamProvider.autoDispose
     .family<TripStatusTimer, Trip>((ref, trip) {

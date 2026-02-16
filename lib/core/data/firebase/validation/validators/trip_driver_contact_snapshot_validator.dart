@@ -3,7 +3,8 @@ import '../firestore_validation_builder.dart';
 import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
-class TripDriverContactSnapshotValidator implements FirestoreCollectionValidator {
+class TripDriverContactSnapshotValidator
+    implements FirestoreCollectionValidator {
   @override
   String get collectionKey => 'trips/driverContactSnapshots';
 

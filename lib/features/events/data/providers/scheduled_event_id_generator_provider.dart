@@ -6,7 +6,7 @@ import '../services/scheduled_event_id_generator_impl.dart';
 
 final scheduledEventIdGeneratorImplementationProvider =
     Provider<ScheduledEventIdGenerator>((ref) {
-  return ScheduledEventIdGeneratorImpl(
-    ref.watch(firestoreServiceProvider),
-  );
-});
+      return ScheduledEventIdGeneratorImpl(
+        ref.watch(firestoreServiceProvider),
+      );
+    });

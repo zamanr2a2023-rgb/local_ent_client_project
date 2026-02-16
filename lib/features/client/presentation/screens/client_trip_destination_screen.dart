@@ -107,16 +107,20 @@ class _ClientTripDestinationScreenState
     if (target == null) {
       return;
     }
-    ref.read(destinationStepProvider.notifier).updatePlaceFromPin(
+    ref
+        .read(destinationStepProvider.notifier)
+        .updatePlaceFromPin(
           latitude: target.latitude,
           longitude: target.longitude,
         );
   }
 
   void _handleConfirm(PlaceDetails placeDetails) {
-    final target = _mapTarget ??
-        LatLng(placeDetails.latitude, placeDetails.longitude);
-    ref.read(tripDraftProvider.notifier).updateDestination(
+    final target =
+        _mapTarget ?? LatLng(placeDetails.latitude, placeDetails.longitude);
+    ref
+        .read(tripDraftProvider.notifier)
+        .updateDestination(
           latitude: target.latitude,
           longitude: target.longitude,
           address: placeDetails.formattedAddress,

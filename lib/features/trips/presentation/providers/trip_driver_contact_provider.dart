@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/trip_driver_contact.dart';
-import '../../domain/providers/trips_domain_providers.dart';
+import '../../application/providers/trips_domain_providers.dart';
 
 class TripDriverContactRequest {
   final String tripId;
@@ -28,18 +28,18 @@ class TripDriverContactRequest {
 
 final tripDriverContactProvider =
     FutureProvider.family<TripDriverContact?, TripDriverContactRequest>(
-  (ref, request) async {
-    if (request.tripId.isEmpty || request.driverId.isEmpty) {
-      developer.log(
-        'Sem driverId ou tripId para obter contacto do motorista.',
-        name: 'TripDriverContactProvider',
-      );
-      return null;
-    }
-    final getContact = ref.watch(getTripDriverContactProvider);
-    return getContact(
-      tripId: request.tripId,
-      driverId: request.driverId,
+      (ref, request) async {
+        if (request.tripId.isEmpty || request.driverId.isEmpty) {
+          developer.log(
+            'Sem driverId ou tripId para obter contacto do motorista.',
+            name: 'TripDriverContactProvider',
+          );
+          return null;
+        }
+        final getContact = ref.watch(getTripDriverContactProvider);
+        return getContact(
+          tripId: request.tripId,
+          driverId: request.driverId,
+        );
+      },
     );
-  },
-);

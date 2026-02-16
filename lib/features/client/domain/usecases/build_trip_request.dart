@@ -22,10 +22,10 @@ class TripRequestBuildResult {
   bool get isSuccess => request != null;
 
   const TripRequestBuildResult.success(TripRequest request)
-      : this._(request: request);
+    : this._(request: request);
 
   const TripRequestBuildResult.failure(TripRequestBuildFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 }
 
 class BuildTripRequest {
@@ -110,7 +110,10 @@ class BuildTripRequest {
         noShowFee: tariff.penaltyFees.noShow,
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
-        estimatedTotal: Money(amountMinor: estimatedTotalCents, currency: tariff.base.currency),
+        estimatedTotal: Money(
+          amountMinor: estimatedTotalCents,
+          currency: tariff.base.currency,
+        ),
       ),
     );
     return TripRequestBuildResult.success(request);

@@ -2,13 +2,13 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/domain/entities/client_trip_filter.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
 import '../../../trips/domain/entities/client_trip_status.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/build_client_trip_overview.dart';
 import '../../../trips/domain/usecases/get_client_trips.dart';
 
@@ -39,7 +39,9 @@ class ClientTripsOverviewState {
     return ClientTripsOverviewState(
       isLoading: isLoading ?? this.isLoading,
       sections: sections ?? this.sections,
-      statusFilter: clearStatusFilter ? null : statusFilter ?? this.statusFilter,
+      statusFilter: clearStatusFilter
+          ? null
+          : statusFilter ?? this.statusFilter,
       dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
       errorMessage: errorMessage,
     );
@@ -53,14 +55,14 @@ class ClientTripsOverviewController
     this._buildOverview,
     this._getCurrentUserId,
   ) : super(
-          const ClientTripsOverviewState(
-            isLoading: false,
-            sections: <ClientTripSection>[],
-            statusFilter: null,
-            dateRange: null,
-            errorMessage: null,
-          ),
-        );
+        const ClientTripsOverviewState(
+          isLoading: false,
+          sections: <ClientTripSection>[],
+          statusFilter: null,
+          dateRange: null,
+          errorMessage: null,
+        ),
+      );
 
   final GetClientTrips _getClientTrips;
   final BuildClientTripOverview _buildOverview;
@@ -148,11 +150,14 @@ class ClientTripsOverviewController
   }
 }
 
-final clientTripsOverviewProvider = StateNotifierProvider.autoDispose<
-    ClientTripsOverviewController, ClientTripsOverviewState>((ref) {
-  return ClientTripsOverviewController(
-    ref.watch(getClientTripsProvider),
-    ref.watch(buildClientTripOverviewProvider),
-    ref.watch(getCurrentUserIdProvider),
-  )..load();
-});
+final clientTripsOverviewProvider =
+    StateNotifierProvider.autoDispose<
+      ClientTripsOverviewController,
+      ClientTripsOverviewState
+    >((ref) {
+      return ClientTripsOverviewController(
+        ref.watch(getClientTripsProvider),
+        ref.watch(buildClientTripOverviewProvider),
+        ref.watch(getCurrentUserIdProvider),
+      )..load();
+    });

@@ -30,10 +30,7 @@ class ReportsInMemoryDataSource implements ReportsDataSource {
     });
 
     final startIndex = _cursorStartIndex(filtered, query);
-    final pageRecords = filtered
-        .skip(startIndex)
-        .take(query.pageSize)
-        .toList();
+    final pageRecords = filtered.skip(startIndex).take(query.pageSize).toList();
     final hasMore = startIndex + pageRecords.length < filtered.length;
     final nextCursor = hasMore && pageRecords.isNotEmpty
         ? ReportTripCursor(

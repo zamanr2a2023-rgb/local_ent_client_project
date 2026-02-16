@@ -100,7 +100,7 @@ class FirestoreService {
     required Query<Map<String, dynamic>> Function(
       CollectionReference<Map<String, dynamic>> collection,
     )
-        queryBuilder,
+    queryBuilder,
     required FromFirestoreCollection<T> fromFirestore,
   }) async {
     debugPrint('FirestoreService: a obter coleção filtrada em $path.');
@@ -134,7 +134,7 @@ class FirestoreService {
     required Query<Map<String, dynamic>> Function(
       CollectionReference<Map<String, dynamic>> collection,
     )
-        queryBuilder,
+    queryBuilder,
   }) async {
     debugPrint('FirestoreService: a obter snapshot de coleção em $path.');
     final collection = _firestore.collection(path);
@@ -159,7 +159,7 @@ class FirestoreService {
     required Query<Map<String, dynamic>> Function(
       CollectionReference<Map<String, dynamic>> collection,
     )
-        queryBuilder,
+    queryBuilder,
     required FromFirestoreCollection<T> fromFirestore,
   }) {
     debugPrint('FirestoreService: a subscrever coleção em $path.');

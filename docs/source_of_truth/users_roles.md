@@ -1,0 +1,44 @@
+# Source of Truth: Users & Roles
+
+## Objetivo do domínio
+- Definir identidade, papel e permissões operacionais por utilizador autenticado.
+
+## Entidades e contratos
+- Papel de domínio: `ProfileRole` (`client`, `driver`, `manager`, `admin`).
+- Estado de autenticação usa `AuthStatus` com papel resolvido.
+- Papel é resolvido por custom claims com fallback para `users/{uid}.role`.
+
+## Matriz de papéis e permissões
+- `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
+- `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
+- `manager`: operações administrativas restritas (especialmente suporte e operações de frota/driver).
+- `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
+
+## Regras de autenticação e autorização
+- Sessão via Firebase Auth.
+- Firestore Rules aplicam autorização por papel e ownership.
+- Fluxos críticos de negócio usam callables autenticadas para validação transacional.
+- Navegação no app é role-based com redireção por destino autenticado.
+
+## Integrações e dependências
+- Firebase Auth para identidade.
+- Firestore `users/{uid}` para fallback de papel e perfil.
+- App shell para routing por papel.
+
+## Estados de erro e edge cases
+- Perfil ausente ou papel inválido redireciona para estado de recuperação.
+- Claims e perfil podem divergir temporariamente; fallback reduz quebra de fluxo.
+
+## Fora de escopo
+- Multi-tenant por organização.
+- Delegação avançada de permissões por feature granular.
+
+## Desvios do baseline MVP
+- Papel `manager` está ativo no produto atual, com permissões operacionais intermédias.
+
+## Referências de implementação
+- `lib/features/auth/domain/entities/profile_role.dart`
+- `lib/features/auth/domain/entities/auth_status.dart`
+- `lib/features/auth/data/repositories/auth_repository_impl.dart`
+- `lib/app/presentation/role_based_home_shell.dart`
+- `firestore.rules`

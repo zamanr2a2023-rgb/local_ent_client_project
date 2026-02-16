@@ -95,8 +95,7 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
           'currency': CurrencyCode.eur.code,
         },
       },
-      if (currentBalance == null)
-        'createdAt': FieldValue.serverTimestamp(),
+      if (currentBalance == null) 'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
     await _firestoreService.setDocument<Map<String, dynamic>>(
@@ -159,17 +158,21 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     late StreamSubscription<List<_BalanceSnapshot>> balancesSubscription;
 
     void emit() {
-      final summaries = profiles
-          .map((profile) {
-            final snapshot = balances[profile.id];
-            return ClientBalanceSummary(
-              profile: profile,
-              balance: snapshot?.balance ?? const Money(amountMinor: 0, currency: CurrencyCode.eur),
-              debtLimit: snapshot?.debtLimit ?? const Money(amountMinor: _defaultDebtLimitMinor, currency: CurrencyCode.eur),
-            );
-          })
-          .toList()
-        ..sort((a, b) => a.profile.name.compareTo(b.profile.name));
+      final summaries = profiles.map((profile) {
+        final snapshot = balances[profile.id];
+        return ClientBalanceSummary(
+          profile: profile,
+          balance:
+              snapshot?.balance ??
+              const Money(amountMinor: 0, currency: CurrencyCode.eur),
+          debtLimit:
+              snapshot?.debtLimit ??
+              const Money(
+                amountMinor: _defaultDebtLimitMinor,
+                currency: CurrencyCode.eur,
+              ),
+        );
+      }).toList()..sort((a, b) => a.profile.name.compareTo(b.profile.name));
       controller.add(summaries);
     }
 
@@ -199,11 +202,16 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     return _BalanceSnapshot(
       clientId: id,
       balance: Money.fromJson(
-        json['balance'] ?? {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        json['balance'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
         fieldName: 'balance',
       ),
       debtLimit: Money.fromJson(
-        json['debtLimit'] ?? {'amountMinor': _defaultDebtLimitMinor, 'currency': CurrencyCode.eur.code},
+        json['debtLimit'] ??
+            {
+              'amountMinor': _defaultDebtLimitMinor,
+              'currency': CurrencyCode.eur.code,
+            },
         fieldName: 'debtLimit',
       ),
     );

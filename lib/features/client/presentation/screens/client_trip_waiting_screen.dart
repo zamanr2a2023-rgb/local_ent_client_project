@@ -12,7 +12,7 @@ import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_driver_contact.dart';
 import '../../../trips/domain/entities/trip_state.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
@@ -89,8 +89,12 @@ class _ClientTripWaitingScreenState
     );
     final driverContactState = _watchDriverContact(trip);
     final vehicleState = _watchVehicle(trip);
-    final driverInfo =
-        _buildDriverInfo(l10n, trip, driverContactState, vehicleState);
+    final driverInfo = _buildDriverInfo(
+      l10n,
+      trip,
+      driverContactState,
+      vehicleState,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -120,8 +124,8 @@ class _ClientTripWaitingScreenState
                 onPressed: trip == null || !isAwaitingAssignment
                     ? null
                     : cancellationState.isCancelling
-                        ? null
-                        : () => _confirmCancellation(trip),
+                    ? null
+                    : () => _confirmCancellation(trip),
               ),
               const SizedBox(height: AppSpacing.s12),
               Text(
@@ -165,16 +169,18 @@ class _ClientTripWaitingScreenState
       name: 'ClientTripWaitingScreen',
     );
     _tripSubscription?.cancel();
-    _tripSubscription = ref.read(watchTripByIdProvider)(tripId).listen(
-      _handleTripUpdate,
-      onError: (error, stackTrace) {
-        developer.log(
-          'Erro ao observar viagem $tripId: $error',
-          name: 'ClientTripWaitingScreen',
-          stackTrace: stackTrace,
+    _tripSubscription = ref
+        .read(watchTripByIdProvider)(tripId)
+        .listen(
+          _handleTripUpdate,
+          onError: (Object error, StackTrace stackTrace) {
+            developer.log(
+              'Erro ao observar viagem $tripId: $error',
+              name: 'ClientTripWaitingScreen',
+              stackTrace: stackTrace,
+            );
+          },
         );
-      },
-    );
   }
 
   void _handleTripUpdate(Trip? trip) {

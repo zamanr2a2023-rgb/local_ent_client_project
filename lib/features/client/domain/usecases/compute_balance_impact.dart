@@ -17,15 +17,15 @@ class ComputeBalanceImpact {
       balanceUpdatedAt: balanceUpdatedAt,
     );
     final updatedBalanceCents = isChargeApplied
-        ? balance.balanceCents
-        : balance.balanceCents - chargedCents;
+        ? balance.balanceMinor
+        : balance.balanceMinor - chargedCents;
     developer.log(
-      'Impacto no saldo calculado: ${balance.balanceCents} -> '
+      'Impacto no saldo calculado: ${balance.balanceMinor} -> '
       '$updatedBalanceCents (cobrado $chargedCents, aplicado: $isChargeApplied).',
       name: 'ComputeBalanceImpact',
     );
     return BalanceImpact(
-      currentBalanceCents: balance.balanceCents,
+      currentBalanceCents: balance.balanceMinor,
       chargedCents: chargedCents,
       updatedBalanceCents: updatedBalanceCents,
     );

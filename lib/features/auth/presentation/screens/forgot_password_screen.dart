@@ -57,8 +57,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final formState = ref.watch(forgotPasswordFormControllerProvider);
-    final formController =
-        ref.read(forgotPasswordFormControllerProvider.notifier);
+    final formController = ref.read(
+      forgotPasswordFormControllerProvider.notifier,
+    );
     final isLoading = formState.isLoading;
 
     return Scaffold(

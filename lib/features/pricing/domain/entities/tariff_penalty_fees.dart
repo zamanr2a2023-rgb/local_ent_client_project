@@ -14,12 +14,12 @@ class TariffPenaltyFees {
   int get noShowCents => noShow.amountMinor;
 
   const TariffPenaltyFees.empty()
-      : lateCancellation = const Money(
-          amountMinor: 0,
-          currency: CurrencyCode.eur,
-        ),
-        noShow = const Money(
-          amountMinor: 0,
-          currency: CurrencyCode.eur,
-        );
+    : lateCancellation = const Money(
+        amountMinor: 0,
+        currency: CurrencyCode.eur,
+      ),
+      noShow = const Money(
+        amountMinor: 0,
+        currency: CurrencyCode.eur,
+      );
 }

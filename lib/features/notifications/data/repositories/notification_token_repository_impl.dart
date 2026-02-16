@@ -8,7 +8,10 @@ import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/messaging_service.dart';
 
 class NotificationTokenRepositoryImpl implements NotificationTokenRepository {
-  NotificationTokenRepositoryImpl(this._firestoreService, this._messagingService);
+  NotificationTokenRepositoryImpl(
+    this._firestoreService,
+    this._messagingService,
+  );
 
   static const int _tokenTtlDays = 60;
 

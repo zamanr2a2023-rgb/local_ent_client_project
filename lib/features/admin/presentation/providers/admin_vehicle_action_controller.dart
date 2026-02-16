@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../fleet/domain/entities/vehicle_draft.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
 import '../../../fleet/domain/entities/vehicle_update.dart';
-import '../../../fleet/domain/providers/vehicle_domain_providers.dart';
+import '../../../fleet/application/providers/vehicle_domain_providers.dart';
 import '../../../fleet/domain/usecases/create_vehicle.dart';
 import '../../../fleet/domain/usecases/delete_vehicle.dart';
 import '../../../fleet/domain/usecases/update_vehicle.dart';
@@ -14,18 +14,22 @@ import '../../../fleet/domain/usecases/upload_vehicle_photo.dart';
 import 'admin_vehicle_action_state.dart';
 
 final adminVehicleActionControllerProvider =
-    StateNotifierProvider<AdminVehicleActionController, AdminVehicleActionState>(
-  (ref) {
-    return AdminVehicleActionController(
-      ref.watch(createVehicleProvider),
-      ref.watch(updateVehicleProvider),
-      ref.watch(deleteVehicleProvider),
-      ref.watch(uploadVehiclePhotoProvider),
+    StateNotifierProvider<
+      AdminVehicleActionController,
+      AdminVehicleActionState
+    >(
+      (ref) {
+        return AdminVehicleActionController(
+          ref.watch(createVehicleProvider),
+          ref.watch(updateVehicleProvider),
+          ref.watch(deleteVehicleProvider),
+          ref.watch(uploadVehiclePhotoProvider),
+        );
+      },
     );
-  },
-);
 
-class AdminVehicleActionController extends StateNotifier<AdminVehicleActionState> {
+class AdminVehicleActionController
+    extends StateNotifier<AdminVehicleActionState> {
   AdminVehicleActionController(
     this._createVehicle,
     this._updateVehicle,

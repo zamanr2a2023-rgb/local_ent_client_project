@@ -320,7 +320,10 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
         throw new HttpsError("permission-denied", "Permissões insuficientes.");
       }
       if (isSupportCancellation && rawReason.length === 0) {
-        throw new HttpsError("invalid-argument", "Motivo obrigatório para cancelamento por suporte.");
+        throw new HttpsError(
+          "invalid-argument",
+          "Motivo obrigatório para cancelamento por suporte.",
+        );
       }
 
       await firestore.runTransaction(async (transaction) => {
@@ -354,7 +357,10 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
           cancellation: {
             actor: resolvedActor,
             type: resolvedType,
-            feeCents: resolvedFeeCents,
+            fee: {
+              amountMinor: resolvedFeeCents,
+              currency: "EUR",
+            },
             reason: cancellationReason,
           },
         };
@@ -380,7 +386,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
             status: targetStatus,
             actor: resolvedActor,
             type: resolvedType,
-            feeCents: resolvedFeeCents,
+            feeMinor: resolvedFeeCents,
           },
         });
         transaction.set(auditRef, auditPayload);
@@ -590,6 +596,13 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
           tripData.manualSurcharge && typeof tripData.manualSurcharge === "object"
             ? (tripData.manualSurcharge as Record<string, unknown>)
             : {};
+        const currentSurchargeAmountMinor =
+          currentSurcharge.amount &&
+          typeof currentSurcharge.amount === "object" &&
+          typeof (currentSurcharge.amount as Record<string, unknown>).amountMinor ===
+            "number"
+            ? ((currentSurcharge.amount as Record<string, unknown>).amountMinor as number)
+            : 0;
         const currentStatus =
           currentSurcharge.status?.toString()?.toLowerCase() ?? "none";
 
@@ -614,7 +627,10 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
           const updatePayload = {
             manualSurcharge: {
               status: "requested",
-              amountCents,
+              amount: {
+                amountMinor: amountCents,
+                currency: "EUR",
+              },
               reason,
               requestedAt: admin.firestore.FieldValue.serverTimestamp(),
               respondedAt: admin.firestore.FieldValue.delete(),
@@ -634,7 +650,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
             toStatus: normalizeTripStatus(tripData.status),
             actorId: requesterId,
             eventType: "surcharge_proposed",
-            metadata: { amountCents, reason },
+            metadata: { amountMinor: amountCents, reason },
           });
           enforceTripEventPayload({
             payload: eventPayload,
@@ -649,9 +665,9 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
             reason,
             before: {
               status: currentStatus,
-              amountCents: currentSurcharge.amountCents ?? 0,
+              amountMinor: currentSurchargeAmountMinor,
             },
-            after: { status: "requested", amountCents },
+            after: { status: "requested", amountMinor: amountCents },
           });
           transaction.set(auditRef, auditPayload);
           return;
@@ -692,7 +708,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
             actorId: requesterId,
             eventType: isApproved ? "surcharge_approved" : "surcharge_rejected",
             metadata: {
-              amountCents: currentSurcharge.amountCents ?? 0,
+              amountMinor: currentSurchargeAmountMinor,
               reason: currentSurcharge.reason ?? null,
               approved: isApproved,
             },
@@ -710,11 +726,11 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
             reason: isApproved ? "Aprovado pelo cliente" : "Rejeitado pelo cliente",
             before: {
               status: currentStatus,
-              amountCents: currentSurcharge.amountCents ?? 0,
+              amountMinor: currentSurchargeAmountMinor,
             },
             after: {
               status: nextStatus,
-              amountCents: currentSurcharge.amountCents ?? 0,
+              amountMinor: currentSurchargeAmountMinor,
             },
           });
           transaction.set(auditRef, auditPayload);

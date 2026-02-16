@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../trips/domain/entities/trip.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/request_trip_extension.dart';
 
 class TripExtensionRequestState {
@@ -33,7 +33,7 @@ class TripExtensionRequestState {
 class TripExtensionRequestController
     extends StateNotifier<TripExtensionRequestState> {
   TripExtensionRequestController(this._requestTripExtension)
-      : super(const TripExtensionRequestState());
+    : super(const TripExtensionRequestState());
 
   final RequestTripExtension _requestTripExtension;
 
@@ -66,9 +66,12 @@ class TripExtensionRequestController
   }
 }
 
-final tripExtensionRequestProvider = StateNotifierProvider<
-    TripExtensionRequestController, TripExtensionRequestState>((ref) {
-  return TripExtensionRequestController(
-    ref.watch(requestTripExtensionProvider),
-  );
-});
+final tripExtensionRequestProvider =
+    StateNotifierProvider<
+      TripExtensionRequestController,
+      TripExtensionRequestState
+    >((ref) {
+      return TripExtensionRequestController(
+        ref.watch(requestTripExtensionProvider),
+      );
+    });

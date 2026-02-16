@@ -12,8 +12,8 @@ class AdminTransportTypeActionState {
   });
 
   const AdminTransportTypeActionState.idle()
-      : status = AdminTransportTypeActionStatus.idle,
-        error = null;
+    : status = AdminTransportTypeActionStatus.idle,
+      error = null;
 
   AdminTransportTypeActionState copyWith({
     AdminTransportTypeActionStatus? status,

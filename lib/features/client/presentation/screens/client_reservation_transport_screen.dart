@@ -18,7 +18,7 @@ class ClientReservationTransportScreen extends ConsumerStatefulWidget {
 class _ClientReservationTransportScreenState
     extends ConsumerState<ClientReservationTransportScreen> {
   late final ProviderSubscription<TransportStepState>
-      _transportStepSubscription;
+  _transportStepSubscription;
 
   @override
   void initState() {
@@ -28,8 +28,7 @@ class _ClientReservationTransportScreenState
       (previous, next) {
         final draft = ref.read(reservationDraftProvider);
         final selected = next.selectedType;
-        if (selected != null &&
-            draft?.transportType?.id != selected.id) {
+        if (selected != null && draft?.transportType?.id != selected.id) {
           ref
               .read(reservationDraftProvider.notifier)
               .updateTransportType(selected);
@@ -52,9 +51,7 @@ class _ClientReservationTransportScreenState
               description: '',
               multiplier: 1,
             );
-      ref
-          .read(transportStepProvider.notifier)
-          .loadTypes(currentSelection);
+      ref.read(transportStepProvider.notifier).loadTypes(currentSelection);
     });
   }
 

@@ -2,23 +2,26 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/providers/admin_driver_vehicle_assignment_domain_providers.dart';
+import '../../application/providers/admin_driver_vehicle_assignment_domain_providers.dart';
 import '../../domain/usecases/assign_vehicle_to_driver.dart';
 import 'admin_driver_vehicle_assignment_state.dart';
 
-final adminDriverVehicleAssignmentControllerProvider = StateNotifierProvider<
-    AdminDriverVehicleAssignmentController, AdminDriverVehicleAssignmentState>(
-  (ref) {
-    return AdminDriverVehicleAssignmentController(
-      ref.watch(assignVehicleToDriverProvider),
+final adminDriverVehicleAssignmentControllerProvider =
+    StateNotifierProvider<
+      AdminDriverVehicleAssignmentController,
+      AdminDriverVehicleAssignmentState
+    >(
+      (ref) {
+        return AdminDriverVehicleAssignmentController(
+          ref.watch(assignVehicleToDriverProvider),
+        );
+      },
     );
-  },
-);
 
 class AdminDriverVehicleAssignmentController
     extends StateNotifier<AdminDriverVehicleAssignmentState> {
   AdminDriverVehicleAssignmentController(this._assignVehicleToDriver)
-      : super(const AdminDriverVehicleAssignmentState.idle());
+    : super(const AdminDriverVehicleAssignmentState.idle());
 
   final AssignVehicleToDriver _assignVehicleToDriver;
 

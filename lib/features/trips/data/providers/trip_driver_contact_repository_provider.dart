@@ -7,8 +7,8 @@ import '../repositories/trip_driver_contact_repository_impl.dart';
 
 final tripDriverContactRepositoryImplementationProvider =
     Provider<TripDriverContactRepository>((ref) {
-  return TripDriverContactRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    const TripDriverContactSnapshotFirestoreMapper(),
-  );
-});
+      return TripDriverContactRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        const TripDriverContactSnapshotFirestoreMapper(),
+      );
+    });

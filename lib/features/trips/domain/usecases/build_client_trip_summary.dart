@@ -58,7 +58,8 @@ class BuildClientTripSummary {
     if (_isChargeApplied(trip.state, cancellation)) {
       return cancellation?.feeCents;
     }
-    if (trip.state == TripState.completed || trip.state == TripState.chargeApplied) {
+    if (trip.state == TripState.completed ||
+        trip.state == TripState.chargeApplied) {
       final receiptTotalCents = trip.receipt?.totalCents;
       if (receiptTotalCents != null) {
         return receiptTotalCents;

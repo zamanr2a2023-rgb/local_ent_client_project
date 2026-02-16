@@ -51,26 +51,32 @@ class TripDriverInfoCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s12),
           Text(
-            l10n.clientTripDriverName(_resolveValue(
-              driverName,
-              l10n.clientTripDriverInfoUnavailable,
-            )),
+            l10n.clientTripDriverName(
+              _resolveValue(
+                driverName,
+                l10n.clientTripDriverInfoUnavailable,
+              ),
+            ),
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: AppSpacing.s4),
           Text(
-            l10n.clientTripDriverVehicle(_resolveValue(
-              vehicleName,
-              l10n.clientTripDriverInfoUnavailable,
-            )),
+            l10n.clientTripDriverVehicle(
+              _resolveValue(
+                vehicleName,
+                l10n.clientTripDriverInfoUnavailable,
+              ),
+            ),
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: AppSpacing.s4),
           Text(
-            l10n.clientTripDriverPlate(_resolveValue(
-              plateNumber,
-              l10n.clientTripDriverInfoUnavailable,
-            )),
+            l10n.clientTripDriverPlate(
+              _resolveValue(
+                plateNumber,
+                l10n.clientTripDriverInfoUnavailable,
+              ),
+            ),
             style: AppTypography.bodySmall,
           ),
           if (driverPhone != null && driverPhone!.trim().isNotEmpty) ...[
@@ -100,10 +106,9 @@ class _DriverPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photoProvider =
-        photoUrl == null || photoUrl!.trim().isEmpty
-            ? null
-            : NetworkImage(photoUrl!);
+    final photoProvider = photoUrl == null || photoUrl!.trim().isEmpty
+        ? null
+        : NetworkImage(photoUrl!);
     return Container(
       width: AppSpacing.s72,
       height: AppSpacing.s72,
@@ -131,10 +136,9 @@ class _VehiclePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photoProvider =
-        photoUrl == null || photoUrl!.trim().isEmpty
-            ? null
-            : NetworkImage(photoUrl!);
+    final photoProvider = photoUrl == null || photoUrl!.trim().isEmpty
+        ? null
+        : NetworkImage(photoUrl!);
     return Container(
       height: AppSpacing.s72,
       decoration: BoxDecoration(

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 import '../../domain/exceptions/location_permission_exception.dart';
-import '../../domain/providers/client_domain_providers.dart';
+import '../../application/providers/client_domain_providers.dart';
 import '../../domain/usecases/get_current_location_place.dart';
 import '../../domain/usecases/get_place_details.dart';
 import '../../domain/usecases/get_place_details_from_coordinates.dart';
@@ -52,16 +52,16 @@ class PickupStepState {
   }) {
     return PickupStepState(
       query: query ?? this.query,
-      isLoadingSuggestions:
-          isLoadingSuggestions ?? this.isLoadingSuggestions,
+      isLoadingSuggestions: isLoadingSuggestions ?? this.isLoadingSuggestions,
       isLoadingDetails: isLoadingDetails ?? this.isLoadingDetails,
       isLoadingCurrentLocation:
           isLoadingCurrentLocation ?? this.isLoadingCurrentLocation,
       isLoadingReverseGeocode:
           isLoadingReverseGeocode ?? this.isLoadingReverseGeocode,
       suggestions: suggestions ?? this.suggestions,
-      selectedPlace:
-          clearSelectedPlace ? null : selectedPlace ?? this.selectedPlace,
+      selectedPlace: clearSelectedPlace
+          ? null
+          : selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
       isPermissionDenied: isPermissionDenied ?? this.isPermissionDenied,
       isManualEntry: isManualEntry ?? this.isManualEntry,
@@ -76,19 +76,19 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     this._getDetailsFromCoordinates,
     this._getCurrentLocationPlace,
   ) : super(
-          const PickupStepState(
-            query: '',
-            isLoadingSuggestions: false,
-            isLoadingDetails: false,
-            isLoadingCurrentLocation: false,
-            isLoadingReverseGeocode: false,
-            suggestions: <PlaceSuggestion>[],
-            selectedPlace: null,
-            errorMessage: null,
-            isPermissionDenied: false,
-            isManualEntry: false,
-          ),
-        );
+        const PickupStepState(
+          query: '',
+          isLoadingSuggestions: false,
+          isLoadingDetails: false,
+          isLoadingCurrentLocation: false,
+          isLoadingReverseGeocode: false,
+          suggestions: <PlaceSuggestion>[],
+          selectedPlace: null,
+          errorMessage: null,
+          isPermissionDenied: false,
+          isManualEntry: false,
+        ),
+      );
 
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
@@ -145,8 +145,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       state = state.copyWith(
         isLoadingCurrentLocation: false,
-        errorMessage:
-            'Não foi possível obter a localização atual.',
+        errorMessage: 'Não foi possível obter a localização atual.',
       );
     }
   }
@@ -333,12 +332,14 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   }
 }
 
-final pickupStepProvider = StateNotifierProvider.autoDispose<
-    PickupStepController, PickupStepState>((ref) {
-  return PickupStepController(
-    ref.watch(getPlaceSuggestionsProvider),
-    ref.watch(getPlaceDetailsProvider),
-    ref.watch(getPlaceDetailsFromCoordinatesProvider),
-    ref.watch(getCurrentLocationPlaceProvider),
-  );
-});
+final pickupStepProvider =
+    StateNotifierProvider.autoDispose<PickupStepController, PickupStepState>((
+      ref,
+    ) {
+      return PickupStepController(
+        ref.watch(getPlaceSuggestionsProvider),
+        ref.watch(getPlaceDetailsProvider),
+        ref.watch(getPlaceDetailsFromCoordinatesProvider),
+        ref.watch(getCurrentLocationPlaceProvider),
+      );
+    });

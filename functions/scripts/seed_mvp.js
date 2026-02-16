@@ -62,12 +62,12 @@ const driverLocations = {
 
 const balances = {
   clientOne: {
-    balanceCents: 5000,
-    debtLimitCents: -2000,
+    balanceMinor: 5000,
+    debtLimitMinor: -2000,
   },
   clientTwo: {
-    balanceCents: -1900,
-    debtLimitCents: -2000,
+    balanceMinor: -1900,
+    debtLimitMinor: -2000,
   },
 };
 
@@ -223,8 +223,14 @@ async function upsertUserProfile(uid, profile) {
 async function upsertBalance(clientId, balance) {
   await admin.firestore().doc(`balances/${clientId}`).set(
     {
-      balanceCents: balance.balanceCents,
-      debtLimitCents: balance.debtLimitCents,
+      balance: {
+        amountMinor: balance.balanceMinor,
+        currency: 'EUR',
+      },
+      debtLimit: {
+        amountMinor: balance.debtLimitMinor,
+        currency: 'EUR',
+      },
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
     { merge: true },

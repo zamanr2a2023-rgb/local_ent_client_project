@@ -2,13 +2,13 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/repositories/tariff_repository.dart';
-import '../../../pricing/domain/providers/pricing_domain_providers.dart';
+import '../../../pricing/application/providers/pricing_domain_providers.dart';
 import '../../../../core/domain/value_objects/money.dart';
-import '../../domain/providers/admin_tariff_domain_providers.dart';
+import '../../application/providers/admin_tariff_domain_providers.dart';
 import '../../domain/usecases/save_tariff_with_audit.dart';
 import 'admin_tariff_state.dart';
 

@@ -3,23 +3,26 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/admin_transport_type_draft.dart';
-import '../../domain/providers/admin_transport_type_domain_providers.dart';
+import '../../application/providers/admin_transport_type_domain_providers.dart';
 import '../../domain/usecases/create_admin_transport_type.dart';
 import 'admin_transport_type_action_state.dart';
 
-final adminTransportTypeActionControllerProvider = StateNotifierProvider<
-    AdminTransportTypeActionController, AdminTransportTypeActionState>(
-  (ref) {
-    return AdminTransportTypeActionController(
-      ref.watch(createAdminTransportTypeProvider),
+final adminTransportTypeActionControllerProvider =
+    StateNotifierProvider<
+      AdminTransportTypeActionController,
+      AdminTransportTypeActionState
+    >(
+      (ref) {
+        return AdminTransportTypeActionController(
+          ref.watch(createAdminTransportTypeProvider),
+        );
+      },
     );
-  },
-);
 
 class AdminTransportTypeActionController
     extends StateNotifier<AdminTransportTypeActionState> {
   AdminTransportTypeActionController(this._createTransportType)
-      : super(const AdminTransportTypeActionState.idle());
+    : super(const AdminTransportTypeActionState.idle());
 
   final CreateAdminTransportType _createTransportType;
 

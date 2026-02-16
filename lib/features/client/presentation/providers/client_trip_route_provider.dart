@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import 'client_trip_detail_provider.dart';
 
 class ClientTripRouteSnapshot {
@@ -67,7 +67,8 @@ final clientTripRouteProvider = FutureProvider.autoDispose
       );
       return ClientTripRouteSnapshot(
         route: route,
-        routeBounds:
-            route.polylinePoints.isEmpty ? null : calculateRouteBounds(route),
+        routeBounds: route.polylinePoints.isEmpty
+            ? null
+            : calculateRouteBounds(route),
       );
     });

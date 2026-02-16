@@ -22,8 +22,9 @@ class TripNavigationRepositoryImpl implements TripNavigationRepository {
       );
       return false;
     }
-    final mode =
-        kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication;
+    final mode = kIsWeb
+        ? LaunchMode.platformDefault
+        : LaunchMode.externalApplication;
     final launched = await launchUrl(uri, mode: mode);
     if (!launched) {
       developer.log(

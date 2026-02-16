@@ -9,7 +9,7 @@ class AdminUserCreationException implements Exception {
 
 class AdminUserEmailInUseException extends AdminUserCreationException {
   const AdminUserEmailInUseException(String email)
-      : super('Email já utilizado: $email');
+    : super('Email já utilizado: $email');
 }
 
 class AdminUserWeakPasswordException extends AdminUserCreationException {
@@ -18,15 +18,15 @@ class AdminUserWeakPasswordException extends AdminUserCreationException {
 
 class AdminUserInvalidEmailException extends AdminUserCreationException {
   const AdminUserInvalidEmailException(String email)
-      : super('Email inválido: $email');
+    : super('Email inválido: $email');
 }
 
 class AdminUserOperationNotAllowedException extends AdminUserCreationException {
   const AdminUserOperationNotAllowedException()
-      : super('Criação de utilizadores não permitida.');
+    : super('Criação de utilizadores não permitida.');
 }
 
 class AdminUserCreationFailedException extends AdminUserCreationException {
   const AdminUserCreationFailedException([String? message])
-      : super(message ?? 'Falha ao criar utilizador.');
+    : super(message ?? 'Falha ao criar utilizador.');
 }

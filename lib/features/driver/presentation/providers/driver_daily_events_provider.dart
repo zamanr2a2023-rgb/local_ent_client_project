@@ -2,14 +2,14 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../events/domain/entities/scheduled_event.dart';
-import '../../../events/domain/providers/events_domain_providers.dart';
+import '../../../events/application/providers/events_domain_providers.dart';
 import '../../../events/domain/usecases/get_driver_daily_events.dart';
 import '../../../trips/domain/entities/reservation.dart';
-import '../../../trips/domain/providers/reservation_domain_providers.dart';
+import '../../../trips/application/providers/reservation_domain_providers.dart';
 import '../../../trips/domain/usecases/get_driver_daily_reservations.dart';
 
 class DriverDailyEventsState {
@@ -51,14 +51,14 @@ class DriverDailyEventsController
     this._getDriverDailyReservations,
     this._getCurrentUserId,
   ) : super(
-          const DriverDailyEventsState(
-            isLoading: false,
-            events: [],
-            reservations: [],
-            errorMessage: null,
-            sortOrder: SortOrder.descending,
-          ),
-        );
+        const DriverDailyEventsState(
+          isLoading: false,
+          events: [],
+          reservations: [],
+          errorMessage: null,
+          sortOrder: SortOrder.descending,
+        ),
+      );
 
   final GetDriverDailyEvents _getDriverDailyEvents;
   final GetDriverDailyReservations _getDriverDailyReservations;
@@ -129,11 +129,14 @@ class DriverDailyEventsController
   }
 }
 
-final driverDailyEventsProvider = StateNotifierProvider.autoDispose<
-    DriverDailyEventsController, DriverDailyEventsState>((ref) {
-  return DriverDailyEventsController(
-    ref.watch(getDriverDailyEventsProvider),
-    ref.watch(getDriverDailyReservationsProvider),
-    ref.watch(getCurrentUserIdProvider),
-  )..load();
-});
+final driverDailyEventsProvider =
+    StateNotifierProvider.autoDispose<
+      DriverDailyEventsController,
+      DriverDailyEventsState
+    >((ref) {
+      return DriverDailyEventsController(
+        ref.watch(getDriverDailyEventsProvider),
+        ref.watch(getDriverDailyReservationsProvider),
+        ref.watch(getCurrentUserIdProvider),
+      )..load();
+    });
