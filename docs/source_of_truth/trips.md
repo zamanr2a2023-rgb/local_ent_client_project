@@ -55,5 +55,6 @@
 - `contracts/trip_state_machine/transitions.json`
 - `scripts/check_trip_state_parity.dart`
 - `lib/features/trips/domain/services/trip_state_machine.dart`
-- `functions/src/tripCriticalCallables.ts`
-- `functions/src/index.ts`
+- `functions/src/trips/tripStateMachineCallables.ts`
+- `functions/src/trips/buildTripsFunctions.ts`
+- `functions/src/index.ts` (composition root/export surface)

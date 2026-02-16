@@ -4,7 +4,7 @@ import * as admin from "firebase-admin";
 import {
   requireAuthenticatedUid,
   resolveCallerRole,
-} from "./rbac_role_resolver";
+} from "../shared/auth/rbacRoleResolver";
 
 type TripCriticalCallablesDeps = {
   firestore: admin.firestore.Firestore;
@@ -151,7 +151,7 @@ function parseTripId(data: Record<string, unknown> | null): string {
   return tripId;
 }
 
-export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
+export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) {
   const {
     firestore,
     validTripStatuses,

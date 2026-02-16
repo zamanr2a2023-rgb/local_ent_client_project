@@ -44,4 +44,7 @@
 - `lib/core/data/firebase/firebase_messaging_initializer.dart`
 - `lib/features/notifications/data/repositories/notification_token_repository_impl.dart`
 - `lib/features/notifications/domain/entities/notification_event_type.dart`
-- `functions/src/index.ts`
+- `functions/src/notifications/buildNotificationsFunctions.ts`
+- `functions/src/notifications/eventReminderEvaluator.ts`
+- `functions/src/trips/buildTripsFunctions.ts` (dispatch partilhado)
+- `functions/src/index.ts` (composition root/export surface)

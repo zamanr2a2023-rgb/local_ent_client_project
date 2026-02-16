@@ -50,5 +50,6 @@
 - `lib/core/services/currency_formatter.dart`
 - `lib/features/pricing/domain/usecases/estimate_trip_price.dart`
 - `lib/features/pricing/domain/usecases/resolve_pricing_multiplier.dart`
-- `functions/src/index.ts`
+- `functions/src/trips/buildTripsFunctions.ts` (snapshot tarifário e cálculo final)
+- `functions/src/index.ts` (composition root/export surface)
 - `docs/adr/0003-money-contract-and-minor-units.md`

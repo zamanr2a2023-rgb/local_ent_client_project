@@ -40,5 +40,6 @@
 ## Referências de implementação
 - `lib/features/admin/presentation/screens/`
 - `lib/features/manager/presentation/screens/`
-- `functions/src/index.ts`
+- `functions/src/admin/buildAdminFunctions.ts`
+- `functions/src/index.ts` (composition root/export surface)
 - `firestore.rules`

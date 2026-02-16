@@ -12,7 +12,7 @@
   - `contracts/trip_state_machine/transitions.json`
 - Manter implementações específicas em:
   - `lib/features/trips/domain/services/trip_state_machine.dart`
-  - `functions/src/tripCriticalCallables.ts`
+  - `functions/src/trips/tripStateMachineCallables.ts`
 - Adicionar verificação de paridade:
   - `scripts/check_trip_state_parity.dart`
   - comparando Dart vs TS vs JSON canónico.

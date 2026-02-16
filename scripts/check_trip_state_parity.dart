@@ -4,7 +4,7 @@ import 'dart:io';
 const _canonicalPath = 'contracts/trip_state_machine/transitions.json';
 const _dartStateMachinePath =
     'lib/features/trips/domain/services/trip_state_machine.dart';
-const _tsStateMachinePath = 'functions/src/tripCriticalCallables.ts';
+const _tsStateMachinePath = 'functions/src/trips/tripStateMachineCallables.ts';
 
 void main() {
   final canonical = _readCanonicalTransitions();

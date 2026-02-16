@@ -45,5 +45,6 @@
 - `lib/features/client/domain/entities/balance.dart`
 - `lib/features/client/data/mappers/balance_firestore_mapper.dart`
 - `lib/features/client/domain/usecases/validate_trip_eligibility.dart`
-- `functions/src/index.ts`
+- `functions/src/trips/buildTripsFunctions.ts` (eligibilidade e finalização)
+- `functions/src/index.ts` (composition root/export surface)
 - `docs/adr/0003-money-contract-and-minor-units.md`

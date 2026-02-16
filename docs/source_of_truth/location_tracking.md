@@ -45,4 +45,6 @@
 - `lib/features/driver/domain/services/driver_location_sharing_coordinator.dart`
 - `lib/features/driver/data/repositories/driver_location_repository_impl.dart`
 - `lib/features/driver/data/repositories/driver_presence_store_impl.dart`
-- `functions/src/index.ts`
+- `functions/src/trips/buildTripsFunctions.ts` (despacho por localização RTDB)
+- `functions/src/drivers/buildDriversFunctions.ts` (monitorização heartbeat/sync público)
+- `functions/src/index.ts` (composition root/export surface)

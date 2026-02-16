@@ -45,4 +45,7 @@
 - `lib/features/trips/domain/entities/reservation.dart`
 - `lib/features/trips/domain/entities/reservation_status.dart`
 - `lib/features/trips/data/repositories/reservation_repository_impl.dart`
-- `functions/src/index.ts` (ativação e falha de reservas)
+- `functions/src/trips/buildTripsFunctions.ts` (job de ativação/falha)
+- `functions/src/reservations/buildReservationsJobs.ts`
+- `functions/src/schedules/buildSchedules.ts`
+- `functions/src/index.ts` (composition root/export surface)
