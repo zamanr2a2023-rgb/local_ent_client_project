@@ -36,8 +36,11 @@ import '../../domain/usecases/build_trip_timeline.dart';
 import '../../domain/usecases/build_trip_tracking_segments.dart';
 import '../../domain/usecases/format_extension_countdown.dart';
 import '../../domain/usecases/get_client_trips.dart';
+import '../../domain/usecases/get_client_trips_page.dart';
 import '../../domain/usecases/get_driver_trips.dart';
+import '../../domain/usecases/get_driver_trips_page.dart';
 import '../../domain/usecases/get_operational_trips.dart';
+import '../../domain/usecases/get_operational_trips_page.dart';
 import '../../domain/usecases/get_trip_by_id.dart';
 import '../../domain/usecases/get_extension_window_remaining.dart';
 import '../../domain/usecases/get_trip_cancellation_quote.dart';
@@ -48,6 +51,7 @@ import '../../domain/usecases/get_trips_status.dart';
 import '../../domain/usecases/get_trip_events.dart';
 import '../../domain/usecases/get_trip_path_route.dart';
 import '../../domain/usecases/build_trip_receipt.dart';
+import '../../domain/usecases/derive_trip_phase.dart';
 import '../../domain/usecases/is_active_trip_state.dart';
 import '../../domain/usecases/is_trip_awaiting_assignment.dart';
 import '../../domain/usecases/is_trip_accepted_or_later.dart';
@@ -149,12 +153,26 @@ final getClientTripsProvider = Provider<GetClientTrips>((ref) {
   return GetClientTrips(ref.watch(tripRepositoryProvider));
 });
 
+final getClientTripsPageProvider = Provider<GetClientTripsPage>((ref) {
+  return GetClientTripsPage(ref.watch(tripRepositoryProvider));
+});
+
 final getDriverTripsProvider = Provider<GetDriverTrips>((ref) {
   return GetDriverTrips(ref.watch(tripRepositoryProvider));
 });
 
+final getDriverTripsPageProvider = Provider<GetDriverTripsPage>((ref) {
+  return GetDriverTripsPage(ref.watch(tripRepositoryProvider));
+});
+
 final getOperationalTripsProvider = Provider<GetOperationalTrips>((ref) {
   return GetOperationalTrips(ref.watch(tripRepositoryProvider));
+});
+
+final getOperationalTripsPageProvider = Provider<GetOperationalTripsPage>((
+  ref,
+) {
+  return GetOperationalTripsPage(ref.watch(tripRepositoryProvider));
 });
 
 final getTripByIdProvider = Provider<GetTripById>((ref) {
@@ -277,7 +295,11 @@ final checkDriverAvailabilityProvider = Provider<CheckDriverAvailability>((
 });
 
 final isActiveTripStateProvider = Provider<IsActiveTripState>((ref) {
-  return const IsActiveTripState();
+  return IsActiveTripState(ref.watch(deriveTripPhaseProvider));
+});
+
+final deriveTripPhaseProvider = Provider<DeriveTripPhase>((ref) {
+  return const DeriveTripPhase();
 });
 
 final isTripAwaitingAssignmentProvider = Provider<IsTripAwaitingAssignment>((

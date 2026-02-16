@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../driver/application/providers/driver_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
+import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../screens/driver_home_screen.dart';
@@ -36,16 +37,17 @@ class _DriverActiveTripScreenState
       driverActiveTripControllerProvider.notifier,
     );
     final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
-    final isActiveTripState = ref.watch(isActiveTripStateProvider);
+    final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final activeTrip = activeTripState.trip;
     final isCriticalActionEnabled = ref.watch(
       criticalTripActionAvailabilityProvider,
     );
     final canShowActiveTrip = activeTrip != null
-        ? isActiveTripState(
-            activeTrip.state,
-            paymentStatus: activeTrip.payment.status,
-          )
+        ? (() {
+            final phase = deriveTripPhase(activeTrip);
+            return phase == TripPhase.inProgress ||
+                phase == TripPhase.postTripPendingPayment;
+          })()
         : false;
 
     ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (

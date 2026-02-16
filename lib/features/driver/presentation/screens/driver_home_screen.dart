@@ -21,6 +21,7 @@ import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
+import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
@@ -52,12 +53,9 @@ class DriverHomeScreen extends ConsumerWidget {
     );
     final profileState = ref.watch(currentUserProfileProvider);
     final activeTrip = activeTripState.trip;
-    final isActiveTripState = ref.watch(isActiveTripStateProvider);
+    final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final canShowActiveTrip = activeTrip != null
-        ? isActiveTripState(
-            activeTrip.state,
-            paymentStatus: activeTrip.payment.status,
-          )
+        ? _canShowDriverActiveTrip(deriveTripPhase(activeTrip))
         : false;
     final stayOnDashboard = ref.watch(driverDashboardOverrideProvider);
 
@@ -83,9 +81,8 @@ class DriverHomeScreen extends ConsumerWidget {
         final latestTrip = ref.read(driverActiveTripControllerProvider).trip;
         final latestStayOnDashboard = ref.read(driverDashboardOverrideProvider);
         final latestCanShowActiveTrip = latestTrip != null
-            ? ref.read(isActiveTripStateProvider)(
-                latestTrip.state,
-                paymentStatus: latestTrip.payment.status,
+            ? _canShowDriverActiveTrip(
+                ref.read(deriveTripPhaseProvider)(latestTrip),
               )
             : false;
         if (!latestCanShowActiveTrip || latestStayOnDashboard) {
@@ -215,6 +212,11 @@ class DriverHomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+bool _canShowDriverActiveTrip(TripPhase phase) {
+  return phase == TripPhase.inProgress ||
+      phase == TripPhase.postTripPendingPayment;
 }
 
 class _DriverTripRedirectLoading extends StatelessWidget {

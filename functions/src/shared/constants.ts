@@ -3,7 +3,7 @@ export const RESERVATION_ACTIVATION_HOUR = 5;
 export const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 export const AVERAGE_SPEED_KMH = 35;
 export const MIN_RESERVATION_WINDOW_MINUTES = 15;
-export const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
+export const DRIVER_HEARTBEAT_STALE_MS = 3 * 60 * 1000;
 export const DRIVER_LOCATION_STALE_MS = 60 * 1000;
 export const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 export const OPERATION_CURRENCY_CODE = "EUR";
@@ -14,11 +14,22 @@ export const TRIP_EXTENSION_WINDOW_MS = 60 * 1000;
 export const DRIVER_CANDIDATE_RADIUS_KM = 12;
 export const MAX_DRIVER_CANDIDATES = 30;
 
-export const CALLABLE_RUNTIME_OPTIONS = {
-  region: "europe-southwest1",
+const CALLABLE_REGION = "europe-southwest1" as const;
+const CALLABLE_CONCURRENCY = 40 as const;
+
+export const CRITICAL_CALLABLE_RUNTIME_OPTIONS = {
+  region: CALLABLE_REGION,
   minInstances: 1,
-  concurrency: 40,
+  concurrency: CALLABLE_CONCURRENCY,
 } as const;
+
+export const STANDARD_CALLABLE_RUNTIME_OPTIONS = {
+  region: CALLABLE_REGION,
+  minInstances: 0,
+  concurrency: CALLABLE_CONCURRENCY,
+} as const;
+
+export const CALLABLE_RUNTIME_OPTIONS = CRITICAL_CALLABLE_RUNTIME_OPTIONS;
 
 export const INACTIVE_TRIP_STATUSES = new Set([
   "COMPLETED",

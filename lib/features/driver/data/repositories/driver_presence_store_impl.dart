@@ -1,16 +1,17 @@
 import 'dart:async';
-import 'dart:developer' as developer;
 
 import 'package:firebase_database/firebase_database.dart';
 
 import '../../../../core/data/firebase/realtime_db_service.dart';
 import '../../../../core/data/paths/driver_presence_realtime_path.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../domain/repositories/driver_presence_store.dart';
 
 class DriverPresenceStoreImpl implements DriverPresenceStore {
   DriverPresenceStoreImpl(this._realtimeDbService);
 
   final RealtimeDbService _realtimeDbService;
+  static const _logger = AppLogger('DriverPresenceStoreImpl');
 
   StreamSubscription<bool>? _connectionSubscription;
   String? _activeDriverId;
@@ -22,9 +23,9 @@ class DriverPresenceStoreImpl implements DriverPresenceStore {
     required bool isAvailable,
   }) async {
     if (_activeDriverId == driverId && _connectionSubscription != null) {
-      developer.log(
+      _logger.debug(
         'Sessão de presença já ativa para $driverId. A sincronizar disponibilidade.',
-        name: 'DriverPresenceStoreImpl',
+        driverId: driverId,
       );
       await syncAvailability(driverId: driverId, isAvailable: isAvailable);
       return;
@@ -34,9 +35,9 @@ class DriverPresenceStoreImpl implements DriverPresenceStore {
 
     _activeDriverId = driverId;
     _lastAvailability = isAvailable;
-    developer.log(
+    _logger.info(
       'A iniciar sessão de presença do condutor $driverId.',
-      name: 'DriverPresenceStoreImpl',
+      driverId: driverId,
     );
 
     _connectionSubscription = _realtimeDbService.watchConnectionState().listen((
@@ -53,18 +54,26 @@ class DriverPresenceStoreImpl implements DriverPresenceStore {
     required String driverId,
     required bool isAvailable,
   }) async {
+    if (_activeDriverId == driverId && _lastAvailability == isAvailable) {
+      _logger.debugSampled(
+        'Disponibilidade já sincronizada para $driverId. Sem write adicional.',
+        sampleKey: 'sync_availability_skip:$driverId',
+        sampleRate: 0.2,
+        driverId: driverId,
+      );
+      return;
+    }
     _lastAvailability = isAvailable;
     final path = driverPresenceRealtimePath(driverId);
-    developer.log(
+    _logger.info(
       'A sincronizar disponibilidade operacional para $driverId: $isAvailable.',
-      name: 'DriverPresenceStoreImpl',
+      driverId: driverId,
     );
     await _realtimeDbService.updateValue(
       path: path,
       value: {
         'operationalAvailability': isAvailable,
         'availabilitySource': 'driverStatus',
-        'updatedAt': ServerValue.timestamp,
       },
     );
   }
@@ -72,25 +81,26 @@ class DriverPresenceStoreImpl implements DriverPresenceStore {
   @override
   Future<void> updateHeartbeat(String driverId) async {
     final path = driverPresenceRealtimePath(driverId);
-    developer.log(
+    _logger.debugSampled(
       'Heartbeat de presença recebido para $driverId.',
-      name: 'DriverPresenceStoreImpl',
+      sampleKey: 'presence_heartbeat:$driverId',
+      sampleRate: 0.1,
+      driverId: driverId,
     );
     await _realtimeDbService.updateValue(
       path: path,
       value: {
         'lastHeartbeatAt': ServerValue.timestamp,
         'lastSeenAt': ServerValue.timestamp,
-        'updatedAt': ServerValue.timestamp,
       },
     );
   }
 
   @override
   Future<void> stopSession(String driverId) async {
-    developer.log(
+    _logger.info(
       'A terminar sessão de presença do condutor $driverId.',
-      name: 'DriverPresenceStoreImpl',
+      driverId: driverId,
     );
     await _disposeCurrentSession(markOffline: true);
   }
@@ -101,9 +111,9 @@ class DriverPresenceStoreImpl implements DriverPresenceStore {
   }) async {
     final path = driverPresenceRealtimePath(driverId);
     if (isConnected) {
-      developer.log(
+      _logger.info(
         'RTDB ligado para $driverId. A configurar presença online e onDisconnect.',
-        name: 'DriverPresenceStoreImpl',
+        driverId: driverId,
       );
       await _realtimeDbService.setOnDisconnect(
         path: path,
@@ -129,9 +139,9 @@ class DriverPresenceStoreImpl implements DriverPresenceStore {
       return;
     }
 
-    developer.log(
+    _logger.debug(
       'RTDB desligado para $driverId. onDisconnect ficará responsável por offline em app kill.',
-      name: 'DriverPresenceStoreImpl',
+      driverId: driverId,
     );
   }
 

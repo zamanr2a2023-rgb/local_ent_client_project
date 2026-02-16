@@ -17,6 +17,7 @@ class ManagerTripsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tripsState = ref.watch(managerOperationalTripsProvider);
+    final controller = ref.read(managerOperationalTripsProvider.notifier);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -24,52 +25,91 @@ class ManagerTripsScreen extends ConsumerWidget {
         actions: const [SettingsActionButton(tooltip: 'Definições')],
       ),
       body: SafeArea(
-        child: tripsState.when(
-          data: (trips) {
-            if (trips.isEmpty) {
-              return const _EmptyTripsState();
-            }
-            return RefreshIndicator(
-              onRefresh: () async {
-                ref.invalidate(managerOperationalTripsProvider);
-                await ref.read(managerOperationalTripsProvider.future);
-              },
-              child: ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.s24),
-                itemCount: trips.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.s12),
-                itemBuilder: (context, index) {
-                  final trip = trips[index];
-                  return _TripCard(
-                    trip: trip,
-                    onTap: () {
-                      developer.log(
-                        'A abrir detalhe operacional ${trip.id}.',
-                        name: 'ManagerTripsScreen',
-                      );
-                      Navigator.of(
-                        context,
-                      ).pushNamed('/manager/trips/${trip.id}');
-                    },
-                  );
-                },
-              ),
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) {
-            developer.log(
-              'Falha ao carregar viagens operacionais.',
-              name: 'ManagerTripsScreen',
-              error: error,
-              stackTrace: stackTrace,
-            );
-            return _ErrorTripsState(
-              onRetry: () => ref.invalidate(managerOperationalTripsProvider),
-            );
-          },
+        child: _buildBody(
+          context: context,
+          state: tripsState,
+          onRefresh: controller.load,
+          onLoadMore: controller.loadMore,
         ),
+      ),
+    );
+  }
+
+  Widget _buildBody({
+    required BuildContext context,
+    required ManagerOperationalTripsState state,
+    required Future<void> Function() onRefresh,
+    required Future<void> Function() onLoadMore,
+  }) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (state.errorMessage != null) {
+      return _ErrorTripsState(onRetry: () => onRefresh());
+    }
+    if (state.trips.isEmpty) {
+      return const _EmptyTripsState();
+    }
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(AppSpacing.s24),
+        itemCount: state.trips.length + 1,
+        separatorBuilder: (_, index) => index == state.trips.length - 1
+            ? const SizedBox.shrink()
+            : const SizedBox(height: AppSpacing.s12),
+        itemBuilder: (context, index) {
+          if (index == state.trips.length) {
+            return _PaginationFooter(
+              isLoadingMore: state.isLoadingMore,
+              hasMore: state.hasMore,
+              onLoadMore: onLoadMore,
+            );
+          }
+          final trip = state.trips[index];
+          return _TripCard(
+            trip: trip,
+            onTap: () {
+              developer.log(
+                'A abrir detalhe operacional ${trip.id}.',
+                name: 'ManagerTripsScreen',
+              );
+              Navigator.of(context).pushNamed('/manager/trips/${trip.id}');
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const _PaginationFooter({
+    required this.isLoadingMore,
+    required this.hasMore,
+    required this.onLoadMore,
+  });
+
+  final bool isLoadingMore;
+  final bool hasMore;
+  final Future<void> Function() onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoadingMore) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.s16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!hasMore) {
+      return const SizedBox(height: AppSpacing.s4);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s8),
+      child: OutlinedButton(
+        onPressed: () => onLoadMore(),
+        child: const Text('Carregar mais'),
       ),
     );
   }

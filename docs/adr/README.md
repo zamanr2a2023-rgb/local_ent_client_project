@@ -6,3 +6,8 @@
 - `docs/adr/0004-trip-state-machine-single-source.md` - Matriz canónica de transições e paridade.
 - `docs/adr/0005-documentation-deprecation-policy.md` - Política de deprecação e arquivo documental.
 - `docs/adr/0006-functions-modular-composition.md` - Composition root para Functions e factories por domínio.
+- `docs/adr/0007-trip-phase-single-source.md` - Single source de interpretação "ativo vs não ativo" com `TripPhase`.
+- `docs/adr/0008-trip-write-minimization-policy.md` - Política para reduzir writes/read churn no doc principal `trips/{tripId}`.
+- `docs/adr/0009-functions-runtime-tiering.md` - Tiering de runtime para reduzir custo baseline e preservar latência crítica.
+- `docs/adr/0010-callable-idempotency-policy.md` - Política canónica de idempotência para callables críticas de transição e financeiro.
+- `docs/adr/0011-unified-app-logging-layer.md` - Camada única de logging com níveis por ambiente, sampling e campos de correlação.

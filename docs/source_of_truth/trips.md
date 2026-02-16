@@ -21,6 +21,32 @@
 - `cancelledByDriver`
 - `noShow`
 
+## Fases canónicas de UI (interpretação)
+- `pending`: `requested`, `driverAssignedWaitingAcceptance`, `driverDeclined`.
+- `inProgress`: `driverAccepted`, `driverEnRoute`, `driverArrived`, `inTrip`.
+- `postTripPendingPayment`: `arrivedDestination`, `extensionWindow`.
+- `finalized`: `completed`, `chargeApplied`, `noDriversAvailable`, `cancelledByClient`, `cancelledByDriver`, `noShow`.
+
+## Regra de viagem ativa por papel
+- Cliente: viagem ativa enquanto fase != `finalized`.
+- Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- Esta interpretação é de domínio e não altera transições do state machine backend.
+
+## Política de minimização de writes em `trips/{tripId}`
+- Campos UI-críticos (estado/workflow) permanecem no documento principal e continuam a atualizar `updatedAt`:
+  - `status`, `statusEnteredAt`, timestamps de transição (`acceptedAt`, `arrivedAt`, `startedAt`, `completedAt`, etc.).
+  - `cancellation`, `manualSurcharge`, `extensionRequest*`, `payment*`, `receipt`.
+- Campos operacionais de alta frequência:
+  - `meteringSnapshot` é persistido com throttling temporal e por mudança relevante.
+  - Atualizações de `meteringSnapshot` não atualizam `updatedAt` para evitar churn de ordering/listeners.
+- Objetivo: reduzir frequência de updates no doc principal durante viagem ativa sem alterar transições canónicas.
+
+## Política de paginação de listas de viagens
+- Queries de histórico (`cliente`, `motorista`, `operacional`) usam cursor sem offsets.
+- Page size canónico: `20`.
+- Ordenação preservada: `createdAt desc`.
+- Cursor de paginação é aplicado com `startAfterDocument(lastDoc)` no repositório de dados.
+
 ## Contratos críticos (callables)
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.
@@ -32,6 +58,14 @@
   - `amountMinor` é rejeitado.
 - `retryTripPayment` e `finalizeTripPayment`:
   - aplicam regra de limite com erro canónico `LIMIT_EXCEEDED`.
+- Idempotência em callables críticas:
+  - Chave canónica: `${tripId}:${action}:${eventId}`.
+  - Se `idempotencyKey` for enviado no payload, tem prioridade sobre a chave derivada.
+  - `eventId` é opcional; na ausência, o backend faz fallback para `${tripId}:${action}:${requesterId}`.
+  - Endpoints com guard explícito de eventos processados:
+    - `transitionTripState`, `cancelTrip`, `requestTripExtension`, `respondTripExtension`.
+    - `handleTripFinancialAction` para `propose_surcharge` e `respond_surcharge`.
+    - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
 
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
@@ -44,10 +78,18 @@
 - Pre-check no cliente é apenas informativo.
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
 
+## Runtime de Callables (custos/latência)
+- Endpoints críticos de conversão/segurança usam runtime crítico (`minInstances: 1`):
+  - `requestTrip`, `transitionTripState`, `cancelTrip`.
+- Endpoints não críticos usam runtime standard (`minInstances: 0`):
+  - `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `handleTripFinancialAction`.
+- `concurrency` mantém-se em `40` para ambos os perfis; rollout deve ser faseado com monitorização de p95.
+
 ## Invariantes
 - Transições só são válidas se `from -> to` existir no contrato canónico.
 - Moeda é obrigatória e validada em paths críticos.
 - Operações entre moedas diferentes falham explicitamente.
+- A classificação de fase (`TripPhase`) é a única fonte para decisões de "ativo vs não ativo" em listeners e UI.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`
@@ -55,3 +97,4 @@
 - `functions/src/trips/tripStateMachineCallables.ts`
 - `functions/src/trips/buildTripsFunctions.ts`
 - `lib/features/trips/data/repositories/trip_repository_impl.dart`
+- `lib/features/trips/domain/usecases/derive_trip_phase.dart`

@@ -104,7 +104,58 @@ class DriverTripsScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          if (state.trips.isNotEmpty)
+            SliverToBoxAdapter(
+              child: _PaginationFooter(
+                isLoadingMore: state.isLoadingMore,
+                hasMore: state.hasMore,
+                onLoadMore: () =>
+                    ref.read(driverTripsOverviewProvider.notifier).loadMore(),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const _PaginationFooter({
+    required this.isLoadingMore,
+    required this.hasMore,
+    required this.onLoadMore,
+  });
+
+  final bool isLoadingMore;
+  final bool hasMore;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoadingMore) {
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.s24,
+          0,
+          AppSpacing.s24,
+          AppSpacing.s24,
+        ),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!hasMore) {
+      return const SizedBox(height: AppSpacing.s24);
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s24,
+        0,
+        AppSpacing.s24,
+        AppSpacing.s24,
+      ),
+      child: OutlinedButton(
+        onPressed: onLoadMore,
+        child: const Text('Carregar mais'),
       ),
     );
   }

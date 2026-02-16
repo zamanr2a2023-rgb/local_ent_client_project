@@ -45,24 +45,39 @@ class _ClientTripPickupScreenState
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<PickupStepState>(pickupStepProvider, (previous, next) {
+      if (next.selectedPlace == null ||
+          next.isManualEntry ||
+          _controller.text.isNotEmpty) {
+        return;
+      }
+      final address = next.selectedPlace!.formattedAddress;
+      _controller.value = TextEditingValue(
+        text: address,
+        selection: TextSelection.collapsed(offset: address.length),
+      );
+    });
     final state = ref.watch(pickupStepProvider);
-    if (state.selectedPlace != null &&
-        _controller.text.isEmpty &&
-        !state.isManualEntry) {
-      _controller.text = state.selectedPlace!.formattedAddress;
-    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Local de recolha'),
         actions: <Widget>[
           if (state.isManualEntry && state.selectedPlace != null)
             IconButton(
-              icon: const Icon(Icons.map_outlined),
+              tooltip: 'Voltar ao mapa',
+              icon: const Icon(
+                Icons.map_outlined,
+                semanticLabel: 'Voltar ao mapa',
+              ),
               onPressed: _handleReturnToMap,
             ),
           if (!state.isManualEntry && state.selectedPlace != null)
             IconButton(
-              icon: const Icon(Icons.edit_location_alt),
+              tooltip: 'Editar recolha manualmente',
+              icon: const Icon(
+                Icons.edit_location_alt,
+                semanticLabel: 'Editar recolha manualmente',
+              ),
               onPressed: () {
                 ref.read(pickupStepProvider.notifier).enableManualEntry();
                 _controller.clear();
