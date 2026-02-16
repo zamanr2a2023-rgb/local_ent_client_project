@@ -45,6 +45,8 @@ class AdminUserFormSheet extends StatefulWidget {
     required this.onSubmit,
     required this.isSubmitting,
     required this.errorMessage,
+    this.roleLocked = false,
+    this.roleOptions,
     this.user,
     super.key,
   });
@@ -54,6 +56,8 @@ class AdminUserFormSheet extends StatefulWidget {
   final Future<bool> Function(AdminUserFormPayload payload) onSubmit;
   final bool isSubmitting;
   final String? errorMessage;
+  final bool roleLocked;
+  final List<ProfileRole>? roleOptions;
 
   @override
   State<AdminUserFormSheet> createState() => _AdminUserFormSheetState();
@@ -76,7 +80,8 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
     final user = widget.user;
     _role = user?.role ?? ProfileRole.client;
     _isActive = user?.isActive ?? true;
-    _driverAvailability = user?.driverAvailability ?? _role == ProfileRole.driver;
+    _driverAvailability =
+        user?.driverAvailability ?? _role == ProfileRole.driver;
     _nameController = TextEditingController(text: user?.name ?? '');
     _emailController = TextEditingController(text: user?.email ?? '');
     _passwordController = TextEditingController();
@@ -115,18 +120,20 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminUserFormMode.create;
+    final roleOptions = widget.roleOptions ?? ProfileRole.values;
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final safeBottomInset =
-        rawBottomInset.isFinite && rawBottomInset > 0 ? rawBottomInset : 0.0;
+    final safeBottomInset = rawBottomInset.isFinite && rawBottomInset > 0
+        ? rawBottomInset
+        : 0.0;
     final photoActionLabel =
         (_photoBytes == null && widget.user?.photoUrl == null)
-            ? l10n.adminUsersPhotoAddAction
-            : l10n.adminUsersPhotoChangeAction;
+        ? l10n.adminUsersPhotoAddAction
+        : l10n.adminUsersPhotoChangeAction;
     final ImageProvider<Object>? photoProvider = _photoBytes != null
         ? MemoryImage(_photoBytes!)
         : (widget.user?.photoUrl != null
-            ? NetworkImage(widget.user!.photoUrl!)
-            : null);
+              ? NetworkImage(widget.user!.photoUrl!)
+              : null);
 
     return SafeArea(
       child: Padding(
@@ -219,7 +226,7 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
               DropdownButtonFormField<ProfileRole>(
                 initialValue: _role,
                 decoration: _inputDecoration(l10n.adminUsersRoleLabel),
-                items: ProfileRole.values
+                items: roleOptions
                     .map(
                       (role) => DropdownMenuItem(
                         value: role,
@@ -227,19 +234,21 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
                       ),
                     )
                     .toList(),
-                onChanged: (role) {
-                  if (role == null) {
-                    return;
-                  }
-                  setState(() {
-                    _role = role;
-                    if (role != ProfileRole.driver) {
-                      _driverAvailability = false;
-                    } else if (!_driverAvailability) {
-                      _driverAvailability = true;
-                    }
-                  });
-                },
+                onChanged: widget.roleLocked
+                    ? null
+                    : (role) {
+                        if (role == null) {
+                          return;
+                        }
+                        setState(() {
+                          _role = role;
+                          if (role != ProfileRole.driver) {
+                            _driverAvailability = false;
+                          } else if (!_driverAvailability) {
+                            _driverAvailability = true;
+                          }
+                        });
+                      },
               ),
               const SizedBox(height: AppSpacing.s12),
               SwitchListTile.adaptive(
@@ -300,6 +309,8 @@ class _AdminUserFormSheetState extends State<AdminUserFormSheet> {
         return l10n.adminUsersRoleClient;
       case ProfileRole.driver:
         return l10n.adminUsersRoleDriver;
+      case ProfileRole.manager:
+        return 'Gestor';
       case ProfileRole.admin:
         return l10n.adminUsersRoleAdmin;
     }

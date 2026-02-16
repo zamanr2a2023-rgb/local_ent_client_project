@@ -3,35 +3,39 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/repositories/tariff_repository.dart';
 import '../../../pricing/domain/providers/pricing_domain_providers.dart';
-import '../../../pricing/domain/usecases/get_current_tariff.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/providers/admin_tariff_domain_providers.dart';
 import '../../domain/usecases/save_tariff_with_audit.dart';
 import 'admin_tariff_state.dart';
 
 final adminTariffControllerProvider =
     StateNotifierProvider<AdminTariffController, AdminTariffState>((ref) {
-  return AdminTariffController(
-    getCurrentTariff: ref.watch(getCurrentTariffProvider),
-    saveTariff: ref.watch(saveTariffWithAuditProvider),
-    getCurrentUserId: ref.watch(getCurrentUserIdProvider).call,
-  );
-});
+      return AdminTariffController(
+        tariffRepository: ref.watch(tariffRepositoryProvider),
+        saveTariff: ref.watch(saveTariffWithAuditProvider),
+        getCurrentUserId: ref.watch(getCurrentUserIdProvider).call,
+      );
+    });
 
 class AdminTariffController extends StateNotifier<AdminTariffState> {
   AdminTariffController({
-    required GetCurrentTariff getCurrentTariff,
+    required TariffRepository tariffRepository,
     required SaveTariffWithAudit saveTariff,
     required String? Function() getCurrentUserId,
-  })  : _getCurrentTariff = getCurrentTariff,
-        _saveTariff = saveTariff,
-        _getCurrentUserId = getCurrentUserId,
-        super(const AdminTariffState.idle()) {
+  }) : _tariffRepository = tariffRepository,
+       _saveTariff = saveTariff,
+       _getCurrentUserId = getCurrentUserId,
+       super(const AdminTariffState.idle()) {
     loadTariff();
   }
 
-  final GetCurrentTariff _getCurrentTariff;
+  static const _adminTariffId = 'admin_default';
+
+  final TariffRepository _tariffRepository;
   final SaveTariffWithAudit _saveTariff;
   final String? Function() _getCurrentUserId;
 
@@ -39,11 +43,18 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
     state = state.copyWith(status: AdminTariffStatus.loading);
     developer.log('A carregar tarifário.', name: 'AdminTariffController');
     try {
-      final tariff = await _getCurrentTariff();
-      state = state.copyWith(
-        status: AdminTariffStatus.idle,
-        tariff: tariff,
-      );
+      final tariff =
+          await _tariffRepository.fetchTariff(_adminTariffId) ??
+          const Tariff(
+            id: _adminTariffId,
+            base: Money(amountMinor: 250, currency: CurrencyCode.eur),
+            perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
+            perMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
+            perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
+            penaltyFees: TariffPenaltyFees.empty(),
+            multiplierRules: [],
+          );
+      state = state.copyWith(status: AdminTariffStatus.idle, tariff: tariff);
     } catch (error, stackTrace) {
       developer.log(
         'Erro ao carregar tarifário: $error',
@@ -74,10 +85,7 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
         return;
       }
       await _saveTariff(tariff: tariff, adminId: adminId);
-      state = state.copyWith(
-        status: AdminTariffStatus.success,
-        tariff: tariff,
-      );
+      state = state.copyWith(status: AdminTariffStatus.success, tariff: tariff);
       developer.log('Tarifário guardado.', name: 'AdminTariffController');
     } catch (error, stackTrace) {
       developer.log(

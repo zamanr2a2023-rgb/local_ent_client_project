@@ -31,8 +31,9 @@ class AdminUserCard extends StatelessWidget {
     final statusColor = user.isActive
         ? AppColors.brand
         : Theme.of(context).colorScheme.error;
-    final photoProvider =
-        user.photoUrl == null ? null : NetworkImage(user.photoUrl!);
+    final photoProvider = user.photoUrl == null
+        ? null
+        : NetworkImage(user.photoUrl!);
 
     return Material(
       color: AppColors.surface,
@@ -53,10 +54,7 @@ class AdminUserCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      _displayName(user),
-                      style: AppTypography.title,
-                    ),
+                    Text(_displayName(user), style: AppTypography.title),
                     const SizedBox(height: AppSpacing.s4),
                     Wrap(
                       spacing: AppSpacing.s8,
@@ -84,7 +82,8 @@ class AdminUserCard extends StatelessWidget {
                           ),
                         if (user.role == ProfileRole.driver)
                           _StatusChip(
-                            label: (assignedVehicleId != null &&
+                            label:
+                                (assignedVehicleId != null &&
                                     assignedVehicleId!.isNotEmpty)
                                 ? l10n.adminDriverVehicleAssignedVehicle(
                                     assignedVehicleId!,
@@ -122,10 +121,7 @@ class AdminUserCard extends StatelessWidget {
                       tooltip: l10n.adminDriverRatingsAction,
                       onPressed: onViewRatings,
                     ),
-                  const Icon(
-                    Icons.edit_outlined,
-                    color: AppColors.icon,
-                  ),
+                  const Icon(Icons.edit_outlined, color: AppColors.icon),
                 ],
               ),
             ],
@@ -148,6 +144,8 @@ class AdminUserCard extends StatelessWidget {
         return l10n.adminUsersRoleClient;
       case ProfileRole.driver:
         return l10n.adminUsersRoleDriver;
+      case ProfileRole.manager:
+        return 'Gestor';
       case ProfileRole.admin:
         return l10n.adminUsersRoleAdmin;
     }
@@ -200,15 +198,9 @@ class _UserAvatar extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: photoProvider == null
-          ? const Icon(
-              Icons.person_outline,
-              color: AppColors.icon,
-            )
+          ? const Icon(Icons.person_outline, color: AppColors.icon)
           : ClipOval(
-              child: Image(
-                image: photoProvider!,
-                fit: BoxFit.cover,
-              ),
+              child: Image(image: photoProvider!, fit: BoxFit.cover),
             ),
     );
   }

@@ -11,6 +11,7 @@ import 'trip_payment.dart';
 import 'trip_receipt.dart';
 import 'trip_surcharge_request.dart';
 import 'trip_rating.dart';
+import 'trip_client_support.dart';
 
 class Trip {
   final String id;
@@ -30,6 +31,11 @@ class Trip {
   final TripRating? rating;
   final String? unfulfilledReason;
   final DateTime? statusEnteredAt;
+  final String? supportNote;
+  final String? supportStatus;
+  final DateTime? supportUpdatedAt;
+  final String? supportUpdatedBy;
+  final TripClientSupport? clientSupport;
 
   const Trip({
     required this.id,
@@ -49,5 +55,10 @@ class Trip {
     this.rating,
     this.unfulfilledReason,
     this.statusEnteredAt,
+    this.supportNote,
+    this.supportStatus,
+    this.supportUpdatedAt,
+    this.supportUpdatedBy,
+    this.clientSupport,
   });
 }

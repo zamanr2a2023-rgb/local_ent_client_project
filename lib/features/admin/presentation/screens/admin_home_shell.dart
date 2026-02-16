@@ -83,9 +83,7 @@ class AdminHomeShell extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminHomeTitle),
-        actions: [
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
         child: Padding(
@@ -94,24 +92,15 @@ class AdminHomeShell extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.adminHomeHeadline,
-                  style: AppTypography.headline,
-                ),
+                Text(l10n.adminHomeHeadline, style: AppTypography.headline),
                 const SizedBox(height: AppSpacing.s8),
-                Text(
-                  l10n.adminHomeBody,
-                  style: AppTypography.body,
-                ),
+                Text(l10n.adminHomeBody, style: AppTypography.body),
                 const SizedBox(height: AppSpacing.s24),
                 if (warningBanner != null) ...[
                   warningBanner,
                   const SizedBox(height: AppSpacing.s24),
                 ],
-                Text(
-                  l10n.adminHomeModulesTitle,
-                  style: AppTypography.title,
-                ),
+                Text(l10n.adminHomeModulesTitle, style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s16),
                 ...modules.map(
                   (module) => Padding(
@@ -152,10 +141,7 @@ class _AdminModuleItem {
 }
 
 class _AdminModuleCard extends StatelessWidget {
-  const _AdminModuleCard({
-    required this.item,
-    required this.onTap,
-  });
+  const _AdminModuleCard({required this.item, required this.onTap});
 
   final _AdminModuleItem item;
   final VoidCallback onTap;
@@ -182,32 +168,20 @@ class _AdminModuleCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSpacing.s8),
                 ),
                 padding: const EdgeInsets.all(AppSpacing.s8),
-                child: Icon(
-                  item.icon,
-                  color: AppColors.icon,
-                ),
+                child: Icon(item.icon, color: AppColors.icon),
               ),
               const SizedBox(width: AppSpacing.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.title,
-                      style: AppTypography.title,
-                    ),
+                    Text(item.title, style: AppTypography.title),
                     const SizedBox(height: AppSpacing.s4),
-                    Text(
-                      item.description,
-                      style: AppTypography.bodySmall,
-                    ),
+                    Text(item.description, style: AppTypography.bodySmall),
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: AppColors.icon,
-              ),
+              const Icon(Icons.chevron_right, color: AppColors.icon),
             ],
           ),
         ),
@@ -217,9 +191,7 @@ class _AdminModuleCard extends StatelessWidget {
 }
 
 class _AdminMissingConfigBanner extends StatelessWidget {
-  const _AdminMissingConfigBanner({
-    required this.missingConfigs,
-  });
+  const _AdminMissingConfigBanner({required this.missingConfigs});
 
   final List<String> missingConfigs;
 
@@ -236,9 +208,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.s12),
-        border: Border.all(
-          color: AppColors.warning.withValues(alpha: 0.4),
-        ),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadow,
@@ -292,12 +262,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('• ', style: AppTypography.bodySmall),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: AppTypography.bodySmall,
-                    ),
-                  ),
+                  Expanded(child: Text(label, style: AppTypography.bodySmall)),
                 ],
               ),
             ),
@@ -306,9 +271,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
             const SizedBox(height: AppSpacing.s4),
             TextButton(
               onPressed: () => Navigator.of(context).pushNamed(ctaRoute),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.brand,
-              ),
+              style: TextButton.styleFrom(foregroundColor: AppColors.brand),
               child: Text(ctaLabel),
             ),
           ],
@@ -319,9 +282,9 @@ class _AdminMissingConfigBanner extends StatelessWidget {
 
   String _missingConfigLabel(AppLocalizations l10n, String config) {
     switch (config) {
-      case 'config/cancellation_policy':
+      case 'config/cancellation_policy_admin':
         return l10n.adminStatusMissingConfigCancellationPolicy;
-      case 'tariffs/default':
+      case 'tariffs/admin_default':
         return l10n.adminStatusMissingConfigDefaultTariff;
       default:
         return l10n.adminStatusMissingConfigUnknown;
@@ -329,17 +292,14 @@ class _AdminMissingConfigBanner extends StatelessWidget {
   }
 
   String? _missingConfigRoute(List<String> configs) {
-    if (configs.contains('tariffs/default') ||
-        configs.contains('config/cancellation_policy')) {
+    if (configs.contains('tariffs/admin_default') ||
+        configs.contains('config/cancellation_policy_admin')) {
       return '/admin/tariffs';
     }
     return null;
   }
 
-  String? _missingConfigCtaLabel(
-    AppLocalizations l10n,
-    String? route,
-  ) {
+  String? _missingConfigCtaLabel(AppLocalizations l10n, String? route) {
     if (route == '/admin/tariffs') {
       return l10n.adminStatusMissingConfigCtaTariffs;
     }

@@ -265,27 +265,54 @@ async function upsertDriverVehicleAssignment(driverId) {
   console.log(`Seed MVP: associação veículo-motorista gravada para ${driverId}.`);
 }
 
-async function upsertTariff() {
-  const tariffRef = admin.firestore().doc('tariffs/default');
-  const snapshot = await tariffRef.get();
-  const existing = snapshot.data();
-  const createdAt = existing?.createdAt || admin.firestore.FieldValue.serverTimestamp();
+async function upsertPricingDefaults() {
+  const toMoney = (amountMinor) => ({ amountMinor, currency: 'EUR' });
 
-  await tariffRef.set(
-    {
-      baseCents: 250,
-      perKmCents: 120,
-      perMinCents: 30,
-      perWaitMinCents: 10,
-      multipliers: {
-        holiday: 1.5,
+  const tariffDocIds = ['public_default', 'admin_default'];
+  for (const tariffId of tariffDocIds) {
+    const tariffRef = admin.firestore().doc(`tariffs/${tariffId}`);
+    const snapshot = await tariffRef.get();
+    const existing = snapshot.data();
+    const createdAt =
+      existing?.createdAt || admin.firestore.FieldValue.serverTimestamp();
+
+    await tariffRef.set(
+      {
+        base: toMoney(250),
+        perKm: toMoney(120),
+        perMinute: toMoney(30),
+        perWaitMinute: toMoney(10),
+        penaltyFees: {
+          lateCancellation: toMoney(0),
+          noShow: toMoney(0),
+        },
+        multiplierRules: [],
+        multipliers: {
+          holiday: 1.5,
+        },
+        createdAt,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
-      createdAt,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    },
-    { merge: true },
-  );
-  console.log('Seed MVP: tarifa default gravada.');
+      { merge: true },
+    );
+  }
+  console.log('Seed MVP: tarifas public/admin gravadas.');
+
+  const policyDocIds = ['cancellation_policy_public', 'cancellation_policy_admin'];
+  for (const policyId of policyDocIds) {
+    const policyRef = admin.firestore().doc(`config/${policyId}`);
+    await policyRef.set(
+      {
+        preArrivalFee: toMoney(0),
+        postArrivalFee: toMoney(150),
+        noShowFee: toMoney(300),
+        noShowMinutes: 10,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  }
+  console.log('Seed MVP: políticas de cancelamento public/admin gravadas.');
 }
 
 async function upsertDriverLocations(driverIds) {
@@ -354,7 +381,7 @@ async function run() {
 
   await upsertVehicle(driverOneId);
   await upsertDriverVehicleAssignment(driverOneId);
-  await upsertTariff();
+  await upsertPricingDefaults();
 
   await upsertDriverLocations({
     driverOne: driverOneId,

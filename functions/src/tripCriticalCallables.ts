@@ -1,6 +1,10 @@
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import {
+  requireAuthenticatedUid,
+  resolveCallerRole,
+} from "./rbac_role_resolver";
 
 type TripCriticalCallablesDeps = {
   firestore: admin.firestore.Firestore;
@@ -99,17 +103,6 @@ function buildTripEventTtlDate(): admin.firestore.Timestamp {
   return admin.firestore.Timestamp.fromDate(ttlDate);
 }
 
-async function assertIsAdmin(
-  firestore: admin.firestore.Firestore,
-  userId: string,
-): Promise<void> {
-  const snapshot = await firestore.doc(`users/${userId}`).get();
-  const role = snapshot.data()?.role?.toString();
-  if (role !== "admin") {
-    throw new HttpsError("permission-denied", "Permissões insuficientes.");
-  }
-}
-
 function buildTripEventPayload(params: {
   fromStatus: string;
   toStatus: string;
@@ -171,10 +164,11 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   const transitionTripState = onCall(
     CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
-      const requesterId = request.auth?.uid;
-      if (!requesterId) {
-        throw new HttpsError("unauthenticated", "Autenticação necessária.");
-      }
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
 
       const data = request.data as Record<string, unknown> | null;
       const tripId = parseTripId(data);
@@ -186,8 +180,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
       const tripRef = firestore.doc(`trips/${tripId}`);
       const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
       const auditRef = firestore.collection("audit").doc();
-      const requesterSnapshot = await firestore.doc(`users/${requesterId}`).get();
-      const isAdmin = requesterSnapshot.data()?.role?.toString() === "admin";
+      const isAdmin = callerRole === "admin";
 
       await firestore.runTransaction(async (transaction) => {
         const tripSnapshot = await transaction.get(tripRef);
@@ -284,32 +277,51 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   const cancelTrip = onCall(
     CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
-      const requesterId = request.auth?.uid;
-      if (!requesterId) {
-        throw new HttpsError("unauthenticated", "Autenticação necessária.");
-      }
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      const isAdmin = callerRole === "admin";
+      const isManager = callerRole === "manager";
 
       const data = request.data as Record<string, unknown> | null;
       const tripId = parseTripId(data);
-      const actor = data?.actor?.toString();
-      const type = data?.type?.toString();
-      const feeCents = typeof data?.feeCents === "number" ? data.feeCents : 0;
+      const actor = data?.actor?.toString().trim().toLowerCase();
+      const type = data?.type?.toString().trim().toLowerCase();
       if (!actor || !type) {
         throw new HttpsError("invalid-argument", "Parâmetros de cancelamento inválidos.");
       }
+      const isSupportCancellation = actor === "support" || type === "support_cancel";
+      const isNoShowCancellation = type === "no_show" || type === "noshow";
+      const isDriverCancellation = actor === "driver" || type === "driver";
 
       const targetStatus =
-        type === "noShow"
+        isNoShowCancellation
           ? "NO_SHOW"
-          : actor === "driver" || type === "driver"
+          : isDriverCancellation
             ? "CANCELLED_BY_DRIVER"
             : "CANCELLED_BY_CLIENT";
+      const resolvedActor = isSupportCancellation ? "support" : actor;
+      const resolvedType = isSupportCancellation ? "support_cancel" : type;
+      const resolvedFeeCents = isSupportCancellation
+        ? 0
+        : (typeof data?.feeCents === "number" ? data.feeCents : 0);
 
       const tripRef = firestore.doc(`trips/${tripId}`);
       const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
       const auditRef = firestore.collection("audit").doc();
-      const requesterSnapshot = await firestore.doc(`users/${requesterId}`).get();
-      const isAdmin = requesterSnapshot.data()?.role?.toString() === "admin";
+      const rawReason =
+        typeof data?.reason === "string" ? data.reason.trim() : "";
+      if (isManager && !isSupportCancellation) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+      if (isSupportCancellation && !isManager && !isAdmin) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+      if (isSupportCancellation && rawReason.length === 0) {
+        throw new HttpsError("invalid-argument", "Motivo obrigatório para cancelamento por suporte.");
+      }
 
       await firestore.runTransaction(async (transaction) => {
         const tripSnapshot = await transaction.get(tripRef);
@@ -324,16 +336,15 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
         const clientId = tripData.clientId?.toString();
         const assignedDriverId = tripData.assignedDriverId?.toString();
         const actorMatchesUser =
-          (actor === "client" && requesterId === clientId) ||
-          (actor === "driver" && requesterId === assignedDriverId);
-        if (!actorMatchesUser && !isAdmin) {
+          (resolvedActor === "client" && requesterId === clientId) ||
+          (resolvedActor === "driver" && requesterId === assignedDriverId);
+        if (!isSupportCancellation && !actorMatchesUser && !isAdmin) {
           throw new HttpsError("permission-denied", "Permissões insuficientes.");
         }
 
-        const cancellationReason =
-          typeof data?.reason === "string" && data.reason.trim().length > 0
-            ? data.reason.trim()
-            : "Cancelamento solicitado";
+        const cancellationReason = rawReason.length > 0
+          ? rawReason
+          : "Cancelamento solicitado";
 
         const updatePayload = {
           status: targetStatus,
@@ -341,9 +352,9 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
           cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           cancellation: {
-            actor,
-            type,
-            feeCents,
+            actor: resolvedActor,
+            type: resolvedType,
+            feeCents: resolvedFeeCents,
             reason: cancellationReason,
           },
         };
@@ -365,12 +376,22 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
           subject: tripId,
           reason: cancellationReason,
           before: { status: currentStatus },
-          after: { status: targetStatus, actor, type, feeCents },
+          after: {
+            status: targetStatus,
+            actor: resolvedActor,
+            type: resolvedType,
+            feeCents: resolvedFeeCents,
+          },
         });
         transaction.set(auditRef, auditPayload);
       });
 
-      logger.info("Trip cancelled.", { tripId, requesterId, actor, type });
+      logger.info("Trip cancelled.", {
+        tripId,
+        requesterId,
+        actor: resolvedActor,
+        type: resolvedType,
+      });
       return { tripId, status: targetStatus };
     },
   );
@@ -378,10 +399,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   const requestTripExtension = onCall(
     CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
-      const requesterId = request.auth?.uid;
-      if (!requesterId) {
-        throw new HttpsError("unauthenticated", "Autenticação necessária.");
-      }
+      const requesterId = requireAuthenticatedUid(request.auth);
 
       const data = request.data as Record<string, unknown> | null;
       const tripId = parseTripId(data);
@@ -443,10 +461,7 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   const respondTripExtension = onCall(
     CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
-      const requesterId = request.auth?.uid;
-      if (!requesterId) {
-        throw new HttpsError("unauthenticated", "Autenticação necessária.");
-      }
+      const requesterId = requireAuthenticatedUid(request.auth);
 
       const data = request.data as Record<string, unknown> | null;
       const tripId = parseTripId(data);
@@ -518,10 +533,11 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
   const handleTripFinancialAction = onCall(
     CALLABLE_RUNTIME_OPTIONS,
     async (request) => {
-      const requesterId = request.auth?.uid;
-      if (!requesterId) {
-        throw new HttpsError("unauthenticated", "Autenticação necessária.");
-      }
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
 
       const data = request.data as Record<string, unknown> | null;
       const tripId = parseTripId(data);
@@ -544,7 +560,9 @@ export function buildTripCriticalCallables(deps: TripCriticalCallablesDeps) {
           );
         }
         if (requesterId !== clientId) {
-          await assertIsAdmin(firestore, requesterId);
+          if (callerRole !== "admin") {
+            throw new HttpsError("permission-denied", "Permissões insuficientes.");
+          }
         }
         await finalizeTripPayment({ tripId, clientId, reason: "manual" });
         const auditPayload = buildAuditPayload({

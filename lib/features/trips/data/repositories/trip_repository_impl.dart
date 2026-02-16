@@ -425,6 +425,89 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
+  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange}) {
+    developer.log(
+      'A obter viagens operacionais para suporte.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: 'trips',
+      queryBuilder: (collection) {
+        Query<Map<String, dynamic>> query = collection.orderBy(
+          'createdAt',
+          descending: true,
+        );
+        if (dateRange?.start != null) {
+          query = query.where(
+            'createdAt',
+            isGreaterThanOrEqualTo: dateRange!.start,
+          );
+        }
+        if (dateRange?.end != null) {
+          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
+        }
+        return query;
+      },
+      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<void> updateTripSupport({
+    required String tripId,
+    String? supportNote,
+    String? supportStatus,
+    required String supportUpdatedBy,
+  }) {
+    final path = _tripPath(tripId);
+    final sanitizedNote = supportNote?.trim();
+    final sanitizedStatus = supportStatus?.trim();
+    developer.log(
+      'A atualizar suporte da viagem $tripId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Atualizar suporte da viagem $tripId',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _firestoreService.updateDocument(
+        path: path,
+        data: {
+          'supportNote': sanitizedNote ?? '',
+          'supportStatus': sanitizedStatus ?? '',
+          'supportUpdatedBy': supportUpdatedBy,
+          'supportUpdatedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<void> cancelTripByManagerSupport({
+    required String tripId,
+    required String reason,
+  }) {
+    developer.log(
+      'Suporte a cancelar viagem $tripId via callable.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Cancelar viagem $tripId por suporte',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'cancelTrip',
+        parameters: {
+          'tripId': tripId,
+          'actor': 'support',
+          'type': 'support_cancel',
+          'feeCents': 0,
+          'reason': reason.trim(),
+        },
+      ),
+    );
+  }
+
+  @override
   Future<void> submitTripRating({
     required String tripId,
     required int stars,

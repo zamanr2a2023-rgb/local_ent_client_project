@@ -18,6 +18,7 @@ import '../services/trip_state_machine.dart';
 import '../services/trip_cancellation_policy.dart';
 import '../usecases/accept_assigned_trip.dart';
 import '../usecases/cancel_trip.dart';
+import '../usecases/cancel_trip_by_manager_support.dart';
 import '../usecases/can_cancel_trip.dart';
 import '../usecases/can_driver_cancel_trip.dart';
 import '../usecases/can_execute_critical_trip_action.dart';
@@ -36,6 +37,7 @@ import '../usecases/build_trip_tracking_segments.dart';
 import '../usecases/format_extension_countdown.dart';
 import '../usecases/get_client_trips.dart';
 import '../usecases/get_driver_trips.dart';
+import '../usecases/get_operational_trips.dart';
 import '../usecases/get_trip_by_id.dart';
 import '../usecases/get_extension_window_remaining.dart';
 import '../usecases/get_trip_cancellation_quote.dart';
@@ -65,6 +67,7 @@ import '../usecases/should_request_route_update.dart';
 import '../usecases/start_trip.dart';
 import '../usecases/submit_trip_rating.dart';
 import '../usecases/transition_trip_state.dart';
+import '../usecases/update_trip_support.dart';
 import '../usecases/watch_active_trip_for_client.dart';
 import '../usecases/watch_active_trip_for_driver.dart';
 import '../usecases/watch_incoming_trip_for_driver.dart';
@@ -148,6 +151,10 @@ final getClientTripsProvider = Provider<GetClientTrips>((ref) {
 
 final getDriverTripsProvider = Provider<GetDriverTrips>((ref) {
   return GetDriverTrips(ref.watch(tripRepositoryProvider));
+});
+
+final getOperationalTripsProvider = Provider<GetOperationalTrips>((ref) {
+  return GetOperationalTrips(ref.watch(tripRepositoryProvider));
 });
 
 final getTripByIdProvider = Provider<GetTripById>((ref) {
@@ -325,6 +332,16 @@ final formatExtensionCountdownProvider = Provider<FormatExtensionCountdown>((
 
 final cancelTripProvider = Provider<CancelTrip>((ref) {
   return CancelTrip(ref.watch(tripRepositoryProvider));
+});
+
+final cancelTripByManagerSupportProvider = Provider<CancelTripByManagerSupport>(
+  (ref) {
+    return CancelTripByManagerSupport(ref.watch(tripRepositoryProvider));
+  },
+);
+
+final updateTripSupportProvider = Provider<UpdateTripSupport>((ref) {
+  return UpdateTripSupport(ref.watch(tripRepositoryProvider));
 });
 
 final watchIncomingTripForDriverProvider = Provider<WatchIncomingTripForDriver>(

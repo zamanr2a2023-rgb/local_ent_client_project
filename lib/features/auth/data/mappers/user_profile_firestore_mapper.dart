@@ -7,10 +7,7 @@ import '../../domain/exceptions/user_profile_exceptions.dart';
 class UserProfileFirestoreMapper {
   const UserProfileFirestoreMapper();
 
-  UserProfile fromJson(
-    Map<String, dynamic> json, {
-    required String uid,
-  }) {
+  UserProfile fromJson(Map<String, dynamic> json, {required String uid}) {
     final roleValue = json['role'];
     final role = _mapRole(roleValue);
     final createdAt = _mapCreatedAt(json['createdAt']);
@@ -22,12 +19,12 @@ class UserProfileFirestoreMapper {
       phone: json['phone'] as String? ?? '',
       photoUrl: json['photoUrl'] as String?,
       isActive: json['isActive'] as bool? ?? false,
-      discountPercentGlobal:
-          (json['discountPercentGlobal'] as num?)?.toDouble(),
-      discountPercentByTime:
-          (json['discountPercentByTime'] as num?)?.toDouble(),
-      discountPercentByDistance:
-          (json['discountPercentByDistance'] as num?)?.toDouble(),
+      discountPercentGlobal: (json['discountPercentGlobal'] as num?)
+          ?.toDouble(),
+      discountPercentByTime: (json['discountPercentByTime'] as num?)
+          ?.toDouble(),
+      discountPercentByDistance: (json['discountPercentByDistance'] as num?)
+          ?.toDouble(),
       discountFixedCents: json['discountFixedCents'] as int?,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -80,6 +77,8 @@ class UserProfileFirestoreMapper {
         return ProfileRole.client;
       case 'driver':
         return ProfileRole.driver;
+      case 'manager':
+        return ProfileRole.manager;
       case 'admin':
         return ProfileRole.admin;
       default:
@@ -106,6 +105,8 @@ class UserProfileFirestoreMapper {
         return 'client';
       case ProfileRole.driver:
         return 'driver';
+      case ProfileRole.manager:
+        return 'manager';
       case ProfileRole.admin:
         return 'admin';
     }

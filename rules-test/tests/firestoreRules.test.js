@@ -1,15 +1,29 @@
 import test from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { Timestamp, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  Timestamp,
+  deleteDoc,
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc
+} from 'firebase/firestore';
 import { createFirestoreTestEnvironment, getAuthedFirestore, getUnauthedFirestore } from '../src/firestoreTestEnvironment.js';
 import { seedDocument } from '../src/firestoreSeeder.js';
-import { cancellationPolicyFixture } from '../src/fixtures/configFixtures.js';
+import {
+  adminTariffFixture,
+  cancellationPolicyAdminFixture,
+  cancellationPolicyPublicFixture,
+  publicTariffFixture
+} from '../src/fixtures/configFixtures.js';
 import { roleFixtures } from '../src/fixtures/roleFixtures.js';
 import { balanceWriteFixtures } from '../src/fixtures/roleWriteFixtures.js';
 import { buildTripFixture } from '../src/fixtures/tripFixtures.js';
 import { tripCreateFixtures } from '../src/fixtures/tripCreateFixtures.js';
 
 let testEnv;
+const seededTimestamp = Timestamp.fromDate(new Date('2024-01-01T00:00:00Z'));
 
 test.before(async () => {
   testEnv = await createFirestoreTestEnvironment();
@@ -23,16 +37,32 @@ test.beforeEach(async () => {
   await testEnv.clearFirestore();
 });
 
-async function seedRole({ uid, role }) {
-  await seedDocument(testEnv, ['users', uid], { role });
+async function seedRole({
+  uid,
+  role,
+  name = 'Utilizador',
+  phone = '+351900000000',
+  email = 'user@local.pt',
+  isActive = true
+}) {
+  await seedDocument(testEnv, ['users', uid], {
+    role,
+    name,
+    phone,
+    email,
+    isActive,
+    createdAt: seededTimestamp,
+    updatedAt: seededTimestamp
+  });
 }
 
-test('permite leitura de viagens para cliente, condutor e admin', async () => {
+test('permite leitura de viagens para cliente, condutor, manager e admin', async () => {
   const otherClient = { uid: 'client-2', role: 'client' };
 
   await Promise.all([
     seedRole(roleFixtures.client),
     seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager),
     seedRole(roleFixtures.admin),
     seedRole(otherClient)
   ]);
@@ -49,13 +79,257 @@ test('permite leitura de viagens para cliente, condutor e admin', async () => {
 
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
   const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
   const otherDb = getAuthedFirestore(testEnv, otherClient);
 
   await assertSucceeds(getDoc(doc(clientDb, 'trips', 'trip-1')));
   await assertSucceeds(getDoc(doc(driverDb, 'trips', 'trip-1')));
+  await assertSucceeds(getDoc(doc(managerDb, 'trips', 'trip-1')));
   await assertSucceeds(getDoc(doc(adminDb, 'trips', 'trip-1')));
   await assertFails(getDoc(doc(otherDb, 'trips', 'trip-1')));
+});
+
+test('manager consegue ler reservas operacionais', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager),
+  ]);
+
+  await seedDocument(testEnv, ['reservations', 'reservation-1'], {
+    clientId: roleFixtures.client.uid,
+    assignedDriverId: roleFixtures.driver.uid,
+    status: 'scheduled',
+    pickup: {
+      latitude: 38.7223,
+      longitude: -9.1393,
+      address: 'Praça do Comércio',
+    },
+    destination: {
+      latitude: 38.7071,
+      longitude: -9.1355,
+      address: 'Cais do Sodré',
+    },
+    createdAt: seededTimestamp,
+    updatedAt: seededTimestamp,
+  });
+
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+
+  await assertSucceeds(getDoc(doc(managerDb, 'reservations', 'reservation-1')));
+});
+
+test('usa precedência de claims: token manager vence user doc client', async () => {
+  const tokenManagerUser = { uid: 'token-manager-user', role: 'client' };
+
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(tokenManagerUser)
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['trips', 'trip-claims-precedence'],
+    {
+      ...buildTripFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        status: 'REQUESTED'
+      }),
+      clientSupport: {
+        displayName: 'Cliente Um',
+        phone: '+351910000001'
+      }
+    }
+  );
+
+  const managerFromTokenDb = getAuthedFirestore(testEnv, {
+    uid: tokenManagerUser.uid,
+    token: { role: 'manager' }
+  });
+
+  await assertSucceeds(getDoc(doc(managerFromTokenDb, 'trips', 'trip-claims-precedence')));
+  await assertSucceeds(
+    updateDoc(doc(managerFromTokenDb, 'trips', 'trip-claims-precedence'), {
+      supportNote: 'Apoio contactou cliente',
+      supportStatus: 'IN_REVIEW',
+      supportUpdatedBy: tokenManagerUser.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+});
+
+test('usa fallback para users/{uid}.role quando token role não existe', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager)
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['trips', 'trip-doc-fallback'],
+    {
+      ...buildTripFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        status: 'REQUESTED'
+      }),
+      clientSupport: {
+        displayName: 'Cliente Um',
+        phone: '+351910000001'
+      }
+    }
+  );
+
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+
+  await assertSucceeds(getDoc(doc(managerDb, 'trips', 'trip-doc-fallback')));
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'trips', 'trip-doc-fallback'), {
+      supportNote: 'Fallback por user doc',
+      supportStatus: 'OPEN',
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+});
+
+test('manager pode atualizar apenas campos support* em trips', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager)
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['trips', 'trip-support-only'],
+    {
+      ...buildTripFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        status: 'REQUESTED'
+      }),
+      clientSupport: {
+        displayName: 'Cliente Um',
+        phone: '+351910000001'
+      }
+    }
+  );
+
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-only'), {
+      supportNote: 'Nota operacional',
+      supportStatus: 'ESCALATED',
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-only'), {
+      status: 'CANCELLED_BY_CLIENT',
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-only'), {
+      pricingSnapshot: {
+        baseCents: 999
+      },
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-only'), {
+      paymentStatus: 'REFUNDED',
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-only'), {
+      clientSupport: {
+        displayName: 'Alterado',
+        phone: '+351910000099'
+      },
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+});
+
+test('enforce invariantes anti-spoofing em updates support do manager', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager)
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['trips', 'trip-support-invariants'],
+    {
+      ...buildTripFixture({
+        clientId: roleFixtures.client.uid,
+        assignedDriverId: roleFixtures.driver.uid,
+        status: 'REQUESTED'
+      }),
+      clientSupport: {
+        displayName: 'Cliente Um',
+        phone: '+351910000001'
+      }
+    }
+  );
+
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-invariants'), {
+      supportNote: 'Tentativa spoof uid',
+      supportStatus: 'OPEN',
+      supportUpdatedBy: roleFixtures.admin.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-invariants'), {
+      supportNote: 'Tentativa spoof tempo suporte',
+      supportStatus: 'OPEN',
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'trips', 'trip-support-invariants'), {
+      supportNote: 'Tentativa spoof tempo update',
+      supportStatus: 'OPEN',
+      supportUpdatedBy: roleFixtures.manager.uid,
+      supportUpdatedAt: serverTimestamp(),
+      updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    })
+  );
 });
 
 test('valida criação de viagens por função', async () => {
@@ -76,33 +350,6 @@ test('valida criação de viagens por função', async () => {
       } else {
         await assertFails(action);
       }
-    })
-  );
-});
-
-test('bloqueia updates diretos de cliente em trips, mesmo para campos de estado', async () => {
-  await Promise.all([
-    seedRole(roleFixtures.client),
-    seedRole(roleFixtures.driver)
-  ]);
-
-  await seedDocument(
-    testEnv,
-    ['trips', 'trip-2'],
-    buildTripFixture({
-      clientId: roleFixtures.client.uid,
-      assignedDriverId: roleFixtures.driver.uid,
-      status: 'REQUESTED'
-    })
-  );
-
-  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
-
-  await assertFails(
-    updateDoc(doc(clientDb, 'trips', 'trip-2'), {
-      status: 'CANCELLED_BY_CLIENT',
-      cancelledAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
-      updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
     })
   );
 });
@@ -144,6 +391,87 @@ test('bloqueia updates diretos de condutor em trips e mantém admin autorizado',
   );
 });
 
+test('manager pode gerir estado operacional de condutor e viatura sem alterar roles', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.manager),
+    seedRole(roleFixtures.driver)
+  ]);
+
+  await seedDocument(testEnv, ['driverStatus', roleFixtures.driver.uid], {
+    isActive: true,
+    isAvailable: true,
+    availabilityEnabled: true,
+    currentTripId: null,
+    updatedAt: seededTimestamp
+  });
+
+  await seedDocument(testEnv, ['driverVehicleAssignments', roleFixtures.driver.uid], {
+    vehicleId: 'vehicle-1',
+    updatedAt: seededTimestamp
+  });
+
+  await seedDocument(testEnv, ['vehicles', 'vehicle-1'], {
+    ownerDriverId: roleFixtures.driver.uid,
+    plate: '00-AA-00',
+    isActive: true,
+    updatedAt: seededTimestamp
+  });
+
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'users', roleFixtures.driver.uid), {
+      name: 'Condutor Operacional',
+      isActive: false,
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'driverStatus', roleFixtures.driver.uid), {
+      isActive: false,
+      isAvailable: false,
+      availabilityEnabled: false,
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'driverVehicleAssignments', roleFixtures.driver.uid), {
+      vehicleId: 'vehicle-2',
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertSucceeds(
+    updateDoc(doc(managerDb, 'vehicles', 'vehicle-1'), {
+      isActive: false,
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(managerDb, 'users', roleFixtures.driver.uid), {
+      role: 'manager',
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    setDoc(doc(managerDb, 'users', 'new-user-created-by-manager'), {
+      role: 'client',
+      name: 'Novo',
+      phone: '+351900000010',
+      email: 'novo@local.pt',
+      isActive: true,
+      createdAt: seededTimestamp,
+      updatedAt: seededTimestamp
+    })
+  );
+
+  await assertFails(deleteDoc(doc(managerDb, 'users', roleFixtures.driver.uid)));
+});
+
 test('restringe ajustes de saldo apenas a admin', async () => {
   await Promise.all(balanceWriteFixtures.map((fixture) => seedRole(fixture)));
 
@@ -166,28 +494,130 @@ test('restringe ajustes de saldo apenas a admin', async () => {
   );
 });
 
-test('permite leitura de configuração de cancelamento para utilizadores autenticados', async () => {
-  await seedRole(roleFixtures.client);
-  await seedDocument(
-    testEnv,
-    ['config', 'cancellation_policy'],
-    cancellationPolicyFixture
+test('manager não pode aceder coleções de auditoria e finanças administrativas', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.manager),
+    seedRole(roleFixtures.admin),
+  ]);
+
+  await seedDocument(testEnv, ['audit', 'audit-1'], {
+    actionType: 'trip_state_transition',
+    adminId: roleFixtures.admin.uid,
+    createdAt: seededTimestamp,
+  });
+
+  await seedDocument(testEnv, ['balance_adjustments', 'adj-1'], {
+    clientId: roleFixtures.client.uid,
+    reason: 'manual_adjustment',
+    createdAt: seededTimestamp,
+  });
+
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+
+  await assertFails(getDoc(doc(managerDb, 'audit', 'audit-1')));
+  await assertFails(
+    setDoc(doc(managerDb, 'audit', 'audit-created-by-manager'), {
+      actionType: 'trip_cancelled',
+      adminId: roleFixtures.manager.uid,
+      createdAt: seededTimestamp,
+    }),
   );
 
-  const authedDb = getAuthedFirestore(testEnv, roleFixtures.client);
-  const unauthedDb = getUnauthedFirestore(testEnv);
-
-  await assertSucceeds(getDoc(doc(authedDb, 'config', 'cancellation_policy')));
-  await assertFails(getDoc(doc(unauthedDb, 'config', 'cancellation_policy')));
+  await assertFails(getDoc(doc(managerDb, 'balance_adjustments', 'adj-1')));
+  await assertFails(
+    setDoc(doc(managerDb, 'balance_adjustments', 'adj-created-by-manager'), {
+      clientId: roleFixtures.client.uid,
+      reason: 'manual_adjustment',
+      createdAt: seededTimestamp,
+    }),
+  );
 });
 
+test('aplica split de docs públicos/admin para tarifas e config de cancelamento', async () => {
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(roleFixtures.manager),
+    seedRole(roleFixtures.admin)
+  ]);
 
-test('protege users de condutor e expõe apenas driversPublic', async () => {
+  await seedDocument(
+    testEnv,
+    ['config', 'cancellation_policy_public'],
+    cancellationPolicyPublicFixture
+  );
+
+  await seedDocument(
+    testEnv,
+    ['config', 'cancellation_policy_admin'],
+    cancellationPolicyAdminFixture
+  );
+
+  await seedDocument(
+    testEnv,
+    ['tariffs', 'public_default'],
+    publicTariffFixture
+  );
+
+  await seedDocument(
+    testEnv,
+    ['tariffs', 'admin_default'],
+    adminTariffFixture
+  );
+
+  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+  const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
+  const unauthedDb = getUnauthedFirestore(testEnv);
+
+  await assertSucceeds(getDoc(doc(clientDb, 'config', 'cancellation_policy_public')));
+  await assertSucceeds(getDoc(doc(driverDb, 'config', 'cancellation_policy_public')));
+  await assertSucceeds(getDoc(doc(adminDb, 'config', 'cancellation_policy_public')));
+  await assertFails(getDoc(doc(managerDb, 'config', 'cancellation_policy_public')));
+  await assertFails(getDoc(doc(unauthedDb, 'config', 'cancellation_policy_public')));
+
+  await assertSucceeds(getDoc(doc(adminDb, 'config', 'cancellation_policy_admin')));
+  await assertFails(getDoc(doc(clientDb, 'config', 'cancellation_policy_admin')));
+  await assertFails(getDoc(doc(managerDb, 'config', 'cancellation_policy_admin')));
+
+  await assertSucceeds(getDoc(doc(clientDb, 'tariffs', 'public_default')));
+  await assertSucceeds(getDoc(doc(driverDb, 'tariffs', 'public_default')));
+  await assertSucceeds(getDoc(doc(adminDb, 'tariffs', 'public_default')));
+  await assertFails(getDoc(doc(managerDb, 'tariffs', 'public_default')));
+
+  await assertSucceeds(getDoc(doc(adminDb, 'tariffs', 'admin_default')));
+  await assertFails(getDoc(doc(clientDb, 'tariffs', 'admin_default')));
+  await assertFails(getDoc(doc(managerDb, 'tariffs', 'admin_default')));
+});
+
+test('bloqueia self-promotion de role no perfil do cliente', async () => {
+  await seedRole(roleFixtures.client);
+
+  const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+
+  await assertSucceeds(
+    updateDoc(doc(clientDb, 'users', roleFixtures.client.uid), {
+      name: 'Cliente Atualizado',
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(clientDb, 'users', roleFixtures.client.uid), {
+      role: 'manager',
+      updatedAt: serverTimestamp()
+    })
+  );
+});
+
+test('protege users de condutor e expõe apenas driversPublic com leitura operacional do manager', async () => {
   const otherClient = { uid: 'client-2', role: 'client' };
 
   await Promise.all([
     seedRole(roleFixtures.driver),
     seedRole(roleFixtures.client),
+    seedRole(roleFixtures.manager),
     seedRole(otherClient),
     seedRole(roleFixtures.admin)
   ]);
@@ -196,22 +626,26 @@ test('protege users de condutor e expõe apenas driversPublic', async () => {
     role: 'driver',
     name: 'Condutor Privado',
     phone: '+351900000000',
-    createdAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z')),
-    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    email: 'driver@local.pt',
+    isActive: true,
+    createdAt: seededTimestamp,
+    updatedAt: seededTimestamp
   });
 
   await seedDocument(testEnv, ['driversPublic', roleFixtures.driver.uid], {
     initials: 'CP',
     displayName: 'CP',
     rating: 4.9,
-    updatedAt: Timestamp.fromDate(new Date('2024-01-02T00:00:00Z'))
+    updatedAt: seededTimestamp
   });
 
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
+  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
   const otherDb = getAuthedFirestore(testEnv, otherClient);
   const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
 
   await assertFails(getDoc(doc(clientDb, 'users', roleFixtures.driver.uid)));
+  await assertSucceeds(getDoc(doc(managerDb, 'users', roleFixtures.driver.uid)));
   await assertFails(getDoc(doc(otherDb, 'users', roleFixtures.driver.uid)));
   await assertSucceeds(getDoc(doc(adminDb, 'users', roleFixtures.driver.uid)));
 

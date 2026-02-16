@@ -23,6 +23,7 @@ import '../../domain/entities/trip_discount_breakdown.dart';
 import '../../domain/entities/trip_surcharge_request.dart';
 import '../../domain/entities/trip_surcharge_status.dart';
 import '../../domain/entities/trip_rating.dart';
+import '../../domain/entities/trip_client_support.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -48,6 +49,11 @@ class TripFirestoreMapper {
       receipt: _mapReceipt(json['receipt']),
       rating: _mapRating(json['rating']),
       unfulfilledReason: json['unfulfilledReason'] as String?,
+      supportNote: json['supportNote'] as String?,
+      supportStatus: json['supportStatus'] as String?,
+      supportUpdatedBy: json['supportUpdatedBy'] as String?,
+      supportUpdatedAt: _mapDate(json['supportUpdatedAt']),
+      clientSupport: _mapClientSupport(json['clientSupport']),
     );
   }
 
@@ -142,6 +148,19 @@ class TripFirestoreMapper {
       return TripVehicleSummary(plate: plate);
     }
     return null;
+  }
+
+  TripClientSupport? _mapClientSupport(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    final map = Map<String, dynamic>.from(value);
+    final displayName = (map['displayName'] as String?)?.trim() ?? '';
+    final phone = (map['phone'] as String?)?.trim() ?? '';
+    if (displayName.isEmpty && phone.isEmpty) {
+      return null;
+    }
+    return TripClientSupport(displayName: displayName, phone: phone);
   }
 
   Map<String, dynamic> _userSummaryToJson(TripUserSummary summary) {
@@ -574,6 +593,8 @@ class TripFirestoreMapper {
     switch (raw) {
       case 'DRIVER':
         return TripCancellationActor.driver;
+      case 'SUPPORT':
+        return TripCancellationActor.support;
       case 'SYSTEM':
         return TripCancellationActor.system;
       case 'CLIENT':
@@ -593,6 +614,8 @@ class TripFirestoreMapper {
         return TripCancellationType.noShow;
       case 'DRIVER':
         return TripCancellationType.driver;
+      case 'SUPPORT_CANCEL':
+        return TripCancellationType.supportCancel;
     }
     throw StateError('cancellation.type inválido: $value');
   }
@@ -603,6 +626,8 @@ class TripFirestoreMapper {
         return 'CLIENT';
       case TripCancellationActor.driver:
         return 'DRIVER';
+      case TripCancellationActor.support:
+        return 'SUPPORT';
       case TripCancellationActor.system:
         return 'SYSTEM';
     }
@@ -618,6 +643,8 @@ class TripFirestoreMapper {
         return 'NO_SHOW';
       case TripCancellationType.driver:
         return 'DRIVER';
+      case TripCancellationType.supportCancel:
+        return 'SUPPORT_CANCEL';
     }
   }
 

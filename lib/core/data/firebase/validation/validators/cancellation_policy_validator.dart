@@ -7,12 +7,18 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
   @override
   String get collectionKey => 'config';
 
+  bool _supportsPath(String path) {
+    return path.endsWith('config/cancellation_policy_public') ||
+        path.endsWith('config/cancellation_policy_admin') ||
+        path.endsWith('config/cancellation_policy');
+  }
+
   @override
   FirestoreValidationResult validateRead(
     String path,
     Map<String, dynamic> data,
   ) {
-    if (!path.endsWith('config/cancellation_policy')) {
+    if (!_supportsPath(path)) {
       return FirestoreValidationResult.valid();
     }
     final builder = FirestoreValidationBuilder(
@@ -33,7 +39,7 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
     Map<String, dynamic> data,
     FirestoreWriteAction action,
   ) {
-    if (!path.endsWith('config/cancellation_policy')) {
+    if (!_supportsPath(path)) {
       return FirestoreValidationResult.valid();
     }
     final builder = FirestoreValidationBuilder(

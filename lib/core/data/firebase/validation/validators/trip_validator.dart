@@ -78,12 +78,17 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalInt(data, 'assignmentAttempts');
     builder.optionalString(data, 'reservationId');
     builder.optionalInt(data, 'finalCostCents');
+    builder.optionalString(data, 'supportNote');
+    builder.optionalString(data, 'supportStatus');
+    builder.optionalString(data, 'supportUpdatedBy');
+    builder.optionalTimestamp(data, 'supportUpdatedAt');
     _validateLocation(builder, data, 'pickup', requireFields: true);
     _validateLocation(builder, data, 'destination', requireFields: true);
     _validateTransportType(builder, data, 'transportType', requireFields: true);
     _validateSummary(builder, data, 'clientSummary');
     _validateSummary(builder, data, 'driverSummary');
     _validateVehicleSummary(builder, data, 'vehicleSummary');
+    _validateClientSupport(builder, data);
     _validatePricingSnapshot(builder, data, requireFields: true);
     _validateMeteringSnapshot(builder, data);
     _validateExtensionStatus(builder, data, isWrite: true);
@@ -130,8 +135,17 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalInt(data, 'assignmentAttempts');
     builder.optionalString(data, 'reservationId');
     builder.optionalInt(data, 'finalCostCents');
+    builder.optionalString(data, 'supportNote');
+    builder.optionalString(data, 'supportStatus');
+    builder.optionalString(data, 'supportUpdatedBy');
+    builder.optionalTimestamp(data, 'supportUpdatedAt');
     final requireCoreFields = action == FirestoreWriteAction.create;
-    _validateLocation(builder, data, 'pickup', requireFields: requireCoreFields);
+    _validateLocation(
+      builder,
+      data,
+      'pickup',
+      requireFields: requireCoreFields,
+    );
     _validateLocation(
       builder,
       data,
@@ -147,11 +161,8 @@ class TripValidator implements FirestoreCollectionValidator {
     _validateSummary(builder, data, 'clientSummary');
     _validateSummary(builder, data, 'driverSummary');
     _validateVehicleSummary(builder, data, 'vehicleSummary');
-    _validatePricingSnapshot(
-      builder,
-      data,
-      requireFields: requireCoreFields,
-    );
+    _validateClientSupport(builder, data);
+    _validatePricingSnapshot(builder, data, requireFields: requireCoreFields);
     _validateMeteringSnapshot(builder, data);
     _validateExtensionStatus(builder, data, isWrite: true);
     _validateCancellation(builder, data);
@@ -263,6 +274,18 @@ class TripValidator implements FirestoreCollectionValidator {
       return;
     }
     builder.optionalString(summary, 'plate');
+  }
+
+  void _validateClientSupport(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final clientSupport = builder.optionalMap(data, 'clientSupport');
+    if (clientSupport == null) {
+      return;
+    }
+    builder.optionalString(clientSupport, 'displayName');
+    builder.optionalString(clientSupport, 'phone');
   }
 
   void _validatePricingSnapshot(

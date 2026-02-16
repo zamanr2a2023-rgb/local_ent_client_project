@@ -11,7 +11,7 @@ class CurrentTariffRepositoryImpl implements CurrentTariffRepository {
 
   final TariffRepository _tariffRepository;
 
-  static const String _defaultTariffId = 'default';
+  static const String _defaultTariffId = 'public_default';
 
   @override
   Future<Tariff> fetchCurrentTariff() async {

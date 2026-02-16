@@ -11,7 +11,7 @@ class TripCancellationSettingsRepositoryImpl
 
   final FirestoreService _firestoreService;
 
-  static const String _settingsPath = 'config/cancellation_policy';
+  static const String _settingsPath = 'config/cancellation_policy_public';
 
   @override
   Future<TripCancellationSettings> fetchSettings() async {
@@ -36,15 +36,18 @@ class TripCancellationSettingsRepositoryImpl
   TripCancellationSettings _mapSettings(Map<String, dynamic> json) {
     return TripCancellationSettings(
       preArrivalFee: Money.fromJson(
-        json['preArrivalFee'] ?? {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        json['preArrivalFee'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
         fieldName: 'preArrivalFee',
       ),
       postArrivalFee: Money.fromJson(
-        json['postArrivalFee'] ?? {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        json['postArrivalFee'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
         fieldName: 'postArrivalFee',
       ),
       noShowFee: Money.fromJson(
-        json['noShowFee'] ?? {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        json['noShowFee'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
         fieldName: 'noShowFee',
       ),
       noShowMinutes: json['noShowMinutes'] as int? ?? 10,

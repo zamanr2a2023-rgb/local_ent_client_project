@@ -23,6 +23,11 @@ import {
   evaluateEventReminder,
 } from "./eventReminderEvaluator";
 import { buildTripCriticalCallables } from "./tripCriticalCallables";
+import {
+  assertCallerIsAdmin,
+  resolveCallerRole,
+  requireAuthenticatedUid,
+} from "./rbac_role_resolver";
 
 // Start writing functions
 // https://firebase.google.com/docs/functions/typescript
@@ -349,6 +354,22 @@ function parseTimestampToDate(value: unknown): Date | null {
   return null;
 }
 
+type ClientSupportSnapshot = {
+  displayName: string;
+  phone: string;
+};
+
+async function fetchClientSupportSnapshot(
+  clientId: string,
+): Promise<ClientSupportSnapshot> {
+  const userSnapshot = await firestore.doc(`users/${clientId}`).get();
+  const userData = userSnapshot.data() ?? {};
+  const displayName =
+    typeof userData.name === "string" ? userData.name.trim() : "";
+  const phone = typeof userData.phone === "string" ? userData.phone.trim() : "";
+  return { displayName, phone };
+}
+
 function parseTripEligibilitySnapshot(
   data: FirebaseFirestore.DocumentData | undefined,
 ): TripEligibilitySnapshot {
@@ -488,6 +509,7 @@ export const requestTrip = onCall(
       throwLimitExceededError(projectedDetails);
     }
 
+    const clientSupport = await fetchClientSupportSnapshot(clientId);
     const tripPayload = buildTripCreatePayload({
       clientId,
       pickup: tripData.pickup as TripLocationPayload,
@@ -498,6 +520,7 @@ export const requestTrip = onCall(
       assignedDriverId: (tripData.assignedDriverId as string) ?? null,
       vehicleId: (tripData.vehicleId as string) ?? null,
       status: "REQUESTED",
+      extra: { clientSupport },
     });
     enforceTripCreatePayload({
       payload: tripPayload,
@@ -533,10 +556,7 @@ export const adminDeleteUser = onCall(
     region: "europe-southwest1",
   },
   async (request) => {
-    if (!request.auth?.uid) {
-      logger.warn("Admin delete user rejected: unauthenticated.");
-      throw new HttpsError("unauthenticated", "Autenticação necessária.");
-    }
+    const requesterId = requireAuthenticatedUid(request.auth);
 
     const data = request.data as Record<string, unknown> | null;
     const targetUserId = data?.userId;
@@ -544,16 +564,11 @@ export const adminDeleteUser = onCall(
       throw new HttpsError("invalid-argument", "Utilizador inválido.");
     }
 
-    const adminSnapshot = await firestore
-      .doc(`users/${request.auth.uid}`)
-      .get();
-    const adminRole = adminSnapshot.data()?.role?.toString();
-    if (adminRole !== "admin") {
-      logger.warn("Admin delete user rejected: not admin.", {
-        requesterId: request.auth.uid,
-      });
-      throw new HttpsError("permission-denied", "Permissões insuficientes.");
-    }
+    const callerRole = await resolveCallerRole({
+      firestore,
+      auth: request.auth,
+    });
+    assertCallerIsAdmin(callerRole);
 
     const trimmedUserId = targetUserId.trim();
     try {
@@ -588,7 +603,7 @@ export const adminDeleteUser = onCall(
 
     logger.info("Admin deleted user.", {
       trimmedUserId,
-      requesterId: request.auth.uid,
+      requesterId,
     });
 
     return { userId: trimmedUserId };
@@ -1048,10 +1063,7 @@ export const finalizeTripOnCompletion = onDocumentUpdated(
 export const retryTripPayment = onCall(
   CALLABLE_RUNTIME_OPTIONS,
   async (request) => {
-    if (!request.auth?.uid) {
-      logger.warn("Retry trip payment rejected: unauthenticated.");
-      throw new HttpsError("unauthenticated", "Autenticação necessária.");
-    }
+    const requesterId = requireAuthenticatedUid(request.auth);
 
     const data = request.data as Record<string, unknown> | null;
     const tripId = typeof data?.tripId === "string" ? data?.tripId.trim() : "";
@@ -1073,10 +1085,11 @@ export const retryTripPayment = onCall(
       );
     }
 
-    const requesterId = request.auth.uid;
-    const requesterSnapshot = await firestore.doc(`users/${requesterId}`).get();
-    const requesterRole = requesterSnapshot.data()?.role?.toString();
-    const isAdmin = requesterRole === "admin";
+    const callerRole = await resolveCallerRole({
+      firestore,
+      auth: request.auth,
+    });
+    const isAdmin = callerRole === "admin";
     if (!isAdmin && requesterId !== clientId) {
       logger.warn("Retry trip payment rejected: not authorized.", {
         tripId,
@@ -3040,7 +3053,7 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
       premium: 1.5,
     },
   };
-  const snapshot = await firestore.doc("tariffs/default").get();
+  const snapshot = await firestore.doc("tariffs/public_default").get();
   const data = snapshot.data();
   if (!data) {
     logger.warn("Tariff snapshot missing, using fallback.");
@@ -3048,17 +3061,43 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
   }
 
   const multipliers = parseMultiplierMap(data.multipliers);
+  const baseMinor = resolveMinorAmount(data.base, data.baseCents, fallback.baseCents);
+  const perKmMinor = resolveMinorAmount(data.perKm, data.perKmCents, fallback.perKmCents);
+  const perMinMinor = resolveMinorAmount(
+    data.perMinute,
+    data.perMinCents,
+    fallback.perMinCents,
+  );
+  const perWaitMinMinor = resolveMinorAmount(
+    data.perWaitMinute,
+    data.perWaitMinCents,
+    fallback.perWaitMinCents,
+  );
   return {
-    baseCents: parseNumber(data.baseCents, fallback.baseCents),
-    perKmCents: parseNumber(data.perKmCents, fallback.perKmCents),
-    perMinCents: parseNumber(data.perMinCents, fallback.perMinCents),
-    perWaitMinCents: parseNumber(
-      data.perWaitMinCents,
-      fallback.perWaitMinCents,
-    ),
+    baseCents: baseMinor,
+    perKmCents: perKmMinor,
+    perMinCents: perMinMinor,
+    perWaitMinCents: perWaitMinMinor,
     multipliers:
       Object.keys(multipliers).length > 0 ? multipliers : fallback.multipliers,
   };
+}
+
+function resolveMinorAmount(
+  moneyPayload: unknown,
+  legacyMinor: unknown,
+  fallback: number,
+): number {
+  if (moneyPayload && typeof moneyPayload === "object") {
+    const amountMinor = (moneyPayload as Record<string, unknown>).amountMinor;
+    if (typeof amountMinor === "number" && !Number.isNaN(amountMinor)) {
+      return amountMinor;
+    }
+  }
+  if (typeof legacyMinor === "number" && !Number.isNaN(legacyMinor)) {
+    return legacyMinor;
+  }
+  return fallback;
 }
 
 function estimateTripTotalCents(params: {
@@ -3120,6 +3159,7 @@ async function createTripFromReservation(params: {
     ...tariffSnapshot,
     estimatedTotalCents,
   };
+  const clientSupport = await fetchClientSupportSnapshot(clientId);
 
   const tripPayload = buildTripCreatePayload({
     clientId,
@@ -3137,6 +3177,7 @@ async function createTripFromReservation(params: {
     vehicleId,
     status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
     extra: {
+      clientSupport,
       reservationId,
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     },

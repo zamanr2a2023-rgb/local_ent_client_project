@@ -41,9 +41,7 @@ abstract class TripRepository {
     required TripMeteringSnapshot snapshot,
   });
 
-  Future<void> requestTripExtension({
-    required String tripId,
-  });
+  Future<void> requestTripExtension({required String tripId});
 
   Future<void> respondTripExtension({
     required String tripId,
@@ -76,6 +74,20 @@ abstract class TripRepository {
   Future<List<Trip>> fetchTripsForDriver({
     required String driverId,
     TripDateRange? dateRange,
+  });
+
+  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange});
+
+  Future<void> updateTripSupport({
+    required String tripId,
+    String? supportNote,
+    String? supportStatus,
+    required String supportUpdatedBy,
+  });
+
+  Future<void> cancelTripByManagerSupport({
+    required String tripId,
+    required String reason,
   });
 
   Future<void> submitTripRating({

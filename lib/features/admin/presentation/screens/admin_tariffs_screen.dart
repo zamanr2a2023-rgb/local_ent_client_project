@@ -79,22 +79,24 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(adminTariffControllerProvider);
 
-    ref.listen<AdminTariffState>(adminTariffControllerProvider,
-        (previous, next) {
+    ref.listen<AdminTariffState>(adminTariffControllerProvider, (
+      previous,
+      next,
+    ) {
       if (previous?.status == next.status) {
         return;
       }
       if (next.status == AdminTariffStatus.success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.adminTariffsSaveSuccess)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.adminTariffsSaveSuccess)));
         ref.read(adminTariffControllerProvider.notifier).resetStatus();
       }
       if (next.status == AdminTariffStatus.error &&
           next.errorMessage == 'save_failed') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.adminTariffsSaveError)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.adminTariffsSaveError)));
         ref.read(adminTariffControllerProvider.notifier).resetStatus();
       }
     });
@@ -108,9 +110,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.adminTariffsTitle),
-        actions: [
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
         child: state.isLoading
@@ -120,10 +120,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.adminTariffsTitle,
-                      style: AppTypography.headline,
-                    ),
+                    Text(l10n.adminTariffsTitle, style: AppTypography.headline),
                     const SizedBox(height: AppSpacing.s8),
                     Text(
                       l10n.adminTariffsDescription,
@@ -183,7 +180,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     const SizedBox(height: AppSpacing.s24),
                     _SectionHeader(
                       title: l10n.adminTariffsMultiplierSectionTitle,
-                      description: l10n.adminTariffsMultiplierSectionDescription,
+                      description:
+                          l10n.adminTariffsMultiplierSectionDescription,
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     _MultiplierCard(
@@ -201,24 +199,29 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                             spacing: AppSpacing.s8,
                             runSpacing: AppSpacing.s8,
                             children: _weekdayOptions()
-                                .map((option) => FilterChip(
-                                      label: Text(option.label),
-                                      selected: _selectedWeekdays
-                                          .contains(option.weekday),
-                                      onSelected: _dayMultiplierEnabled
-                                          ? (selected) {
-                                              setState(() {
-                                                if (selected) {
-                                                  _selectedWeekdays
-                                                      .add(option.weekday);
-                                                } else {
-                                                  _selectedWeekdays
-                                                      .remove(option.weekday);
-                                                }
-                                              });
-                                            }
-                                          : null,
-                                    ))
+                                .map(
+                                  (option) => FilterChip(
+                                    label: Text(option.label),
+                                    selected: _selectedWeekdays.contains(
+                                      option.weekday,
+                                    ),
+                                    onSelected: _dayMultiplierEnabled
+                                        ? (selected) {
+                                            setState(() {
+                                              if (selected) {
+                                                _selectedWeekdays.add(
+                                                  option.weekday,
+                                                );
+                                              } else {
+                                                _selectedWeekdays.remove(
+                                                  option.weekday,
+                                                );
+                                              }
+                                            });
+                                          }
+                                        : null,
+                                  ),
+                                )
                                 .toList(),
                           ),
                           const SizedBox(height: AppSpacing.s16),
@@ -246,8 +249,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                             children: [
                               Expanded(
                                 child: _TimePickerField(
-                                  label:
-                                      l10n.adminTariffsTimeRangeStartLabel,
+                                  label: l10n.adminTariffsTimeRangeStartLabel,
                                   time: _timeRangeStart,
                                   onSelect: _timeMultiplierEnabled
                                       ? _selectTimeRangeStart
@@ -368,8 +370,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     _perKmController.text = tariff.perKmCents.toString();
     _perMinController.text = tariff.perMinCents.toString();
     _perWaitMinController.text = tariff.perWaitMinCents.toString();
-    _lateCancellationController.text =
-        tariff.penaltyFees.lateCancellationCents.toString();
+    _lateCancellationController.text = tariff.penaltyFees.lateCancellationCents
+        .toString();
     _noShowController.text = tariff.penaltyFees.noShowCents.toString();
     final dayRule = _findRule(tariff, TariffMultiplierType.dayOfWeek);
     if (dayRule != null) {
@@ -449,8 +451,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       _holidayDates = <DateTime>{
         ..._holidayDates,
         DateTime(selected.year, selected.month, selected.day),
-      }.toList()
-        ..sort();
+      }.toList()..sort();
     });
   }
 
@@ -539,21 +540,26 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     }
 
     final tariff = Tariff(
-      id: currentTariff?.id ?? 'default',
+      id: currentTariff?.id ?? 'admin_default',
       base: Money(amountMinor: base, currency: CurrencyCode.eur),
       perKm: Money(amountMinor: perKm, currency: CurrencyCode.eur),
       perMinute: Money(amountMinor: perMin, currency: CurrencyCode.eur),
       perWaitMinute: Money(amountMinor: perWait, currency: CurrencyCode.eur),
       penaltyFees: TariffPenaltyFees(
-        lateCancellation: Money(amountMinor: lateCancellation, currency: CurrencyCode.eur),
+        lateCancellation: Money(
+          amountMinor: lateCancellation,
+          currency: CurrencyCode.eur,
+        ),
         noShow: Money(amountMinor: noShow, currency: CurrencyCode.eur),
       ),
       multiplierRules: rules,
       createdAt: currentTariff?.createdAt,
       updatedAt: currentTariff?.updatedAt,
     );
-    developer.log('A submeter tarifário atualizado.',
-        name: 'AdminTariffsScreen');
+    developer.log(
+      'A submeter tarifário atualizado.',
+      name: 'AdminTariffsScreen',
+    );
     ref.read(adminTariffControllerProvider.notifier).saveTariff(tariff);
   }
 
@@ -635,12 +641,7 @@ class _MultiplierCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.title,
-                ),
-              ),
+              Expanded(child: Text(title, style: AppTypography.title)),
               Switch(
                 value: enabled,
                 onChanged: onToggle,
@@ -651,10 +652,7 @@ class _MultiplierCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s8),
           AbsorbPointer(
             absorbing: !enabled,
-            child: Opacity(
-              opacity: enabled ? 1 : 0.5,
-              child: child,
-            ),
+            child: Opacity(opacity: enabled ? 1 : 0.5, child: child),
           ),
         ],
       ),
@@ -690,9 +688,7 @@ class _TimePickerField extends StatelessWidget {
           Text(label, style: AppTypography.bodySmall),
           const SizedBox(height: AppSpacing.s4),
           Text(
-            time == null
-                ? '--:--'
-                : time!.format(context),
+            time == null ? '--:--' : time!.format(context),
             style: AppTypography.body,
           ),
         ],
@@ -733,15 +729,13 @@ class _HolidayList extends StatelessWidget {
                   ),
                 ]
               : dates
-                  .map(
-                    (date) => Chip(
-                      label: Text(formatter.format(date)),
-                      onDeleted: enabled
-                          ? () => onRemove?.call(date)
-                          : null,
-                    ),
-                  )
-                  .toList(),
+                    .map(
+                      (date) => Chip(
+                        label: Text(formatter.format(date)),
+                        onDeleted: enabled ? () => onRemove?.call(date) : null,
+                      ),
+                    )
+                    .toList(),
         ),
         const SizedBox(height: AppSpacing.s12),
         OutlinedButton.icon(

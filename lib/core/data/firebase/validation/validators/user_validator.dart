@@ -7,7 +7,7 @@ class UserValidator implements FirestoreCollectionValidator {
   @override
   String get collectionKey => 'users';
 
-  static const _allowedRoles = <String>{'client', 'driver', 'admin'};
+  static const _allowedRoles = <String>{'client', 'driver', 'manager', 'admin'};
 
   @override
   FirestoreValidationResult validateRead(
