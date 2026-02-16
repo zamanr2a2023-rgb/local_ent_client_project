@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +64,7 @@ class _DriverActiveTripScreenState
       }
       _hasRedirected = true;
       final currentRoute = ModalRoute.of(context)?.settings.name;
-      if (currentRoute == '/driver/home') {
+      if (currentRoute == AppRoutes.driverHome) {
         return;
       }
       developer.log(
@@ -71,7 +72,7 @@ class _DriverActiveTripScreenState
         name: 'DriverActiveTripScreen',
         level: 1000,
       );
-      Navigator.of(context).pushReplacementNamed('/driver/home');
+      Navigator.of(context).pushReplacementNamed(AppRoutes.driverHome);
     });
 
     ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (
@@ -115,7 +116,7 @@ class _DriverActiveTripScreenState
                       )
                       .state =
                   true;
-              Navigator.of(context).pushReplacementNamed('/driver/home');
+              Navigator.of(context).pushReplacementNamed(AppRoutes.driverHome);
             },
           ),
           SettingsActionButton(tooltip: l10n.settingsAction),

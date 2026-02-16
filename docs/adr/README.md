@@ -11,3 +11,4 @@
 - `docs/adr/0009-functions-runtime-tiering.md` - Tiering de runtime para reduzir custo baseline e preservar latência crítica.
 - `docs/adr/0010-callable-idempotency-policy.md` - Política canónica de idempotência para callables críticas de transição e financeiro.
 - `docs/adr/0011-unified-app-logging-layer.md` - Camada única de logging com níveis por ambiente, sampling e campos de correlação.
+- `docs/adr/0012-centralized-typed-routes.md` - Catálogo único de rotas, helpers tipados para detalhes de viagem e check anti-literais.

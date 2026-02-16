@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ class RoleRouteGuard extends ConsumerWidget {
       }
       Navigator.of(
         context,
-      ).pushNamedAndRemoveUntil('/role-router', (route) => false);
+      ).pushNamedAndRemoveUntil(AppRoutes.roleRouter, (route) => false);
     });
   }
 }

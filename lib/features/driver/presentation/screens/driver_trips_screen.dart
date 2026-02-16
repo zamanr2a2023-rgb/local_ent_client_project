@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -24,9 +25,7 @@ class DriverTripsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.driverTripsTitle),
-        actions: [
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: _buildBody(context, ref, state),
     );
@@ -92,16 +91,13 @@ class DriverTripsScreen extends ConsumerWidget {
                 AppSpacing.s24,
               ),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final trip = state.trips[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                      child: _TripCard(trip: trip),
-                    );
-                  },
-                  childCount: state.trips.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final trip = state.trips[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                    child: _TripCard(trip: trip),
+                  );
+                }, childCount: state.trips.length),
               ),
             ),
           if (state.trips.isNotEmpty)
@@ -286,7 +282,7 @@ class _TripCard extends StatelessWidget {
             'A abrir detalhe da viagem ${trip.id}.',
             name: 'DriverTripsScreen',
           );
-          Navigator.of(context).pushNamed('/driver/trips/${trip.id}');
+          Navigator.of(context).pushNamed(AppRoutes.driverTripDetail(trip.id));
         },
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.s16),
@@ -382,19 +378,16 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: AppColors.brand,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(color: AppColors.brand),
       ),
     );
   }
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.title,
-    required this.description,
-  });
+  const _EmptyState({required this.title, required this.description});
 
   final String title;
   final String description;
@@ -428,10 +421,7 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

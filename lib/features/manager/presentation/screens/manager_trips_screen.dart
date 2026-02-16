@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,7 +75,9 @@ class ManagerTripsScreen extends ConsumerWidget {
                 'A abrir detalhe operacional ${trip.id}.',
                 name: 'ManagerTripsScreen',
               );
-              Navigator.of(context).pushNamed('/manager/trips/${trip.id}');
+              Navigator.of(
+                context,
+              ).pushNamed(AppRoutes.managerTripDetail(trip.id));
             },
           );
         },

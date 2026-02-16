@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,9 +103,9 @@ class _ClientReservationFormScreenState
                     onTap: actionState.isSubmitting
                         ? null
                         : () {
-                            Navigator.of(context).pushNamed(
-                              '/client/reservations/pickup',
-                            );
+                            Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.clientReservationsPickup);
                           },
                   ),
                   ListTile(
@@ -118,7 +119,7 @@ class _ClientReservationFormScreenState
                         ? null
                         : () {
                             Navigator.of(context).pushNamed(
-                              '/client/reservations/destination',
+                              AppRoutes.clientReservationsDestination,
                             );
                           },
                   ),
@@ -132,9 +133,9 @@ class _ClientReservationFormScreenState
                     onTap: actionState.isSubmitting
                         ? null
                         : () {
-                            Navigator.of(context).pushNamed(
-                              '/client/reservations/transport',
-                            );
+                            Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.clientReservationsTransport);
                           },
                   ),
                 ],
@@ -176,10 +177,7 @@ class _ClientReservationFormScreenState
     );
   }
 
-  Future<void> _pickDateTime(
-    BuildContext context,
-    DateTime scheduledAt,
-  ) async {
+  Future<void> _pickDateTime(BuildContext context, DateTime scheduledAt) async {
     final now = DateTime.now();
     final date = await showDatePicker(
       context: context,
@@ -254,9 +252,7 @@ class _ClientReservationFormScreenState
       }
       final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Reserva criada.')),
-      );
+      messenger.showSnackBar(const SnackBar(content: Text('Reserva criada.')));
     } else {
       final failure = ref.read(reservationActionProvider).failure;
       if (failure != null) {
@@ -267,9 +263,7 @@ class _ClientReservationFormScreenState
           name: 'ClientReservationFormScreen',
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Não foi possível criar a reserva.'),
-          ),
+          const SnackBar(content: Text('Não foi possível criar a reserva.')),
         );
       }
     }
@@ -288,9 +282,9 @@ class _ClientReservationFormScreenState
       'Falha ao submeter reserva: $failure.',
       name: 'ClientReservationFormScreen',
     );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Reservation? _buildUpdatedReservation(ReservationDraft? draft) {
@@ -324,9 +318,6 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: Theme.of(context).textTheme.titleMedium,
-    );
+    return Text(label, style: Theme.of(context).textTheme.titleMedium);
   }
 }
