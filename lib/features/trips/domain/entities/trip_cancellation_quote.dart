@@ -14,7 +14,7 @@ class TripCancellationQuote {
 
   bool get isFree => fee.amountMinor == 0;
 
-  int get feeCents => fee.amountMinor;
+  int get feeMinor => fee.amountMinor;
 
   const TripCancellationQuote.driver()
     : type = TripCancellationType.driver,

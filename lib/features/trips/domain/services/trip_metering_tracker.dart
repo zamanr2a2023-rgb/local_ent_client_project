@@ -308,7 +308,7 @@ class TripMeteringTracker {
     final now = DateTime.now();
     final totalWaitMinutes = _computeWaitMinutes(now);
     final totalTripMinutes = _computeTripMinutes(now);
-    final estimatedCostCents = _estimateCost(
+    final estimatedCostMinor = _estimateCost(
       trip,
       totalWaitMinutes: totalWaitMinutes,
       totalTripMinutes: totalTripMinutes,
@@ -318,7 +318,7 @@ class TripMeteringTracker {
       totalMinutes: totalTripMinutes,
       totalWaitMinutes: totalWaitMinutes,
       totalDistanceKm: _totalDistanceKm,
-      estimatedCostCents: estimatedCostCents,
+      estimatedCostMinor: estimatedCostMinor,
       activeMultiplierId: _activeMultiplierId,
       lastUpdatedAt: now,
     );
@@ -376,7 +376,7 @@ class TripMeteringTracker {
     }
     final activeMultiplierId =
         _activeMultiplierId ?? _resolveFallbackMultiplierId(trip);
-    final estimatedCostCents = _estimateCost(
+    final estimatedCostMinor = _estimateCost(
       trip,
       totalWaitMinutes: resolvedWaitMinutes,
       totalTripMinutes: resolvedTripMinutes,
@@ -386,7 +386,7 @@ class TripMeteringTracker {
       totalMinutes: resolvedTripMinutes,
       totalWaitMinutes: resolvedWaitMinutes,
       totalDistanceKm: resolvedDistanceKm,
-      estimatedCostCents: estimatedCostCents,
+      estimatedCostMinor: estimatedCostMinor,
       activeMultiplierId: activeMultiplierId,
       lastUpdatedAt: now,
     );
@@ -488,10 +488,10 @@ class TripMeteringTracker {
     required double totalDistanceKm,
   }) {
     final pricing = trip.pricingSnapshot;
-    final base = pricing.baseCents;
-    final perKm = (pricing.perKmCents * totalDistanceKm).round();
-    final perMin = pricing.perMinCents * totalTripMinutes;
-    final perWaitMin = pricing.perWaitMinCents * totalWaitMinutes;
+    final base = pricing.baseMinor;
+    final perKm = (pricing.perKmMinor * totalDistanceKm).round();
+    final perMin = pricing.perMinuteMinor * totalTripMinutes;
+    final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
     final penalties = 0;
     final multiplier =
         pricing.appliedMultiplierId != null || pricing.appliedMultiplier != 1.0

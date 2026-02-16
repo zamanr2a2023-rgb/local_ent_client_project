@@ -154,16 +154,16 @@ class _DriverActiveTripScreenState
 }
 
 String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {
-  switch (state) {
-    case TripState.cancelledByClient:
-      return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
-    case TripState.cancelledByDriver:
-      return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
-    case TripState.noShow:
-      return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
-    default:
-      return null;
+  if (state == TripState.cancelledByClient) {
+    return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
   }
+  if (state == TripState.cancelledByDriver) {
+    return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
+  }
+  if (state == TripState.noShow) {
+    return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
+  }
+  return null;
 }
 
 class _DriverTripRedirectLoading extends StatelessWidget {
@@ -361,7 +361,7 @@ void _handleDriverSurcharge(
                   }
                   Navigator.of(context).pop();
                   controller.proposeSurcharge(
-                    amountCents: (amountValue! * 100).round(),
+                    amountMinor: (amountValue! * 100).round(),
                     reason: reason,
                   );
                 },

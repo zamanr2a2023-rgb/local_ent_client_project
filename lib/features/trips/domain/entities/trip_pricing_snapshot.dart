@@ -29,11 +29,11 @@ class TripPricingSnapshot {
     this.estimatedTotal,
   });
 
-  int get baseCents => base.amountMinor;
-  int get perKmCents => perKm.amountMinor;
-  int get perMinCents => perMinute.amountMinor;
-  int get perWaitMinCents => perWaitMinute.amountMinor;
-  int get lateCancellationFeeCents => lateCancellationFee.amountMinor;
-  int get noShowFeeCents => noShowFee.amountMinor;
-  int? get estimatedTotalCents => estimatedTotal?.amountMinor;
+  int get baseMinor => base.amountMinor;
+  int get perKmMinor => perKm.amountMinor;
+  int get perMinuteMinor => perMinute.amountMinor;
+  int get perWaitMinuteMinor => perWaitMinute.amountMinor;
+  int get lateCancellationFeeMinor => lateCancellationFee.amountMinor;
+  int get noShowFeeMinor => noShowFee.amountMinor;
+  int? get estimatedTotalMinor => estimatedTotal?.amountMinor;
 }

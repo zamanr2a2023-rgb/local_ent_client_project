@@ -34,7 +34,7 @@ class UserValidator implements FirestoreCollectionValidator {
     builder.optionalNum(data, 'discountPercentGlobal');
     builder.optionalNum(data, 'discountPercentByTime');
     builder.optionalNum(data, 'discountPercentByDistance');
-    builder.optionalInt(data, 'discountFixedCents');
+    _validateMoney(builder, data, 'discountFixed');
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
@@ -68,10 +68,23 @@ class UserValidator implements FirestoreCollectionValidator {
     builder.optionalNum(data, 'discountPercentGlobal');
     builder.optionalNum(data, 'discountPercentByTime');
     builder.optionalNum(data, 'discountPercentByDistance');
-    builder.optionalInt(data, 'discountFixedCents');
+    _validateMoney(builder, data, 'discountFixed');
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
+  }
+
+  void _validateMoney(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key,
+  ) {
+    final money = builder.optionalMap(data, key);
+    if (money == null) {
+      return;
+    }
+    builder.optionalInt(money, 'amountMinor');
+    builder.optionalNonEmptyString(money, 'currency');
   }
 
   void _validateRole(

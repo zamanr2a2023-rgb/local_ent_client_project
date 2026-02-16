@@ -85,17 +85,13 @@ class _ClientReservationDestinationScreenState
           : PlaceMapPanel(
               placeDetails: state.selectedPlace!,
               mapTarget: _mapTarget,
-              onMapCreated: _handleMapCreated,
+              onMapCreated: (controller) => _mapController = controller,
               onCameraMove: _handleCameraMove,
               onCameraIdle: () => _handleCameraIdle(state),
               onConfirm: () => _handleConfirm(state.selectedPlace!),
               confirmLabel: 'Confirmar destino',
             ),
     );
-  }
-
-  void _handleMapCreated(GoogleMapController controller) {
-    _mapController = controller;
   }
 
   void _handleCameraMove(CameraPosition position) {

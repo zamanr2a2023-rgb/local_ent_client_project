@@ -366,13 +366,13 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   }
 
   void _populateForm(Tariff tariff) {
-    _baseController.text = tariff.baseCents.toString();
-    _perKmController.text = tariff.perKmCents.toString();
-    _perMinController.text = tariff.perMinCents.toString();
-    _perWaitMinController.text = tariff.perWaitMinCents.toString();
-    _lateCancellationController.text = tariff.penaltyFees.lateCancellationCents
+    _baseController.text = tariff.baseMinor.toString();
+    _perKmController.text = tariff.perKmMinor.toString();
+    _perMinController.text = tariff.perMinuteMinor.toString();
+    _perWaitMinController.text = tariff.perWaitMinuteMinor.toString();
+    _lateCancellationController.text = tariff.penaltyFees.lateCancellationMinor
         .toString();
-    _noShowController.text = tariff.penaltyFees.noShowCents.toString();
+    _noShowController.text = tariff.penaltyFees.noShowMinor.toString();
     final dayRule = _findRule(tariff, TariffMultiplierType.dayOfWeek);
     if (dayRule != null) {
       _dayMultiplierEnabled = true;

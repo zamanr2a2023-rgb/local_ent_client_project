@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../entities/trip.dart';
 import '../entities/trip_state.dart';
 import '../entities/trip_surcharge_status.dart';
@@ -13,7 +14,7 @@ class ProposeTripSurcharge {
   Future<void> call({
     required Trip trip,
     required String driverId,
-    required int amountCents,
+    required Money amount,
     required String reason,
   }) async {
     if (trip.state == TripState.chargeApplied) {
@@ -23,7 +24,7 @@ class ProposeTripSurcharge {
       );
       throw StateError('Trip já cobrada');
     }
-    if (amountCents <= 0 || reason.trim().isEmpty) {
+    if (amount.amountMinor <= 0 || reason.trim().isEmpty) {
       developer.log(
         'Dados inválidos para sobretaxa.',
         name: 'ProposeTripSurcharge',
@@ -45,7 +46,7 @@ class ProposeTripSurcharge {
     await _tripRepository.proposeTripSurcharge(
       trip: trip,
       driverId: driverId,
-      amountCents: amountCents,
+      amount: amount,
       reason: reason.trim(),
     );
   }

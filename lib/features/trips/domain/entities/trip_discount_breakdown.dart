@@ -2,22 +2,22 @@ class TripDiscountBreakdown {
   final double? discountPercentGlobal;
   final double? discountPercentByTime;
   final double? discountPercentByDistance;
-  final int? discountFixedCents;
-  final int discountGlobalCents;
-  final int discountTimeCents;
-  final int discountDistanceCents;
-  final int discountFixedCentsApplied;
-  final int discountTotalCents;
+  final int? discountFixedMinor;
+  final int discountGlobalMinor;
+  final int discountTimeMinor;
+  final int discountDistanceMinor;
+  final int discountFixedMinorApplied;
+  final int discountTotalMinor;
 
   const TripDiscountBreakdown({
     this.discountPercentGlobal,
     this.discountPercentByTime,
     this.discountPercentByDistance,
-    this.discountFixedCents,
-    required this.discountGlobalCents,
-    required this.discountTimeCents,
-    required this.discountDistanceCents,
-    required this.discountFixedCentsApplied,
-    required this.discountTotalCents,
+    this.discountFixedMinor,
+    required this.discountGlobalMinor,
+    required this.discountTimeMinor,
+    required this.discountDistanceMinor,
+    required this.discountFixedMinorApplied,
+    required this.discountTotalMinor,
   });
 }

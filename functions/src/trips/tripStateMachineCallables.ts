@@ -35,6 +35,12 @@ const CALLABLE_RUNTIME_OPTIONS = {
   concurrency: 40,
 };
 const TRIP_EVENT_TTL_DAYS = 90;
+const OPERATION_CURRENCY_CODE = "EUR";
+
+type MoneyPayload = {
+  amountMinor: number;
+  currency: string;
+};
 
 const TRIP_STATE_MACHINE: Record<string, ReadonlySet<string>> = {
   REQUESTED: new Set([
@@ -149,6 +155,56 @@ function parseTripId(data: Record<string, unknown> | null): string {
     throw new HttpsError("invalid-argument", "Viagem inválida.");
   }
   return tripId;
+}
+
+function isMoneyPayload(value: unknown): value is MoneyPayload {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const payload = value as Record<string, unknown>;
+  return (
+    typeof payload.amountMinor === "number" &&
+    typeof payload.currency === "string" &&
+    payload.currency.trim().length > 0
+  );
+}
+
+function parseRequiredMoneyPayload(value: unknown, fieldName: string): MoneyPayload {
+  if (!isMoneyPayload(value)) {
+    throw new HttpsError(
+      "invalid-argument",
+      `${fieldName} inválido. Use o contrato Money { amountMinor, currency }.`,
+    );
+  }
+  return {
+    amountMinor: value.amountMinor,
+    currency: value.currency.trim().toUpperCase(),
+  };
+}
+
+function assertOperationCurrency(value: MoneyPayload, fieldName: string): void {
+  if (value.currency !== OPERATION_CURRENCY_CODE) {
+    throw new HttpsError(
+      "invalid-argument",
+      `${fieldName}.currency inválida.`,
+      {
+        reason: "CURRENCY_MISMATCH",
+        fieldName,
+        expectedCurrency: OPERATION_CURRENCY_CODE,
+        receivedCurrency: value.currency,
+      },
+    );
+  }
+}
+
+function parseStoredMoneyPayload(value: unknown): MoneyPayload | null {
+  if (!isMoneyPayload(value)) {
+    return null;
+  }
+  return {
+    amountMinor: value.amountMinor,
+    currency: value.currency.trim().toUpperCase(),
+  };
 }
 
 export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) {
@@ -304,9 +360,22 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
             : "CANCELLED_BY_CLIENT";
       const resolvedActor = isSupportCancellation ? "support" : actor;
       const resolvedType = isSupportCancellation ? "support_cancel" : type;
-      const resolvedFeeCents = isSupportCancellation
-        ? 0
-        : (typeof data?.feeCents === "number" ? data.feeCents : 0);
+      if (data?.feeMinor != null) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Parâmetro feeMinor não suportado. Use fee.",
+        );
+      }
+      const resolvedFee = isSupportCancellation
+        ? {
+            amountMinor: 0,
+            currency: OPERATION_CURRENCY_CODE,
+          }
+        : parseRequiredMoneyPayload(data?.fee, "fee");
+      assertOperationCurrency(resolvedFee, "fee");
+      if (resolvedFee.amountMinor < 0) {
+        throw new HttpsError("invalid-argument", "fee.amountMinor inválido.");
+      }
 
       const tripRef = firestore.doc(`trips/${tripId}`);
       const eventRef = firestore.collection("tripEvents").doc(tripId).collection("events").doc();
@@ -357,10 +426,7 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
           cancellation: {
             actor: resolvedActor,
             type: resolvedType,
-            fee: {
-              amountMinor: resolvedFeeCents,
-              currency: "EUR",
-            },
+            fee: resolvedFee,
             reason: cancellationReason,
           },
         };
@@ -386,7 +452,7 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
             status: targetStatus,
             actor: resolvedActor,
             type: resolvedType,
-            feeMinor: resolvedFeeCents,
+            fee: resolvedFee,
           },
         });
         transaction.set(auditRef, auditPayload);
@@ -596,21 +662,26 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
           tripData.manualSurcharge && typeof tripData.manualSurcharge === "object"
             ? (tripData.manualSurcharge as Record<string, unknown>)
             : {};
-        const currentSurchargeAmountMinor =
-          currentSurcharge.amount &&
-          typeof currentSurcharge.amount === "object" &&
-          typeof (currentSurcharge.amount as Record<string, unknown>).amountMinor ===
-            "number"
-            ? ((currentSurcharge.amount as Record<string, unknown>).amountMinor as number)
-            : 0;
+        const currentSurchargeAmount =
+          parseStoredMoneyPayload(currentSurcharge.amount) ??
+          {
+            amountMinor: 0,
+            currency: OPERATION_CURRENCY_CODE,
+          };
         const currentStatus =
           currentSurcharge.status?.toString()?.toLowerCase() ?? "none";
 
         if (action === "propose_surcharge") {
-          const amountCents =
-            typeof data?.amountCents === "number" ? data.amountCents : null;
+          if (data?.amountMinor != null) {
+            throw new HttpsError(
+              "invalid-argument",
+              "Parâmetro amountMinor não suportado. Use amount.",
+            );
+          }
+          const amount = parseRequiredMoneyPayload(data?.amount, "amount");
+          assertOperationCurrency(amount, "amount");
           const reason = typeof data?.reason === "string" ? data.reason.trim() : "";
-          if (!amountCents || amountCents <= 0 || !reason) {
+          if (amount.amountMinor <= 0 || !reason) {
             throw new HttpsError("invalid-argument", "Dados de sobretaxa inválidos.");
           }
           const assignedDriverId = tripData.assignedDriverId?.toString();
@@ -627,10 +698,7 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
           const updatePayload = {
             manualSurcharge: {
               status: "requested",
-              amount: {
-                amountMinor: amountCents,
-                currency: "EUR",
-              },
+              amount: amount,
               reason,
               requestedAt: admin.firestore.FieldValue.serverTimestamp(),
               respondedAt: admin.firestore.FieldValue.delete(),
@@ -650,7 +718,7 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
             toStatus: normalizeTripStatus(tripData.status),
             actorId: requesterId,
             eventType: "surcharge_proposed",
-            metadata: { amountMinor: amountCents, reason },
+            metadata: { amount, reason },
           });
           enforceTripEventPayload({
             payload: eventPayload,
@@ -665,9 +733,9 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
             reason,
             before: {
               status: currentStatus,
-              amountMinor: currentSurchargeAmountMinor,
+              amount: currentSurchargeAmount,
             },
-            after: { status: "requested", amountMinor: amountCents },
+            after: { status: "requested", amount },
           });
           transaction.set(auditRef, auditPayload);
           return;
@@ -685,6 +753,14 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
               "Não existe sobretaxa pendente.",
             );
           }
+          const requestedAmount = parseStoredMoneyPayload(currentSurcharge.amount);
+          if (requestedAmount == null) {
+            throw new HttpsError(
+              "failed-precondition",
+              "Sobretaxa pendente sem montante válido.",
+            );
+          }
+          assertOperationCurrency(requestedAmount, "manualSurcharge.amount");
 
           const nextStatus = isApproved ? "approved" : "rejected";
           const updatePayload = {
@@ -708,7 +784,7 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
             actorId: requesterId,
             eventType: isApproved ? "surcharge_approved" : "surcharge_rejected",
             metadata: {
-              amountMinor: currentSurchargeAmountMinor,
+              amount: requestedAmount,
               reason: currentSurcharge.reason ?? null,
               approved: isApproved,
             },
@@ -726,11 +802,11 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
             reason: isApproved ? "Aprovado pelo cliente" : "Rejeitado pelo cliente",
             before: {
               status: currentStatus,
-              amountMinor: currentSurchargeAmountMinor,
+              amount: requestedAmount,
             },
             after: {
               status: nextStatus,
-              amountMinor: currentSurchargeAmountMinor,
+              amount: requestedAmount,
             },
           });
           transaction.set(auditRef, auditPayload);

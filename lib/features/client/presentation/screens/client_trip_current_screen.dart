@@ -123,7 +123,7 @@ class _ClientTripCurrentScreenState
         ref.read(tripSurchargeResponseProvider.notifier).clearOutcome();
       }
       if (next.didRespond && next.didRespond != previous?.didRespond) {
-        final message = next.isApproved == true
+        final message = next.isApproved ?? false
             ? l10n.clientTripSurchargeApprovedSuccess
             : l10n.clientTripSurchargeRejectedSuccess;
         if (_isSurchargeSheetOpen && Navigator.of(context).canPop()) {
@@ -179,13 +179,9 @@ class _ClientTripCurrentScreenState
           : _TripBody(
               trip: trip,
               routeState: routeState,
-              onMapCreated: _handleMapCreated,
+              onMapCreated: (controller) => _mapController = controller,
             ),
     );
-  }
-
-  void _handleMapCreated(GoogleMapController controller) {
-    _mapController = controller;
   }
 
   void _handleNavigateToDashboard(BuildContext context) {
@@ -235,8 +231,8 @@ class _ClientTripCurrentScreenState
     final surcharge = trip.surchargeRequest;
     final locale = Localizations.localeOf(context).toString();
     final formatter = euroCurrencyFormatter.forLocale(locale);
-    final amountLabel = formatter.format(surcharge.amountCents / 100);
-    final reason = surcharge.reason?.trim().isNotEmpty == true
+    final amountLabel = formatter.format(surcharge.amountMinor / 100);
+    final reason = surcharge.reason?.trim().isNotEmpty ?? false
         ? surcharge.reason!.trim()
         : l10n.clientTripSurchargeReasonUnavailable;
     developer.log(
@@ -332,7 +328,7 @@ class _TripBody extends ConsumerWidget {
               ? l10n.clientTripCurrentRouteLoading
               : l10n.clientTripCurrentRouteUnavailable)
         : '${minuteFormat.format(route.durationMinutes)} min';
-    final driverName = driverContact?.name.isNotEmpty == true
+    final driverName = driverContact?.name.isNotEmpty ?? false
         ? driverContact?.name
         : trip.participants.driverSummary?.displayName;
     final vehicleName = vehicle?.model ?? trip.transportType.name;
@@ -342,7 +338,7 @@ class _TripBody extends ConsumerWidget {
         driverContact?.photoUrl ?? trip.participants.driverSummary?.photoUrl;
     final vehiclePhotoUrl = vehicle?.photoUrl;
     final showFullMap = _shouldShowFullMap(trip.state);
-    final canShowDriverInfo = trip.participants.driverId?.isNotEmpty == true;
+    final canShowDriverInfo = trip.participants.driverId?.isNotEmpty ?? false;
 
     return Column(
       children: [
@@ -769,7 +765,7 @@ class _TripBody extends ConsumerWidget {
     }
     final locale = Localizations.localeOf(context).toString();
     final formatter = euroCurrencyFormatter.forLocale(locale);
-    final formatted = formatter.format(quote.feeCents / 100);
+    final formatted = formatter.format(quote.feeMinor / 100);
     if (quote.isNoShow) {
       return l10n.clientTripCurrentCancelNoShowFeeLabel(formatted);
     }

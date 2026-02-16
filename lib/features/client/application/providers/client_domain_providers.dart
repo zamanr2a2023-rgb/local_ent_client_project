@@ -49,10 +49,10 @@ final getClientBalanceProvider = Provider<GetClientBalance>((ref) {
   return GetClientBalance(ref.watch(balanceRepositoryProvider));
 });
 
-final validateTripEligibilityProvider = Provider<ValidateTripEligibility>((
+final precheckTripEligibilityProvider = Provider<PrecheckTripEligibility>((
   ref,
 ) {
-  return ValidateTripEligibility(ref.watch(getClientBalanceProvider));
+  return PrecheckTripEligibility(ref.watch(getClientBalanceProvider));
 });
 
 final computeBalanceImpactProvider = Provider<ComputeBalanceImpact>((ref) {

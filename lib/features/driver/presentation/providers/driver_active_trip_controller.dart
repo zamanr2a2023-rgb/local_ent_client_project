@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_location.dart';
@@ -243,21 +244,22 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   }
 
   void _handleTrip(Trip? trip) {
-    if (trip != null &&
+    var resolvedTrip = trip;
+    if (resolvedTrip != null &&
         !isActiveTripState(
-          trip.state,
-          paymentStatus: trip.payment.status,
+          resolvedTrip.state,
+          paymentStatus: resolvedTrip.payment.status,
         )) {
       developer.log(
-        'Viagem ${trip.id} já não está ativa. Estado: ${trip.state.name}.',
+        'Viagem ${resolvedTrip.id} já não está ativa. Estado: ${resolvedTrip.state.name}.',
         name: 'DriverActiveTripController',
       );
-      if (_shouldRestoreAvailability(trip.state)) {
+      if (_shouldRestoreAvailability(resolvedTrip.state)) {
         _restoreDriverAvailability();
       }
-      trip = null;
+      resolvedTrip = null;
     }
-    if (trip == null) {
+    if (resolvedTrip == null) {
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
       _lastRoutedAt = null;
@@ -277,23 +279,26 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
       );
       return;
     }
-    final isNewTrip = _lastRouteTripId != trip.id;
+    final isNewTrip = _lastRouteTripId != resolvedTrip.id;
     state = state.copyWith(
       isSurchargeSubmitting: false,
       isNavigationLaunching: false,
-      trip: trip,
+      trip: resolvedTrip,
       clearRoute: isNewTrip,
-      canCancelTrip: canDriverCancelTrip(trip.state),
-      canOpenExternalNavigation: canOpenExternalNavigation(trip.state),
+      canCancelTrip: canDriverCancelTrip(resolvedTrip.state),
+      canOpenExternalNavigation: canOpenExternalNavigation(resolvedTrip.state),
       clearError: true,
     );
-    if (_lastSharedTripState != trip.state) {
-      _lastSharedTripState = trip.state;
-      _syncLocationSharing(trip);
+    if (_lastSharedTripState != resolvedTrip.state) {
+      _lastSharedTripState = resolvedTrip.state;
+      _syncLocationSharing(resolvedTrip);
     }
-    tripMeteringTracker.handleTripUpdate(trip: trip, actorId: _driverId);
-    tripPathRecorder.handleTripUpdate(trip: trip);
-    _refreshRoute(trip, state.driverLocation);
+    tripMeteringTracker.handleTripUpdate(
+      trip: resolvedTrip,
+      actorId: _driverId,
+    );
+    tripPathRecorder.handleTripUpdate(trip: resolvedTrip);
+    _refreshRoute(resolvedTrip, state.driverLocation);
   }
 
   void _handleLocation(DriverLocation? location) {
@@ -633,7 +638,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   }
 
   Future<void> proposeSurcharge({
-    required int amountCents,
+    required int amountMinor,
     required String reason,
   }) async {
     final trip = state.trip;
@@ -650,7 +655,10 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
       await proposeTripSurcharge(
         trip: trip,
         driverId: driverId,
-        amountCents: amountCents,
+        amount: Money(
+          amountMinor: amountMinor,
+          currency: trip.pricingSnapshot.base.currency,
+        ),
         reason: reason,
       );
       state = state.copyWith(isSurchargeSubmitting: false);
@@ -710,8 +718,8 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
-    if (lifecycleState == AppLifecycleState.resumed) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
       developer.log(
         'App resumed. A retomar listeners de viagem ativa do motorista.',
         name: 'DriverActiveTripController',
@@ -719,9 +727,9 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
       _subscribe();
       return;
     }
-    if (lifecycleState == AppLifecycleState.inactive ||
-        lifecycleState == AppLifecycleState.paused ||
-        lifecycleState == AppLifecycleState.detached) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
       developer.log(
         'App em background. A desligar listeners de viagem ativa do motorista.',
         name: 'DriverActiveTripController',

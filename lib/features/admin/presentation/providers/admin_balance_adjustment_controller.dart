@@ -53,8 +53,8 @@ class AdminBalanceAdjustmentController
       return false;
     }
 
-    final deltaCents = _parseAmountToCents(amountText);
-    if (deltaCents == null || deltaCents <= 0) {
+    final deltaMinor = _parseAmountToMinor(amountText);
+    if (deltaMinor == null || deltaMinor <= 0) {
       developer.log(
         'Valor inválido para ajuste de saldo.',
         name: 'AdminBalanceAdjustmentController',
@@ -85,7 +85,7 @@ class AdminBalanceAdjustmentController
     );
 
     try {
-      final signedDelta = isCredit ? deltaCents : -deltaCents;
+      final signedDelta = isCredit ? deltaMinor : -deltaMinor;
       await _applyAdjustment(
         BalanceAdjustmentDraft(
           clientId: clientId,
@@ -129,7 +129,7 @@ class AdminBalanceAdjustmentController
     state = const AdminBalanceAdjustmentState.idle();
   }
 
-  int? _parseAmountToCents(String raw) {
+  int? _parseAmountToMinor(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
       return null;

@@ -18,7 +18,7 @@ class TripCancellationSettings {
       postArrivalFee = const Money(amountMinor: 0, currency: CurrencyCode.eur),
       noShowFee = const Money(amountMinor: 0, currency: CurrencyCode.eur);
 
-  int get preArrivalFeeCents => preArrivalFee.amountMinor;
-  int get postArrivalFeeCents => postArrivalFee.amountMinor;
-  int get noShowFeeCents => noShowFee.amountMinor;
+  int get preArrivalFeeMinor => preArrivalFee.amountMinor;
+  int get postArrivalFeeMinor => postArrivalFee.amountMinor;
+  int get noShowFeeMinor => noShowFee.amountMinor;
 }

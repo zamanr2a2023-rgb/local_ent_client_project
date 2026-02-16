@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../domain/value_objects/money.dart';
 
 class CurrencyFormatter {
-  static const String defaultCurrencySymbol = "€";
+  static const String defaultCurrencySymbol = '€';
 
   CurrencyFormatter({this.defaultCurrencyCode});
 

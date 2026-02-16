@@ -566,6 +566,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Saldo insuficiente para pedir esta viagem.';
 
   @override
+  String tripRequestLimitExceededDetailed(
+    Object balanceBefore,
+    Object debitAmount,
+    Object creditLimit,
+    Object balanceAfter,
+  ) {
+    return 'Saldo insuficiente para concluir o pedido. Saldo atual: $balanceBefore. Estimativa: $debitAmount. Limite de crédito: $creditLimit. Saldo após débito: $balanceAfter.';
+  }
+
+  @override
   String get tripRequestNoDrivers =>
       'Não há motoristas disponíveis neste momento.';
 
@@ -2928,6 +2938,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get tripRequestInsufficientFunds =>
       'Saldo insuficiente para pedir esta viagem.';
+
+  @override
+  String tripRequestLimitExceededDetailed(
+    Object balanceBefore,
+    Object debitAmount,
+    Object creditLimit,
+    Object balanceAfter,
+  ) {
+    return 'Saldo insuficiente para concluir o pedido. Saldo atual: $balanceBefore. Estimativa: $debitAmount. Limite de crédito: $creditLimit. Saldo após débito: $balanceAfter.';
+  }
 
   @override
   String get tripRequestNoDrivers =>

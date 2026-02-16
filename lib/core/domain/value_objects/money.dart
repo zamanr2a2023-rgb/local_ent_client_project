@@ -100,7 +100,7 @@ class Money implements Comparable<Money> {
     };
   }
 
-  static Money fromJson(Object? value, {String fieldName = 'money'}) {
+  factory Money.fromJson(Object? value, {String fieldName = 'money'}) {
     if (value is! Map) {
       throw ArgumentError.value(value, fieldName, 'Valor monetário inválido.');
     }

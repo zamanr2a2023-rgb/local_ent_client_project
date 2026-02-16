@@ -46,9 +46,9 @@ class _ClientTripPreviewScreenState
     final etaText = previewState.route == null
         ? 'A calcular'
         : '${minuteFormat.format(previewState.route!.durationMinutes)} min';
-    final priceText = previewState.estimatedTotalCents == null
+    final priceText = previewState.estimatedTotalMinor == null
         ? 'A calcular'
-        : currencyFormat.format(previewState.estimatedTotalCents! / 100);
+        : currencyFormat.format(previewState.estimatedTotalMinor! / 100);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pré-visualização da viagem')),

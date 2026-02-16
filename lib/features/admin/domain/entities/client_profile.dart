@@ -1,3 +1,5 @@
+import '../../../../core/domain/value_objects/money.dart';
+
 class ClientProfile {
   const ClientProfile({
     required this.id,
@@ -8,7 +10,7 @@ class ClientProfile {
     this.discountPercentGlobal,
     this.discountPercentByTime,
     this.discountPercentByDistance,
-    this.discountFixedCents,
+    this.discountFixed,
   });
 
   final String id;
@@ -19,5 +21,5 @@ class ClientProfile {
   final double? discountPercentGlobal;
   final double? discountPercentByTime;
   final double? discountPercentByDistance;
-  final int? discountFixedCents;
+  final Money? discountFixed;
 }

@@ -5,13 +5,13 @@ class ClientTripListItem {
   final Trip trip;
   final ClientTripStatus status;
   final DateTime? date;
-  final int? finalCostCents;
+  final int? finalCostMinor;
 
   const ClientTripListItem({
     required this.trip,
     required this.status,
     required this.date,
-    required this.finalCostCents,
+    required this.finalCostMinor,
   });
 }
 

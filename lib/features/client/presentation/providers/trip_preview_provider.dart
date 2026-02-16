@@ -25,7 +25,7 @@ class TripPreviewState {
   final TripRouteEstimate? route;
   final GeoBounds? routeBounds;
   final Tariff? tariff;
-  final int? estimatedTotalCents;
+  final int? estimatedTotalMinor;
 
   const TripPreviewState({
     this.isLoading = false,
@@ -33,7 +33,7 @@ class TripPreviewState {
     this.route,
     this.routeBounds,
     this.tariff,
-    this.estimatedTotalCents,
+    this.estimatedTotalMinor,
   });
 
   TripPreviewState copyWith({
@@ -42,7 +42,7 @@ class TripPreviewState {
     TripRouteEstimate? route,
     GeoBounds? routeBounds,
     Tariff? tariff,
-    int? estimatedTotalCents,
+    int? estimatedTotalMinor,
   }) {
     return TripPreviewState(
       isLoading: isLoading ?? this.isLoading,
@@ -50,7 +50,7 @@ class TripPreviewState {
       route: route ?? this.route,
       routeBounds: routeBounds ?? this.routeBounds,
       tariff: tariff ?? this.tariff,
-      estimatedTotalCents: estimatedTotalCents ?? this.estimatedTotalCents,
+      estimatedTotalMinor: estimatedTotalMinor ?? this.estimatedTotalMinor,
     );
   }
 }
@@ -123,7 +123,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         route: null,
         routeBounds: null,
         tariff: null,
-        estimatedTotalCents: null,
+        estimatedTotalMinor: null,
       );
       return;
     }
@@ -153,7 +153,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         tripStart: DateTime.now(),
         transportMultiplier: draft.transportType!.multiplier,
       );
-      final estimatedTotalCents = _estimateTripPrice(
+      final estimatedTotalMinor = _estimateTripPrice(
         tariff: tariff,
         distanceKm: route.distanceKm,
         durationMinutes: route.durationMinutes,
@@ -164,7 +164,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         route: route,
         routeBounds: routeBounds,
         tariff: tariff,
-        estimatedTotalCents: estimatedTotalCents,
+        estimatedTotalMinor: estimatedTotalMinor,
       );
       developer.log(
         'Pré-visualização da viagem pronta.',

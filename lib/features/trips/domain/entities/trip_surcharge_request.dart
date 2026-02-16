@@ -29,7 +29,7 @@ class TripSurchargeRequest {
       requestedBy = null,
       respondedBy = null;
 
-  int get amountCents => amount.amountMinor;
+  int get amountMinor => amount.amountMinor;
 
   bool get isPending => status == TripSurchargeStatus.requested;
 

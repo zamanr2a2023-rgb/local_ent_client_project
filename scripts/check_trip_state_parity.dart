@@ -62,7 +62,7 @@ Map<String, Set<String>> _parseTsTransitions() {
     r'([A-Z_]+)\s*:\s*new Set\(\s*(?:\[(.*?)\])?\s*\)',
     dotAll: true,
   );
-  final valueRegex = RegExp(r'"([A-Z_]+)"');
+  final valueRegex = RegExp('"([A-Z_]+)"');
 
   final transitions = <String, Set<String>>{};
   for (final match in entryRegex.allMatches(source)) {

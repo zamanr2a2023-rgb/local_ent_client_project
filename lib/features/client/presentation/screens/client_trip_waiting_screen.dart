@@ -314,7 +314,7 @@ class _ClientTripWaitingScreenState
       data: (contact) => contact,
       orElse: () => null,
     );
-    final driverName = driverContact?.name.isNotEmpty == true
+    final driverName = driverContact?.name.isNotEmpty ?? false
         ? driverContact?.name
         : trip.participants.driverSummary?.displayName;
     final driverPhone = driverContact?.phone;

@@ -17,10 +17,10 @@ class TariffValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.read,
     );
-    builder.requireInt(data, 'baseCents');
-    builder.requireInt(data, 'perKmCents');
-    builder.requireInt(data, 'perMinCents');
-    builder.requireInt(data, 'perWaitMinCents');
+    _validateMoney(builder, data, 'base', requireFields: true);
+    _validateMoney(builder, data, 'perKm', requireFields: true);
+    _validateMoney(builder, data, 'perMinute', requireFields: true);
+    _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
     _validatePenaltyFees(builder, data);
@@ -40,17 +40,17 @@ class TariffValidator implements FirestoreCollectionValidator {
       mode: FirestoreValidationMode.write,
     );
     if (action == FirestoreWriteAction.create) {
-      builder.requireInt(data, 'baseCents');
-      builder.requireInt(data, 'perKmCents');
-      builder.requireInt(data, 'perMinCents');
-      builder.requireInt(data, 'perWaitMinCents');
+      _validateMoney(builder, data, 'base', requireFields: true);
+      _validateMoney(builder, data, 'perKm', requireFields: true);
+      _validateMoney(builder, data, 'perMinute', requireFields: true);
+      _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
-    builder.optionalInt(data, 'baseCents');
-    builder.optionalInt(data, 'perKmCents');
-    builder.optionalInt(data, 'perMinCents');
-    builder.optionalInt(data, 'perWaitMinCents');
+    _validateMoney(builder, data, 'base');
+    _validateMoney(builder, data, 'perKm');
+    _validateMoney(builder, data, 'perMinute');
+    _validateMoney(builder, data, 'perWaitMinute');
     _validatePenaltyFees(builder, data);
     _validateMultiplierRules(builder, data);
     builder.optionalTimestamp(data, 'createdAt');
@@ -66,8 +66,8 @@ class TariffValidator implements FirestoreCollectionValidator {
     if (penaltyFees == null) {
       return;
     }
-    builder.optionalInt(penaltyFees, 'lateCancellationCents');
-    builder.optionalInt(penaltyFees, 'noShowCents');
+    _validateMoney(builder, penaltyFees, 'lateCancellation');
+    _validateMoney(builder, penaltyFees, 'noShow');
   }
 
   void _validateMultiplierRules(
@@ -91,5 +91,26 @@ class TariffValidator implements FirestoreCollectionValidator {
       builder.optionalMap(rule, 'timeRange');
       builder.optionalList(rule, 'holidayDates');
     }
+  }
+
+  void _validateMoney(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    bool requireFields = false,
+  }) {
+    final money = requireFields
+        ? builder.requireMap(data, key)
+        : builder.optionalMap(data, key);
+    if (money == null) {
+      return;
+    }
+    if (requireFields) {
+      builder.requireInt(money, 'amountMinor');
+      builder.requireNonEmptyString(money, 'currency');
+      return;
+    }
+    builder.optionalInt(money, 'amountMinor');
+    builder.optionalNonEmptyString(money, 'currency');
   }
 }

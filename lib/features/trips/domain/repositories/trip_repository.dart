@@ -5,6 +5,7 @@ import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
 import '../entities/trip_cancellation_actor.dart';
 import '../entities/trip_cancellation_type.dart';
+import '../../../../core/domain/value_objects/money.dart';
 
 abstract class TripRepository {
   Future<Trip?> fetchTrip(String tripId);
@@ -32,7 +33,7 @@ abstract class TripRepository {
     required String tripId,
     required TripCancellationActor actor,
     required TripCancellationType type,
-    required int feeCents,
+    required Money fee,
     String? reason,
   });
 
@@ -51,7 +52,7 @@ abstract class TripRepository {
   Future<void> proposeTripSurcharge({
     required Trip trip,
     required String driverId,
-    required int amountCents,
+    required Money amount,
     required String reason,
   });
 

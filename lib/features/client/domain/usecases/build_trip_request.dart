@@ -37,7 +37,7 @@ class BuildTripRequest {
     required String? clientId,
     required TripDraft? draft,
     required Tariff? tariff,
-    required int? estimatedTotalCents,
+    required int? estimatedTotalMinor,
     DateTime? tripStart,
   }) {
     if (clientId == null || clientId.isEmpty) {
@@ -45,7 +45,7 @@ class BuildTripRequest {
         TripRequestBuildFailure.missingData,
       );
     }
-    if (draft == null || tariff == null || estimatedTotalCents == null) {
+    if (draft == null || tariff == null || estimatedTotalMinor == null) {
       return const TripRequestBuildResult.failure(
         TripRequestBuildFailure.missingData,
       );
@@ -111,7 +111,7 @@ class BuildTripRequest {
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
         estimatedTotal: Money(
-          amountMinor: estimatedTotalCents,
+          amountMinor: estimatedTotalMinor,
           currency: tariff.base.currency,
         ),
       ),

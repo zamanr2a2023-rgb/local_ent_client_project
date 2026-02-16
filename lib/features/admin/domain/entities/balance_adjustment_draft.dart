@@ -12,6 +12,6 @@ class BalanceAdjustmentDraft {
   final String adminId;
   final Money delta;
 
-  int get deltaCents => delta.amountMinor;
+  int get deltaMinor => delta.amountMinor;
   final String reason;
 }

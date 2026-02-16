@@ -1,10 +1,12 @@
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/trip_driver_contact.dart';
 import '../../application/providers/trips_domain_providers.dart';
 
+@immutable
 class TripDriverContactRequest {
   final String tripId;
   final String driverId;

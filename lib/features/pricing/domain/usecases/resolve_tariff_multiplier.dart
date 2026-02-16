@@ -103,7 +103,6 @@ class ResolveTariffMultiplier {
             return rule;
           }
         }
-        break;
       case TariffMultiplierType.timeRange:
         final minutes = tripStart.hour * 60 + tripStart.minute;
         for (final rule in candidates) {
@@ -112,7 +111,6 @@ class ResolveTariffMultiplier {
             return rule;
           }
         }
-        break;
       case TariffMultiplierType.holiday:
         final day = DateTime(
           tripStart.year,
@@ -124,7 +122,6 @@ class ResolveTariffMultiplier {
             return rule;
           }
         }
-        break;
     }
     return null;
   }

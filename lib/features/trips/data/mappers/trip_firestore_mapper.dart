@@ -234,7 +234,7 @@ class TripFirestoreMapper {
       totalMinutes: _requireInt(map, 'totalMinutes'),
       totalWaitMinutes: _requireInt(map, 'totalWaitMinutes'),
       totalDistanceKm: _requireDouble(map, 'totalDistanceKm'),
-      estimatedCostCents: _requireInt(map, 'estimatedCostCents'),
+      estimatedCostMinor: _requireInt(map, 'estimatedCostMinor'),
       activeMultiplierId: map['activeMultiplierId'] as String?,
       lastUpdatedAt: _mapDate(map['lastUpdatedAt']),
     );
@@ -311,11 +311,7 @@ class TripFirestoreMapper {
     return TripCancellationInfo(
       actor: _mapCancellationActor(map['actor']),
       type: _mapCancellationType(map['type']),
-      feeCents: _readMoneyMinorOrLegacyInt(
-        map,
-        moneyKey: 'fee',
-        legacyKey: 'feeCents',
-      ),
+      fee: Money.fromJson(map['fee'], fieldName: 'cancellation.fee'),
       reason: map['reason'] as String?,
     );
   }
@@ -345,7 +341,7 @@ class TripFirestoreMapper {
       'totalMinutes': snapshot.totalMinutes,
       'totalWaitMinutes': snapshot.totalWaitMinutes,
       'totalDistanceKm': snapshot.totalDistanceKm,
-      'estimatedCostCents': snapshot.estimatedCostCents,
+      'estimatedCostMinor': snapshot.estimatedCostMinor,
       if (snapshot.activeMultiplierId != null)
         'activeMultiplierId': snapshot.activeMultiplierId,
       if (snapshot.lastUpdatedAt != null)
@@ -366,34 +362,34 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return null;
     }
-    final baseCents = value['baseCents'] as int? ?? 0;
-    final distanceCents = value['distanceCents'] as int? ?? 0;
-    final timeCents = value['timeCents'] as int? ?? 0;
-    final waitCents = value['waitCents'] as int? ?? 0;
-    final penaltiesCents = value['penaltiesCents'] as int? ?? 0;
-    final surchargeCents = value['surchargeCents'] as int? ?? 0;
-    final subtotalCents = value['subtotalCents'] as int? ?? 0;
-    final discountCents = value['discountCents'] as int? ?? 0;
+    final baseMinor = value['baseMinor'] as int? ?? 0;
+    final distanceMinor = value['distanceMinor'] as int? ?? 0;
+    final timeMinor = value['timeMinor'] as int? ?? 0;
+    final waitMinor = value['waitMinor'] as int? ?? 0;
+    final penaltiesMinor = value['penaltiesMinor'] as int? ?? 0;
+    final surchargeMinor = value['surchargeMinor'] as int? ?? 0;
+    final subtotalMinor = value['subtotalMinor'] as int? ?? 0;
+    final discountMinor = value['discountMinor'] as int? ?? 0;
     final multiplierValue = (value['multiplierValue'] as num?)?.toDouble() ?? 1;
-    final multiplierChargeCents = value['multiplierChargeCents'] as int? ?? 0;
-    final totalCents = value['totalCents'] as int? ?? 0;
+    final multiplierChargeMinor = value['multiplierChargeMinor'] as int? ?? 0;
+    final totalMinor = value['totalMinor'] as int? ?? 0;
     final totalDistanceKm = (value['totalDistanceKm'] as num?)?.toDouble() ?? 0;
     final totalMinutes = value['totalMinutes'] as int? ?? 0;
     final totalWaitMinutes = value['totalWaitMinutes'] as int? ?? 0;
     final hasMeteringData = value['hasMeteringData'] as bool? ?? false;
     final discountBreakdown = _mapDiscountBreakdown(value['discountBreakdown']);
     return TripReceipt(
-      baseCents: baseCents,
-      distanceChargeCents: distanceCents,
-      timeChargeCents: timeCents,
-      waitChargeCents: waitCents,
-      penaltiesCents: penaltiesCents,
-      surchargeCents: surchargeCents,
-      subtotalCents: subtotalCents,
-      discountCents: discountCents,
+      baseMinor: baseMinor,
+      distanceChargeMinor: distanceMinor,
+      timeChargeMinor: timeMinor,
+      waitChargeMinor: waitMinor,
+      penaltiesMinor: penaltiesMinor,
+      surchargeMinor: surchargeMinor,
+      subtotalMinor: subtotalMinor,
+      discountMinor: discountMinor,
       multiplier: multiplierValue,
-      multiplierChargeCents: multiplierChargeCents,
-      totalCents: totalCents,
+      multiplierChargeMinor: multiplierChargeMinor,
+      totalMinor: totalMinor,
       totalDistanceKm: totalDistanceKm,
       totalMinutes: totalMinutes,
       totalWaitMinutes: totalWaitMinutes,
@@ -451,13 +447,13 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return const TripSurchargeRequest.none();
     }
+    final amount = value['amount'];
+    if (amount == null) {
+      throw StateError('manualSurcharge.amount inválido.');
+    }
     return TripSurchargeRequest(
       status: _mapSurchargeStatus(value['status']),
-      amount: Money.fromJson(
-        value['amount'] ??
-            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
-        fieldName: 'manualSurcharge.amount',
-      ),
+      amount: Money.fromJson(amount, fieldName: 'manualSurcharge.amount'),
       reason: value['reason'] as String?,
       requestedAt: _mapDate(value['requestedAt']),
       respondedAt: _mapDate(value['respondedAt']),
@@ -496,13 +492,13 @@ class TripFirestoreMapper {
           ?.toDouble(),
       discountPercentByDistance: (value['discountPercentByDistance'] as num?)
           ?.toDouble(),
-      discountFixedCents: value['discountFixedCents'] as int?,
-      discountGlobalCents: value['discountGlobalCents'] as int? ?? 0,
-      discountTimeCents: value['discountTimeCents'] as int? ?? 0,
-      discountDistanceCents: value['discountDistanceCents'] as int? ?? 0,
-      discountFixedCentsApplied:
-          value['discountFixedCentsApplied'] as int? ?? 0,
-      discountTotalCents: value['discountTotalCents'] as int? ?? 0,
+      discountFixedMinor: value['discountFixedMinor'] as int?,
+      discountGlobalMinor: value['discountGlobalMinor'] as int? ?? 0,
+      discountTimeMinor: value['discountTimeMinor'] as int? ?? 0,
+      discountDistanceMinor: value['discountDistanceMinor'] as int? ?? 0,
+      discountFixedMinorApplied:
+          value['discountFixedMinorApplied'] as int? ?? 0,
+      discountTotalMinor: value['discountTotalMinor'] as int? ?? 0,
     );
   }
 
@@ -750,18 +746,6 @@ class TripFirestoreMapper {
       return value.round();
     }
     throw StateError('$key inválido.');
-  }
-
-  int _readMoneyMinorOrLegacyInt(
-    Map<String, dynamic> data, {
-    required String moneyKey,
-    required String legacyKey,
-  }) {
-    final moneyValue = data[moneyKey];
-    if (moneyValue != null) {
-      return Money.fromJson(moneyValue, fieldName: moneyKey).amountMinor;
-    }
-    return _requireInt(data, legacyKey);
   }
 
   double _requireDouble(Map<String, dynamic> data, String key) {

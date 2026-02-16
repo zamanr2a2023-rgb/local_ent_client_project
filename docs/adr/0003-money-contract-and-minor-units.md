@@ -20,8 +20,11 @@
   - `currency` é sempre obrigatório.
   - Operações aritméticas só entre valores da mesma moeda.
   - Formatação é feita apenas no edge (UI/serviços de apresentação), nunca no value object.
+  - Runtime ativo não usa compat mode para campos legados monetários.
+  - Payloads legados (`*Cents`) são rejeitados em callables e paths críticos.
 
 ## Consequências
 - Evita erros de arredondamento e inconsistência multi-moeda.
 - Torna validações de backend e frontend equivalentes.
 - Facilita expansão futura para outras moedas sem quebrar contrato.
+- Reduz ambiguidade operacional ao manter um único contrato monetário ativo.

@@ -44,6 +44,6 @@
 - Repositórios concretos, mappers e acesso Firebase/APIs.
 
 ## Smells de data ownership identificados
-- Contrato monetário misto (`money` e `*Cents`) em diferentes caminhos.
-- Nomes legados `*Cents` ainda presentes em partes de reporting e snapshots históricos.
-- Alguns validadores ainda aceitam campos legados por compatibilidade interna.
+- Contrato monetário ativo convergido para `Money` (`{ amountMinor, currency }`).
+- Campos legados `*Cents` removidos dos paths ativos (`lib/`, `functions/src/`, `contracts/`).
+- Validadores ativos de pricing/balances/trips/reporting sem compatibilidade legacy em runtime.

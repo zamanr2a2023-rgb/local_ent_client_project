@@ -18,7 +18,7 @@ class BuildClientTripSummary {
       trip: trip,
       status: status,
       date: _resolveDate(trip),
-      finalCostCents: _resolveFinalCost(trip),
+      finalCostMinor: _resolveFinalCost(trip),
     );
   }
 
@@ -56,21 +56,21 @@ class BuildClientTripSummary {
   int? _resolveFinalCost(Trip trip) {
     final cancellation = trip.cancellationInfo;
     if (_isChargeApplied(trip.state, cancellation)) {
-      return cancellation?.feeCents;
+      return cancellation?.feeMinor;
     }
     if (trip.state == TripState.completed ||
         trip.state == TripState.chargeApplied) {
-      final receiptTotalCents = trip.receipt?.totalCents;
-      if (receiptTotalCents != null) {
-        return receiptTotalCents;
+      final receiptTotalMinor = trip.receipt?.totalMinor;
+      if (receiptTotalMinor != null) {
+        return receiptTotalMinor;
       }
-      final meteringEstimateCents = trip.meteringSnapshot?.estimatedCostCents;
-      if (_isMeaningfulCost(meteringEstimateCents)) {
-        return meteringEstimateCents;
+      final meteringEstimateMinor = trip.meteringSnapshot?.estimatedCostMinor;
+      if (_isMeaningfulCost(meteringEstimateMinor)) {
+        return meteringEstimateMinor;
       }
-      final pricingEstimateCents = trip.pricingSnapshot.estimatedTotalCents;
-      if (_isMeaningfulCost(pricingEstimateCents)) {
-        return pricingEstimateCents;
+      final pricingEstimateMinor = trip.pricingSnapshot.estimatedTotalMinor;
+      if (_isMeaningfulCost(pricingEstimateMinor)) {
+        return pricingEstimateMinor;
       }
       developer.log(
         'Viagem concluída sem recibo ou estimativas de custo: ${trip.id}.',
@@ -83,7 +83,7 @@ class BuildClientTripSummary {
 
   bool _isChargeApplied(TripState state, TripCancellationInfo? cancellation) {
     return cancellation != null &&
-        cancellation.feeCents > 0 &&
+        cancellation.feeMinor > 0 &&
         (state == TripState.completed ||
             state == TripState.chargeApplied ||
             state == TripState.cancelledByClient ||

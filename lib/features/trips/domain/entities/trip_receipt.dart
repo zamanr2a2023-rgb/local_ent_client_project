@@ -1,17 +1,17 @@
 import 'trip_discount_breakdown.dart';
 
 class TripReceipt {
-  final int baseCents;
-  final int distanceChargeCents;
-  final int timeChargeCents;
-  final int waitChargeCents;
-  final int penaltiesCents;
-  final int surchargeCents;
-  final int subtotalCents;
-  final int discountCents;
+  final int baseMinor;
+  final int distanceChargeMinor;
+  final int timeChargeMinor;
+  final int waitChargeMinor;
+  final int penaltiesMinor;
+  final int surchargeMinor;
+  final int subtotalMinor;
+  final int discountMinor;
   final double multiplier;
-  final int multiplierChargeCents;
-  final int totalCents;
+  final int multiplierChargeMinor;
+  final int totalMinor;
   final double totalDistanceKm;
   final int totalMinutes;
   final int totalWaitMinutes;
@@ -19,17 +19,17 @@ class TripReceipt {
   final TripDiscountBreakdown? discountBreakdown;
 
   const TripReceipt({
-    required this.baseCents,
-    required this.distanceChargeCents,
-    required this.timeChargeCents,
-    required this.waitChargeCents,
-    required this.penaltiesCents,
-    required this.surchargeCents,
-    required this.subtotalCents,
-    required this.discountCents,
+    required this.baseMinor,
+    required this.distanceChargeMinor,
+    required this.timeChargeMinor,
+    required this.waitChargeMinor,
+    required this.penaltiesMinor,
+    required this.surchargeMinor,
+    required this.subtotalMinor,
+    required this.discountMinor,
     required this.multiplier,
-    required this.multiplierChargeCents,
-    required this.totalCents,
+    required this.multiplierChargeMinor,
+    required this.totalMinor,
     required this.totalDistanceKm,
     required this.totalMinutes,
     required this.totalWaitMinutes,

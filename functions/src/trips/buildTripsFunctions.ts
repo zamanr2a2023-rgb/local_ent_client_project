@@ -28,7 +28,6 @@ const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 60 * 1000;
 const DRIVER_LOCATION_STALE_MS = 60 * 1000;
-const DEFAULT_DEBT_LIMIT_CENTS = -2000;
 const OPERATION_CURRENCY_CODE = "EUR";
 const INACTIVE_TRIP_STATUSES = new Set([
   "COMPLETED",
@@ -137,21 +136,21 @@ type TransportTypePayload = {
 };
 
 type TripPricingSnapshot = {
-  baseCents: number;
-  perKmCents: number;
-  perMinCents: number;
-  perWaitMinCents: number;
+  baseMinor: number;
+  perKmMinor: number;
+  perMinuteMinor: number;
+  perWaitMinuteMinor: number;
   appliedMultiplierId?: string;
   appliedMultiplier?: number;
   multipliers: Record<string, number>;
-  estimatedTotalCents?: number;
+  estimatedTotalMinor?: number;
 };
 
 type TripMeteringSnapshot = {
   totalMinutes: number;
   totalWaitMinutes: number;
   totalDistanceKm: number;
-  estimatedCostCents: number;
+  estimatedCostMinor: number;
   activeMultiplierId?: string;
 };
 
@@ -234,35 +233,35 @@ type ClientDiscountConfig = {
   discountPercentGlobal?: number;
   discountPercentByTime?: number;
   discountPercentByDistance?: number;
-  discountFixedCents?: number;
+  discountFixedMinor?: number;
 };
 
 type TripChargeDiscountBreakdown = {
   discountPercentGlobal?: number;
   discountPercentByTime?: number;
   discountPercentByDistance?: number;
-  discountFixedCents?: number;
-  discountGlobalCents: number;
-  discountTimeCents: number;
-  discountDistanceCents: number;
-  discountFixedCentsApplied: number;
-  discountTotalCents: number;
+  discountFixedMinor?: number;
+  discountGlobalMinor: number;
+  discountTimeMinor: number;
+  discountDistanceMinor: number;
+  discountFixedMinorApplied: number;
+  discountTotalMinor: number;
 };
 
 type TripChargeBreakdown = {
-  baseCents: number;
-  distanceCents: number;
-  timeCents: number;
-  waitCents: number;
-  penaltiesCents: number;
-  surchargeCents: number;
-  subtotalCents: number;
+  baseMinor: number;
+  distanceMinor: number;
+  timeMinor: number;
+  waitMinor: number;
+  penaltiesMinor: number;
+  surchargeMinor: number;
+  subtotalMinor: number;
   multiplierId?: string;
   multiplierValue: number;
-  multiplierChargeCents: number;
-  discountCents: number;
+  multiplierChargeMinor: number;
+  discountMinor: number;
   discountBreakdown: TripChargeDiscountBreakdown;
-  totalCents: number;
+  totalMinor: number;
   totalDistanceKm: number;
   totalMinutes: number;
   totalWaitMinutes: number;
@@ -288,6 +287,7 @@ type TripEligibilitySnapshot = {
 type LimitExceededDetails = {
   reason: "LIMIT_EXCEEDED";
   operation: string;
+  currency: string;
   balanceBeforeMinor: number;
   debitAmountMinor: number;
   balanceAfterMinor: number;
@@ -305,6 +305,39 @@ function isMoneyPayload(value: unknown): value is MoneyPayload {
     typeof payload.currency === "string" &&
     payload.currency.trim().length > 0
   );
+}
+
+function resolveMoneyPayload(
+  value: unknown,
+  fieldName: string,
+): MoneyPayload {
+  if (!isMoneyPayload(value)) {
+    throw new HttpsError(
+      "failed-precondition",
+      `${fieldName} inválido ou ausente.`,
+    );
+  }
+  return value;
+}
+
+function assertMoneyCurrencyOrThrow(params: {
+  value: MoneyPayload;
+  expectedCurrency: string;
+  fieldName: string;
+}): void {
+  const { value, expectedCurrency, fieldName } = params;
+  if (value.currency !== expectedCurrency) {
+    throw new HttpsError(
+      "failed-precondition",
+      `${fieldName} com moeda incompatível.`,
+      {
+        reason: "CURRENCY_MISMATCH",
+        field: fieldName,
+        expectedCurrency,
+        actualCurrency: value.currency,
+      },
+    );
+  }
 }
 
 function parseTimestampToDate(value: unknown): Date | null {
@@ -342,16 +375,21 @@ async function fetchClientSupportSnapshot(
 function parseTripEligibilitySnapshot(
   data: FirebaseFirestore.DocumentData | undefined,
 ): TripEligibilitySnapshot {
-  const balanceRaw = data?.balance;
-  const debtLimitRaw = data?.debtLimit;
-  return {
-    balance: isMoneyPayload(balanceRaw)
-      ? balanceRaw
-      : { amountMinor: 0, currency: OPERATION_CURRENCY_CODE },
-    debtLimit: isMoneyPayload(debtLimitRaw)
-      ? debtLimitRaw
-      : { amountMinor: DEFAULT_DEBT_LIMIT_CENTS, currency: OPERATION_CURRENCY_CODE },
-  };
+  const balance = resolveMoneyPayload(data?.balance, "balance");
+  const debtLimit = resolveMoneyPayload(data?.debtLimit, "debtLimit");
+  if (balance.currency !== debtLimit.currency) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Saldo e limite têm moedas diferentes.",
+      {
+        reason: "CURRENCY_MISMATCH",
+        operation: "parse_trip_eligibility_snapshot",
+        balanceCurrency: balance.currency,
+        debtLimitCurrency: debtLimit.currency,
+      },
+    );
+  }
+  return { balance, debtLimit };
 }
 
 function parseRequestTripPayload(data: unknown): RequestTripPayload {
@@ -376,7 +414,7 @@ function parseRequestTripPayload(data: unknown): RequestTripPayload {
   };
 }
 
-function extractEstimatedTotalAmountMinor(tripData: Record<string, unknown>): number {
+function extractEstimatedTotal(tripData: Record<string, unknown>): MoneyPayload {
   const pricingSnapshot = tripData.pricingSnapshot;
   if (!pricingSnapshot || typeof pricingSnapshot !== "object") {
     throw new HttpsError("invalid-argument", "Preço estimado em falta.");
@@ -385,7 +423,7 @@ function extractEstimatedTotalAmountMinor(tripData: Record<string, unknown>): nu
   if (!isMoneyPayload(estimatedTotal)) {
     throw new HttpsError("invalid-argument", "Preço estimado inválido (moeda em falta).");
   }
-  return estimatedTotal.amountMinor;
+  return estimatedTotal;
 }
 
 function resolveCreditLimitMinor(debtLimitMinor: number): number {
@@ -404,11 +442,13 @@ function isBalanceWithinCreditLimit({
 
 function buildLimitExceededDetails({
   operation,
+  currency,
   balanceBeforeMinor,
   debitAmountMinor,
   creditLimitMinor,
 }: {
   operation: string;
+  currency: string;
   balanceBeforeMinor: number;
   debitAmountMinor: number;
   creditLimitMinor: number;
@@ -416,6 +456,7 @@ function buildLimitExceededDetails({
   return {
     reason: "LIMIT_EXCEEDED",
     operation,
+    currency,
     balanceBeforeMinor,
     debitAmountMinor,
     balanceAfterMinor: balanceBeforeMinor - debitAmountMinor,
@@ -475,7 +516,7 @@ const requestTrip = onCall(
 
     const { tripId, tripData } = parseRequestTripPayload(request.data);
     const clientId = request.auth.uid;
-    const estimatedTotalAmountMinor = extractEstimatedTotalAmountMinor(tripData);
+    const estimatedTotal = extractEstimatedTotal(tripData);
 
     const balanceSnapshot = await firestore.doc(`balances/${clientId}`).get();
     if (!balanceSnapshot.exists) {
@@ -487,13 +528,29 @@ const requestTrip = onCall(
     }
 
     const eligibility = parseTripEligibilitySnapshot(balanceSnapshot.data());
+    assertMoneyCurrencyOrThrow({
+      value: estimatedTotal,
+      expectedCurrency: eligibility.balance.currency,
+      fieldName: "pricingSnapshot.estimatedTotal",
+    });
+    assertMoneyCurrencyOrThrow({
+      value: eligibility.balance,
+      expectedCurrency: OPERATION_CURRENCY_CODE,
+      fieldName: "balance",
+    });
+    assertMoneyCurrencyOrThrow({
+      value: eligibility.debtLimit,
+      expectedCurrency: OPERATION_CURRENCY_CODE,
+      fieldName: "debtLimit",
+    });
     const creditLimitMinor = resolveCreditLimitMinor(
       eligibility.debtLimit.amountMinor,
     );
     const projectedDetails = buildLimitExceededDetails({
       operation: "request_trip",
+      currency: eligibility.balance.currency,
       balanceBeforeMinor: eligibility.balance.amountMinor,
-      debitAmountMinor: Math.max(estimatedTotalAmountMinor, 0),
+      debitAmountMinor: Math.max(estimatedTotal.amountMinor, 0),
       creditLimitMinor,
     });
     if (
@@ -545,7 +602,8 @@ const requestTrip = onCall(
     logger.info("Trip request created.", {
       tripId,
       clientId,
-      estimatedTotalAmountMinor,
+      estimatedTotalAmountMinor: estimatedTotal.amountMinor,
+      currency: estimatedTotal.currency,
     });
 
     return { tripId };
@@ -2512,6 +2570,44 @@ function enforceTripUpdatePayload(params: {
   if (payload.vehicleId != null && !isNonEmptyString(payload.vehicleId)) {
     issues.push("vehicleId inválido");
   }
+  if (payload.finalCost != null && !isMoneyPayload(payload.finalCost)) {
+    issues.push("finalCost inválido ou sem currency");
+  }
+  if (payload.finalCost != null && isMoneyPayload(payload.finalCost)) {
+    if (payload.finalCost.currency !== OPERATION_CURRENCY_CODE) {
+      issues.push("finalCost.currency inválida");
+    }
+  }
+  if (payload.cancellation != null) {
+    if (!payload.cancellation || typeof payload.cancellation !== "object") {
+      issues.push("cancellation inválido");
+    } else {
+      const cancellation = payload.cancellation as Record<string, unknown>;
+      if (cancellation.fee != null && !isMoneyPayload(cancellation.fee)) {
+        issues.push("cancellation.fee inválido ou sem currency");
+      }
+      if (cancellation.fee != null && isMoneyPayload(cancellation.fee)) {
+        if (cancellation.fee.currency !== OPERATION_CURRENCY_CODE) {
+          issues.push("cancellation.fee.currency inválida");
+        }
+      }
+    }
+  }
+  if (payload.manualSurcharge != null) {
+    if (!payload.manualSurcharge || typeof payload.manualSurcharge !== "object") {
+      issues.push("manualSurcharge inválido");
+    } else {
+      const manualSurcharge = payload.manualSurcharge as Record<string, unknown>;
+      if (manualSurcharge.amount != null && !isMoneyPayload(manualSurcharge.amount)) {
+        issues.push("manualSurcharge.amount inválido ou sem currency");
+      }
+      if (manualSurcharge.amount != null && isMoneyPayload(manualSurcharge.amount)) {
+        if (manualSurcharge.amount.currency !== OPERATION_CURRENCY_CODE) {
+          issues.push("manualSurcharge.amount.currency inválida");
+        }
+      }
+    }
+  }
   if (!payload.updatedAt) {
     issues.push("updatedAt em falta");
   }
@@ -2569,8 +2665,25 @@ function enforceBalancePayload(params: {
   if (payload.balance != null && !isMoneyPayload(payload.balance)) {
     issues.push("balance inválido ou sem currency");
   }
+  if (payload.balance != null && isMoneyPayload(payload.balance)) {
+    if (payload.balance.currency !== OPERATION_CURRENCY_CODE) {
+      issues.push("balance.currency inválida");
+    }
+  }
   if (payload.debtLimit != null && !isMoneyPayload(payload.debtLimit)) {
     issues.push("debtLimit inválido ou sem currency");
+  }
+  if (payload.debtLimit != null && isMoneyPayload(payload.debtLimit)) {
+    if (payload.debtLimit.currency !== OPERATION_CURRENCY_CODE) {
+      issues.push("debtLimit.currency inválida");
+    }
+  }
+  if (
+    isMoneyPayload(payload.balance) &&
+    isMoneyPayload(payload.debtLimit) &&
+    payload.balance.currency !== payload.debtLimit.currency
+  ) {
+    issues.push("balance/debtLimit com moedas diferentes");
   }
   if (!payload.updatedAt) {
     issues.push("updatedAt em falta");
@@ -2596,6 +2709,11 @@ function enforceBalanceAdjustmentPayload(params: {
   }
   if (!isMoneyPayload(payload.delta)) {
     issues.push("delta inválido ou sem currency");
+  }
+  if (isMoneyPayload(payload.delta)) {
+    if (payload.delta.currency !== OPERATION_CURRENCY_CODE) {
+      issues.push("delta.currency inválida");
+    }
   }
   if (!isNonEmptyString(payload.reason)) {
     issues.push("reason inválido");
@@ -2680,24 +2798,24 @@ async function finalizeTripPayment({
         transaction,
         clientId,
       });
-      const surchargeCents = resolveApprovedSurchargeCents(tripData);
-      if (surchargeCents > 0) {
+      const surchargeMinor = resolveApprovedSurchargeMinor(tripData);
+      if (surchargeMinor > 0) {
         logger.info("Manual surcharge approved for trip.", {
           tripId,
-          surchargeCents,
+          surchargeMinor,
         });
       }
       const chargeBreakdown = buildChargeBreakdown(
         pricingSnapshot,
         meteringSnapshot,
         discountConfig,
-        surchargeCents,
+        surchargeMinor,
         tripTimestamps,
       );
       logger.info("Charge breakdown computed.", {
         tripId,
         reason,
-        totalCents: chargeBreakdown.totalCents,
+        totalMinor: chargeBreakdown.totalMinor,
         distanceKm: chargeBreakdown.totalDistanceKm,
         minutes: chargeBreakdown.totalMinutes,
         waitMinutes: chargeBreakdown.totalWaitMinutes,
@@ -2706,13 +2824,24 @@ async function finalizeTripPayment({
 
       const balanceSnapshot = await transaction.get(balanceRef);
       const eligibilitySnapshot = parseTripEligibilitySnapshot(balanceSnapshot.data());
+      assertMoneyCurrencyOrThrow({
+        value: eligibilitySnapshot.balance,
+        expectedCurrency: OPERATION_CURRENCY_CODE,
+        fieldName: "balance",
+      });
+      assertMoneyCurrencyOrThrow({
+        value: eligibilitySnapshot.debtLimit,
+        expectedCurrency: OPERATION_CURRENCY_CODE,
+        fieldName: "debtLimit",
+      });
       const balanceMinor = eligibilitySnapshot.balance.amountMinor;
       const debtLimitMinor = eligibilitySnapshot.debtLimit.amountMinor;
       const creditLimitMinor = resolveCreditLimitMinor(debtLimitMinor);
       const limitCheckDetails = buildLimitExceededDetails({
         operation: "finalize_trip_payment",
+        currency: eligibilitySnapshot.balance.currency,
         balanceBeforeMinor: balanceMinor,
-        debitAmountMinor: Math.max(chargeBreakdown.totalCents, 0),
+        debitAmountMinor: Math.max(chargeBreakdown.totalMinor, 0),
         creditLimitMinor,
       });
       if (
@@ -2729,7 +2858,7 @@ async function finalizeTripPayment({
         });
         throwLimitExceededError(limitCheckDetails);
       }
-      const updatedBalanceMinor = balanceMinor - chargeBreakdown.totalCents;
+      const updatedBalanceMinor = balanceMinor - chargeBreakdown.totalMinor;
       logger.info("Balance impact computed.", {
         tripId,
         balanceMinor,
@@ -2763,7 +2892,10 @@ async function finalizeTripPayment({
       const tripUpdatePayload = {
         status: "CHARGE_APPLIED",
         statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-        finalCostCents: chargeBreakdown.totalCents,
+        finalCost: {
+          amountMinor: chargeBreakdown.totalMinor,
+          currency: OPERATION_CURRENCY_CODE,
+        },
         receipt: sanitizedReceipt,
         chargeAppliedAt: admin.firestore.FieldValue.serverTimestamp(),
         paymentStatus: "PAID",
@@ -2781,7 +2913,10 @@ async function finalizeTripPayment({
         const ledgerPayload = {
           clientId,
           adminId: "system",
-          deltaCents: -chargeBreakdown.totalCents,
+          delta: {
+            amountMinor: -chargeBreakdown.totalMinor,
+            currency: OPERATION_CURRENCY_CODE,
+          },
           reason: "Cobrança da viagem",
           tripId,
           createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -2813,7 +2948,7 @@ async function finalizeTripPayment({
       logger.info("Trip charged and balance updated.", {
         tripId,
         clientId,
-        totalCents: chargeBreakdown.totalCents,
+        totalMinor: chargeBreakdown.totalMinor,
         updatedBalanceMinor,
         ledgerRecorded: !ledgerSnapshot.exists,
         tripEventRecorded: !chargeEventSnapshot.exists,
@@ -2858,20 +2993,15 @@ function hasChargeApplied(tripData: Record<string, unknown>): boolean {
   if (status === "CHARGE_APPLIED" || paymentStatus === "PAID") {
     return true;
   }
-  return tripData.chargeAppliedAt != null || tripData.finalCostCents != null;
+  return tripData.chargeAppliedAt != null || tripData.finalCost != null;
 }
 
 function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
   if (!value || typeof value !== "object") {
-    return {
-      baseCents: 0,
-      perKmCents: 0,
-      perMinCents: 0,
-      perWaitMinCents: 0,
-      appliedMultiplierId: undefined,
-      appliedMultiplier: 1,
-      multipliers: {},
-    };
+    throw new HttpsError(
+      "failed-precondition",
+      "pricingSnapshot inválido ou ausente.",
+    );
   }
   const record = value as Record<string, unknown>;
   const appliedMultiplierRaw = record.appliedMultiplier;
@@ -2881,19 +3011,26 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
       : 1;
   const estimatedTotalRaw = record.estimatedTotal;
   return {
-    baseCents: parseMoneyAmountMinor(record.base),
-    perKmCents: parseMoneyAmountMinor(record.perKm),
-    perMinCents: parseMoneyAmountMinor(record.perMinute),
-    perWaitMinCents: parseMoneyAmountMinor(record.perWaitMinute),
+    baseMinor: parseRequiredMoneyAmountMinor(record.base, "pricingSnapshot.base"),
+    perKmMinor: parseRequiredMoneyAmountMinor(record.perKm, "pricingSnapshot.perKm"),
+    perMinuteMinor: parseRequiredMoneyAmountMinor(record.perMinute, "pricingSnapshot.perMinute"),
+    perWaitMinuteMinor: parseRequiredMoneyAmountMinor(
+      record.perWaitMinute,
+      "pricingSnapshot.perWaitMinute",
+    ),
     appliedMultiplierId:
       typeof record.appliedMultiplierId === "string"
         ? record.appliedMultiplierId
         : undefined,
     appliedMultiplier,
     multipliers: parseMultiplierMap(record.multipliers),
-    estimatedTotalCents: isMoneyPayload(estimatedTotalRaw)
-      ? estimatedTotalRaw.amountMinor
-      : undefined,
+    estimatedTotalMinor:
+      estimatedTotalRaw == null
+        ? undefined
+        : parseRequiredMoneyAmountMinor(
+            estimatedTotalRaw,
+            "pricingSnapshot.estimatedTotal",
+          ),
   };
 }
 
@@ -2906,7 +3043,7 @@ function parseMeteringSnapshot(value: unknown): TripMeteringSnapshot | null {
     totalMinutes: parseNumber(record.totalMinutes),
     totalWaitMinutes: parseNumber(record.totalWaitMinutes),
     totalDistanceKm: parseNumber(record.totalDistanceKm),
-    estimatedCostCents: parseNumber(record.estimatedCostCents),
+    estimatedCostMinor: parseNumber(record.estimatedCostMinor),
     activeMultiplierId:
       typeof record.activeMultiplierId === "string"
         ? record.activeMultiplierId
@@ -2914,7 +3051,7 @@ function parseMeteringSnapshot(value: unknown): TripMeteringSnapshot | null {
   };
 }
 
-function resolveApprovedSurchargeCents(
+function resolveApprovedSurchargeMinor(
   tripData: Record<string, unknown>,
 ): number {
   const raw = tripData.manualSurcharge;
@@ -2926,7 +3063,7 @@ function resolveApprovedSurchargeCents(
   if (status !== "approved") {
     return 0;
   }
-  return parseMoneyAmountMinor(record.amount);
+  return parseRequiredMoneyAmountMinor(record.amount, "manualSurcharge.amount");
 }
 
 function parseMultiplierMap(value: unknown): Record<string, number> {
@@ -2948,11 +3085,14 @@ function parseNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
 }
 
-function parseMoneyAmountMinor(value: unknown, fallback = 0): number {
-  if (!isMoneyPayload(value)) {
-    return fallback;
-  }
-  return value.amountMinor;
+function parseRequiredMoneyAmountMinor(value: unknown, fieldName: string): number {
+  const money = resolveMoneyPayload(value, fieldName);
+  assertMoneyCurrencyOrThrow({
+    value: money,
+    expectedCurrency: OPERATION_CURRENCY_CODE,
+    fieldName,
+  });
+  return money.amountMinor;
 }
 
 function parseFirestoreDate(value: unknown): Date | undefined {
@@ -2969,10 +3109,10 @@ function parseFirestoreDate(value: unknown): Date | undefined {
 
 async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
   const fallback = {
-    baseCents: 250,
-    perKmCents: 120,
-    perMinCents: 30,
-    perWaitMinCents: 10,
+    baseMinor: 250,
+    perKmMinor: 120,
+    perMinuteMinor: 30,
+    perWaitMinuteMinor: 10,
     multipliers: {
       economy: 1,
       comfort: 1.2,
@@ -2987,33 +3127,33 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
   }
 
   const multipliers = parseMultiplierMap(data.multipliers);
-  const baseMinor = parseMoneyAmountMinor(data.base, fallback.baseCents);
-  const perKmMinor = parseMoneyAmountMinor(data.perKm, fallback.perKmCents);
-  const perMinMinor = parseMoneyAmountMinor(data.perMinute, fallback.perMinCents);
-  const perWaitMinMinor = parseMoneyAmountMinor(
+  const baseMinor = parseRequiredMoneyAmountMinor(data.base, "tariff.base");
+  const perKmMinor = parseRequiredMoneyAmountMinor(data.perKm, "tariff.perKm");
+  const perMinMinor = parseRequiredMoneyAmountMinor(data.perMinute, "tariff.perMinute");
+  const perWaitMinMinor = parseRequiredMoneyAmountMinor(
     data.perWaitMinute,
-    fallback.perWaitMinCents,
+    "tariff.perWaitMinute",
   );
   return {
-    baseCents: baseMinor,
-    perKmCents: perKmMinor,
-    perMinCents: perMinMinor,
-    perWaitMinCents: perWaitMinMinor,
+    baseMinor: baseMinor,
+    perKmMinor: perKmMinor,
+    perMinuteMinor: perMinMinor,
+    perWaitMinuteMinor: perWaitMinMinor,
     multipliers:
       Object.keys(multipliers).length > 0 ? multipliers : fallback.multipliers,
   };
 }
 
-function estimateTripTotalCents(params: {
+function estimateTripTotalMinor(params: {
   tariff: TripPricingSnapshot;
   distanceKm: number;
   durationMinutes: number;
   transportTypeId: string;
 }): number {
   const { tariff, distanceKm, durationMinutes, transportTypeId } = params;
-  const base = tariff.baseCents;
-  const perKm = tariff.perKmCents * distanceKm;
-  const perMin = tariff.perMinCents * durationMinutes;
+  const base = tariff.baseMinor;
+  const perKm = tariff.perKmMinor * distanceKm;
+  const perMin = tariff.perMinuteMinor * durationMinutes;
   const subtotal = base + perKm + perMin;
   const multiplier = tariff.multipliers[transportTypeId] ?? 1;
   return Math.ceil(subtotal * multiplier);
@@ -3052,7 +3192,7 @@ async function createTripFromReservation(params: {
   const distanceKm = calculateDistanceKm(pickup, destination);
   const durationMinutes =
     distanceKm === 0 ? 0 : Math.ceil((distanceKm / AVERAGE_SPEED_KMH) * 60);
-  const estimatedTotalCents = estimateTripTotalCents({
+  const estimatedTotalMinor = estimateTripTotalMinor({
     tariff: tariffSnapshot,
     distanceKm,
     durationMinutes,
@@ -3061,7 +3201,7 @@ async function createTripFromReservation(params: {
 
   const pricingSnapshot: TripPricingSnapshot = {
     ...tariffSnapshot,
-    estimatedTotalCents,
+    estimatedTotalMinor,
   };
   const clientSupport = await fetchClientSupportSnapshot(clientId);
 
@@ -3075,7 +3215,7 @@ async function createTripFromReservation(params: {
       totalMinutes: 0,
       totalWaitMinutes: 0,
       totalDistanceKm: 0,
-      estimatedCostCents: 0,
+      estimatedCostMinor: 0,
     },
     assignedDriverId,
     vehicleId,
@@ -3345,7 +3485,7 @@ function parseDiscountConfig(
     discountPercentByDistance: parseOptionalPercent(
       data.discountPercentByDistance,
     ),
-    discountFixedCents: parseOptionalCents(data.discountFixedCents),
+    discountFixedMinor: parseOptionalMinor(data.discountFixedMinor),
   };
 }
 
@@ -3358,7 +3498,7 @@ function parseOptionalPercent(value: unknown): number | undefined {
   return Math.min(parsed, 100);
 }
 
-function parseOptionalCents(value: unknown): number | undefined {
+function parseOptionalMinor(value: unknown): number | undefined {
   const parsed = parseNumber(value);
   if (parsed <= 0) {
     return undefined;
@@ -3368,66 +3508,66 @@ function parseOptionalCents(value: unknown): number | undefined {
 
 function applyDiscounts(params: {
   discountConfig: ClientDiscountConfig;
-  subtotalCents: number;
-  timeEligibleCents: number;
-  distanceEligibleCents: number;
+  subtotalMinor: number;
+  timeEligibleMinor: number;
+  distanceEligibleMinor: number;
 }): {
-  discountCents: number;
+  discountMinor: number;
   breakdown: TripChargeDiscountBreakdown;
 } {
   const {
     discountConfig,
-    subtotalCents,
-    timeEligibleCents,
-    distanceEligibleCents,
+    subtotalMinor,
+    timeEligibleMinor,
+    distanceEligibleMinor,
   } = params;
   const percentGlobal = discountConfig.discountPercentGlobal;
   const percentByTime = discountConfig.discountPercentByTime;
   const percentByDistance = discountConfig.discountPercentByDistance;
-  const fixedCents = discountConfig.discountFixedCents;
-  let remaining = subtotalCents;
+  const fixedMinor = discountConfig.discountFixedMinor;
+  let remaining = subtotalMinor;
 
-  const globalDiscountCents =
+  const globalDiscountMinor =
     percentGlobal != null
-      ? Math.min(remaining, Math.round(subtotalCents * (percentGlobal / 100)))
+      ? Math.min(remaining, Math.round(subtotalMinor * (percentGlobal / 100)))
       : 0;
-  remaining -= globalDiscountCents;
+  remaining -= globalDiscountMinor;
 
-  const timeDiscountCents =
+  const timeDiscountMinor =
     percentByTime != null
       ? Math.min(
           remaining,
-          Math.round(timeEligibleCents * (percentByTime / 100)),
+          Math.round(timeEligibleMinor * (percentByTime / 100)),
         )
       : 0;
-  remaining -= timeDiscountCents;
+  remaining -= timeDiscountMinor;
 
-  const distanceDiscountCents =
+  const distanceDiscountMinor =
     percentByDistance != null
       ? Math.min(
           remaining,
-          Math.round(distanceEligibleCents * (percentByDistance / 100)),
+          Math.round(distanceEligibleMinor * (percentByDistance / 100)),
         )
       : 0;
-  remaining -= distanceDiscountCents;
+  remaining -= distanceDiscountMinor;
 
-  const fixedDiscountCents =
-    fixedCents != null ? Math.min(remaining, fixedCents) : 0;
-  remaining -= fixedDiscountCents;
+  const fixedDiscountMinor =
+    fixedMinor != null ? Math.min(remaining, fixedMinor) : 0;
+  remaining -= fixedDiscountMinor;
 
-  const discountTotalCents = subtotalCents - remaining;
+  const discountTotalMinor = subtotalMinor - remaining;
   return {
-    discountCents: discountTotalCents,
+    discountMinor: discountTotalMinor,
     breakdown: {
       discountPercentGlobal: percentGlobal,
       discountPercentByTime: percentByTime,
       discountPercentByDistance: percentByDistance,
-      discountFixedCents: fixedCents,
-      discountGlobalCents: globalDiscountCents,
-      discountTimeCents: timeDiscountCents,
-      discountDistanceCents: distanceDiscountCents,
-      discountFixedCentsApplied: fixedDiscountCents,
-      discountTotalCents,
+      discountFixedMinor: fixedMinor,
+      discountGlobalMinor: globalDiscountMinor,
+      discountTimeMinor: timeDiscountMinor,
+      discountDistanceMinor: distanceDiscountMinor,
+      discountFixedMinorApplied: fixedDiscountMinor,
+      discountTotalMinor,
     },
   };
 }
@@ -3436,7 +3576,7 @@ function buildChargeBreakdown(
   pricing: TripPricingSnapshot,
   metering: TripMeteringSnapshot | null,
   discountConfig: ClientDiscountConfig,
-  surchargeCents: number,
+  surchargeMinor: number,
   timestamps?: {
     arrivedAt?: Date;
     startedAt?: Date;
@@ -3477,7 +3617,7 @@ function buildChargeBreakdown(
         totalMinutes: tripMinutes,
         totalWaitMinutes: waitMinutes,
         totalDistanceKm: 0,
-        estimatedCostCents: 0,
+        estimatedCostMinor: 0,
         activeMultiplierId: undefined,
       };
       resolvedFrom = "fallback";
@@ -3487,11 +3627,11 @@ function buildChargeBreakdown(
   const totalDistanceKm = resolvedMetering?.totalDistanceKm ?? 0;
   const totalMinutes = resolvedMetering?.totalMinutes ?? 0;
   const totalWaitMinutes = resolvedMetering?.totalWaitMinutes ?? 0;
-  const distanceCents = Math.round(pricing.perKmCents * totalDistanceKm);
-  const timeCents = pricing.perMinCents * totalMinutes;
-  const waitCents = pricing.perWaitMinCents * totalWaitMinutes;
-  const baseSubtotalCents =
-    pricing.baseCents + distanceCents + timeCents + waitCents;
+  const distanceMinor = Math.round(pricing.perKmMinor * totalDistanceKm);
+  const timeMinor = pricing.perMinuteMinor * totalMinutes;
+  const waitMinor = pricing.perWaitMinuteMinor * totalWaitMinutes;
+  const baseSubtotalMinor =
+    pricing.baseMinor + distanceMinor + timeMinor + waitMinor;
 
   const meteringMultiplier =
     resolvedMetering?.activeMultiplierId != null
@@ -3512,53 +3652,53 @@ function buildChargeBreakdown(
     });
   }
 
-  let subtotalCents = Math.round(baseSubtotalCents * multiplierValue);
+  let subtotalMinor = Math.round(baseSubtotalMinor * multiplierValue);
   if (
     resolvedFrom === "estimate" &&
-    typeof pricing.estimatedTotalCents === "number"
+    typeof pricing.estimatedTotalMinor === "number"
   ) {
-    if (subtotalCents < pricing.estimatedTotalCents) {
+    if (subtotalMinor < pricing.estimatedTotalMinor) {
       logger.info("Applying estimate floor.", {
-        subtotalCents,
-        estimatedTotalCents: pricing.estimatedTotalCents,
+        subtotalMinor,
+        estimatedTotalMinor: pricing.estimatedTotalMinor,
       });
-      subtotalCents = pricing.estimatedTotalCents;
+      subtotalMinor = pricing.estimatedTotalMinor;
     }
   }
 
-  const multiplierChargeCents = subtotalCents - baseSubtotalCents;
-  const { discountCents, breakdown } = applyDiscounts({
+  const multiplierChargeMinor = subtotalMinor - baseSubtotalMinor;
+  const { discountMinor, breakdown } = applyDiscounts({
     discountConfig,
-    subtotalCents,
-    timeEligibleCents: Math.round((timeCents + waitCents) * multiplierValue),
-    distanceEligibleCents: Math.round(distanceCents * multiplierValue),
+    subtotalMinor,
+    timeEligibleMinor: Math.round((timeMinor + waitMinor) * multiplierValue),
+    distanceEligibleMinor: Math.round(distanceMinor * multiplierValue),
   });
-  const totalCents =
-    Math.max(subtotalCents - discountCents, 0) + surchargeCents;
+  const totalMinor =
+    Math.max(subtotalMinor - discountMinor, 0) + surchargeMinor;
 
-  if (discountCents > 0) {
+  if (discountMinor > 0) {
     logger.info("Trip discount applied.", {
-      discountCents,
-      subtotalCents,
-      totalCents,
+      discountMinor,
+      subtotalMinor,
+      totalMinor,
       discountConfig,
     });
   }
 
   return {
-    baseCents: pricing.baseCents,
-    distanceCents,
-    timeCents,
-    waitCents,
-    penaltiesCents: 0,
-    surchargeCents,
-    subtotalCents,
+    baseMinor: pricing.baseMinor,
+    distanceMinor,
+    timeMinor,
+    waitMinor,
+    penaltiesMinor: 0,
+    surchargeMinor,
+    subtotalMinor,
     multiplierId,
     multiplierValue,
-    multiplierChargeCents,
-    discountCents,
+    multiplierChargeMinor,
+    discountMinor,
     discountBreakdown: breakdown,
-    totalCents,
+    totalMinor,
     totalDistanceKm: totalDistanceKm,
     totalMinutes: totalMinutes,
     totalWaitMinutes: totalWaitMinutes,

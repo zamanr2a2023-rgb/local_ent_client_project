@@ -58,7 +58,7 @@ class FirestoreService {
     _validateWrite(
       path: path,
       data: payload,
-      action: options?.merge == true
+      action: options?.merge ?? false
           ? FirestoreWriteAction.merge
           : FirestoreWriteAction.create,
     );

@@ -240,15 +240,15 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
 
   double _resolveTotalCost(_TripReportSnapshot trip) {
     final receipt = trip.receipt;
-    if (receipt != null && receipt.totalCents > 0) {
-      return receipt.totalCents / 100;
+    if (receipt != null && receipt.totalMinor > 0) {
+      return receipt.totalMinor / 100;
     }
-    if (trip.finalCostCents != null) {
-      return trip.finalCostCents! / 100;
+    if (trip.finalCost != null && trip.finalCost!.amountMinor > 0) {
+      return trip.finalCost!.amountMinor / 100;
     }
     final metering = trip.meteringSnapshot;
-    if (metering != null && metering.estimatedCostCents > 0) {
-      return metering.estimatedCostCents / 100;
+    if (metering != null && metering.estimatedCostMinor > 0) {
+      return metering.estimatedCostMinor / 100;
     }
     return 0;
   }
@@ -330,7 +330,7 @@ class _TripReportSnapshot {
     required this.createdAt,
     required this.receipt,
     required this.meteringSnapshot,
-    required this.finalCostCents,
+    required this.finalCost,
     required this.paymentStatus,
   });
 
@@ -343,7 +343,7 @@ class _TripReportSnapshot {
   final DateTime? createdAt;
   final _TripReceiptSnapshot? receipt;
   final _TripMeteringSnapshot? meteringSnapshot;
-  final int? finalCostCents;
+  final _MoneySnapshot? finalCost;
   final _ReportPaymentStatus paymentStatus;
 
   factory _TripReportSnapshot.fromJson(Map<String, dynamic> json, String id) {
@@ -377,21 +377,43 @@ class _TripReportSnapshot {
       createdAt: createdAt,
       receipt: receipt,
       meteringSnapshot: metering,
-      finalCostCents: json['finalCostCents'] as int?,
+      finalCost: _MoneySnapshot.fromJson(json['finalCost']),
       paymentStatus: paymentStatus,
     );
   }
 }
 
+class _MoneySnapshot {
+  const _MoneySnapshot({
+    required this.amountMinor,
+    required this.currency,
+  });
+
+  final int amountMinor;
+  final String currency;
+
+  static _MoneySnapshot? fromJson(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    final amountMinor = value['amountMinor'];
+    final currency = value['currency'];
+    if (amountMinor is! int || currency is! String || currency.trim().isEmpty) {
+      return null;
+    }
+    return _MoneySnapshot(amountMinor: amountMinor, currency: currency.trim());
+  }
+}
+
 class _TripReceiptSnapshot {
   const _TripReceiptSnapshot({
-    required this.totalCents,
+    required this.totalMinor,
     required this.totalDistanceKm,
     required this.totalMinutes,
     required this.totalWaitMinutes,
   });
 
-  final int totalCents;
+  final int totalMinor;
   final double totalDistanceKm;
   final int totalMinutes;
   final int totalWaitMinutes;
@@ -401,7 +423,7 @@ class _TripReceiptSnapshot {
       return null;
     }
     return _TripReceiptSnapshot(
-      totalCents: value['totalCents'] as int? ?? 0,
+      totalMinor: value['totalMinor'] as int? ?? 0,
       totalDistanceKm: (value['totalDistanceKm'] as num?)?.toDouble() ?? 0,
       totalMinutes: value['totalMinutes'] as int? ?? 0,
       totalWaitMinutes: value['totalWaitMinutes'] as int? ?? 0,
@@ -414,13 +436,13 @@ class _TripMeteringSnapshot {
     required this.totalMinutes,
     required this.totalWaitMinutes,
     required this.totalDistanceKm,
-    required this.estimatedCostCents,
+    required this.estimatedCostMinor,
   });
 
   final int totalMinutes;
   final int totalWaitMinutes;
   final double totalDistanceKm;
-  final int estimatedCostCents;
+  final int estimatedCostMinor;
 
   static _TripMeteringSnapshot? fromJson(Object? value) {
     if (value is! Map) {
@@ -430,7 +452,7 @@ class _TripMeteringSnapshot {
       totalMinutes: value['totalMinutes'] as int? ?? 0,
       totalWaitMinutes: value['totalWaitMinutes'] as int? ?? 0,
       totalDistanceKm: (value['totalDistanceKm'] as num?)?.toDouble() ?? 0,
-      estimatedCostCents: value['estimatedCostCents'] as int? ?? 0,
+      estimatedCostMinor: value['estimatedCostMinor'] as int? ?? 0,
     );
   }
 }
@@ -474,7 +496,8 @@ _ReportPaymentStatus _resolvePaymentStatus(
         return _ReportPaymentStatus.none;
     }
   }
-  if (json['chargeAppliedAt'] != null || json['finalCostCents'] != null) {
+  if (json['chargeAppliedAt'] != null ||
+      _MoneySnapshot.fromJson(json['finalCost']) != null) {
     return _ReportPaymentStatus.paid;
   }
   if (tripStatus?.toUpperCase() == 'COMPLETED') {

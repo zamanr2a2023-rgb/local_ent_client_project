@@ -293,11 +293,11 @@ class _TripCard extends StatelessWidget {
                 '${trip.pickup.address} → ${trip.destination.address}',
                 style: AppTypography.body,
               ),
-              if (item.finalCostCents != null) ...<Widget>[
+              if (item.finalCostMinor != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.s12),
                 Text(
                   '${l10n.clientTripsFinalCostLabel}: '
-                  '${currencyFormat.format(item.finalCostCents! / 100)}',
+                  '${currencyFormat.format(item.finalCostMinor! / 100)}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],

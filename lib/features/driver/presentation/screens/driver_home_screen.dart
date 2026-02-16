@@ -109,7 +109,7 @@ class DriverHomeScreen extends ConsumerWidget {
     }
 
     if (state.errorType == DriverHomeErrorType.missingDriverId &&
-        authStatus?.isAvailable == true) {
+        (authStatus?.isAvailable ?? false)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.refresh();
       });

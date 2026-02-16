@@ -150,7 +150,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
               ? _resolveBalanceImpact(
                   ref,
                   balanceState,
-                  receipt.totalCents,
+                  receipt.totalMinor,
                   chargeAppliedAt,
                 )
               : null;
@@ -166,9 +166,9 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 status: statusLabel,
                 pickup: trip.pickup.address,
                 destination: trip.destination.address,
-                finalCost: summary?.finalCostCents == null
+                finalCost: summary?.finalCostMinor == null
                     ? null
-                    : currencyFormat.format(summary!.finalCostCents! / 100),
+                    : currencyFormat.format(summary!.finalCostMinor! / 100),
               ),
               const SizedBox(height: AppSpacing.s16),
               _TripMapSection(
@@ -258,7 +258,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   balanceLoading: l10n.clientTripDetailBalanceLoading,
                   balanceUnavailable: l10n.clientTripDetailBalanceUnavailable,
                   currencyFormat: currencyFormat,
-                  receiptTotalCents: receipt.totalCents,
+                  receiptTotalMinor: receipt.totalMinor,
                   balanceImpact: balanceImpact,
                   balanceState: balanceState,
                 ),
@@ -434,7 +434,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
   BalanceImpact? _resolveBalanceImpact(
     WidgetRef ref,
     AsyncValue<Balance?> balanceState,
-    int chargedCents,
+    int chargedMinor,
     DateTime? chargeAppliedAt,
   ) {
     return balanceState.maybeWhen(
@@ -444,7 +444,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
         }
         return ref.watch(computeBalanceImpactProvider)(
           balance: balance,
-          chargedCents: chargedCents,
+          chargedMinor: chargedMinor,
           chargeAppliedAt: chargeAppliedAt,
           balanceUpdatedAt: balance.updatedAt,
         );
@@ -944,9 +944,9 @@ class _TripReceiptSection extends StatelessWidget {
     final multiplierLabel =
         '${labels.multiplier} (x${receipt.multiplier.toStringAsFixed(2)})';
     final totalLabel = labels.total;
-    final discountValue = receipt.discountCents > 0
-        ? '-${currencyFormat.format(receipt.discountCents / 100)}'
-        : currencyFormat.format(receipt.discountCents / 100);
+    final discountValue = receipt.discountMinor > 0
+        ? '-${currencyFormat.format(receipt.discountMinor / 100)}'
+        : currencyFormat.format(receipt.discountMinor / 100);
 
     return _SectionCard(
       title: title,
@@ -959,51 +959,51 @@ class _TripReceiptSection extends StatelessWidget {
           ],
           _ReceiptLineItem(
             label: labels.base,
-            value: currencyFormat.format(receipt.baseCents / 100),
+            value: currencyFormat.format(receipt.baseMinor / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: distanceLabel,
-            value: currencyFormat.format(receipt.distanceChargeCents / 100),
+            value: currencyFormat.format(receipt.distanceChargeMinor / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: timeLabel,
-            value: currencyFormat.format(receipt.timeChargeCents / 100),
+            value: currencyFormat.format(receipt.timeChargeMinor / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: waitLabel,
-            value: currencyFormat.format(receipt.waitChargeCents / 100),
+            value: currencyFormat.format(receipt.waitChargeMinor / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: labels.penalties,
-            value: currencyFormat.format(receipt.penaltiesCents / 100),
+            value: currencyFormat.format(receipt.penaltiesMinor / 100),
           ),
-          if (receipt.surchargeCents > 0) ...[
+          if (receipt.surchargeMinor > 0) ...[
             const SizedBox(height: AppSpacing.s8),
             _ReceiptLineItem(
               label: labels.surcharge,
-              value: currencyFormat.format(receipt.surchargeCents / 100),
+              value: currencyFormat.format(receipt.surchargeMinor / 100),
             ),
           ],
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: multiplierLabel,
-            value: currencyFormat.format(receipt.multiplierChargeCents / 100),
+            value: currencyFormat.format(receipt.multiplierChargeMinor / 100),
           ),
           const Divider(height: AppSpacing.s24),
           _ReceiptLineItem(
             label: labels.subtotal,
-            value: currencyFormat.format(receipt.subtotalCents / 100),
+            value: currencyFormat.format(receipt.subtotalMinor / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(label: labels.discount, value: discountValue),
           const Divider(height: AppSpacing.s24),
           _ReceiptLineItem(
             label: totalLabel,
-            value: currencyFormat.format(receipt.totalCents / 100),
+            value: currencyFormat.format(receipt.totalMinor / 100),
             valueStyle: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
@@ -1022,7 +1022,7 @@ class _TripChargeImpactSection extends StatelessWidget {
     required this.balanceLoading,
     required this.balanceUnavailable,
     required this.currencyFormat,
-    required this.receiptTotalCents,
+    required this.receiptTotalMinor,
     required this.balanceImpact,
     required this.balanceState,
   });
@@ -1033,7 +1033,7 @@ class _TripChargeImpactSection extends StatelessWidget {
   final String balanceLoading;
   final String balanceUnavailable;
   final NumberFormat currencyFormat;
-  final int receiptTotalCents;
+  final int receiptTotalMinor;
   final BalanceImpact? balanceImpact;
   final AsyncValue<Balance?> balanceState;
 
@@ -1046,7 +1046,7 @@ class _TripChargeImpactSection extends StatelessWidget {
         children: <Widget>[
           _ReceiptLineItem(
             label: chargedLabel,
-            value: currencyFormat.format(receiptTotalCents / 100),
+            value: currencyFormat.format(receiptTotalMinor / 100),
           ),
           const SizedBox(height: AppSpacing.s8),
           _buildBalanceRow(),
@@ -1067,7 +1067,7 @@ class _TripChargeImpactSection extends StatelessWidget {
         return _ReceiptLineItem(
           label: balanceLabel,
           value: currencyFormat.format(
-            balanceImpact!.updatedBalanceCents / 100,
+            balanceImpact!.updatedBalanceMinor / 100,
           ),
         );
       },

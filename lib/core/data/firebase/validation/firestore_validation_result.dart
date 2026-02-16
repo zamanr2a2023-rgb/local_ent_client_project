@@ -5,6 +5,10 @@ class FirestoreValidationResult {
   }) : criticalIssues = criticalIssues ?? <String>[],
        warnings = warnings ?? <String>[];
 
+  const FirestoreValidationResult.valid()
+    : criticalIssues = const <String>[],
+      warnings = const <String>[];
+
   final List<String> criticalIssues;
   final List<String> warnings;
 
@@ -18,6 +22,4 @@ class FirestoreValidationResult {
       warnings: [...warnings, ...other.warnings],
     );
   }
-
-  static FirestoreValidationResult valid() => FirestoreValidationResult();
 }

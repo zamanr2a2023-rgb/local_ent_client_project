@@ -1,3 +1,4 @@
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/client_profile.dart';
 
 class ClientProfileFirestoreMapper {
@@ -16,7 +17,12 @@ class ClientProfileFirestoreMapper {
           ?.toDouble(),
       discountPercentByDistance: (json['discountPercentByDistance'] as num?)
           ?.toDouble(),
-      discountFixedCents: json['discountFixedCents'] as int?,
+      discountFixed: json['discountFixed'] == null
+          ? null
+          : Money.fromJson(
+              json['discountFixed'],
+              fieldName: 'discountFixed',
+            ),
     );
   }
 }

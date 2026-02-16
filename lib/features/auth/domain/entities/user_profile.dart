@@ -1,3 +1,4 @@
+import '../../../../core/domain/value_objects/money.dart';
 import 'profile_role.dart';
 
 class UserProfile {
@@ -10,7 +11,7 @@ class UserProfile {
   final double? discountPercentGlobal;
   final double? discountPercentByTime;
   final double? discountPercentByDistance;
-  final int? discountFixedCents;
+  final Money? discountFixed;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -24,7 +25,7 @@ class UserProfile {
     this.discountPercentGlobal,
     this.discountPercentByTime,
     this.discountPercentByDistance,
-    this.discountFixedCents,
+    this.discountFixed,
     this.createdAt,
     this.updatedAt,
   });

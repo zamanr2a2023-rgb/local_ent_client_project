@@ -156,7 +156,7 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
             final assignedDriverLabel = assignedDriverId == null
                 ? l10n.adminDriverVehicleAssignedDriverEmpty
                 : l10n.adminDriverVehicleAssignedDriver(
-                    assignedDriver?.name.isNotEmpty == true
+                    assignedDriver?.name.isNotEmpty ?? false
                         ? assignedDriver!.name
                         : (assignedDriver?.email ?? assignedDriverId),
                   );
