@@ -38,7 +38,7 @@ class RequestTrip {
         totalMinutes: 0,
         totalWaitMinutes: 0,
         totalDistanceKm: 0,
-        estimatedCostCents: 0,
+        estimatedCostMinor: 0,
       ),
       timestamps: const TripTimestamps(),
       extensionRequest: const TripExtensionRequest(

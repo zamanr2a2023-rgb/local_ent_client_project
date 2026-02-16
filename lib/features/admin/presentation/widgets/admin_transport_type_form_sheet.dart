@@ -87,8 +87,9 @@ class _AdminTransportTypeFormSheetState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final safeBottomInset =
-        rawBottomInset.isFinite && rawBottomInset > 0 ? rawBottomInset : 0.0;
+    final safeBottomInset = rawBottomInset.isFinite && rawBottomInset > 0
+        ? rawBottomInset
+        : 0.0;
 
     return SafeArea(
       child: Padding(

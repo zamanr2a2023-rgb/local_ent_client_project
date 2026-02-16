@@ -18,17 +18,17 @@ class TripCancellationPolicy {
       if (_isNoShow(trip, settings)) {
         return TripCancellationQuote(
           type: TripCancellationType.noShow,
-          feeCents: settings.noShowFeeCents,
+          fee: settings.noShowFee,
         );
       }
       return TripCancellationQuote(
         type: TripCancellationType.postArrival,
-        feeCents: settings.postArrivalFeeCents,
+        fee: settings.postArrivalFee,
       );
     }
     return TripCancellationQuote(
       type: TripCancellationType.preArrival,
-      feeCents: settings.preArrivalFeeCents,
+      fee: settings.preArrivalFee,
     );
   }
 
@@ -38,6 +38,7 @@ class TripCancellationPolicy {
       return false;
     }
     final now = _clock.now();
-    return now.difference(arrivedAt) >= Duration(minutes: settings.noShowMinutes);
+    return now.difference(arrivedAt) >=
+        Duration(minutes: settings.noShowMinutes);
   }
 }

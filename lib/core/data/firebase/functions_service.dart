@@ -9,6 +9,11 @@ class FunctionsService {
     'requestTrip': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
     'retryTripPayment': 'europe-southwest1',
+    'transitionTripState': 'europe-southwest1',
+    'cancelTrip': 'europe-southwest1',
+    'requestTripExtension': 'europe-southwest1',
+    'respondTripExtension': 'europe-southwest1',
+    'handleTripFinancialAction': 'europe-southwest1',
   };
 
   Future<T?> call<T>({

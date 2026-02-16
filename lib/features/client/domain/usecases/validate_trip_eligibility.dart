@@ -1,54 +1,54 @@
 import '../entities/balance.dart';
 import 'get_client_balance.dart';
 
-enum TripEligibilityStatus {
+enum TripEligibilityPrecheckStatus {
   eligible,
   insufficientFunds,
   blockedByDebtLimit,
   balanceUnavailable,
 }
 
-class TripEligibilityResult {
-  final TripEligibilityStatus status;
+class TripEligibilityPrecheckResult {
+  final TripEligibilityPrecheckStatus status;
   final Balance? balance;
 
-  const TripEligibilityResult({
+  const TripEligibilityPrecheckResult({
     required this.status,
     this.balance,
   });
 
-  bool get isEligible => status == TripEligibilityStatus.eligible;
+  bool get isEligible => status == TripEligibilityPrecheckStatus.eligible;
 }
 
-class ValidateTripEligibility {
+class PrecheckTripEligibility {
   final GetClientBalance _getClientBalance;
 
-  const ValidateTripEligibility(this._getClientBalance);
+  const PrecheckTripEligibility(this._getClientBalance);
 
-  Future<TripEligibilityResult> call({
+  Future<TripEligibilityPrecheckResult> call({
     required String clientId,
-    required int estimatedTotalCents,
+    required int estimatedTotalMinor,
   }) async {
     final balance = await _getClientBalance(clientId);
     if (balance == null) {
-      return const TripEligibilityResult(
-        status: TripEligibilityStatus.balanceUnavailable,
+      return const TripEligibilityPrecheckResult(
+        status: TripEligibilityPrecheckStatus.balanceUnavailable,
       );
     }
     if (balance.isBlockedByDebtLimit) {
-      return TripEligibilityResult(
-        status: TripEligibilityStatus.blockedByDebtLimit,
+      return TripEligibilityPrecheckResult(
+        status: TripEligibilityPrecheckStatus.blockedByDebtLimit,
         balance: balance,
       );
     }
-    if (balance.balanceCents < estimatedTotalCents) {
-      return TripEligibilityResult(
-        status: TripEligibilityStatus.insufficientFunds,
+    if (balance.balanceMinor < estimatedTotalMinor) {
+      return TripEligibilityPrecheckResult(
+        status: TripEligibilityPrecheckStatus.insufficientFunds,
         balance: balance,
       );
     }
-    return TripEligibilityResult(
-      status: TripEligibilityStatus.eligible,
+    return TripEligibilityPrecheckResult(
+      status: TripEligibilityPrecheckStatus.eligible,
       balance: balance,
     );
   }

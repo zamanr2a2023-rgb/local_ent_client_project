@@ -14,13 +14,13 @@ class PricingScheduleRepositoryImpl implements PricingScheduleRepository {
   @override
   Future<List<PricingSchedule>> fetchSchedulesFor(DateTime date) async {
     try {
-      final schedules =
-          await _firestoreService.getCollectionQuery<PricingSchedule>(
-        path: 'pricingSchedules',
-        queryBuilder: (collection) =>
-            collection.where('isActive', isEqualTo: true),
-        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-      );
+      final schedules = await _firestoreService
+          .getCollectionQuery<PricingSchedule>(
+            path: 'pricingSchedules',
+            queryBuilder: (collection) =>
+                collection.where('isActive', isEqualTo: true),
+            fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+          );
       if (schedules.isEmpty) {
         developer.log(
           'Nenhum horário ativo encontrado para a data ${date.toIso8601String()}.',

@@ -7,8 +7,8 @@ import '../repositories/notification_token_repository_impl.dart';
 
 final notificationTokenRepositoryImplementationProvider =
     Provider<NotificationTokenRepository>((ref) {
-  return NotificationTokenRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    ref.watch(messagingServiceProvider),
-  );
-});
+      return NotificationTokenRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        ref.watch(messagingServiceProvider),
+      );
+    });

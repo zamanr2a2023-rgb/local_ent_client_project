@@ -2,11 +2,11 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/get_driver_trips.dart';
 
 class DriverTripsOverviewState {
@@ -43,13 +43,13 @@ class DriverTripsOverviewController
     this._getDriverTrips,
     this._getCurrentUserId,
   ) : super(
-          DriverTripsOverviewState(
-            isLoading: false,
-            trips: const [],
-            dateRange: _todayRange(),
-            errorMessage: null,
-          ),
-        );
+        DriverTripsOverviewState(
+          isLoading: false,
+          trips: const [],
+          dateRange: _todayRange(),
+          errorMessage: null,
+        ),
+      );
 
   final GetDriverTrips _getDriverTrips;
   final GetCurrentUserId _getCurrentUserId;
@@ -120,10 +120,13 @@ class DriverTripsOverviewController
   }
 }
 
-final driverTripsOverviewProvider = StateNotifierProvider.autoDispose<
-    DriverTripsOverviewController, DriverTripsOverviewState>((ref) {
-  return DriverTripsOverviewController(
-    ref.watch(getDriverTripsProvider),
-    ref.watch(getCurrentUserIdProvider),
-  )..load();
-});
+final driverTripsOverviewProvider =
+    StateNotifierProvider.autoDispose<
+      DriverTripsOverviewController,
+      DriverTripsOverviewState
+    >((ref) {
+      return DriverTripsOverviewController(
+        ref.watch(getDriverTripsProvider),
+        ref.watch(getCurrentUserIdProvider),
+      )..load();
+    });

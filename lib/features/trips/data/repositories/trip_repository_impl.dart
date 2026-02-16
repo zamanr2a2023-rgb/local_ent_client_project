@@ -1,23 +1,22 @@
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
-import '../../../../core/data/firebase/validation/firestore_write_action.dart';
+import '../../../../core/data/network/queued_write_criticality.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_date_range.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
-import '../../domain/entities/trip_payment_status.dart';
 import '../../domain/entities/trip_state.dart';
-import '../../domain/entities/trip_extension_status.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
-import '../../domain/entities/trip_surcharge_status.dart';
-import '../../domain/entities/trip_event_type.dart';
+import '../../domain/exceptions/trip_request_exceptions.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
@@ -65,10 +64,7 @@ class TripRepositoryImpl implements TripRepository {
   @override
   Future<Trip?> fetchTrip(String tripId) {
     final path = _tripPath(tripId);
-    developer.log(
-      'A obter viagem em $path.',
-      name: 'TripRepositoryImpl',
-    );
+    developer.log('A obter viagem em $path.', name: 'TripRepositoryImpl');
     return _firestoreService.getDocument(
       path: path,
       fromFirestore: (json) => _mapper.fromJson(json, id: tripId),
@@ -83,23 +79,33 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Criar viagem ${trip.id} via função',
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'requestTrip',
-        parameters: {
-          'tripId': trip.id,
-          'tripData': _mapper.toCallablePayload(trip),
-        },
-      ),
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () async {
+        try {
+          await _functionsService.call<Map<String, dynamic>>(
+            name: 'requestTrip',
+            parameters: {
+              'tripId': trip.id,
+              'tripData': _mapper.toCallablePayload(trip),
+            },
+          );
+        } on FirebaseFunctionsException catch (error, stackTrace) {
+          final mapped = _mapRequestTripException(error);
+          developer.log(
+            'Erro tipado ao criar viagem: $mapped',
+            name: 'TripRepositoryImpl',
+            stackTrace: stackTrace,
+          );
+          throw mapped;
+        }
+      },
     );
   }
 
   @override
   Stream<Trip?> watchTripById(String tripId) {
     final path = _tripPath(tripId);
-    developer.log(
-      'A observar viagem em $path.',
-      name: 'TripRepositoryImpl',
-    );
+    developer.log('A observar viagem em $path.', name: 'TripRepositoryImpl');
     return _firestoreService.streamDocument(
       path: path,
       fromFirestore: (json) => _mapper.fromJson(json, id: tripId),
@@ -117,10 +123,7 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
-              .where(
-                'status',
-                isEqualTo: 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE',
-              )
+              .where('status', isEqualTo: 'DRIVER_ASSIGNED_WAITING_ACCEPTANCE')
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
@@ -138,8 +141,9 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('assignedDriverId', isEqualTo: driverId)
+              .where('isActive', isEqualTo: true)
               .orderBy('updatedAt', descending: true)
-              .limit(5),
+              .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
         .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForDriver));
@@ -156,17 +160,15 @@ class TripRepositoryImpl implements TripRepository {
           path: 'trips',
           queryBuilder: (collection) => collection
               .where('clientId', isEqualTo: clientId)
+              .where('isActive', isEqualTo: true)
               .orderBy('updatedAt', descending: true)
-              .limit(5),
+              .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
         .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForClient));
   }
 
-  Trip? _resolveActiveTrip(
-    List<Trip> trips,
-    Set<TripState> allowedStates,
-  ) {
+  Trip? _resolveActiveTrip(List<Trip> trips, Set<TripState> allowedStates) {
     for (final trip in trips) {
       if (allowedStates.contains(trip.state)) {
         return trip;
@@ -184,137 +186,25 @@ class TripRepositoryImpl implements TripRepository {
     String? assignedDriverId,
     int? assignmentAttempt,
   }) {
-    final path = _tripPath(tripId);
     developer.log(
-      'A atualizar estado da viagem em $path para $state.',
+      'A atualizar estado da viagem $tripId para $state via callable.',
       name: 'TripRepositoryImpl',
     );
-    if (state == TripState.completed) {
-      developer.log(
-        'A marcar pagamento pendente para a viagem $tripId.',
-        name: 'TripRepositoryImpl',
-      );
-    }
-    if (state == TripState.driverAccepted || state == TripState.driverDeclined) {
-      if (actorId == null) {
-        throw StateError('ActorId is required for $state');
-      }
-      return _firestoreService.runTransaction((transaction) async {
-        final docRef = _firestoreService.document(path);
-        final snapshot = await transaction.get(docRef);
-        if (!snapshot.exists) {
-          developer.log(
-            'Documento inexistente para atualização em $path.',
-            name: 'TripRepositoryImpl',
-          );
-          throw StateError('Trip not found');
-        }
-        final data = snapshot.data();
-        if (data == null) {
-          developer.log(
-            'Dados vazios para atualização em $path.',
-            name: 'TripRepositoryImpl',
-          );
-          throw StateError('Trip data missing');
-        }
-        final currentState = _mapper.fromJson(data, id: tripId).state;
-        final assignedDriver = data['assignedDriverId']?.toString();
-        if (currentState != TripState.driverAssignedWaitingAcceptance) {
-          developer.log(
-            'Transição ignorada ($currentState -> $state) em $path.',
-            name: 'TripRepositoryImpl',
-          );
-          throw StateError('Invalid trip state transition');
-        }
-        if (assignedDriver != actorId) {
-          developer.log(
-            'Motorista não autorizado para atualização em $path.',
-            name: 'TripRepositoryImpl',
-          );
-          throw StateError('Driver not assigned');
-        }
-        final updatePayload = {
-          'status': _mapper.stateToValue(state),
-          if (reason != null) 'driverDeclineReason': reason,
+    return _writeExecutor.execute(
+      description: 'Transição de estado da viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'transitionTripState',
+        parameters: {
+          'tripId': tripId,
+          'targetStatus': _mapper.stateToValue(state),
+          if (actorId != null) 'actorId': actorId,
+          if (reason != null) 'reason': reason,
           if (assignedDriverId != null) 'assignedDriverId': assignedDriverId,
-          if (assignmentAttempt != null)
-            'assignmentAttempts': assignmentAttempt,
-          'updatedAt': FieldValue.serverTimestamp(),
-          if (state == TripState.driverAccepted)
-            'acceptedAt': FieldValue.serverTimestamp(),
-          if (state == TripState.driverAccepted) 'acceptedDriverId': actorId,
-          if (state == TripState.driverDeclined)
-            'driverDeclinedAt': FieldValue.serverTimestamp(),
-          if (state == TripState.driverDeclined) 'declinedByDriverId': actorId,
-        };
-        _firestoreService.validateWrite(
-          path: path,
-          data: updatePayload,
-          action: FirestoreWriteAction.update,
-        );
-        transaction.update(docRef, updatePayload);
-      });
-    }
-    return _firestoreService
-        .updateDocument(
-      path: path,
-      data: {
-        'status': _mapper.stateToValue(state),
-        if (reason != null) 'driverDeclineReason': reason,
-        if (assignedDriverId != null) 'assignedDriverId': assignedDriverId,
-        if (assignmentAttempt != null) 'assignmentAttempts': assignmentAttempt,
-        'updatedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverAssignedWaitingAcceptance)
-          'driverAssignedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverAccepted)
-          'acceptedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverAccepted && actorId != null)
-          'acceptedDriverId': actorId,
-        if (state == TripState.driverEnRoute)
-          'driverEnRouteAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverArrived)
-          'arrivedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.inTrip)
-          'startedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.arrivedDestination)
-          'arrivedDestinationAt': FieldValue.serverTimestamp(),
-        if (state == TripState.extensionWindow)
-          'extensionWindowAt': FieldValue.serverTimestamp(),
-        if (state == TripState.completed)
-          'completedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.chargeApplied)
-          'chargeAppliedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverDeclined)
-          'driverDeclinedAt': FieldValue.serverTimestamp(),
-        if (state == TripState.driverDeclined && actorId != null)
-          'declinedByDriverId': actorId,
-        if (state == TripState.completed) ...{
-          'paymentStatus':
-              _mapper.paymentStatusToValue(TripPaymentStatus.pending),
-          'paymentPendingAt': FieldValue.serverTimestamp(),
-          'paymentPaidAt': FieldValue.delete(),
-          'paymentFailedAt': FieldValue.delete(),
+          if (assignmentAttempt != null) 'assignmentAttempt': assignmentAttempt,
         },
-        if (state == TripState.chargeApplied) ...{
-          'paymentStatus': _mapper.paymentStatusToValue(TripPaymentStatus.paid),
-          'paymentPaidAt': FieldValue.serverTimestamp(),
-          'paymentFailedAt': FieldValue.delete(),
-        },
-      },
-    )
-        .then((_) {
-      if (state == TripState.completed) {
-        developer.log(
-          'Pagamento pendente marcado para $tripId.',
-          name: 'TripRepositoryImpl',
-        );
-      } else if (state == TripState.chargeApplied) {
-        developer.log(
-          'Pagamento marcado como pago para $tripId.',
-          name: 'TripRepositoryImpl',
-        );
-      }
-    });
+      ),
+    );
   }
 
   @override
@@ -322,72 +212,27 @@ class TripRepositoryImpl implements TripRepository {
     required String tripId,
     required TripCancellationActor actor,
     required TripCancellationType type,
-    required int feeCents,
+    required Money fee,
     String? reason,
   }) {
-    final path = _tripPath(tripId);
-    final cancellationState = _cancellationState(actor, type);
     developer.log(
-      'A cancelar viagem em $path por $actor ($cancellationState).',
+      'A cancelar viagem $tripId por $actor via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.runTransaction((transaction) async {
-      final docRef = _firestoreService.document(path);
-      final snapshot = await transaction.get(docRef);
-      if (!snapshot.exists) {
-        developer.log(
-          'Documento inexistente para cancelamento em $path.',
-          name: 'TripRepositoryImpl',
-        );
-        throw StateError('Trip not found');
-      }
-      final data = snapshot.data();
-      if (data == null) {
-        developer.log(
-          'Dados vazios para cancelamento em $path.',
-          name: 'TripRepositoryImpl',
-        );
-        throw StateError('Trip data missing');
-      }
-      final currentState = _mapper.fromJson(data, id: tripId).state;
-      final eventId =
-          _firestoreService.generateDocumentId('tripEvents/$tripId/events');
-      final eventRef = _firestoreService.document(
-        _eventPath(tripId, eventId),
-      );
-
-      final tripPayload = {
-        'status': _mapper.stateToValue(cancellationState),
-        'cancelledAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-        'cancellation': {
+    return _writeExecutor.execute(
+      description: 'Cancelar viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'cancelTrip',
+        parameters: {
+          'tripId': tripId,
           'actor': _mapper.cancellationActorToValue(actor),
           'type': _mapper.cancellationTypeToValue(type),
-          'feeCents': feeCents,
+          'fee': fee.toJson(),
           if (reason != null && reason.isNotEmpty) 'reason': reason,
         },
-      };
-      _firestoreService.validateWrite(
-        path: path,
-        data: tripPayload,
-        action: FirestoreWriteAction.update,
-      );
-      transaction.update(docRef, tripPayload);
-
-      final eventPayload = {
-        'fromState': _eventStateToValue(currentState),
-        'toState': _eventStateToValue(cancellationState),
-        'actorId': _mapper.cancellationActorToValue(actor),
-        'eventType': _eventTypeToValue(TripEventType.stateTransition),
-        'createdAt': FieldValue.serverTimestamp(),
-      };
-      _firestoreService.validateWrite(
-        path: _eventPath(tripId, eventId),
-        data: eventPayload,
-        action: FirestoreWriteAction.create,
-      );
-      transaction.set(eventRef, eventPayload);
-    });
+      ),
+    );
   }
 
   @override
@@ -411,20 +256,17 @@ class TripRepositoryImpl implements TripRepository {
 
   @override
   Future<void> requestTripExtension({required String tripId}) {
-    final path = _tripPath(tripId);
     developer.log(
-      'A pedir extensão para a viagem $tripId.',
+      'A pedir extensão para a viagem $tripId via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.updateDocument(
-      path: path,
-      data: {
-        'extensionRequestStatus':
-            _mapper.extensionStatusToValue(TripExtensionStatus.requested),
-        'extensionRequestedAt': FieldValue.serverTimestamp(),
-        'extensionRespondedAt': FieldValue.delete(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
+    return _writeExecutor.execute(
+      description: 'Pedir extensão da viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'requestTripExtension',
+        parameters: {'tripId': tripId},
+      ),
     );
   }
 
@@ -433,21 +275,17 @@ class TripRepositoryImpl implements TripRepository {
     required String tripId,
     required bool isAccepted,
   }) {
-    final path = _tripPath(tripId);
-    final status = isAccepted
-        ? TripExtensionStatus.accepted
-        : TripExtensionStatus.declined;
     developer.log(
-      'A responder ao pedido de extensão em $tripId com $status.',
+      'A responder ao pedido de extensão em $tripId via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.updateDocument(
-      path: path,
-      data: {
-        'extensionRequestStatus': _mapper.extensionStatusToValue(status),
-        'extensionRespondedAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
+    return _writeExecutor.execute(
+      description: 'Responder extensão da viagem $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'respondTripExtension',
+        parameters: {'tripId': tripId, 'isAccepted': isAccepted},
+      ),
     );
   }
 
@@ -455,7 +293,7 @@ class TripRepositoryImpl implements TripRepository {
   Future<void> proposeTripSurcharge({
     required Trip trip,
     required String driverId,
-    required int amountCents,
+    required Money amount,
     required String reason,
   }) {
     final tripId = trip.id;
@@ -464,79 +302,18 @@ class TripRepositoryImpl implements TripRepository {
       name: 'TripRepositoryImpl',
     );
     return _writeExecutor.execute(
-      description: 'Propor sobretaxa $tripId',
-      action: () => _firestoreService.runBatch((batch) async {
-        final tripRef = _firestoreService.document(_tripPath(tripId));
-        final eventId =
-            _firestoreService.generateDocumentId('tripEvents/$tripId/events');
-        final eventRef = _firestoreService.document(
-          _eventPath(tripId, eventId),
-        );
-        final auditId = _firestoreService.generateDocumentId('audit');
-        final auditRef = _firestoreService.document('audit/$auditId');
-        final beforeValues = {
-          'status': _surchargeStatusToValue(trip.surchargeRequest.status),
-          'amountCents': trip.surchargeRequest.amountCents,
-        };
-        final afterValues = {
-          'status': _surchargeStatusToValue(TripSurchargeStatus.requested),
-          'amountCents': amountCents,
-        };
-
-        final tripPayload = {
-          'manualSurcharge': {
-            'status': _surchargeStatusToValue(TripSurchargeStatus.requested),
-            'amountCents': amountCents,
-            'reason': reason,
-            'requestedAt': FieldValue.serverTimestamp(),
-            'respondedAt': FieldValue.delete(),
-            'requestedBy': driverId,
-            'respondedBy': FieldValue.delete(),
-          },
-          'updatedAt': FieldValue.serverTimestamp(),
-        };
-        _firestoreService.validateWrite(
-          path: _tripPath(tripId),
-          data: tripPayload,
-          action: FirestoreWriteAction.update,
-        );
-        batch.update(tripRef, tripPayload);
-
-        final eventPayload = {
-          'fromState': _eventStateToValue(trip.state),
-          'toState': _eventStateToValue(trip.state),
-          'actorId': driverId,
-          'eventType': _eventTypeToValue(TripEventType.surchargeProposed),
-          'metadata': {
-            'amountCents': amountCents,
-            'reason': reason,
-          },
-          'createdAt': FieldValue.serverTimestamp(),
-        };
-        _firestoreService.validateWrite(
-          path: _eventPath(tripId, eventId),
-          data: eventPayload,
-          action: FirestoreWriteAction.create,
-        );
-        batch.set(eventRef, eventPayload);
-
-        final auditPayload = {
-          'actionType': 'trip_surcharge',
-          'adminId': driverId,
-          'adminName': driverId,
+      description: 'Propor sobretaxa $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'handleTripFinancialAction',
+        parameters: {
+          'tripId': tripId,
+          'action': 'propose_surcharge',
+          'driverId': driverId,
+          'amount': amount.toJson(),
           'reason': reason,
-          'before': beforeValues,
-          'after': afterValues,
-          'subject': tripId,
-          'createdAt': FieldValue.serverTimestamp(),
-        };
-        _firestoreService.validateWrite(
-          path: 'audit/$auditId',
-          data: auditPayload,
-          action: FirestoreWriteAction.create,
-        );
-        batch.set(auditRef, auditPayload);
-      }),
+        },
+      ),
     );
   }
 
@@ -547,98 +324,23 @@ class TripRepositoryImpl implements TripRepository {
     required bool isApproved,
   }) {
     final tripId = trip.id;
-    final status = isApproved
-        ? TripSurchargeStatus.approved
-        : TripSurchargeStatus.rejected;
+    final statusLabel = isApproved ? 'approved' : 'rejected';
     developer.log(
-      'Cliente a responder à sobretaxa na viagem $tripId com $status.',
+      'Cliente a responder à sobretaxa na viagem $tripId com $statusLabel.',
       name: 'TripRepositoryImpl',
     );
     return _writeExecutor.execute(
-      description: 'Responder sobretaxa $tripId',
-      action: () => _firestoreService.runBatch((batch) async {
-        final tripRef = _firestoreService.document(_tripPath(tripId));
-        final eventId =
-            _firestoreService.generateDocumentId('tripEvents/$tripId/events');
-        final eventRef = _firestoreService.document(
-          _eventPath(tripId, eventId),
-        );
-        final auditId = _firestoreService.generateDocumentId('audit');
-        final auditRef = _firestoreService.document('audit/$auditId');
-        final beforeValues = {
-          'status': _surchargeStatusToValue(trip.surchargeRequest.status),
-          'amountCents': trip.surchargeRequest.amountCents,
-        };
-        final afterValues = {
-          'status': _surchargeStatusToValue(status),
-          'amountCents': trip.surchargeRequest.amountCents,
-        };
-        final reason = isApproved
-            ? 'Aprovado pelo cliente'
-            : 'Rejeitado pelo cliente';
-
-        final tripPayload = {
-          'manualSurcharge': {
-            'status': _surchargeStatusToValue(status),
-            'amountCents': trip.surchargeRequest.amountCents,
-            if (trip.surchargeRequest.reason != null)
-              'reason': trip.surchargeRequest.reason,
-            if (trip.surchargeRequest.requestedAt != null)
-              'requestedAt': trip.surchargeRequest.requestedAt,
-            'respondedAt': FieldValue.serverTimestamp(),
-            if (trip.surchargeRequest.requestedBy != null)
-              'requestedBy': trip.surchargeRequest.requestedBy,
-            'respondedBy': clientId,
-          },
-          'updatedAt': FieldValue.serverTimestamp(),
-        };
-        _firestoreService.validateWrite(
-          path: _tripPath(tripId),
-          data: tripPayload,
-          action: FirestoreWriteAction.update,
-        );
-        batch.update(tripRef, tripPayload);
-
-        final eventPayload = {
-          'fromState': _eventStateToValue(trip.state),
-          'toState': _eventStateToValue(trip.state),
-          'actorId': clientId,
-          'eventType': _eventTypeToValue(
-            isApproved
-                ? TripEventType.surchargeApproved
-                : TripEventType.surchargeRejected,
-          ),
-          'metadata': {
-            'amountCents': trip.surchargeRequest.amountCents,
-            'reason': trip.surchargeRequest.reason,
-            'approved': isApproved,
-          },
-          'createdAt': FieldValue.serverTimestamp(),
-        };
-        _firestoreService.validateWrite(
-          path: _eventPath(tripId, eventId),
-          data: eventPayload,
-          action: FirestoreWriteAction.create,
-        );
-        batch.set(eventRef, eventPayload);
-
-        final auditPayload = {
-          'actionType': 'trip_surcharge',
-          'adminId': clientId,
-          'adminName': clientId,
-          'reason': reason,
-          'before': beforeValues,
-          'after': afterValues,
-          'subject': tripId,
-          'createdAt': FieldValue.serverTimestamp(),
-        };
-        _firestoreService.validateWrite(
-          path: 'audit/$auditId',
-          data: auditPayload,
-          action: FirestoreWriteAction.create,
-        );
-        batch.set(auditRef, auditPayload);
-      }),
+      description: 'Responder sobretaxa $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'handleTripFinancialAction',
+        parameters: {
+          'tripId': tripId,
+          'action': 'respond_surcharge',
+          'clientId': clientId,
+          'isApproved': isApproved,
+        },
+      ),
     );
   }
 
@@ -653,17 +355,22 @@ class TripRepositoryImpl implements TripRepository {
     );
     return _writeExecutor.execute(
       description: 'Reprocessar pagamento da viagem $tripId via função',
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'retryTripPayment',
-        parameters: {
-          'tripId': tripId,
-        },
-      ).then((_) {
-        developer.log(
-          'Pedido de reprocessamento enviado para $tripId.',
-          name: 'TripRepositoryImpl',
-        );
-      }),
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService
+          .call<Map<String, dynamic>>(
+            name: 'handleTripFinancialAction',
+            parameters: {
+              'tripId': tripId,
+              'action': 'retry_payment',
+              'actorId': actorId,
+            },
+          )
+          .then((_) {
+            developer.log(
+              'Pedido de reprocessamento enviado para $tripId.',
+              name: 'TripRepositoryImpl',
+            );
+          }),
     );
   }
 
@@ -694,10 +401,7 @@ class TripRepositoryImpl implements TripRepository {
           );
         }
         if (range?.end != null) {
-          query = query.where(
-            'createdAt',
-            isLessThanOrEqualTo: range!.end,
-          );
+          query = query.where('createdAt', isLessThanOrEqualTo: range!.end);
         }
         return query;
       },
@@ -727,14 +431,97 @@ class TripRepositoryImpl implements TripRepository {
           );
         }
         if (dateRange?.end != null) {
-          query = query.where(
-            'createdAt',
-            isLessThanOrEqualTo: dateRange!.end,
-          );
+          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
         }
         return query;
       },
       fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange}) {
+    developer.log(
+      'A obter viagens operacionais para suporte.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: 'trips',
+      queryBuilder: (collection) {
+        Query<Map<String, dynamic>> query = collection.orderBy(
+          'createdAt',
+          descending: true,
+        );
+        if (dateRange?.start != null) {
+          query = query.where(
+            'createdAt',
+            isGreaterThanOrEqualTo: dateRange!.start,
+          );
+        }
+        if (dateRange?.end != null) {
+          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
+        }
+        return query;
+      },
+      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<void> updateTripSupport({
+    required String tripId,
+    String? supportNote,
+    String? supportStatus,
+    required String supportUpdatedBy,
+  }) {
+    final path = _tripPath(tripId);
+    final sanitizedNote = supportNote?.trim();
+    final sanitizedStatus = supportStatus?.trim();
+    developer.log(
+      'A atualizar suporte da viagem $tripId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Atualizar suporte da viagem $tripId',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _firestoreService.updateDocument(
+        path: path,
+        data: {
+          'supportNote': sanitizedNote ?? '',
+          'supportStatus': sanitizedStatus ?? '',
+          'supportUpdatedBy': supportUpdatedBy,
+          'supportUpdatedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<void> cancelTripByManagerSupport({
+    required String tripId,
+    required String reason,
+  }) {
+    developer.log(
+      'Suporte a cancelar viagem $tripId via callable.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Cancelar viagem $tripId por suporte',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'cancelTrip',
+        parameters: {
+          'tripId': tripId,
+          'actor': 'support',
+          'type': 'support_cancel',
+          'fee': const Money(
+            amountMinor: 0,
+            currency: CurrencyCode.eur,
+          ).toJson(),
+          'reason': reason.trim(),
+        },
+      ),
     );
   }
 
@@ -785,14 +572,12 @@ class TripRepositoryImpl implements TripRepository {
           TripState.driverEnRoute,
           TripState.driverArrived,
         ]);
-        break;
       case ClientTripStatus.current:
         states.addAll([
           TripState.inTrip,
           TripState.arrivedDestination,
           TripState.extensionWindow,
         ]);
-        break;
       case ClientTripStatus.completed:
         states.addAll([
           TripState.completed,
@@ -802,7 +587,6 @@ class TripRepositoryImpl implements TripRepository {
           TripState.cancelledByDriver,
           TripState.noShow,
         ]);
-        break;
     }
     return states.map(_mapper.stateToValue).toList();
   }
@@ -811,82 +595,61 @@ class TripRepositoryImpl implements TripRepository {
     return 'trips/$tripId';
   }
 
-  String _eventPath(String tripId, String eventId) {
-    return 'tripEvents/$tripId/events/$eventId';
+  Exception _mapRequestTripException(FirebaseFunctionsException error) {
+    if (error.code == 'failed-precondition') {
+      final details = _parseLimitExceededDetails(error.details);
+      if (details != null) {
+        return TripRequestLimitExceededException(details);
+      }
+    }
+    return TripRequestSubmissionException(
+      code: error.code,
+      message: error.message ?? 'Não foi possível criar a viagem.',
+    );
   }
 
-  String _surchargeStatusToValue(TripSurchargeStatus status) {
-    switch (status) {
-      case TripSurchargeStatus.none:
-        return 'none';
-      case TripSurchargeStatus.requested:
-        return 'requested';
-      case TripSurchargeStatus.approved:
-        return 'approved';
-      case TripSurchargeStatus.rejected:
-        return 'rejected';
+  TripLimitExceededDetails? _parseLimitExceededDetails(Object? details) {
+    if (details is! Map) {
+      return null;
     }
+    final map = Map<String, dynamic>.from(details);
+    if (map['reason']?.toString() != 'LIMIT_EXCEEDED') {
+      return null;
+    }
+    final currencyRaw = map['currency'];
+    final balanceBeforeMinor = _asMinorInt(map['balanceBeforeMinor']);
+    final debitAmountMinor = _asMinorInt(map['debitAmountMinor']);
+    final balanceAfterMinor = _asMinorInt(map['balanceAfterMinor']);
+    final creditLimitMinor = _asMinorInt(map['creditLimitMinor']);
+    if (currencyRaw is! String ||
+        balanceBeforeMinor == null ||
+        debitAmountMinor == null ||
+        balanceAfterMinor == null ||
+        creditLimitMinor == null) {
+      return null;
+    }
+    CurrencyCode currency;
+    try {
+      currency = CurrencyCode.fromCode(currencyRaw);
+    } catch (_) {
+      return null;
+    }
+    return TripLimitExceededDetails(
+      operation: map['operation']?.toString() ?? 'request_trip',
+      balanceBefore: Money(amountMinor: balanceBeforeMinor, currency: currency),
+      debitAmount: Money(amountMinor: debitAmountMinor, currency: currency),
+      balanceAfter: Money(amountMinor: balanceAfterMinor, currency: currency),
+      creditLimit: Money(amountMinor: creditLimitMinor, currency: currency),
+    );
   }
 
-  String _eventTypeToValue(TripEventType type) {
-    switch (type) {
-      case TripEventType.stateTransition:
-        return 'state_transition';
-      case TripEventType.surchargeProposed:
-        return 'surcharge_proposed';
-      case TripEventType.surchargeApproved:
-        return 'surcharge_approved';
-      case TripEventType.surchargeRejected:
-        return 'surcharge_rejected';
+  int? _asMinorInt(Object? value) {
+    if (value is int) {
+      return value;
     }
-  }
-
-  String _eventStateToValue(TripState state) {
-    switch (state) {
-      case TripState.requested:
-        return 'requested';
-      case TripState.driverAssignedWaitingAcceptance:
-        return 'driver_assigned_waiting_acceptance';
-      case TripState.driverAccepted:
-        return 'driver_accepted';
-      case TripState.driverEnRoute:
-        return 'driver_en_route';
-      case TripState.driverDeclined:
-        return 'driver_declined';
-      case TripState.noDriversAvailable:
-        return 'no_drivers_available';
-      case TripState.driverArrived:
-        return 'driver_arrived';
-      case TripState.inTrip:
-        return 'in_trip';
-      case TripState.arrivedDestination:
-        return 'arrived_destination';
-      case TripState.extensionWindow:
-        return 'extension_window';
-      case TripState.completed:
-        return 'completed';
-      case TripState.chargeApplied:
-        return 'charge_applied';
-      case TripState.cancelledByClient:
-        return 'cancelled_by_client';
-      case TripState.cancelledByDriver:
-        return 'cancelled_by_driver';
-      case TripState.noShow:
-        return 'no_show';
+    if (value is num) {
+      return value.round();
     }
-  }
-
-  TripState _cancellationState(
-    TripCancellationActor actor,
-    TripCancellationType type,
-  ) {
-    if (type == TripCancellationType.noShow) {
-      return TripState.noShow;
-    }
-    if (type == TripCancellationType.driver ||
-        actor == TripCancellationActor.driver) {
-      return TripState.cancelledByDriver;
-    }
-    return TripState.cancelledByClient;
+    return null;
   }
 }

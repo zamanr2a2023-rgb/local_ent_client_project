@@ -2,12 +2,14 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/error/connectivity_failures.dart';
+import '../../../../core/error/failure.dart';
 import '../../../trips/domain/entities/trip_cancellation_actor.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/usecases/can_cancel_trip.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 
 class CurrentTripActionState {
   const CurrentTripActionState({
@@ -36,7 +38,7 @@ class CurrentTripActionState {
 class CurrentTripActionController
     extends StateNotifier<CurrentTripActionState> {
   CurrentTripActionController(this._cancelTrip, this._canCancelTrip)
-      : super(const CurrentTripActionState());
+    : super(const CurrentTripActionState());
 
   final CancelTrip _cancelTrip;
   final CanCancelTrip _canCancelTrip;
@@ -74,9 +76,14 @@ class CurrentTripActionController
         'Erro ao cancelar viagem $tripId: $error',
         name: 'CurrentTripActionController',
       );
+      final isOfflineCriticalFailure =
+          error is Failure &&
+          error.code == ConnectivityFailures.criticalOperationOfflineCode;
       state = state.copyWith(
         isCancelling: false,
-        errorMessage: error.toString(),
+        errorMessage: isOfflineCriticalFailure
+            ? 'Sem internet. Volte a tentar quando a ligação for retomada.'
+            : error.toString(),
       );
     }
   }
@@ -87,10 +94,11 @@ class CurrentTripActionController
 }
 
 final currentTripActionProvider =
-    StateNotifierProvider<CurrentTripActionController, CurrentTripActionState>(
-        (ref) {
-  return CurrentTripActionController(
-    ref.watch(cancelTripProvider),
-    ref.watch(canCancelTripProvider),
-  );
-});
+    StateNotifierProvider<CurrentTripActionController, CurrentTripActionState>((
+      ref,
+    ) {
+      return CurrentTripActionController(
+        ref.watch(cancelTripProvider),
+        ref.watch(canCancelTripProvider),
+      );
+    });

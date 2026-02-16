@@ -77,13 +77,18 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'driverDeclineReason');
     builder.optionalInt(data, 'assignmentAttempts');
     builder.optionalString(data, 'reservationId');
-    builder.optionalInt(data, 'finalCostCents');
+    _validateMoney(builder, data, 'finalCost');
+    builder.optionalString(data, 'supportNote');
+    builder.optionalString(data, 'supportStatus');
+    builder.optionalString(data, 'supportUpdatedBy');
+    builder.optionalTimestamp(data, 'supportUpdatedAt');
     _validateLocation(builder, data, 'pickup', requireFields: true);
     _validateLocation(builder, data, 'destination', requireFields: true);
     _validateTransportType(builder, data, 'transportType', requireFields: true);
     _validateSummary(builder, data, 'clientSummary');
     _validateSummary(builder, data, 'driverSummary');
     _validateVehicleSummary(builder, data, 'vehicleSummary');
+    _validateClientSupport(builder, data);
     _validatePricingSnapshot(builder, data, requireFields: true);
     _validateMeteringSnapshot(builder, data);
     _validateExtensionStatus(builder, data, isWrite: true);
@@ -129,9 +134,18 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'driverDeclineReason');
     builder.optionalInt(data, 'assignmentAttempts');
     builder.optionalString(data, 'reservationId');
-    builder.optionalInt(data, 'finalCostCents');
+    _validateMoney(builder, data, 'finalCost');
+    builder.optionalString(data, 'supportNote');
+    builder.optionalString(data, 'supportStatus');
+    builder.optionalString(data, 'supportUpdatedBy');
+    builder.optionalTimestamp(data, 'supportUpdatedAt');
     final requireCoreFields = action == FirestoreWriteAction.create;
-    _validateLocation(builder, data, 'pickup', requireFields: requireCoreFields);
+    _validateLocation(
+      builder,
+      data,
+      'pickup',
+      requireFields: requireCoreFields,
+    );
     _validateLocation(
       builder,
       data,
@@ -147,11 +161,8 @@ class TripValidator implements FirestoreCollectionValidator {
     _validateSummary(builder, data, 'clientSummary');
     _validateSummary(builder, data, 'driverSummary');
     _validateVehicleSummary(builder, data, 'vehicleSummary');
-    _validatePricingSnapshot(
-      builder,
-      data,
-      requireFields: requireCoreFields,
-    );
+    _validateClientSupport(builder, data);
+    _validatePricingSnapshot(builder, data, requireFields: requireCoreFields);
     _validateMeteringSnapshot(builder, data);
     _validateExtensionStatus(builder, data, isWrite: true);
     _validateCancellation(builder, data);
@@ -265,6 +276,18 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(summary, 'plate');
   }
 
+  void _validateClientSupport(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final clientSupport = builder.optionalMap(data, 'clientSupport');
+    if (clientSupport == null) {
+      return;
+    }
+    builder.optionalString(clientSupport, 'displayName');
+    builder.optionalString(clientSupport, 'phone');
+  }
+
   void _validatePricingSnapshot(
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
@@ -277,26 +300,31 @@ class TripValidator implements FirestoreCollectionValidator {
       return;
     }
     if (requireFields) {
-      builder.requireInt(snapshot, 'baseCents');
-      builder.requireInt(snapshot, 'perKmCents');
-      builder.requireInt(snapshot, 'perMinCents');
-      builder.requireInt(snapshot, 'perWaitMinCents');
-      builder.requireInt(snapshot, 'lateCancellationFeeCents');
-      builder.requireInt(snapshot, 'noShowFeeCents');
+      _validateMoney(builder, snapshot, 'base', requireFields: true);
+      _validateMoney(builder, snapshot, 'perKm', requireFields: true);
+      _validateMoney(builder, snapshot, 'perMinute', requireFields: true);
+      _validateMoney(builder, snapshot, 'perWaitMinute', requireFields: true);
+      _validateMoney(
+        builder,
+        snapshot,
+        'lateCancellationFee',
+        requireFields: true,
+      );
+      _validateMoney(builder, snapshot, 'noShowFee', requireFields: true);
     } else {
-      builder.optionalInt(snapshot, 'baseCents');
-      builder.optionalInt(snapshot, 'perKmCents');
-      builder.optionalInt(snapshot, 'perMinCents');
-      builder.optionalInt(snapshot, 'perWaitMinCents');
-      builder.optionalInt(snapshot, 'lateCancellationFeeCents');
-      builder.optionalInt(snapshot, 'noShowFeeCents');
+      _validateMoney(builder, snapshot, 'base');
+      _validateMoney(builder, snapshot, 'perKm');
+      _validateMoney(builder, snapshot, 'perMinute');
+      _validateMoney(builder, snapshot, 'perWaitMinute');
+      _validateMoney(builder, snapshot, 'lateCancellationFee');
+      _validateMoney(builder, snapshot, 'noShowFee');
     }
     builder.optionalString(snapshot, 'appliedMultiplierId');
     builder.optionalNum(snapshot, 'appliedMultiplier');
     builder.optionalString(snapshot, 'pricingScheduleId');
     builder.optionalString(snapshot, 'specialDayId');
     builder.optionalMap(snapshot, 'multipliers');
-    builder.optionalInt(snapshot, 'estimatedTotalCents');
+    _validateMoney(builder, snapshot, 'estimatedTotal');
   }
 
   void _validateMeteringSnapshot(
@@ -310,7 +338,7 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.requireInt(snapshot, 'totalMinutes');
     builder.requireInt(snapshot, 'totalWaitMinutes');
     builder.requireNum(snapshot, 'totalDistanceKm');
-    builder.requireInt(snapshot, 'estimatedCostCents');
+    builder.requireInt(snapshot, 'estimatedCostMinor');
     builder.optionalString(snapshot, 'activeMultiplierId');
     builder.optionalTimestamp(snapshot, 'lastUpdatedAt');
   }
@@ -325,7 +353,7 @@ class TripValidator implements FirestoreCollectionValidator {
     }
     builder.optionalString(cancellation, 'actor');
     builder.optionalString(cancellation, 'type');
-    builder.optionalInt(cancellation, 'feeCents');
+    _validateMoney(builder, cancellation, 'fee');
     builder.optionalString(cancellation, 'reason');
   }
 
@@ -341,12 +369,33 @@ class TripValidator implements FirestoreCollectionValidator {
     if (status is String && !_allowedSurchargeStatuses.contains(status)) {
       builder.warn('manualSurcharge.status inválido: $status.');
     }
-    builder.optionalInt(surcharge, 'amountCents');
+    _validateMoney(builder, surcharge, 'amount');
     builder.optionalString(surcharge, 'reason');
     builder.optionalTimestamp(surcharge, 'requestedAt');
     builder.optionalTimestamp(surcharge, 'respondedAt');
     builder.optionalString(surcharge, 'requestedBy');
     builder.optionalString(surcharge, 'respondedBy', allowFieldValue: true);
+  }
+
+  void _validateMoney(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    bool requireFields = false,
+  }) {
+    final money = requireFields
+        ? builder.requireMap(data, key)
+        : builder.optionalMap(data, key);
+    if (money == null) {
+      return;
+    }
+    if (requireFields) {
+      builder.requireInt(money, 'amountMinor');
+      builder.requireNonEmptyString(money, 'currency');
+      return;
+    }
+    builder.optionalInt(money, 'amountMinor');
+    builder.optionalNonEmptyString(money, 'currency');
   }
 
   void _validatePaymentStatus(
@@ -412,17 +461,17 @@ class TripValidator implements FirestoreCollectionValidator {
     if (receipt == null) {
       return;
     }
-    builder.optionalInt(receipt, 'baseCents');
-    builder.optionalInt(receipt, 'distanceCents');
-    builder.optionalInt(receipt, 'timeCents');
-    builder.optionalInt(receipt, 'waitCents');
-    builder.optionalInt(receipt, 'penaltiesCents');
-    builder.optionalInt(receipt, 'surchargeCents');
-    builder.optionalInt(receipt, 'subtotalCents');
-    builder.optionalInt(receipt, 'discountCents');
+    builder.optionalInt(receipt, 'baseMinor');
+    builder.optionalInt(receipt, 'distanceMinor');
+    builder.optionalInt(receipt, 'timeMinor');
+    builder.optionalInt(receipt, 'waitMinor');
+    builder.optionalInt(receipt, 'penaltiesMinor');
+    builder.optionalInt(receipt, 'surchargeMinor');
+    builder.optionalInt(receipt, 'subtotalMinor');
+    builder.optionalInt(receipt, 'discountMinor');
     builder.optionalNum(receipt, 'multiplierValue');
-    builder.optionalInt(receipt, 'multiplierChargeCents');
-    builder.optionalInt(receipt, 'totalCents');
+    builder.optionalInt(receipt, 'multiplierChargeMinor');
+    builder.optionalInt(receipt, 'totalMinor');
     builder.optionalNum(receipt, 'totalDistanceKm');
     builder.optionalInt(receipt, 'totalMinutes');
     builder.optionalInt(receipt, 'totalWaitMinutes');

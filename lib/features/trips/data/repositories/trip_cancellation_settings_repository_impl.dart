@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/trip_cancellation_settings.dart';
 import '../../domain/repositories/trip_cancellation_settings_repository.dart';
 
@@ -10,7 +11,7 @@ class TripCancellationSettingsRepositoryImpl
 
   final FirestoreService _firestoreService;
 
-  static const String _settingsPath = 'config/cancellation_policy';
+  static const String _settingsPath = 'config/cancellation_policy_public';
 
   @override
   Future<TripCancellationSettings> fetchSettings() async {
@@ -27,16 +28,28 @@ class TripCancellationSettingsRepositoryImpl
         'Política de cancelamento ausente, a usar valores por defeito.',
         name: 'TripCancellationSettingsRepositoryImpl',
       );
-      return const TripCancellationSettings.defaults();
+      return const TripCancellationSettings.free();
     }
     return settings;
   }
 
   TripCancellationSettings _mapSettings(Map<String, dynamic> json) {
     return TripCancellationSettings(
-      preArrivalFeeCents: json['preArrivalFeeCents'] as int? ?? 0,
-      postArrivalFeeCents: json['postArrivalFeeCents'] as int? ?? 0,
-      noShowFeeCents: json['noShowFeeCents'] as int? ?? 0,
+      preArrivalFee: Money.fromJson(
+        json['preArrivalFee'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        fieldName: 'preArrivalFee',
+      ),
+      postArrivalFee: Money.fromJson(
+        json['postArrivalFee'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        fieldName: 'postArrivalFee',
+      ),
+      noShowFee: Money.fromJson(
+        json['noShowFee'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        fieldName: 'noShowFee',
+      ),
       noShowMinutes: json['noShowMinutes'] as int? ?? 10,
     );
   }

@@ -18,21 +18,21 @@ class SpecialDayRepositoryImpl implements SpecialDayRepository {
     final dayStart = DateTime(date.year, date.month, date.day);
     final dayEnd = dayStart.add(const Duration(days: 1));
     try {
-      final specialDays =
-          await _firestoreService.getCollectionQuery<SpecialDay>(
-        path: 'specialDays',
-        queryBuilder: (collection) => collection
-            .where(
-              'date',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart),
-            )
-            .where(
-              'date',
-              isLessThan: Timestamp.fromDate(dayEnd),
-            )
-            .limit(1),
-        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-      );
+      final specialDays = await _firestoreService
+          .getCollectionQuery<SpecialDay>(
+            path: 'specialDays',
+            queryBuilder: (collection) => collection
+                .where(
+                  'date',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart),
+                )
+                .where(
+                  'date',
+                  isLessThan: Timestamp.fromDate(dayEnd),
+                )
+                .limit(1),
+            fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+          );
       if (specialDays.isNotEmpty) {
         return specialDays.first;
       }

@@ -1,5 +1,8 @@
+import 'dart:developer' as developer;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/tariff.dart';
 import '../../domain/entities/tariff_multiplier_rule.dart';
 import '../../domain/entities/tariff_penalty_fees.dart';
@@ -10,10 +13,13 @@ class TariffFirestoreMapper {
   Tariff fromJson(Map<String, dynamic> json, {required String id}) {
     return Tariff(
       id: id,
-      baseCents: json['baseCents'] as int? ?? 0,
-      perKmCents: json['perKmCents'] as int? ?? 0,
-      perMinCents: json['perMinCents'] as int? ?? 0,
-      perWaitMinCents: json['perWaitMinCents'] as int? ?? 0,
+      base: Money.fromJson(json['base'], fieldName: 'base'),
+      perKm: Money.fromJson(json['perKm'], fieldName: 'perKm'),
+      perMinute: Money.fromJson(json['perMinute'], fieldName: 'perMinute'),
+      perWaitMinute: Money.fromJson(
+        json['perWaitMinute'],
+        fieldName: 'perWaitMinute',
+      ),
       penaltyFees: _mapPenaltyFees(json['penaltyFees']),
       multiplierRules: _mapMultiplierRules(json['multiplierRules']),
       createdAt: _mapDate(json['createdAt']),
@@ -23,10 +29,10 @@ class TariffFirestoreMapper {
 
   Map<String, dynamic> toCreateJson(Tariff tariff) {
     return {
-      'baseCents': tariff.baseCents,
-      'perKmCents': tariff.perKmCents,
-      'perMinCents': tariff.perMinCents,
-      'perWaitMinCents': tariff.perWaitMinCents,
+      'base': tariff.base.toJson(),
+      'perKm': tariff.perKm.toJson(),
+      'perMinute': tariff.perMinute.toJson(),
+      'perWaitMinute': tariff.perWaitMinute.toJson(),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
       'createdAt': FieldValue.serverTimestamp(),
@@ -36,10 +42,10 @@ class TariffFirestoreMapper {
 
   Map<String, dynamic> toUpdateJson(Tariff tariff) {
     return {
-      'baseCents': tariff.baseCents,
-      'perKmCents': tariff.perKmCents,
-      'perMinCents': tariff.perMinCents,
-      'perWaitMinCents': tariff.perWaitMinCents,
+      'base': tariff.base.toJson(),
+      'perKm': tariff.perKm.toJson(),
+      'perMinute': tariff.perMinute.toJson(),
+      'perWaitMinute': tariff.perWaitMinute.toJson(),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -49,24 +55,34 @@ class TariffFirestoreMapper {
   TariffPenaltyFees _mapPenaltyFees(Object? value) {
     if (value is Map) {
       return TariffPenaltyFees(
-        lateCancellationCents: value['lateCancellationCents'] as int? ?? 0,
-        noShowCents: value['noShowCents'] as int? ?? 0,
+        lateCancellation: Money.fromJson(
+          value['lateCancellation'],
+          fieldName: 'penaltyFees.lateCancellation',
+        ),
+        noShow: Money.fromJson(
+          value['noShow'],
+          fieldName: 'penaltyFees.noShow',
+        ),
       );
     }
+    developer.log(
+      'penaltyFees ausente ou inválido. A aplicar valores por omissão.',
+      name: 'TariffFirestoreMapper',
+    );
     return const TariffPenaltyFees.empty();
   }
 
   Map<String, dynamic> _penaltyFeesToJson(TariffPenaltyFees fees) {
     return {
-      'lateCancellationCents': fees.lateCancellationCents,
-      'noShowCents': fees.noShowCents,
+      'lateCancellation': fees.lateCancellation.toJson(),
+      'noShow': fees.noShow.toJson(),
     };
   }
 
   List<TariffMultiplierRule> _mapMultiplierRules(Object? value) {
     if (value is List) {
       return value
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((rule) => _mapRule(rule))
           .whereType<TariffMultiplierRule>()
           .toList();
@@ -74,7 +90,7 @@ class TariffFirestoreMapper {
     return const [];
   }
 
-  TariffMultiplierRule? _mapRule(Map<dynamic, dynamic> value) {
+  TariffMultiplierRule? _mapRule(Map<Object?, Object?> value) {
     final type = _mapMultiplierType(value['type']);
     if (type == null) {
       return null;
@@ -157,8 +173,10 @@ class TariffFirestoreMapper {
           },
         if (rule.holidayDates.isNotEmpty)
           'holidayDates': rule.holidayDates
-              .map((date) =>
-                  '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}')
+              .map(
+                (date) =>
+                    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+              )
               .toList(),
       };
     }).toList();

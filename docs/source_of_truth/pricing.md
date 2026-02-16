@@ -1,0 +1,37 @@
+# Source of Truth: Pricing
+
+## Objetivo do domínio
+- Definir cálculo de preço previsível para estimativa e fecho final.
+- Garantir contrato monetário único e consistente em app + backend.
+
+## Contrato monetário canónico
+- Contrato obrigatório em runtime ativo: `{ amountMinor, currency }`.
+- `currency` é obrigatória e não vazia.
+- Operações monetárias exigem same-currency.
+- Não existe compat mode em runtime ativo: campos legados não são aceites.
+
+## Entidades e snapshots
+- `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute`.
+- `TariffPenaltyFees` usa `Money` em `lateCancellation` e `noShow`.
+- `TripPricingSnapshot` persistido com campos monetários em `Money`.
+- `trips.finalCost` é `Money` no fecho financeiro.
+- `balance_adjustments.delta` é `Money` nos débitos/créditos.
+
+## Regras de cálculo
+- Estimativa no app usa tarifa + distância + duração + multiplicador.
+- Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
+- Multiplicadores aplicáveis: agenda, dia especial e transporte.
+- Descontos do cliente são aplicados no backend durante a cobrança final.
+
+## Guardrails
+- Incompatibilidade de moeda falha com erro explícito.
+- Payload monetário inválido em paths críticos falha sem fallback legado.
+- Formatação monetária é feita no edge (`CurrencyFormatter`), não no value object.
+
+## Referências de implementação
+- `lib/core/domain/value_objects/money.dart`
+- `lib/core/domain/value_objects/currency_metadata.dart`
+- `lib/core/services/currency_formatter.dart`
+- `lib/features/pricing/domain/usecases/estimate_trip_price.dart`
+- `functions/src/trips/buildTripsFunctions.ts`
+- `docs/adr/0003-money-contract-and-minor-units.md`

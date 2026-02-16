@@ -8,8 +8,9 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../driver/domain/providers/driver_domain_providers.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../driver/application/providers/driver_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../screens/driver_home_screen.dart';
@@ -31,12 +32,15 @@ class _DriverActiveTripScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final activeTripState = ref.watch(driverActiveTripControllerProvider);
-    final activeTripController =
-        ref.read(driverActiveTripControllerProvider.notifier);
-    final headingCalculator =
-        ref.watch(driverMarkerHeadingCalculatorProvider);
+    final activeTripController = ref.read(
+      driverActiveTripControllerProvider.notifier,
+    );
+    final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
     final isActiveTripState = ref.watch(isActiveTripStateProvider);
     final activeTrip = activeTripState.trip;
+    final isCriticalActionEnabled = ref.watch(
+      criticalTripActionAvailabilityProvider,
+    );
     final canShowActiveTrip = activeTrip != null
         ? isActiveTripState(
             activeTrip.state,
@@ -44,52 +48,49 @@ class _DriverActiveTripScreenState
           )
         : false;
 
-    ref.listen<DriverActiveTripState>(
-      driverActiveTripControllerProvider,
-      (previous, next) {
-        final previousTrip = previous?.trip;
-        if (previousTrip == null) {
-          return;
-        }
-        if (next.trip != null || _hasRedirected) {
-          return;
-        }
-        _hasRedirected = true;
-        final currentRoute = ModalRoute.of(context)?.settings.name;
-        if (currentRoute == '/driver/home') {
-          return;
-        }
-        developer.log(
-          'CRITICAL: Viagem terminou. A navegar para /driver/home.',
-          name: 'DriverActiveTripScreen',
-          level: 1000,
-        );
-        Navigator.of(context).pushReplacementNamed('/driver/home');
-      },
-    );
+    ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (
+      previous,
+      next,
+    ) {
+      final previousTrip = previous?.trip;
+      if (previousTrip == null) {
+        return;
+      }
+      if (next.trip != null || _hasRedirected) {
+        return;
+      }
+      _hasRedirected = true;
+      final currentRoute = ModalRoute.of(context)?.settings.name;
+      if (currentRoute == '/driver/home') {
+        return;
+      }
+      developer.log(
+        'CRITICAL: Viagem terminou. A navegar para /driver/home.',
+        name: 'DriverActiveTripScreen',
+        level: 1000,
+      );
+      Navigator.of(context).pushReplacementNamed('/driver/home');
+    });
 
-    ref.listen<DriverActiveTripState>(
-      driverActiveTripControllerProvider,
-      (previous, next) {
-        final previousTrip = previous?.trip;
-        if (previousTrip == null) {
-          return;
-        }
-        if (next.trip != null) {
-          return;
-        }
-        final message = _cancellationFeedbackMessage(
-          l10n,
-          previousTrip.state,
-        );
-        if (message == null) {
-          return;
-        }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
-      },
-    );
+    ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (
+      previous,
+      next,
+    ) {
+      final previousTrip = previous?.trip;
+      if (previousTrip == null) {
+        return;
+      }
+      if (next.trip != null) {
+        return;
+      }
+      final message = _cancellationFeedbackMessage(l10n, previousTrip.state);
+      if (message == null) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    });
 
     if (!canShowActiveTrip) {
       return const _DriverTripRedirectLoading();
@@ -105,10 +106,13 @@ class _DriverActiveTripScreenState
             icon: const Icon(Icons.dashboard_outlined),
             onPressed: () {
               ref
-                  .read(
-                    DriverHomeScreen.driverDashboardOverrideProvider.notifier,
-                  )
-                  .state = true;
+                      .read(
+                        DriverHomeScreen
+                            .driverDashboardOverrideProvider
+                            .notifier,
+                      )
+                      .state =
+                  true;
               Navigator.of(context).pushReplacementNamed('/driver/home');
             },
           ),
@@ -122,29 +126,26 @@ class _DriverActiveTripScreenState
           onMarkArrived: activeTripController.markArrived,
           onOpenNavigation: activeTripController.openPickupNavigation,
           onStartTrip: activeTripController.beginTrip,
-          onMarkArrivedDestination:
-              activeTripController.markArrivedDestination,
+          onMarkArrivedDestination: activeTripController.markArrivedDestination,
           onRespondExtension: (isAccepted) =>
-              activeTripController.respondToExtension(
-            isAccepted: isAccepted,
-          ),
+              activeTripController.respondToExtension(isAccepted: isAccepted),
           onOpenSurcharge: () => _handleDriverSurcharge(
             context,
             l10n,
             activeTripState,
             activeTripController,
+            isCriticalActionEnabled,
           ),
           onCancelTrip: () => _handleDriverCancelTrip(
             context,
             l10n,
             activeTripState,
             activeTripController,
+            isCriticalActionEnabled,
           ),
+          isCriticalActionEnabled: isCriticalActionEnabled,
           errorMessage: activeTripState.errorType != null
-              ? _activeTripErrorMessage(
-                  l10n,
-                  activeTripState.errorType!,
-                )
+              ? _activeTripErrorMessage(l10n, activeTripState.errorType!)
               : null,
         ),
       ),
@@ -152,20 +153,17 @@ class _DriverActiveTripScreenState
   }
 }
 
-String? _cancellationFeedbackMessage(
-  AppLocalizations l10n,
-  TripState state,
-) {
-  switch (state) {
-    case TripState.cancelledByClient:
-      return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
-    case TripState.cancelledByDriver:
-      return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
-    case TripState.noShow:
-      return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
-    default:
-      return null;
+String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {
+  if (state == TripState.cancelledByClient) {
+    return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
   }
+  if (state == TripState.cancelledByDriver) {
+    return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
+  }
+  if (state == TripState.noShow) {
+    return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
+  }
+  return null;
 }
 
 class _DriverTripRedirectLoading extends StatelessWidget {
@@ -175,9 +173,7 @@ class _DriverTripRedirectLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }
@@ -205,9 +201,21 @@ void _handleDriverCancelTrip(
   AppLocalizations l10n,
   DriverActiveTripState tripState,
   DriverActiveTripController controller,
+  bool isCriticalActionEnabled,
 ) {
   final trip = tripState.trip;
   if (trip == null) {
+    return;
+  }
+  if (!isCriticalActionEnabled) {
+    developer.log(
+      'Ação crítica do motorista bloqueada por falta de internet para ${trip.id}.',
+      name: 'DriverActiveTripScreen',
+      level: 1000,
+    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.connectivityOfflineTitle)));
     return;
   }
   final reasonController = TextEditingController();
@@ -270,9 +278,21 @@ void _handleDriverSurcharge(
   AppLocalizations l10n,
   DriverActiveTripState tripState,
   DriverActiveTripController controller,
+  bool isCriticalActionEnabled,
 ) {
   final trip = tripState.trip;
   if (trip == null) {
+    return;
+  }
+  if (!isCriticalActionEnabled) {
+    developer.log(
+      'Ação crítica do motorista bloqueada por falta de internet para ${trip.id}.',
+      name: 'DriverActiveTripScreen',
+      level: 1000,
+    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.connectivityOfflineTitle)));
     return;
   }
   final amountController = TextEditingController();
@@ -302,8 +322,9 @@ void _handleDriverSurcharge(
                         ? l10n.driverActiveTripSurchargeAmountError
                         : null,
                   ),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.s12),
@@ -340,7 +361,7 @@ void _handleDriverSurcharge(
                   }
                   Navigator.of(context).pop();
                   controller.proposeSurcharge(
-                    amountCents: (amountValue! * 100).round(),
+                    amountMinor: (amountValue! * 100).round(),
                     reason: reason,
                   );
                 },

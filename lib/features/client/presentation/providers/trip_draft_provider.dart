@@ -79,7 +79,7 @@ class TripDraftController extends StateNotifier<TripDraft?> {
   }
 }
 
-final tripDraftProvider = StateNotifierProvider<
-    TripDraftController, TripDraft?>((ref) {
-  return TripDraftController();
-});
+final tripDraftProvider =
+    StateNotifierProvider<TripDraftController, TripDraft?>((ref) {
+      return TripDraftController();
+    });

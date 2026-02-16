@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/usecases/resolve_tariff_multiplier.dart';
 import '../../../trips/domain/entities/trip_location.dart';
@@ -21,10 +22,10 @@ class TripRequestBuildResult {
   bool get isSuccess => request != null;
 
   const TripRequestBuildResult.success(TripRequest request)
-      : this._(request: request);
+    : this._(request: request);
 
   const TripRequestBuildResult.failure(TripRequestBuildFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 }
 
 class BuildTripRequest {
@@ -36,7 +37,7 @@ class BuildTripRequest {
     required String? clientId,
     required TripDraft? draft,
     required Tariff? tariff,
-    required int? estimatedTotalCents,
+    required int? estimatedTotalMinor,
     DateTime? tripStart,
   }) {
     if (clientId == null || clientId.isEmpty) {
@@ -44,7 +45,7 @@ class BuildTripRequest {
         TripRequestBuildFailure.missingData,
       );
     }
-    if (draft == null || tariff == null || estimatedTotalCents == null) {
+    if (draft == null || tariff == null || estimatedTotalMinor == null) {
       return const TripRequestBuildResult.failure(
         TripRequestBuildFailure.missingData,
       );
@@ -101,15 +102,18 @@ class BuildTripRequest {
         name: transportType.name,
       ),
       pricingSnapshot: TripPricingSnapshot(
-        baseCents: tariff.baseCents,
-        perKmCents: tariff.perKmCents,
-        perMinCents: tariff.perMinCents,
-        perWaitMinCents: tariff.perWaitMinCents,
-        lateCancellationFeeCents: tariff.penaltyFees.lateCancellationCents,
-        noShowFeeCents: tariff.penaltyFees.noShowCents,
+        base: tariff.base,
+        perKm: tariff.perKm,
+        perMinute: tariff.perMinute,
+        perWaitMinute: tariff.perWaitMinute,
+        lateCancellationFee: tariff.penaltyFees.lateCancellation,
+        noShowFee: tariff.penaltyFees.noShow,
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
-        estimatedTotalCents: estimatedTotalCents,
+        estimatedTotal: Money(
+          amountMinor: estimatedTotalMinor,
+          currency: tariff.base.currency,
+        ),
       ),
     );
     return TripRequestBuildResult.success(request);

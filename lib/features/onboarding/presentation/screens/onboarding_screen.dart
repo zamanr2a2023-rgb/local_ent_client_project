@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
@@ -10,7 +11,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../models/onboarding_navigation_args.dart';
 import '../providers/onboarding_status_provider.dart';
-import '../../domain/providers/onboarding_domain_providers.dart';
+import '../../application/providers/onboarding_domain_providers.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -52,9 +53,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      _nextRouteName(),
-      (route) => false,
+    unawaited(
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        _nextRouteName(),
+        (route) => false,
+      ),
     );
   }
 

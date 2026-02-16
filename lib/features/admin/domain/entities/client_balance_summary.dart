@@ -1,19 +1,24 @@
+import '../../../../core/domain/value_objects/money.dart';
 import 'client_profile.dart';
 
 class ClientBalanceSummary {
   const ClientBalanceSummary({
     required this.profile,
-    required this.balanceCents,
-    required this.debtLimitCents,
+    required this.balance,
+    required this.debtLimit,
   });
 
   final ClientProfile profile;
-  final int balanceCents;
-  final int debtLimitCents;
+  final Money balance;
+  final Money debtLimit;
 
-  double get balanceAmount => balanceCents / 100;
+  int get balanceMinor => balance.amountMinor;
 
-  double get debtLimitAmount => debtLimitCents / 100;
+  int get debtLimitMinor => debtLimit.amountMinor;
 
-  bool get isOverDebtLimit => balanceCents <= debtLimitCents;
+  double get balanceAmount => balance.amount;
+
+  double get debtLimitAmount => debtLimit.amount;
+
+  bool get isOverDebtLimit => balance.amountMinor <= debtLimit.amountMinor;
 }

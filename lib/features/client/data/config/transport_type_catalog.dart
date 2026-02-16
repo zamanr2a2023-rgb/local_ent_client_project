@@ -16,7 +16,7 @@ const TransportTypeCatalog transportTypeCatalog = TransportTypeCatalog(
       id: 'standard',
       name: 'Standard',
       description: 'Viagens do dia a dia com conforto.',
-      multiplier: 1.0,
+      multiplier: 1,
     ),
     TransportType(
       id: 'xl_van',

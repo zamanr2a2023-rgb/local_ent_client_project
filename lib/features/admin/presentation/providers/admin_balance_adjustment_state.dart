@@ -14,8 +14,8 @@ class AdminBalanceAdjustmentState {
   });
 
   const AdminBalanceAdjustmentState.idle()
-      : status = AdminBalanceAdjustmentStatus.idle,
-        error = null;
+    : status = AdminBalanceAdjustmentStatus.idle,
+      error = null;
 
   final AdminBalanceAdjustmentStatus status;
   final AdminBalanceAdjustmentError? error;

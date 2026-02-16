@@ -12,8 +12,8 @@ class GoogleDirectionsRouteDataSource {
     required String apiKey,
     this.language = 'pt-PT',
     this.mode = 'driving',
-  })  : _client = client,
-        _apiKey = apiKey;
+  }) : _client = client,
+       _apiKey = apiKey;
 
   final http.Client _client;
   final String _apiKey;
@@ -76,10 +76,10 @@ class GoogleDirectionsRouteDataSource {
     final leg = legList != null && legList.isNotEmpty
         ? legList.first as Map<String, dynamic>
         : null;
-    final distanceMeters = (leg?['distance'] as Map<String, dynamic>?)?['value']
-        as num?;
-    final durationSeconds = (leg?['duration'] as Map<String, dynamic>?)?['value']
-        as num?;
+    final distanceMeters =
+        (leg?['distance'] as Map<String, dynamic>?)?['value'] as num?;
+    final durationSeconds =
+        (leg?['duration'] as Map<String, dynamic>?)?['value'] as num?;
     if (distanceMeters == null || durationSeconds == null) {
       developer.log(
         'Distância ou duração em falta no Directions API.',

@@ -10,6 +10,8 @@ import 'app/di/provider_overrides.dart';
 import 'core/data/firebase/firebase_app_initializer.dart';
 import 'core/data/firebase/firebase_messaging_background_handler.dart';
 import 'core/data/firebase/providers/firebase_messaging_initializer_provider.dart';
+import 'core/services/currency_formatter.dart';
+import 'core/services/providers/display_currency_preferences_service_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,9 +28,8 @@ void main() async {
   }
   await const FirebaseAppInitializer().initialize();
   registerFirebaseMessagingBackgroundHandler();
-  final container = ProviderContainer(
-    overrides: buildProviderOverrides(),
-  );
+  final container = ProviderContainer(overrides: buildProviderOverrides());
+  await _initializeDisplayCurrency(container);
   unawaited(_initializeMessaging(container));
   debugPrint('A configurar dependências com Riverpod.');
   runApp(
@@ -46,6 +47,20 @@ Future<void> _initializeMessaging(ProviderContainer container) async {
     debugPrint('Configuração de notificações concluída.');
   } catch (error, stackTrace) {
     debugPrint('Falha ao configurar notificações: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+}
+
+Future<void> _initializeDisplayCurrency(ProviderContainer container) async {
+  debugPrint('A carregar moeda de visualização preferida.');
+  try {
+    final currency = await container
+        .read(displayCurrencyPreferencesServiceProvider)
+        .read();
+    CurrencyFormatter.setDisplayCurrency(currency);
+    debugPrint('Moeda de visualização ativa: ${currency.code}.');
+  } catch (error, stackTrace) {
+    debugPrint('Falha ao carregar moeda de visualização: $error');
     debugPrintStack(stackTrace: stackTrace);
   }
 }

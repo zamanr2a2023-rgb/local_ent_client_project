@@ -15,11 +15,11 @@ class LogoutUser {
     required GetCurrentUserId getCurrentUserId,
     required CleanupDriverSession cleanupDriverSession,
     required RemoveNotificationToken removeNotificationToken,
-  })  : _signOut = signOut,
-        _getProfileRole = getProfileRole,
-        _getCurrentUserId = getCurrentUserId,
-        _cleanupDriverSession = cleanupDriverSession,
-        _removeNotificationToken = removeNotificationToken;
+  }) : _signOut = signOut,
+       _getProfileRole = getProfileRole,
+       _getCurrentUserId = getCurrentUserId,
+       _cleanupDriverSession = cleanupDriverSession,
+       _removeNotificationToken = removeNotificationToken;
 
   final SignOut _signOut;
   final GetProfileRole _getProfileRole;
@@ -41,23 +41,23 @@ class LogoutUser {
     try {
       if (userId == null) {
         developer.log(
-        'Sem utilizador autenticado para terminar sessão.',
-        name: 'LogoutUser',
-      );
-      await _signOut();
-      return;
-    }
-    ProfileRole? role;
-    try {
-      role = await _getProfileRole();
-    } on TimeoutException catch (error, stackTrace) {
-      developer.log(
-        'Timeout ao obter papel durante logout.',
-        name: 'LogoutUser',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    } catch (error, stackTrace) {
+          'Sem utilizador autenticado para terminar sessão.',
+          name: 'LogoutUser',
+        );
+        await _signOut();
+        return;
+      }
+      ProfileRole? role;
+      try {
+        role = await _getProfileRole();
+      } on TimeoutException catch (error, stackTrace) {
+        developer.log(
+          'Timeout ao obter papel durante logout.',
+          name: 'LogoutUser',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      } catch (error, stackTrace) {
         developer.log(
           'Falha ao obter papel durante logout.',
           name: 'LogoutUser',

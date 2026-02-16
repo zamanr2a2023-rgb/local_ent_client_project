@@ -19,6 +19,7 @@ import '../providers/admin_user_action_state.dart';
 import '../providers/admin_driver_vehicle_assignment_controller.dart';
 import '../providers/admin_driver_vehicle_assignment_state.dart';
 import '../providers/admin_driver_vehicle_assignments_provider.dart';
+import '../providers/admin_driver_users_provider.dart';
 import '../providers/admin_vehicle_list_provider.dart';
 import '../providers/admin_users_list_provider.dart';
 import '../widgets/admin_user_card.dart';
@@ -26,14 +27,24 @@ import '../widgets/admin_assign_vehicle_sheet.dart';
 import '../widgets/admin_user_form_sheet.dart';
 import '../widgets/driver_ratings_sheet.dart';
 
+enum AdminUsersScreenMode { fullAdmin, managerRestricted }
+
 class AdminUsersScreen extends ConsumerStatefulWidget {
-  const AdminUsersScreen({super.key});
+  const AdminUsersScreen({
+    this.mode = AdminUsersScreenMode.fullAdmin,
+    super.key,
+  });
+
+  final AdminUsersScreenMode mode;
 
   @override
   ConsumerState<AdminUsersScreen> createState() => _AdminUsersScreenState();
 }
 
 class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
+  bool get _isRestrictedMode =>
+      widget.mode == AdminUsersScreenMode.managerRestricted;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -42,8 +53,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         final message = next.action == AdminUserActionType.update
             ? l10n.adminUsersUpdateSuccess
             : next.action == AdminUserActionType.delete
-                ? l10n.adminUsersDeleteSuccess
-                : l10n.adminUsersCreateSuccess;
+            ? l10n.adminUsersDeleteSuccess
+            : l10n.adminUsersCreateSuccess;
         _showSnackBar(context, message, isError: false);
         ref.read(adminUserActionControllerProvider.notifier).reset();
       }
@@ -52,7 +63,10 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         _showSnackBar(context, message, isError: true);
       }
     });
-    ref.listen(adminDriverVehicleAssignmentControllerProvider, (previous, next) {
+    ref.listen(adminDriverVehicleAssignmentControllerProvider, (
+      previous,
+      next,
+    ) {
       if (next.status == AdminDriverVehicleAssignmentStatus.success) {
         _showSnackBar(
           context,
@@ -75,10 +89,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n.adminUsersTitle),
-        actions: [
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
+        title: Text(_isRestrictedMode ? 'Motoristas' : l10n.adminUsersTitle),
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
         child: Padding(
@@ -87,26 +99,41 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.adminUsersHeadline,
+                _isRestrictedMode
+                    ? 'Gestão operacional de motoristas'
+                    : l10n.adminUsersHeadline,
                 style: AppTypography.headline,
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                l10n.adminUsersDescription,
+                _isRestrictedMode
+                    ? 'Edite estado operacional e atribuições de viaturas.'
+                    : l10n.adminUsersDescription,
                 style: AppTypography.body,
               ),
-              const SizedBox(height: AppSpacing.s16),
-              AppPrimaryButton(
-                label: l10n.adminUsersPrimaryAction,
-                onPressed: () => _openCreateSheet(context),
-              ),
-              const SizedBox(height: AppSpacing.s24),
+              if (!_isRestrictedMode) ...[
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: l10n.adminUsersPrimaryAction,
+                  onPressed: () => _openCreateSheet(context),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+              ] else
+                const SizedBox(height: AppSpacing.s24),
               Text(
-                l10n.adminUsersListTitle,
+                _isRestrictedMode
+                    ? 'Lista de motoristas'
+                    : l10n.adminUsersListTitle,
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(child: _buildUsersList(context, l10n)),
+              Expanded(
+                child: _buildUsersList(
+                  context,
+                  l10n,
+                  isRestrictedMode: _isRestrictedMode,
+                ),
+              ),
             ],
           ),
         ),
@@ -114,24 +141,31 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     );
   }
 
-  Widget _buildUsersList(BuildContext context, AppLocalizations l10n) {
-    final usersAsync = ref.watch(adminUsersListProvider);
+  Widget _buildUsersList(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool isRestrictedMode,
+  }) {
+    final usersAsync = isRestrictedMode
+        ? ref.watch(adminDriverUsersProvider)
+        : ref.watch(adminUsersListProvider);
     final assignments = ref.watch(driverToVehicleAssignmentMapProvider);
 
     return usersAsync.when(
       data: (users) {
-        if (users.isEmpty) {
+        final filteredUsers = users;
+        if (filteredUsers.isEmpty) {
           return _EmptyState(
             title: l10n.adminUsersEmptyTitle,
             description: l10n.adminUsersEmptyDescription,
           );
         }
         return ListView.separated(
-          itemCount: users.length,
+          itemCount: filteredUsers.length,
           separatorBuilder: (context, index) =>
               const SizedBox(height: AppSpacing.s12),
           itemBuilder: (context, index) {
-            final user = users[index];
+            final user = filteredUsers[index];
             final assignedVehicleId = assignments[user.id];
             return AdminUserCard(
               user: user,
@@ -139,15 +173,17 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               assignedVehicleId: assignedVehicleId,
               onAssignVehicle: user.role == ProfileRole.driver
                   ? () => _openAssignVehicleSheet(
-                        context,
-                        user,
-                        assignedVehicleId,
-                      )
+                      context,
+                      user,
+                      assignedVehicleId,
+                    )
                   : null,
               onViewRatings: user.role == ProfileRole.driver
                   ? () => _openDriverRatingsSheet(context, user)
                   : null,
-              onDelete: () => _confirmDelete(context, user),
+              onDelete: isRestrictedMode
+                  ? null
+                  : () => _confirmDelete(context, user),
             );
           },
         );
@@ -158,10 +194,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           children: [
             const CircularProgressIndicator(),
             const SizedBox(height: AppSpacing.s12),
-            Text(
-              l10n.adminUsersLoadingMessage,
-              style: AppTypography.bodySmall,
-            ),
+            Text(l10n.adminUsersLoadingMessage, style: AppTypography.bodySmall),
           ],
         ),
       ),
@@ -182,6 +215,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 
   void _openCreateSheet(BuildContext context) {
+    if (_isRestrictedMode) {
+      return;
+    }
     developer.log(
       'A abrir formulário de criação de utilizador.',
       name: 'AdminUsersScreen',
@@ -202,10 +238,10 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               isSubmitting: actionState.isLoading,
               errorMessage: _sheetErrorMessage(actionState, context),
               onSubmit: (payload) {
-                final availability =
-                    payload.role == ProfileRole.driver
-                        ? payload.driverAvailability
-                        : false;
+                final role = payload.role;
+                final availability = role == ProfileRole.driver
+                    ? payload.driverAvailability
+                    : false;
                 return ref
                     .read(adminUserActionControllerProvider.notifier)
                     .createUser(
@@ -214,7 +250,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         email: payload.email,
                         password: payload.password,
                         phone: payload.phone,
-                        role: payload.role,
+                        role: role,
                         isActive: payload.isActive,
                         driverAvailability: availability,
                       ),
@@ -271,13 +307,17 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             return AdminUserFormSheet(
               mode: AdminUserFormMode.edit,
               user: user,
+              roleLocked: _isRestrictedMode,
+              roleOptions: _isRestrictedMode
+                  ? const [ProfileRole.driver]
+                  : null,
               isSubmitting: actionState.isLoading,
               errorMessage: _sheetErrorMessage(actionState, context),
               onSubmit: (payload) {
-                final availability =
-                    payload.role == ProfileRole.driver
-                        ? payload.driverAvailability
-                        : false;
+                final role = _isRestrictedMode ? user.role : payload.role;
+                final availability = role == ProfileRole.driver
+                    ? payload.driverAvailability
+                    : false;
                 return ref
                     .read(adminUserActionControllerProvider.notifier)
                     .updateUser(
@@ -286,7 +326,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         name: payload.name,
                         phone: payload.phone,
                         email: payload.email.isEmpty ? null : payload.email,
-                        role: payload.role,
+                        role: role,
                         isActive: payload.isActive,
                         driverAvailability: availability,
                       ),
@@ -302,6 +342,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 
   Future<void> _confirmDelete(BuildContext context, AdminUser user) async {
+    if (_isRestrictedMode) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final shouldDelete = await showDialog<bool>(
       context: context,
@@ -350,8 +393,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final vehiclesAsync = ref.watch(adminVehicleListProvider);
-            final assignmentState =
-                ref.watch(adminDriverVehicleAssignmentControllerProvider);
+            final assignmentState = ref.watch(
+              adminDriverVehicleAssignmentControllerProvider,
+            );
             final vehicles = vehiclesAsync.maybeWhen(
               data: (items) =>
                   items.where((vehicle) => vehicle.isActive).toList(),
@@ -390,10 +434,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     return _errorMessage(actionState.error, l10n);
   }
 
-  String _errorMessage(
-    AdminUserActionError? error,
-    AppLocalizations l10n,
-  ) {
+  String _errorMessage(AdminUserActionError? error, AppLocalizations l10n) {
     switch (error) {
       case AdminUserActionError.missingFields:
         return l10n.adminUsersMissingFieldsError;
@@ -420,20 +461,14 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     final color = isError
         ? Theme.of(context).colorScheme.error
         : AppColors.brand;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: color,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
   }
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.title,
-    required this.description,
-  });
+  const _EmptyState({required this.title, required this.description});
 
   final String title;
   final String description;
@@ -489,10 +524,7 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.s16),
-            AppPrimaryButton(
-              label: actionLabel,
-              onPressed: onRetry,
-            ),
+            AppPrimaryButton(label: actionLabel, onPressed: onRetry),
           ],
         ),
       ),

@@ -56,6 +56,8 @@ class AdminUserFirestoreMapper {
         return ProfileRole.client;
       case 'driver':
         return ProfileRole.driver;
+      case 'manager':
+        return ProfileRole.manager;
       case 'admin':
         return ProfileRole.admin;
     }
@@ -81,6 +83,8 @@ class AdminUserFirestoreMapper {
         return 'client';
       case ProfileRole.driver:
         return 'driver';
+      case ProfileRole.manager:
+        return 'manager';
       case ProfileRole.admin:
         return 'admin';
     }

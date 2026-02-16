@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_preview_provider.dart';
@@ -47,7 +48,7 @@ class _ClientTripNextStepScreenState
         _submitRequest();
       }
     });
-    final failureMessage = _failureMessage(l10n, requestState.failure);
+    final failureMessage = _failureMessage(context, l10n, requestState);
     final shouldAutoSubmit = _shouldAutoSubmit(requestState, previewState);
     final isLoading =
         requestState.isSubmitting || previewState.isLoading || shouldAutoSubmit;
@@ -81,7 +82,9 @@ class _ClientTripNextStepScreenState
                   onPressed: _submitRequest,
                 ),
               ],
-              if (!isLoading && failureMessage == null && previewError != null) ...[
+              if (!isLoading &&
+                  failureMessage == null &&
+                  previewError != null) ...[
                 Text(
                   previewError,
                   style: AppTypography.body,
@@ -129,7 +132,7 @@ class _ClientTripNextStepScreenState
       );
       return;
     } else if (previewState.tariff == null &&
-        previewState.estimatedTotalCents == null &&
+        previewState.estimatedTotalMinor == null &&
         previewState.errorMessage == null) {
       developer.log(
         'Pré-visualização ainda não está pronta.',
@@ -142,7 +145,7 @@ class _ClientTripNextStepScreenState
         .submit(
           draft: draft,
           tariff: previewState.tariff,
-          estimatedTotalCents: previewState.estimatedTotalCents,
+          estimatedTotalMinor: previewState.estimatedTotalMinor,
         );
   }
 
@@ -169,16 +172,46 @@ class _ClientTripNextStepScreenState
     ref.read(tripPreviewProvider.notifier).loadPreview(draft);
   }
 
-  String? _failureMessage(AppLocalizations l10n, TripRequestFailure? failure) {
-    switch (failure) {
+  String? _failureMessage(
+    BuildContext context,
+    AppLocalizations l10n,
+    TripRequestState state,
+  ) {
+    switch (state.failure) {
       case TripRequestFailure.missingData:
         return l10n.tripRequestMissingData;
-      case TripRequestFailure.insufficientFunds:
-        return l10n.tripRequestInsufficientFunds;
-      case TripRequestFailure.noDrivers:
-        return l10n.tripRequestNoDrivers;
+      case TripRequestFailure.limitExceeded:
+        final details = state.limitExceededDetails;
+        if (details == null) {
+          return l10n.tripRequestInsufficientFunds;
+        }
+        final locale = Localizations.localeOf(context).toLanguageTag();
+        final balanceBefore = euroCurrencyFormatter.formatMoney(
+          details.balanceBefore,
+          locale: locale,
+        );
+        final debitAmount = euroCurrencyFormatter.formatMoney(
+          details.debitAmount,
+          locale: locale,
+        );
+        final creditLimit = euroCurrencyFormatter.formatMoney(
+          details.creditLimit,
+          locale: locale,
+        );
+        final balanceAfter = euroCurrencyFormatter.formatMoney(
+          details.balanceAfter,
+          locale: locale,
+        );
+        return l10n.tripRequestLimitExceededDetailed(
+          balanceBefore,
+          debitAmount,
+          creditLimit,
+          balanceAfter,
+        );
       case TripRequestFailure.requestFailed:
         return l10n.tripRequestError;
+      case TripRequestFailure.offline:
+        return l10n.connectivityOfflineTitle;
       case null:
         return null;
     }
@@ -193,6 +226,6 @@ class _ClientTripNextStepScreenState
         requestState.failure == null &&
         !previewState.isLoading &&
         previewState.tariff != null &&
-        previewState.estimatedTotalCents != null;
+        previewState.estimatedTotalMinor != null;
   }
 }

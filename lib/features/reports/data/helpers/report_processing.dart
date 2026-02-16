@@ -61,10 +61,10 @@ Map<String, Object?> _serializeRecord(ReportTripRecord record) {
 List<Map<String, Object?>> buildReportRowsInIsolate(
   Map<String, Object?> input,
 ) {
-  final type = _reportTypeFromName(input[_rowsTypeKey] as String);
-  final startMs = input[_rowsStartMsKey] as int;
-  final endMs = input[_rowsEndMsKey] as int;
-  final records = (input[_rowsRecordsKey] as List)
+  final type = _reportTypeFromName(input[_rowsTypeKey]! as String);
+  final startMs = input[_rowsStartMsKey]! as int;
+  final endMs = input[_rowsEndMsKey]! as int;
+  final records = (input[_rowsRecordsKey]! as List)
       .cast<Map<String, Object?>>();
   final start = DateTime.fromMillisecondsSinceEpoch(startMs);
   final end = DateTime.fromMillisecondsSinceEpoch(endMs);
@@ -72,7 +72,7 @@ List<Map<String, Object?>> buildReportRowsInIsolate(
 
   for (final record in records) {
     final startedAt = DateTime.fromMillisecondsSinceEpoch(
-      record[_recordStartedAtMsKey] as int,
+      record[_recordStartedAtMsKey]! as int,
     );
     if (startedAt.isBefore(start) || startedAt.isAfter(end)) {
       continue;
@@ -106,8 +106,7 @@ List<Map<String, Object?>> buildReportRowsInIsolate(
       final bDate = (b[_rowPeriodStartMsKey] as int?) ?? 0;
       return aDate.compareTo(bDate);
     }
-    return (a[_rowLabelKey] as String)
-        .compareTo(b[_rowLabelKey] as String);
+    return (a[_rowLabelKey]! as String).compareTo(b[_rowLabelKey]! as String);
   });
 
   return rows;
@@ -120,11 +119,11 @@ String _groupKeyFromRecord(
 ) {
   switch (type) {
     case ReportType.client:
-      return record[_recordClientNameKey] as String;
+      return record[_recordClientNameKey]! as String;
     case ReportType.driver:
-      return record[_recordDriverNameKey] as String;
+      return record[_recordDriverNameKey]! as String;
     case ReportType.vehicle:
-      return record[_recordVehicleNameKey] as String;
+      return record[_recordVehicleNameKey]! as String;
     case ReportType.period:
       return '${startedAt.year}-${startedAt.month}-${startedAt.day}';
   }
@@ -136,20 +135,20 @@ List<ReportRow> deserializeReportRows(
   return rowsData
       .map(
         (row) => ReportRow(
-          label: row[_rowLabelKey] as String,
+          label: row[_rowLabelKey]! as String,
           periodStart: row[_rowPeriodStartMsKey] == null
               ? null
               : DateTime.fromMillisecondsSinceEpoch(
-                  row[_rowPeriodStartMsKey] as int,
+                  row[_rowPeriodStartMsKey]! as int,
                 ),
           metrics: ReportMetrics(
-            tripCount: row[_rowTripCountKey] as int,
+            tripCount: row[_rowTripCountKey]! as int,
             totalDuration: Duration(
-              seconds: row[_rowTotalDurationSecondsKey] as int,
+              seconds: row[_rowTotalDurationSecondsKey]! as int,
             ),
-            totalDistanceKm: (row[_rowTotalDistanceKmKey] as num).toDouble(),
-            totalCost: (row[_rowTotalCostKey] as num).toDouble(),
-            totalDebt: (row[_rowTotalDebtKey] as num).toDouble(),
+            totalDistanceKm: (row[_rowTotalDistanceKmKey]! as num).toDouble(),
+            totalCost: (row[_rowTotalCostKey]! as num).toDouble(),
+            totalDebt: (row[_rowTotalDebtKey]! as num).toDouble(),
           ),
         ),
       )
@@ -169,10 +168,9 @@ Map<String, Object?> buildReportCsvInput({
 }
 
 String buildReportCsvInIsolate(Map<String, Object?> input) {
-  final type = _reportTypeFromName(input[_csvTypeKey] as String);
-  final locale = input[_csvLocaleKey] as String;
-  final rows = (input[_csvRowsKey] as List)
-      .cast<Map<String, Object?>>();
+  final type = _reportTypeFromName(input[_csvTypeKey]! as String);
+  final locale = input[_csvLocaleKey]! as String;
+  final rows = (input[_csvRowsKey]! as List).cast<Map<String, Object?>>();
   final buffer = StringBuffer();
   final currencyFormat = euroCurrencyFormatter.forLocale(locale);
   final distanceFormat = NumberFormat('#0.0', locale);
@@ -186,15 +184,15 @@ String buildReportCsvInIsolate(Map<String, Object?> input) {
     buffer.writeln(
       [
         label,
-        intFormat.format(row[_rowTripCountKey] as int),
+        intFormat.format(row[_rowTripCountKey]! as int),
         _formatDuration(
           Duration(
-            seconds: row[_rowTotalDurationSecondsKey] as int,
+            seconds: row[_rowTotalDurationSecondsKey]! as int,
           ),
         ),
-        distanceFormat.format(row[_rowTotalDistanceKmKey] as num),
-        currencyFormat.format(row[_rowTotalCostKey] as num),
-        currencyFormat.format(row[_rowTotalDebtKey] as num),
+        distanceFormat.format(row[_rowTotalDistanceKmKey]! as num),
+        currencyFormat.format(row[_rowTotalCostKey]! as num),
+        currencyFormat.format(row[_rowTotalDebtKey]! as num),
       ].map(_escapeCsvValue).join(';'),
     );
   }
@@ -227,11 +225,11 @@ String _rowLabelFromRowData(
   if (type == ReportType.period && row[_rowPeriodStartMsKey] != null) {
     return dateFormat.format(
       DateTime.fromMillisecondsSinceEpoch(
-        row[_rowPeriodStartMsKey] as int,
+        row[_rowPeriodStartMsKey]! as int,
       ),
     );
   }
-  return row[_rowLabelKey] as String;
+  return row[_rowLabelKey]! as String;
 }
 
 String _formatDuration(Duration duration) {
@@ -271,10 +269,10 @@ class _SerializableReportAccumulator {
 
   void add(Map<String, Object?> record) {
     _tripCount += 1;
-    _totalDurationSeconds += record[_recordDurationSecondsKey] as int;
-    _totalDistanceKm += (record[_recordDistanceKmKey] as num).toDouble();
-    _totalCost += (record[_recordTotalCostKey] as num).toDouble();
-    _totalDebt += (record[_recordTotalDebtKey] as num).toDouble();
+    _totalDurationSeconds += record[_recordDurationSecondsKey]! as int;
+    _totalDistanceKm += (record[_recordDistanceKmKey]! as num).toDouble();
+    _totalCost += (record[_recordTotalCostKey]! as num).toDouble();
+    _totalDebt += (record[_recordTotalDebtKey]! as num).toDouble();
   }
 
   Map<String, Object?> toRowMap() {

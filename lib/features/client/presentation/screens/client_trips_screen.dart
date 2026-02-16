@@ -76,7 +76,9 @@ class ClientTripsScreen extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: _EmptyState(
                   title: AppLocalizations.of(context).clientTripsEmptyTitle,
-                  description: AppLocalizations.of(context).clientTripsEmptyBody,
+                  description: AppLocalizations.of(
+                    context,
+                  ).clientTripsEmptyBody,
                 ),
               ),
             )
@@ -291,11 +293,11 @@ class _TripCard extends StatelessWidget {
                 '${trip.pickup.address} → ${trip.destination.address}',
                 style: AppTypography.body,
               ),
-              if (item.finalCostCents != null) ...<Widget>[
+              if (item.finalCostMinor != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.s12),
                 Text(
                   '${l10n.clientTripsFinalCostLabel}: '
-                  '${currencyFormat.format(item.finalCostCents! / 100)}',
+                  '${currencyFormat.format(item.finalCostMinor! / 100)}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
@@ -369,10 +371,9 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .bodySmall
-            ?.copyWith(color: AppColors.brand),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: AppColors.brand),
       ),
     );
   }

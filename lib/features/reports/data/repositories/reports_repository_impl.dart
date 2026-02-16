@@ -95,8 +95,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
     var pageIndex = 1;
 
     while (remaining > 0) {
-      final pageSize =
-          remaining < tripQuery.pageSize ? remaining : tripQuery.pageSize;
+      final pageSize = remaining < tripQuery.pageSize
+          ? remaining
+          : tripQuery.pageSize;
       final pageQuery = tripQuery.withCursor(cursor, pageSize: pageSize);
       developer.log(
         'A carregar página $pageIndex de viagens para relatórios. Limite: ${pageQuery.pageSize}.',

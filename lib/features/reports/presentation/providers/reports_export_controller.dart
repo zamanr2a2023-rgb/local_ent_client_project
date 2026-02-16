@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/report_query.dart';
-import '../../domain/providers/reports_domain_providers.dart';
+import '../../application/providers/reports_domain_providers.dart';
 
 class ReportsExportState {
   const ReportsExportState({
@@ -13,9 +13,9 @@ class ReportsExportState {
   });
 
   const ReportsExportState.idle()
-      : isLoading = false,
-        csv = null,
-        hasError = false;
+    : isLoading = false,
+      csv = null,
+      hasError = false;
 
   final bool isLoading;
   final String? csv;
@@ -75,5 +75,5 @@ class ReportsExportController extends StateNotifier<ReportsExportState> {
 
 final reportsExportControllerProvider =
     StateNotifierProvider<ReportsExportController, ReportsExportState>((ref) {
-  return ReportsExportController(ref);
-});
+      return ReportsExportController(ref);
+    });

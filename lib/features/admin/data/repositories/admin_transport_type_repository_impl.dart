@@ -6,8 +6,7 @@ import '../../domain/entities/admin_transport_type_draft.dart';
 import '../../domain/repositories/admin_transport_type_repository.dart';
 import '../mappers/admin_transport_type_firestore_mapper.dart';
 
-class AdminTransportTypeRepositoryImpl
-    implements AdminTransportTypeRepository {
+class AdminTransportTypeRepositoryImpl implements AdminTransportTypeRepository {
   AdminTransportTypeRepositoryImpl(this._firestoreService, this._mapper);
 
   final FirestoreService _firestoreService;

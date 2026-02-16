@@ -9,11 +9,9 @@ class BuildClientTripOverview {
   final BuildClientTripSummary _buildSummary;
 
   List<ClientTripSection> call(List<Trip> trips) {
-    final items = trips
-        .map(_buildSummary.call)
-        .whereType<ClientTripListItem>()
-        .toList()
-      ..sort((a, b) => _sortByDate(a.date, b.date));
+    final items =
+        trips.map(_buildSummary.call).whereType<ClientTripListItem>().toList()
+          ..sort((a, b) => _sortByDate(a.date, b.date));
     final sections = <ClientTripSection>[];
     for (final status in ClientTripStatus.values) {
       final filtered = items.where((item) => item.status == status).toList();

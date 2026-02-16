@@ -2,43 +2,81 @@ import 'dart:developer' as developer;
 
 import 'package:intl/intl.dart';
 
-class CurrencyFormatter {
-  CurrencyFormatter({
-    this.currencyCode = defaultCurrencyCode,
-    this.symbol = defaultCurrencySymbol,
-  });
+import '../domain/value_objects/money.dart';
 
-  static const String defaultCurrencyCode = 'EUR';
+class CurrencyFormatter {
   static const String defaultCurrencySymbol = '€';
 
-  final String currencyCode;
-  final String symbol;
+  CurrencyFormatter({this.defaultCurrencyCode});
+
+  static CurrencyCode _displayCurrency = CurrencyCode.eur;
+
+  static CurrencyCode get displayCurrency => _displayCurrency;
+
+  static void setDisplayCurrency(CurrencyCode currency) {
+    _displayCurrency = currency;
+    developer.log(
+      'Moeda de visualização ativa: ${currency.code}.',
+      name: 'CurrencyFormatter',
+    );
+  }
+
+  final CurrencyCode? defaultCurrencyCode;
   final Map<String, NumberFormat> _cachedFormats = {};
 
-  NumberFormat forLocale(String locale) {
-    final cached = _cachedFormats[locale];
+  NumberFormat forLocale(String locale, {CurrencyCode? overrideCurrencyCode}) {
+    final effectiveCurrency =
+        overrideCurrencyCode ?? defaultCurrencyCode ?? _displayCurrency;
+    final cacheKey = '$locale-${effectiveCurrency.code}';
+    final cached = _cachedFormats[cacheKey];
     if (cached != null) {
       return cached;
     }
     developer.log(
-      'A criar formatador de moeda para $locale ($currencyCode).',
+      'A criar formatador de moeda para $locale (${effectiveCurrency.code}).',
       name: 'CurrencyFormatter',
     );
     final formatter = NumberFormat.currency(
       locale: locale,
-      name: currencyCode,
-      symbol: symbol,
+      name: effectiveCurrency.code,
+      symbol: effectiveCurrency.symbol,
     );
-    _cachedFormats[locale] = formatter;
+    _cachedFormats[cacheKey] = formatter;
     return formatter;
   }
 
-  String formatAmount(num amount, {required String locale}) {
-    return forLocale(locale).format(amount);
+  String formatAmount(
+    num amount, {
+    required String locale,
+    CurrencyCode? currency,
+  }) {
+    return forLocale(locale, overrideCurrencyCode: currency).format(amount);
   }
 
-  String formatCents(int amountCents, {required String locale}) {
-    return formatAmount(amountCents / 100, locale: locale);
+  String formatMoney(
+    Money money, {
+    required String locale,
+    CurrencyCode? currency,
+  }) {
+    return formatMinor(
+      money.amountMinor,
+      locale: locale,
+      currency: currency ?? money.currency,
+    );
+  }
+
+  String formatMinor(
+    int amountMinor, {
+    required String locale,
+    CurrencyCode? currency,
+  }) {
+    final effectiveCurrency = currency ?? _displayCurrency;
+    final decimalAmount = amountMinor / effectiveCurrency.minorUnitFactor;
+    return formatAmount(
+      decimalAmount,
+      locale: locale,
+      currency: effectiveCurrency,
+    );
   }
 }
 

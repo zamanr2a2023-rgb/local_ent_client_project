@@ -13,7 +13,8 @@ class AuditEntryFirestoreMapper {
       id: id,
       actionType: _mapActionType(json['actionType'] as String?),
       adminId: adminId,
-      adminName: json['adminName'] as String? ??
+      adminName:
+          json['adminName'] as String? ??
           json['adminEmail'] as String? ??
           adminId,
       reason: json['reason'] as String? ?? '',

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 
+import '../../../features/auth/domain/entities/auth_status.dart';
 import '../../../features/auth/domain/usecases/get_current_user_id.dart';
 import '../../../features/auth/domain/usecases/watch_auth_status.dart';
 import '../../../features/notifications/domain/usecases/register_notification_token.dart';
@@ -21,7 +22,7 @@ class FirebaseMessagingInitializer {
   final GetCurrentUserId _getCurrentUserId;
   final WatchAuthStatus _watchAuthStatus;
   StreamSubscription<String>? _tokenSubscription;
-  StreamSubscription? _authSubscription;
+  StreamSubscription<AuthStatus>? _authSubscription;
   String? _currentToken;
   String? _lastRegisteredUserId;
   String? _lastRegisteredToken;
@@ -33,7 +34,7 @@ class FirebaseMessagingInitializer {
     );
     final needsRuntimePermission =
         defaultTargetPlatform == TargetPlatform.iOS ||
-            defaultTargetPlatform == TargetPlatform.android;
+        defaultTargetPlatform == TargetPlatform.android;
     if (needsRuntimePermission) {
       developer.log(
         'A solicitar permissões de notificações.',
@@ -107,5 +108,12 @@ class FirebaseMessagingInitializer {
     _lastRegisteredUserId = userId;
     _lastRegisteredToken = token;
     await _registerNotificationToken(token: token, userId: userId);
+  }
+
+  void dispose() {
+    _tokenSubscription?.cancel();
+    _tokenSubscription = null;
+    _authSubscription?.cancel();
+    _authSubscription = null;
   }
 }

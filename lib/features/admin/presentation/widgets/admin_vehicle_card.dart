@@ -28,10 +28,12 @@ class AdminVehicleCard extends StatelessWidget {
     final statusLabel = vehicle.isActive
         ? l10n.adminFleetActiveLabel
         : l10n.adminFleetInactiveLabel;
-    final transportLabel = vehicle.defaultTransportType?.name ??
+    final transportLabel =
+        vehicle.defaultTransportType?.name ??
         l10n.adminFleetDefaultTransportPlaceholder;
-    final photoProvider =
-        vehicle.photoUrl == null ? null : NetworkImage(vehicle.photoUrl!);
+    final photoProvider = vehicle.photoUrl == null
+        ? null
+        : NetworkImage(vehicle.photoUrl!);
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(

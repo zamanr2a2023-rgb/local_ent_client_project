@@ -3,8 +3,8 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/user_profile.dart';
-import '../../domain/providers/auth_domain_providers.dart';
-import '../../domain/providers/user_profile_domain_providers.dart';
+import '../../application/providers/auth_domain_providers.dart';
+import '../../application/providers/user_profile_domain_providers.dart';
 
 final currentUserProfileProvider = FutureProvider<UserProfile?>((ref) async {
   final getCurrentUserId = ref.watch(getCurrentUserIdProvider);

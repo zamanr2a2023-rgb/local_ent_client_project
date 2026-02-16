@@ -1,5 +1,1 @@
-enum ProfileRole {
-  client,
-  driver,
-  admin,
-}
+enum ProfileRole { client, driver, manager, admin }

@@ -117,17 +117,18 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
     final isCreate = widget.mode == AdminVehicleFormMode.create;
     final transportTypes = _uniqueTransportTypes(widget.transportTypes);
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
-    final safeBottomInset =
-        rawBottomInset.isFinite && rawBottomInset > 0 ? rawBottomInset : 0.0;
+    final safeBottomInset = rawBottomInset.isFinite && rawBottomInset > 0
+        ? rawBottomInset
+        : 0.0;
     final photoActionLabel =
         (_photoBytes == null && widget.vehicle?.photoUrl == null)
-            ? l10n.adminFleetPhotoAddAction
-            : l10n.adminFleetPhotoChangeAction;
+        ? l10n.adminFleetPhotoAddAction
+        : l10n.adminFleetPhotoChangeAction;
     final ImageProvider<Object>? photoProvider = _photoBytes != null
         ? MemoryImage(_photoBytes!)
         : (widget.vehicle?.photoUrl != null
-            ? NetworkImage(widget.vehicle!.photoUrl!)
-            : null);
+              ? NetworkImage(widget.vehicle!.photoUrl!)
+              : null);
 
     return SafeArea(
       child: Padding(
@@ -203,8 +204,9 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
               const SizedBox(height: AppSpacing.s12),
               DropdownButtonFormField<String?>(
                 initialValue: _selectedTransportTypeId,
-                decoration:
-                    _inputDecoration(l10n.adminFleetDefaultTransportLabel),
+                decoration: _inputDecoration(
+                  l10n.adminFleetDefaultTransportLabel,
+                ),
                 items: [
                   DropdownMenuItem<String?>(
                     value: null,
@@ -278,8 +280,10 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       capacity: _capacityController.text,
       isActive: _isActive,
       notes: _notesController.text,
-      defaultTransportType:
-          _resolveTransportType(widget.transportTypes, _selectedTransportTypeId),
+      defaultTransportType: _resolveTransportType(
+        widget.transportTypes,
+        _selectedTransportTypeId,
+      ),
       photoBytes: _photoBytes,
       photoContentType: _photoContentType,
     );

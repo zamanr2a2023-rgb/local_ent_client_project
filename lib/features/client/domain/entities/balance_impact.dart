@@ -1,11 +1,11 @@
 class BalanceImpact {
-  final int currentBalanceCents;
-  final int chargedCents;
-  final int updatedBalanceCents;
+  final int currentBalanceMinor;
+  final int chargedMinor;
+  final int updatedBalanceMinor;
 
   const BalanceImpact({
-    required this.currentBalanceCents,
-    required this.chargedCents,
-    required this.updatedBalanceCents,
+    required this.currentBalanceMinor,
+    required this.chargedMinor,
+    required this.updatedBalanceMinor,
   });
 }

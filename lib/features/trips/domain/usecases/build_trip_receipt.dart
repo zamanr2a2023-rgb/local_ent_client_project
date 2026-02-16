@@ -18,53 +18,53 @@ class BuildTripReceipt {
     final totalDistanceKm = metering.totalDistanceKm;
     final totalMinutes = metering.totalMinutes;
     final totalWaitMinutes = metering.totalWaitMinutes;
-    final baseCents = pricing.baseCents;
-    final distanceChargeCents =
-        (pricing.perKmCents * totalDistanceKm).round();
-    final timeChargeCents = pricing.perMinCents * totalMinutes;
-    final waitChargeCents = pricing.perWaitMinCents * totalWaitMinutes;
-    final penaltiesCents = trip.cancellationInfo?.feeCents ?? 0;
-    final surchargeCents =
+    final baseMinor = pricing.baseMinor;
+    final distanceChargeMinor = (pricing.perKmMinor * totalDistanceKm).round();
+    final timeChargeMinor = pricing.perMinuteMinor * totalMinutes;
+    final waitChargeMinor = pricing.perWaitMinuteMinor * totalWaitMinutes;
+    final penaltiesMinor = trip.cancellationInfo?.feeMinor ?? 0;
+    final surchargeMinor =
         trip.surchargeRequest.status == TripSurchargeStatus.approved
-            ? trip.surchargeRequest.amountCents
-            : 0;
-    final baseSubtotalCents = baseCents +
-        distanceChargeCents +
-        timeChargeCents +
-        waitChargeCents +
-        penaltiesCents;
+        ? trip.surchargeRequest.amountMinor
+        : 0;
+    final baseSubtotalMinor =
+        baseMinor +
+        distanceChargeMinor +
+        timeChargeMinor +
+        waitChargeMinor +
+        penaltiesMinor;
     final multiplier = _resolveMultiplier(trip);
-    final rawSubtotalCents = (baseSubtotalCents * multiplier).round();
-    final subtotalCents = !metering.hasMeteringData &&
-            pricing.estimatedTotalCents != null
-        ? math.max(rawSubtotalCents, pricing.estimatedTotalCents!)
-        : rawSubtotalCents;
-    final discountCents = 0;
-    final totalCents = subtotalCents - discountCents + surchargeCents;
-    final multiplierChargeCents = subtotalCents - baseSubtotalCents;
+    final rawSubtotalMinor = (baseSubtotalMinor * multiplier).round();
+    final subtotalMinor =
+        !metering.hasMeteringData && pricing.estimatedTotalMinor != null
+        ? math.max(rawSubtotalMinor, pricing.estimatedTotalMinor!)
+        : rawSubtotalMinor;
+    final discountMinor = 0;
+    final totalMinor = subtotalMinor - discountMinor + surchargeMinor;
+    final multiplierChargeMinor = subtotalMinor - baseSubtotalMinor;
 
-    if (trip.meteringSnapshot?.estimatedCostCents != null &&
-        trip.meteringSnapshot!.estimatedCostCents != totalCents) {
+    if (trip.meteringSnapshot?.estimatedCostMinor != null &&
+        trip.meteringSnapshot!.estimatedCostMinor != totalMinor) {
       developer.log(
         'Totais divergentes para a viagem ${trip.id}. '
-        'Recebido ${trip.meteringSnapshot!.estimatedCostCents} '
-        'vs calculado $totalCents.',
+        'Recebido ${trip.meteringSnapshot!.estimatedCostMinor} '
+        'vs calculado $totalMinor.',
         name: 'BuildTripReceipt',
       );
     }
 
     return TripReceipt(
-      baseCents: baseCents,
-      distanceChargeCents: distanceChargeCents,
-      timeChargeCents: timeChargeCents,
-      waitChargeCents: waitChargeCents,
-      penaltiesCents: penaltiesCents,
-      surchargeCents: surchargeCents,
-      subtotalCents: subtotalCents,
-      discountCents: discountCents,
+      baseMinor: baseMinor,
+      distanceChargeMinor: distanceChargeMinor,
+      timeChargeMinor: timeChargeMinor,
+      waitChargeMinor: waitChargeMinor,
+      penaltiesMinor: penaltiesMinor,
+      surchargeMinor: surchargeMinor,
+      subtotalMinor: subtotalMinor,
+      discountMinor: discountMinor,
       multiplier: multiplier,
-      multiplierChargeCents: multiplierChargeCents,
-      totalCents: totalCents,
+      multiplierChargeMinor: multiplierChargeMinor,
+      totalMinor: totalMinor,
       totalDistanceKm: totalDistanceKm,
       totalMinutes: totalMinutes,
       totalWaitMinutes: totalWaitMinutes,
@@ -84,18 +84,19 @@ class BuildTripReceipt {
     if (pricing.appliedMultiplier > 0) {
       return pricing.appliedMultiplier;
     }
-    return 1.0;
+    return 1;
   }
 
   _ResolvedMetering _resolveMetering(Trip trip) {
     final snapshot = trip.meteringSnapshot;
-    final hasSnapshotData = snapshot != null &&
+    final hasSnapshotData =
+        snapshot != null &&
         (snapshot.totalMinutes > 0 ||
             snapshot.totalWaitMinutes > 0 ||
             snapshot.totalDistanceKm > 0);
     if (hasSnapshotData) {
       return _ResolvedMetering(
-        totalDistanceKm: snapshot!.totalDistanceKm,
+        totalDistanceKm: snapshot.totalDistanceKm,
         totalMinutes: snapshot.totalMinutes,
         totalWaitMinutes: snapshot.totalWaitMinutes,
         hasMeteringData: true,

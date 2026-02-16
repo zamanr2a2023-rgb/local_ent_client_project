@@ -153,7 +153,8 @@ class TripMeteringTracker {
     if (_waitStartedAt != null) {
       return;
     }
-    var baseline = _lastSnapshotAt ??
+    var baseline =
+        _lastSnapshotAt ??
         (_initialWaitMinutes == 0 ? trip.timestamps.arrivedAt : null);
     final arrivedAt = trip.timestamps.arrivedAt;
     if (arrivedAt != null &&
@@ -176,7 +177,8 @@ class TripMeteringTracker {
 
   void _startTripIfNeeded(Trip trip) {
     if (_tripStartedAt == null) {
-      var baseline = _lastSnapshotAt ??
+      var baseline =
+          _lastSnapshotAt ??
           (_initialTripMinutes == 0 ? trip.timestamps.startedAt : null);
       final startedAt = trip.timestamps.startedAt;
       if (startedAt != null &&
@@ -196,7 +198,8 @@ class TripMeteringTracker {
         );
       }
     }
-    _activeMultiplierId ??= trip.pricingSnapshot.appliedMultiplierId ??
+    _activeMultiplierId ??=
+        trip.pricingSnapshot.appliedMultiplierId ??
         (trip.pricingSnapshot.multipliers.containsKey(trip.transportType.id)
             ? trip.transportType.id
             : null);
@@ -305,7 +308,7 @@ class TripMeteringTracker {
     final now = DateTime.now();
     final totalWaitMinutes = _computeWaitMinutes(now);
     final totalTripMinutes = _computeTripMinutes(now);
-    final estimatedCostCents = _estimateCost(
+    final estimatedCostMinor = _estimateCost(
       trip,
       totalWaitMinutes: totalWaitMinutes,
       totalTripMinutes: totalTripMinutes,
@@ -315,7 +318,7 @@ class TripMeteringTracker {
       totalMinutes: totalTripMinutes,
       totalWaitMinutes: totalWaitMinutes,
       totalDistanceKm: _totalDistanceKm,
-      estimatedCostCents: estimatedCostCents,
+      estimatedCostMinor: estimatedCostMinor,
       activeMultiplierId: _activeMultiplierId,
       lastUpdatedAt: now,
     );
@@ -350,7 +353,8 @@ class TripMeteringTracker {
     final resolvedWaitMinutes = _resolveWaitMinutes(trip, now);
     final resolvedTripMinutes = _resolveTripMinutes(trip, now);
     final resolvedDistanceKm = _resolveDistanceKm(trip);
-    final hasExistingValues = existing != null &&
+    final hasExistingValues =
+        existing != null &&
         (existing.totalMinutes > 0 ||
             existing.totalWaitMinutes > 0 ||
             existing.totalDistanceKm > 0);
@@ -372,7 +376,7 @@ class TripMeteringTracker {
     }
     final activeMultiplierId =
         _activeMultiplierId ?? _resolveFallbackMultiplierId(trip);
-    final estimatedCostCents = _estimateCost(
+    final estimatedCostMinor = _estimateCost(
       trip,
       totalWaitMinutes: resolvedWaitMinutes,
       totalTripMinutes: resolvedTripMinutes,
@@ -382,7 +386,7 @@ class TripMeteringTracker {
       totalMinutes: resolvedTripMinutes,
       totalWaitMinutes: resolvedWaitMinutes,
       totalDistanceKm: resolvedDistanceKm,
-      estimatedCostCents: estimatedCostCents,
+      estimatedCostMinor: estimatedCostMinor,
       activeMultiplierId: activeMultiplierId,
       lastUpdatedAt: now,
     );
@@ -399,13 +403,14 @@ class TripMeteringTracker {
           snapshot: snapshot,
         )
         .catchError((error) {
-      developer.log(
-        'Erro ao persistir metering final ${trip.id}: $error',
-        name: 'TripMeteringTracker',
-      );
-    }).whenComplete(() {
-      _isFinalizing = false;
-    });
+          developer.log(
+            'Erro ao persistir metering final ${trip.id}: $error',
+            name: 'TripMeteringTracker',
+          );
+        })
+        .whenComplete(() {
+          _isFinalizing = false;
+        });
   }
 
   int _computeWaitMinutes(DateTime now) {
@@ -432,7 +437,8 @@ class TripMeteringTracker {
       return computed;
     }
     final arrivedAt = trip.timestamps.arrivedAt;
-    final startedAt = trip.timestamps.startedAt ??
+    final startedAt =
+        trip.timestamps.startedAt ??
         trip.timestamps.arrivedDestinationAt ??
         trip.timestamps.completedAt;
     if (arrivedAt == null || startedAt == null) {
@@ -448,7 +454,8 @@ class TripMeteringTracker {
       return computed;
     }
     final startedAt = trip.timestamps.startedAt;
-    final finishedAt = trip.timestamps.arrivedDestinationAt ??
+    final finishedAt =
+        trip.timestamps.arrivedDestinationAt ??
         trip.timestamps.completedAt ??
         now;
     if (startedAt == null) {
@@ -468,8 +475,7 @@ class TripMeteringTracker {
     if (applied != null && applied.isNotEmpty) {
       return applied;
     }
-    if (trip.pricingSnapshot.multipliers
-        .containsKey(trip.transportType.id)) {
+    if (trip.pricingSnapshot.multipliers.containsKey(trip.transportType.id)) {
       return trip.transportType.id;
     }
     return null;
@@ -482,17 +488,17 @@ class TripMeteringTracker {
     required double totalDistanceKm,
   }) {
     final pricing = trip.pricingSnapshot;
-    final base = pricing.baseCents;
-    final perKm = (pricing.perKmCents * totalDistanceKm).round();
-    final perMin = pricing.perMinCents * totalTripMinutes;
-    final perWaitMin = pricing.perWaitMinCents * totalWaitMinutes;
+    final base = pricing.baseMinor;
+    final perKm = (pricing.perKmMinor * totalDistanceKm).round();
+    final perMin = pricing.perMinuteMinor * totalTripMinutes;
+    final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
     final penalties = 0;
     final multiplier =
         pricing.appliedMultiplierId != null || pricing.appliedMultiplier != 1.0
-            ? pricing.appliedMultiplier
-            : (_activeMultiplierId == null
-                ? 1.0
-                : pricing.multipliers[_activeMultiplierId] ?? 1.0);
+        ? pricing.appliedMultiplier
+        : (_activeMultiplierId == null
+              ? 1.0
+              : pricing.multipliers[_activeMultiplierId] ?? 1.0);
     final subtotal = base + perKm + perMin + perWaitMin + penalties;
     return (subtotal * multiplier).round();
   }
@@ -506,7 +512,8 @@ class TripMeteringTracker {
     const earthRadiusKm = 6371;
     final deltaLat = _toRadians(endLat - startLat);
     final deltaLng = _toRadians(endLng - startLng);
-    final a = math.pow(math.sin(deltaLat / 2), 2) +
+    final a =
+        math.pow(math.sin(deltaLat / 2), 2) +
         math.cos(_toRadians(startLat)) *
             math.cos(_toRadians(endLat)) *
             math.pow(math.sin(deltaLng / 2), 2);

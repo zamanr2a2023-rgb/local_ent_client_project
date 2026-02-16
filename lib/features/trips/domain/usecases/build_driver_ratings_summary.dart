@@ -38,9 +38,7 @@ class BuildDriverRatingsSummary {
       return bDate.compareTo(aDate);
     });
     final totalRatings = ratings.length;
-    final averageStars = totalRatings == 0
-        ? 0.0
-        : totalStars / totalRatings;
+    final averageStars = totalRatings == 0 ? 0.0 : totalStars / totalRatings;
     return DriverRatingsSummary(
       averageStars: averageStars,
       totalRatings: totalRatings,

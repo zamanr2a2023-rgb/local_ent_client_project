@@ -14,10 +14,10 @@ class TripPayment {
   });
 
   const TripPayment.none()
-      : status = TripPaymentStatus.none,
-        pendingAt = null,
-        paidAt = null,
-        failedAt = null;
+    : status = TripPaymentStatus.none,
+      pendingAt = null,
+      paidAt = null,
+      failedAt = null;
 
   bool get isPending => status == TripPaymentStatus.pending;
 

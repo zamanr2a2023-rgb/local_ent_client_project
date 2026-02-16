@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_extension_request.dart';
 import '../../domain/entities/trip_extension_status.dart';
@@ -22,6 +23,7 @@ import '../../domain/entities/trip_discount_breakdown.dart';
 import '../../domain/entities/trip_surcharge_request.dart';
 import '../../domain/entities/trip_surcharge_status.dart';
 import '../../domain/entities/trip_rating.dart';
+import '../../domain/entities/trip_client_support.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -32,6 +34,7 @@ class TripFirestoreMapper {
     return Trip(
       id: id,
       state: state,
+      statusEnteredAt: _mapStatusEnteredAt(json, state),
       participants: _mapParticipants(json),
       pickup: _mapLocation(json['pickup']),
       destination: _mapLocation(json['destination']),
@@ -46,6 +49,11 @@ class TripFirestoreMapper {
       receipt: _mapReceipt(json['receipt']),
       rating: _mapRating(json['rating']),
       unfulfilledReason: json['unfulfilledReason'] as String?,
+      supportNote: json['supportNote'] as String?,
+      supportStatus: json['supportStatus'] as String?,
+      supportUpdatedBy: json['supportUpdatedBy'] as String?,
+      supportUpdatedAt: _mapDate(json['supportUpdatedAt']),
+      clientSupport: _mapClientSupport(json['clientSupport']),
     );
   }
 
@@ -67,12 +75,14 @@ class TripFirestoreMapper {
       if (trip.participants.driverSummary != null)
         'driverSummary': _userSummaryToJson(trip.participants.driverSummary!),
       if (trip.participants.vehicleSummary != null)
-        'vehicleSummary':
-            _vehicleSummaryToJson(trip.participants.vehicleSummary!),
+        'vehicleSummary': _vehicleSummaryToJson(
+          trip.participants.vehicleSummary!,
+        ),
       if (trip.payment.status != TripPaymentStatus.none)
         ..._paymentToJson(trip.payment),
       'createdAt': FieldValue.serverTimestamp(),
       'requestedAt': FieldValue.serverTimestamp(),
+      'statusEnteredAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -95,8 +105,9 @@ class TripFirestoreMapper {
       if (trip.participants.driverSummary != null)
         'driverSummary': _userSummaryToJson(trip.participants.driverSummary!),
       if (trip.participants.vehicleSummary != null)
-        'vehicleSummary':
-            _vehicleSummaryToJson(trip.participants.vehicleSummary!),
+        'vehicleSummary': _vehicleSummaryToJson(
+          trip.participants.vehicleSummary!,
+        ),
       if (trip.payment.status != TripPaymentStatus.none)
         ..._paymentToJson(trip.payment),
     };
@@ -139,6 +150,19 @@ class TripFirestoreMapper {
     return null;
   }
 
+  TripClientSupport? _mapClientSupport(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    final map = Map<String, dynamic>.from(value);
+    final displayName = (map['displayName'] as String?)?.trim() ?? '';
+    final phone = (map['phone'] as String?)?.trim() ?? '';
+    if (displayName.isEmpty && phone.isEmpty) {
+      return null;
+    }
+    return TripClientSupport(displayName: displayName, phone: phone);
+  }
+
   Map<String, dynamic> _userSummaryToJson(TripUserSummary summary) {
     return {
       'displayName': summary.displayName,
@@ -147,9 +171,7 @@ class TripFirestoreMapper {
   }
 
   Map<String, dynamic> _vehicleSummaryToJson(TripVehicleSummary summary) {
-    return {
-      'plate': summary.plate,
-    };
+    return {'plate': summary.plate};
   }
 
   TripRating? _mapRating(Object? value) {
@@ -171,18 +193,35 @@ class TripFirestoreMapper {
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {
     final map = _requireMap(value, 'pricingSnapshot');
     return TripPricingSnapshot(
-      baseCents: _requireInt(map, 'baseCents'),
-      perKmCents: _requireInt(map, 'perKmCents'),
-      perMinCents: _requireInt(map, 'perMinCents'),
-      perWaitMinCents: _requireInt(map, 'perWaitMinCents'),
-      lateCancellationFeeCents: _requireInt(map, 'lateCancellationFeeCents'),
-      noShowFeeCents: _requireInt(map, 'noShowFeeCents'),
+      base: Money.fromJson(map['base'], fieldName: 'pricingSnapshot.base'),
+      perKm: Money.fromJson(map['perKm'], fieldName: 'pricingSnapshot.perKm'),
+      perMinute: Money.fromJson(
+        map['perMinute'],
+        fieldName: 'pricingSnapshot.perMinute',
+      ),
+      perWaitMinute: Money.fromJson(
+        map['perWaitMinute'],
+        fieldName: 'pricingSnapshot.perWaitMinute',
+      ),
+      lateCancellationFee: Money.fromJson(
+        map['lateCancellationFee'],
+        fieldName: 'pricingSnapshot.lateCancellationFee',
+      ),
+      noShowFee: Money.fromJson(
+        map['noShowFee'],
+        fieldName: 'pricingSnapshot.noShowFee',
+      ),
       appliedMultiplierId: map['appliedMultiplierId'] as String?,
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
       multipliers: _mapMultipliers(map['multipliers']),
-      estimatedTotalCents: map['estimatedTotalCents'] as int?,
+      estimatedTotal: map['estimatedTotal'] == null
+          ? null
+          : Money.fromJson(
+              map['estimatedTotal'],
+              fieldName: 'pricingSnapshot.estimatedTotal',
+            ),
     );
   }
 
@@ -195,10 +234,48 @@ class TripFirestoreMapper {
       totalMinutes: _requireInt(map, 'totalMinutes'),
       totalWaitMinutes: _requireInt(map, 'totalWaitMinutes'),
       totalDistanceKm: _requireDouble(map, 'totalDistanceKm'),
-      estimatedCostCents: _requireInt(map, 'estimatedCostCents'),
+      estimatedCostMinor: _requireInt(map, 'estimatedCostMinor'),
       activeMultiplierId: map['activeMultiplierId'] as String?,
       lastUpdatedAt: _mapDate(map['lastUpdatedAt']),
     );
+  }
+
+  DateTime? _mapStatusEnteredAt(Map<String, dynamic> json, TripState state) {
+    final statusEnteredAt = _mapDate(json['statusEnteredAt']);
+    if (statusEnteredAt != null) {
+      return statusEnteredAt;
+    }
+    switch (state) {
+      case TripState.requested:
+        return _mapDate(json['requestedAt']) ?? _mapDate(json['createdAt']);
+      case TripState.driverAssignedWaitingAcceptance:
+        return _mapDate(json['driverAssignedAt']);
+      case TripState.driverAccepted:
+        return _mapDate(json['acceptedAt']);
+      case TripState.driverDeclined:
+        return _mapDate(json['driverDeclinedAt']);
+      case TripState.driverEnRoute:
+        return _mapDate(json['driverEnRouteAt']);
+      case TripState.driverArrived:
+        return _mapDate(json['arrivedAt']);
+      case TripState.inTrip:
+        return _mapDate(json['startedAt']);
+      case TripState.arrivedDestination:
+        return _mapDate(json['arrivedDestinationAt']);
+      case TripState.extensionWindow:
+        return _mapDate(json['extensionWindowAt']);
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return _mapDate(json['cancelledAt']);
+      case TripState.completed:
+        return _mapDate(json['completedAt']);
+      case TripState.chargeApplied:
+        return _mapDate(json['chargeAppliedAt']) ??
+            _mapDate(json['completedAt']);
+      case TripState.noDriversAvailable:
+        return _mapDate(json['unfulfilledAt']);
+    }
   }
 
   TripTimestamps _mapTimestamps(Map<String, dynamic> json) {
@@ -234,40 +311,37 @@ class TripFirestoreMapper {
     return TripCancellationInfo(
       actor: _mapCancellationActor(map['actor']),
       type: _mapCancellationType(map['type']),
-      feeCents: _requireInt(map, 'feeCents'),
+      fee: Money.fromJson(map['fee'], fieldName: 'cancellation.fee'),
       reason: map['reason'] as String?,
     );
   }
 
   Map<String, dynamic> _pricingSnapshotToJson(TripPricingSnapshot snapshot) {
     return {
-      'baseCents': snapshot.baseCents,
-      'perKmCents': snapshot.perKmCents,
-      'perMinCents': snapshot.perMinCents,
-      'perWaitMinCents': snapshot.perWaitMinCents,
-      'lateCancellationFeeCents': snapshot.lateCancellationFeeCents,
-      'noShowFeeCents': snapshot.noShowFeeCents,
+      'base': snapshot.base.toJson(),
+      'perKm': snapshot.perKm.toJson(),
+      'perMinute': snapshot.perMinute.toJson(),
+      'perWaitMinute': snapshot.perWaitMinute.toJson(),
+      'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
+      'noShowFee': snapshot.noShowFee.toJson(),
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
-      if (snapshot.specialDayId != null)
-        'specialDayId': snapshot.specialDayId,
+      if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
       'multipliers': snapshot.multipliers,
-      if (snapshot.estimatedTotalCents != null)
-        'estimatedTotalCents': snapshot.estimatedTotalCents,
+      if (snapshot.estimatedTotal != null)
+        'estimatedTotal': snapshot.estimatedTotal!.toJson(),
     };
   }
 
-  Map<String, dynamic> toMeteringSnapshotJson(
-    TripMeteringSnapshot snapshot,
-  ) {
+  Map<String, dynamic> toMeteringSnapshotJson(TripMeteringSnapshot snapshot) {
     return {
       'totalMinutes': snapshot.totalMinutes,
       'totalWaitMinutes': snapshot.totalWaitMinutes,
       'totalDistanceKm': snapshot.totalDistanceKm,
-      'estimatedCostCents': snapshot.estimatedCostCents,
+      'estimatedCostMinor': snapshot.estimatedCostMinor,
       if (snapshot.activeMultiplierId != null)
         'activeMultiplierId': snapshot.activeMultiplierId,
       if (snapshot.lastUpdatedAt != null)
@@ -288,34 +362,34 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return null;
     }
-    final baseCents = value['baseCents'] as int? ?? 0;
-    final distanceCents = value['distanceCents'] as int? ?? 0;
-    final timeCents = value['timeCents'] as int? ?? 0;
-    final waitCents = value['waitCents'] as int? ?? 0;
-    final penaltiesCents = value['penaltiesCents'] as int? ?? 0;
-    final surchargeCents = value['surchargeCents'] as int? ?? 0;
-    final subtotalCents = value['subtotalCents'] as int? ?? 0;
-    final discountCents = value['discountCents'] as int? ?? 0;
+    final baseMinor = value['baseMinor'] as int? ?? 0;
+    final distanceMinor = value['distanceMinor'] as int? ?? 0;
+    final timeMinor = value['timeMinor'] as int? ?? 0;
+    final waitMinor = value['waitMinor'] as int? ?? 0;
+    final penaltiesMinor = value['penaltiesMinor'] as int? ?? 0;
+    final surchargeMinor = value['surchargeMinor'] as int? ?? 0;
+    final subtotalMinor = value['subtotalMinor'] as int? ?? 0;
+    final discountMinor = value['discountMinor'] as int? ?? 0;
     final multiplierValue = (value['multiplierValue'] as num?)?.toDouble() ?? 1;
-    final multiplierChargeCents = value['multiplierChargeCents'] as int? ?? 0;
-    final totalCents = value['totalCents'] as int? ?? 0;
+    final multiplierChargeMinor = value['multiplierChargeMinor'] as int? ?? 0;
+    final totalMinor = value['totalMinor'] as int? ?? 0;
     final totalDistanceKm = (value['totalDistanceKm'] as num?)?.toDouble() ?? 0;
     final totalMinutes = value['totalMinutes'] as int? ?? 0;
     final totalWaitMinutes = value['totalWaitMinutes'] as int? ?? 0;
     final hasMeteringData = value['hasMeteringData'] as bool? ?? false;
     final discountBreakdown = _mapDiscountBreakdown(value['discountBreakdown']);
     return TripReceipt(
-      baseCents: baseCents,
-      distanceChargeCents: distanceCents,
-      timeChargeCents: timeCents,
-      waitChargeCents: waitCents,
-      penaltiesCents: penaltiesCents,
-      surchargeCents: surchargeCents,
-      subtotalCents: subtotalCents,
-      discountCents: discountCents,
+      baseMinor: baseMinor,
+      distanceChargeMinor: distanceMinor,
+      timeChargeMinor: timeMinor,
+      waitChargeMinor: waitMinor,
+      penaltiesMinor: penaltiesMinor,
+      surchargeMinor: surchargeMinor,
+      subtotalMinor: subtotalMinor,
+      discountMinor: discountMinor,
       multiplier: multiplierValue,
-      multiplierChargeCents: multiplierChargeCents,
-      totalCents: totalCents,
+      multiplierChargeMinor: multiplierChargeMinor,
+      totalMinor: totalMinor,
       totalDistanceKm: totalDistanceKm,
       totalMinutes: totalMinutes,
       totalWaitMinutes: totalWaitMinutes,
@@ -373,9 +447,13 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return const TripSurchargeRequest.none();
     }
+    final amount = value['amount'];
+    if (amount == null) {
+      throw StateError('manualSurcharge.amount inválido.');
+    }
     return TripSurchargeRequest(
       status: _mapSurchargeStatus(value['status']),
-      amountCents: value['amountCents'] as int? ?? 0,
+      amount: Money.fromJson(amount, fieldName: 'manualSurcharge.amount'),
       reason: value['reason'] as String?,
       requestedAt: _mapDate(value['requestedAt']),
       respondedAt: _mapDate(value['respondedAt']),
@@ -408,19 +486,19 @@ class TripFirestoreMapper {
       return null;
     }
     return TripDiscountBreakdown(
-      discountPercentGlobal:
-          (value['discountPercentGlobal'] as num?)?.toDouble(),
-      discountPercentByTime:
-          (value['discountPercentByTime'] as num?)?.toDouble(),
-      discountPercentByDistance:
-          (value['discountPercentByDistance'] as num?)?.toDouble(),
-      discountFixedCents: value['discountFixedCents'] as int?,
-      discountGlobalCents: value['discountGlobalCents'] as int? ?? 0,
-      discountTimeCents: value['discountTimeCents'] as int? ?? 0,
-      discountDistanceCents: value['discountDistanceCents'] as int? ?? 0,
-      discountFixedCentsApplied:
-          value['discountFixedCentsApplied'] as int? ?? 0,
-      discountTotalCents: value['discountTotalCents'] as int? ?? 0,
+      discountPercentGlobal: (value['discountPercentGlobal'] as num?)
+          ?.toDouble(),
+      discountPercentByTime: (value['discountPercentByTime'] as num?)
+          ?.toDouble(),
+      discountPercentByDistance: (value['discountPercentByDistance'] as num?)
+          ?.toDouble(),
+      discountFixedMinor: value['discountFixedMinor'] as int?,
+      discountGlobalMinor: value['discountGlobalMinor'] as int? ?? 0,
+      discountTimeMinor: value['discountTimeMinor'] as int? ?? 0,
+      discountDistanceMinor: value['discountDistanceMinor'] as int? ?? 0,
+      discountFixedMinorApplied:
+          value['discountFixedMinorApplied'] as int? ?? 0,
+      discountTotalMinor: value['discountTotalMinor'] as int? ?? 0,
     );
   }
 
@@ -515,6 +593,8 @@ class TripFirestoreMapper {
     switch (raw) {
       case 'DRIVER':
         return TripCancellationActor.driver;
+      case 'SUPPORT':
+        return TripCancellationActor.support;
       case 'SYSTEM':
         return TripCancellationActor.system;
       case 'CLIENT':
@@ -534,6 +614,8 @@ class TripFirestoreMapper {
         return TripCancellationType.noShow;
       case 'DRIVER':
         return TripCancellationType.driver;
+      case 'SUPPORT_CANCEL':
+        return TripCancellationType.supportCancel;
     }
     throw StateError('cancellation.type inválido: $value');
   }
@@ -544,6 +626,8 @@ class TripFirestoreMapper {
         return 'CLIENT';
       case TripCancellationActor.driver:
         return 'DRIVER';
+      case TripCancellationActor.support:
+        return 'SUPPORT';
       case TripCancellationActor.system:
         return 'SYSTEM';
     }
@@ -559,6 +643,8 @@ class TripFirestoreMapper {
         return 'NO_SHOW';
       case TripCancellationType.driver:
         return 'DRIVER';
+      case TripCancellationType.supportCancel:
+        return 'SUPPORT_CANCEL';
     }
   }
 
@@ -643,10 +729,7 @@ class TripFirestoreMapper {
     throw StateError('$field inválido.');
   }
 
-  String _requireNonEmptyString(
-    Map<String, dynamic> data,
-    String key,
-  ) {
+  String _requireNonEmptyString(Map<String, dynamic> data, String key) {
     final value = data[key];
     if (value is String && value.trim().isNotEmpty) {
       return value;

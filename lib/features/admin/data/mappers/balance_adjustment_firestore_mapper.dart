@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/balance_adjustment.dart';
 import '../../domain/entities/balance_adjustment_draft.dart';
 
@@ -11,7 +12,7 @@ class BalanceAdjustmentFirestoreMapper {
       id: id,
       clientId: json['clientId'] as String? ?? '',
       adminId: json['adminId'] as String? ?? '',
-      deltaCents: json['deltaCents'] as int? ?? 0,
+      delta: Money.fromJson(json['delta'], fieldName: 'delta'),
       reason: json['reason'] as String? ?? '',
       createdAt: _mapTimestamp(json['createdAt']),
     );
@@ -21,7 +22,7 @@ class BalanceAdjustmentFirestoreMapper {
     return {
       'clientId': draft.clientId,
       'adminId': draft.adminId,
-      'deltaCents': draft.deltaCents,
+      'delta': draft.delta.toJson(),
       'reason': draft.reason,
       'createdAt': FieldValue.serverTimestamp(),
     };

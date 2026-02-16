@@ -16,7 +16,7 @@ import '../../../../app/ui/components/app_bottom_sheet.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/domain/entities/driver_location.dart';
-import '../../../driver/domain/providers/driver_domain_providers.dart';
+import '../../../driver/application/providers/driver_domain_providers.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
@@ -29,7 +29,8 @@ import '../../../trips/domain/entities/trip_route_segment_type.dart';
 import '../../../trips/domain/entities/trip_route_segment.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
@@ -122,7 +123,7 @@ class _ClientTripCurrentScreenState
         ref.read(tripSurchargeResponseProvider.notifier).clearOutcome();
       }
       if (next.didRespond && next.didRespond != previous?.didRespond) {
-        final message = next.isApproved == true
+        final message = next.isApproved ?? false
             ? l10n.clientTripSurchargeApprovedSuccess
             : l10n.clientTripSurchargeRejectedSuccess;
         if (_isSurchargeSheetOpen && Navigator.of(context).canPop()) {
@@ -178,13 +179,9 @@ class _ClientTripCurrentScreenState
           : _TripBody(
               trip: trip,
               routeState: routeState,
-              onMapCreated: _handleMapCreated,
+              onMapCreated: (controller) => _mapController = controller,
             ),
     );
-  }
-
-  void _handleMapCreated(GoogleMapController controller) {
-    _mapController = controller;
   }
 
   void _handleNavigateToDashboard(BuildContext context) {
@@ -234,8 +231,8 @@ class _ClientTripCurrentScreenState
     final surcharge = trip.surchargeRequest;
     final locale = Localizations.localeOf(context).toString();
     final formatter = euroCurrencyFormatter.forLocale(locale);
-    final amountLabel = formatter.format(surcharge.amountCents / 100);
-    final reason = surcharge.reason?.trim().isNotEmpty == true
+    final amountLabel = formatter.format(surcharge.amountMinor / 100);
+    final reason = surcharge.reason?.trim().isNotEmpty ?? false
         ? surcharge.reason!.trim()
         : l10n.clientTripSurchargeReasonUnavailable;
     developer.log(
@@ -286,6 +283,9 @@ class _TripBody extends ConsumerWidget {
     final statusLabel = _tripStatusLabel(l10n, trip.state);
     final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
     final canCancelTrip = ref.watch(canCancelTripProvider)(trip.state);
+    final isCriticalActionEnabled = ref.watch(
+      criticalTripActionAvailabilityProvider,
+    );
     final locationAsync = ref.watch(currentTripDriverLocationProvider);
     final actionState = ref.watch(currentTripActionProvider);
     final extensionRequestState = ref.watch(tripExtensionRequestProvider);
@@ -328,7 +328,7 @@ class _TripBody extends ConsumerWidget {
               ? l10n.clientTripCurrentRouteLoading
               : l10n.clientTripCurrentRouteUnavailable)
         : '${minuteFormat.format(route.durationMinutes)} min';
-    final driverName = driverContact?.name.isNotEmpty == true
+    final driverName = driverContact?.name.isNotEmpty ?? false
         ? driverContact?.name
         : trip.participants.driverSummary?.displayName;
     final vehicleName = vehicle?.model ?? trip.transportType.name;
@@ -338,7 +338,7 @@ class _TripBody extends ConsumerWidget {
         driverContact?.photoUrl ?? trip.participants.driverSummary?.photoUrl;
     final vehiclePhotoUrl = vehicle?.photoUrl;
     final showFullMap = _shouldShowFullMap(trip.state);
-    final canShowDriverInfo = trip.participants.driverId?.isNotEmpty == true;
+    final canShowDriverInfo = trip.participants.driverId?.isNotEmpty ?? false;
 
     return Column(
       children: [
@@ -396,7 +396,7 @@ class _TripBody extends ConsumerWidget {
                         onContactDriver: () =>
                             _handleContactDriver(context, l10n, driverPhone),
                         isCancelling: actionState.isCancelling,
-                        canCancelTrip: canCancelTrip,
+                        canCancelTrip: canCancelTrip && isCriticalActionEnabled,
                         onCancelTrip: () =>
                             _handleCancelTrip(context, ref, trip, l10n),
                       ),
@@ -439,7 +439,7 @@ class _TripBody extends ConsumerWidget {
                     onContactDriver: () =>
                         _handleContactDriver(context, l10n, driverPhone),
                     isCancelling: actionState.isCancelling,
-                    canCancelTrip: canCancelTrip,
+                    canCancelTrip: canCancelTrip && isCriticalActionEnabled,
                     onCancelTrip: () =>
                         _handleCancelTrip(context, ref, trip, l10n),
                   ),
@@ -448,7 +448,8 @@ class _TripBody extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.s16),
                     _ExtensionWindowCard(
                       trip: trip,
-                      canRequestExtension: canRequestExtension,
+                      canRequestExtension:
+                          canRequestExtension && isCriticalActionEnabled,
                       isRequesting: extensionRequestState.isSubmitting,
                       onRequestExtension: () => ref
                           .read(tripExtensionRequestProvider.notifier)
@@ -668,6 +669,20 @@ class _TripBody extends ConsumerWidget {
       'A confirmar cancelamento da viagem ${trip.id}.',
       name: 'ClientTripCurrentScreen',
     );
+    final isCriticalActionEnabled = ref.read(
+      criticalTripActionAvailabilityProvider,
+    );
+    if (!isCriticalActionEnabled) {
+      developer.log(
+        'Cancelamento crítico bloqueado por falta de internet para ${trip.id}.',
+        name: 'ClientTripCurrentScreen',
+        level: 1000,
+      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.connectivityOfflineTitle)));
+      return;
+    }
     final quoteFuture = ref.read(getTripCancellationQuoteProvider)(trip);
     showDialog<void>(
       context: context,
@@ -750,7 +765,7 @@ class _TripBody extends ConsumerWidget {
     }
     final locale = Localizations.localeOf(context).toString();
     final formatter = euroCurrencyFormatter.forLocale(locale);
-    final formatted = formatter.format(quote.feeCents / 100);
+    final formatted = formatter.format(quote.feeMinor / 100);
     if (quote.isNoShow) {
       return l10n.clientTripCurrentCancelNoShowFeeLabel(formatted);
     }
@@ -1236,6 +1251,9 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final responseState = ref.watch(tripSurchargeResponseProvider);
     final controller = ref.read(tripSurchargeResponseProvider.notifier);
+    final isCriticalActionEnabled = ref.watch(
+      criticalTripActionAvailabilityProvider,
+    );
     final isLoading = responseState.isSubmitting;
 
     return AnimatedPadding(
@@ -1257,7 +1275,7 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.s24),
           AppPrimaryButton(
             label: approveLabel,
-            onPressed: isLoading
+            onPressed: isLoading || !isCriticalActionEnabled
                 ? null
                 : () {
                     controller.respond(trip: trip, isApproved: true);
@@ -1267,7 +1285,7 @@ class _SurchargeApprovalSheet extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: isLoading
+              onPressed: isLoading || !isCriticalActionEnabled
                   ? null
                   : () {
                       controller.respond(trip: trip, isApproved: false);

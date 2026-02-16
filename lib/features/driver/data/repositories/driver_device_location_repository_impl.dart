@@ -33,8 +33,9 @@ class DriverDeviceLocationRepositoryImpl
     final settings = _buildLocationSettings(
       distanceThresholdMeters: distanceThresholdMeters,
     );
-    return Stream.fromFuture(_ensurePermissions(requireBackground: true))
-        .asyncExpand((_) {
+    return Stream.fromFuture(
+      _ensurePermissions(requireBackground: true),
+    ).asyncExpand((_) {
       return Geolocator.getPositionStream(
         locationSettings: settings,
       ).map(_toDriverLocation);

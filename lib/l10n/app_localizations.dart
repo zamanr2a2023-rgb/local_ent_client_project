@@ -1081,6 +1081,17 @@ abstract class AppLocalizations {
   /// **'Saldo insuficiente para pedir esta viagem.'**
   String get tripRequestInsufficientFunds;
 
+  /// No description provided for @tripRequestLimitExceededDetailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo insuficiente para concluir o pedido. Saldo atual: {balanceBefore}. Estimativa: {debitAmount}. Limite de crédito: {creditLimit}. Saldo após débito: {balanceAfter}.'**
+  String tripRequestLimitExceededDetailed(
+    Object balanceBefore,
+    Object debitAmount,
+    Object creditLimit,
+    Object balanceAfter,
+  );
+
   /// No description provided for @tripRequestNoDrivers.
   ///
   /// In pt_PT, this message translates to:

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
@@ -24,8 +25,7 @@ class AdminReportsScreen extends ConsumerStatefulWidget {
   const AdminReportsScreen({super.key});
 
   @override
-  ConsumerState<AdminReportsScreen> createState() =>
-      _AdminReportsScreenState();
+  ConsumerState<AdminReportsScreen> createState() => _AdminReportsScreenState();
 }
 
 class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
@@ -74,9 +74,8 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
               const SizedBox(height: AppSpacing.s24),
               _ReportsFiltersCard(
                 filter: filter,
-                onTypeChanged: (type) => ref
-                    .read(reportsFilterProvider.notifier)
-                    .updateType(type),
+                onTypeChanged: (type) =>
+                    ref.read(reportsFilterProvider.notifier).updateType(type),
                 onDateRangeTap: () => _pickDateRange(context, filter),
               ),
               const SizedBox(height: AppSpacing.s24),
@@ -174,9 +173,11 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
       name: 'AdminReportsScreen',
     );
     final locale = Localizations.localeOf(context).toString();
-    ref
-        .read(reportsExportControllerProvider.notifier)
-        .export(_buildQuery(filter), locale: locale);
+    unawaited(
+      ref
+          .read(reportsExportControllerProvider.notifier)
+          .export(_buildQuery(filter), locale: locale),
+    );
   }
 
   ReportQuery _buildQuery(ReportsFilterState filter) {
@@ -379,9 +380,13 @@ class _ReportsTable extends StatelessWidget {
                         ),
                       ),
                       DataCell(Text(intFormat.format(row.metrics.tripCount))),
-                      DataCell(Text(_formatDuration(row.metrics.totalDuration))),
                       DataCell(
-                        Text(distanceFormat.format(row.metrics.totalDistanceKm)),
+                        Text(_formatDuration(row.metrics.totalDuration)),
+                      ),
+                      DataCell(
+                        Text(
+                          distanceFormat.format(row.metrics.totalDistanceKm),
+                        ),
                       ),
                       DataCell(Text(currency.format(row.metrics.totalCost))),
                       DataCell(Text(currency.format(row.metrics.totalDebt))),

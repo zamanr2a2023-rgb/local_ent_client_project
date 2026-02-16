@@ -218,11 +218,9 @@ class _AuditFiltersCard extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final isNarrow = constraints.maxWidth < 520;
-              final actionWidth =
-                  isNarrow ? constraints.maxWidth : 240.0;
+              final actionWidth = isNarrow ? constraints.maxWidth : 240.0;
               final dateWidth = isNarrow ? constraints.maxWidth : 280.0;
-              final adminWidth =
-                  isNarrow ? constraints.maxWidth : 240.0;
+              final adminWidth = isNarrow ? constraints.maxWidth : 240.0;
               return Wrap(
                 spacing: AppSpacing.s16,
                 runSpacing: AppSpacing.s16,

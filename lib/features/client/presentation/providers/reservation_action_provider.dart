@@ -2,11 +2,11 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/domain/entities/reservation.dart';
 import '../../../trips/domain/entities/reservation_draft.dart';
-import '../../../trips/domain/providers/reservation_domain_providers.dart';
+import '../../../trips/application/providers/reservation_domain_providers.dart';
 import '../../../trips/domain/usecases/cancel_reservation.dart';
 import '../../../trips/domain/usecases/create_reservation.dart';
 import '../../../trips/domain/usecases/update_reservation.dart';
@@ -41,11 +41,11 @@ class ReservationActionController
     this._cancelReservation,
     this._getCurrentUserId,
   ) : super(
-          const ReservationActionState(
-            isSubmitting: false,
-            failure: null,
-          ),
-        );
+        const ReservationActionState(
+          isSubmitting: false,
+          failure: null,
+        ),
+      );
 
   final CreateReservation _createReservation;
   final UpdateReservation _updateReservation;
@@ -134,12 +134,15 @@ class ReservationActionController
   }
 }
 
-final reservationActionProvider = StateNotifierProvider.autoDispose<
-    ReservationActionController, ReservationActionState>((ref) {
-  return ReservationActionController(
-    ref.watch(createReservationProvider),
-    ref.watch(updateReservationProvider),
-    ref.watch(cancelReservationProvider),
-    ref.watch(getCurrentUserIdProvider),
-  );
-});
+final reservationActionProvider =
+    StateNotifierProvider.autoDispose<
+      ReservationActionController,
+      ReservationActionState
+    >((ref) {
+      return ReservationActionController(
+        ref.watch(createReservationProvider),
+        ref.watch(updateReservationProvider),
+        ref.watch(cancelReservationProvider),
+        ref.watch(getCurrentUserIdProvider),
+      );
+    });

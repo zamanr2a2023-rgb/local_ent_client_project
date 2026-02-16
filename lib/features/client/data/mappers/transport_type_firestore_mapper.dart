@@ -12,8 +12,7 @@ class TransportTypeFirestoreMapper {
       id: id,
       name: json['name'] as String? ?? 'Standard',
       description: json['description'] as String? ?? '',
-      multiplier:
-          multiplierValue is num ? multiplierValue.toDouble() : 1.0,
+      multiplier: multiplierValue is num ? multiplierValue.toDouble() : 1.0,
     );
   }
 }

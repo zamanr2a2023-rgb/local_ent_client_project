@@ -1,9 +1,11 @@
+import '../../../../core/domain/value_objects/money.dart';
+
 class BalanceAdjustment {
   const BalanceAdjustment({
     required this.id,
     required this.clientId,
     required this.adminId,
-    required this.deltaCents,
+    required this.delta,
     required this.reason,
     required this.createdAt,
   });
@@ -11,11 +13,13 @@ class BalanceAdjustment {
   final String id;
   final String clientId;
   final String adminId;
-  final int deltaCents;
+  final Money delta;
   final String reason;
   final DateTime? createdAt;
 
-  double get deltaAmount => deltaCents / 100;
+  int get deltaMinor => delta.amountMinor;
 
-  bool get isCredit => deltaCents >= 0;
+  double get deltaAmount => delta.amount;
+
+  bool get isCredit => delta.amountMinor >= 0;
 }

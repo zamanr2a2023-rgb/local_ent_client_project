@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/trip_state.dart';
-import '../../domain/providers/trips_domain_providers.dart';
+import '../../application/providers/trips_domain_providers.dart';
 import 'current_trip_provider.dart';
 
-final extensionWindowCountdownProvider =
-    StreamProvider.autoDispose<Duration>((ref) {
+final extensionWindowCountdownProvider = StreamProvider.autoDispose<Duration>((
+  ref,
+) {
   final trip = ref.watch(currentTripProvider);
   final getRemaining = ref.watch(getExtensionWindowRemainingProvider);
 
@@ -19,7 +20,7 @@ final extensionWindowCountdownProvider =
 
   Stream<Duration> countdown() async* {
     yield getRemaining(startedAt: startedAt, now: DateTime.now());
-    await for (final _ in Stream.periodic(const Duration(seconds: 1))) {
+    await for (final _ in Stream<void>.periodic(const Duration(seconds: 1))) {
       yield getRemaining(startedAt: startedAt, now: DateTime.now());
     }
   }

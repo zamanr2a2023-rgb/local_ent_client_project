@@ -24,7 +24,8 @@ import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
@@ -99,7 +100,7 @@ class DriverHomeScreen extends ConsumerWidget {
           return;
         }
         developer.log(
-          'A redirecionar para viagem ativa ${latestTrip?.id ?? ''}.',
+          'A redirecionar para viagem ativa ${latestTrip.id}.',
           name: 'DriverHomeScreen',
         );
         Navigator.of(context).pushReplacementNamed('/driver/trip/current');
@@ -108,7 +109,7 @@ class DriverHomeScreen extends ConsumerWidget {
     }
 
     if (state.errorType == DriverHomeErrorType.missingDriverId &&
-        authStatus?.isAvailable == true) {
+        (authStatus?.isAvailable ?? false)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.refresh();
       });
@@ -628,6 +629,7 @@ class ActiveTripBody extends StatelessWidget {
     required this.onOpenSurcharge,
     required this.onCancelTrip,
     required this.errorMessage,
+    required this.isCriticalActionEnabled,
   });
 
   final DriverActiveTripState tripState;
@@ -640,6 +642,7 @@ class ActiveTripBody extends StatelessWidget {
   final VoidCallback onOpenSurcharge;
   final VoidCallback onCancelTrip;
   final String? errorMessage;
+  final bool isCriticalActionEnabled;
 
   static const bool _enableExtensionWindowPhase = false;
 
@@ -692,7 +695,10 @@ class ActiveTripBody extends StatelessWidget {
 
     return Column(
       children: [
-        _StatusBanner(statusLabel: _driverTripStatusLabel(l10n, trip.state)),
+        _StatusBanner(
+          statusLabel: _driverTripStatusLabel(l10n, trip.state),
+          trip: trip,
+        ),
         Expanded(
           child: Stack(
             children: [
@@ -734,15 +740,17 @@ class ActiveTripBody extends StatelessWidget {
                         canOpenNavigation: canOpenNavigation,
                         isNavigationLaunching: isNavigationLaunching,
                         onOpenNavigation: onOpenNavigation,
-                        canCancelTrip: canCancelTrip,
+                        canCancelTrip: canCancelTrip && isCriticalActionEnabled,
                         isActionLoading: isActionLoading,
                         onCancelTrip: onCancelTrip,
-                        canProposeSurcharge: canProposeSurcharge,
+                        canProposeSurcharge:
+                            canProposeSurcharge && isCriticalActionEnabled,
                         isSurchargeSubmitting: tripState.isSurchargeSubmitting,
                         onOpenSurcharge: onOpenSurcharge,
                         showExtensionCard: showExtensionCard,
                         extensionStatus: extensionStatus,
                         onRespondExtension: onRespondExtension,
+                        isCriticalActionEnabled: isCriticalActionEnabled,
                       ),
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.brand,
@@ -753,7 +761,9 @@ class ActiveTripBody extends StatelessWidget {
                       const SizedBox(height: AppSpacing.s12),
                       FloatingActionButton.extended(
                         heroTag: 'driver-next-step',
-                        onPressed: isActionLoading ? null : nextStepAction,
+                        onPressed: isActionLoading || !isCriticalActionEnabled
+                            ? null
+                            : nextStepAction,
                         label: Text(nextStepLabel),
                         icon: const Icon(Icons.check_circle_outline),
                         backgroundColor: AppColors.brand,
@@ -787,6 +797,7 @@ class ActiveTripBody extends StatelessWidget {
     required bool showExtensionCard,
     required TripExtensionStatus extensionStatus,
     required ValueChanged<bool> onRespondExtension,
+    required bool isCriticalActionEnabled,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -834,7 +845,7 @@ class ActiveTripBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s16),
                 _ExtensionRequestCard(
                   status: extensionStatus,
-                  isLoading: isActionLoading,
+                  isLoading: isActionLoading || !isCriticalActionEnabled,
                   onAccept: () => onRespondExtension(true),
                   onDecline: () => onRespondExtension(false),
                 ),
@@ -1233,13 +1244,29 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   }
 }
 
-class _StatusBanner extends StatelessWidget {
-  const _StatusBanner({required this.statusLabel});
+class _StatusBanner extends ConsumerWidget {
+  const _StatusBanner({required this.statusLabel, required this.trip});
 
   final String statusLabel;
+  final Trip trip;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
+    final timerLabel = timerAsync.when(
+      data: (timer) {
+        final totalSeconds = timer.value.inSeconds;
+        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+        final suffix = timer.mode.name == 'countdown'
+            ? 'restante'
+            : 'decorrido';
+        return '$minutes:$seconds · $suffix';
+      },
+      loading: () => 'A carregar temporizador…',
+      error: (error, stackTrace) => 'Temporizador indisponível.',
+    );
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -1247,9 +1274,16 @@ class _StatusBanner extends StatelessWidget {
         vertical: AppSpacing.s16,
       ),
       color: AppColors.surface,
-      child: Text(
-        statusLabel,
-        style: AppTypography.title.copyWith(color: AppColors.brand),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            statusLabel,
+            style: AppTypography.title.copyWith(color: AppColors.brand),
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          Text(timerLabel, style: AppTypography.caption),
+        ],
       ),
     );
   }

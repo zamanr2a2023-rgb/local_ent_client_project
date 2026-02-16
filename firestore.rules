@@ -10,32 +10,39 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(uid));
     }
 
-    function myRole() {
-      return isSignedIn()
-        ? (userDoc(request.auth.uid).data.role != null
-          ? userDoc(request.auth.uid).data.role
-          : request.auth.token.role)
+    function role() {
+      return !isSignedIn()
+        ? null
+        : (request.auth.token.keys().hasAny(['role'])
+            ? request.auth.token.role
+            : roleFromUserDoc());
+    }
+
+    function roleFromUserDoc() {
+      let userData = userDoc(request.auth.uid).data;
+      return userData != null && userData.keys().hasAny(['role'])
+        ? userData.role
         : null;
     }
 
-    function hasRole(role) {
-      return myRole() == role;
-    }
-
     function isAdmin() {
-      return hasRole('admin');
+      return role() == 'admin';
     }
 
-    function isAdminUser() {
-      return myRole() == 'admin';
+    function isManager() {
+      return role() == 'manager';
     }
 
-    function hasAdminAccess() {
-      return isAdminUser();
+    function isOps() {
+      return isAdmin() || isManager();
     }
 
     function isClient() {
-      return hasRole('client');
+      return role() == 'client';
+    }
+
+    function isDriver() {
+      return role() == 'driver';
     }
 
     function tripClientId(data) {
@@ -129,55 +136,196 @@ service cloud.firestore {
         );
     }
 
+    function isSelfUserUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return request.resource.data.role == resource.data.role
+        && changed.hasOnly([
+          'name',
+          'phone',
+          'photoUrl',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isManagerDriverUserUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return resource.data.role == 'driver'
+        && request.resource.data.role == resource.data.role
+        && changed.hasOnly([
+          'name',
+          'phone',
+          'photoUrl',
+          'email',
+          'isActive',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isManagerDriverStatusCreateAllowed() {
+      return request.resource.data.keys().hasOnly([
+          'isActive',
+          'isAvailable',
+          'availabilityEnabled',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isManagerDriverStatusUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([
+          'isActive',
+          'isAvailable',
+          'availabilityEnabled',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isDriverAssignmentCreateAllowed() {
+      return request.resource.data.keys().hasOnly([
+          'vehicleId',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isDriverAssignmentUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([
+          'vehicleId',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isManagerVehicleUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([
+          'isActive',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function isManagerTripSupportUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([
+          'supportNote',
+          'supportStatus',
+          'supportUpdatedAt',
+          'supportUpdatedBy',
+          'updatedAt'
+        ])
+        && request.resource.data.supportUpdatedBy == request.auth.uid
+        && request.resource.data.supportUpdatedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.clientSupport == resource.data.clientSupport;
+    }
+
+    function canReadPublicTariff(tariffId) {
+      return tariffId == 'public_default'
+        && (isAdmin() || isClient() || isDriver());
+    }
+
+    function canReadAdminTariff(tariffId) {
+      return isAdmin() && tariffId == 'admin_default';
+    }
+
+    function canReadCancellationPolicy(docId) {
+      return ((isAdmin() || isClient() || isDriver())
+          && docId == 'cancellation_policy_public')
+        || (isAdmin() && docId == 'cancellation_policy_admin');
+    }
+
+    function canWriteCancellationPolicy(docId) {
+      return isAdmin() && docId == 'cancellation_policy_admin';
+    }
+
+    function canReadPricingCollections() {
+      return isAdmin() || isClient() || isDriver();
+    }
+
     match /users/{uid} {
-      allow read: if (isSignedIn()
-        && (request.auth.uid == uid || resource.data.role == 'driver'))
-        || hasAdminAccess();
+      allow read: if (isSignedIn() && request.auth.uid == uid)
+        || isAdmin()
+        || (isManager() && resource.data.role == 'driver');
       allow create: if (isSignedIn()
-        && request.auth.uid == uid
-        && request.resource.data.role == 'client')
-        || hasAdminAccess();
-      allow update: if (isSignedIn()
-        && request.auth.uid == uid
-        && request.resource.data.role == resource.data.role)
-        || hasAdminAccess();
-      allow delete: if hasAdminAccess();
+          && request.auth.uid == uid
+          && request.resource.data.role == 'client'
+          && request.resource.data.keys().hasOnly([
+            'role',
+            'name',
+            'phone',
+            'email',
+            'photoUrl',
+            'isActive',
+            'createdAt',
+            'updatedAt'
+          ]))
+        || isAdmin();
+      allow update: if isAdmin()
+        || (isSignedIn()
+          && request.auth.uid == uid
+          && isSelfUserUpdateAllowed())
+        || (isManager() && isManagerDriverUserUpdateAllowed());
+      allow delete: if isAdmin();
+    }
+
+    match /driversPublic/{driverId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin()
+        || (isSignedIn() && request.auth.uid == driverId);
     }
 
     match /users/{uid}/fcmTokens/{tokenId} {
-      allow read: if isSignedIn() && request.auth.uid == uid
-        || hasAdminAccess();
+      allow read: if (isSignedIn() && request.auth.uid == uid)
+        || isAdmin();
       allow create, update: if isSignedIn() && request.auth.uid == uid;
-      allow delete: if isSignedIn() && request.auth.uid == uid
-        || hasAdminAccess();
+      allow delete: if (isSignedIn() && request.auth.uid == uid)
+        || isAdmin();
     }
 
     match /driverStatus/{driverId} {
       allow read: if (isSignedIn() && request.auth.uid == driverId)
-        || hasAdminAccess()
-        || isClient()
+        || isOps()
         || canClientAccessDriverData(driverId, resource.data.currentTripId);
-      allow create, update: if (isSignedIn() && request.auth.uid == driverId)
-        || hasAdminAccess();
-      allow delete: if hasAdminAccess();
+      allow create: if isAdmin()
+        || (isSignedIn() && request.auth.uid == driverId)
+        || (isManager() && isManagerDriverStatusCreateAllowed());
+      allow update: if isAdmin()
+        || (isSignedIn() && request.auth.uid == driverId)
+        || (isManager() && isManagerDriverStatusUpdateAllowed());
+      allow delete: if isAdmin();
     }
 
     match /driverVehicleAssignments/{driverId} {
       allow read: if isSignedIn();
-      allow create, update: if (isSignedIn() && request.auth.uid == driverId)
-        || hasAdminAccess();
-      allow delete: if hasAdminAccess();
+      allow create: if isAdmin()
+        || (isManager() && isDriverAssignmentCreateAllowed())
+        || (isSignedIn()
+          && request.auth.uid == driverId
+          && isDriverAssignmentCreateAllowed());
+      allow update: if isAdmin()
+        || (isManager() && isDriverAssignmentUpdateAllowed())
+        || (isSignedIn()
+          && request.auth.uid == driverId
+          && isDriverAssignmentUpdateAllowed());
+      allow delete: if isAdmin();
     }
 
     match /trips/{tripId} {
-      allow read: if isAdmin() || isTripClient() || isTripDriver();
+      allow read: if isOps() || isTripClient() || isTripDriver();
       allow create: if isAdmin();
-      allow update: if isAdmin() || isTripClient() || isTripDriver();
+      allow update: if isAdmin()
+        || (isManager() && isManagerTripSupportUpdateAllowed());
       allow delete: if false;
     }
 
     match /trips/{tripId}/pathPoints/{pointId} {
-      allow read: if isAdmin() || isTripParticipant(tripId);
+      allow read: if isOps() || isTripParticipant(tripId);
       allow write: if isAdmin()
         || (isSignedIn()
           && tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
@@ -185,13 +333,16 @@ service cloud.firestore {
     }
 
     match /tariffs/{tariffId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
+      allow read: if canReadPublicTariff(tariffId)
+        || canReadAdminTariff(tariffId);
+      allow write: if isAdmin() && tariffId == 'admin_default';
     }
 
     match /vehicles/{vehicleId} {
       allow read: if isSignedIn();
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isManager() && isManagerVehicleUpdateAllowed());
     }
 
     match /transport_types/{transportTypeId} {
@@ -200,12 +351,12 @@ service cloud.firestore {
     }
 
     match /pricingSchedules/{scheduleId} {
-      allow read: if isSignedIn();
+      allow read: if canReadPricingCollections();
       allow write: if isAdmin();
     }
 
     match /specialDays/{specialDayId} {
-      allow read: if isSignedIn();
+      allow read: if canReadPricingCollections();
       allow write: if isAdmin();
     }
 
@@ -227,6 +378,7 @@ service cloud.firestore {
 
     match /reservations/{reservationId} {
       allow read: if isAdmin()
+        || isManager()
         || (isSignedIn()
           && (resource.data.clientId == request.auth.uid
             || resource.data.assignedDriverId == request.auth.uid));
@@ -241,7 +393,7 @@ service cloud.firestore {
     }
 
     match /tripEvents/{tripId}/events/{eventId} {
-      allow read: if isAdmin() || isTripParticipant(tripId);
+      allow read: if isOps() || isTripParticipant(tripId);
       allow create: if isAdmin() || isTripParticipant(tripId);
       allow update, delete: if false;
     }
@@ -260,7 +412,8 @@ service cloud.firestore {
     }
 
     match /config/{docId} {
-      allow read: if isSignedIn() && docId == 'cancellation_policy';
+      allow read: if canReadCancellationPolicy(docId);
+      allow write: if canWriteCancellationPolicy(docId);
     }
 
     match /{document=**} {

@@ -24,6 +24,7 @@ class UserFcmTokenValidator implements FirestoreCollectionValidator {
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     builder.optionalTimestamp(data, 'lastSeenAt');
+    builder.optionalTimestamp(data, 'tokenExpiresAt');
     return builder.build();
   }
 
@@ -45,6 +46,7 @@ class UserFcmTokenValidator implements FirestoreCollectionValidator {
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
       builder.requireTimestamp(data, 'lastSeenAt');
+      builder.requireTimestamp(data, 'tokenExpiresAt');
     }
     builder.optionalString(data, 'token');
     builder.optionalString(data, 'platform');
@@ -53,6 +55,7 @@ class UserFcmTokenValidator implements FirestoreCollectionValidator {
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     builder.optionalTimestamp(data, 'lastSeenAt');
+    builder.optionalTimestamp(data, 'tokenExpiresAt');
     return builder.build();
   }
 }

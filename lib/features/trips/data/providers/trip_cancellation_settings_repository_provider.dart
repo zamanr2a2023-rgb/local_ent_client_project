@@ -6,7 +6,7 @@ import '../repositories/trip_cancellation_settings_repository_impl.dart';
 
 final tripCancellationSettingsRepositoryImplementationProvider =
     Provider<TripCancellationSettingsRepository>((ref) {
-  return TripCancellationSettingsRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-  );
-});
+      return TripCancellationSettingsRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+      );
+    });

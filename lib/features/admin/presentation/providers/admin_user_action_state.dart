@@ -23,9 +23,9 @@ class AdminUserActionState {
   });
 
   const AdminUserActionState.idle()
-      : status = AdminUserActionStatus.idle,
-        error = null,
-        action = null;
+    : status = AdminUserActionStatus.idle,
+      error = null,
+      action = null;
 
   AdminUserActionState copyWith({
     AdminUserActionStatus? status,

@@ -48,14 +48,13 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       name: 'TripAssignmentRepositoryImpl',
     );
     try {
-      final availableDrivers =
-          await _firestoreService.getCollectionQuery<String>(
-        path: _driverStatusCollection,
-        queryBuilder: (collection) => collection
-            .where('isAvailable', isEqualTo: true)
-            .limit(1),
-        fromFirestore: (json, id) => id,
-      );
+      final availableDrivers = await _firestoreService
+          .getCollectionQuery<String>(
+            path: _driverStatusCollection,
+            queryBuilder: (collection) =>
+                collection.where('isAvailable', isEqualTo: true).limit(1),
+            fromFirestore: (json, id) => id,
+          );
       return availableDrivers.isNotEmpty;
     } catch (error) {
       developer.log(
@@ -92,7 +91,10 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       fromFirestore: (json) => _mapper.fromJson(json, id: trip.id),
     );
     final currentState = currentTrip?.state ?? trip.state;
-    if (!_stateMachine.canTransition(currentState, TripState.driverAssignedWaitingAcceptance)) {
+    if (!_stateMachine.canTransition(
+      currentState,
+      TripState.driverAssignedWaitingAcceptance,
+    )) {
       developer.log(
         'Transição inválida de $currentState para driverAssignedWaitingAcceptance.',
         name: 'TripAssignmentRepositoryImpl',
@@ -117,7 +119,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
           'vehicleId': candidate.vehicleId,
           if (driverSummary != null) 'driverSummary': driverSummary,
           if (vehicleSummary != null) 'vehicleSummary': vehicleSummary,
-          'status': _mapper.stateToValue(TripState.driverAssignedWaitingAcceptance),
+          'status': _mapper.stateToValue(
+            TripState.driverAssignedWaitingAcceptance,
+          ),
           'updatedAt': FieldValue.serverTimestamp(),
           'driverAssignedAt': FieldValue.serverTimestamp(),
           'assignmentAttempts': attempt,
@@ -201,10 +205,11 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   }
 
   Future<String?> _fetchActiveVehicleId(String driverId) async {
-    final assignment = await _firestoreService.getDocument<Map<String, dynamic>>(
-      path: 'driverVehicleAssignments/$driverId',
-      fromFirestore: (json) => json,
-    );
+    final assignment = await _firestoreService
+        .getDocument<Map<String, dynamic>>(
+          path: 'driverVehicleAssignments/$driverId',
+          fromFirestore: (json) => json,
+        );
     final assignmentVehicleId = assignment?['vehicleId'] as String?;
     if (assignmentVehicleId == null || assignmentVehicleId.isEmpty) {
       developer.log(
@@ -229,15 +234,17 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   Future<Map<String, dynamic>?> _fetchDriverSummary(String driverId) async {
     try {
-      final profile =
-          await _firestoreService.getDocument<Map<String, dynamic>>(
-        path: 'users/$driverId',
+      final profile = await _firestoreService.getDocument<Map<String, dynamic>>(
+        path: 'driversPublic/$driverId',
         fromFirestore: (json) => json,
       );
       if (profile == null) {
         return null;
       }
-      final name = (profile['name'] as String?)?.trim();
+      final name =
+          ((profile['displayName'] as String?) ??
+                  (profile['initials'] as String?))
+              ?.trim();
       final photoUrl = (profile['photoUrl'] as String?)?.trim();
       if ((name == null || name.isEmpty) &&
           (photoUrl == null || photoUrl.isEmpty)) {
@@ -258,8 +265,7 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   Future<Map<String, dynamic>?> _fetchVehicleSummary(String vehicleId) async {
     try {
-      final vehicle =
-          await _firestoreService.getDocument<Map<String, dynamic>>(
+      final vehicle = await _firestoreService.getDocument<Map<String, dynamic>>(
         path: 'vehicles/$vehicleId',
         fromFirestore: (json) => json,
       );
@@ -317,21 +323,21 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     _ReservationWindow window,
   ) async {
     final dayBounds = _dayBounds(window.start);
-    final reservations =
-        await _firestoreService.getCollectionQuery<_ReservationSnapshot>(
-      path: 'reservations',
-      queryBuilder: (collection) => collection
-          .where('assignedDriverId', isEqualTo: driverId)
-          .where('status', whereIn: _activeReservationStatuses)
-          .where('scheduledAt', isGreaterThanOrEqualTo: dayBounds.start)
-          .where('scheduledAt', isLessThan: dayBounds.end),
-      fromFirestore: (json, id) => _ReservationSnapshot(
-        id: id,
-        scheduledAt: _parseTimestamp(json['scheduledAt']),
-        pickup: json['pickup'] as Map<String, dynamic>?,
-        destination: json['destination'] as Map<String, dynamic>?,
-      ),
-    );
+    final reservations = await _firestoreService
+        .getCollectionQuery<_ReservationSnapshot>(
+          path: 'reservations',
+          queryBuilder: (collection) => collection
+              .where('assignedDriverId', isEqualTo: driverId)
+              .where('status', whereIn: _activeReservationStatuses)
+              .where('scheduledAt', isGreaterThanOrEqualTo: dayBounds.start)
+              .where('scheduledAt', isLessThan: dayBounds.end),
+          fromFirestore: (json, id) => _ReservationSnapshot(
+            id: id,
+            scheduledAt: _parseTimestamp(json['scheduledAt']),
+            pickup: json['pickup'] as Map<String, dynamic>?,
+            destination: json['destination'] as Map<String, dynamic>?,
+          ),
+        );
     for (final reservation in reservations) {
       if (reservation.scheduledAt == null) {
         developer.log(
@@ -372,13 +378,14 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       'A consultar motoristas disponíveis com filtro isAvailable=true.',
       name: 'TripAssignmentRepositoryImpl',
     );
-    final availableDriverIds = await _firestoreService.getCollectionQuery<String>(
-      path: _driverStatusCollection,
-      queryBuilder: (collection) => collection
-          .where('isAvailable', isEqualTo: true)
-          .limit(_driverCandidateFetchLimit),
-      fromFirestore: (json, id) => id,
-    );
+    final availableDriverIds = await _firestoreService
+        .getCollectionQuery<String>(
+          path: _driverStatusCollection,
+          queryBuilder: (collection) => collection
+              .where('isAvailable', isEqualTo: true)
+              .limit(_driverCandidateFetchLimit),
+          fromFirestore: (json, id) => id,
+        );
     if (availableDriverIds.isEmpty) {
       developer.log(
         'Sem motoristas disponíveis para a viagem ${trip.id}.',
@@ -480,7 +487,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
 
   _ReservationWindow _buildTripWindow(Trip trip) {
     final start =
-        trip.timestamps.requestedAt ?? trip.timestamps.createdAt ?? DateTime.now();
+        trip.timestamps.requestedAt ??
+        trip.timestamps.createdAt ??
+        DateTime.now();
     return _buildReservationWindow(
       start: start,
       pickup: _TripCoordinates(
@@ -514,8 +523,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
       destination.latitude,
       destination.longitude,
     );
-    final durationMinutes =
-        distanceKm == 0 ? 0 : ((distanceKm / _averageSpeedKmh) * 60).ceil();
+    final durationMinutes = distanceKm == 0
+        ? 0
+        : ((distanceKm / _averageSpeedKmh) * 60).ceil();
     return math.max(durationMinutes, _minReservationWindowMinutes);
   }
 
@@ -566,7 +576,8 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     const earthRadiusKm = 6371.0;
     final dLat = _toRadians(endLat - startLat);
     final dLng = _toRadians(endLng - startLng);
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
         math.cos(_toRadians(startLat)) *
             math.cos(_toRadians(endLat)) *
             math.sin(dLng / 2) *
@@ -588,8 +599,9 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
     required TripState fromState,
     required TripState toState,
   }) {
-    final eventId =
-        _firestoreService.generateDocumentId('tripEvents/$tripId/events');
+    final eventId = _firestoreService.generateDocumentId(
+      'tripEvents/$tripId/events',
+    );
     return _firestoreService.setDocument<TripEvent>(
       path: _eventPath(tripId, eventId),
       value: TripEvent(

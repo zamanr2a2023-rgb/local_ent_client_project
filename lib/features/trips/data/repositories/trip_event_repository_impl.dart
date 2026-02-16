@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
+import '../../../../core/data/network/queued_write_criticality.dart';
 import '../../domain/entities/trip_event.dart';
 import '../../domain/repositories/trip_event_repository.dart';
 import '../mappers/trip_event_firestore_mapper.dart';
@@ -29,11 +30,8 @@ class TripEventRepositoryImpl implements TripEventRepository {
     );
     return _firestoreService.getDocument(
       path: path,
-      fromFirestore: (json) => _mapper.fromJson(
-        json,
-        id: eventId,
-        tripId: tripId,
-      ),
+      fromFirestore: (json) =>
+          _mapper.fromJson(json, id: eventId, tripId: tripId),
     );
   }
 
@@ -48,11 +46,8 @@ class TripEventRepositoryImpl implements TripEventRepository {
       path: path,
       queryBuilder: (collection) =>
           collection.orderBy('createdAt', descending: false),
-      fromFirestore: (json, id) => _mapper.fromJson(
-        json,
-        id: id,
-        tripId: tripId,
-      ),
+      fromFirestore: (json, id) =>
+          _mapper.fromJson(json, id: id, tripId: tripId),
     );
   }
 
@@ -65,6 +60,7 @@ class TripEventRepositoryImpl implements TripEventRepository {
     );
     return _writeExecutor.execute(
       description: 'Registar evento $path',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _firestoreService.setDocument(
         path: path,
         value: event,

@@ -67,10 +67,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    developer.log(
-      'A iniciar sessão com email.',
-      name: 'AuthRepositoryImpl',
-    );
+    developer.log('A iniciar sessão com email.', name: 'AuthRepositoryImpl');
     await _authService.signInWithEmailAndPassword(
       email: email,
       password: password,
@@ -79,36 +76,24 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> signOut() async {
-    developer.log(
-      'A terminar sessão.',
-      name: 'AuthRepositoryImpl',
-    );
+    developer.log('A terminar sessão.', name: 'AuthRepositoryImpl');
     await _authService.signOut();
   }
 
   @override
   Future<void> sendPasswordResetEmail({required String email}) async {
-    developer.log(
-      'A enviar email de recuperação.',
-      name: 'AuthRepositoryImpl',
-    );
+    developer.log('A enviar email de recuperação.', name: 'AuthRepositoryImpl');
     await _authService.sendPasswordResetEmail(email: email);
   }
 
   Future<AuthStatus> _mapUserToStatus(User? user) async {
     if (user == null) {
-      return const AuthStatus(
-        isAvailable: false,
-        role: ProfileRole.client,
-      );
+      return const AuthStatus(isAvailable: false, role: ProfileRole.client);
     }
 
     try {
       final role = await _resolveProfileRole(user);
-      return AuthStatus(
-        isAvailable: true,
-        role: role,
-      );
+      return AuthStatus(isAvailable: true, role: role);
     } on UserProfileMissingException catch (error, stackTrace) {
       developer.log(
         'Perfil em falta; a negar acesso.',
@@ -116,10 +101,7 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return const AuthStatus(
-        isAvailable: false,
-        role: ProfileRole.client,
-      );
+      return const AuthStatus(isAvailable: false, role: ProfileRole.client);
     } on TimeoutException catch (error, stackTrace) {
       developer.log(
         'Timeout ao validar perfil; a negar acesso.',
@@ -127,10 +109,7 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return const AuthStatus(
-        isAvailable: false,
-        role: ProfileRole.client,
-      );
+      return const AuthStatus(isAvailable: false, role: ProfileRole.client);
     } on FirebaseException catch (error, stackTrace) {
       developer.log(
         'Falha ao validar perfil; a negar acesso.',
@@ -138,10 +117,7 @@ class AuthRepositoryImpl implements AuthRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return const AuthStatus(
-        isAvailable: false,
-        role: ProfileRole.client,
-      );
+      return const AuthStatus(isAvailable: false, role: ProfileRole.client);
     }
   }
 
@@ -195,10 +171,13 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     UserProfile? profile;
     try {
-      profile = await _firestoreService.getDocument(
-        path: path,
-        fromFirestore: (json) => _profileMapper.fromJson(json, uid: user.uid),
-      ).timeout(_profileTimeout);
+      profile = await _firestoreService
+          .getDocument(
+            path: path,
+            fromFirestore: (json) =>
+                _profileMapper.fromJson(json, uid: user.uid),
+          )
+          .timeout(_profileTimeout);
     } on TimeoutException catch (error, stackTrace) {
       developer.log(
         'Timeout ao obter perfil do utilizador.',
@@ -234,10 +213,13 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     UserProfile? profile;
     try {
-      profile = await _firestoreService.getDocument(
-        path: path,
-        fromFirestore: (json) => _profileMapper.fromJson(json, uid: user.uid),
-      ).timeout(_profileTimeout);
+      profile = await _firestoreService
+          .getDocument(
+            path: path,
+            fromFirestore: (json) =>
+                _profileMapper.fromJson(json, uid: user.uid),
+          )
+          .timeout(_profileTimeout);
     } on TimeoutException catch (error, stackTrace) {
       developer.log(
         'Timeout ao validar perfil do utilizador.',
@@ -271,6 +253,8 @@ class AuthRepositoryImpl implements AuthRepository {
         return ProfileRole.client;
       case 'driver':
         return ProfileRole.driver;
+      case 'manager':
+        return ProfileRole.manager;
       case 'admin':
         return ProfileRole.admin;
     }

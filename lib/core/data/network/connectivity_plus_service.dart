@@ -42,9 +42,7 @@ class ConnectivityPlusService implements ConnectivityService {
     final isOnline = results.any((result) => result != ConnectivityResult.none);
     if (_isOnline != isOnline) {
       developer.log(
-        isOnline
-            ? 'Ligação restaurada.'
-            : 'Ligação à rede indisponível.',
+        isOnline ? 'Ligação restaurada.' : 'Ligação à rede indisponível.',
         name: 'ConnectivityPlusService',
       );
     }

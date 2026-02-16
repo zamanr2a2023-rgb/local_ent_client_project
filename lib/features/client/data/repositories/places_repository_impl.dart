@@ -30,9 +30,11 @@ class PlacesRepositoryImpl implements PlacesRepository {
     final payload = await _apiClient.fetchAutocomplete(query);
     final predictions = payload['predictions'] as List<dynamic>;
     return predictions
-        .map((dynamic item) => _suggestionMapper.fromJson(
-              item as Map<String, dynamic>,
-            ))
+        .map(
+          (dynamic item) => _suggestionMapper.fromJson(
+            item as Map<String, dynamic>,
+          ),
+        )
         .toList();
   }
 

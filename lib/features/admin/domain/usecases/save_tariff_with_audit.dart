@@ -11,8 +11,8 @@ class SaveTariffWithAudit {
   SaveTariffWithAudit({
     required TariffRepository tariffRepository,
     required AdminAuditRepository auditRepository,
-  })  : _tariffRepository = tariffRepository,
-        _auditRepository = auditRepository;
+  }) : _tariffRepository = tariffRepository,
+       _auditRepository = auditRepository;
 
   final TariffRepository _tariffRepository;
   final AdminAuditRepository _auditRepository;
@@ -57,12 +57,12 @@ class SaveTariffWithAudit {
       return <String, dynamic>{};
     }
     return {
-      'baseCents': tariff.baseCents,
-      'perKmCents': tariff.perKmCents,
-      'perMinCents': tariff.perMinCents,
-      'perWaitMinCents': tariff.perWaitMinCents,
-      'lateCancellationCents': tariff.penaltyFees.lateCancellationCents,
-      'noShowCents': tariff.penaltyFees.noShowCents,
+      'base': tariff.base.toJson(),
+      'perKm': tariff.perKm.toJson(),
+      'perMinute': tariff.perMinute.toJson(),
+      'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'lateCancellation': tariff.penaltyFees.lateCancellation.toJson(),
+      'noShow': tariff.penaltyFees.noShow.toJson(),
       'multiplierRules': _mapRules(tariff.multiplierRules),
     };
   }
@@ -81,8 +81,10 @@ class SaveTariffWithAudit {
           },
         if (rule.holidayDates.isNotEmpty)
           'holidayDates': rule.holidayDates
-              .map((date) =>
-                  '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}')
+              .map(
+                (date) =>
+                    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+              )
               .toList(),
       };
     }).toList();

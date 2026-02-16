@@ -28,8 +28,9 @@ class ReservationFirestoreMapper {
       'clientId': reservation.clientId,
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
       'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
-      'scheduledMinutesLocal':
-          _calculateScheduledMinutesLocal(reservation.scheduledAt),
+      'scheduledMinutesLocal': _calculateScheduledMinutesLocal(
+        reservation.scheduledAt,
+      ),
       'status': _statusToValue(reservation.status),
       'pickup': _locationToJson(reservation.pickup),
       'destination': _locationToJson(reservation.destination),
@@ -45,8 +46,9 @@ class ReservationFirestoreMapper {
     return {
       'scheduledAt': Timestamp.fromDate(reservation.scheduledAt),
       'scheduledDayKey': _formatScheduledDayKey(reservation.scheduledAt),
-      'scheduledMinutesLocal':
-          _calculateScheduledMinutesLocal(reservation.scheduledAt),
+      'scheduledMinutesLocal': _calculateScheduledMinutesLocal(
+        reservation.scheduledAt,
+      ),
       'status': _statusToValue(reservation.status),
       'pickup': _locationToJson(reservation.pickup),
       'destination': _locationToJson(reservation.destination),

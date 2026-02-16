@@ -7,12 +7,18 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
   @override
   String get collectionKey => 'config';
 
+  bool _supportsPath(String path) {
+    return path.endsWith('config/cancellation_policy_public') ||
+        path.endsWith('config/cancellation_policy_admin') ||
+        path.endsWith('config/cancellation_policy');
+  }
+
   @override
   FirestoreValidationResult validateRead(
     String path,
     Map<String, dynamic> data,
   ) {
-    if (!path.endsWith('config/cancellation_policy')) {
+    if (!_supportsPath(path)) {
       return FirestoreValidationResult.valid();
     }
     final builder = FirestoreValidationBuilder(
@@ -20,9 +26,9 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.read,
     );
-    builder.optionalInt(data, 'preArrivalFeeCents');
-    builder.optionalInt(data, 'postArrivalFeeCents');
-    builder.optionalInt(data, 'noShowFeeCents');
+    _validateMoney(builder, data, 'preArrivalFee');
+    _validateMoney(builder, data, 'postArrivalFee');
+    _validateMoney(builder, data, 'noShowFee');
     builder.optionalInt(data, 'noShowMinutes');
     return builder.build();
   }
@@ -33,7 +39,7 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
     Map<String, dynamic> data,
     FirestoreWriteAction action,
   ) {
-    if (!path.endsWith('config/cancellation_policy')) {
+    if (!_supportsPath(path)) {
       return FirestoreValidationResult.valid();
     }
     final builder = FirestoreValidationBuilder(
@@ -42,15 +48,36 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
       mode: FirestoreValidationMode.write,
     );
     if (action == FirestoreWriteAction.create) {
-      builder.requireInt(data, 'preArrivalFeeCents');
-      builder.requireInt(data, 'postArrivalFeeCents');
-      builder.requireInt(data, 'noShowFeeCents');
+      _validateMoney(builder, data, 'preArrivalFee', requireFields: true);
+      _validateMoney(builder, data, 'postArrivalFee', requireFields: true);
+      _validateMoney(builder, data, 'noShowFee', requireFields: true);
       builder.requireInt(data, 'noShowMinutes');
     }
-    builder.optionalInt(data, 'preArrivalFeeCents');
-    builder.optionalInt(data, 'postArrivalFeeCents');
-    builder.optionalInt(data, 'noShowFeeCents');
+    _validateMoney(builder, data, 'preArrivalFee');
+    _validateMoney(builder, data, 'postArrivalFee');
+    _validateMoney(builder, data, 'noShowFee');
     builder.optionalInt(data, 'noShowMinutes');
     return builder.build();
+  }
+
+  void _validateMoney(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    bool requireFields = false,
+  }) {
+    final money = requireFields
+        ? builder.requireMap(data, key)
+        : builder.optionalMap(data, key);
+    if (money == null) {
+      return;
+    }
+    if (requireFields) {
+      builder.requireInt(money, 'amountMinor');
+      builder.requireNonEmptyString(money, 'currency');
+      return;
+    }
+    builder.optionalInt(money, 'amountMinor');
+    builder.optionalNonEmptyString(money, 'currency');
   }
 }

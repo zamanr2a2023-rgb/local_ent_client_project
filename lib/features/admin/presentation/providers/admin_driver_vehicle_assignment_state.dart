@@ -12,8 +12,8 @@ class AdminDriverVehicleAssignmentState {
   });
 
   const AdminDriverVehicleAssignmentState.idle()
-      : status = AdminDriverVehicleAssignmentStatus.idle,
-        error = null;
+    : status = AdminDriverVehicleAssignmentStatus.idle,
+      error = null;
 
   AdminDriverVehicleAssignmentState copyWith({
     AdminDriverVehicleAssignmentStatus? status,

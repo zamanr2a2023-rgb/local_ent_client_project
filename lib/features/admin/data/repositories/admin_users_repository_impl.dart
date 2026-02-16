@@ -11,6 +11,7 @@ import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/firebase/validation/firestore_write_action.dart';
 import '../../../../core/data/media/image_compression_service.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/data/media/media_file_extension.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
@@ -30,7 +31,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     this._mapper,
   );
 
-  static const int _defaultDebtLimitCents = -2000;
+  static const int _defaultDebtLimitMinor = -2000;
 
   final AdminUserAuthService _authService;
   final FirestoreService _firestoreService;
@@ -45,6 +46,26 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     final usersStream = _firestoreService.streamCollection(
       path: 'users',
       queryBuilder: (collection) => collection,
+      fromFirestore: _mapper.fromJson,
+    );
+    final driverStatusStream = _firestoreService.streamCollection(
+      path: 'driverStatus',
+      queryBuilder: (collection) => collection,
+      fromFirestore: _mapDriverAvailability,
+    );
+    return _combineUsersAndDriverStatus(usersStream, driverStatusStream);
+  }
+
+  @override
+  Stream<List<AdminUser>> watchDriverUsers() {
+    developer.log(
+      'A observar apenas motoristas.',
+      name: 'AdminUsersRepositoryImpl',
+    );
+    final usersStream = _firestoreService.streamCollection(
+      path: 'users',
+      queryBuilder: (collection) =>
+          collection.where('role', isEqualTo: 'driver'),
       fromFirestore: _mapper.fromJson,
     );
     final driverStatusStream = _firestoreService.streamCollection(
@@ -82,12 +103,16 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         );
         batch.set(userRef, userPayload);
         if (draft.role == ProfileRole.client) {
-          final balanceRef = _firestoreService.document(
-            'balances/${user.uid}',
-          );
+          final balanceRef = _firestoreService.document('balances/${user.uid}');
           final balancePayload = {
-            'balanceCents': 0,
-            'debtLimitCents': _defaultDebtLimitCents,
+            'balance': const Money(
+              amountMinor: 0,
+              currency: CurrencyCode.eur,
+            ).toJson(),
+            'debtLimit': Money(
+              amountMinor: _defaultDebtLimitMinor,
+              currency: CurrencyCode.eur,
+            ).toJson(),
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
           };
@@ -206,13 +231,12 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         <String, _DriverAvailabilitySnapshot>{};
     late StreamSubscription<List<AdminUser>> usersSubscription;
     late StreamSubscription<List<_DriverAvailabilitySnapshot>>
-        statusSubscription;
+    statusSubscription;
 
     void emit() {
       final merged = users.map((user) {
         final status = statuses[user.id];
-        final availability =
-            status?.availabilityEnabled ?? status?.isAvailable;
+        final availability = status?.availabilityEnabled ?? status?.isAvailable;
         return AdminUser(
           id: user.id,
           name: user.name,
@@ -221,8 +245,9 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
           isActive: user.isActive,
           email: user.email,
           photoUrl: user.photoUrl,
-          driverAvailability:
-              user.role == ProfileRole.driver ? availability : null,
+          driverAvailability: user.role == ProfileRole.driver
+              ? availability
+              : null,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         );
@@ -236,9 +261,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         emit();
       });
       statusSubscription = statusStream.listen((event) {
-        statuses = {
-          for (final snapshot in event) snapshot.driverId: snapshot,
-        };
+        statuses = {for (final snapshot in event) snapshot.driverId: snapshot};
         emit();
       });
     };

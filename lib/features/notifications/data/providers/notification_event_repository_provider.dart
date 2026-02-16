@@ -7,8 +7,8 @@ import '../repositories/notification_event_repository_impl.dart';
 
 final notificationEventRepositoryImplementationProvider =
     Provider<NotificationEventRepository>((ref) {
-  return NotificationEventRepositoryImpl(
-    ref.watch(messagingServiceProvider),
-    NotificationEventMapper(),
-  );
-});
+      return NotificationEventRepositoryImpl(
+        ref.watch(messagingServiceProvider),
+        NotificationEventMapper(),
+      );
+    });

@@ -9,15 +9,16 @@ import '../../domain/repositories/admin_users_repository.dart';
 import '../mappers/admin_user_firestore_mapper.dart';
 import '../repositories/admin_users_repository_impl.dart';
 
-final adminUsersRepositoryImplementationProvider = Provider<AdminUsersRepository>(
-  (ref) {
-    return AdminUsersRepositoryImpl(
-      ref.watch(adminUserAuthServiceProvider),
-      ref.watch(firestoreServiceProvider),
-      ref.watch(functionsServiceProvider),
-      ref.watch(firebaseStorageServiceProvider),
-      ref.watch(imageCompressionServiceProvider),
-      const AdminUserFirestoreMapper(),
+final adminUsersRepositoryImplementationProvider =
+    Provider<AdminUsersRepository>(
+      (ref) {
+        return AdminUsersRepositoryImpl(
+          ref.watch(adminUserAuthServiceProvider),
+          ref.watch(firestoreServiceProvider),
+          ref.watch(functionsServiceProvider),
+          ref.watch(firebaseStorageServiceProvider),
+          ref.watch(imageCompressionServiceProvider),
+          const AdminUserFirestoreMapper(),
+        );
+      },
     );
-  },
-);

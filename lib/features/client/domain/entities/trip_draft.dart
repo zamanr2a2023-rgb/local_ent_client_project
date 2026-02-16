@@ -29,10 +29,8 @@ class TripDraft {
     TransportType? transportType,
   }) {
     return TripDraft(
-      destinationLatitude:
-          destinationLatitude ?? this.destinationLatitude,
-      destinationLongitude:
-          destinationLongitude ?? this.destinationLongitude,
+      destinationLatitude: destinationLatitude ?? this.destinationLatitude,
+      destinationLongitude: destinationLongitude ?? this.destinationLongitude,
       destinationAddress: destinationAddress ?? this.destinationAddress,
       pickupLatitude: pickupLatitude ?? this.pickupLatitude,
       pickupLongitude: pickupLongitude ?? this.pickupLongitude,

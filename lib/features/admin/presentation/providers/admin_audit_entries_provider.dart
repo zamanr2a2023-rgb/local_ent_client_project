@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/audit_date_range.dart';
 import '../../domain/entities/audit_query.dart';
 import '../../domain/entities/audit_entry.dart';
-import '../../domain/providers/admin_audit_domain_providers.dart';
+import '../../application/providers/admin_audit_domain_providers.dart';
 import 'admin_audit_filter_controller.dart';
 
 final adminAuditEntriesProvider = StreamProvider<List<AuditEntry>>((ref) {

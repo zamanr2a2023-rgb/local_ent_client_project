@@ -2,7 +2,7 @@ class TripMeteringSnapshot {
   final int totalMinutes;
   final int totalWaitMinutes;
   final double totalDistanceKm;
-  final int estimatedCostCents;
+  final int estimatedCostMinor;
   final String? activeMultiplierId;
   final DateTime? lastUpdatedAt;
 
@@ -10,7 +10,7 @@ class TripMeteringSnapshot {
     required this.totalMinutes,
     required this.totalWaitMinutes,
     required this.totalDistanceKm,
-    required this.estimatedCostCents,
+    required this.estimatedCostMinor,
     this.activeMultiplierId,
     this.lastUpdatedAt,
   });

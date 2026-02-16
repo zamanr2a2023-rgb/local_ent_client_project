@@ -1,8 +1,9 @@
+import '../../../../core/domain/value_objects/money.dart';
 import 'trip_surcharge_status.dart';
 
 class TripSurchargeRequest {
   final TripSurchargeStatus status;
-  final int amountCents;
+  final Money amount;
   final String? reason;
   final DateTime? requestedAt;
   final DateTime? respondedAt;
@@ -11,7 +12,7 @@ class TripSurchargeRequest {
 
   const TripSurchargeRequest({
     required this.status,
-    required this.amountCents,
+    required this.amount,
     this.reason,
     this.requestedAt,
     this.respondedAt,
@@ -20,13 +21,15 @@ class TripSurchargeRequest {
   });
 
   const TripSurchargeRequest.none()
-      : status = TripSurchargeStatus.none,
-        amountCents = 0,
-        reason = null,
-        requestedAt = null,
-        respondedAt = null,
-        requestedBy = null,
-        respondedBy = null;
+    : status = TripSurchargeStatus.none,
+      amount = const Money(amountMinor: 0, currency: CurrencyCode.eur),
+      reason = null,
+      requestedAt = null,
+      respondedAt = null,
+      requestedBy = null,
+      respondedBy = null;
+
+  int get amountMinor => amount.amountMinor;
 
   bool get isPending => status == TripSurchargeStatus.requested;
 

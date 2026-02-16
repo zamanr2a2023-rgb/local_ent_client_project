@@ -17,15 +17,16 @@ class AdminRepositoryImpl implements AdminRepository {
     );
     final missingConfigs = <String>[];
     final configPaths = <String>[
-      'config/cancellation_policy',
-      'tariffs/default',
+      'config/cancellation_policy_admin',
+      'tariffs/admin_default',
     ];
 
     for (final path in configPaths) {
-      final document = await _firestoreService.getDocument<Map<String, dynamic>>(
-        path: path,
-        fromFirestore: (json) => json,
-      );
+      final document = await _firestoreService
+          .getDocument<Map<String, dynamic>>(
+            path: path,
+            fromFirestore: (json) => json,
+          );
       if (document == null) {
         missingConfigs.add(path);
         developer.log(

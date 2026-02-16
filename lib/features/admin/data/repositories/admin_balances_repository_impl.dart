@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/balance_adjustment.dart';
 import '../../domain/entities/balance_adjustment_draft.dart';
 import '../../domain/entities/client_balance_summary.dart';
@@ -23,7 +24,7 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     this._auditRepository,
   );
 
-  static const int _defaultDebtLimitCents = -2000;
+  static const int _defaultDebtLimitMinor = -2000;
 
   final FirestoreService _firestoreService;
   final ClientProfileFirestoreMapper _clientProfileMapper;
@@ -86,11 +87,15 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       fromFirestore: (json) => _mapBalanceSnapshot(json, draft.clientId),
     );
     final balanceData = <String, dynamic>{
-      'balanceCents': FieldValue.increment(draft.deltaCents),
-      if (currentBalance == null)
-        'debtLimitCents': _defaultDebtLimitCents,
-      if (currentBalance == null)
-        'createdAt': FieldValue.serverTimestamp(),
+      'balance.amountMinor': FieldValue.increment(draft.delta.amountMinor),
+      if (currentBalance == null) ...{
+        'balance.currency': CurrencyCode.eur.code,
+        'debtLimit': {
+          'amountMinor': _defaultDebtLimitMinor,
+          'currency': CurrencyCode.eur.code,
+        },
+      },
+      if (currentBalance == null) 'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
     await _firestoreService.setDocument<Map<String, dynamic>>(
@@ -104,10 +109,10 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       value: _adjustmentMapper.toCreateJson(draft),
       toFirestore: (value) => value,
     );
-    final previousBalanceCents = currentBalance?.balanceCents ?? 0;
-    final previousDebtLimitCents =
-        currentBalance?.debtLimitCents ?? _defaultDebtLimitCents;
-    final nextBalanceCents = previousBalanceCents + draft.deltaCents;
+    final previousBalanceMinor = currentBalance?.balance.amountMinor ?? 0;
+    final previousDebtLimitMinor =
+        currentBalance?.debtLimit.amountMinor ?? _defaultDebtLimitMinor;
+    final nextBalanceMinor = previousBalanceMinor + draft.delta.amountMinor;
     final auditEntry = AuditEntryDraft(
       actionType: AuditActionType.balanceAdjustment,
       adminId: draft.adminId,
@@ -115,12 +120,24 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       reason: draft.reason,
       subject: draft.clientId,
       beforeValues: {
-        'balanceCents': previousBalanceCents,
-        'debtLimitCents': previousDebtLimitCents,
+        'balance': {
+          'amountMinor': previousBalanceMinor,
+          'currency': CurrencyCode.eur.code,
+        },
+        'debtLimit': {
+          'amountMinor': previousDebtLimitMinor,
+          'currency': CurrencyCode.eur.code,
+        },
       },
       afterValues: {
-        'balanceCents': nextBalanceCents,
-        'debtLimitCents': previousDebtLimitCents,
+        'balance': {
+          'amountMinor': nextBalanceMinor,
+          'currency': CurrencyCode.eur.code,
+        },
+        'debtLimit': {
+          'amountMinor': previousDebtLimitMinor,
+          'currency': CurrencyCode.eur.code,
+        },
       },
     );
     await _auditRepository.createAuditEntry(auditEntry);
@@ -141,18 +158,21 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     late StreamSubscription<List<_BalanceSnapshot>> balancesSubscription;
 
     void emit() {
-      final summaries = profiles
-          .map((profile) {
-            final snapshot = balances[profile.id];
-            return ClientBalanceSummary(
-              profile: profile,
-              balanceCents: snapshot?.balanceCents ?? 0,
-              debtLimitCents:
-                  snapshot?.debtLimitCents ?? _defaultDebtLimitCents,
-            );
-          })
-          .toList()
-        ..sort((a, b) => a.profile.name.compareTo(b.profile.name));
+      final summaries = profiles.map((profile) {
+        final snapshot = balances[profile.id];
+        return ClientBalanceSummary(
+          profile: profile,
+          balance:
+              snapshot?.balance ??
+              const Money(amountMinor: 0, currency: CurrencyCode.eur),
+          debtLimit:
+              snapshot?.debtLimit ??
+              const Money(
+                amountMinor: _defaultDebtLimitMinor,
+                currency: CurrencyCode.eur,
+              ),
+        );
+      }).toList()..sort((a, b) => a.profile.name.compareTo(b.profile.name));
       controller.add(summaries);
     }
 
@@ -181,8 +201,19 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
   _BalanceSnapshot _mapBalanceSnapshot(Map<String, dynamic> json, String id) {
     return _BalanceSnapshot(
       clientId: id,
-      balanceCents: json['balanceCents'] as int? ?? 0,
-      debtLimitCents: json['debtLimitCents'] as int? ?? _defaultDebtLimitCents,
+      balance: Money.fromJson(
+        json['balance'] ??
+            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        fieldName: 'balance',
+      ),
+      debtLimit: Money.fromJson(
+        json['debtLimit'] ??
+            {
+              'amountMinor': _defaultDebtLimitMinor,
+              'currency': CurrencyCode.eur.code,
+            },
+        fieldName: 'debtLimit',
+      ),
     );
   }
 }
@@ -190,11 +221,11 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
 class _BalanceSnapshot {
   const _BalanceSnapshot({
     required this.clientId,
-    required this.balanceCents,
-    required this.debtLimitCents,
+    required this.balance,
+    required this.debtLimit,
   });
 
   final String clientId;
-  final int balanceCents;
-  final int debtLimitCents;
+  final Money balance;
+  final Money debtLimit;
 }

@@ -7,8 +7,8 @@ import '../repositories/special_day_repository_impl.dart';
 
 final specialDayRepositoryImplementationProvider =
     Provider<SpecialDayRepository>((ref) {
-  return SpecialDayRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    const SpecialDayFirestoreMapper(),
-  );
-});
+      return SpecialDayRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        const SpecialDayFirestoreMapper(),
+      );
+    });

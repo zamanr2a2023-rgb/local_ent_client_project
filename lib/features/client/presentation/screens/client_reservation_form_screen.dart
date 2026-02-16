@@ -40,9 +40,7 @@ class _ClientReservationFormScreenState
       final args = ModalRoute.of(context)?.settings.arguments;
       if (args is Reservation) {
         _editingReservation = args;
-        ref
-            .read(reservationDraftProvider.notifier)
-            .loadFromReservation(args);
+        ref.read(reservationDraftProvider.notifier).loadFromReservation(args);
         developer.log(
           'Rascunho de reserva carregado para edição.',
           name: 'ClientReservationFormScreen',
@@ -65,7 +63,8 @@ class _ClientReservationFormScreenState
     final timeFormat = DateFormat.Hm('pt_PT');
     final scheduledAt = draft?.scheduledAt ?? DateTime.now();
     final isEditing = _editingReservation != null;
-    final canSubmit = draft?.pickup != null &&
+    final canSubmit =
+        draft?.pickup != null &&
         draft?.destination != null &&
         draft?.transportType != null;
     return Scaffold(
@@ -157,17 +156,13 @@ class _ClientReservationFormScreenState
                       padding: const EdgeInsets.only(bottom: AppSpacing.s12),
                       child: Text(
                         'Preenche todos os campos para continuar.',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   AppPrimaryButton(
-                    label:
-                        isEditing ? 'Guardar alterações' : 'Agendar reserva',
+                    label: isEditing ? 'Guardar alterações' : 'Agendar reserva',
                     onPressed: actionState.isSubmitting || !canSubmit
                         ? null
                         : () => _handleSubmit(context, draft, isEditing),
@@ -246,8 +241,9 @@ class _ClientReservationFormScreenState
       }
       return;
     }
-    final created =
-        await ref.read(reservationActionProvider.notifier).create(draft);
+    final created = await ref
+        .read(reservationActionProvider.notifier)
+        .create(draft);
     if (!context.mounted) {
       return;
     }
@@ -286,8 +282,7 @@ class _ClientReservationFormScreenState
     final message = switch (failure) {
       ReservationActionFailure.missingData =>
         'Preenche todos os campos para continuar.',
-      ReservationActionFailure.failed =>
-        'Não foi possível concluir a reserva.',
+      ReservationActionFailure.failed => 'Não foi possível concluir a reserva.',
     };
     developer.log(
       'Falha ao submeter reserva: $failure.',

@@ -7,8 +7,8 @@ import '../repositories/admin_transport_type_repository_impl.dart';
 
 final adminTransportTypeRepositoryImplementationProvider =
     Provider<AdminTransportTypeRepository>((ref) {
-  return AdminTransportTypeRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    const AdminTransportTypeFirestoreMapper(),
-  );
-});
+      return AdminTransportTypeRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        const AdminTransportTypeFirestoreMapper(),
+      );
+    });

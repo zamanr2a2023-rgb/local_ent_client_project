@@ -32,9 +32,11 @@ class AdminAuditValueFormatter {
         .map((key) {
           final definition = definitions[key];
           final label = definition?.label ?? key;
-          final beforeValue = definition?.formatter(entry.beforeValues[key]) ??
+          final beforeValue =
+              definition?.formatter(entry.beforeValues[key]) ??
               _formatValue(entry.beforeValues[key]);
-          final afterValue = definition?.formatter(entry.afterValues[key]) ??
+          final afterValue =
+              definition?.formatter(entry.afterValues[key]) ??
               _formatValue(entry.afterValues[key]);
           return AuditValueChange(
             label: label,
@@ -55,38 +57,38 @@ class AdminAuditValueFormatter {
     switch (type) {
       case AuditActionType.balanceAdjustment:
         return {
-          'balanceCents': _AuditFieldDefinition(
+          'balanceMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldBalance,
             formatter: _formatCurrency,
           ),
-          'debtLimitCents': _AuditFieldDefinition(
+          'debtLimitMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldDebtLimit,
             formatter: _formatCurrency,
           ),
         };
       case AuditActionType.tariffEdit:
         return {
-          'baseCents': _AuditFieldDefinition(
+          'baseMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldBaseFare,
             formatter: _formatCurrency,
           ),
-          'perKmCents': _AuditFieldDefinition(
+          'perKmMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerKm,
             formatter: _formatCurrency,
           ),
-          'perMinCents': _AuditFieldDefinition(
+          'perMinuteMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerMinute,
             formatter: _formatCurrency,
           ),
-          'perWaitMinCents': _AuditFieldDefinition(
+          'perWaitMinuteMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerWaitMinute,
             formatter: _formatCurrency,
           ),
-          'lateCancellationCents': _AuditFieldDefinition(
+          'lateCancellationMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldLateCancellation,
             formatter: _formatCurrency,
           ),
-          'noShowCents': _AuditFieldDefinition(
+          'noShowMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldNoShow,
             formatter: _formatCurrency,
           ),
@@ -101,7 +103,7 @@ class AdminAuditValueFormatter {
             label: l10n.adminAuditFieldTripSurchargeStatus,
             formatter: _formatSurchargeStatus,
           ),
-          'amountCents': _AuditFieldDefinition(
+          'amountMinor': _AuditFieldDefinition(
             label: l10n.adminAuditFieldTripSurchargeAmount,
             formatter: _formatCurrency,
           ),
