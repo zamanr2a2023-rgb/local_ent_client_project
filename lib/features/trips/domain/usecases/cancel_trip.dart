@@ -27,7 +27,7 @@ class CancelTrip {
       tripId: tripId,
       actor: actor,
       type: quote.type,
-      feeCents: quote.feeCents,
+      fee: quote.fee,
       reason: reason?.trim(),
     );
     developer.log(

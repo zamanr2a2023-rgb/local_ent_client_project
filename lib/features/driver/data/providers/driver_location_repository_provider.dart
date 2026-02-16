@@ -7,8 +7,8 @@ import '../repositories/driver_location_repository_impl.dart';
 
 final driverLocationRepositoryImplementationProvider =
     Provider<DriverLocationRepository>((ref) {
-  return DriverLocationRepositoryImpl(
-    ref.watch(realtimeDbServiceProvider),
-    const DriverLocationRealtimeDbMapper(),
-  );
-});
+      return DriverLocationRepositoryImpl(
+        ref.watch(realtimeDbServiceProvider),
+        const DriverLocationRealtimeDbMapper(),
+      );
+    });

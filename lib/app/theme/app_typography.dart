@@ -39,7 +39,7 @@ class AppTypography {
     fontWeight: FontWeight.w400,
     fontSize: 16,
     height: 1.5,
-    letterSpacing: 0.0,
+    letterSpacing: 0,
     color: AppColors.textSecondary,
   );
 
@@ -48,7 +48,7 @@ class AppTypography {
     fontWeight: FontWeight.w400,
     fontSize: 14,
     height: 1.45,
-    letterSpacing: 0.0,
+    letterSpacing: 0,
     color: AppColors.textSecondary,
   );
 

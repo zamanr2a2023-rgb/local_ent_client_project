@@ -8,8 +8,8 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../driver/domain/providers/driver_domain_providers.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../driver/application/providers/driver_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
@@ -154,16 +154,16 @@ class _DriverActiveTripScreenState
 }
 
 String? _cancellationFeedbackMessage(AppLocalizations l10n, TripState state) {
-  switch (state) {
-    case TripState.cancelledByClient:
-      return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
-    case TripState.cancelledByDriver:
-      return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
-    case TripState.noShow:
-      return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
-    default:
-      return null;
+  if (state == TripState.cancelledByClient) {
+    return 'Viagem ${l10n.driverActiveTripStatusCancelledByClient}.';
   }
+  if (state == TripState.cancelledByDriver) {
+    return 'Viagem ${l10n.driverActiveTripStatusCancelledByDriver}.';
+  }
+  if (state == TripState.noShow) {
+    return 'Viagem ${l10n.driverActiveTripStatusNoShow}.';
+  }
+  return null;
 }
 
 class _DriverTripRedirectLoading extends StatelessWidget {
@@ -361,7 +361,7 @@ void _handleDriverSurcharge(
                   }
                   Navigator.of(context).pop();
                   controller.proposeSurcharge(
-                    amountCents: (amountValue! * 100).round(),
+                    amountMinor: (amountValue! * 100).round(),
                     reason: reason,
                   );
                 },

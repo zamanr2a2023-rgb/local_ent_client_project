@@ -1,0 +1,18 @@
+# Smell Log
+
+Este ficheiro regista inconsistências, duplicações e riscos com backlog acionável.
+
+| id | domínio | severidade | evidência | impacto | ação | estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| SM-001 | Architecture Docs | alta | `docs/ARCHITECTURE_NOTES.md` e outros docs legados contradiziam implementação | Decisões técnicas com base em documentação obsoleta | Aplicada policy de deprecação + arquivo + redirecionamento para canónicos | resolvido |
+| SM-002 | Domain Boundaries | alta | Providers Riverpod estavam em `lib/features/*/domain/providers` | Domínio acoplado a framework | Providers movidos para `lib/features/*/application/providers` | resolvido |
+| SM-003 | Money Contract | alta | Existia coexistência de `money` e `*Cents` em fluxos críticos | Risco de inconsistência financeira | Fallbacks críticos removidos; callables e persistência ativa convergidos para `Money` | resolvido |
+| SM-004 | Trip State Machine | alta | Regras de transição duplicadas em Dart e TS | Drift funcional entre app e backend | Criado contrato canónico JSON + script de paridade + gate CI | resolvido |
+| SM-005 | Quality Gates | média | CI não cobria analyze/test/paridade/functions | Regressões entravam sem bloqueio | Criado workflow com gates obrigatórios para app e functions | resolvido |
+| SM-006 | Dependencies | média | `flutter_bloc` em `pubspec.yaml` sem uso | Ruído técnico e confusão de stack | Dependência removida | resolvido |
+| SM-007 | Docs Governance | média | Sem policy explícita de deprecação documental | Duplicação de fonte de verdade | ADR + policy aplicada e índice oficial atualizado | resolvido |
+| SM-008 | Client Eligibility | média | Pré-check cliente e decisão backend não eram equivalentes | UX potencialmente inconsistente | Pré-check tornou-se informativo e UI passou a usar `LIMIT_EXCEEDED` do backend com details completos | resolvido |
+| SM-009 | Testing Baseline | média | `flutter test` falhava por ausência de suíte | Gate CI incompleto | Adicionado smoke test mínimo em `test/smoke_test.dart` | resolvido |
+| SM-010 | Legacy Scripts | baixa | Scripts de migração não necessários para app não-prod | Superfície de manutenção desnecessária | Scripts legados removidos | resolvido |
+| SM-011 | Legacy Monetary Fields | média | `*Cents` ainda visível em validadores, reporting e snapshots ativos | Dificulta convergência total para contrato money | Paths ativos migrados para Money-only; fallback legado removido de runtime | resolvido |
+| SM-012 | Lint Hardening Debt | baixa | Baseline tinha 35 waivers em `analysis_options.yaml` | Qualidade de estilo abaixo do target final | Onda atual removeu 14 waivers; remanescente: 21/35 (60%) | aberto |

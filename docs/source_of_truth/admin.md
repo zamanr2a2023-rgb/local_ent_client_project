@@ -1,0 +1,45 @@
+# Source of Truth: Admin
+
+## Objetivo do domínio
+- Centralizar operações administrativas e operacionais com controlo de permissões por papel.
+
+## Entidades e contratos
+- Entidades principais: utilizadores, motoristas, viaturas, tipos de transporte, tarifas, saldos, auditoria, eventos e relatórios.
+- Ações administrativas críticas são executadas por callables/backend com validação de papel.
+
+## Capacidades administrativas
+- Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
+- Gestão de frota e associação motorista-viatura.
+- Gestão de pricing/tarifário e dias especiais.
+- Ajustes de saldo e consulta operacional.
+- Consulta de auditoria e exportação de relatórios.
+
+## Regras de autorização
+- `admin`: permissões totais de administração.
+- `manager`: subconjunto operacional (suporte e operações de terreno).
+- `client`/`driver`: sem permissões de administração global.
+- Firestore Rules e callables aplicam fronteiras de acesso.
+
+## Integrações e dependências
+- Firestore: coleções administrativas e operacionais.
+- Cloud Functions: ações administrativas sensíveis (ex.: delete user, eventos).
+- UI admin/manager para operação diária.
+
+## Estados de erro e edge cases
+- Operação negada por papel insuficiente (`permission-denied`).
+- Entidades em estado inválido para ação (ex.: associação de viatura inexistente).
+- Conflitos de consistência entre estado operacional e ação manual.
+
+## Fora de escopo
+- Workflow de aprovação multinível para ações administrativas.
+- Integração com IAM externo granular por recurso.
+
+## Desvios do baseline MVP
+- Papel `manager` mantém um subconjunto de capacidades operacionais de administração.
+
+## Referências de implementação
+- `lib/features/admin/presentation/screens/`
+- `lib/features/manager/presentation/screens/`
+- `functions/src/admin/buildAdminFunctions.ts`
+- `functions/src/index.ts` (composition root/export surface)
+- `firestore.rules`

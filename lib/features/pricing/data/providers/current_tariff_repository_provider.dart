@@ -6,7 +6,7 @@ import '../repositories/current_tariff_repository_impl.dart';
 
 final currentTariffRepositoryImplementationProvider =
     Provider<CurrentTariffRepository>((ref) {
-  return CurrentTariffRepositoryImpl(
-    ref.watch(tariffRepositoryImplementationProvider),
-  );
-});
+      return CurrentTariffRepositoryImpl(
+        ref.watch(tariffRepositoryImplementationProvider),
+      );
+    });

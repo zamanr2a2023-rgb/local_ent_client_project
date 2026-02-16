@@ -7,8 +7,8 @@ import '../repositories/pricing_schedule_repository_impl.dart';
 
 final pricingScheduleRepositoryImplementationProvider =
     Provider<PricingScheduleRepository>((ref) {
-  return PricingScheduleRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    const PricingScheduleFirestoreMapper(),
-  );
-});
+      return PricingScheduleRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        const PricingScheduleFirestoreMapper(),
+      );
+    });

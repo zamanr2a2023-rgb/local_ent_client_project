@@ -24,7 +24,11 @@ class FirestoreValidationBuilder {
     );
   }
 
-  void requireString(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void requireString(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     final isValid = allowFieldValue
         ? _validator.isStringOrFieldValue(value)
@@ -34,7 +38,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void optionalString(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void optionalString(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     if (value == null) {
       return;
@@ -64,7 +72,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void requireBool(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void requireBool(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     final isValid = allowFieldValue
         ? _validator.isBoolOrFieldValue(value)
@@ -74,7 +86,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void optionalBool(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void optionalBool(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     if (value == null) {
       return;
@@ -87,7 +103,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void requireNum(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void requireNum(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     final isValid = allowFieldValue
         ? _validator.isNumOrFieldValue(value)
@@ -97,7 +117,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void optionalNum(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void optionalNum(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     if (value == null) {
       return;
@@ -110,7 +134,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void requireInt(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void requireInt(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     final isValid = allowFieldValue
         ? _validator.isNumOrFieldValue(value)
@@ -120,7 +148,11 @@ class FirestoreValidationBuilder {
     }
   }
 
-  void optionalInt(Map<String, dynamic> data, String key, {bool allowFieldValue = false}) {
+  void optionalInt(
+    Map<String, dynamic> data,
+    String key, {
+    bool allowFieldValue = false,
+  }) {
     final value = data[key];
     if (value == null) {
       return;

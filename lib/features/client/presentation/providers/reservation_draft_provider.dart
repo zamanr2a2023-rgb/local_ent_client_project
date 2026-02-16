@@ -11,7 +11,7 @@ import '../../domain/entities/transport_type.dart';
 
 class ReservationDraftController extends StateNotifier<ReservationDraft?> {
   ReservationDraftController()
-      : super(ReservationDraft(scheduledAt: DateTime.now()));
+    : super(ReservationDraft(scheduledAt: DateTime.now()));
 
   void updateScheduledAt(DateTime scheduledAt) {
     final current = state;
@@ -97,7 +97,10 @@ class ReservationDraftController extends StateNotifier<ReservationDraft?> {
   }
 }
 
-final reservationDraftProvider = StateNotifierProvider.autoDispose<
-    ReservationDraftController, ReservationDraft?>((ref) {
-  return ReservationDraftController();
-});
+final reservationDraftProvider =
+    StateNotifierProvider.autoDispose<
+      ReservationDraftController,
+      ReservationDraft?
+    >((ref) {
+      return ReservationDraftController();
+    });

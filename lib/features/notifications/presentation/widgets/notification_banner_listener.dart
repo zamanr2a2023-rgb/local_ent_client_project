@@ -7,7 +7,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/notification_event.dart';
 import '../../domain/entities/notification_event_type.dart';
-import '../../domain/providers/notification_domain_providers.dart';
+import '../../application/providers/notification_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 
 class NotificationBannerListener extends ConsumerStatefulWidget {

@@ -1,5 +1,1 @@
-enum TripCancellationActor {
-  client,
-  driver,
-  system,
-}
+enum TripCancellationActor { client, driver, support, system }

@@ -4,11 +4,11 @@ import 'dart:developer' as developer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../trips/domain/entities/trip.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/is_active_trip_state.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_client.dart';
 import '../../../trips/domain/usecases/watch_trip_by_id.dart';
@@ -22,12 +22,12 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     required GetCurrentUserId getCurrentUserId,
     required CurrentTripController Function() getCurrentTripController,
     required IsActiveTripState isActiveTripState,
-  })  : _watchActiveTripForClient = watchActiveTripForClient,
-        _watchTripById = watchTripById,
-        _getCurrentUserId = getCurrentUserId,
-        _getCurrentTripController = getCurrentTripController,
-        _isActiveTripState = isActiveTripState,
-        super(const AsyncValue.loading()) {
+  }) : _watchActiveTripForClient = watchActiveTripForClient,
+       _watchTripById = watchTripById,
+       _getCurrentUserId = getCurrentUserId,
+       _getCurrentTripController = getCurrentTripController,
+       _isActiveTripState = isActiveTripState,
+       super(const AsyncValue.loading()) {
     WidgetsBinding.instance.addObserver(this);
     _subscribe();
   }
@@ -60,7 +60,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     _subscription?.cancel();
     _subscription = _watchActiveTripForClient(clientId).listen(
       _handleActiveTripUpdate,
-      onError: (error, stackTrace) {
+      onError: (Object error, StackTrace stackTrace) {
         developer.log(
           'Erro ao observar viagem ativa do cliente: $error',
           name: 'ClientActiveTripController',
@@ -115,7 +115,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     _tripDetailsSubscription?.cancel();
     _tripDetailsSubscription = _watchTripById(tripId).listen(
       _handleTripDetailsUpdate,
-      onError: (error, stackTrace) {
+      onError: (Object error, StackTrace stackTrace) {
         developer.log(
           'Erro ao observar detalhes da viagem $tripId: $error',
           name: 'ClientActiveTripController',
@@ -205,14 +205,17 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
   }
 }
 
-final clientActiveTripProvider = StateNotifierProvider.autoDispose<
-    ClientActiveTripController, AsyncValue<Trip?>>((ref) {
-  ref.watch(authStatusProvider);
-  return ClientActiveTripController(
-    watchActiveTripForClient: ref.watch(watchActiveTripForClientProvider),
-    watchTripById: ref.watch(watchTripByIdProvider),
-    getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-    getCurrentTripController: () => ref.read(currentTripProvider.notifier),
-    isActiveTripState: ref.watch(isActiveTripStateProvider),
-  );
-});
+final clientActiveTripProvider =
+    StateNotifierProvider.autoDispose<
+      ClientActiveTripController,
+      AsyncValue<Trip?>
+    >((ref) {
+      ref.watch(authStatusProvider);
+      return ClientActiveTripController(
+        watchActiveTripForClient: ref.watch(watchActiveTripForClientProvider),
+        watchTripById: ref.watch(watchTripByIdProvider),
+        getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+        getCurrentTripController: () => ref.read(currentTripProvider.notifier),
+        isActiveTripState: ref.watch(isActiveTripStateProvider),
+      );
+    });

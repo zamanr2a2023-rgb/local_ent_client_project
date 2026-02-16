@@ -10,11 +10,11 @@ import '../repositories/trip_assignment_repository_impl.dart';
 
 final tripAssignmentRepositoryImplementationProvider =
     Provider<TripAssignmentRepository>((ref) {
-  return TripAssignmentRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    ref.watch(realtimeDbServiceProvider),
-    const TripFirestoreMapper(),
-    const TripEventFirestoreMapper(),
-    const TripStateMachine(),
-  );
-});
+      return TripAssignmentRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        ref.watch(realtimeDbServiceProvider),
+        const TripFirestoreMapper(),
+        const TripEventFirestoreMapper(),
+        const TripStateMachine(),
+      );
+    });

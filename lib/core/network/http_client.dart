@@ -4,8 +4,8 @@ class HttpClient {
   HttpClient({
     http.Client? client,
     Duration timeout = const Duration(seconds: 12),
-  })  : _client = client ?? http.Client(),
-        _timeout = timeout;
+  }) : _client = client ?? http.Client(),
+       _timeout = timeout;
 
   final http.Client _client;
   final Duration _timeout;

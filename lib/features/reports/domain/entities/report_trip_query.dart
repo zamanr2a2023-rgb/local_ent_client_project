@@ -16,14 +16,6 @@ class ReportTripCursor {
 }
 
 class ReportTripQuery {
-  const ReportTripQuery._({
-    required this.dateRange,
-    required this.dateField,
-    required this.cursor,
-    required this.pageSize,
-    required this.maxRecords,
-  });
-
   factory ReportTripQuery({
     required ReportDateRange dateRange,
     ReportTripDateField dateField = ReportTripDateField.startedAt,
@@ -35,8 +27,8 @@ class ReportTripQuery {
     final normalizedMax = maxRecords <= 0
         ? boundedPageSize
         : maxRecords < boundedPageSize
-            ? boundedPageSize
-            : maxRecords;
+        ? boundedPageSize
+        : maxRecords;
     return ReportTripQuery._(
       dateRange: dateRange,
       dateField: dateField,
@@ -45,6 +37,13 @@ class ReportTripQuery {
       maxRecords: normalizedMax,
     );
   }
+  const ReportTripQuery._({
+    required this.dateRange,
+    required this.dateField,
+    required this.cursor,
+    required this.pageSize,
+    required this.maxRecords,
+  });
 
   static const int minPageSize = 1;
   static const int maxPageSize = 500;

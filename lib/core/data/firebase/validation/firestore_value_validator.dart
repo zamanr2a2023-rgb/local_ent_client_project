@@ -3,7 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class FirestoreValueValidator {
   bool isString(Object? value) => value is String;
 
-  bool isNonEmptyString(Object? value) => value is String && value.trim().isNotEmpty;
+  bool isNonEmptyString(Object? value) =>
+      value is String && value.trim().isNotEmpty;
 
   bool isBool(Object? value) => value is bool;
 

@@ -3,4 +3,5 @@ enum TripCancellationType {
   postArrival,
   noShow,
   driver,
+  supportCancel,
 }

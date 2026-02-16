@@ -2,11 +2,11 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/domain/entities/reservation_overview.dart';
 import '../../../trips/domain/exceptions/reservation_fetch_exceptions.dart';
-import '../../../trips/domain/providers/reservation_domain_providers.dart';
+import '../../../trips/application/providers/reservation_domain_providers.dart';
 import '../../../trips/domain/usecases/build_reservation_overview.dart';
 import '../../../trips/domain/usecases/get_client_reservations.dart';
 
@@ -45,13 +45,13 @@ class ReservationOverviewController
     this._buildOverview,
     this._getCurrentUserId,
   ) : super(
-          const ReservationOverviewState(
-            isLoading: false,
-            upcoming: <ReservationOverview>[],
-            past: <ReservationOverview>[],
-            errorMessage: null,
-          ),
-        );
+        const ReservationOverviewState(
+          isLoading: false,
+          upcoming: <ReservationOverview>[],
+          past: <ReservationOverview>[],
+          errorMessage: null,
+        ),
+      );
 
   final GetClientReservations _getClientReservations;
   final BuildReservationOverview _buildOverview;
@@ -107,11 +107,14 @@ class ReservationOverviewController
   }
 }
 
-final reservationOverviewProvider = StateNotifierProvider.autoDispose<
-    ReservationOverviewController, ReservationOverviewState>((ref) {
-  return ReservationOverviewController(
-    ref.watch(getClientReservationsProvider),
-    ref.watch(buildReservationOverviewProvider),
-    ref.watch(getCurrentUserIdProvider),
-  )..load();
-});
+final reservationOverviewProvider =
+    StateNotifierProvider.autoDispose<
+      ReservationOverviewController,
+      ReservationOverviewState
+    >((ref) {
+      return ReservationOverviewController(
+        ref.watch(getClientReservationsProvider),
+        ref.watch(buildReservationOverviewProvider),
+        ref.watch(getCurrentUserIdProvider),
+      )..load();
+    });

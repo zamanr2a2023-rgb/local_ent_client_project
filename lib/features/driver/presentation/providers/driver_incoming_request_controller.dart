@@ -4,13 +4,13 @@ import 'dart:developer' as developer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../auth/domain/usecases/watch_auth_status.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/accept_assigned_trip.dart';
 import '../../../trips/domain/usecases/decline_assigned_trip.dart';
 import '../../../trips/domain/usecases/get_trip_route.dart';
@@ -82,8 +82,8 @@ class DriverIncomingRequestController
     required this.declineAssignedTrip,
     required this.isAssignmentWindowOpen,
     Clock? clock,
-  })  : clock = clock ?? SystemClock(),
-        super(DriverIncomingRequestState.initial()) {
+  }) : clock = clock ?? SystemClock(),
+       super(DriverIncomingRequestState.initial()) {
     _listenToAuthChanges();
   }
 
@@ -303,16 +303,21 @@ class DriverIncomingRequestController
   }
 }
 
-final driverIncomingRequestControllerProvider = StateNotifierProvider<
-    DriverIncomingRequestController, DriverIncomingRequestState>((ref) {
-  return DriverIncomingRequestController(
-    getCurrentUserId: ref.watch(getCurrentUserIdProvider),
-    watchAuthStatus: ref.watch(watchAuthStatusProvider),
-    watchIncomingTripForDriver: ref.watch(watchIncomingTripForDriverProvider),
-    getTripRoute: ref.watch(getTripRouteProvider),
-    acceptAssignedTrip: ref.watch(acceptAssignedTripProvider),
-    declineAssignedTrip: ref.watch(declineAssignedTripProvider),
-    isAssignmentWindowOpen: ref.watch(isAssignmentWindowOpenProvider),
-    clock: ref.watch(clockProvider),
-  );
-});
+final driverIncomingRequestControllerProvider =
+    StateNotifierProvider<
+      DriverIncomingRequestController,
+      DriverIncomingRequestState
+    >((ref) {
+      return DriverIncomingRequestController(
+        getCurrentUserId: ref.watch(getCurrentUserIdProvider),
+        watchAuthStatus: ref.watch(watchAuthStatusProvider),
+        watchIncomingTripForDriver: ref.watch(
+          watchIncomingTripForDriverProvider,
+        ),
+        getTripRoute: ref.watch(getTripRouteProvider),
+        acceptAssignedTrip: ref.watch(acceptAssignedTripProvider),
+        declineAssignedTrip: ref.watch(declineAssignedTripProvider),
+        isAssignmentWindowOpen: ref.watch(isAssignmentWindowOpenProvider),
+        clock: ref.watch(clockProvider),
+      );
+    });

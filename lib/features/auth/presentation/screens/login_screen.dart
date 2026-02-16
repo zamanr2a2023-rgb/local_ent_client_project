@@ -39,8 +39,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _navigateToForgotPassword(BuildContext context) {
-    developer.log('A navegar para recuperação de palavra-passe.',
-        name: 'LoginScreen');
+    developer.log(
+      'A navegar para recuperação de palavra-passe.',
+      name: 'LoginScreen',
+    );
     Navigator.of(context).pushNamed('/forgot-password');
   }
 
@@ -89,8 +91,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final formController = ref.read(loginFormControllerProvider.notifier);
     final isLoading = formState.isLoading;
 
-    ref.listen<AuthFormState>(loginFormControllerProvider,
-        (previous, next) {
+    ref.listen<AuthFormState>(loginFormControllerProvider, (previous, next) {
       if (previous?.status == AuthFormStatus.success ||
           next.status != AuthFormStatus.success) {
         return;
@@ -167,8 +168,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: AppPrimaryButton(
                     label: isLoading ? l10n.loginLoading : l10n.loginSubmit,
                     onPressed: () {
-                      developer.log('Submeter formulário de login.',
-                          name: 'LoginScreen');
+                      developer.log(
+                        'Submeter formulário de login.',
+                        name: 'LoginScreen',
+                      );
                       formController.submit(
                         email: _emailController.text,
                         password: _passwordController.text,

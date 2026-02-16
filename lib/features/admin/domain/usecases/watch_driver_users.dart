@@ -1,6 +1,5 @@
 import 'dart:developer' as developer;
 
-import '../../../auth/domain/entities/profile_role.dart';
 import '../entities/admin_user.dart';
 import '../repositories/admin_users_repository.dart';
 
@@ -14,10 +13,6 @@ class WatchDriverUsers {
       'A subscrever lista de motoristas para alertas.',
       name: 'WatchDriverUsers',
     );
-    return _repository.watchUsers().map(
-          (users) => users
-              .where((user) => user.role == ProfileRole.driver)
-              .toList(growable: false),
-        );
+    return _repository.watchDriverUsers();
   }
 }

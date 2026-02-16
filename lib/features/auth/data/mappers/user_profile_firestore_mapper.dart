@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/profile_role.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/exceptions/user_profile_exceptions.dart';
@@ -7,10 +8,7 @@ import '../../domain/exceptions/user_profile_exceptions.dart';
 class UserProfileFirestoreMapper {
   const UserProfileFirestoreMapper();
 
-  UserProfile fromJson(
-    Map<String, dynamic> json, {
-    required String uid,
-  }) {
+  UserProfile fromJson(Map<String, dynamic> json, {required String uid}) {
     final roleValue = json['role'];
     final role = _mapRole(roleValue);
     final createdAt = _mapCreatedAt(json['createdAt']);
@@ -22,13 +20,18 @@ class UserProfileFirestoreMapper {
       phone: json['phone'] as String? ?? '',
       photoUrl: json['photoUrl'] as String?,
       isActive: json['isActive'] as bool? ?? false,
-      discountPercentGlobal:
-          (json['discountPercentGlobal'] as num?)?.toDouble(),
-      discountPercentByTime:
-          (json['discountPercentByTime'] as num?)?.toDouble(),
-      discountPercentByDistance:
-          (json['discountPercentByDistance'] as num?)?.toDouble(),
-      discountFixedCents: json['discountFixedCents'] as int?,
+      discountPercentGlobal: (json['discountPercentGlobal'] as num?)
+          ?.toDouble(),
+      discountPercentByTime: (json['discountPercentByTime'] as num?)
+          ?.toDouble(),
+      discountPercentByDistance: (json['discountPercentByDistance'] as num?)
+          ?.toDouble(),
+      discountFixed: json['discountFixed'] == null
+          ? null
+          : Money.fromJson(
+              json['discountFixed'],
+              fieldName: 'discountFixed',
+            ),
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -46,8 +49,8 @@ class UserProfileFirestoreMapper {
         'discountPercentByTime': profile.discountPercentByTime,
       if (profile.discountPercentByDistance != null)
         'discountPercentByDistance': profile.discountPercentByDistance,
-      if (profile.discountFixedCents != null)
-        'discountFixedCents': profile.discountFixedCents,
+      if (profile.discountFixed != null)
+        'discountFixed': profile.discountFixed!.toJson(),
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -65,8 +68,8 @@ class UserProfileFirestoreMapper {
         'discountPercentByTime': profile.discountPercentByTime,
       if (profile.discountPercentByDistance != null)
         'discountPercentByDistance': profile.discountPercentByDistance,
-      if (profile.discountFixedCents != null)
-        'discountFixedCents': profile.discountFixedCents,
+      if (profile.discountFixed != null)
+        'discountFixed': profile.discountFixed!.toJson(),
       if (profile.createdAt != null)
         'createdAt': Timestamp.fromDate(profile.createdAt!),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -80,6 +83,8 @@ class UserProfileFirestoreMapper {
         return ProfileRole.client;
       case 'driver':
         return ProfileRole.driver;
+      case 'manager':
+        return ProfileRole.manager;
       case 'admin':
         return ProfileRole.admin;
       default:
@@ -106,6 +111,8 @@ class UserProfileFirestoreMapper {
         return 'client';
       case ProfileRole.driver:
         return 'driver';
+      case ProfileRole.manager:
+        return 'manager';
       case ProfileRole.admin:
         return 'admin';
     }

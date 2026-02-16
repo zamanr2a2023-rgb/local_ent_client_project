@@ -39,7 +39,8 @@ class ResolvePricingMultiplier {
     final matchedSchedule = _selectSchedule(schedules, tripStart);
     final baseCoefficient = matchedSchedule?.coefficient ?? 1.0;
     final specialDay = await _specialDayRepository.fetchSpecialDay(tripStart);
-    final appliedCoefficient = specialDay?.coefficientOverride ?? baseCoefficient;
+    final appliedCoefficient =
+        specialDay?.coefficientOverride ?? baseCoefficient;
     if (matchedSchedule == null) {
       developer.log(
         'Nenhum horário encontrado. A usar coeficiente base 1.0.',

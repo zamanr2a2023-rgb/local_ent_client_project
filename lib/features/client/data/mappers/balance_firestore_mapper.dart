@@ -1,33 +1,30 @@
-import 'dart:developer' as developer;
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/balance.dart';
 
 class BalanceFirestoreMapper {
   const BalanceFirestoreMapper();
 
   Balance fromJson(Map<String, dynamic> json, {required String clientId}) {
-    final debtLimitCents =
-        _readIntOrDefault(json, 'debtLimitCents', defaultValue: -2000);
-    if (!json.containsKey('debtLimitCents')) {
-      developer.log(
-        'debtLimitCents em falta para $clientId. A usar valor por omissão.',
-        name: 'BalanceFirestoreMapper',
-      );
-    }
+    final balance = Money.fromJson(json['balance'], fieldName: 'balance');
+    final debtLimit = Money.fromJson(json['debtLimit'], fieldName: 'debtLimit');
+    balance.assertSameCurrency(
+      debtLimit,
+      operation: 'balance_schema_validation',
+    );
     return Balance(
       clientId: clientId,
-      balanceCents: _requireInt(json, 'balanceCents'),
-      debtLimitCents: debtLimitCents,
+      balance: balance,
+      debtLimit: debtLimit,
       updatedAt: _mapDate(json['updatedAt']),
     );
   }
 
   Map<String, dynamic> toUpdateJson(Balance balance) {
     return {
-      'balanceCents': balance.balanceCents,
-      'debtLimitCents': balance.debtLimitCents,
+      'balance': balance.balance.toJson(),
+      'debtLimit': balance.debtLimit.toJson(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -43,31 +40,5 @@ class BalanceFirestoreMapper {
       return DateTime.tryParse(value);
     }
     return null;
-  }
-
-  int _requireInt(Map<String, dynamic> json, String key) {
-    final value = json[key];
-    if (value is int) {
-      return value;
-    }
-    if (value is num) {
-      return value.round();
-    }
-    throw StateError('$key inválido no saldo.');
-  }
-
-  int _readIntOrDefault(
-    Map<String, dynamic> json,
-    String key, {
-    required int defaultValue,
-  }) {
-    final value = json[key];
-    if (value is int) {
-      return value;
-    }
-    if (value is num) {
-      return value.round();
-    }
-    return defaultValue;
   }
 }

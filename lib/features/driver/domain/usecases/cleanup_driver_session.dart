@@ -10,9 +10,9 @@ class CleanupDriverSession {
     required DriverStatusStore statusStore,
     required DriverLocationRepository locationRepository,
     required DriverLocationSharingCoordinator locationSharingCoordinator,
-  })  : _statusStore = statusStore,
-        _locationRepository = locationRepository,
-        _locationSharingCoordinator = locationSharingCoordinator;
+  }) : _statusStore = statusStore,
+       _locationRepository = locationRepository,
+       _locationSharingCoordinator = locationSharingCoordinator;
 
   final DriverStatusStore _statusStore;
   final DriverLocationRepository _locationRepository;

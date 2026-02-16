@@ -1,22 +1,8 @@
-# Plano de migração para Money `{amountMinor, currency}`
+# DEPRECATED — do not use
 
-1. **Preparação**
-   - Definir `settings/global.operationCurrency` (ex.: `EUR`).
-   - Deploy de backend com validações que exigem `currency` explícita.
+Este documento foi descontinuado e movido para `docs/_archive/money_migration_plan.md`.
 
-2. **Migração idempotente**
-   - Executar `scripts/migrate_money_fields.ts`.
-   - O script só escreve campos novos quando ainda não existem.
-   - O script não remove campos legados `*Cents`, permitindo rollback controlado.
-
-3. **Auditoria**
-   - Qualquer alteração a `settings/global.operationCurrency` gera entrada em `audit` com `actionType=operation_currency_update`.
-   - O script grava `before/after` para rastreabilidade.
-
-4. **Validação pós-migração**
-   - Confirmar que documentos críticos (`balances`, `tariffs`, `trips`) têm objetos `money` com moeda explícita.
-   - Confirmar ausência de novos writes com payload sem `currency`.
-
-5. **Limpeza**
-   - Remover leitura de `*Cents` após janela de estabilização.
-   - Executar backfill final e eliminar campos legados.
+Use como fonte oficial:
+- `docs/adr/0003-money-contract-and-minor-units.md`
+- `docs/source_of_truth/pricing.md`
+- `docs/source_of_truth/balances.md`

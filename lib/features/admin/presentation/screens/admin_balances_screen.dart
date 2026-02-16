@@ -163,22 +163,23 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                 AppLocalizations.of(context),
                 state.error,
               ),
-              onSubmit: ({
-                required String amountText,
-                required String reason,
-                required bool isCredit,
-              }) {
-                return ref
-                    .read(
-                      adminBalanceAdjustmentControllerProvider.notifier,
-                    )
-                    .submitAdjustment(
-                      clientId: summary.profile.id,
-                      amountText: amountText,
-                      reason: reason,
-                      isCredit: isCredit,
-                    );
-              },
+              onSubmit:
+                  ({
+                    required String amountText,
+                    required String reason,
+                    required bool isCredit,
+                  }) {
+                    return ref
+                        .read(
+                          adminBalanceAdjustmentControllerProvider.notifier,
+                        )
+                        .submitAdjustment(
+                          clientId: summary.profile.id,
+                          amountText: amountText,
+                          reason: reason,
+                          isCredit: isCredit,
+                        );
+                  },
             );
           },
         );

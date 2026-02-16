@@ -56,7 +56,8 @@ class ShouldRequestRouteUpdate {
     final toLat = _toRadians(to.latitude);
     final deltaLat = _toRadians(to.latitude - from.latitude);
     final deltaLon = _toRadians(to.longitude - from.longitude);
-    final a = math.sin(deltaLat / 2) * math.sin(deltaLat / 2) +
+    final a =
+        math.sin(deltaLat / 2) * math.sin(deltaLat / 2) +
         math.cos(fromLat) *
             math.cos(toLat) *
             math.sin(deltaLon / 2) *

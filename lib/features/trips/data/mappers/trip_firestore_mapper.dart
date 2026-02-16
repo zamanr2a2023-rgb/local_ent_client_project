@@ -23,6 +23,7 @@ import '../../domain/entities/trip_discount_breakdown.dart';
 import '../../domain/entities/trip_surcharge_request.dart';
 import '../../domain/entities/trip_surcharge_status.dart';
 import '../../domain/entities/trip_rating.dart';
+import '../../domain/entities/trip_client_support.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -48,6 +49,11 @@ class TripFirestoreMapper {
       receipt: _mapReceipt(json['receipt']),
       rating: _mapRating(json['rating']),
       unfulfilledReason: json['unfulfilledReason'] as String?,
+      supportNote: json['supportNote'] as String?,
+      supportStatus: json['supportStatus'] as String?,
+      supportUpdatedBy: json['supportUpdatedBy'] as String?,
+      supportUpdatedAt: _mapDate(json['supportUpdatedAt']),
+      clientSupport: _mapClientSupport(json['clientSupport']),
     );
   }
 
@@ -144,6 +150,19 @@ class TripFirestoreMapper {
     return null;
   }
 
+  TripClientSupport? _mapClientSupport(Object? value) {
+    if (value is! Map) {
+      return null;
+    }
+    final map = Map<String, dynamic>.from(value);
+    final displayName = (map['displayName'] as String?)?.trim() ?? '';
+    final phone = (map['phone'] as String?)?.trim() ?? '';
+    if (displayName.isEmpty && phone.isEmpty) {
+      return null;
+    }
+    return TripClientSupport(displayName: displayName, phone: phone);
+  }
+
   Map<String, dynamic> _userSummaryToJson(TripUserSummary summary) {
     return {
       'displayName': summary.displayName,
@@ -215,7 +234,7 @@ class TripFirestoreMapper {
       totalMinutes: _requireInt(map, 'totalMinutes'),
       totalWaitMinutes: _requireInt(map, 'totalWaitMinutes'),
       totalDistanceKm: _requireDouble(map, 'totalDistanceKm'),
-      estimatedCostCents: _requireInt(map, 'estimatedCostCents'),
+      estimatedCostMinor: _requireInt(map, 'estimatedCostMinor'),
       activeMultiplierId: map['activeMultiplierId'] as String?,
       lastUpdatedAt: _mapDate(map['lastUpdatedAt']),
     );
@@ -292,7 +311,7 @@ class TripFirestoreMapper {
     return TripCancellationInfo(
       actor: _mapCancellationActor(map['actor']),
       type: _mapCancellationType(map['type']),
-      feeCents: _requireInt(map, 'feeCents'),
+      fee: Money.fromJson(map['fee'], fieldName: 'cancellation.fee'),
       reason: map['reason'] as String?,
     );
   }
@@ -322,7 +341,7 @@ class TripFirestoreMapper {
       'totalMinutes': snapshot.totalMinutes,
       'totalWaitMinutes': snapshot.totalWaitMinutes,
       'totalDistanceKm': snapshot.totalDistanceKm,
-      'estimatedCostCents': snapshot.estimatedCostCents,
+      'estimatedCostMinor': snapshot.estimatedCostMinor,
       if (snapshot.activeMultiplierId != null)
         'activeMultiplierId': snapshot.activeMultiplierId,
       if (snapshot.lastUpdatedAt != null)
@@ -343,34 +362,34 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return null;
     }
-    final baseCents = value['baseCents'] as int? ?? 0;
-    final distanceCents = value['distanceCents'] as int? ?? 0;
-    final timeCents = value['timeCents'] as int? ?? 0;
-    final waitCents = value['waitCents'] as int? ?? 0;
-    final penaltiesCents = value['penaltiesCents'] as int? ?? 0;
-    final surchargeCents = value['surchargeCents'] as int? ?? 0;
-    final subtotalCents = value['subtotalCents'] as int? ?? 0;
-    final discountCents = value['discountCents'] as int? ?? 0;
+    final baseMinor = value['baseMinor'] as int? ?? 0;
+    final distanceMinor = value['distanceMinor'] as int? ?? 0;
+    final timeMinor = value['timeMinor'] as int? ?? 0;
+    final waitMinor = value['waitMinor'] as int? ?? 0;
+    final penaltiesMinor = value['penaltiesMinor'] as int? ?? 0;
+    final surchargeMinor = value['surchargeMinor'] as int? ?? 0;
+    final subtotalMinor = value['subtotalMinor'] as int? ?? 0;
+    final discountMinor = value['discountMinor'] as int? ?? 0;
     final multiplierValue = (value['multiplierValue'] as num?)?.toDouble() ?? 1;
-    final multiplierChargeCents = value['multiplierChargeCents'] as int? ?? 0;
-    final totalCents = value['totalCents'] as int? ?? 0;
+    final multiplierChargeMinor = value['multiplierChargeMinor'] as int? ?? 0;
+    final totalMinor = value['totalMinor'] as int? ?? 0;
     final totalDistanceKm = (value['totalDistanceKm'] as num?)?.toDouble() ?? 0;
     final totalMinutes = value['totalMinutes'] as int? ?? 0;
     final totalWaitMinutes = value['totalWaitMinutes'] as int? ?? 0;
     final hasMeteringData = value['hasMeteringData'] as bool? ?? false;
     final discountBreakdown = _mapDiscountBreakdown(value['discountBreakdown']);
     return TripReceipt(
-      baseCents: baseCents,
-      distanceChargeCents: distanceCents,
-      timeChargeCents: timeCents,
-      waitChargeCents: waitCents,
-      penaltiesCents: penaltiesCents,
-      surchargeCents: surchargeCents,
-      subtotalCents: subtotalCents,
-      discountCents: discountCents,
+      baseMinor: baseMinor,
+      distanceChargeMinor: distanceMinor,
+      timeChargeMinor: timeMinor,
+      waitChargeMinor: waitMinor,
+      penaltiesMinor: penaltiesMinor,
+      surchargeMinor: surchargeMinor,
+      subtotalMinor: subtotalMinor,
+      discountMinor: discountMinor,
       multiplier: multiplierValue,
-      multiplierChargeCents: multiplierChargeCents,
-      totalCents: totalCents,
+      multiplierChargeMinor: multiplierChargeMinor,
+      totalMinor: totalMinor,
       totalDistanceKm: totalDistanceKm,
       totalMinutes: totalMinutes,
       totalWaitMinutes: totalWaitMinutes,
@@ -428,13 +447,13 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return const TripSurchargeRequest.none();
     }
+    final amount = value['amount'];
+    if (amount == null) {
+      throw StateError('manualSurcharge.amount inválido.');
+    }
     return TripSurchargeRequest(
       status: _mapSurchargeStatus(value['status']),
-      amount: Money.fromJson(
-        value['amount'] ??
-            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
-        fieldName: 'manualSurcharge.amount',
-      ),
+      amount: Money.fromJson(amount, fieldName: 'manualSurcharge.amount'),
       reason: value['reason'] as String?,
       requestedAt: _mapDate(value['requestedAt']),
       respondedAt: _mapDate(value['respondedAt']),
@@ -473,13 +492,13 @@ class TripFirestoreMapper {
           ?.toDouble(),
       discountPercentByDistance: (value['discountPercentByDistance'] as num?)
           ?.toDouble(),
-      discountFixedCents: value['discountFixedCents'] as int?,
-      discountGlobalCents: value['discountGlobalCents'] as int? ?? 0,
-      discountTimeCents: value['discountTimeCents'] as int? ?? 0,
-      discountDistanceCents: value['discountDistanceCents'] as int? ?? 0,
-      discountFixedCentsApplied:
-          value['discountFixedCentsApplied'] as int? ?? 0,
-      discountTotalCents: value['discountTotalCents'] as int? ?? 0,
+      discountFixedMinor: value['discountFixedMinor'] as int?,
+      discountGlobalMinor: value['discountGlobalMinor'] as int? ?? 0,
+      discountTimeMinor: value['discountTimeMinor'] as int? ?? 0,
+      discountDistanceMinor: value['discountDistanceMinor'] as int? ?? 0,
+      discountFixedMinorApplied:
+          value['discountFixedMinorApplied'] as int? ?? 0,
+      discountTotalMinor: value['discountTotalMinor'] as int? ?? 0,
     );
   }
 
@@ -574,6 +593,8 @@ class TripFirestoreMapper {
     switch (raw) {
       case 'DRIVER':
         return TripCancellationActor.driver;
+      case 'SUPPORT':
+        return TripCancellationActor.support;
       case 'SYSTEM':
         return TripCancellationActor.system;
       case 'CLIENT':
@@ -593,6 +614,8 @@ class TripFirestoreMapper {
         return TripCancellationType.noShow;
       case 'DRIVER':
         return TripCancellationType.driver;
+      case 'SUPPORT_CANCEL':
+        return TripCancellationType.supportCancel;
     }
     throw StateError('cancellation.type inválido: $value');
   }
@@ -603,6 +626,8 @@ class TripFirestoreMapper {
         return 'CLIENT';
       case TripCancellationActor.driver:
         return 'DRIVER';
+      case TripCancellationActor.support:
+        return 'SUPPORT';
       case TripCancellationActor.system:
         return 'SYSTEM';
     }
@@ -618,6 +643,8 @@ class TripFirestoreMapper {
         return 'NO_SHOW';
       case TripCancellationType.driver:
         return 'DRIVER';
+      case TripCancellationType.supportCancel:
+        return 'SUPPORT_CANCEL';
     }
   }
 

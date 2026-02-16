@@ -24,7 +24,7 @@ import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../providers/driver_incoming_request_controller.dart';
@@ -109,7 +109,7 @@ class DriverHomeScreen extends ConsumerWidget {
     }
 
     if (state.errorType == DriverHomeErrorType.missingDriverId &&
-        authStatus?.isAvailable == true) {
+        (authStatus?.isAvailable ?? false)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.refresh();
       });

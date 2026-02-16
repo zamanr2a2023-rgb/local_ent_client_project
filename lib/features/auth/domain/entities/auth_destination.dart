@@ -1,6 +1,1 @@
-enum AuthDestination {
-  unauthenticated,
-  client,
-  driver,
-  admin,
-}
+enum AuthDestination { unauthenticated, client, driver, manager, admin }

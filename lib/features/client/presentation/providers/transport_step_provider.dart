@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/transport_type.dart';
-import '../../domain/providers/client_domain_providers.dart';
+import '../../application/providers/client_domain_providers.dart';
 import '../../domain/usecases/get_default_transport_type.dart';
 import '../../domain/usecases/get_transport_types.dart';
 
@@ -37,8 +37,7 @@ class TransportStepState {
       types: types ?? this.types,
       selectedType: selectedType ?? this.selectedType,
       fallbackType: fallbackType ?? this.fallbackType,
-      shouldApplyFallback:
-          shouldApplyFallback ?? this.shouldApplyFallback,
+      shouldApplyFallback: shouldApplyFallback ?? this.shouldApplyFallback,
       errorMessage: errorMessage,
     );
   }
@@ -49,15 +48,15 @@ class TransportStepController extends StateNotifier<TransportStepState> {
     this._getTransportTypes,
     this._getDefaultTransportType,
   ) : super(
-          const TransportStepState(
-            isLoading: false,
-            types: <TransportType>[],
-            selectedType: null,
-            fallbackType: null,
-            shouldApplyFallback: false,
-            errorMessage: null,
-          ),
-        );
+        const TransportStepState(
+          isLoading: false,
+          types: <TransportType>[],
+          selectedType: null,
+          fallbackType: null,
+          shouldApplyFallback: false,
+          errorMessage: null,
+        ),
+      );
 
   final GetTransportTypes _getTransportTypes;
   final GetDefaultTransportType _getDefaultTransportType;
@@ -71,8 +70,7 @@ class TransportStepController extends StateNotifier<TransportStepState> {
     final defaultType = await _getDefaultTransportType();
     try {
       final types = await _getTransportTypes();
-      final selection =
-          _resolveSelection(types, currentSelection, defaultType);
+      final selection = _resolveSelection(types, currentSelection, defaultType);
       final shouldApplyFallback = types.isEmpty;
       state = state.copyWith(
         isLoading: false,
@@ -135,10 +133,13 @@ class TransportStepController extends StateNotifier<TransportStepState> {
   }
 }
 
-final transportStepProvider = StateNotifierProvider.autoDispose<
-    TransportStepController, TransportStepState>((ref) {
-  return TransportStepController(
-    ref.watch(getTransportTypesProvider),
-    ref.watch(getDefaultTransportTypeProvider),
-  );
-});
+final transportStepProvider =
+    StateNotifierProvider.autoDispose<
+      TransportStepController,
+      TransportStepState
+    >((ref) {
+      return TransportStepController(
+        ref.watch(getTransportTypesProvider),
+        ref.watch(getDefaultTransportTypeProvider),
+      );
+    });

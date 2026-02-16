@@ -7,8 +7,8 @@ import '../repositories/user_profile_repository_impl.dart';
 
 final userProfileRepositoryImplementationProvider =
     Provider<UserProfileRepository>((ref) {
-  return UserProfileRepositoryImpl(
-    ref.watch(firestoreServiceProvider),
-    const UserProfileFirestoreMapper(),
-  );
-});
+      return UserProfileRepositoryImpl(
+        ref.watch(firestoreServiceProvider),
+        const UserProfileFirestoreMapper(),
+      );
+    });

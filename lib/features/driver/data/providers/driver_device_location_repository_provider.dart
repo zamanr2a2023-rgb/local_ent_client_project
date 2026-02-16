@@ -5,5 +5,5 @@ import '../repositories/driver_device_location_repository_impl.dart';
 
 final driverDeviceLocationRepositoryImplementationProvider =
     Provider<DriverDeviceLocationRepository>((ref) {
-  return DriverDeviceLocationRepositoryImpl();
-});
+      return DriverDeviceLocationRepositoryImpl();
+    });

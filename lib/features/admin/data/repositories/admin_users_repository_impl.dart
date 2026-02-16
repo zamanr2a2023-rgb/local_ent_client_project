@@ -57,6 +57,26 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   }
 
   @override
+  Stream<List<AdminUser>> watchDriverUsers() {
+    developer.log(
+      'A observar apenas motoristas.',
+      name: 'AdminUsersRepositoryImpl',
+    );
+    final usersStream = _firestoreService.streamCollection(
+      path: 'users',
+      queryBuilder: (collection) =>
+          collection.where('role', isEqualTo: 'driver'),
+      fromFirestore: _mapper.fromJson,
+    );
+    final driverStatusStream = _firestoreService.streamCollection(
+      path: 'driverStatus',
+      queryBuilder: (collection) => collection,
+      fromFirestore: _mapDriverAvailability,
+    );
+    return _combineUsersAndDriverStatus(usersStream, driverStatusStream);
+  }
+
+  @override
   Future<String> createUser(AdminUserDraft draft) async {
     developer.log(
       'A criar utilizador ${draft.email}.',
@@ -83,12 +103,16 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         );
         batch.set(userRef, userPayload);
         if (draft.role == ProfileRole.client) {
-          final balanceRef = _firestoreService.document(
-            'balances/${user.uid}',
-          );
+          final balanceRef = _firestoreService.document('balances/${user.uid}');
           final balancePayload = {
-            'balance': const Money(amountMinor: 0, currency: CurrencyCode.eur).toJson(),
-            'debtLimit': Money(amountMinor: _defaultDebtLimitMinor, currency: CurrencyCode.eur).toJson(),
+            'balance': const Money(
+              amountMinor: 0,
+              currency: CurrencyCode.eur,
+            ).toJson(),
+            'debtLimit': Money(
+              amountMinor: _defaultDebtLimitMinor,
+              currency: CurrencyCode.eur,
+            ).toJson(),
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
           };
@@ -207,13 +231,12 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         <String, _DriverAvailabilitySnapshot>{};
     late StreamSubscription<List<AdminUser>> usersSubscription;
     late StreamSubscription<List<_DriverAvailabilitySnapshot>>
-        statusSubscription;
+    statusSubscription;
 
     void emit() {
       final merged = users.map((user) {
         final status = statuses[user.id];
-        final availability =
-            status?.availabilityEnabled ?? status?.isAvailable;
+        final availability = status?.availabilityEnabled ?? status?.isAvailable;
         return AdminUser(
           id: user.id,
           name: user.name,
@@ -222,8 +245,9 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
           isActive: user.isActive,
           email: user.email,
           photoUrl: user.photoUrl,
-          driverAvailability:
-              user.role == ProfileRole.driver ? availability : null,
+          driverAvailability: user.role == ProfileRole.driver
+              ? availability
+              : null,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         );
@@ -237,9 +261,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
         emit();
       });
       statusSubscription = statusStream.listen((event) {
-        statuses = {
-          for (final snapshot in event) snapshot.driverId: snapshot,
-        };
+        statuses = {for (final snapshot in event) snapshot.driverId: snapshot};
         emit();
       });
     };

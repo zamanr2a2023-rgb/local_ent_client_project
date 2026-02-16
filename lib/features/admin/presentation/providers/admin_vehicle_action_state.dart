@@ -16,9 +16,9 @@ class AdminVehicleActionState {
   });
 
   const AdminVehicleActionState.idle()
-      : status = AdminVehicleActionStatus.idle,
-        error = null,
-        action = null;
+    : status = AdminVehicleActionStatus.idle,
+      error = null,
+      action = null;
 
   bool get isLoading => status == AdminVehicleActionStatus.loading;
 

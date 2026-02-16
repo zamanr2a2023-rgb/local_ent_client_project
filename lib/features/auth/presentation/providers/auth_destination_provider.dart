@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/auth_destination.dart';
-import '../../domain/providers/auth_domain_providers.dart';
+import '../../application/providers/auth_domain_providers.dart';
 import 'auth_status_provider.dart';
 
 final authDestinationProvider = Provider<AsyncValue<AuthDestination>>((ref) {

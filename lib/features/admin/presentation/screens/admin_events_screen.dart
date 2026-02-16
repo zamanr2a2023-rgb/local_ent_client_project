@@ -25,8 +25,7 @@ class AdminEventsScreen extends ConsumerStatefulWidget {
 class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
-  ScheduledEventTargetType _targetType =
-      ScheduledEventTargetType.broadcast;
+  ScheduledEventTargetType _targetType = ScheduledEventTargetType.broadcast;
   String? _selectedDriverId;
   DateTime _scheduledAt = DateTime.now().add(const Duration(hours: 1));
 
@@ -142,7 +141,9 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
       name: 'AdminEventsScreen',
     );
     final focusScope = FocusScope.of(context);
-    await ref.read(adminEventActionControllerProvider.notifier).createEvent(
+    await ref
+        .read(adminEventActionControllerProvider.notifier)
+        .createEvent(
           targetType: _targetType,
           targetId: _selectedDriverId,
           title: _titleController.text.trim(),
@@ -157,8 +158,11 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
     }
   }
 
-  void _showSnackBar(BuildContext context, String message,
-      {required bool isError}) {
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    required bool isError,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -343,13 +347,15 @@ class _SchedulePicker extends StatelessWidget {
       locale: Localizations.localeOf(context),
     );
     if (picked != null) {
-      onChanged(DateTime(
-        picked.year,
-        picked.month,
-        picked.day,
-        scheduledAt.hour,
-        scheduledAt.minute,
-      ));
+      onChanged(
+        DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          scheduledAt.hour,
+          scheduledAt.minute,
+        ),
+      );
     }
   }
 
@@ -359,13 +365,15 @@ class _SchedulePicker extends StatelessWidget {
       initialTime: TimeOfDay.fromDateTime(scheduledAt),
     );
     if (picked != null) {
-      onChanged(DateTime(
-        scheduledAt.year,
-        scheduledAt.month,
-        scheduledAt.day,
-        picked.hour,
-        picked.minute,
-      ));
+      onChanged(
+        DateTime(
+          scheduledAt.year,
+          scheduledAt.month,
+          scheduledAt.day,
+          picked.hour,
+          picked.minute,
+        ),
+      );
     }
   }
 }

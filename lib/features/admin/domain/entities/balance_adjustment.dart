@@ -17,7 +17,7 @@ class BalanceAdjustment {
   final String reason;
   final DateTime? createdAt;
 
-  int get deltaCents => delta.amountMinor;
+  int get deltaMinor => delta.amountMinor;
 
   double get deltaAmount => delta.amount;
 

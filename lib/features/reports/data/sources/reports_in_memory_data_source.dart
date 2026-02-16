@@ -30,10 +30,7 @@ class ReportsInMemoryDataSource implements ReportsDataSource {
     });
 
     final startIndex = _cursorStartIndex(filtered, query);
-    final pageRecords = filtered
-        .skip(startIndex)
-        .take(query.pageSize)
-        .toList();
+    final pageRecords = filtered.skip(startIndex).take(query.pageSize).toList();
     final hasMore = startIndex + pageRecords.length < filtered.length;
     final nextCursor = hasMore && pageRecords.isNotEmpty
         ? ReportTripCursor(
@@ -97,7 +94,7 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 3, 9, 10),
     duration: Duration(minutes: 35),
     distanceKm: 15.1,
-    totalCost: 28.0,
+    totalCost: 28,
     totalDebt: 0,
   ),
   ReportTripRecord(
@@ -153,7 +150,7 @@ final List<ReportTripRecord> _records = [
     duration: Duration(minutes: 50),
     distanceKm: 22.1,
     totalCost: 38.4,
-    totalDebt: 10.0,
+    totalDebt: 10,
   ),
   ReportTripRecord(
     id: 'T-1008',
@@ -175,7 +172,7 @@ final List<ReportTripRecord> _records = [
     duration: Duration(minutes: 26),
     distanceKm: 10.4,
     totalCost: 20.2,
-    totalDebt: 5.0,
+    totalDebt: 5,
   ),
   ReportTripRecord(
     id: 'T-1010',
@@ -218,7 +215,7 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 9, 9, 5),
     duration: Duration(minutes: 41),
     distanceKm: 18.3,
-    totalCost: 32.0,
+    totalCost: 32,
     totalDebt: 0,
   ),
   ReportTripRecord(

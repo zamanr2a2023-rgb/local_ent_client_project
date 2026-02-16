@@ -6,5 +6,5 @@ import '../repositories/driver_heartbeat_store_impl.dart';
 
 final driverHeartbeatStoreImplementationProvider =
     Provider<DriverHeartbeatStore>((ref) {
-  return DriverHeartbeatStoreImpl(ref.watch(firestoreServiceProvider));
-});
+      return DriverHeartbeatStoreImpl(ref.watch(firestoreServiceProvider));
+    });

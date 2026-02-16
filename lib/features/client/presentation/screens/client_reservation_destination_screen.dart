@@ -85,17 +85,13 @@ class _ClientReservationDestinationScreenState
           : PlaceMapPanel(
               placeDetails: state.selectedPlace!,
               mapTarget: _mapTarget,
-              onMapCreated: _handleMapCreated,
+              onMapCreated: (controller) => _mapController = controller,
               onCameraMove: _handleCameraMove,
               onCameraIdle: () => _handleCameraIdle(state),
               onConfirm: () => _handleConfirm(state.selectedPlace!),
               confirmLabel: 'Confirmar destino',
             ),
     );
-  }
-
-  void _handleMapCreated(GoogleMapController controller) {
-    _mapController = controller;
   }
 
   void _handleCameraMove(CameraPosition position) {
@@ -107,23 +103,23 @@ class _ClientReservationDestinationScreenState
     if (target == null) {
       return;
     }
-    ref.read(destinationStepProvider.notifier).updatePlaceFromPin(
+    ref
+        .read(destinationStepProvider.notifier)
+        .updatePlaceFromPin(
           latitude: target.latitude,
           longitude: target.longitude,
         );
   }
 
   void _handleConfirm(PlaceDetails placeDetails) {
-    final target = _mapTarget ??
-        LatLng(placeDetails.latitude, placeDetails.longitude);
+    final target =
+        _mapTarget ?? LatLng(placeDetails.latitude, placeDetails.longitude);
     final updatedPlace = PlaceDetails(
       formattedAddress: placeDetails.formattedAddress,
       latitude: target.latitude,
       longitude: target.longitude,
     );
-    ref
-        .read(reservationDraftProvider.notifier)
-        .updateDestination(updatedPlace);
+    ref.read(reservationDraftProvider.notifier).updateDestination(updatedPlace);
     developer.log(
       'Destino confirmado (${target.latitude}, ${target.longitude}).',
       name: 'ClientReservationDestinationScreen',

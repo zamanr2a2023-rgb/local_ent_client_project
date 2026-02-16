@@ -12,9 +12,9 @@ class ClientBalanceSummary {
   final Money balance;
   final Money debtLimit;
 
-  int get balanceCents => balance.amountMinor;
+  int get balanceMinor => balance.amountMinor;
 
-  int get debtLimitCents => debtLimit.amountMinor;
+  int get debtLimitMinor => debtLimit.amountMinor;
 
   double get balanceAmount => balance.amount;
 

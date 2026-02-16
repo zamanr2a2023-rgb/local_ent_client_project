@@ -8,7 +8,7 @@ class ComputeBalanceImpact {
 
   BalanceImpact call({
     required Balance balance,
-    required int chargedCents,
+    required int chargedMinor,
     DateTime? chargeAppliedAt,
     DateTime? balanceUpdatedAt,
   }) {
@@ -16,18 +16,18 @@ class ComputeBalanceImpact {
       chargeAppliedAt: chargeAppliedAt,
       balanceUpdatedAt: balanceUpdatedAt,
     );
-    final updatedBalanceCents = isChargeApplied
-        ? balance.balanceCents
-        : balance.balanceCents - chargedCents;
+    final updatedBalanceMinor = isChargeApplied
+        ? balance.balanceMinor
+        : balance.balanceMinor - chargedMinor;
     developer.log(
-      'Impacto no saldo calculado: ${balance.balanceCents} -> '
-      '$updatedBalanceCents (cobrado $chargedCents, aplicado: $isChargeApplied).',
+      'Impacto no saldo calculado: ${balance.balanceMinor} -> '
+      '$updatedBalanceMinor (cobrado $chargedMinor, aplicado: $isChargeApplied).',
       name: 'ComputeBalanceImpact',
     );
     return BalanceImpact(
-      currentBalanceCents: balance.balanceCents,
-      chargedCents: chargedCents,
-      updatedBalanceCents: updatedBalanceCents,
+      currentBalanceMinor: balance.balanceMinor,
+      chargedMinor: chargedMinor,
+      updatedBalanceMinor: updatedBalanceMinor,
     );
   }
 

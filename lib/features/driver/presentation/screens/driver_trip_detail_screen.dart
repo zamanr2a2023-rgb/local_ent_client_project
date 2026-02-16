@@ -212,7 +212,9 @@ class _TotalsCard extends StatelessWidget {
     if (hours > 0) {
       return l10n.driverTripDetailTotalsDurationHours(hours.toString());
     }
-    return l10n.driverTripDetailTotalsDurationValue(remainingMinutes.toString());
+    return l10n.driverTripDetailTotalsDurationValue(
+      remainingMinutes.toString(),
+    );
   }
 }
 
@@ -403,8 +405,8 @@ class _StatusPill extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppColors.brand,
-            ),
+          color: AppColors.brand,
+        ),
       ),
     );
   }

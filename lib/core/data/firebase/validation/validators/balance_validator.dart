@@ -17,8 +17,8 @@ class BalanceValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.read,
     );
-    builder.requireInt(data, 'balanceCents');
-    builder.requireInt(data, 'debtLimitCents');
+    _validateMoney(builder, data, 'balance', requireFields: true);
+    _validateMoney(builder, data, 'debtLimit', requireFields: true);
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
     return builder.build();
@@ -36,15 +36,36 @@ class BalanceValidator implements FirestoreCollectionValidator {
       mode: FirestoreValidationMode.write,
     );
     if (action == FirestoreWriteAction.create) {
-      builder.requireInt(data, 'balanceCents', allowFieldValue: true);
-      builder.requireInt(data, 'debtLimitCents', allowFieldValue: true);
+      _validateMoney(builder, data, 'balance', requireFields: true);
+      _validateMoney(builder, data, 'debtLimit', requireFields: true);
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
-    builder.optionalInt(data, 'balanceCents', allowFieldValue: true);
-    builder.optionalInt(data, 'debtLimitCents', allowFieldValue: true);
+    _validateMoney(builder, data, 'balance');
+    _validateMoney(builder, data, 'debtLimit');
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
+  }
+
+  void _validateMoney(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    bool requireFields = false,
+  }) {
+    final money = requireFields
+        ? builder.requireMap(data, key)
+        : builder.optionalMap(data, key);
+    if (money == null) {
+      return;
+    }
+    if (requireFields) {
+      builder.requireInt(money, 'amountMinor');
+      builder.requireNonEmptyString(money, 'currency');
+      return;
+    }
+    builder.optionalInt(money, 'amountMinor');
+    builder.optionalNonEmptyString(money, 'currency');
   }
 }

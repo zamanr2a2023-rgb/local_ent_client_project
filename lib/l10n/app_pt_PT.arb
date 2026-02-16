@@ -204,6 +204,15 @@
   "tripRequestError": "Não foi possível criar o pedido. Tenta novamente.",
   "tripRequestMissingData": "Confirma os detalhes da viagem para continuar.",
   "tripRequestInsufficientFunds": "Saldo insuficiente para pedir esta viagem.",
+  "tripRequestLimitExceededDetailed": "Saldo insuficiente para concluir o pedido. Saldo atual: {balanceBefore}. Estimativa: {debitAmount}. Limite de crédito: {creditLimit}. Saldo após débito: {balanceAfter}.",
+  "@tripRequestLimitExceededDetailed": {
+    "placeholders": {
+      "balanceBefore": {},
+      "debitAmount": {},
+      "creditLimit": {},
+      "balanceAfter": {}
+    }
+  },
   "tripRequestNoDrivers": "Não há motoristas disponíveis neste momento.",
   "tripRequestRetry": "Tentar novamente",
   "tripRequestTrackTrip": "Acompanhar viagem",

@@ -77,7 +77,8 @@ class TripRouteRepositoryImpl implements TripRouteRepository {
     const earthRadiusKm = 6371.0;
     final dLat = _toRadians(endLat - startLat);
     final dLng = _toRadians(endLng - startLng);
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
         math.cos(_toRadians(startLat)) *
             math.cos(_toRadians(endLat)) *
             math.sin(dLng / 2) *

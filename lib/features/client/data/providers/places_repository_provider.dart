@@ -15,7 +15,9 @@ final googlePlacesApiClientProvider = Provider<GooglePlacesApiClient>((ref) {
   );
 });
 
-final placesRepositoryImplementationProvider = Provider<PlacesRepository>((ref) {
+final placesRepositoryImplementationProvider = Provider<PlacesRepository>((
+  ref,
+) {
   return PlacesRepositoryImpl(
     ref.watch(googlePlacesApiClientProvider),
     const PlaceSuggestionMapper(),

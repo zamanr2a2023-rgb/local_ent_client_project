@@ -122,14 +122,14 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
                       ),
                     )
                   : (widget.controller.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            widget.controller.clear();
-                            widget.onQueryChanged('');
-                          },
-                        )
-                      : null),
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              widget.controller.clear();
+                              widget.onQueryChanged('');
+                            },
+                          )
+                        : null),
             ),
             onChanged: widget.onQueryChanged,
           ),
@@ -137,10 +137,9 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
             const SizedBox(height: AppSpacing.s12),
             Text(
               widget.errorMessage!,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.s16),
@@ -200,8 +199,7 @@ class PlaceMapPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initialTarget =
-        LatLng(placeDetails.latitude, placeDetails.longitude);
+    final initialTarget = LatLng(placeDetails.latitude, placeDetails.longitude);
     return Stack(
       children: <Widget>[
         GoogleMap(

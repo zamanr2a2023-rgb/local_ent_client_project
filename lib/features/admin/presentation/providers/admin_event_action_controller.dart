@@ -2,12 +2,12 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/domain/providers/auth_domain_providers.dart';
+import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../events/domain/entities/scheduled_event_draft.dart';
 import '../../../events/domain/entities/scheduled_event_status.dart';
 import '../../../events/domain/entities/scheduled_event_target_type.dart';
-import '../../../events/domain/providers/events_domain_providers.dart';
+import '../../../events/application/providers/events_domain_providers.dart';
 import '../../../events/domain/usecases/create_scheduled_event.dart';
 
 class AdminEventActionState {
@@ -34,18 +34,17 @@ class AdminEventActionState {
   }
 }
 
-class AdminEventActionController
-    extends StateNotifier<AdminEventActionState> {
+class AdminEventActionController extends StateNotifier<AdminEventActionState> {
   AdminEventActionController(
     this._createScheduledEvent,
     this._getCurrentUserId,
   ) : super(
-          const AdminEventActionState(
-            isLoading: false,
-            isSuccess: false,
-            errorMessage: null,
-          ),
-        );
+        const AdminEventActionState(
+          isLoading: false,
+          isSuccess: false,
+          errorMessage: null,
+        ),
+      );
 
   final CreateScheduledEvent _createScheduledEvent;
   final GetCurrentUserId _getCurrentUserId;
@@ -69,7 +68,11 @@ class AdminEventActionController
       return;
     }
 
-    state = state.copyWith(isLoading: true, isSuccess: false, errorMessage: null);
+    state = state.copyWith(
+      isLoading: true,
+      isSuccess: false,
+      errorMessage: null,
+    );
     developer.log(
       'A criar evento administrativo para ${targetType.name}.',
       name: 'AdminEventActionController',
@@ -107,10 +110,11 @@ class AdminEventActionController
 }
 
 final adminEventActionControllerProvider =
-    StateNotifierProvider<AdminEventActionController, AdminEventActionState>(
-        (ref) {
-  return AdminEventActionController(
-    ref.watch(createScheduledEventProvider),
-    ref.watch(getCurrentUserIdProvider),
-  );
-});
+    StateNotifierProvider<AdminEventActionController, AdminEventActionState>((
+      ref,
+    ) {
+      return AdminEventActionController(
+        ref.watch(createScheduledEventProvider),
+        ref.watch(getCurrentUserIdProvider),
+      );
+    });

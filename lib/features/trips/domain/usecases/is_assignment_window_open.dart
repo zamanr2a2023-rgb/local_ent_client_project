@@ -10,7 +10,8 @@ class IsAssignmentWindowOpen {
     required Trip trip,
     required DateTime now,
   }) {
-    final assignedAt = trip.timestamps.driverAssignedAt ??
+    final assignedAt =
+        trip.timestamps.driverAssignedAt ??
         trip.timestamps.requestedAt ??
         trip.timestamps.updatedAt;
     return _policy.isWithinWindow(assignedAt, now);

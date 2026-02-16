@@ -77,7 +77,9 @@ class DriverTripsScreen extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: _EmptyState(
                   title: AppLocalizations.of(context).driverTripsEmptyTitle,
-                  description: AppLocalizations.of(context).driverTripsEmptyBody,
+                  description: AppLocalizations.of(
+                    context,
+                  ).driverTripsEmptyBody,
                 ),
               ),
             )
@@ -180,7 +182,13 @@ class _FiltersSection extends ConsumerWidget {
       await controller.updateDateRange(
         TripDateRange(
           start: picked.start,
-          end: DateTime(picked.end.year, picked.end.month, picked.end.day, 23, 59),
+          end: DateTime(
+            picked.end.year,
+            picked.end.month,
+            picked.end.day,
+            23,
+            59,
+          ),
         ),
       );
     }
@@ -324,8 +332,8 @@ class _StatusPill extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: AppColors.brand,
-            ),
+          color: AppColors.brand,
+        ),
       ),
     );
   }

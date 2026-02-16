@@ -21,15 +21,15 @@ class TripSurchargeRequest {
   });
 
   const TripSurchargeRequest.none()
-      : status = TripSurchargeStatus.none,
-        amount = const Money(amountMinor: 0, currency: CurrencyCode.eur),
-        reason = null,
-        requestedAt = null,
-        respondedAt = null,
-        requestedBy = null,
-        respondedBy = null;
+    : status = TripSurchargeStatus.none,
+      amount = const Money(amountMinor: 0, currency: CurrencyCode.eur),
+      reason = null,
+      requestedAt = null,
+      respondedAt = null,
+      requestedBy = null,
+      respondedBy = null;
 
-  int get amountCents => amount.amountMinor;
+  int get amountMinor => amount.amountMinor;
 
   bool get isPending => status == TripSurchargeStatus.requested;
 

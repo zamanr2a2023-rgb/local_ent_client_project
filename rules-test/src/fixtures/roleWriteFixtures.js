@@ -12,6 +12,11 @@ export const balanceWriteFixtures = [
     shouldAllow: false
   },
   {
+    label: 'manager',
+    ...roleFixtures.manager,
+    shouldAllow: false
+  },
+  {
     label: 'admin',
     ...roleFixtures.admin,
     shouldAllow: true

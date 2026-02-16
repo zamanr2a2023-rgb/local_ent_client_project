@@ -19,6 +19,8 @@ class DeriveAuthDestination {
         return AuthDestination.client;
       case ProfileRole.driver:
         return AuthDestination.driver;
+      case ProfileRole.manager:
+        return AuthDestination.manager;
       case ProfileRole.admin:
         return AuthDestination.admin;
     }

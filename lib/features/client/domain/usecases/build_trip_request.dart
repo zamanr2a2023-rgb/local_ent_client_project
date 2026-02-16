@@ -22,10 +22,10 @@ class TripRequestBuildResult {
   bool get isSuccess => request != null;
 
   const TripRequestBuildResult.success(TripRequest request)
-      : this._(request: request);
+    : this._(request: request);
 
   const TripRequestBuildResult.failure(TripRequestBuildFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 }
 
 class BuildTripRequest {
@@ -37,7 +37,7 @@ class BuildTripRequest {
     required String? clientId,
     required TripDraft? draft,
     required Tariff? tariff,
-    required int? estimatedTotalCents,
+    required int? estimatedTotalMinor,
     DateTime? tripStart,
   }) {
     if (clientId == null || clientId.isEmpty) {
@@ -45,7 +45,7 @@ class BuildTripRequest {
         TripRequestBuildFailure.missingData,
       );
     }
-    if (draft == null || tariff == null || estimatedTotalCents == null) {
+    if (draft == null || tariff == null || estimatedTotalMinor == null) {
       return const TripRequestBuildResult.failure(
         TripRequestBuildFailure.missingData,
       );
@@ -110,7 +110,10 @@ class BuildTripRequest {
         noShowFee: tariff.penaltyFees.noShow,
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
-        estimatedTotal: Money(amountMinor: estimatedTotalCents, currency: tariff.base.currency),
+        estimatedTotal: Money(
+          amountMinor: estimatedTotalMinor,
+          currency: tariff.base.currency,
+        ),
       ),
     );
     return TripRequestBuildResult.success(request);

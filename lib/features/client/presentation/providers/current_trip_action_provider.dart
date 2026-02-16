@@ -9,7 +9,7 @@ import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/usecases/can_cancel_trip.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 
 class CurrentTripActionState {
   const CurrentTripActionState({

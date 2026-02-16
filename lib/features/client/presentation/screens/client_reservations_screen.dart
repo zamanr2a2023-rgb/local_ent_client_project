@@ -314,8 +314,8 @@ class _LocationRow extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.s8),

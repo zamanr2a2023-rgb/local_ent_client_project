@@ -7,7 +7,7 @@ import '../../../trips/domain/entities/trip_cancellation_actor.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/usecases/get_trip_cancellation_quote.dart';
 import '../../../trips/domain/usecases/is_trip_awaiting_assignment.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 
 class TripRequestCancellationState {
   const TripRequestCancellationState({
@@ -39,10 +39,10 @@ class TripRequestCancellationController
     required CancelTrip cancelTrip,
     required GetTripCancellationQuote getTripCancellationQuote,
     required IsTripAwaitingAssignment isTripAwaitingAssignment,
-  })  : _cancelTrip = cancelTrip,
-        _getTripCancellationQuote = getTripCancellationQuote,
-        _isTripAwaitingAssignment = isTripAwaitingAssignment,
-        super(const TripRequestCancellationState());
+  }) : _cancelTrip = cancelTrip,
+       _getTripCancellationQuote = getTripCancellationQuote,
+       _isTripAwaitingAssignment = isTripAwaitingAssignment,
+       super(const TripRequestCancellationState());
 
   final CancelTrip _cancelTrip;
   final GetTripCancellationQuote _getTripCancellationQuote;
@@ -90,11 +90,14 @@ class TripRequestCancellationController
   }
 }
 
-final tripRequestCancellationProvider = StateNotifierProvider.autoDispose<
-    TripRequestCancellationController, TripRequestCancellationState>((ref) {
-  return TripRequestCancellationController(
-    cancelTrip: ref.watch(cancelTripProvider),
-    getTripCancellationQuote: ref.watch(getTripCancellationQuoteProvider),
-    isTripAwaitingAssignment: ref.watch(isTripAwaitingAssignmentProvider),
-  );
-});
+final tripRequestCancellationProvider =
+    StateNotifierProvider.autoDispose<
+      TripRequestCancellationController,
+      TripRequestCancellationState
+    >((ref) {
+      return TripRequestCancellationController(
+        cancelTrip: ref.watch(cancelTripProvider),
+        getTripCancellationQuote: ref.watch(getTripCancellationQuoteProvider),
+        isTripAwaitingAssignment: ref.watch(isTripAwaitingAssignmentProvider),
+      );
+    });

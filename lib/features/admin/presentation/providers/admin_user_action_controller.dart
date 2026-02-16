@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
 import '../../domain/exceptions/admin_user_exceptions.dart';
-import '../../domain/providers/admin_users_domain_providers.dart';
+import '../../application/providers/admin_users_domain_providers.dart';
 import '../../domain/usecases/create_admin_user.dart';
 import '../../domain/usecases/update_admin_user.dart';
 import '../../domain/usecases/upload_admin_user_photo.dart';
@@ -15,15 +15,15 @@ import 'admin_user_action_state.dart';
 
 final adminUserActionControllerProvider =
     StateNotifierProvider<AdminUserActionController, AdminUserActionState>(
-  (ref) {
-    return AdminUserActionController(
-      ref.watch(createAdminUserProvider),
-      ref.watch(updateAdminUserProvider),
-      ref.watch(uploadAdminUserPhotoProvider),
-      ref.watch(adminUsersRepositoryProvider),
+      (ref) {
+        return AdminUserActionController(
+          ref.watch(createAdminUserProvider),
+          ref.watch(updateAdminUserProvider),
+          ref.watch(uploadAdminUserPhotoProvider),
+          ref.watch(adminUsersRepositoryProvider),
+        );
+      },
     );
-  },
-);
 
 class AdminUserActionController extends StateNotifier<AdminUserActionState> {
   AdminUserActionController(
@@ -43,8 +43,10 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
     required Uint8List? photoBytes,
     required String? photoContentType,
   }) async {
-    developer.log('Pedido para criar utilizador.',
-        name: 'AdminUserActionController');
+    developer.log(
+      'Pedido para criar utilizador.',
+      name: 'AdminUserActionController',
+    );
 
     if (draft.name.trim().isEmpty ||
         draft.email.trim().isEmpty ||
@@ -124,8 +126,10 @@ class AdminUserActionController extends StateNotifier<AdminUserActionState> {
     required Uint8List? photoBytes,
     required String? photoContentType,
   }) async {
-    developer.log('Pedido para atualizar utilizador.',
-        name: 'AdminUserActionController');
+    developer.log(
+      'Pedido para atualizar utilizador.',
+      name: 'AdminUserActionController',
+    );
     state = state.copyWith(
       status: AdminUserActionStatus.loading,
       error: null,

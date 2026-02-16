@@ -6,5 +6,5 @@ import '../services/reservation_id_generator_impl.dart';
 
 final reservationIdGeneratorImplementationProvider =
     Provider<ReservationIdGenerator>((ref) {
-  return ReservationIdGeneratorImpl(ref.watch(firestoreServiceProvider));
-});
+      return ReservationIdGeneratorImpl(ref.watch(firestoreServiceProvider));
+    });

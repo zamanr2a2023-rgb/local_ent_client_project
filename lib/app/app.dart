@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../features/auth/domain/entities/profile_role.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
@@ -38,11 +39,15 @@ import '../features/admin/presentation/screens/admin_reports_screen.dart';
 import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
+import '../features/manager/presentation/screens/manager_home_shell.dart';
+import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
+import '../features/manager/presentation/screens/manager_trips_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
+import 'presentation/widgets/role_route_guard.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'presentation/screens/settings_screen.dart';
 import 'theme/app_colors.dart';
@@ -101,6 +106,18 @@ class LocalTransportApp extends StatelessWidget {
             );
           }
         }
+        if (name != null && name.startsWith('/manager/trips/')) {
+          final tripId = name.replaceFirst('/manager/trips/', '');
+          if (tripId.isNotEmpty) {
+            return MaterialPageRoute(
+              builder: (_) => RoleRouteGuard(
+                allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+                child: ManagerTripDetailScreen(tripId: tripId),
+              ),
+              settings: settings,
+            );
+          }
+        }
         return null;
       },
       onUnknownRoute: (settings) {
@@ -115,15 +132,42 @@ class LocalTransportApp extends StatelessWidget {
       },
       initialRoute: '/role-router',
       routes: {
-        '/admin/audit': (_) => const AdminAuditScreen(),
-        '/admin/balances': (_) => const AdminBalancesScreen(),
-        '/admin/events': (_) => const AdminEventsScreen(),
-        '/admin/fleet': (_) => const AdminFleetScreen(),
-        '/admin/home': (_) => const AdminHomeShell(),
-        '/admin/reports': (_) => const AdminReportsScreen(),
-        '/admin/tariffs': (_) => const AdminTariffsScreen(),
-        '/admin/transport-types': (_) => const AdminTransportTypesScreen(),
-        '/admin/users': (_) => const AdminUsersScreen(),
+        '/admin/audit': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminAuditScreen(),
+        ),
+        '/admin/balances': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminBalancesScreen(),
+        ),
+        '/admin/events': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminEventsScreen(),
+        ),
+        '/admin/fleet': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminFleetScreen(),
+        ),
+        '/admin/home': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminHomeShell(),
+        ),
+        '/admin/reports': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminReportsScreen(),
+        ),
+        '/admin/tariffs': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminTariffsScreen(),
+        ),
+        '/admin/transport-types': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminTransportTypesScreen(),
+        ),
+        '/admin/users': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminUsersScreen(),
+        ),
         '/client/dashboard': (_) => const ClientDashboardScreen(),
         '/client/reservations': (_) => const ClientReservationsScreen(),
         '/client/reservations/new': (_) => const ClientReservationFormScreen(),
@@ -146,6 +190,18 @@ class LocalTransportApp extends StatelessWidget {
         '/driver/home': (_) => const DriverHomeScreen(),
         '/driver/trip/current': (_) => const DriverActiveTripScreen(),
         '/driver/trips': (_) => const DriverTripsScreen(),
+        '/manager/home': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerHomeShell(),
+        ),
+        '/manager/trips': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerTripsScreen(),
+        ),
+        '/manager/drivers': (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: AdminUsersScreen(mode: AdminUsersScreenMode.managerRestricted),
+        ),
         '/onboarding': (_) => const OnboardingScreen(),
         '/welcome': (_) => const WelcomeScreen(),
         '/login': (_) => const LoginScreen(),

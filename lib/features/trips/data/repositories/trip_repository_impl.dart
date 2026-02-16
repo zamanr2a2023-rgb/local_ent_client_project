@@ -1,11 +1,13 @@
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
 import '../../../../core/data/network/queued_write_criticality.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
@@ -14,6 +16,7 @@ import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
+import '../../domain/exceptions/trip_request_exceptions.dart';
 import '../../domain/repositories/trip_repository.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
@@ -77,13 +80,25 @@ class TripRepositoryImpl implements TripRepository {
     return _writeExecutor.execute(
       description: 'Criar viagem ${trip.id} via função',
       criticality: QueuedWriteCriticality.requiresOnlineNow,
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'requestTrip',
-        parameters: {
-          'tripId': trip.id,
-          'tripData': _mapper.toCallablePayload(trip),
-        },
-      ),
+      action: () async {
+        try {
+          await _functionsService.call<Map<String, dynamic>>(
+            name: 'requestTrip',
+            parameters: {
+              'tripId': trip.id,
+              'tripData': _mapper.toCallablePayload(trip),
+            },
+          );
+        } on FirebaseFunctionsException catch (error, stackTrace) {
+          final mapped = _mapRequestTripException(error);
+          developer.log(
+            'Erro tipado ao criar viagem: $mapped',
+            name: 'TripRepositoryImpl',
+            stackTrace: stackTrace,
+          );
+          throw mapped;
+        }
+      },
     );
   }
 
@@ -197,7 +212,7 @@ class TripRepositoryImpl implements TripRepository {
     required String tripId,
     required TripCancellationActor actor,
     required TripCancellationType type,
-    required int feeCents,
+    required Money fee,
     String? reason,
   }) {
     developer.log(
@@ -213,7 +228,7 @@ class TripRepositoryImpl implements TripRepository {
           'tripId': tripId,
           'actor': _mapper.cancellationActorToValue(actor),
           'type': _mapper.cancellationTypeToValue(type),
-          'feeCents': feeCents,
+          'fee': fee.toJson(),
           if (reason != null && reason.isNotEmpty) 'reason': reason,
         },
       ),
@@ -278,7 +293,7 @@ class TripRepositoryImpl implements TripRepository {
   Future<void> proposeTripSurcharge({
     required Trip trip,
     required String driverId,
-    required int amountCents,
+    required Money amount,
     required String reason,
   }) {
     final tripId = trip.id;
@@ -295,7 +310,7 @@ class TripRepositoryImpl implements TripRepository {
           'tripId': tripId,
           'action': 'propose_surcharge',
           'driverId': driverId,
-          'amountCents': amountCents,
+          'amount': amount.toJson(),
           'reason': reason,
         },
       ),
@@ -425,6 +440,92 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
+  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange}) {
+    developer.log(
+      'A obter viagens operacionais para suporte.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService.getCollectionQuery(
+      path: 'trips',
+      queryBuilder: (collection) {
+        Query<Map<String, dynamic>> query = collection.orderBy(
+          'createdAt',
+          descending: true,
+        );
+        if (dateRange?.start != null) {
+          query = query.where(
+            'createdAt',
+            isGreaterThanOrEqualTo: dateRange!.start,
+          );
+        }
+        if (dateRange?.end != null) {
+          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
+        }
+        return query;
+      },
+      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+  }
+
+  @override
+  Future<void> updateTripSupport({
+    required String tripId,
+    String? supportNote,
+    String? supportStatus,
+    required String supportUpdatedBy,
+  }) {
+    final path = _tripPath(tripId);
+    final sanitizedNote = supportNote?.trim();
+    final sanitizedStatus = supportStatus?.trim();
+    developer.log(
+      'A atualizar suporte da viagem $tripId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Atualizar suporte da viagem $tripId',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _firestoreService.updateDocument(
+        path: path,
+        data: {
+          'supportNote': sanitizedNote ?? '',
+          'supportStatus': sanitizedStatus ?? '',
+          'supportUpdatedBy': supportUpdatedBy,
+          'supportUpdatedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+      ),
+    );
+  }
+
+  @override
+  Future<void> cancelTripByManagerSupport({
+    required String tripId,
+    required String reason,
+  }) {
+    developer.log(
+      'Suporte a cancelar viagem $tripId via callable.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Cancelar viagem $tripId por suporte',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'cancelTrip',
+        parameters: {
+          'tripId': tripId,
+          'actor': 'support',
+          'type': 'support_cancel',
+          'fee': const Money(
+            amountMinor: 0,
+            currency: CurrencyCode.eur,
+          ).toJson(),
+          'reason': reason.trim(),
+        },
+      ),
+    );
+  }
+
+  @override
   Future<void> submitTripRating({
     required String tripId,
     required int stars,
@@ -471,14 +572,12 @@ class TripRepositoryImpl implements TripRepository {
           TripState.driverEnRoute,
           TripState.driverArrived,
         ]);
-        break;
       case ClientTripStatus.current:
         states.addAll([
           TripState.inTrip,
           TripState.arrivedDestination,
           TripState.extensionWindow,
         ]);
-        break;
       case ClientTripStatus.completed:
         states.addAll([
           TripState.completed,
@@ -488,12 +587,69 @@ class TripRepositoryImpl implements TripRepository {
           TripState.cancelledByDriver,
           TripState.noShow,
         ]);
-        break;
     }
     return states.map(_mapper.stateToValue).toList();
   }
 
   String _tripPath(String tripId) {
     return 'trips/$tripId';
+  }
+
+  Exception _mapRequestTripException(FirebaseFunctionsException error) {
+    if (error.code == 'failed-precondition') {
+      final details = _parseLimitExceededDetails(error.details);
+      if (details != null) {
+        return TripRequestLimitExceededException(details);
+      }
+    }
+    return TripRequestSubmissionException(
+      code: error.code,
+      message: error.message ?? 'Não foi possível criar a viagem.',
+    );
+  }
+
+  TripLimitExceededDetails? _parseLimitExceededDetails(Object? details) {
+    if (details is! Map) {
+      return null;
+    }
+    final map = Map<String, dynamic>.from(details);
+    if (map['reason']?.toString() != 'LIMIT_EXCEEDED') {
+      return null;
+    }
+    final currencyRaw = map['currency'];
+    final balanceBeforeMinor = _asMinorInt(map['balanceBeforeMinor']);
+    final debitAmountMinor = _asMinorInt(map['debitAmountMinor']);
+    final balanceAfterMinor = _asMinorInt(map['balanceAfterMinor']);
+    final creditLimitMinor = _asMinorInt(map['creditLimitMinor']);
+    if (currencyRaw is! String ||
+        balanceBeforeMinor == null ||
+        debitAmountMinor == null ||
+        balanceAfterMinor == null ||
+        creditLimitMinor == null) {
+      return null;
+    }
+    CurrencyCode currency;
+    try {
+      currency = CurrencyCode.fromCode(currencyRaw);
+    } catch (_) {
+      return null;
+    }
+    return TripLimitExceededDetails(
+      operation: map['operation']?.toString() ?? 'request_trip',
+      balanceBefore: Money(amountMinor: balanceBeforeMinor, currency: currency),
+      debitAmount: Money(amountMinor: debitAmountMinor, currency: currency),
+      balanceAfter: Money(amountMinor: balanceAfterMinor, currency: currency),
+      creditLimit: Money(amountMinor: creditLimitMinor, currency: currency),
+    );
+  }
+
+  int? _asMinorInt(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.round();
+    }
+    return null;
   }
 }

@@ -13,13 +13,13 @@ class Tariff {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  int get baseCents => base.amountMinor;
+  int get baseMinor => base.amountMinor;
 
-  int get perKmCents => perKm.amountMinor;
+  int get perKmMinor => perKm.amountMinor;
 
-  int get perMinCents => perMinute.amountMinor;
+  int get perMinuteMinor => perMinute.amountMinor;
 
-  int get perWaitMinCents => perWaitMinute.amountMinor;
+  int get perWaitMinuteMinor => perWaitMinute.amountMinor;
 
   const Tariff({
     required this.id,

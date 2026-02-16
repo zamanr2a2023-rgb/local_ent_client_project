@@ -41,8 +41,8 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
         final message = next.action == AdminVehicleActionType.create
             ? l10n.adminFleetCreateSuccess
             : next.action == AdminVehicleActionType.delete
-                ? l10n.adminFleetDeleteSuccess
-                : l10n.adminFleetUpdateSuccess;
+            ? l10n.adminFleetDeleteSuccess
+            : l10n.adminFleetUpdateSuccess;
         _showSnackBar(context, message, isError: false);
         ref.read(adminVehicleActionControllerProvider.notifier).reset();
       }
@@ -53,7 +53,10 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
         _showSnackBar(context, message, isError: true);
       }
     });
-    ref.listen(adminDriverVehicleAssignmentControllerProvider, (previous, next) {
+    ref.listen(adminDriverVehicleAssignmentControllerProvider, (
+      previous,
+      next,
+    ) {
       if (next.status == AdminDriverVehicleAssignmentStatus.success) {
         _showSnackBar(
           context,
@@ -147,12 +150,13 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
           itemBuilder: (context, index) {
             final vehicle = vehicles[index];
             final assignedDriverId = vehicleAssignments[vehicle.id];
-            final assignedDriver =
-                assignedDriverId == null ? null : driverMap[assignedDriverId];
+            final assignedDriver = assignedDriverId == null
+                ? null
+                : driverMap[assignedDriverId];
             final assignedDriverLabel = assignedDriverId == null
                 ? l10n.adminDriverVehicleAssignedDriverEmpty
                 : l10n.adminDriverVehicleAssignedDriver(
-                    assignedDriver?.name.isNotEmpty == true
+                    assignedDriver?.name.isNotEmpty ?? false
                         ? assignedDriver!.name
                         : (assignedDriver?.email ?? assignedDriverId),
                   );
@@ -163,10 +167,10 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
               assignedDriverLabel: assignedDriverLabel,
               onAssignDriver: vehicle.isActive
                   ? () => _openAssignDriverSheet(
-                        context,
-                        vehicle,
-                        assignedDriverId,
-                      )
+                      context,
+                      vehicle,
+                      assignedDriverId,
+                    )
                   : null,
             );
           },
@@ -216,8 +220,7 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
       builder: (context) {
         return Consumer(
           builder: (context, ref, _) {
-            final actionState =
-                ref.watch(adminVehicleActionControllerProvider);
+            final actionState = ref.watch(adminVehicleActionControllerProvider);
             final transportTypes = ref
                 .watch(vehicleTransportTypesProvider)
                 .maybeWhen(
@@ -265,8 +268,7 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
       builder: (context) {
         return Consumer(
           builder: (context, ref, _) {
-            final actionState =
-                ref.watch(adminVehicleActionControllerProvider);
+            final actionState = ref.watch(adminVehicleActionControllerProvider);
             final transportTypes = ref
                 .watch(vehicleTransportTypesProvider)
                 .maybeWhen(
@@ -321,8 +323,9 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final driversAsync = ref.watch(adminDriverUsersProvider);
-            final assignmentState =
-                ref.watch(adminDriverVehicleAssignmentControllerProvider);
+            final assignmentState = ref.watch(
+              adminDriverVehicleAssignmentControllerProvider,
+            );
             final drivers = driversAsync.maybeWhen(
               data: (items) => items,
               orElse: () => const <AdminUser>[],

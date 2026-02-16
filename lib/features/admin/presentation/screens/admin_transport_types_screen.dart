@@ -30,12 +30,16 @@ class _AdminTransportTypesScreenState
     final l10n = AppLocalizations.of(context);
     ref.listen(adminTransportTypeActionControllerProvider, (previous, next) {
       if (next.status == AdminTransportTypeActionStatus.success) {
-        _showSnackBar(context, l10n.adminTransportTypesCreateSuccess,
-            isError: false);
+        _showSnackBar(
+          context,
+          l10n.adminTransportTypesCreateSuccess,
+          isError: false,
+        );
         ref.read(adminTransportTypeActionControllerProvider.notifier).reset();
       }
       if (next.status == AdminTransportTypeActionStatus.error) {
-        final message = next.error == AdminTransportTypeActionError.missingFields
+        final message =
+            next.error == AdminTransportTypeActionError.missingFields
             ? l10n.adminTransportTypesMissingFieldsError
             : l10n.adminTransportTypesRequestFailedError;
         _showSnackBar(context, message, isError: true);

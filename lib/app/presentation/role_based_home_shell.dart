@@ -6,7 +6,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../features/auth/domain/entities/auth_destination.dart';
 import '../../features/auth/domain/exceptions/user_profile_exceptions.dart';
-import '../../features/auth/domain/providers/auth_domain_providers.dart';
+import '../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../features/auth/presentation/providers/auth_destination_provider.dart';
 import '../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../../features/auth/presentation/screens/profile_missing_screen.dart';
@@ -126,10 +126,9 @@ class _RoleRedirector extends StatelessWidget {
         'A redirecionar para $routeName.',
         name: 'RoleBasedHomeShell',
       );
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        routeName,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(routeName, (route) => false);
     });
     return const _AuthLoadingState();
   }
@@ -140,6 +139,8 @@ class _RoleRedirector extends StatelessWidget {
         return '/client/dashboard';
       case AuthDestination.driver:
         return '/driver/home';
+      case AuthDestination.manager:
+        return '/manager/home';
       case AuthDestination.admin:
         return '/admin/home';
       case AuthDestination.unauthenticated:
@@ -166,15 +167,9 @@ class _AuthErrorState extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.authErrorTitle,
-                  style: AppTypography.headline,
-                ),
+                Text(l10n.authErrorTitle, style: AppTypography.headline),
                 const SizedBox(height: AppSpacing.s8),
-                Text(
-                  l10n.authErrorDescription,
-                  style: AppTypography.body,
-                ),
+                Text(l10n.authErrorDescription, style: AppTypography.body),
                 const SizedBox(height: AppSpacing.s24),
                 AppPrimaryButton(
                   label: l10n.authErrorRetry,

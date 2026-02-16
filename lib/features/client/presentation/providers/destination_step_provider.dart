@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
-import '../../domain/providers/client_domain_providers.dart';
+import '../../application/providers/client_domain_providers.dart';
 import '../../domain/usecases/get_place_details.dart';
 import '../../domain/usecases/get_place_details_from_coordinates.dart';
 import '../../domain/usecases/get_place_suggestions.dart';
@@ -41,14 +41,14 @@ class DestinationStepState {
   }) {
     return DestinationStepState(
       query: query ?? this.query,
-      isLoadingSuggestions:
-          isLoadingSuggestions ?? this.isLoadingSuggestions,
+      isLoadingSuggestions: isLoadingSuggestions ?? this.isLoadingSuggestions,
       isLoadingDetails: isLoadingDetails ?? this.isLoadingDetails,
       isLoadingReverseGeocode:
           isLoadingReverseGeocode ?? this.isLoadingReverseGeocode,
       suggestions: suggestions ?? this.suggestions,
-      selectedPlace:
-          clearSelectedPlace ? null : selectedPlace ?? this.selectedPlace,
+      selectedPlace: clearSelectedPlace
+          ? null
+          : selectedPlace ?? this.selectedPlace,
       errorMessage: errorMessage,
     );
   }
@@ -59,18 +59,17 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     this._getSuggestions,
     this._getDetails,
     this._getDetailsFromCoordinates,
-  )
-      : super(
-          const DestinationStepState(
-            query: '',
-            isLoadingSuggestions: false,
-            isLoadingDetails: false,
-            isLoadingReverseGeocode: false,
-            suggestions: <PlaceSuggestion>[],
-            selectedPlace: null,
-            errorMessage: null,
-          ),
-        );
+  ) : super(
+        const DestinationStepState(
+          query: '',
+          isLoadingSuggestions: false,
+          isLoadingDetails: false,
+          isLoadingReverseGeocode: false,
+          suggestions: <PlaceSuggestion>[],
+          selectedPlace: null,
+          errorMessage: null,
+        ),
+      );
 
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
@@ -230,11 +229,14 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   }
 }
 
-final destinationStepProvider = StateNotifierProvider.autoDispose<
-    DestinationStepController, DestinationStepState>((ref) {
-  return DestinationStepController(
-    ref.watch(getPlaceSuggestionsProvider),
-    ref.watch(getPlaceDetailsProvider),
-    ref.watch(getPlaceDetailsFromCoordinatesProvider),
-  );
-});
+final destinationStepProvider =
+    StateNotifierProvider.autoDispose<
+      DestinationStepController,
+      DestinationStepState
+    >((ref) {
+      return DestinationStepController(
+        ref.watch(getPlaceSuggestionsProvider),
+        ref.watch(getPlaceDetailsProvider),
+        ref.watch(getPlaceDetailsFromCoordinatesProvider),
+      );
+    });

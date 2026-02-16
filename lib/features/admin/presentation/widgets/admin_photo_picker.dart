@@ -41,19 +41,19 @@ class AdminPhotoPicker extends StatelessWidget {
               color: AppColors.icon,
             )
           : (isCircular
-              ? ClipOval(
-                  child: Image(
-                    image: imageProvider!,
-                    fit: BoxFit.cover,
-                  ),
-                )
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(AppSpacing.s12),
-                  child: Image(
-                    image: imageProvider!,
-                    fit: BoxFit.cover,
-                  ),
-                )),
+                ? ClipOval(
+                    child: Image(
+                      image: imageProvider!,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(AppSpacing.s12),
+                    child: Image(
+                      image: imageProvider!,
+                      fit: BoxFit.cover,
+                    ),
+                  )),
     );
 
     return Column(

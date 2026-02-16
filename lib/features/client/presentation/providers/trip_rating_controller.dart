@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/exceptions/trip_rating_exceptions.dart';
-import '../../../trips/domain/providers/trips_domain_providers.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/submit_trip_rating.dart';
 
 class TripRatingState {
@@ -41,8 +41,8 @@ class TripRatingState {
 
 class TripRatingController extends StateNotifier<TripRatingState> {
   TripRatingController({required SubmitTripRating submitTripRating})
-      : _submitTripRating = submitTripRating,
-        super(const TripRatingState());
+    : _submitTripRating = submitTripRating,
+      super(const TripRatingState());
 
   final SubmitTripRating _submitTripRating;
 
@@ -113,7 +113,7 @@ class TripRatingController extends StateNotifier<TripRatingState> {
 
 final tripRatingControllerProvider = StateNotifierProvider.autoDispose
     .family<TripRatingController, TripRatingState, String>((ref, tripId) {
-  return TripRatingController(
-    submitTripRating: ref.watch(submitTripRatingProvider),
-  );
-});
+      return TripRatingController(
+        submitTripRating: ref.watch(submitTripRatingProvider),
+      );
+    });
