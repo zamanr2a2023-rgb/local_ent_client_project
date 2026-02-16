@@ -9,14 +9,15 @@
 
 ## Decisão
 - Definir dois perfis de runtime para callables:
-  - `CRITICAL_CALLABLE_RUNTIME_OPTIONS`: `minInstances: 1`, `concurrency: 40`.
+  - `CRITICAL_CALLABLE_RUNTIME_OPTIONS`: `minInstances: 0`, `concurrency: 40`.
   - `STANDARD_CALLABLE_RUNTIME_OPTIONS`: `minInstances: 0`, `concurrency: 40`.
-- Aplicar perfil crítico apenas em endpoints de conversão/segurança:
+- Manter tiering por organização/configuração, mas sem reserva mínima ativa.
+- Endpoints críticos de conversão/segurança:
   - `requestTrip`, `transitionTripState`, `cancelTrip`.
 - Aplicar perfil standard nos restantes callables de trips:
   - `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `handleTripFinancialAction`.
 
 ## Consequências
-- Redução do custo baseline por instâncias quentes desnecessárias.
-- Preservação de latência mais estável nos endpoints críticos.
-- Necessidade de monitorizar p95 pós-rollout para endpoints standard.
+- Redução do custo baseline por remoção de instâncias reservadas.
+- Potencial aumento de cold starts nos endpoints críticos.
+- Necessidade de monitorizar p95 pós-rollout em todos os callables.

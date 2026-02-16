@@ -90,6 +90,11 @@ type DriverStatusSnapshot = {
   isBusy: boolean;
 };
 
+function isFirestoreDocumentMissingError(error: unknown): boolean {
+  const firestoreError = error as { code?: unknown } | undefined;
+  return firestoreError?.code === 5 || firestoreError?.code === "not-found";
+}
+
 type NearbyDriverCandidate = {
   id: string;
   location: Coordinates;
@@ -1487,8 +1492,18 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
     }
 
     const now = new Date();
+    const freshEventSnapshot = await firestore.doc(`events/${eventId}`).get();
+    if (!freshEventSnapshot.exists) {
+      logger.info("Driver event removed before notification dispatch.", {
+        eventId,
+        targetId,
+        createdByAdminId,
+      });
+      return;
+    }
+    const freshData = freshEventSnapshot.data() as ScheduledEventSnapshot;
     const reminderEvaluation = evaluateEventReminder({
-      event: data,
+      event: freshData,
       now,
       context: { eventId },
     });
@@ -1547,7 +1562,18 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
     if (reminderEvaluation.shouldSend15) {
       updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
     }
-    await firestore.doc(`events/${eventId}`).update(updates);
+    try {
+      await firestore.doc(`events/${eventId}`).update(updates);
+    } catch (error) {
+      if (isFirestoreDocumentMissingError(error)) {
+        logger.info("Driver event removed before reminder state update.", {
+          eventId,
+          targetId,
+        });
+        return;
+      }
+      throw error;
+    }
   },
 );
 
@@ -1577,7 +1603,14 @@ const sendScheduledEventNotificationsJob = async (): Promise<void> => {
 
     for (const doc of snapshot.docs) {
       const eventId = doc.id;
-      const data = doc.data() as ScheduledEventSnapshot;
+      const freshEventSnapshot = await firestore.doc(`events/${eventId}`).get();
+      if (!freshEventSnapshot.exists) {
+        logger.info("Scheduled event no longer exists during reminder job.", {
+          eventId,
+        });
+        continue;
+      }
+      const data = freshEventSnapshot.data() as ScheduledEventSnapshot;
       const reminderEvaluation = evaluateEventReminder({
         event: data,
         now,
@@ -1624,7 +1657,17 @@ const sendScheduledEventNotificationsJob = async (): Promise<void> => {
         updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
       }
       if (Object.keys(updates).length > 0) {
-        await firestore.doc(`events/${eventId}`).update(updates);
+        try {
+          await firestore.doc(`events/${eventId}`).update(updates);
+        } catch (error) {
+          if (isFirestoreDocumentMissingError(error)) {
+            logger.info("Scheduled event removed before reminder state update.", {
+              eventId,
+            });
+            continue;
+          }
+          throw error;
+        }
       }
       logger.info("Event reminder sent.", {
         eventId,

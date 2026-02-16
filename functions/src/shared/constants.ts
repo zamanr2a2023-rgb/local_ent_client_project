@@ -19,7 +19,7 @@ const CALLABLE_CONCURRENCY = 40 as const;
 
 export const CRITICAL_CALLABLE_RUNTIME_OPTIONS = {
   region: CALLABLE_REGION,
-  minInstances: 1,
+  minInstances: 0,
   concurrency: CALLABLE_CONCURRENCY,
 } as const;
 

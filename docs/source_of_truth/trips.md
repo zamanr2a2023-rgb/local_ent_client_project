@@ -79,10 +79,10 @@
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
 
 ## Runtime de Callables (custos/latência)
-- Endpoints críticos de conversão/segurança usam runtime crítico (`minInstances: 1`):
-  - `requestTrip`, `transitionTripState`, `cancelTrip`.
-- Endpoints não críticos usam runtime standard (`minInstances: 0`):
-  - `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `handleTripFinancialAction`.
+- Endpoints críticos e não críticos usam `minInstances: 0` para eliminar custo base reservado:
+  - críticos: `requestTrip`, `transitionTripState`, `cancelTrip`.
+  - não críticos: `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `handleTripFinancialAction`.
+- O tiering mantém-se por organização/configuração, mas sem reserva mínima ativa.
 - `concurrency` mantém-se em `40` para ambos os perfis; rollout deve ser faseado com monitorização de p95.
 
 ## Invariantes

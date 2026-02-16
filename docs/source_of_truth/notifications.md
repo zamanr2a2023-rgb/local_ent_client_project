@@ -32,6 +32,8 @@
 - Token indisponível no dispositivo.
 - Token inválido/removido pelo provider.
 - Utilizador sem tokens ativos no momento do evento.
+- Corrida entre dispatch e remoção TTL/manual de evento: updates de estado pós-envio devem tolerar `not-found`.
+- Reprocessamento/retry de trigger: cálculo de lembrete deve usar snapshot fresco do documento antes do envio.
 
 ## Fora de escopo
 - Segmentação avançada por campanhas de marketing.
