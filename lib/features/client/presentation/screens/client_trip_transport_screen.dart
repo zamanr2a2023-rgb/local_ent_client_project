@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../l10n/app_localizations.dart';
 import '../providers/transport_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
@@ -27,6 +29,7 @@ class _ClientTripTransportScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     ref.listen<TransportStepState>(transportStepProvider, (previous, next) {
       final draft = ref.read(tripDraftProvider);
       final selected = next.selectedType;
@@ -55,7 +58,7 @@ class _ClientTripTransportScreenState
         draft?.destinationLatitude != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tipo de transporte')),
+      appBar: AppBar(title: Text(l10n.clientTripTransportTitle)),
       body: TransportTypeSelectionView(
         state: state,
         canProceed: canProceed,
@@ -67,9 +70,9 @@ class _ClientTripTransportScreenState
                 Navigator.of(context).pushNamed(AppRoutes.clientTripPreview);
               }
             : null,
-        title: 'Escolhe o tipo de transporte',
-        description: 'O preço será ajustado com base no tipo selecionado.',
-        continueLabel: 'Continuar',
+        title: l10n.clientTripTransportSelectionTitle,
+        description: l10n.clientTripTransportSelectionDescription,
+        continueLabel: l10n.clientTripTransportContinue,
       ),
     );
   }
