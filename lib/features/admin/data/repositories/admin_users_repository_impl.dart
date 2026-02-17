@@ -293,6 +293,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       await _firestoreService.setDocument<Map<String, dynamic>>(
         path: 'driverStatus/${update.id}',
         value: <String, dynamic>{
+          'isActive': false,
           'availabilityEnabled': false,
           'isAvailable': false,
           'updatedAt': FieldValue.serverTimestamp(),
@@ -306,6 +307,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       return;
     }
     final statusPayload = <String, dynamic>{
+      'isActive': update.isActive,
       'availabilityEnabled': availability,
       'updatedAt': FieldValue.serverTimestamp(),
     };

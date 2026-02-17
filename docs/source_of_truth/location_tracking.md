@@ -7,6 +7,7 @@
 - Localização do motorista em RTDB `driverLocations/{driverId}`.
 - Presença do motorista em RTDB `driverPresence/{driverId}`.
 - Entidade de domínio de localização no app: `DriverLocation`.
+- `driverStatus/{driverId}` no Firestore usa schema estrito para campos operacionais (`isAvailable`, `isActive`, `availabilityEnabled`, `updatedAt`).
 
 ## Workflow canónico
 1. Driver inicia sessão operacional e ativa partilha de localização.
@@ -38,6 +39,7 @@
 - Permissão de localização negada no dispositivo.
 - Falha de stream de localização ou conectividade.
 - Dados stale e inconsistentes entre presença e estado real da viagem.
+- Documento `driverStatus` inválido é tratado como erro explícito (sem coerção de tipos legados).
 
 ## Fora de escopo
 - Replaying histórico avançado de trajetos para analytics.
@@ -53,3 +55,4 @@
 - `functions/src/trips/buildTripsFunctions.ts` (despacho por localização RTDB)
 - `functions/src/drivers/buildDriversFunctions.ts` (monitorização heartbeat/sync público)
 - `functions/src/index.ts` (composition root/export surface)
+- `docs/adr/0016-firestore-strict-read-validation.md`

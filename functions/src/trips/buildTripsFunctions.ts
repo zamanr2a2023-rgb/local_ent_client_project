@@ -352,12 +352,6 @@ function parseTimestampToDate(value: unknown): Date | null {
   if (value instanceof Date) {
     return value;
   }
-  if (typeof value === "string") {
-    const parsed = new Date(value);
-    if (!Number.isNaN(parsed.getTime())) {
-      return parsed;
-    }
-  }
   return null;
 }
 

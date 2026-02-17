@@ -19,7 +19,7 @@ class FirestoreValueValidator {
   bool isFieldValue(Object? value) => value is FieldValue;
 
   bool isTimestampLike(Object? value) {
-    return value is Timestamp || value is DateTime || value is String;
+    return value is Timestamp || value is DateTime;
   }
 
   bool isTimestampOrFieldValue(Object? value) {

@@ -26,6 +26,8 @@
 ## Guardrails
 - Incompatibilidade de moeda falha com erro explícito.
 - Payload monetário inválido em paths críticos falha sem fallback legado.
+- Leitura com schema inválido falha de forma explícita (sem fallback de normalização).
+- Timestamps de Firestore em leitura são estritos (`Timestamp`/`DateTime`), sem parsing de string.
 - Formatação monetária é feita no edge (`CurrencyFormatter`), não no value object.
 
 ## Referências de implementação
@@ -35,3 +37,4 @@
 - `lib/features/pricing/domain/usecases/estimate_trip_price.dart`
 - `functions/src/trips/buildTripsFunctions.ts`
 - `docs/adr/0003-money-contract-and-minor-units.md`
+- `docs/adr/0016-firestore-strict-read-validation.md`

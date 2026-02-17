@@ -37,13 +37,7 @@ class FirestoreService {
     }
 
     final validation = _validateRead(path, data);
-    if (validation != null && !validation.isValid) {
-      _logCriticalValidation(path, validation.criticalIssues);
-      return null;
-    }
-    if (validation != null && validation.hasWarnings) {
-      _logWarningValidation(path, validation.warnings);
-    }
+    _ensureReadValidation(path: path, validation: validation);
     return fromFirestore(data);
   }
 
@@ -79,17 +73,9 @@ class FirestoreService {
     final results = <T>[];
     for (final doc in snapshot.docs) {
       final data = doc.data();
-      if (data.isEmpty) {
-        continue;
-      }
-      final validation = _validateRead('$path/${doc.id}', data);
-      if (validation != null && !validation.isValid) {
-        _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
-        continue;
-      }
-      if (validation != null && validation.hasWarnings) {
-        _logWarningValidation('$path/${doc.id}', validation.warnings);
-      }
+      final docPath = '$path/${doc.id}';
+      final validation = _validateRead(docPath, data);
+      _ensureReadValidation(path: docPath, validation: validation);
       results.add(fromFirestore(data, doc.id));
     }
     return results;
@@ -113,17 +99,9 @@ class FirestoreService {
     final results = <T>[];
     for (final doc in snapshot.docs) {
       final data = doc.data();
-      if (data.isEmpty) {
-        continue;
-      }
-      final validation = _validateRead('$path/${doc.id}', data);
-      if (validation != null && !validation.isValid) {
-        _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
-        continue;
-      }
-      if (validation != null && validation.hasWarnings) {
-        _logWarningValidation('$path/${doc.id}', validation.warnings);
-      }
+      final docPath = '$path/${doc.id}';
+      final validation = _validateRead(docPath, data);
+      _ensureReadValidation(path: docPath, validation: validation);
       results.add(fromFirestore(data, doc.id));
     }
     return results;
@@ -141,15 +119,9 @@ class FirestoreService {
     final snapshot = await queryBuilder(collection).get();
     for (final doc in snapshot.docs) {
       final data = doc.data();
-      if (data.isEmpty) {
-        continue;
-      }
-      final validation = _validateRead('$path/${doc.id}', data);
-      if (validation != null && !validation.isValid) {
-        _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
-      } else if (validation != null && validation.hasWarnings) {
-        _logWarningValidation('$path/${doc.id}', validation.warnings);
-      }
+      final docPath = '$path/${doc.id}';
+      final validation = _validateRead(docPath, data);
+      _ensureReadValidation(path: docPath, validation: validation);
     }
     return snapshot;
   }
@@ -172,17 +144,9 @@ class FirestoreService {
       final results = <T>[];
       for (final doc in snapshot.docs) {
         final data = doc.data();
-        if (data.isEmpty) {
-          continue;
-        }
-        final validation = _validateRead('$path/${doc.id}', data);
-        if (validation != null && !validation.isValid) {
-          _logCriticalValidation('$path/${doc.id}', validation.criticalIssues);
-          continue;
-        }
-        if (validation != null && validation.hasWarnings) {
-          _logWarningValidation('$path/${doc.id}', validation.warnings);
-        }
+        final docPath = '$path/${doc.id}';
+        final validation = _validateRead(docPath, data);
+        _ensureReadValidation(path: docPath, validation: validation);
         results.add(fromFirestore(data, doc.id));
       }
       return results;
@@ -200,18 +164,12 @@ class FirestoreService {
         return null;
       }
       final data = snapshot.data();
-      if (data == null || data.isEmpty) {
+      if (data == null) {
         debugPrint('FirestoreService: documento vazio em $path.');
         return null;
       }
       final validation = _validateRead(path, data);
-      if (validation != null && !validation.isValid) {
-        _logCriticalValidation(path, validation.criticalIssues);
-        return null;
-      }
-      if (validation != null && validation.hasWarnings) {
-        _logWarningValidation(path, validation.warnings);
-      }
+      _ensureReadValidation(path: path, validation: validation);
       return fromFirestore(data);
     });
   }
@@ -275,6 +233,26 @@ class FirestoreService {
     Map<String, dynamic> data,
   ) {
     return _schemaValidator?.validateRead(path: path, data: data);
+  }
+
+  void _ensureReadValidation({
+    required String path,
+    required FirestoreValidationResult? validation,
+  }) {
+    if (validation == null) {
+      return;
+    }
+    if (!validation.isValid) {
+      _logCriticalValidation(path, validation.criticalIssues);
+      throw FirestoreSchemaValidationException(
+        path: path,
+        collectionKey: FirestorePathParser.collectionKeyFromPath(path),
+        issues: validation.criticalIssues,
+      );
+    }
+    if (validation.hasWarnings) {
+      _logWarningValidation(path, validation.warnings);
+    }
   }
 
   void _validateWrite({

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/validation/firestore_schema_validation_exception.dart';
 import '../../domain/entities/special_day.dart';
 import '../../domain/repositories/special_day_repository.dart';
 import '../mappers/special_day_firestore_mapper.dart';
@@ -40,6 +41,8 @@ class SpecialDayRepositoryImpl implements SpecialDayRepository {
         'Nenhum dia especial encontrado para ${dayStart.toIso8601String()}.',
         name: 'SpecialDayRepositoryImpl',
       );
+    } on FirestoreSchemaValidationException {
+      rethrow;
     } catch (error) {
       developer.log(
         'Erro ao obter dia especial: $error',
