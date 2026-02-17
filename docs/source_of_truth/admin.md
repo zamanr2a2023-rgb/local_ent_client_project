@@ -13,6 +13,7 @@
 - Gestão de pricing/tarifário e dias especiais.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
+- Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `driver` e `broadcast`

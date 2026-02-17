@@ -96,6 +96,15 @@
 - Moeda é obrigatória e validada em paths críticos.
 - Operações entre moedas diferentes falham explicitamente.
 - A classificação de fase (`TripPhase`) é a única fonte para decisões de "ativo vs não ativo" em listeners e UI.
+- Sempre que uma viagem entra em `NO_DRIVERS_AVAILABLE`, o backend:
+  - persiste o estado final em `trips/{tripId}`;
+  - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
+  - dispara alerta operacional para utilizadores com papel `manager`.
+
+## Observabilidade operacional de recusa de motorista
+- A recusa do motorista é canonicamente representada por evento `tripEvents` com `toState=driverDeclined`.
+- Admin e manager consultam essas recusas no detalhe operacional da viagem (timeline operacional).
+- A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`

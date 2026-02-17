@@ -2,12 +2,14 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../providers/manager_trip_driver_declines_provider.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
 class ManagerTripDetailScreen extends ConsumerStatefulWidget {
@@ -45,6 +47,9 @@ class _ManagerTripDetailScreenState
   @override
   Widget build(BuildContext context) {
     final tripState = ref.watch(managerTripByIdProvider(widget.tripId));
+    final driverDeclinesState = ref.watch(
+      managerTripDriverDeclinesProvider(widget.tripId),
+    );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text('Viagem ${widget.tripId}')),
@@ -79,6 +84,8 @@ class _ManagerTripDetailScreenState
                         .trim(),
                     style: AppTypography.bodySmall,
                   ),
+                const SizedBox(height: AppSpacing.s24),
+                _DriverDeclinesSection(state: driverDeclinesState),
                 const SizedBox(height: AppSpacing.s24),
                 const Text('Suporte', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s12),
@@ -271,6 +278,116 @@ class _ManagerTripDetailScreenState
             ? Theme.of(context).colorScheme.error
             : AppColors.brand,
       ),
+    );
+  }
+}
+
+class _DriverDeclinesSection extends StatelessWidget {
+  const _DriverDeclinesSection({required this.state});
+
+  final AsyncValue<List<ManagerTripDriverDeclineEntry>> state;
+
+  @override
+  Widget build(BuildContext context) {
+    return state.when(
+      data: (entries) {
+        if (entries.isEmpty) {
+          return const _DriverDeclinesContainer(
+            child: Text(
+              'Recusas de motorista: sem registos.',
+              style: AppTypography.bodySmall,
+            ),
+          );
+        }
+        final locale = Localizations.localeOf(context).toString();
+        final formatter = DateFormat.yMMMd(locale).add_Hm();
+        return _DriverDeclinesContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Recusas de motorista', style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s12),
+              ...entries.map((entry) {
+                final occurredAtLabel = entry.occurredAt == null
+                    ? 'Data indisponível'
+                    : formatter.format(entry.occurredAt!);
+                final reason = entry.reason.isEmpty
+                    ? 'Sem motivo indicado.'
+                    : entry.reason;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Motorista: ${entry.driverId}',
+                        style: AppTypography.bodySmall,
+                      ),
+                      Text(
+                        'Data: $occurredAtLabel',
+                        style: AppTypography.bodySmall,
+                      ),
+                      Text(
+                        'Motivo: $reason',
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+      loading: () => const _DriverDeclinesContainer(
+        child: Row(
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: AppSpacing.s8),
+            Text(
+              'A carregar recusas de motorista...',
+              style: AppTypography.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      error: (error, stackTrace) {
+        developer.log(
+          'Falha ao carregar recusas de motorista.',
+          name: 'ManagerTripDetailScreen',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return const _DriverDeclinesContainer(
+          child: Text(
+            'Falha ao carregar recusas de motorista.',
+            style: AppTypography.bodySmall,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DriverDeclinesContainer extends StatelessWidget {
+  const _DriverDeclinesContainer({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+      ),
+      child: child,
     );
   }
 }

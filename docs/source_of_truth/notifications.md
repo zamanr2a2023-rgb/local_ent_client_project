@@ -5,6 +5,11 @@
 
 ## Entidades e contratos
 - Evento no app: `NotificationEvent` + `NotificationEventType`.
+- Evento operacional para gestão de frota/trips sem motorista:
+  - `data.type = "ops.trip_unfulfilled"`
+  - `data.tripId = <tripId>`
+  - `data.unfulfilledReason = <reason>`
+  - `data.status = "NO_DRIVERS_AVAILABLE"`
 - Evento administrativo agendado em `events/{eventId}` inclui:
   - `reminderOffsetsMinutes` (`number[]`) com offsets em minutos antes de `scheduledAt`.
   - `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`) para deduplicação por offset enviado.
@@ -20,6 +25,7 @@
 ## Regras de entrega e elegibilidade
 - Notificação depende de token ativo e não expirado.
 - Notificações são disparadas por eventos de negócio (atribuição, unfulfilled, reserva falhada, eventos admin).
+- Quando a viagem transita para `NO_DRIVERS_AVAILABLE`, o backend envia alerta para todos os utilizadores com papel `manager`.
 - Falha de envio individual não deve interromper o fluxo operacional principal.
 - Reminders de eventos administrativos para motoristas (`targetType=driver|broadcast`) usam offsets por evento.
 - Normalização canónica de offsets:

@@ -75,6 +75,8 @@ const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
 const DRIVER_CANDIDATE_RADIUS_KM = 12;
 const MAX_DRIVER_CANDIDATES = 30;
+const TRIP_EVENT_TYPE_STATE_TRANSITION = "state_transition";
+const OPS_UNFULFILLED_NOTIFICATION_TYPE = "ops.trip_unfulfilled";
 
 type Coordinates = {
   latitude: number;
@@ -922,9 +924,21 @@ const handleTripStatusUpdates = onDocumentUpdated(
       await tripRef.update(tripUpdatePayload);
     }
     const clientId = afterData.clientId?.toString();
+    const unfulfilledReason = afterData.unfulfilledReason?.toString();
     const assignedDriverId = afterData.assignedDriverId?.toString();
     const previousDriverId = beforeData?.assignedDriverId?.toString();
     const vehicleId = afterData.vehicleId?.toString();
+
+    if (
+      beforeStatus !== "NO_DRIVERS_AVAILABLE" &&
+      afterStatus === "NO_DRIVERS_AVAILABLE"
+    ) {
+      await notifyManagersTripUnfulfilled({
+        tripId,
+        reason: unfulfilledReason ?? "unknown",
+        clientId,
+      });
+    }
 
     if (shouldBeActive && assignedDriverId) {
       if (!wasActive || previousDriverId !== assignedDriverId) {
@@ -2378,6 +2392,28 @@ function normalizePaymentStatus(value: unknown): string {
   return value?.toString()?.toUpperCase() ?? "";
 }
 
+function toTripEventStateValue(status: string): string {
+  return status.toLowerCase();
+}
+
+function buildTripStateTransitionEventPayload(params: {
+  fromStatus: string;
+  toStatus: string;
+  actorId: string;
+  metadata?: Record<string, unknown>;
+}): Record<string, unknown> {
+  const { fromStatus, toStatus, actorId, metadata } = params;
+  return {
+    fromState: toTripEventStateValue(fromStatus),
+    toState: toTripEventStateValue(toStatus),
+    actorId,
+    eventType: TRIP_EVENT_TYPE_STATE_TRANSITION,
+    ...(metadata ? { metadata } : {}),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    ...buildTripEventTtlField(),
+  };
+}
+
 function isTripActiveStatus(status: string): boolean {
   return status.length > 0 && !INACTIVE_TRIP_STATUSES.has(status);
 }
@@ -3799,6 +3835,89 @@ async function notifyDriver(
   });
 }
 
+async function notifyUser(params: {
+  userId: string;
+  message: {
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+  };
+  context: string;
+}): Promise<void> {
+  const { userId, message, context } = params;
+  const tokens = await fetchUserTokens(userId);
+  if (tokens.length === 0) {
+    logger.warn("No notification tokens for user.", { userId, context });
+    return;
+  }
+  await sendMulticastNotification({
+    userId,
+    tokens,
+    message,
+    context,
+  });
+}
+
+async function fetchManagerIdsForAlerts(): Promise<string[]> {
+  const snapshot = await firestore
+    .collection("users")
+    .where("role", "==", "manager")
+    .get();
+  if (snapshot.empty) {
+    logger.warn("No managers found for alerts.");
+    return [];
+  }
+  return snapshot.docs
+    .map((doc) => doc.id)
+    .filter((managerId) => managerId.trim().length > 0);
+}
+
+async function notifyManagersTripUnfulfilled(params: {
+  tripId: string;
+  reason: string;
+  clientId?: string;
+}): Promise<void> {
+  const { tripId, reason, clientId } = params;
+  const managerIds = await fetchManagerIdsForAlerts();
+  if (managerIds.length === 0) {
+    logger.warn("Trip unfulfilled alert skipped: no managers available.", {
+      tripId,
+      reason,
+      clientId: clientId ?? null,
+    });
+    return;
+  }
+  logger.info("Dispatching trip unfulfilled alert to managers.", {
+    tripId,
+    reason,
+    managerCount: managerIds.length,
+    clientId: clientId ?? null,
+  });
+  await Promise.all(
+    managerIds.map((managerId) =>
+      notifyUser({
+        userId: managerId,
+        context: OPS_UNFULFILLED_NOTIFICATION_TYPE,
+        message: {
+          title: "Viagem sem motorista disponível",
+          body: `A viagem ${tripId} ficou sem motorista disponível.`,
+          data: {
+            type: OPS_UNFULFILLED_NOTIFICATION_TYPE,
+            tripId,
+            unfulfilledReason: reason,
+            status: "NO_DRIVERS_AVAILABLE",
+          },
+        },
+      }),
+    ),
+  );
+  logger.info("Trip unfulfilled alert dispatched to managers.", {
+    tripId,
+    reason,
+    managerCount: managerIds.length,
+  });
+}
+
 function buildDriverPublicProfile(data: Record<string, unknown>): Record<string, unknown> | null {
   const role = data.role?.toString();
   if (role != "driver") {
@@ -4399,33 +4518,11 @@ const sweepDriverAcceptanceTimeoutsJob = async (): Promise<void> => {
         const tripData = doc.data() ?? {};
         const clientId = tripData.clientId?.toString();
 
-        const didUpdate = await firestore.runTransaction(async (transaction) => {
-          const freshSnapshot = await transaction.get(doc.ref);
-          const data = freshSnapshot.data();
-          if (!data) {
-            return false;
-          }
-          const currentStatus = normalizeTripStatus(data.status);
-          if (currentStatus !== "DRIVER_ASSIGNED_WAITING_ACCEPTANCE") {
-            return false;
-          }
-          const assignedAt = parseTimestampToDate(data.driverAssignedAt);
-          if (!assignedAt || assignedAt > cutoff) {
-            return false;
-          }
-          const tripUpdatePayload = {
-            status: "NO_DRIVERS_AVAILABLE",
-            statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-            unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
-            unfulfilledReason: "driver_timeout",
-          };
-          enforceTripUpdatePayload({
-            payload: tripUpdatePayload,
-            context: "sweepDriverAcceptanceTimeouts",
-          });
-          transaction.update(doc.ref, tripUpdatePayload);
-          return true;
+        const didUpdate = await markTripNoDriversAvailableWithEvent({
+          tripId,
+          reason: "driver_timeout",
+          expectedFromStatuses: ["DRIVER_ASSIGNED_WAITING_ACCEPTANCE"],
+          driverAssignedAtNotAfter: cutoff,
         });
 
         if (!didUpdate) {
@@ -4459,23 +4556,103 @@ async function markTripUnfulfilled(
   await markTripNoDriversAvailable(tripId, clientId, reason);
 }
 
+async function markTripNoDriversAvailableWithEvent(params: {
+  tripId: string;
+  reason: string;
+  expectedFromStatuses?: string[];
+  driverAssignedAtNotAfter?: Date;
+}): Promise<boolean> {
+  const { tripId, reason, expectedFromStatuses, driverAssignedAtNotAfter } =
+    params;
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  const eventRef = firestore
+    .collection("tripEvents")
+    .doc(tripId)
+    .collection("events")
+    .doc();
+  return firestore.runTransaction(async (transaction) => {
+    const tripSnapshot = await transaction.get(tripRef);
+    const tripData = tripSnapshot.data();
+    if (!tripData) {
+      logger.warn("Trip missing while marking as no drivers available.", {
+        tripId,
+        reason,
+      });
+      return false;
+    }
+    const currentStatus = normalizeTripStatus(tripData.status);
+    if (currentStatus === "NO_DRIVERS_AVAILABLE") {
+      logger.info("Trip already in NO_DRIVERS_AVAILABLE; skipping duplicate.", {
+        tripId,
+        reason,
+      });
+      return false;
+    }
+    if (
+      expectedFromStatuses &&
+      expectedFromStatuses.length > 0 &&
+      !expectedFromStatuses.includes(currentStatus)
+    ) {
+      logger.info("Trip status guard blocked no-drivers transition.", {
+        tripId,
+        reason,
+        currentStatus,
+        expectedFromStatuses,
+      });
+      return false;
+    }
+    if (driverAssignedAtNotAfter) {
+      const assignedAt = parseTimestampToDate(tripData.driverAssignedAt);
+      if (!assignedAt || assignedAt > driverAssignedAtNotAfter) {
+        logger.info("Trip assignment timestamp guard blocked transition.", {
+          tripId,
+          reason,
+          assignedAt: assignedAt?.toISOString() ?? null,
+          cutoff: driverAssignedAtNotAfter.toISOString(),
+        });
+        return false;
+      }
+    }
+    const tripUpdatePayload = {
+      status: "NO_DRIVERS_AVAILABLE",
+      statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
+      unfulfilledReason: reason,
+    };
+    enforceTripUpdatePayload({
+      payload: tripUpdatePayload,
+      context: "markTripNoDriversAvailableWithEvent.update",
+    });
+    transaction.update(tripRef, tripUpdatePayload);
+
+    const eventPayload = buildTripStateTransitionEventPayload({
+      fromStatus: currentStatus,
+      toStatus: "NO_DRIVERS_AVAILABLE",
+      actorId: "system",
+      metadata: { reason },
+    });
+    enforceTripEventPayload({
+      payload: eventPayload,
+      context: "markTripNoDriversAvailableWithEvent.event",
+    });
+    transaction.set(eventRef, eventPayload);
+    return true;
+  });
+}
+
 async function markTripNoDriversAvailable(
   tripId: string,
   clientId: string | undefined,
   reason: string,
 ): Promise<void> {
-  const tripUpdatePayload = {
-    status: "NO_DRIVERS_AVAILABLE",
-    statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    unfulfilledAt: admin.firestore.FieldValue.serverTimestamp(),
-    unfulfilledReason: reason,
-  };
-  enforceTripUpdatePayload({
-    payload: tripUpdatePayload,
-    context: "markTripNoDriversAvailable",
+  const didUpdate = await markTripNoDriversAvailableWithEvent({
+    tripId,
+    reason,
   });
-  await firestore.doc(`trips/${tripId}`).update(tripUpdatePayload);
+  if (!didUpdate) {
+    return;
+  }
   logger.warn("Trip marked as no drivers available.", { tripId, reason });
   if (clientId) {
     await notifyClientUnfulfilled(clientId, tripId, reason);
