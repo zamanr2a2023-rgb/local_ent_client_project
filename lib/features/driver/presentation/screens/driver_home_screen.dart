@@ -14,6 +14,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
@@ -93,14 +94,14 @@ class DriverHomeScreen extends ConsumerWidget {
           return;
         }
         final currentRoute = ModalRoute.of(context)?.settings.name;
-        if (currentRoute == '/driver/trip/current') {
+        if (currentRoute == AppRoutes.driverTripCurrent) {
           return;
         }
         developer.log(
           'A redirecionar para viagem ativa ${latestTrip.id}.',
           name: 'DriverHomeScreen',
         );
-        Navigator.of(context).pushReplacementNamed('/driver/trip/current');
+        Navigator.of(context).pushReplacementNamed(AppRoutes.driverTripCurrent);
       });
       return const _DriverTripRedirectLoading();
     }
@@ -121,13 +122,14 @@ class DriverHomeScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.driverTripsAction,
             icon: const Icon(Icons.list_alt),
-            onPressed: () => Navigator.of(context).pushNamed('/driver/trips'),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.driverTrips),
           ),
           IconButton(
             tooltip: l10n.driverDailyEventsAction,
             icon: const Icon(Icons.event_note),
             onPressed: () =>
-                Navigator.of(context).pushNamed('/driver/daily-events'),
+                Navigator.of(context).pushNamed(AppRoutes.driverDailyEvents),
           ),
           SettingsActionButton(tooltip: l10n.settingsAction),
         ],
@@ -159,7 +161,7 @@ class DriverHomeScreen extends ConsumerWidget {
                         false;
                     Navigator.of(
                       context,
-                    ).pushReplacementNamed('/driver/trip/current');
+                    ).pushReplacementNamed(AppRoutes.driverTripCurrent);
                   },
                 ),
               ],

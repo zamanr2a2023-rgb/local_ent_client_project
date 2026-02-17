@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/transport_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../widgets/transport_type_selection_view.dart';
 
 class ClientTripTransportScreen extends ConsumerStatefulWidget {
@@ -54,9 +55,7 @@ class _ClientTripTransportScreenState
         draft?.destinationLatitude != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tipo de transporte'),
-      ),
+      appBar: AppBar(title: const Text('Tipo de transporte')),
       body: TransportTypeSelectionView(
         state: state,
         canProceed: canProceed,
@@ -65,7 +64,7 @@ class _ClientTripTransportScreenState
         },
         onContinue: canProceed
             ? () {
-                Navigator.of(context).pushNamed('/client/trip/preview');
+                Navigator.of(context).pushNamed(AppRoutes.clientTripPreview);
               }
             : null,
         title: 'Escolhe o tipo de transporte',

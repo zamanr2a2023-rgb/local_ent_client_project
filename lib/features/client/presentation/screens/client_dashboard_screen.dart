@@ -9,6 +9,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../widgets/frosted_bottom_bar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../domain/entities/balance.dart';
@@ -68,7 +69,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                         'Navegar para configurações.',
                         name: 'ClientDashboardScreen',
                       );
-                      Navigator.of(context).pushNamed('/settings');
+                      Navigator.of(context).pushNamed(AppRoutes.settings);
                     },
                   ),
                   const SizedBox(width: AppSpacing.s8),
@@ -116,7 +117,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                                 );
                                 Navigator.of(
                                   context,
-                                ).pushNamed('/client/trip/current');
+                                ).pushNamed(AppRoutes.clientTripCurrent);
                               },
                             ),
                     ),
@@ -139,14 +140,16 @@ class ClientDashboardScreen extends ConsumerWidget {
                           'Aceder às viagens do cliente.',
                           name: 'ClientDashboardScreen',
                         );
-                        Navigator.of(context).pushNamed('/client/trips');
+                        Navigator.of(context).pushNamed(AppRoutes.clientTrips);
                       },
                       onReservations: () {
                         developer.log(
                           'Aceder às reservas do cliente.',
                           name: 'ClientDashboardScreen',
                         );
-                        Navigator.of(context).pushNamed('/client/reservations');
+                        Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.clientReservations);
                       },
                     ),
 
@@ -164,14 +167,16 @@ class ClientDashboardScreen extends ConsumerWidget {
                         );
                         Navigator.of(
                           context,
-                        ).pushNamed('/client/trip/destination');
+                        ).pushNamed(AppRoutes.clientTripDestination);
                       },
                       onSchedule: () {
                         developer.log(
                           'Agendar para amanhã selecionado.',
                           name: 'ClientDashboardScreen',
                         );
-                        Navigator.of(context).pushNamed('/client/reservations');
+                        Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.clientReservations);
                       },
                       favorites: [
                         l10n.clientDashboardFavoriteHome,
@@ -207,7 +212,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                         );
                         Navigator.of(
                           context,
-                        ).pushNamed('/client/trip/destination');
+                        ).pushNamed(AppRoutes.clientTripDestination);
                       },
                 child: Text(l10n.clientDashboardPrimaryCta),
               ),

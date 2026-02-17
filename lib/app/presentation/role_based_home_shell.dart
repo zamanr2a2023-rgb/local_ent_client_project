@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,7 +119,7 @@ class _RoleRedirector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (destination == AuthDestination.unauthenticated) {
-      return const OnboardingGate(nextRouteName: '/welcome');
+      return const OnboardingGate(nextRouteName: AppRoutes.welcome);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final routeName = _routeFor(destination);
@@ -136,15 +137,15 @@ class _RoleRedirector extends StatelessWidget {
   String _routeFor(AuthDestination destination) {
     switch (destination) {
       case AuthDestination.client:
-        return '/client/dashboard';
+        return AppRoutes.clientDashboard;
       case AuthDestination.driver:
-        return '/driver/home';
+        return AppRoutes.driverHome;
       case AuthDestination.manager:
-        return '/manager/home';
+        return AppRoutes.managerHome;
       case AuthDestination.admin:
-        return '/admin/home';
+        return AppRoutes.adminHome;
       case AuthDestination.unauthenticated:
-        return '/welcome';
+        return AppRoutes.welcome;
     }
   }
 }

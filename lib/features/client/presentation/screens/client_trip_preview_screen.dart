@@ -14,6 +14,7 @@ import '../../domain/entities/trip_draft.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../providers/trip_draft_provider.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/trip_preview_provider.dart';
 
 class ClientTripPreviewScreen extends ConsumerStatefulWidget {
@@ -99,7 +100,7 @@ class _ClientTripPreviewScreenState
       'Pedido de viagem confirmado.',
       name: 'ClientTripPreviewScreen',
     );
-    Navigator.of(context).pushNamed('/client/trip/confirm');
+    Navigator.of(context).pushNamed(AppRoutes.clientTripConfirm);
   }
 }
 

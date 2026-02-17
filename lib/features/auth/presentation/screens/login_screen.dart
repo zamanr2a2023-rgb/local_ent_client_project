@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       'A navegar para recuperação de palavra-passe.',
       name: 'LoginScreen',
     );
-    Navigator.of(context).pushNamed('/forgot-password');
+    Navigator.of(context).pushNamed(AppRoutes.forgotPassword);
   }
 
   void _attemptAuthRedirect() {
@@ -59,10 +60,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/role-router',
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.roleRouter, (route) => false);
   }
 
   InputDecoration _inputDecoration(String label) {
@@ -132,10 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.loginSubtitle,
-                  style: AppTypography.body,
-                ),
+                Text(l10n.loginSubtitle, style: AppTypography.body),
                 const SizedBox(height: AppSpacing.s24),
                 TextFormField(
                   controller: _emailController,

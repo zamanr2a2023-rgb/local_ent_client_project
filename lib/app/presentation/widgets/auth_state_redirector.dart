@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../features/auth/presentation/providers/auth_status_provider.dart';
 import '../navigation/app_navigator_key.dart';
+import '../navigation/app_routes.dart';
 
 class AuthStateRedirector extends ConsumerStatefulWidget {
   const AuthStateRedirector({super.key, required this.child});
@@ -46,7 +47,7 @@ class _AuthStateRedirectorState extends ConsumerState<AuthStateRedirector> {
         );
         return;
       }
-      navigator.pushNamedAndRemoveUntil('/role-router', (route) => false);
+      navigator.pushNamedAndRemoveUntil(AppRoutes.roleRouter, (route) => false);
     });
     return widget.child;
   }

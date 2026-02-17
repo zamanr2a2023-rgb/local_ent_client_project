@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,49 +22,49 @@ class AdminHomeShell extends ConsumerWidget {
       _AdminModuleItem(
         title: l10n.adminUsersTitle,
         description: l10n.adminUsersDescription,
-        routeName: '/admin/users',
+        routeName: AppRoutes.adminUsers,
         icon: Icons.people_outline,
       ),
       _AdminModuleItem(
         title: l10n.adminEventsTitle,
         description: l10n.adminEventsDescription,
-        routeName: '/admin/events',
+        routeName: AppRoutes.adminEvents,
         icon: Icons.campaign_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminFleetTitle,
         description: l10n.adminFleetDescription,
-        routeName: '/admin/fleet',
+        routeName: AppRoutes.adminFleet,
         icon: Icons.local_shipping_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminTransportTypesTitle,
         description: l10n.adminTransportTypesDescription,
-        routeName: '/admin/transport-types',
+        routeName: AppRoutes.adminTransportTypes,
         icon: Icons.category_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminTariffsTitle,
         description: l10n.adminTariffsDescription,
-        routeName: '/admin/tariffs',
+        routeName: AppRoutes.adminTariffs,
         icon: Icons.payments_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminBalancesTitle,
         description: l10n.adminBalancesDescription,
-        routeName: '/admin/balances',
+        routeName: AppRoutes.adminBalances,
         icon: Icons.account_balance_wallet_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminReportsTitle,
         description: l10n.adminReportsDescription,
-        routeName: '/admin/reports',
+        routeName: AppRoutes.adminReports,
         icon: Icons.analytics_outlined,
       ),
       _AdminModuleItem(
         title: l10n.adminAuditTitle,
         description: l10n.adminAuditDescription,
-        routeName: '/admin/audit',
+        routeName: AppRoutes.adminAudit,
         icon: Icons.receipt_long_outlined,
       ),
     ];
@@ -294,13 +295,13 @@ class _AdminMissingConfigBanner extends StatelessWidget {
   String? _missingConfigRoute(List<String> configs) {
     if (configs.contains('tariffs/admin_default') ||
         configs.contains('config/cancellation_policy_admin')) {
-      return '/admin/tariffs';
+      return AppRoutes.adminTariffs;
     }
     return null;
   }
 
   String? _missingConfigCtaLabel(AppLocalizations l10n, String? route) {
-    if (route == '/admin/tariffs') {
+    if (route == AppRoutes.adminTariffs) {
       return l10n.adminStatusMissingConfigCtaTariffs;
     }
     return null;

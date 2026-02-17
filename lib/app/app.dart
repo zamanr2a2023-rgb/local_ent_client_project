@@ -45,6 +45,7 @@ import '../features/manager/presentation/screens/manager_trips_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
 import 'presentation/navigation/app_navigator_key.dart';
+import 'presentation/navigation/app_routes.dart';
 import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
 import 'presentation/widgets/role_route_guard.dart';
@@ -87,36 +88,31 @@ class LocalTransportApp extends StatelessWidget {
         );
       },
       onGenerateRoute: (settings) {
-        final name = settings.name;
-        if (name != null && name.startsWith('/client/trips/')) {
-          final tripId = name.replaceFirst('/client/trips/', '');
-          if (tripId.isNotEmpty) {
-            return MaterialPageRoute(
-              builder: (_) => ClientTripDetailScreen(tripId: tripId),
-              settings: settings,
-            );
-          }
+        final clientTripId = AppRoutes.parseClientTripDetail(settings.name);
+        if (clientTripId != null) {
+          return MaterialPageRoute(
+            builder: (_) => ClientTripDetailScreen(tripId: clientTripId),
+            settings: settings,
+          );
         }
-        if (name != null && name.startsWith('/driver/trips/')) {
-          final tripId = name.replaceFirst('/driver/trips/', '');
-          if (tripId.isNotEmpty) {
-            return MaterialPageRoute(
-              builder: (_) => DriverTripDetailScreen(tripId: tripId),
-              settings: settings,
-            );
-          }
+
+        final driverTripId = AppRoutes.parseDriverTripDetail(settings.name);
+        if (driverTripId != null) {
+          return MaterialPageRoute(
+            builder: (_) => DriverTripDetailScreen(tripId: driverTripId),
+            settings: settings,
+          );
         }
-        if (name != null && name.startsWith('/manager/trips/')) {
-          final tripId = name.replaceFirst('/manager/trips/', '');
-          if (tripId.isNotEmpty) {
-            return MaterialPageRoute(
-              builder: (_) => RoleRouteGuard(
-                allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
-                child: ManagerTripDetailScreen(tripId: tripId),
-              ),
-              settings: settings,
-            );
-          }
+
+        final managerTripId = AppRoutes.parseManagerTripDetail(settings.name);
+        if (managerTripId != null) {
+          return MaterialPageRoute(
+            builder: (_) => RoleRouteGuard(
+              allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+              child: ManagerTripDetailScreen(tripId: managerTripId),
+            ),
+            settings: settings,
+          );
         }
         return null;
       },
@@ -130,84 +126,87 @@ class LocalTransportApp extends StatelessWidget {
           settings: settings,
         );
       },
-      initialRoute: '/role-router',
+      initialRoute: AppRoutes.roleRouter,
       routes: {
-        '/admin/audit': (_) => const RoleRouteGuard(
+        AppRoutes.adminAudit: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminAuditScreen(),
         ),
-        '/admin/balances': (_) => const RoleRouteGuard(
+        AppRoutes.adminBalances: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminBalancesScreen(),
         ),
-        '/admin/events': (_) => const RoleRouteGuard(
+        AppRoutes.adminEvents: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminEventsScreen(),
         ),
-        '/admin/fleet': (_) => const RoleRouteGuard(
+        AppRoutes.adminFleet: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminFleetScreen(),
         ),
-        '/admin/home': (_) => const RoleRouteGuard(
+        AppRoutes.adminHome: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminHomeShell(),
         ),
-        '/admin/reports': (_) => const RoleRouteGuard(
+        AppRoutes.adminReports: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminReportsScreen(),
         ),
-        '/admin/tariffs': (_) => const RoleRouteGuard(
+        AppRoutes.adminTariffs: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminTariffsScreen(),
         ),
-        '/admin/transport-types': (_) => const RoleRouteGuard(
+        AppRoutes.adminTransportTypes: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminTransportTypesScreen(),
         ),
-        '/admin/users': (_) => const RoleRouteGuard(
+        AppRoutes.adminUsers: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminUsersScreen(),
         ),
-        '/client/dashboard': (_) => const ClientDashboardScreen(),
-        '/client/reservations': (_) => const ClientReservationsScreen(),
-        '/client/reservations/new': (_) => const ClientReservationFormScreen(),
-        '/client/reservations/edit': (_) => const ClientReservationFormScreen(),
-        '/client/reservations/pickup': (_) =>
+        AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
+        AppRoutes.clientReservations: (_) => const ClientReservationsScreen(),
+        AppRoutes.clientReservationsNew: (_) =>
+            const ClientReservationFormScreen(),
+        AppRoutes.clientReservationsEdit: (_) =>
+            const ClientReservationFormScreen(),
+        AppRoutes.clientReservationsPickup: (_) =>
             const ClientReservationPickupScreen(),
-        '/client/reservations/destination': (_) =>
+        AppRoutes.clientReservationsDestination: (_) =>
             const ClientReservationDestinationScreen(),
-        '/client/reservations/transport': (_) =>
+        AppRoutes.clientReservationsTransport: (_) =>
             const ClientReservationTransportScreen(),
-        '/client/trips': (_) => const ClientTripsScreen(),
-        '/client/trip/current': (_) => const ClientTripCurrentScreen(),
-        '/client/trip/destination': (_) => const ClientTripDestinationScreen(),
-        '/client/trip/pickup': (_) => const ClientTripPickupScreen(),
-        '/client/trip/transport': (_) => const ClientTripTransportScreen(),
-        '/client/trip/preview': (_) => const ClientTripPreviewScreen(),
-        '/client/trip/confirm': (_) => const ClientTripNextStepScreen(),
-        '/client/trip/waiting': (_) => const ClientTripWaitingScreen(),
-        '/driver/daily-events': (_) => const DriverDailyEventsScreen(),
-        '/driver/home': (_) => const DriverHomeScreen(),
-        '/driver/trip/current': (_) => const DriverActiveTripScreen(),
-        '/driver/trips': (_) => const DriverTripsScreen(),
-        '/manager/home': (_) => const RoleRouteGuard(
+        AppRoutes.clientTrips: (_) => const ClientTripsScreen(),
+        AppRoutes.clientTripCurrent: (_) => const ClientTripCurrentScreen(),
+        AppRoutes.clientTripDestination: (_) =>
+            const ClientTripDestinationScreen(),
+        AppRoutes.clientTripPickup: (_) => const ClientTripPickupScreen(),
+        AppRoutes.clientTripTransport: (_) => const ClientTripTransportScreen(),
+        AppRoutes.clientTripPreview: (_) => const ClientTripPreviewScreen(),
+        AppRoutes.clientTripConfirm: (_) => const ClientTripNextStepScreen(),
+        AppRoutes.clientTripWaiting: (_) => const ClientTripWaitingScreen(),
+        AppRoutes.driverDailyEvents: (_) => const DriverDailyEventsScreen(),
+        AppRoutes.driverHome: (_) => const DriverHomeScreen(),
+        AppRoutes.driverTripCurrent: (_) => const DriverActiveTripScreen(),
+        AppRoutes.driverTrips: (_) => const DriverTripsScreen(),
+        AppRoutes.managerHome: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerHomeShell(),
         ),
-        '/manager/trips': (_) => const RoleRouteGuard(
+        AppRoutes.managerTrips: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: ManagerTripsScreen(),
         ),
-        '/manager/drivers': (_) => const RoleRouteGuard(
+        AppRoutes.managerDrivers: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: AdminUsersScreen(mode: AdminUsersScreenMode.managerRestricted),
         ),
-        '/onboarding': (_) => const OnboardingScreen(),
-        '/welcome': (_) => const WelcomeScreen(),
-        '/login': (_) => const LoginScreen(),
-        '/forgot-password': (_) => const ForgotPasswordScreen(),
-        '/settings': (_) => const SettingsScreen(),
-        '/role-router': (_) => const RoleBasedHomeShell(),
+        AppRoutes.onboarding: (_) => const OnboardingScreen(),
+        AppRoutes.welcome: (_) => const WelcomeScreen(),
+        AppRoutes.login: (_) => const LoginScreen(),
+        AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
+        AppRoutes.settings: (_) => const SettingsScreen(),
+        AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },
     );
   }
