@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../domain/entities/place_details.dart';
 import '../providers/pickup_step_provider.dart';
@@ -47,6 +48,7 @@ class _ClientTripPickupScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     ref.listen<PickupStepState>(pickupStepProvider, (previous, next) {
       if (next.selectedPlace == null ||
           next.isManualEntry ||
@@ -62,23 +64,23 @@ class _ClientTripPickupScreenState
     final state = ref.watch(pickupStepProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Local de recolha'),
+        title: Text(l10n.clientTripPickupTitle),
         actions: <Widget>[
           if (state.isManualEntry && state.selectedPlace != null)
             IconButton(
-              tooltip: 'Voltar ao mapa',
-              icon: const Icon(
+              tooltip: l10n.clientTripPickupBackToMapTooltip,
+              icon: Icon(
                 Icons.map_outlined,
-                semanticLabel: 'Voltar ao mapa',
+                semanticLabel: l10n.clientTripPickupBackToMapTooltip,
               ),
               onPressed: _handleReturnToMap,
             ),
           if (!state.isManualEntry && state.selectedPlace != null)
             IconButton(
-              tooltip: 'Editar recolha manualmente',
-              icon: const Icon(
+              tooltip: l10n.clientTripPickupEditManuallyTooltip,
+              icon: Icon(
                 Icons.edit_location_alt,
-                semanticLabel: 'Editar recolha manualmente',
+                semanticLabel: l10n.clientTripPickupEditManuallyTooltip,
               ),
               onPressed: () {
                 ref.read(pickupStepProvider.notifier).enableManualEntry();
@@ -89,17 +91,17 @@ class _ClientTripPickupScreenState
             ),
         ],
       ),
-      body: _buildBody(state),
+      body: _buildBody(state, l10n),
     );
   }
 
-  Widget _buildBody(PickupStepState state) {
+  Widget _buildBody(PickupStepState state, AppLocalizations l10n) {
     if (state.isLoadingCurrentLocation && state.selectedPlace == null) {
       return ContextualStateView(
-        title: 'A preparar a recolha',
-        message: 'A obter a sua localização atual para sugerir um ponto.',
+        title: l10n.clientTripPickupPreparingTitle,
+        message: l10n.clientTripPickupPreparingMessage,
         showLoader: true,
-        primaryActionLabel: 'Tentar novamente',
+        primaryActionLabel: l10n.clientTripPickupRetry,
         onPrimaryAction: _retryCurrentLocation,
       );
     }
@@ -107,9 +109,9 @@ class _ClientTripPickupScreenState
       return PlaceSearchPanel(
         controller: _controller,
         focusNode: _focusNode,
-        searchLabel: 'Onde é a recolha?',
-        searchHint: 'Escreve a morada ou local',
-        emptyMessage: 'Introduz a recolha para começar.',
+        searchLabel: l10n.clientTripPickupSearchLabel,
+        searchHint: l10n.clientTripLocationSearchHint,
+        emptyMessage: l10n.clientTripPickupEmptyMessage,
         isLoadingSuggestions: state.isLoadingSuggestions,
         isLoadingDetails: state.isLoadingDetails,
         suggestions: state.suggestions,
@@ -121,7 +123,7 @@ class _ClientTripPickupScreenState
         },
         errorMessage: state.isPermissionDenied ? null : state.errorMessage,
         permissionMessage: state.isPermissionDenied
-            ? state.errorMessage ?? 'Permissão de localização negada.'
+            ? state.errorMessage ?? l10n.clientTripLocationPermissionDenied
             : null,
         onRetry: _retryCurrentLocation,
         onOpenSettings: _openSettings,
@@ -134,7 +136,7 @@ class _ClientTripPickupScreenState
       onCameraMove: _handleCameraMove,
       onCameraIdle: () => _handleCameraIdle(state),
       onConfirm: () => _handleConfirm(state.selectedPlace!),
-      confirmLabel: 'Confirmar recolha',
+      confirmLabel: l10n.clientTripPickupConfirmLabel,
     );
   }
 
