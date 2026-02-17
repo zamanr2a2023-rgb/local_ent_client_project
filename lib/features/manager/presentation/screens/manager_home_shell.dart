@@ -26,6 +26,12 @@ class ManagerHomeShell extends StatelessWidget {
         routeName: AppRoutes.managerDrivers,
         icon: Icons.drive_eta_outlined,
       ),
+      const _ManagerModuleItem(
+        title: 'Relatórios',
+        description: 'Consultar indicadores operacionais com filtros.',
+        routeName: AppRoutes.managerReports,
+        icon: Icons.analytics_outlined,
+      ),
     ];
 
     return Scaffold(

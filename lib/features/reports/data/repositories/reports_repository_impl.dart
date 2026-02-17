@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:isolate';
 
+import '../../domain/entities/report_debt_filter.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_result.dart';
 import '../../domain/entities/report_trip_query.dart';
@@ -123,6 +124,70 @@ class ReportsRepositoryImpl implements ReportsRepository {
       );
     }
 
-    return records;
+    developer.log(
+      'Registos carregados para relatório: ${records.length}.',
+      name: 'ReportsRepositoryImpl',
+    );
+    final filteredByDebt = _applyDebtFilter(records, query.debtFilter);
+    developer.log(
+      'Registos após filtro de dívida (${query.debtFilter}): ${filteredByDebt.length}.',
+      name: 'ReportsRepositoryImpl',
+    );
+    final filteredByDriver = _applyTextFilter(
+      filteredByDebt,
+      query.driverSearchText,
+      selector: (record) => record.driverName,
+    );
+    developer.log(
+      'Registos após filtro de motorista: ${filteredByDriver.length}.',
+      name: 'ReportsRepositoryImpl',
+    );
+    final filteredByVehicle = _applyTextFilter(
+      filteredByDriver,
+      query.vehicleSearchText,
+      selector: (record) => record.vehicleName,
+    );
+    developer.log(
+      'Registos finais para agregação: ${filteredByVehicle.length}.',
+      name: 'ReportsRepositoryImpl',
+    );
+
+    return filteredByVehicle;
+  }
+
+  List<ReportTripRecord> _applyDebtFilter(
+    List<ReportTripRecord> records,
+    ReportDebtFilter debtFilter,
+  ) {
+    switch (debtFilter) {
+      case ReportDebtFilter.all:
+        return records;
+      case ReportDebtFilter.withDebt:
+        return records.where((record) => record.totalDebt > 0).toList();
+      case ReportDebtFilter.withoutDebt:
+        return records.where((record) => record.totalDebt <= 0).toList();
+    }
+  }
+
+  List<ReportTripRecord> _applyTextFilter(
+    List<ReportTripRecord> records,
+    String? rawFilter, {
+    required String Function(ReportTripRecord record) selector,
+  }) {
+    final normalizedFilter = _normalizeFilter(rawFilter);
+    if (normalizedFilter.isEmpty) {
+      return records;
+    }
+    return records.where((record) {
+      final value = selector(record).trim().toLowerCase();
+      return value.contains(normalizedFilter);
+    }).toList();
+  }
+
+  String _normalizeFilter(String? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.trim().toLowerCase();
   }
 }

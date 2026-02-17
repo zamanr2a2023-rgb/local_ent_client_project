@@ -13,6 +13,7 @@
 - Gestão de pricing/tarifário e dias especiais.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
+- Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `driver` e `broadcast`
   - `1..5` tempos por evento
@@ -41,6 +42,7 @@
 
 ## Desvios do baseline MVP
 - Papel `manager` mantém um subconjunto de capacidades operacionais de administração.
+- `manager` tem acesso a relatórios operacionais filtráveis via módulo de operações.
 
 ## Referências de implementação
 - `lib/features/admin/presentation/screens/`

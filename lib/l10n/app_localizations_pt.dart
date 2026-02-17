@@ -1964,6 +1964,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminReportsTypePeriod => 'Por período';
 
   @override
+  String get adminReportsDebtFilterLabel => 'Estado de dívida';
+
+  @override
+  String get adminReportsDebtFilterAll => 'Todos';
+
+  @override
+  String get adminReportsDebtFilterWithDebt => 'Com dívida';
+
+  @override
+  String get adminReportsDebtFilterWithoutDebt => 'Sem dívida';
+
+  @override
   String get adminReportsDateRangeLabel => 'Intervalo de datas';
 
   @override
@@ -1971,6 +1983,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminReportsDateRangeCancel => 'Cancelar';
+
+  @override
+  String get adminReportsDriverSearchLabel => 'Filtrar por motorista';
+
+  @override
+  String get adminReportsDriverSearchHint => 'Nome do motorista';
+
+  @override
+  String get adminReportsVehicleSearchLabel => 'Filtrar por viatura';
+
+  @override
+  String get adminReportsVehicleSearchHint => 'Modelo ou matrícula';
+
+  @override
+  String get adminReportsContextualFiltersHint =>
+      'Alguns filtros são ocultados consoante o tipo de relatório selecionado.';
 
   @override
   String get adminReportsResultsTitle => 'Resultados';
@@ -4433,6 +4461,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminReportsTypePeriod => 'Por período';
 
   @override
+  String get adminReportsDebtFilterLabel => 'Estado de dívida';
+
+  @override
+  String get adminReportsDebtFilterAll => 'Todos';
+
+  @override
+  String get adminReportsDebtFilterWithDebt => 'Com dívida';
+
+  @override
+  String get adminReportsDebtFilterWithoutDebt => 'Sem dívida';
+
+  @override
   String get adminReportsDateRangeLabel => 'Intervalo de datas';
 
   @override
@@ -4440,6 +4480,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminReportsDateRangeCancel => 'Cancelar';
+
+  @override
+  String get adminReportsDriverSearchLabel => 'Filtrar por motorista';
+
+  @override
+  String get adminReportsDriverSearchHint => 'Nome do motorista';
+
+  @override
+  String get adminReportsVehicleSearchLabel => 'Filtrar por viatura';
+
+  @override
+  String get adminReportsVehicleSearchHint => 'Modelo ou matrícula';
+
+  @override
+  String get adminReportsContextualFiltersHint =>
+      'Alguns filtros são ocultados consoante o tipo de relatório selecionado.';
 
   @override
   String get adminReportsResultsTitle => 'Resultados';

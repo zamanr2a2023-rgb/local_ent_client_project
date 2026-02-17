@@ -3624,6 +3624,30 @@ abstract class AppLocalizations {
   /// **'Por período'**
   String get adminReportsTypePeriod;
 
+  /// No description provided for @adminReportsDebtFilterLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado de dívida'**
+  String get adminReportsDebtFilterLabel;
+
+  /// No description provided for @adminReportsDebtFilterAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todos'**
+  String get adminReportsDebtFilterAll;
+
+  /// No description provided for @adminReportsDebtFilterWithDebt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Com dívida'**
+  String get adminReportsDebtFilterWithDebt;
+
+  /// No description provided for @adminReportsDebtFilterWithoutDebt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem dívida'**
+  String get adminReportsDebtFilterWithoutDebt;
+
   /// No description provided for @adminReportsDateRangeLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -3641,6 +3665,36 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Cancelar'**
   String get adminReportsDateRangeCancel;
+
+  /// No description provided for @adminReportsDriverSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtrar por motorista'**
+  String get adminReportsDriverSearchLabel;
+
+  /// No description provided for @adminReportsDriverSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome do motorista'**
+  String get adminReportsDriverSearchHint;
+
+  /// No description provided for @adminReportsVehicleSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtrar por viatura'**
+  String get adminReportsVehicleSearchLabel;
+
+  /// No description provided for @adminReportsVehicleSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Modelo ou matrícula'**
+  String get adminReportsVehicleSearchHint;
+
+  /// No description provided for @adminReportsContextualFiltersHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Alguns filtros são ocultados consoante o tipo de relatório selecionado.'**
+  String get adminReportsContextualFiltersHint;
 
   /// No description provided for @adminReportsResultsTitle.
   ///

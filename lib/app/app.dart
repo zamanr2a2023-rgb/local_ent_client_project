@@ -201,6 +201,10 @@ class LocalTransportApp extends StatelessWidget {
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
           child: AdminUsersScreen(mode: AdminUsersScreenMode.managerRestricted),
         ),
+        AppRoutes.managerReports: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: AdminReportsScreen(),
+        ),
         AppRoutes.onboarding: (_) => const OnboardingScreen(),
         AppRoutes.welcome: (_) => const WelcomeScreen(),
         AppRoutes.login: (_) => const LoginScreen(),
