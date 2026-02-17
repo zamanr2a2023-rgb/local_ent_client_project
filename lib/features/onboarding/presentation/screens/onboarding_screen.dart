@@ -7,6 +7,7 @@ import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../models/onboarding_navigation_args.dart';
@@ -54,10 +55,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
     unawaited(
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        _nextRouteName(),
-        (route) => false,
-      ),
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(_nextRouteName(), (route) => false),
     );
   }
 
@@ -109,9 +109,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     setState(() => _currentPage = index);
                   },
                   itemBuilder: (context, index) {
-                    return _OnboardingPage(
-                      data: pages[index],
-                    );
+                    return _OnboardingPage(data: pages[index]);
                   },
                 ),
               ),
@@ -157,7 +155,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _nextRouteName() {
     final args =
         ModalRoute.of(context)?.settings.arguments as OnboardingNavigationArgs?;
-    final routeName = args?.nextRouteName ?? '/welcome';
+    final routeName = args?.nextRouteName ?? AppRoutes.welcome;
     developer.log(
       'Destino pós-onboarding: $routeName.',
       name: 'OnboardingScreen',
@@ -194,32 +192,19 @@ class _OnboardingPage extends StatelessWidget {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppSpacing.s16),
           ),
-          child: Icon(
-            data.icon,
-            color: AppColors.brand,
-            size: AppSpacing.s48,
-          ),
+          child: Icon(data.icon, color: AppColors.brand, size: AppSpacing.s48),
         ),
         const SizedBox(height: AppSpacing.s24),
-        Text(
-          data.title,
-          style: AppTypography.display,
-        ),
+        Text(data.title, style: AppTypography.display),
         const SizedBox(height: AppSpacing.s12),
-        Text(
-          data.description,
-          style: AppTypography.body,
-        ),
+        Text(data.description, style: AppTypography.body),
       ],
     );
   }
 }
 
 class _OnboardingIndicator extends StatelessWidget {
-  const _OnboardingIndicator({
-    required this.activeIndex,
-    required this.total,
-  });
+  const _OnboardingIndicator({required this.activeIndex, required this.total});
 
   final int activeIndex;
   final int total;

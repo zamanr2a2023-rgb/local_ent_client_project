@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 
@@ -16,13 +17,13 @@ class ManagerHomeShell extends StatelessWidget {
       const _ManagerModuleItem(
         title: 'Viagens Operacionais',
         description: 'Acompanhe viagens e execute ações de suporte.',
-        routeName: '/manager/trips',
+        routeName: AppRoutes.managerTrips,
         icon: Icons.alt_route_outlined,
       ),
       const _ManagerModuleItem(
         title: 'Motoristas',
         description: 'Gerir estado operacional e atribuições de viaturas.',
-        routeName: '/manager/drivers',
+        routeName: AppRoutes.managerDrivers,
         icon: Icons.drive_eta_outlined,
       ),
     ];

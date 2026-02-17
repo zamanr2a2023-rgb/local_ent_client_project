@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,9 +25,7 @@ class ClientTripsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(clientTripsOverviewProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.clientTripsTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.clientTripsTitle)),
       body: _buildBody(context, ref, state),
     );
   }
@@ -126,27 +125,20 @@ class ClientTripsScreen extends ConsumerWidget {
           ),
         ),
       ),
-      const SliverToBoxAdapter(
-        child: SizedBox(height: AppSpacing.s12),
-      ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s12)),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
         sliver: SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final item = section.trips[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                child: _TripCard(item: item),
-              );
-            },
-            childCount: section.trips.length,
-          ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final item = section.trips[index];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+              child: _TripCard(item: item),
+            );
+          }, childCount: section.trips.length),
         ),
       ),
-      const SliverToBoxAdapter(
-        child: SizedBox(height: AppSpacing.s24),
-      ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
     ];
   }
 
@@ -341,7 +333,7 @@ class _TripCard extends StatelessWidget {
             'A abrir detalhe da viagem ${trip.id}.',
             name: 'ClientTripsScreen',
           );
-          Navigator.of(context).pushNamed('/client/trips/${trip.id}');
+          Navigator.of(context).pushNamed(AppRoutes.clientTripDetail(trip.id));
         },
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.s16),

@@ -35,6 +35,7 @@ import '../../../trips/presentation/providers/extension_window_countdown_provide
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
@@ -128,9 +129,10 @@ class _ClientTripCurrentScreenState
     ref.listen<Trip?>(currentTripProvider, (previous, next) {
       if (next == null) {
         if (previous != null && mounted) {
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil('/client/dashboard', (route) => false);
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRoutes.clientDashboard,
+            (route) => false,
+          );
         }
         return;
       }
@@ -183,7 +185,7 @@ class _ClientTripCurrentScreenState
     );
     Navigator.of(
       context,
-    ).pushNamedAndRemoveUntil('/client/dashboard', (route) => false);
+    ).pushNamedAndRemoveUntil(AppRoutes.clientDashboard, (route) => false);
   }
 
   Future<void> _showSurchargeSheet(BuildContext context, Trip trip) async {

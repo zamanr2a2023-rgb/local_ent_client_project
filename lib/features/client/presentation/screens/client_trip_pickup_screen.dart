@@ -9,6 +9,7 @@ import '../../domain/entities/place_details.dart';
 import '../providers/pickup_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../widgets/place_selection_view.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 class ClientTripPickupScreen extends ConsumerStatefulWidget {
   const ClientTripPickupScreen({super.key});
@@ -180,7 +181,7 @@ class _ClientTripPickupScreenState
       'Recolha confirmada (${target.latitude}, ${target.longitude}).',
       name: 'ClientTripPickupScreen',
     );
-    Navigator.of(context).pushNamed('/client/trip/transport');
+    Navigator.of(context).pushNamed(AppRoutes.clientTripTransport);
   }
 
   void _retryCurrentLocation() {

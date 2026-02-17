@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,17 +53,14 @@ class _NotificationBannerListenerState
         'concluída. type=${event.type.name} reason=$unfulfilledReason',
       );
       ref.read(currentTripProvider.notifier).clear();
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/client/dashboard',
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.clientDashboard, (route) => false);
     }
 
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) {
-      debugPrint(
-        'NotificationBannerListener: ScaffoldMessenger indisponível.',
-      );
+      debugPrint('NotificationBannerListener: ScaffoldMessenger indisponível.');
       return;
     }
 

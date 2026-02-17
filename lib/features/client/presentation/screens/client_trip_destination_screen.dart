@@ -8,6 +8,7 @@ import '../../domain/entities/place_details.dart';
 import '../providers/destination_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../widgets/place_selection_view.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 class ClientTripDestinationScreen extends ConsumerStatefulWidget {
   const ClientTripDestinationScreen({super.key});
@@ -125,6 +126,6 @@ class _ClientTripDestinationScreenState
       'Destino confirmado (${target.latitude}, ${target.longitude}).',
       name: 'ClientTripDestinationScreen',
     );
-    Navigator.of(context).pushNamed('/client/trip/pickup');
+    Navigator.of(context).pushNamed(AppRoutes.clientTripPickup);
   }
 }
