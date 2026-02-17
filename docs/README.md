@@ -16,6 +16,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/source_of_truth/notifications.md`
 - `docs/source_of_truth/location_tracking.md`
 - `docs/source_of_truth/admin.md`
+- `docs/source_of_truth/feature_flags.md`
 
 ## Backlog de arquitetura e qualidade
 - `docs/smells.md`

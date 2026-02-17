@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
+import '../../../../app/application/providers/app_feature_flags_provider.dart';
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
@@ -42,8 +43,6 @@ import '../providers/current_trip_extension_request_controller.dart';
 import '../providers/current_trip_surcharge_response_controller.dart';
 import '../providers/current_trip_route_provider.dart';
 import '../widgets/trip_driver_info_card.dart';
-
-const bool _enableExtensionWindowPhase = false;
 
 class ClientTripCurrentScreen extends ConsumerStatefulWidget {
   const ClientTripCurrentScreen({super.key});
@@ -257,6 +256,10 @@ class _TripBody extends ConsumerWidget {
       trip: trip,
       now: DateTime.now(),
     );
+    final appFeatureFlags = ref.watch(appFeatureFlagsProvider);
+    final showExtensionWindowCard =
+        appFeatureFlags.enableTripExtensionWindowPhase &&
+        trip.state == TripState.extensionWindow;
     final driverContactState = _watchDriverContact(ref, trip);
     final driverContact = driverContactState.maybeWhen(
       data: (contact) => contact,
@@ -411,8 +414,7 @@ class _TripBody extends ConsumerWidget {
                     onCancelTrip: () =>
                         _handleCancelTrip(context, ref, trip, l10n),
                   ),
-                  if (_enableExtensionWindowPhase &&
-                      trip.state == TripState.extensionWindow) ...[
+                  if (showExtensionWindowCard) ...[
                     const SizedBox(height: AppSpacing.s16),
                     _ExtensionWindowCard(
                       trip: trip,

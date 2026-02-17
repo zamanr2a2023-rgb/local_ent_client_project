@@ -4,6 +4,7 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/application/providers/app_feature_flags_provider.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
@@ -44,6 +45,7 @@ class _DriverActiveTripScreenState
     final isCriticalActionEnabled = ref.watch(
       criticalTripActionAvailabilityProvider,
     );
+    final appFeatureFlags = ref.watch(appFeatureFlagsProvider);
     final canShowActiveTrip = activeTrip != null
         ? (() {
             final phase = deriveTripPhase(activeTrip);
@@ -150,6 +152,8 @@ class _DriverActiveTripScreenState
           onRetryActiveTripMap: () =>
               ref.invalidate(driverActiveTripControllerProvider),
           isCriticalActionEnabled: isCriticalActionEnabled,
+          isExtensionWindowPhaseEnabled:
+              appFeatureFlags.enableTripExtensionWindowPhase,
           errorMessage: activeTripState.errorType != null
               ? _activeTripErrorMessage(l10n, activeTripState.errorType!)
               : null,

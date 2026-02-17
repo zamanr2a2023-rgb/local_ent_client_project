@@ -12,3 +12,4 @@
 - `docs/adr/0010-callable-idempotency-policy.md` - Política canónica de idempotência para callables críticas de transição e financeiro.
 - `docs/adr/0011-unified-app-logging-layer.md` - Camada única de logging com níveis por ambiente, sampling e campos de correlação.
 - `docs/adr/0012-centralized-typed-routes.md` - Catálogo único de rotas, helpers tipados para detalhes de viagem e check anti-literais.
+- `docs/adr/0013-centralized-feature-flags-source.md` - Origem única para flags de produto com DI partilhada e remoção de flags locais por ecrã.

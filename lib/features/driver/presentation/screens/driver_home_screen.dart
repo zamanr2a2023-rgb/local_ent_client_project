@@ -674,6 +674,7 @@ class ActiveTripBody extends StatelessWidget {
     required this.onRetryActiveTripMap,
     required this.errorMessage,
     required this.isCriticalActionEnabled,
+    required this.isExtensionWindowPhaseEnabled,
   });
 
   final DriverActiveTripState tripState;
@@ -688,8 +689,7 @@ class ActiveTripBody extends StatelessWidget {
   final VoidCallback onRetryActiveTripMap;
   final String? errorMessage;
   final bool isCriticalActionEnabled;
-
-  static const bool _enableExtensionWindowPhase = false;
+  final bool isExtensionWindowPhaseEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -719,7 +719,8 @@ class ActiveTripBody extends StatelessWidget {
     final isNavigationLaunching = tripState.isNavigationLaunching;
     final extensionStatus = trip.extensionRequest.status;
     final showExtensionCard =
-        _enableExtensionWindowPhase && trip.state == TripState.extensionWindow;
+        isExtensionWindowPhaseEnabled &&
+        trip.state == TripState.extensionWindow;
     final canOpenNavigation = tripState.canOpenExternalNavigation;
 
     final String? nextStepLabel;
