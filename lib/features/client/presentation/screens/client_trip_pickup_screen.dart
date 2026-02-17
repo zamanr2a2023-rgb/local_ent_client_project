@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../domain/entities/place_details.dart';
 import '../providers/pickup_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../widgets/place_selection_view.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 class ClientTripPickupScreen extends ConsumerStatefulWidget {
   const ClientTripPickupScreen({super.key});
@@ -45,24 +47,39 @@ class _ClientTripPickupScreenState
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<PickupStepState>(pickupStepProvider, (previous, next) {
+      if (next.selectedPlace == null ||
+          next.isManualEntry ||
+          _controller.text.isNotEmpty) {
+        return;
+      }
+      final address = next.selectedPlace!.formattedAddress;
+      _controller.value = TextEditingValue(
+        text: address,
+        selection: TextSelection.collapsed(offset: address.length),
+      );
+    });
     final state = ref.watch(pickupStepProvider);
-    if (state.selectedPlace != null &&
-        _controller.text.isEmpty &&
-        !state.isManualEntry) {
-      _controller.text = state.selectedPlace!.formattedAddress;
-    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Local de recolha'),
         actions: <Widget>[
           if (state.isManualEntry && state.selectedPlace != null)
             IconButton(
-              icon: const Icon(Icons.map_outlined),
+              tooltip: 'Voltar ao mapa',
+              icon: const Icon(
+                Icons.map_outlined,
+                semanticLabel: 'Voltar ao mapa',
+              ),
               onPressed: _handleReturnToMap,
             ),
           if (!state.isManualEntry && state.selectedPlace != null)
             IconButton(
-              icon: const Icon(Icons.edit_location_alt),
+              tooltip: 'Editar recolha manualmente',
+              icon: const Icon(
+                Icons.edit_location_alt,
+                semanticLabel: 'Editar recolha manualmente',
+              ),
               onPressed: () {
                 ref.read(pickupStepProvider.notifier).enableManualEntry();
                 _controller.clear();
@@ -78,7 +95,13 @@ class _ClientTripPickupScreenState
 
   Widget _buildBody(PickupStepState state) {
     if (state.isLoadingCurrentLocation && state.selectedPlace == null) {
-      return const Center(child: CircularProgressIndicator());
+      return ContextualStateView(
+        title: 'A preparar a recolha',
+        message: 'A obter a sua localização atual para sugerir um ponto.',
+        showLoader: true,
+        primaryActionLabel: 'Tentar novamente',
+        onPrimaryAction: _retryCurrentLocation,
+      );
     }
     if (state.selectedPlace == null || state.isManualEntry) {
       return PlaceSearchPanel(
@@ -100,6 +123,8 @@ class _ClientTripPickupScreenState
         permissionMessage: state.isPermissionDenied
             ? state.errorMessage ?? 'Permissão de localização negada.'
             : null,
+        onRetry: _retryCurrentLocation,
+        onOpenSettings: _openSettings,
       );
     }
     return PlaceMapPanel(
@@ -156,6 +181,14 @@ class _ClientTripPickupScreenState
       'Recolha confirmada (${target.latitude}, ${target.longitude}).',
       name: 'ClientTripPickupScreen',
     );
-    Navigator.of(context).pushNamed('/client/trip/transport');
+    Navigator.of(context).pushNamed(AppRoutes.clientTripTransport);
+  }
+
+  void _retryCurrentLocation() {
+    ref.read(pickupStepProvider.notifier).loadCurrentLocation();
+  }
+
+  void _openSettings() {
+    Navigator.of(context).pushNamed('/settings');
   }
 }

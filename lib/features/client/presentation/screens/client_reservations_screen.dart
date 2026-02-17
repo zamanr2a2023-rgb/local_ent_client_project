@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +32,7 @@ class ClientReservationsScreen extends ConsumerWidget {
                 'A iniciar criação de reserva.',
                 name: 'ClientReservationsScreen',
               );
-              Navigator.of(context).pushNamed('/client/reservations/new');
+              Navigator.of(context).pushNamed(AppRoutes.clientReservationsNew);
             },
           ),
         ],
@@ -58,7 +59,7 @@ class ClientReservationsScreen extends ConsumerWidget {
     if (state.upcoming.isEmpty && state.past.isEmpty) {
       return _EmptyState(
         onCreate: () {
-          Navigator.of(context).pushNamed('/client/reservations/new');
+          Navigator.of(context).pushNamed(AppRoutes.clientReservationsNew);
         },
       );
     }
@@ -79,9 +80,7 @@ class ClientReservationsScreen extends ConsumerWidget {
             ),
           if (state.past.isNotEmpty) ...<Widget>[
             if (state.upcoming.isNotEmpty)
-              const SliverToBoxAdapter(
-                child: SizedBox(height: AppSpacing.s24),
-              ),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
             ..._buildReservationSectionSlivers(
               context: context,
               title: 'Passadas',
@@ -91,9 +90,7 @@ class ClientReservationsScreen extends ConsumerWidget {
               includeTopPadding: state.upcoming.isEmpty,
             ),
           ],
-          const SliverToBoxAdapter(
-            child: SizedBox(height: AppSpacing.s24),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
         ],
       ),
     );
@@ -116,32 +113,24 @@ class ClientReservationsScreen extends ConsumerWidget {
           0,
         ),
         sliver: SliverToBoxAdapter(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
       ),
-      const SliverToBoxAdapter(
-        child: SizedBox(height: AppSpacing.s12),
-      ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s12)),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
         sliver: SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final overview = reservations[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                child: _ReservationCard(
-                  overview: overview,
-                  onEdit: overview.canEdit ? onEdit : null,
-                  onCancel: overview.canCancel ? onCancel : null,
-                ),
-              );
-            },
-            childCount: reservations.length,
-          ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final overview = reservations[index];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+              child: _ReservationCard(
+                overview: overview,
+                onEdit: overview.canEdit ? onEdit : null,
+                onCancel: overview.canCancel ? onCancel : null,
+              ),
+            );
+          }, childCount: reservations.length),
         ),
       ),
     ];
@@ -152,10 +141,9 @@ class ClientReservationsScreen extends ConsumerWidget {
       'A editar reserva ${reservation.id}.',
       name: 'ClientReservationsScreen',
     );
-    Navigator.of(context).pushNamed(
-      '/client/reservations/edit',
-      arguments: reservation,
-    );
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.clientReservationsEdit, arguments: reservation);
   }
 
   Future<void> _handleCancel(
@@ -195,9 +183,9 @@ class ClientReservationsScreen extends ConsumerWidget {
         .read(reservationActionProvider.notifier)
         .cancel(reservation);
     if (updated != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reserva cancelada.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Reserva cancelada.')));
       await ref.read(reservationOverviewProvider.notifier).load();
     }
   }
@@ -243,10 +231,7 @@ class _ReservationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.s12),
-          _LocationRow(
-            label: 'Recolha',
-            address: reservation.pickup.address,
-          ),
+          _LocationRow(label: 'Recolha', address: reservation.pickup.address),
           const SizedBox(height: AppSpacing.s8),
           _LocationRow(
             label: 'Destino',
@@ -313,17 +298,14 @@ class _LocationRow extends StatelessWidget {
           width: 80,
           child: Text(
             label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(width: AppSpacing.s8),
         Expanded(
-          child: Text(
-            address,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          child: Text(address, style: Theme.of(context).textTheme.bodyMedium),
         ),
       ],
     );
@@ -346,10 +328,7 @@ class _StatusPill extends StatelessWidget {
         color: AppColors.overlay,
         borderRadius: BorderRadius.circular(AppSpacing.s12),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium,
-      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
     );
   }
 }
@@ -384,10 +363,7 @@ class _EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s24),
-          AppPrimaryButton(
-            label: 'Criar reserva',
-            onPressed: onCreate,
-          ),
+          AppPrimaryButton(label: 'Criar reserva', onPressed: onCreate),
         ],
       ),
     );
@@ -419,10 +395,7 @@ class _ErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s16),
-          AppPrimaryButton(
-            label: 'Tentar novamente',
-            onPressed: onRetry,
-          ),
+          AppPrimaryButton(label: 'Tentar novamente', onPressed: onRetry),
         ],
       ),
     );

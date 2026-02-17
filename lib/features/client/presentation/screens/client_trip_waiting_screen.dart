@@ -10,6 +10,7 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../trips/domain/entities/trip_driver_contact.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
@@ -60,24 +61,24 @@ class _ClientTripWaitingScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cancellationState = ref.watch(tripRequestCancellationProvider);
-    ref.listen<TripRequestCancellationState>(
-      tripRequestCancellationProvider,
-      (previous, next) {
-        if (next.didCancel) {
-          developer.log(
-            'Pedido de viagem cancelado. A regressar à pré-visualização.',
-            name: 'ClientTripWaitingScreen',
-          );
-          ref.read(tripRequestCancellationProvider.notifier).clearOutcome();
-          _navigateBackAfterCancellation();
-        } else if (next.errorMessage != null &&
-            next.errorMessage != previous?.errorMessage) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.tripRequestCancelError)),
-          );
-        }
-      },
-    );
+    ref.listen<TripRequestCancellationState>(tripRequestCancellationProvider, (
+      previous,
+      next,
+    ) {
+      if (next.didCancel) {
+        developer.log(
+          'Pedido de viagem cancelado. A regressar à pré-visualização.',
+          name: 'ClientTripWaitingScreen',
+        );
+        ref.read(tripRequestCancellationProvider.notifier).clearOutcome();
+        _navigateBackAfterCancellation();
+      } else if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.tripRequestCancelError)));
+      }
+    });
     final trip = _trip;
     final isAwaitingAssignment = trip != null
         ? ref.read(isTripAwaitingAssignmentProvider)(trip.state)
@@ -260,10 +261,9 @@ class _ClientTripWaitingScreenState
       name: 'ClientTripWaitingScreen',
       level: 1000,
     );
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/client/trip/current',
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.clientTripCurrent, (route) => false);
   }
 
   Future<void> _navigateBackAfterCancellation() async {
@@ -275,17 +275,16 @@ class _ClientTripWaitingScreenState
     if (didPop) {
       return;
     }
-    await navigator.pushReplacementNamed('/client/trip/preview');
+    await navigator.pushReplacementNamed(AppRoutes.clientTripPreview);
   }
 
   void _navigateToDashboard() {
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      '/client/dashboard',
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.clientDashboard, (route) => false);
   }
 
   AsyncValue<TripDriverContact?> _watchDriverContact(Trip? trip) {

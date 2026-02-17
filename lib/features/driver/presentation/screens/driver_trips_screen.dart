@@ -8,7 +8,9 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -24,9 +26,7 @@ class DriverTripsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.driverTripsTitle),
-        actions: [
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: _buildBody(context, ref, state),
     );
@@ -38,7 +38,14 @@ class DriverTripsScreen extends ConsumerWidget {
     DriverTripsOverviewState state,
   ) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return ContextualStateView(
+        title: 'A carregar viagens',
+        message: 'A reunir as viagens do período selecionado.',
+        showLoader: true,
+        primaryActionLabel: AppLocalizations.of(context).driverTripsRetry,
+        onPrimaryAction: () =>
+            ref.read(driverTripsOverviewProvider.notifier).load(),
+      );
     }
     if (state.errorMessage != null) {
       return _ErrorState(
@@ -80,6 +87,9 @@ class DriverTripsScreen extends ConsumerWidget {
                   description: AppLocalizations.of(
                     context,
                   ).driverTripsEmptyBody,
+                  actionLabel: 'Ver pedidos disponíveis',
+                  onAction: () =>
+                      Navigator.of(context).pushNamed('/driver/home'),
                 ),
               ),
             )
@@ -92,19 +102,80 @@ class DriverTripsScreen extends ConsumerWidget {
                 AppSpacing.s24,
               ),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final trip = state.trips[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                      child: _TripCard(trip: trip),
-                    );
-                  },
-                  childCount: state.trips.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final trip = state.trips[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                    child: _TripCard(trip: trip),
+                  );
+                }, childCount: state.trips.length),
+              ),
+            ),
+          if (state.trips.isNotEmpty)
+            SliverToBoxAdapter(
+              child: _PaginationFooter(
+                isLoadingMore: state.isLoadingMore,
+                hasMore: state.hasMore,
+                onLoadMore: () =>
+                    ref.read(driverTripsOverviewProvider.notifier).loadMore(),
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const _PaginationFooter({
+    required this.isLoadingMore,
+    required this.hasMore,
+    required this.onLoadMore,
+  });
+
+  final bool isLoadingMore;
+  final bool hasMore;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoadingMore) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.s24,
+          0,
+          AppSpacing.s24,
+          AppSpacing.s24,
+        ),
+        child: Column(
+          children: const [
+            SizedBox(
+              width: AppSpacing.s24,
+              height: AppSpacing.s24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(height: AppSpacing.s8),
+            Text(
+              'A carregar mais viagens...',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+    if (!hasMore) {
+      return const SizedBox(height: AppSpacing.s24);
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s24,
+        0,
+        AppSpacing.s24,
+        AppSpacing.s24,
+      ),
+      child: OutlinedButton(
+        onPressed: onLoadMore,
+        child: const Text('Carregar mais'),
       ),
     );
   }
@@ -235,7 +306,7 @@ class _TripCard extends StatelessWidget {
             'A abrir detalhe da viagem ${trip.id}.',
             name: 'DriverTripsScreen',
           );
-          Navigator.of(context).pushNamed('/driver/trips/${trip.id}');
+          Navigator.of(context).pushNamed(AppRoutes.driverTripDetail(trip.id));
         },
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.s16),
@@ -331,9 +402,9 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: AppColors.brand,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(color: AppColors.brand),
       ),
     );
   }
@@ -343,10 +414,14 @@ class _EmptyState extends StatelessWidget {
   const _EmptyState({
     required this.title,
     required this.description,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String title;
   final String description;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +445,10 @@ class _EmptyState extends StatelessWidget {
             style: AppTypography.body,
             textAlign: TextAlign.center,
           ),
+          if (actionLabel != null && onAction != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.s12),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ],
       ),
     );
@@ -377,10 +456,7 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

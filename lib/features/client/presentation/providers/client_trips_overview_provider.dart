@@ -7,14 +7,17 @@ import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/domain/entities/client_trip_filter.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
 import '../../../trips/domain/entities/client_trip_status.dart';
+import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/build_client_trip_overview.dart';
-import '../../../trips/domain/usecases/get_client_trips.dart';
+import '../../../trips/domain/usecases/get_client_trips_page.dart';
 
 class ClientTripsOverviewState {
   const ClientTripsOverviewState({
     required this.isLoading,
+    required this.isLoadingMore,
+    required this.hasMore,
     required this.sections,
     required this.statusFilter,
     required this.dateRange,
@@ -22,6 +25,8 @@ class ClientTripsOverviewState {
   });
 
   final bool isLoading;
+  final bool isLoadingMore;
+  final bool hasMore;
   final List<ClientTripSection> sections;
   final ClientTripStatus? statusFilter;
   final TripDateRange? dateRange;
@@ -29,6 +34,8 @@ class ClientTripsOverviewState {
 
   ClientTripsOverviewState copyWith({
     bool? isLoading,
+    bool? isLoadingMore,
+    bool? hasMore,
     List<ClientTripSection>? sections,
     ClientTripStatus? statusFilter,
     TripDateRange? dateRange,
@@ -38,6 +45,8 @@ class ClientTripsOverviewState {
   }) {
     return ClientTripsOverviewState(
       isLoading: isLoading ?? this.isLoading,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasMore: hasMore ?? this.hasMore,
       sections: sections ?? this.sections,
       statusFilter: clearStatusFilter
           ? null
@@ -51,12 +60,14 @@ class ClientTripsOverviewState {
 class ClientTripsOverviewController
     extends StateNotifier<ClientTripsOverviewState> {
   ClientTripsOverviewController(
-    this._getClientTrips,
+    this._getClientTripsPage,
     this._buildOverview,
     this._getCurrentUserId,
   ) : super(
         const ClientTripsOverviewState(
           isLoading: false,
+          isLoadingMore: false,
+          hasMore: false,
           sections: <ClientTripSection>[],
           statusFilter: null,
           dateRange: null,
@@ -64,9 +75,12 @@ class ClientTripsOverviewController
         ),
       );
 
-  final GetClientTrips _getClientTrips;
+  final GetClientTripsPage _getClientTripsPage;
   final BuildClientTripOverview _buildOverview;
   final GetCurrentUserId _getCurrentUserId;
+  static const int _pageSize = 20;
+  String? _nextCursorTripId;
+  final List<Trip> _loadedTrips = <Trip>[];
 
   Future<void> load() async {
     final clientId = _getCurrentUserId();
@@ -80,20 +94,31 @@ class ClientTripsOverviewController
       );
       return;
     }
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = state.copyWith(
+      isLoading: true,
+      isLoadingMore: false,
+      hasMore: false,
+      errorMessage: null,
+      sections: const <ClientTripSection>[],
+    );
+    _loadedTrips.clear();
+    _nextCursorTripId = null;
     developer.log(
       'A carregar viagens do cliente.',
       name: 'ClientTripsOverviewController',
     );
     try {
-      final trips = await _getClientTrips(
+      final page = await _getClientTripsPage(
         clientId: clientId,
         filter: ClientTripFilter(
           status: state.statusFilter,
           dateRange: state.dateRange,
         ),
+        pageSize: _pageSize,
       );
-      final overview = _buildOverview(trips);
+      _loadedTrips.addAll(page.trips);
+      _nextCursorTripId = page.nextCursorTripId;
+      final overview = _buildOverview(_loadedTrips);
       final sectionSummary = overview
           .map((section) => '${section.status.name}:${section.trips.length}')
           .join(', ');
@@ -103,6 +128,8 @@ class ClientTripsOverviewController
       );
       state = state.copyWith(
         isLoading: false,
+        isLoadingMore: false,
+        hasMore: page.hasMore,
         sections: overview,
       );
     } catch (error, stackTrace) {
@@ -113,7 +140,53 @@ class ClientTripsOverviewController
       );
       state = state.copyWith(
         isLoading: false,
+        isLoadingMore: false,
+        hasMore: false,
         errorMessage: 'Não foi possível carregar as viagens.',
+      );
+    }
+  }
+
+  Future<void> loadMore() async {
+    final clientId = _getCurrentUserId();
+    if (clientId == null || clientId.isEmpty) {
+      return;
+    }
+    if (state.isLoading || state.isLoadingMore || !state.hasMore) {
+      return;
+    }
+    final cursorTripId = _nextCursorTripId;
+    if (cursorTripId == null || cursorTripId.isEmpty) {
+      state = state.copyWith(hasMore: false);
+      return;
+    }
+    state = state.copyWith(isLoadingMore: true, errorMessage: null);
+    try {
+      final page = await _getClientTripsPage(
+        clientId: clientId,
+        filter: ClientTripFilter(
+          status: state.statusFilter,
+          dateRange: state.dateRange,
+        ),
+        cursorTripId: cursorTripId,
+        pageSize: _pageSize,
+      );
+      _loadedTrips.addAll(page.trips);
+      _nextCursorTripId = page.nextCursorTripId;
+      final overview = _buildOverview(_loadedTrips);
+      state = state.copyWith(
+        isLoadingMore: false,
+        hasMore: page.hasMore,
+        sections: overview,
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Erro ao carregar mais viagens: $error',
+        name: 'ClientTripsOverviewController',
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        isLoadingMore: false,
       );
     }
   }
@@ -156,7 +229,7 @@ final clientTripsOverviewProvider =
       ClientTripsOverviewState
     >((ref) {
       return ClientTripsOverviewController(
-        ref.watch(getClientTripsProvider),
+        ref.watch(getClientTripsPageProvider),
         ref.watch(buildClientTripOverviewProvider),
         ref.watch(getCurrentUserIdProvider),
       )..load();

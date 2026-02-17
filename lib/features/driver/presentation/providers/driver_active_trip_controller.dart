@@ -19,6 +19,7 @@ import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_path_point.dart';
+import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
@@ -34,7 +35,7 @@ import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
 import '../../../trips/domain/usecases/cancel_trip.dart';
 import '../../../trips/domain/usecases/can_open_external_navigation.dart';
-import '../../../trips/domain/usecases/is_active_trip_state.dart';
+import '../../../trips/domain/usecases/derive_trip_phase.dart';
 import '../../../trips/domain/usecases/open_trip_destination_navigation.dart';
 import '../../../trips/domain/usecases/open_trip_pickup_navigation.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_driver.dart';
@@ -142,7 +143,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     required this.cancelTrip,
     required this.openTripPickupNavigation,
     required this.openTripDestinationNavigation,
-    required this.isActiveTripState,
+    required this.deriveTripPhase,
     required this.getDriverStatusForDriver,
     required this.saveDriverStatusForDriver,
     required this.locationSharingCoordinator,
@@ -171,7 +172,7 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   final OpenTripPickupNavigation openTripPickupNavigation;
   final OpenTripDestinationNavigation openTripDestinationNavigation;
   final CanOpenExternalNavigation canOpenExternalNavigation;
-  final IsActiveTripState isActiveTripState;
+  final DeriveTripPhase deriveTripPhase;
   final GetDriverStatusForDriver getDriverStatusForDriver;
   final SaveDriverStatusForDriver saveDriverStatusForDriver;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
@@ -245,19 +246,21 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
 
   void _handleTrip(Trip? trip) {
     var resolvedTrip = trip;
-    if (resolvedTrip != null &&
-        !isActiveTripState(
-          resolvedTrip.state,
-          paymentStatus: resolvedTrip.payment.status,
-        )) {
-      developer.log(
-        'Viagem ${resolvedTrip.id} já não está ativa. Estado: ${resolvedTrip.state.name}.',
-        name: 'DriverActiveTripController',
-      );
-      if (_shouldRestoreAvailability(resolvedTrip.state)) {
-        _restoreDriverAvailability();
+    if (resolvedTrip != null) {
+      final phase = deriveTripPhase(resolvedTrip);
+      final isDriverActivePhase =
+          phase == TripPhase.inProgress ||
+          phase == TripPhase.postTripPendingPayment;
+      if (!isDriverActivePhase) {
+        developer.log(
+          'Viagem ${resolvedTrip.id} já não está ativa. Estado: ${resolvedTrip.state.name}.',
+          name: 'DriverActiveTripController',
+        );
+        if (_shouldRestoreAvailability(resolvedTrip.state)) {
+          _restoreDriverAvailability();
+        }
+        resolvedTrip = null;
       }
-      resolvedTrip = null;
     }
     if (resolvedTrip == null) {
       _lastRouteTripId = null;
@@ -811,6 +814,6 @@ final driverActiveTripControllerProvider =
         locationSharingCoordinator: ref.watch(
           driverLocationSharingCoordinatorProvider,
         ),
-        isActiveTripState: ref.watch(isActiveTripStateProvider),
+        deriveTripPhase: ref.watch(deriveTripPhaseProvider),
       );
     });

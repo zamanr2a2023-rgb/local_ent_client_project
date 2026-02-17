@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../domain/entities/place_details.dart';
 import '../providers/pickup_step_provider.dart';
 import '../providers/reservation_draft_provider.dart';
@@ -78,7 +79,13 @@ class _ClientReservationPickupScreenState
 
   Widget _buildBody(PickupStepState state) {
     if (state.isLoadingCurrentLocation && state.selectedPlace == null) {
-      return const Center(child: CircularProgressIndicator());
+      return ContextualStateView(
+        title: 'A preparar a recolha',
+        message: 'A obter a sua localização atual para sugerir um ponto.',
+        showLoader: true,
+        primaryActionLabel: 'Tentar novamente',
+        onPrimaryAction: _retryCurrentLocation,
+      );
     }
     if (state.selectedPlace == null || state.isManualEntry) {
       return PlaceSearchPanel(
@@ -100,6 +107,8 @@ class _ClientReservationPickupScreenState
         permissionMessage: state.isPermissionDenied
             ? state.errorMessage ?? 'Permissão de localização negada.'
             : null,
+        onRetry: _retryCurrentLocation,
+        onOpenSettings: _openSettings,
       );
     }
     return PlaceMapPanel(
@@ -156,5 +165,13 @@ class _ClientReservationPickupScreenState
       name: 'ClientReservationPickupScreen',
     );
     Navigator.of(context).pop();
+  }
+
+  void _retryCurrentLocation() {
+    ref.read(pickupStepProvider.notifier).loadCurrentLocation();
+  }
+
+  void _openSettings() {
+    Navigator.of(context).pushNamed('/settings');
   }
 }

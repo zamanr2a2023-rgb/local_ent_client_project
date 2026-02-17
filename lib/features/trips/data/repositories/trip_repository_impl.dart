@@ -12,12 +12,15 @@ import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_date_range.dart';
+import '../../domain/entities/trip_list_page.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
+import '../../domain/entities/trip_phase.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
 import '../../domain/exceptions/trip_request_exceptions.dart';
 import '../../domain/repositories/trip_repository.dart';
+import '../../domain/usecases/derive_trip_phase.dart';
 import '../mappers/trip_firestore_mapper.dart';
 
 class TripRepositoryImpl implements TripRepository {
@@ -32,34 +35,7 @@ class TripRepositoryImpl implements TripRepository {
   final TripFirestoreMapper _mapper;
   final FunctionsService _functionsService;
   final QueuedWriteExecutor _writeExecutor;
-  static const Set<TripState> _activeTripStatesForDriver = {
-    TripState.driverAccepted,
-    TripState.driverEnRoute,
-    TripState.driverArrived,
-    TripState.inTrip,
-    TripState.arrivedDestination,
-    TripState.extensionWindow,
-    TripState.completed,
-    TripState.chargeApplied,
-    TripState.cancelledByClient,
-    TripState.cancelledByDriver,
-    TripState.noShow,
-  };
-  static const Set<TripState> _activeTripStatesForClient = {
-    TripState.driverAssignedWaitingAcceptance,
-    TripState.driverAccepted,
-    TripState.driverEnRoute,
-    TripState.driverArrived,
-    TripState.inTrip,
-    TripState.arrivedDestination,
-    TripState.extensionWindow,
-    TripState.completed,
-    TripState.chargeApplied,
-    TripState.noDriversAvailable,
-    TripState.cancelledByClient,
-    TripState.cancelledByDriver,
-    TripState.noShow,
-  };
+  static const DeriveTripPhase _deriveTripPhase = DeriveTripPhase();
 
   @override
   Future<Trip?> fetchTrip(String tripId) {
@@ -146,7 +122,7 @@ class TripRepositoryImpl implements TripRepository {
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
-        .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForDriver));
+        .map((trips) => _resolveDriverActiveTrip(trips));
   }
 
   @override
@@ -165,12 +141,24 @@ class TripRepositoryImpl implements TripRepository {
               .limit(1),
           fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
         )
-        .map((trips) => _resolveActiveTrip(trips, _activeTripStatesForClient));
+        .map((trips) => _resolveClientActiveTrip(trips));
   }
 
-  Trip? _resolveActiveTrip(List<Trip> trips, Set<TripState> allowedStates) {
+  Trip? _resolveClientActiveTrip(List<Trip> trips) {
     for (final trip in trips) {
-      if (allowedStates.contains(trip.state)) {
+      final phase = _deriveTripPhase(trip);
+      if (phase != TripPhase.finalized) {
+        return trip;
+      }
+    }
+    return null;
+  }
+
+  Trip? _resolveDriverActiveTrip(List<Trip> trips) {
+    for (final trip in trips) {
+      final phase = _deriveTripPhase(trip);
+      if (phase == TripPhase.inProgress ||
+          phase == TripPhase.postTripPendingPayment) {
         return trip;
       }
     }
@@ -249,7 +237,6 @@ class TripRepositoryImpl implements TripRepository {
       path: path,
       data: {
         'meteringSnapshot': _mapper.toMeteringSnapshotJson(snapshot),
-        'updatedAt': FieldValue.serverTimestamp(),
       },
     );
   }
@@ -378,12 +365,38 @@ class TripRepositoryImpl implements TripRepository {
   Future<List<Trip>> fetchTripsForClient({
     required String clientId,
     ClientTripFilter? filter,
-  }) {
+  }) async {
+    final trips = <Trip>[];
+    String? cursorTripId;
+    while (true) {
+      final page = await fetchTripsForClientPage(
+        clientId: clientId,
+        filter: filter,
+        cursorTripId: cursorTripId,
+        pageSize: 20,
+      );
+      trips.addAll(page.trips);
+      if (!page.hasMore || page.nextCursorTripId == null) {
+        break;
+      }
+      cursorTripId = page.nextCursorTripId;
+    }
+    return trips;
+  }
+
+  @override
+  Future<TripListPage> fetchTripsForClientPage({
+    required String clientId,
+    ClientTripFilter? filter,
+    String? cursorTripId,
+    int pageSize = 20,
+  }) async {
     developer.log(
       'A obter viagens do cliente $clientId.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
+    final cursorSnapshot = await _resolveCursorSnapshot(cursorTripId);
+    final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
         Query<Map<String, dynamic>> query = collection
@@ -403,9 +416,20 @@ class TripRepositoryImpl implements TripRepository {
         if (range?.end != null) {
           query = query.where('createdAt', isLessThanOrEqualTo: range!.end);
         }
-        return query;
+        if (cursorSnapshot != null) {
+          query = query.startAfterDocument(cursorSnapshot);
+        }
+        return query.limit(pageSize);
       },
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+    final trips = snapshot.docs
+        .where((doc) => doc.data().isNotEmpty)
+        .map((doc) => _mapper.fromJson(doc.data(), id: doc.id))
+        .toList();
+    return TripListPage(
+      trips: trips,
+      hasMore: trips.length == pageSize,
+      nextCursorTripId: trips.isEmpty ? null : trips.last.id,
     );
   }
 
@@ -413,12 +437,38 @@ class TripRepositoryImpl implements TripRepository {
   Future<List<Trip>> fetchTripsForDriver({
     required String driverId,
     TripDateRange? dateRange,
-  }) {
+  }) async {
+    final trips = <Trip>[];
+    String? cursorTripId;
+    while (true) {
+      final page = await fetchTripsForDriverPage(
+        driverId: driverId,
+        dateRange: dateRange,
+        cursorTripId: cursorTripId,
+        pageSize: 20,
+      );
+      trips.addAll(page.trips);
+      if (!page.hasMore || page.nextCursorTripId == null) {
+        break;
+      }
+      cursorTripId = page.nextCursorTripId;
+    }
+    return trips;
+  }
+
+  @override
+  Future<TripListPage> fetchTripsForDriverPage({
+    required String driverId,
+    TripDateRange? dateRange,
+    String? cursorTripId,
+    int pageSize = 20,
+  }) async {
     developer.log(
       'A obter viagens atribuídas ao motorista $driverId.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
+    final cursorSnapshot = await _resolveCursorSnapshot(cursorTripId);
+    final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
         Query<Map<String, dynamic>> query = collection
@@ -433,19 +483,54 @@ class TripRepositoryImpl implements TripRepository {
         if (dateRange?.end != null) {
           query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
         }
-        return query;
+        if (cursorSnapshot != null) {
+          query = query.startAfterDocument(cursorSnapshot);
+        }
+        return query.limit(pageSize);
       },
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+    final trips = snapshot.docs
+        .where((doc) => doc.data().isNotEmpty)
+        .map((doc) => _mapper.fromJson(doc.data(), id: doc.id))
+        .toList();
+    return TripListPage(
+      trips: trips,
+      hasMore: trips.length == pageSize,
+      nextCursorTripId: trips.isEmpty ? null : trips.last.id,
     );
   }
 
   @override
-  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange}) {
+  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange}) async {
+    final trips = <Trip>[];
+    String? cursorTripId;
+    while (true) {
+      final page = await fetchOperationalTripsPage(
+        dateRange: dateRange,
+        cursorTripId: cursorTripId,
+        pageSize: 20,
+      );
+      trips.addAll(page.trips);
+      if (!page.hasMore || page.nextCursorTripId == null) {
+        break;
+      }
+      cursorTripId = page.nextCursorTripId;
+    }
+    return trips;
+  }
+
+  @override
+  Future<TripListPage> fetchOperationalTripsPage({
+    TripDateRange? dateRange,
+    String? cursorTripId,
+    int pageSize = 20,
+  }) async {
     developer.log(
       'A obter viagens operacionais para suporte.',
       name: 'TripRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
+    final cursorSnapshot = await _resolveCursorSnapshot(cursorTripId);
+    final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
         Query<Map<String, dynamic>> query = collection.orderBy(
@@ -461,9 +546,20 @@ class TripRepositoryImpl implements TripRepository {
         if (dateRange?.end != null) {
           query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
         }
-        return query;
+        if (cursorSnapshot != null) {
+          query = query.startAfterDocument(cursorSnapshot);
+        }
+        return query.limit(pageSize);
       },
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+    );
+    final trips = snapshot.docs
+        .where((doc) => doc.data().isNotEmpty)
+        .map((doc) => _mapper.fromJson(doc.data(), id: doc.id))
+        .toList();
+    return TripListPage(
+      trips: trips,
+      hasMore: trips.length == pageSize,
+      nextCursorTripId: trips.isEmpty ? null : trips.last.id,
     );
   }
 
@@ -589,6 +685,22 @@ class TripRepositoryImpl implements TripRepository {
         ]);
     }
     return states.map(_mapper.stateToValue).toList();
+  }
+
+  Future<DocumentSnapshot<Map<String, dynamic>>?> _resolveCursorSnapshot(
+    String? cursorTripId,
+  ) async {
+    final cursorId = cursorTripId?.trim();
+    if (cursorId == null || cursorId.isEmpty) {
+      return null;
+    }
+    final snapshot = await _firestoreService
+        .document(_tripPath(cursorId))
+        .get();
+    if (!snapshot.exists) {
+      return null;
+    }
+    return snapshot;
   }
 
   String _tripPath(String tripId) {

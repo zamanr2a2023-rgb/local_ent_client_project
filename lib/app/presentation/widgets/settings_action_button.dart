@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../navigation/app_routes.dart';
 
 class SettingsActionButton extends StatelessWidget {
   const SettingsActionButton({super.key, required this.tooltip});
@@ -10,7 +11,7 @@ class SettingsActionButton extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       icon: const Icon(Icons.settings_outlined),
-      onPressed: () => Navigator.of(context).pushNamed('/settings'),
+      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
     );
   }
 }

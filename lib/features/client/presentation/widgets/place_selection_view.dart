@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 
@@ -23,6 +24,8 @@ class PlaceSearchPanel extends StatefulWidget {
     required this.onSuggestionSelected,
     this.errorMessage,
     this.permissionMessage,
+    this.onRetry,
+    this.onOpenSettings,
     super.key,
   });
 
@@ -38,6 +41,8 @@ class PlaceSearchPanel extends StatefulWidget {
   final ValueChanged<PlaceSuggestion> onSuggestionSelected;
   final String? errorMessage;
   final String? permissionMessage;
+  final VoidCallback? onRetry;
+  final VoidCallback? onOpenSettings;
 
   @override
   State<PlaceSearchPanel> createState() => _PlaceSearchPanelState();
@@ -97,7 +102,11 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           if (widget.permissionMessage != null) ...<Widget>[
-            _PermissionRationale(message: widget.permissionMessage!),
+            _PermissionRationale(
+              message: widget.permissionMessage!,
+              onRetry: widget.onRetry,
+              onOpenSettings: widget.onOpenSettings,
+            ),
             const SizedBox(height: AppSpacing.s16),
           ],
           TextField(
@@ -144,9 +153,24 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
           ],
           const SizedBox(height: AppSpacing.s16),
           if (widget.isLoadingDetails)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.s16),
-              child: Center(child: CircularProgressIndicator()),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const SizedBox(
+                    width: AppSpacing.s24,
+                    height: AppSpacing.s24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    'A obter detalhes do local...',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
             )
           else
             Expanded(
@@ -254,12 +278,19 @@ class PlaceMapPanel extends StatelessWidget {
 }
 
 class _PermissionRationale extends StatelessWidget {
-  const _PermissionRationale({required this.message});
+  const _PermissionRationale({
+    required this.message,
+    this.onRetry,
+    this.onOpenSettings,
+  });
 
   final String message;
+  final VoidCallback? onRetry;
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.s16),
@@ -277,9 +308,31 @@ class _PermissionRationale extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.s12),
           Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodyMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: <Widget>[
+                    if (onRetry != null)
+                      OutlinedButton(
+                        onPressed: onRetry,
+                        child: Text(l10n.retryAction),
+                      ),
+                    if (onOpenSettings != null)
+                      TextButton(
+                        onPressed: onOpenSettings,
+                        child: Text(l10n.settingsAction),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

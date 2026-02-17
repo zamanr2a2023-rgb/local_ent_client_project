@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,9 @@ class OnboardingGate extends ConsumerWidget {
 
     return onboardingState.when(
       data: (status) {
-        final routeName = status.isComplete ? nextRouteName : '/onboarding';
+        final routeName = status.isComplete
+            ? nextRouteName
+            : AppRoutes.onboarding;
         developer.log(
           'A redirecionar onboarding para $routeName.',
           name: 'OnboardingGate',
@@ -102,15 +105,9 @@ class _OnboardingErrorState extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.onboardingErrorTitle,
-                style: AppTypography.headline,
-              ),
+              Text(l10n.onboardingErrorTitle, style: AppTypography.headline),
               const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.onboardingErrorDescription,
-                style: AppTypography.body,
-              ),
+              Text(l10n.onboardingErrorDescription, style: AppTypography.body),
               const SizedBox(height: AppSpacing.s24),
               AppPrimaryButton(
                 label: l10n.onboardingErrorRetry,

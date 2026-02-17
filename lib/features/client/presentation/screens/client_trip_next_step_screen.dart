@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -158,7 +159,7 @@ class _ClientTripNextStepScreenState
       name: 'ClientTripNextStepScreen',
     );
     Navigator.of(context).pushReplacementNamed(
-      '/client/trip/waiting',
+      AppRoutes.clientTripWaiting,
       arguments: ClientTripWaitingArgs(tripId: tripId),
     );
   }
