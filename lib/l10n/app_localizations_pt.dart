@@ -261,6 +261,69 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripsDestinationLabel => 'Destino';
 
   @override
+  String get clientTripPickupTitle => 'Local de recolha';
+
+  @override
+  String get clientTripPickupBackToMapTooltip => 'Voltar ao mapa';
+
+  @override
+  String get clientTripPickupEditManuallyTooltip =>
+      'Editar recolha manualmente';
+
+  @override
+  String get clientTripPickupPreparingTitle => 'A preparar a recolha';
+
+  @override
+  String get clientTripPickupPreparingMessage =>
+      'A obter a sua localização atual para sugerir um ponto.';
+
+  @override
+  String get clientTripPickupRetry => 'Tentar novamente';
+
+  @override
+  String get clientTripPickupSearchLabel => 'Onde é a recolha?';
+
+  @override
+  String get clientTripLocationSearchHint => 'Escreve a morada ou local';
+
+  @override
+  String get clientTripPickupEmptyMessage => 'Introduz a recolha para começar.';
+
+  @override
+  String get clientTripLocationPermissionDenied =>
+      'Permissão de localização negada.';
+
+  @override
+  String get clientTripPickupConfirmLabel => 'Confirmar recolha';
+
+  @override
+  String get clientTripDestinationTitle => 'Destino';
+
+  @override
+  String get clientTripDestinationSearchLabel => 'Para onde vamos?';
+
+  @override
+  String get clientTripDestinationEmptyMessage =>
+      'Introduz um destino para começar.';
+
+  @override
+  String get clientTripDestinationConfirmLabel => 'Confirmar destino';
+
+  @override
+  String get clientTripTransportTitle => 'Tipo de transporte';
+
+  @override
+  String get clientTripTransportSelectionTitle =>
+      'Escolhe o tipo de transporte';
+
+  @override
+  String get clientTripTransportSelectionDescription =>
+      'O preço será ajustado com base no tipo selecionado.';
+
+  @override
+  String get clientTripTransportContinue => 'Continuar';
+
+  @override
   String get clientTripDetailTitle => 'Detalhe da viagem';
 
   @override
@@ -2633,6 +2696,69 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripsDestinationLabel => 'Destino';
+
+  @override
+  String get clientTripPickupTitle => 'Local de recolha';
+
+  @override
+  String get clientTripPickupBackToMapTooltip => 'Voltar ao mapa';
+
+  @override
+  String get clientTripPickupEditManuallyTooltip =>
+      'Editar recolha manualmente';
+
+  @override
+  String get clientTripPickupPreparingTitle => 'A preparar a recolha';
+
+  @override
+  String get clientTripPickupPreparingMessage =>
+      'A obter a sua localização atual para sugerir um ponto.';
+
+  @override
+  String get clientTripPickupRetry => 'Tentar novamente';
+
+  @override
+  String get clientTripPickupSearchLabel => 'Onde é a recolha?';
+
+  @override
+  String get clientTripLocationSearchHint => 'Escreve a morada ou local';
+
+  @override
+  String get clientTripPickupEmptyMessage => 'Introduz a recolha para começar.';
+
+  @override
+  String get clientTripLocationPermissionDenied =>
+      'Permissão de localização negada.';
+
+  @override
+  String get clientTripPickupConfirmLabel => 'Confirmar recolha';
+
+  @override
+  String get clientTripDestinationTitle => 'Destino';
+
+  @override
+  String get clientTripDestinationSearchLabel => 'Para onde vamos?';
+
+  @override
+  String get clientTripDestinationEmptyMessage =>
+      'Introduz um destino para começar.';
+
+  @override
+  String get clientTripDestinationConfirmLabel => 'Confirmar destino';
+
+  @override
+  String get clientTripTransportTitle => 'Tipo de transporte';
+
+  @override
+  String get clientTripTransportSelectionTitle =>
+      'Escolhe o tipo de transporte';
+
+  @override
+  String get clientTripTransportSelectionDescription =>
+      'O preço será ajustado com base no tipo selecionado.';
+
+  @override
+  String get clientTripTransportContinue => 'Continuar';
 
   @override
   String get clientTripDetailTitle => 'Detalhe da viagem';
