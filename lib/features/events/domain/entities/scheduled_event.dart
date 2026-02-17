@@ -8,6 +8,7 @@ class ScheduledEvent {
     required this.title,
     required this.message,
     required this.scheduledAt,
+    required this.reminderOffsetsMinutes,
     required this.createdByAdminId,
     required this.status,
     this.targetId,
@@ -21,6 +22,7 @@ class ScheduledEvent {
   final String title;
   final String message;
   final DateTime scheduledAt;
+  final List<int> reminderOffsetsMinutes;
   final String createdByAdminId;
   final ScheduledEventStatus status;
   final DateTime? createdAt;

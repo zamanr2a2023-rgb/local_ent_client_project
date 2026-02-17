@@ -1,8 +1,10 @@
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
 
-export const EVENT_REMINDER_WINDOW_MINUTES = 30;
-export const EVENT_REMINDER_SECOND_WINDOW_MINUTES = 15;
+export const DEFAULT_EVENT_REMINDER_OFFSET_MINUTES = 15;
+export const MIN_EVENT_REMINDER_OFFSET_MINUTES = 1;
+export const EVENT_REMINDER_WINDOW_MINUTES = 180;
+export const MAX_EVENT_REMINDER_OFFSETS_PER_EVENT = 5;
 
 export type ScheduledEventSnapshot = {
   targetType?: string;
@@ -11,16 +13,19 @@ export type ScheduledEventSnapshot = {
   message?: string;
   scheduledAt?: admin.firestore.Timestamp;
   status?: string;
-  reminder30SentAt?: admin.firestore.Timestamp;
-  reminder15SentAt?: admin.firestore.Timestamp;
+  reminderOffsetsMinutes?: unknown[];
+  reminderSentAtByOffsetMinutes?: Record<
+    string,
+    admin.firestore.Timestamp | undefined
+  >;
   createdByAdminId?: string;
 };
 
 export type EventReminderEvaluation = {
   scheduledAt: Date | null;
   diffMinutes: number | null;
-  shouldSend30: boolean;
-  shouldSend15: boolean;
+  dueOffsetMinutes: number | null;
+  normalizedOffsetsMinutes: number[];
   title: string;
   body: string;
 };
@@ -32,6 +37,9 @@ export function evaluateEventReminder(params: {
 }): EventReminderEvaluation {
   const { event, now, context } = params;
   const scheduledAt = event.scheduledAt?.toDate?.() ?? null;
+  const normalizedOffsetsMinutes = normalizeReminderOffsets(
+    event.reminderOffsetsMinutes,
+  );
   const title = event.title ?? "Evento agendado";
   const body = event.message ?? "Tens um evento agendado em breve.";
 
@@ -42,8 +50,8 @@ export function evaluateEventReminder(params: {
     return {
       scheduledAt: null,
       diffMinutes: null,
-      shouldSend30: false,
-      shouldSend15: false,
+      dueOffsetMinutes: null,
+      normalizedOffsetsMinutes,
       title,
       body,
     };
@@ -58,34 +66,83 @@ export function evaluateEventReminder(params: {
     return {
       scheduledAt,
       diffMinutes,
-      shouldSend30: false,
-      shouldSend15: false,
+      dueOffsetMinutes: null,
+      normalizedOffsetsMinutes,
       title,
       body,
     };
   }
 
-  const shouldSend30 =
-    diffMinutes <= EVENT_REMINDER_WINDOW_MINUTES &&
-    diffMinutes > EVENT_REMINDER_SECOND_WINDOW_MINUTES &&
-    !event.reminder30SentAt;
-  const shouldSend15 =
-    diffMinutes <= EVENT_REMINDER_SECOND_WINDOW_MINUTES &&
-    !event.reminder15SentAt;
+  let dueOffsetMinutes: number | null = null;
+  for (let index = 0; index < normalizedOffsetsMinutes.length; index++) {
+    const offset = normalizedOffsetsMinutes[index];
+    const nextOffset =
+      index + 1 < normalizedOffsetsMinutes.length
+        ? normalizedOffsetsMinutes[index + 1]
+        : 0;
+    if (diffMinutes <= offset && diffMinutes > nextOffset) {
+      dueOffsetMinutes = offset;
+      break;
+    }
+  }
+
+  if (dueOffsetMinutes !== null) {
+    const sentByOffset = event.reminderSentAtByOffsetMinutes ?? {};
+    if (sentByOffset[dueOffsetMinutes.toString()]) {
+      dueOffsetMinutes = null;
+    }
+  }
 
   logger.debug("Scheduled event reminder evaluation complete.", {
     ...context,
     diffMinutes,
-    shouldSend30,
-    shouldSend15,
+    dueOffsetMinutes,
+    normalizedOffsetsMinutes,
   });
 
   return {
     scheduledAt,
     diffMinutes,
-    shouldSend30,
-    shouldSend15,
+    dueOffsetMinutes,
+    normalizedOffsetsMinutes,
     title,
     body,
   };
+}
+
+function normalizeReminderOffsets(rawOffsets: unknown[] | undefined): number[] {
+  if (!Array.isArray(rawOffsets)) {
+    return [DEFAULT_EVENT_REMINDER_OFFSET_MINUTES];
+  }
+
+  const normalizedOffsets = [...new Set(
+    rawOffsets
+      .map((value) => {
+        if (typeof value === "number") {
+          return Math.trunc(value);
+        }
+        if (typeof value === "string") {
+          const parsed = Number.parseInt(value, 10);
+          return Number.isNaN(parsed) ? null : parsed;
+        }
+        return null;
+      })
+      .filter(
+        (value): value is number =>
+          value !== null &&
+          value >= MIN_EVENT_REMINDER_OFFSET_MINUTES &&
+          value <= EVENT_REMINDER_WINDOW_MINUTES,
+      ),
+  )].sort((a, b) => b - a);
+
+  const limitedOffsets = normalizedOffsets.slice(
+    0,
+    MAX_EVENT_REMINDER_OFFSETS_PER_EVENT,
+  );
+
+  if (limitedOffsets.length === 0) {
+    return [DEFAULT_EVENT_REMINDER_OFFSET_MINUTES];
+  }
+
+  return limitedOffsets;
 }

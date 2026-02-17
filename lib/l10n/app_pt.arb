@@ -800,6 +800,30 @@
   "adminEventsTitleLabel": "Título",
   "adminEventsMessageLabel": "Mensagem",
   "adminEventsScheduleLabel": "Agendar envio",
+  "adminEventsRemindersLabel": "Lembretes antes do evento",
+  "adminEventsRemindersHint": "Adicione entre 1 e 5 tempos (minutos) antes da hora agendada.",
+  "adminEventsReminderInputLabel": "Minutos antes",
+  "adminEventsReminderAddAction": "Adicionar",
+  "adminEventsReminderDuplicateOffset": "Este tempo já foi adicionado.",
+  "adminEventsReminderMaxOffsets": "Pode definir no máximo {count} lembretes por evento.",
+  "@adminEventsReminderMaxOffsets": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "adminEventsReminderInvalidRange": "Introduza um valor entre {min} e {max} minutos.",
+  "@adminEventsReminderInvalidRange": {
+    "placeholders": {
+      "min": {},
+      "max": {}
+    }
+  },
+  "adminEventsReminderOffsetChip": "{minutes} min",
+  "@adminEventsReminderOffsetChip": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "adminEventsSubmitLabel": "Enviar alerta",
   "adminEventsLoadingDrivers": "A carregar motoristas...",
   "adminEventsDriversLoadError": "Não foi possível carregar os motoristas.",

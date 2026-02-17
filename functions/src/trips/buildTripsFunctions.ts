@@ -1513,7 +1513,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       return;
     }
 
-    if (!reminderEvaluation.shouldSend30 && !reminderEvaluation.shouldSend15) {
+    if (reminderEvaluation.dueOffsetMinutes === null) {
       if (
         reminderEvaluation.diffMinutes !== null &&
         reminderEvaluation.diffMinutes > EVENT_REMINDER_WINDOW_MINUTES
@@ -1525,6 +1525,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
             targetId,
             createdByAdminId,
             diffMinutes: reminderEvaluation.diffMinutes,
+            reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
           },
         );
       } else {
@@ -1533,6 +1534,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
           targetId,
           createdByAdminId,
           diffMinutes: reminderEvaluation.diffMinutes,
+          reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
         });
       }
       return;
@@ -1545,8 +1547,8 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       createdByAdminId,
       payload,
       diffMinutes: reminderEvaluation.diffMinutes,
-      reminder30: reminderEvaluation.shouldSend30,
-      reminder15: reminderEvaluation.shouldSend15,
+      dueOffsetMinutes: reminderEvaluation.dueOffsetMinutes,
+      reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
     });
 
     await notifyDriver(targetId, {
@@ -1555,13 +1557,10 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       data: payload,
     });
 
-    const updates: Record<string, admin.firestore.FieldValue> = {};
-    if (reminderEvaluation.shouldSend30) {
-      updates.reminder30SentAt = admin.firestore.FieldValue.serverTimestamp();
-    }
-    if (reminderEvaluation.shouldSend15) {
-      updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
-    }
+    const updates: Record<string, admin.firestore.FieldValue> = {
+      [`reminderSentAtByOffsetMinutes.${reminderEvaluation.dueOffsetMinutes}`]:
+        admin.firestore.FieldValue.serverTimestamp(),
+    };
     try {
       await firestore.doc(`events/${eventId}`).update(updates);
     } catch (error) {
@@ -1622,10 +1621,7 @@ const sendScheduledEventNotificationsJob = async (): Promise<void> => {
         continue;
       }
 
-      if (
-        !reminderEvaluation.shouldSend30 &&
-        !reminderEvaluation.shouldSend15
-      ) {
+      if (reminderEvaluation.dueOffsetMinutes === null) {
         continue;
       }
 
@@ -1649,30 +1645,26 @@ const sendScheduledEventNotificationsJob = async (): Promise<void> => {
         continue;
       }
 
-      const updates: Record<string, admin.firestore.FieldValue> = {};
-      if (reminderEvaluation.shouldSend30) {
-        updates.reminder30SentAt = admin.firestore.FieldValue.serverTimestamp();
-      }
-      if (reminderEvaluation.shouldSend15) {
-        updates.reminder15SentAt = admin.firestore.FieldValue.serverTimestamp();
-      }
-      if (Object.keys(updates).length > 0) {
-        try {
-          await firestore.doc(`events/${eventId}`).update(updates);
-        } catch (error) {
-          if (isFirestoreDocumentMissingError(error)) {
-            logger.info("Scheduled event removed before reminder state update.", {
-              eventId,
-            });
-            continue;
-          }
-          throw error;
+      const updates: Record<string, admin.firestore.FieldValue> = {
+        [`reminderSentAtByOffsetMinutes.${reminderEvaluation.dueOffsetMinutes}`]:
+          admin.firestore.FieldValue.serverTimestamp(),
+      };
+      try {
+        await firestore.doc(`events/${eventId}`).update(updates);
+      } catch (error) {
+        if (isFirestoreDocumentMissingError(error)) {
+          logger.info("Scheduled event removed before reminder state update.", {
+            eventId,
+          });
+          continue;
         }
+        throw error;
       }
       logger.info("Event reminder sent.", {
         eventId,
-        reminder30: reminderEvaluation.shouldSend30,
-        reminder15: reminderEvaluation.shouldSend15,
+        dueOffsetMinutes: reminderEvaluation.dueOffsetMinutes,
+        diffMinutes: reminderEvaluation.diffMinutes,
+        reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
       });
     }
 };

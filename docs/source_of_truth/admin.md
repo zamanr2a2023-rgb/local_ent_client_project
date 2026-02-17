@@ -13,6 +13,11 @@
 - Gestão de pricing/tarifário e dias especiais.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
+- Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
+  - alvo `driver` e `broadcast`
+  - `1..5` tempos por evento
+  - cada tempo entre `1..180` minutos antes do horário agendado
+  - fallback `[15]` quando a lista chega vazia/inválida ao backend
 
 ## Regras de autorização
 - `admin`: permissões totais de administração.

@@ -2291,6 +2291,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminEventsScheduleLabel => 'Agendar envio';
 
   @override
+  String get adminEventsRemindersLabel => 'Lembretes antes do evento';
+
+  @override
+  String get adminEventsRemindersHint =>
+      'Adicione entre 1 e 5 tempos (minutos) antes da hora agendada.';
+
+  @override
+  String get adminEventsReminderInputLabel => 'Minutos antes';
+
+  @override
+  String get adminEventsReminderAddAction => 'Adicionar';
+
+  @override
+  String get adminEventsReminderDuplicateOffset =>
+      'Este tempo já foi adicionado.';
+
+  @override
+  String adminEventsReminderMaxOffsets(Object count) {
+    return 'Pode definir no máximo $count lembretes por evento.';
+  }
+
+  @override
+  String adminEventsReminderInvalidRange(Object min, Object max) {
+    return 'Introduza um valor entre $min e $max minutos.';
+  }
+
+  @override
+  String adminEventsReminderOffsetChip(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get adminEventsSubmitLabel => 'Enviar alerta';
 
   @override
@@ -4726,6 +4758,38 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminEventsScheduleLabel => 'Agendar envio';
+
+  @override
+  String get adminEventsRemindersLabel => 'Lembretes antes do evento';
+
+  @override
+  String get adminEventsRemindersHint =>
+      'Adicione entre 1 e 5 tempos (minutos) antes da hora agendada.';
+
+  @override
+  String get adminEventsReminderInputLabel => 'Minutos antes';
+
+  @override
+  String get adminEventsReminderAddAction => 'Adicionar';
+
+  @override
+  String get adminEventsReminderDuplicateOffset =>
+      'Este tempo já foi adicionado.';
+
+  @override
+  String adminEventsReminderMaxOffsets(Object count) {
+    return 'Pode definir no máximo $count lembretes por evento.';
+  }
+
+  @override
+  String adminEventsReminderInvalidRange(Object min, Object max) {
+    return 'Introduza um valor entre $min e $max minutos.';
+  }
+
+  @override
+  String adminEventsReminderOffsetChip(Object minutes) {
+    return '$minutes min';
+  }
 
   @override
   String get adminEventsSubmitLabel => 'Enviar alerta';

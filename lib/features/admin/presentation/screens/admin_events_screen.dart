@@ -23,16 +23,24 @@ class AdminEventsScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
+  static const int _defaultReminderOffsetMinutes = 15;
+  static const int _minReminderOffsetMinutes = 1;
+  static const int _maxReminderOffsetMinutes = 180;
+  static const int _maxReminderOffsetsPerEvent = 5;
+
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
+  final _reminderOffsetController = TextEditingController();
   ScheduledEventTargetType _targetType = ScheduledEventTargetType.broadcast;
   String? _selectedDriverId;
   DateTime _scheduledAt = DateTime.now().add(const Duration(hours: 1));
+  List<int> _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
 
   @override
   void dispose() {
     _titleController.dispose();
     _messageController.dispose();
+    _reminderOffsetController.dispose();
     super.dispose();
   }
 
@@ -45,6 +53,10 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         ref.read(adminEventActionControllerProvider.notifier).reset();
         _titleController.clear();
         _messageController.clear();
+        _reminderOffsetController.clear();
+        setState(() {
+          _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
+        });
       }
       if (next.errorMessage != null) {
         _showSnackBar(context, next.errorMessage!, isError: true);
@@ -121,6 +133,13 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
                 scheduledAt: _scheduledAt,
                 onChanged: (value) => setState(() => _scheduledAt = value),
               ),
+              const SizedBox(height: AppSpacing.s16),
+              _ReminderOffsetsEditor(
+                reminderOffsetController: _reminderOffsetController,
+                reminderOffsetsMinutes: _reminderOffsetsMinutes,
+                onAddOffset: () => _handleAddReminderOffset(context),
+                onRemoveOffset: (offset) => _handleRemoveReminderOffset(offset),
+              ),
               const SizedBox(height: AppSpacing.s24),
               AppPrimaryButton(
                 label: l10n.adminEventsSubmitLabel,
@@ -149,6 +168,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
           title: _titleController.text.trim(),
           message: _messageController.text.trim(),
           scheduledAt: _scheduledAt,
+          reminderOffsetsMinutes: _reminderOffsetsMinutes,
         );
     if (!context.mounted) {
       return;
@@ -156,6 +176,61 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
     if (ref.read(adminEventActionControllerProvider).errorMessage == null) {
       focusScope.unfocus();
     }
+  }
+
+  void _handleAddReminderOffset(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_reminderOffsetsMinutes.length >= _maxReminderOffsetsPerEvent) {
+      _showSnackBar(
+        context,
+        l10n.adminEventsReminderMaxOffsets(_maxReminderOffsetsPerEvent),
+        isError: true,
+      );
+      return;
+    }
+
+    final rawValue = _reminderOffsetController.text.trim();
+    final offset = int.tryParse(rawValue);
+    if (offset == null ||
+        offset < _minReminderOffsetMinutes ||
+        offset > _maxReminderOffsetMinutes) {
+      _showSnackBar(
+        context,
+        l10n.adminEventsReminderInvalidRange(
+          _minReminderOffsetMinutes,
+          _maxReminderOffsetMinutes,
+        ),
+        isError: true,
+      );
+      return;
+    }
+
+    if (_reminderOffsetsMinutes.contains(offset)) {
+      _showSnackBar(
+        context,
+        l10n.adminEventsReminderDuplicateOffset,
+        isError: true,
+      );
+      return;
+    }
+
+    setState(() {
+      _reminderOffsetsMinutes = [..._reminderOffsetsMinutes, offset]
+        ..sort((a, b) => b.compareTo(a));
+      _reminderOffsetController.clear();
+    });
+  }
+
+  void _handleRemoveReminderOffset(int offset) {
+    setState(() {
+      final next = _reminderOffsetsMinutes.where((item) => item != offset);
+      if (next.isEmpty) {
+        _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
+        return;
+      }
+      _reminderOffsetsMinutes = next.toList(growable: false)
+        ..sort((a, b) => b.compareTo(a));
+    });
   }
 
   void _showSnackBar(
@@ -168,6 +243,73 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         content: Text(message),
         backgroundColor: isError ? AppColors.error : AppColors.success,
       ),
+    );
+  }
+}
+
+class _ReminderOffsetsEditor extends StatelessWidget {
+  const _ReminderOffsetsEditor({
+    required this.reminderOffsetController,
+    required this.reminderOffsetsMinutes,
+    required this.onAddOffset,
+    required this.onRemoveOffset,
+  });
+
+  final TextEditingController reminderOffsetController;
+  final List<int> reminderOffsetsMinutes;
+  final VoidCallback onAddOffset;
+  final ValueChanged<int> onRemoveOffset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.adminEventsRemindersLabel,
+          style: AppTypography.title,
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          l10n.adminEventsRemindersHint,
+          style: AppTypography.bodySmall,
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: reminderOffsetController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.adminEventsReminderInputLabel,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s8),
+            OutlinedButton(
+              onPressed: onAddOffset,
+              child: Text(l10n.adminEventsReminderAddAction),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Wrap(
+          spacing: AppSpacing.s8,
+          runSpacing: AppSpacing.s8,
+          children: reminderOffsetsMinutes
+              .map(
+                (offset) => InputChip(
+                  label: Text(l10n.adminEventsReminderOffsetChip(offset)),
+                  onDeleted: () => onRemoveOffset(offset),
+                ),
+              )
+              .toList(),
+        ),
+      ],
     );
   }
 }

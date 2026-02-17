@@ -21,7 +21,7 @@ Fonte: `firestore.indexes.json` (`fieldOverrides.ttl=true`)
 ### 1) Trigger `events/{eventId}` resiliente a remoção TTL/manual
 - Antes de avaliar e enviar lembrete, o trigger recarrega snapshot fresco do documento.
 - Se o documento já não existir, sai com `info` (sem erro/retry em cascata).
-- Ao atualizar `reminder30SentAt` / `reminder15SentAt`, trata `not-found` explicitamente.
+- Ao atualizar `reminderSentAtByOffsetMinutes.<offset>`, trata `not-found` explicitamente.
 
 ### 2) Job de lembretes (`sendScheduledEventNotificationsJob`)
 - Para cada evento candidatado, recarrega snapshot fresco antes do envio.

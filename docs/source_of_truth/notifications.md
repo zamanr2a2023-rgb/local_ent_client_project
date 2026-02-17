@@ -5,6 +5,9 @@
 
 ## Entidades e contratos
 - Evento no app: `NotificationEvent` + `NotificationEventType`.
+- Evento administrativo agendado em `events/{eventId}` inclui:
+  - `reminderOffsetsMinutes` (`number[]`) com offsets em minutos antes de `scheduledAt`.
+  - `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`) para deduplicação por offset enviado.
 - Tokens FCM por utilizador em `users/{uid}/fcmTokens/{token}`.
 - Token inclui estado de ativação e `tokenExpiresAt` para limpeza automática.
 
@@ -18,6 +21,16 @@
 - Notificação depende de token ativo e não expirado.
 - Notificações são disparadas por eventos de negócio (atribuição, unfulfilled, reserva falhada, eventos admin).
 - Falha de envio individual não deve interromper o fluxo operacional principal.
+- Reminders de eventos administrativos para motoristas (`targetType=driver|broadcast`) usam offsets por evento.
+- Normalização canónica de offsets:
+  - faixa válida: `1..180` minutos
+  - máximo: `5` offsets por evento
+  - ordenação descendente e valores únicos
+  - fallback: `[15]` quando ausente/inválido
+- Cálculo por bandas:
+  - para offsets `[60,30,15]`: `diff=50` envia `60`, `diff=20` envia `30`, `diff=10` envia `15`.
+  - `diff<=0` não envia reminder.
+  - offset já presente em `reminderSentAtByOffsetMinutes` não é reenviado.
 
 ## Regras de autorização
 - Cada utilizador só manipula os próprios tokens.

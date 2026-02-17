@@ -4230,6 +4230,54 @@ abstract class AppLocalizations {
   /// **'Agendar envio'**
   String get adminEventsScheduleLabel;
 
+  /// No description provided for @adminEventsRemindersLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Lembretes antes do evento'**
+  String get adminEventsRemindersLabel;
+
+  /// No description provided for @adminEventsRemindersHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicione entre 1 e 5 tempos (minutos) antes da hora agendada.'**
+  String get adminEventsRemindersHint;
+
+  /// No description provided for @adminEventsReminderInputLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Minutos antes'**
+  String get adminEventsReminderInputLabel;
+
+  /// No description provided for @adminEventsReminderAddAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar'**
+  String get adminEventsReminderAddAction;
+
+  /// No description provided for @adminEventsReminderDuplicateOffset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Este tempo já foi adicionado.'**
+  String get adminEventsReminderDuplicateOffset;
+
+  /// No description provided for @adminEventsReminderMaxOffsets.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pode definir no máximo {count} lembretes por evento.'**
+  String adminEventsReminderMaxOffsets(Object count);
+
+  /// No description provided for @adminEventsReminderInvalidRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um valor entre {min} e {max} minutos.'**
+  String adminEventsReminderInvalidRange(Object min, Object max);
+
+  /// No description provided for @adminEventsReminderOffsetChip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String adminEventsReminderOffsetChip(Object minutes);
+
   /// No description provided for @adminEventsSubmitLabel.
   ///
   /// In pt_PT, this message translates to:

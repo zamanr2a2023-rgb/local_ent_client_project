@@ -55,6 +55,7 @@ class AdminEventActionController extends StateNotifier<AdminEventActionState> {
     required String title,
     required String message,
     required DateTime scheduledAt,
+    required List<int> reminderOffsetsMinutes,
   }) async {
     final adminId = _getCurrentUserId();
     if (adminId == null || adminId.isEmpty) {
@@ -85,6 +86,7 @@ class AdminEventActionController extends StateNotifier<AdminEventActionState> {
           title: title,
           message: message,
           scheduledAt: scheduledAt,
+          reminderOffsetsMinutes: reminderOffsetsMinutes,
           createdByAdminId: adminId,
           status: ScheduledEventStatus.scheduled,
         ),
