@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
@@ -38,7 +39,14 @@ class DriverTripsScreen extends ConsumerWidget {
     DriverTripsOverviewState state,
   ) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return ContextualStateView(
+        title: 'A carregar viagens',
+        message: 'A reunir as viagens do período selecionado.',
+        showLoader: true,
+        primaryActionLabel: AppLocalizations.of(context).driverTripsRetry,
+        onPrimaryAction: () =>
+            ref.read(driverTripsOverviewProvider.notifier).load(),
+      );
     }
     if (state.errorMessage != null) {
       return _ErrorState(
@@ -80,6 +88,9 @@ class DriverTripsScreen extends ConsumerWidget {
                   description: AppLocalizations.of(
                     context,
                   ).driverTripsEmptyBody,
+                  actionLabel: 'Ver pedidos disponíveis',
+                  onAction: () =>
+                      Navigator.of(context).pushNamed('/driver/home'),
                 ),
               ),
             )
@@ -133,14 +144,27 @@ class _PaginationFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoadingMore) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.s24,
           0,
           AppSpacing.s24,
           AppSpacing.s24,
         ),
-        child: Center(child: CircularProgressIndicator()),
+        child: Column(
+          children: const [
+            SizedBox(
+              width: AppSpacing.s24,
+              height: AppSpacing.s24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(height: AppSpacing.s8),
+            Text(
+              'A carregar mais viagens...',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       );
     }
     if (!hasMore) {
@@ -394,10 +418,14 @@ class _EmptyState extends StatelessWidget {
   const _EmptyState({
     required this.title,
     required this.description,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String title;
   final String description;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -421,6 +449,10 @@ class _EmptyState extends StatelessWidget {
             style: AppTypography.body,
             textAlign: TextAlign.center,
           ),
+          if (actionLabel != null && onAction != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.s12),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ],
       ),
     );

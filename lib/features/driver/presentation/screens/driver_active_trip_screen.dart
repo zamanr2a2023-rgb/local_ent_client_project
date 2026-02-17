@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -145,6 +146,8 @@ class _DriverActiveTripScreenState
             activeTripController,
             isCriticalActionEnabled,
           ),
+          onRetryActiveTripMap: () =>
+              ref.invalidate(driverActiveTripControllerProvider),
           isCriticalActionEnabled: isCriticalActionEnabled,
           errorMessage: activeTripState.errorType != null
               ? _activeTripErrorMessage(l10n, activeTripState.errorType!)
@@ -173,9 +176,13 @@ class _DriverTripRedirectLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(child: CircularProgressIndicator()),
+      body: ContextualStateView(
+        title: 'A abrir viagem ativa',
+        message: 'A sincronizar o estado atual da viagem do motorista.',
+        showLoader: true,
+      ),
     );
   }
 }
