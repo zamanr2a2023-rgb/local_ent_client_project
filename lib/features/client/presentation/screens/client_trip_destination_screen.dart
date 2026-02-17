@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/place_details.dart';
 import '../providers/destination_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
@@ -43,13 +44,14 @@ class _ClientTripDestinationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(destinationStepProvider);
     if (state.selectedPlace != null && _controller.text.isEmpty) {
       _controller.text = state.selectedPlace!.formattedAddress;
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Destino'),
+        title: Text(l10n.clientTripDestinationTitle),
         actions: <Widget>[
           if (state.selectedPlace != null)
             IconButton(
@@ -67,9 +69,9 @@ class _ClientTripDestinationScreenState
           ? PlaceSearchPanel(
               controller: _controller,
               focusNode: _focusNode,
-              searchLabel: 'Para onde vamos?',
-              searchHint: 'Escreve a morada ou local',
-              emptyMessage: 'Introduz um destino para começar.',
+              searchLabel: l10n.clientTripDestinationSearchLabel,
+              searchHint: l10n.clientTripLocationSearchHint,
+              emptyMessage: l10n.clientTripDestinationEmptyMessage,
               isLoadingSuggestions: state.isLoadingSuggestions,
               isLoadingDetails: state.isLoadingDetails,
               suggestions: state.suggestions,
@@ -90,7 +92,7 @@ class _ClientTripDestinationScreenState
               onCameraMove: _handleCameraMove,
               onCameraIdle: () => _handleCameraIdle(state),
               onConfirm: () => _handleConfirm(state.selectedPlace!),
-              confirmLabel: 'Confirmar destino',
+              confirmLabel: l10n.clientTripDestinationConfirmLabel,
             ),
     );
   }

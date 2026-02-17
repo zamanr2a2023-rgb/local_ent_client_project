@@ -553,6 +553,120 @@ abstract class AppLocalizations {
   /// **'Destino'**
   String get clientTripsDestinationLabel;
 
+  /// No description provided for @clientTripPickupTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Local de recolha'**
+  String get clientTripPickupTitle;
+
+  /// No description provided for @clientTripPickupBackToMapTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Voltar ao mapa'**
+  String get clientTripPickupBackToMapTooltip;
+
+  /// No description provided for @clientTripPickupEditManuallyTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar recolha manualmente'**
+  String get clientTripPickupEditManuallyTooltip;
+
+  /// No description provided for @clientTripPickupPreparingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A preparar a recolha'**
+  String get clientTripPickupPreparingTitle;
+
+  /// No description provided for @clientTripPickupPreparingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A obter a sua localização atual para sugerir um ponto.'**
+  String get clientTripPickupPreparingMessage;
+
+  /// No description provided for @clientTripPickupRetry.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get clientTripPickupRetry;
+
+  /// No description provided for @clientTripPickupSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Onde é a recolha?'**
+  String get clientTripPickupSearchLabel;
+
+  /// No description provided for @clientTripLocationSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escreve a morada ou local'**
+  String get clientTripLocationSearchHint;
+
+  /// No description provided for @clientTripPickupEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduz a recolha para começar.'**
+  String get clientTripPickupEmptyMessage;
+
+  /// No description provided for @clientTripLocationPermissionDenied.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permissão de localização negada.'**
+  String get clientTripLocationPermissionDenied;
+
+  /// No description provided for @clientTripPickupConfirmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar recolha'**
+  String get clientTripPickupConfirmLabel;
+
+  /// No description provided for @clientTripDestinationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get clientTripDestinationTitle;
+
+  /// No description provided for @clientTripDestinationSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Para onde vamos?'**
+  String get clientTripDestinationSearchLabel;
+
+  /// No description provided for @clientTripDestinationEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduz um destino para começar.'**
+  String get clientTripDestinationEmptyMessage;
+
+  /// No description provided for @clientTripDestinationConfirmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar destino'**
+  String get clientTripDestinationConfirmLabel;
+
+  /// No description provided for @clientTripTransportTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de transporte'**
+  String get clientTripTransportTitle;
+
+  /// No description provided for @clientTripTransportSelectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolhe o tipo de transporte'**
+  String get clientTripTransportSelectionTitle;
+
+  /// No description provided for @clientTripTransportSelectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O preço será ajustado com base no tipo selecionado.'**
+  String get clientTripTransportSelectionDescription;
+
+  /// No description provided for @clientTripTransportContinue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Continuar'**
+  String get clientTripTransportContinue;
+
   /// No description provided for @clientTripDetailTitle.
   ///
   /// In pt_PT, this message translates to:
