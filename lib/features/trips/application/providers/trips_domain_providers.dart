@@ -37,6 +37,7 @@ import '../../domain/usecases/build_trip_tracking_segments.dart';
 import '../../domain/usecases/format_extension_countdown.dart';
 import '../../domain/usecases/get_client_trips.dart';
 import '../../domain/usecases/get_client_trips_page.dart';
+import '../../domain/usecases/get_recent_client_completed_destinations.dart';
 import '../../domain/usecases/get_driver_trips.dart';
 import '../../domain/usecases/get_driver_trips_page.dart';
 import '../../domain/usecases/get_operational_trips.dart';
@@ -156,6 +157,13 @@ final getClientTripsProvider = Provider<GetClientTrips>((ref) {
 final getClientTripsPageProvider = Provider<GetClientTripsPage>((ref) {
   return GetClientTripsPage(ref.watch(tripRepositoryProvider));
 });
+
+final getRecentClientCompletedDestinationsProvider =
+    Provider<GetRecentClientCompletedDestinations>((ref) {
+      return GetRecentClientCompletedDestinations(
+        ref.watch(getClientTripsPageProvider),
+      );
+    });
 
 final getDriverTripsProvider = Provider<GetDriverTrips>((ref) {
   return GetDriverTrips(ref.watch(tripRepositoryProvider));

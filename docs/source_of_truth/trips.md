@@ -47,6 +47,12 @@
 - Ordenação preservada: `createdAt desc`.
 - Cursor de paginação é aplicado com `startAfterDocument(lastDoc)` no repositório de dados.
 
+## Sugestões de destino no pedido imediato
+- Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
+- Fonte de dados: viagens do cliente em `TripState.completed`, ordenadas por `createdAt desc`.
+- Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
+- Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
+
 ## Contratos críticos (callables)
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.
@@ -98,3 +104,4 @@
 - `functions/src/trips/buildTripsFunctions.ts`
 - `lib/features/trips/data/repositories/trip_repository_impl.dart`
 - `lib/features/trips/domain/usecases/derive_trip_phase.dart`
+- `lib/features/trips/domain/usecases/get_recent_client_completed_destinations.dart`

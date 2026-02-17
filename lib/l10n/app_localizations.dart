@@ -631,6 +631,12 @@ abstract class AppLocalizations {
   /// **'Para onde vamos?'**
   String get clientTripDestinationSearchLabel;
 
+  /// No description provided for @clientTripRecentDestinationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destinos recentes'**
+  String get clientTripRecentDestinationsTitle;
+
   /// No description provided for @clientTripDestinationEmptyMessage.
   ///
   /// In pt_PT, this message translates to:

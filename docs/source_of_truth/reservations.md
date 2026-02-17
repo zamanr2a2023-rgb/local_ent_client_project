@@ -14,6 +14,12 @@
 4. Reserva é marcada como `confirmed` quando ativada com sucesso.
 5. Em falha operacional, reserva é marcada como `failed` e pode gerar notificação ao cliente.
 
+## UX de seleção de destino (reserva)
+- O ecrã de destino da reserva reutiliza o mesmo fluxo de pesquisa manual do pedido imediato.
+- Antes de escrever, o cliente vê até `3` destinos recentes provenientes de viagens `completed`.
+- A lista não repete destinos com a mesma morada normalizada.
+- Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
+
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.
@@ -45,6 +51,7 @@
 - `lib/features/trips/domain/entities/reservation.dart`
 - `lib/features/trips/domain/entities/reservation_status.dart`
 - `lib/features/trips/data/repositories/reservation_repository_impl.dart`
+- `lib/features/client/presentation/providers/destination_step_provider.dart`
 - `functions/src/trips/buildTripsFunctions.ts` (job de ativação/falha)
 - `functions/src/reservations/buildReservationsJobs.ts`
 - `functions/src/schedules/buildSchedules.ts`

@@ -303,6 +303,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripDestinationSearchLabel => 'Para onde vamos?';
 
   @override
+  String get clientTripRecentDestinationsTitle => 'Destinos recentes';
+
+  @override
   String get clientTripDestinationEmptyMessage =>
       'Introduz um destino para começar.';
 
@@ -2798,6 +2801,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripDestinationSearchLabel => 'Para onde vamos?';
+
+  @override
+  String get clientTripRecentDestinationsTitle => 'Destinos recentes';
 
   @override
   String get clientTripDestinationEmptyMessage =>

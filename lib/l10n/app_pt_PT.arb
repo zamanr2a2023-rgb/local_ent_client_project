@@ -89,6 +89,7 @@
   "clientTripPickupConfirmLabel": "Confirmar recolha",
   "clientTripDestinationTitle": "Destino",
   "clientTripDestinationSearchLabel": "Para onde vamos?",
+  "clientTripRecentDestinationsTitle": "Destinos recentes",
   "clientTripDestinationEmptyMessage": "Introduz um destino para começar.",
   "clientTripDestinationConfirmLabel": "Confirmar destino",
   "clientTripTransportTitle": "Tipo de transporte",
