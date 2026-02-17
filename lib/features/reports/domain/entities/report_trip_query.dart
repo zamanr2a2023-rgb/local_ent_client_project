@@ -47,7 +47,7 @@ class ReportTripQuery {
 
   static const int minPageSize = 1;
   static const int maxPageSize = 500;
-  static const int defaultPageSize = 200;
+  static const int defaultPageSize = 20;
   static const int defaultMaxRecords = 2000;
 
   final ReportDateRange dateRange;

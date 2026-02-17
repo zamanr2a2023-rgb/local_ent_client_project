@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'dart:developer' as developer;
+import 'dart:math' as math;
 
+import '../../../../core/logging/app_logger.dart';
 import '../entities/driver_location.dart';
 import '../repositories/driver_device_location_repository.dart';
 import '../repositories/driver_heartbeat_store.dart';
@@ -24,25 +25,54 @@ class DriverLocationStreamer {
   Timer? _timer;
   DriverLocation? _lastLocation;
   String? _driverId;
+  DateTime? _lastFirestoreHeartbeatWriteAt;
+  DateTime? _lastPresenceHeartbeatWriteAt;
+  DateTime? _lastRtdbLocationWriteAt;
+  DriverLocation? _lastRtdbLocationPayload;
+  double? _lastSentHeading;
+  double? _lastSentSpeed;
+  bool _isHighFidelityMode = false;
+
+  static const _firestoreHeartbeatWriteInterval = Duration(seconds: 120);
+  static const _highFidelityPresenceHeartbeatInterval = Duration(seconds: 30);
+  static const _idlePresenceHeartbeatInterval = Duration(seconds: 45);
+  static const _highFidelityLocationKeepAliveInterval = Duration(seconds: 30);
+  static const _idleLocationKeepAliveInterval = Duration(seconds: 45);
+  static const _highFidelityDistanceDeltaMeters = 15;
+  static const _idleDistanceDeltaMeters = 35;
+  static const _headingDeltaThreshold = 20;
+  static const _speedDeltaThreshold = 1.5;
+  static const _earthRadiusMeters = 6371000.0;
+  static const _logger = AppLogger('DriverLocationStreamer');
 
   bool get isRunning => _subscription != null;
+  bool get _isDebugMode {
+    var isDebugMode = false;
+    assert(() {
+      isDebugMode = true;
+      return true;
+    }(), 'Debug-only flag evaluation failed.');
+    return isDebugMode;
+  }
 
   Future<void> start({
     required String driverId,
     required Duration interval,
     required int distanceThresholdMeters,
+    required bool isHighFidelityMode,
   }) async {
     if (isRunning) {
-      developer.log(
+      _logger.info(
         'Stream de localização já está ativo.',
-        name: 'DriverLocationStreamer',
+        driverId: driverId,
       );
       return;
     }
     _driverId = driverId;
-    developer.log(
+    _isHighFidelityMode = isHighFidelityMode;
+    _logger.info(
       'A iniciar partilha de localização para $driverId.',
-      name: 'DriverLocationStreamer',
+      driverId: driverId,
     );
 
     final initialLocation = await _deviceLocationRepository
@@ -64,15 +94,22 @@ class DriverLocationStreamer {
   }
 
   Future<void> stop() async {
-    developer.log(
+    _logger.info(
       'A parar partilha de localização.',
-      name: 'DriverLocationStreamer',
+      driverId: _driverId,
     );
     await _subscription?.cancel();
     _subscription = null;
     _timer?.cancel();
     _timer = null;
     _lastLocation = null;
+    _lastFirestoreHeartbeatWriteAt = null;
+    _lastPresenceHeartbeatWriteAt = null;
+    _lastRtdbLocationWriteAt = null;
+    _lastRtdbLocationPayload = null;
+    _lastSentHeading = null;
+    _lastSentSpeed = null;
+    _isHighFidelityMode = false;
     _driverId = null;
   }
 
@@ -84,9 +121,8 @@ class DriverLocationStreamer {
   Future<void> _sendLocation(DriverLocation location) async {
     final driverId = _driverId;
     if (driverId == null) {
-      developer.log(
+      _logger.warn(
         'Sem driverId para enviar localização.',
-        name: 'DriverLocationStreamer',
       );
       return;
     }
@@ -96,25 +132,196 @@ class DriverLocationStreamer {
       longitude: location.longitude,
       updatedAt: now,
       lastUpdatedAt: now,
-      heading: location.heading,
-      speed: location.speed,
+      heading: _shouldSendHeading(location.heading) ? location.heading : null,
+      speed: _shouldSendSpeed(location.speed) ? location.speed : null,
     );
-    developer.log(
-      'A enviar localização para $driverId.',
-      name: 'DriverLocationStreamer',
+    final shouldSendRtdbLocation = _shouldSendRtdbLocation(location, now);
+    final shouldSendPresenceHeartbeat = _shouldSendPresenceHeartbeat(now);
+    if (_isDebugMode) {
+      _logger.debugSampled(
+        shouldSendRtdbLocation
+            ? 'RTDB location write HIT para $driverId.'
+            : 'RTDB location write MISS para $driverId.',
+        sampleKey: 'rtdb_location_write:$driverId',
+        sampleRate: 0.2,
+        driverId: driverId,
+      );
+      _logger.debugSampled(
+        shouldSendPresenceHeartbeat
+            ? 'RTDB presence heartbeat HIT para $driverId.'
+            : 'RTDB presence heartbeat MISS para $driverId.',
+        sampleKey: 'rtdb_presence_write:$driverId',
+        sampleRate: 0.2,
+        driverId: driverId,
+      );
+    }
+    final shouldWriteHeartbeat = _shouldWriteFirestoreHeartbeat(now);
+    if (_isDebugMode) {
+      _logger.debugSampled(
+        shouldWriteHeartbeat
+            ? 'Heartbeat Firestore write HIT para $driverId.'
+            : 'Heartbeat Firestore write MISS para $driverId.',
+        sampleKey: 'firestore_heartbeat_write:$driverId',
+        sampleRate: 0.2,
+        driverId: driverId,
+      );
+    }
+    final operations = <Future<void>>[];
+    if (shouldSendRtdbLocation) {
+      _logger.debugSampled(
+        'A enviar localização RTDB para $driverId.',
+        sampleKey: 'rtdb_location_send:$driverId',
+        sampleRate: 0.15,
+        driverId: driverId,
+      );
+      operations.add(
+        _locationRepository.updateLocation(driverId, payload).then((_) {
+          _lastRtdbLocationWriteAt = now;
+          _lastRtdbLocationPayload = payload;
+          if (payload.heading != null) {
+            _lastSentHeading = payload.heading;
+          }
+          if (payload.speed != null) {
+            _lastSentSpeed = payload.speed;
+          }
+        }),
+      );
+    }
+    if (shouldSendPresenceHeartbeat) {
+      operations.add(
+        _presenceStore.updateHeartbeat(driverId).then((_) {
+          _lastPresenceHeartbeatWriteAt = now;
+        }),
+      );
+    }
+    if (shouldWriteHeartbeat) {
+      operations.add(
+        _heartbeatStore.updateLastSeenAt(driverId).then((_) {
+          _lastFirestoreHeartbeatWriteAt = now;
+        }),
+      );
+    }
+    await Future.wait(operations);
+  }
+
+  bool _shouldWriteFirestoreHeartbeat(DateTime now) {
+    final lastWriteAt = _lastFirestoreHeartbeatWriteAt;
+    if (lastWriteAt == null) {
+      return true;
+    }
+    return now.difference(lastWriteAt) >= _firestoreHeartbeatWriteInterval;
+  }
+
+  bool _shouldSendPresenceHeartbeat(DateTime now) {
+    final lastWriteAt = _lastPresenceHeartbeatWriteAt;
+    if (lastWriteAt == null) {
+      return true;
+    }
+    return now.difference(lastWriteAt) >= _presenceHeartbeatInterval;
+  }
+
+  bool _shouldSendRtdbLocation(DriverLocation location, DateTime now) {
+    final lastPayload = _lastRtdbLocationPayload;
+    final lastWriteAt = _lastRtdbLocationWriteAt;
+    if (lastPayload == null || lastWriteAt == null) {
+      return true;
+    }
+    if (now.difference(lastWriteAt) >= _locationKeepAliveInterval) {
+      return true;
+    }
+    if (_hasMeaningfulMovement(lastPayload, location)) {
+      return true;
+    }
+    if (_hasMeaningfulHeadingChange(location.heading)) {
+      return true;
+    }
+    if (_hasMeaningfulSpeedChange(location.speed)) {
+      return true;
+    }
+    return false;
+  }
+
+  bool _hasMeaningfulMovement(DriverLocation previous, DriverLocation current) {
+    final distanceMeters = _distanceMeters(
+      previous.latitude,
+      previous.longitude,
+      current.latitude,
+      current.longitude,
     );
-    await Future.wait([
-      _locationRepository.updateLocation(driverId, payload),
-      _heartbeatStore.updateLastSeenAt(driverId),
-      _presenceStore.updateHeartbeat(driverId),
-    ]);
+    return distanceMeters >= _distanceDeltaThresholdMeters;
+  }
+
+  bool _hasMeaningfulHeadingChange(double? heading) {
+    final previous = _lastSentHeading;
+    if (heading == null || previous == null) {
+      return heading != previous;
+    }
+    final delta = (heading - previous).abs();
+    final normalizedDelta = delta > 180 ? 360 - delta : delta;
+    return normalizedDelta >= _headingDeltaThreshold;
+  }
+
+  bool _hasMeaningfulSpeedChange(double? speed) {
+    final previous = _lastSentSpeed;
+    if (speed == null || previous == null) {
+      return speed != previous;
+    }
+    return (speed - previous).abs() >= _speedDeltaThreshold;
+  }
+
+  bool _shouldSendHeading(double? heading) {
+    return _hasMeaningfulHeadingChange(heading);
+  }
+
+  bool _shouldSendSpeed(double? speed) {
+    return _hasMeaningfulSpeedChange(speed);
+  }
+
+  double _distanceMeters(
+    double startLatitude,
+    double startLongitude,
+    double endLatitude,
+    double endLongitude,
+  ) {
+    final deltaLatitude = _toRadians(endLatitude - startLatitude);
+    final deltaLongitude = _toRadians(endLongitude - startLongitude);
+    final a =
+        math.pow(math.sin(deltaLatitude / 2), 2) +
+        math.cos(_toRadians(startLatitude)) *
+            math.cos(_toRadians(endLatitude)) *
+            math.pow(math.sin(deltaLongitude / 2), 2);
+    final c = 2 * math.asin(math.sqrt(a));
+    return _earthRadiusMeters * c;
+  }
+
+  double _toRadians(double degrees) {
+    return degrees * (math.pi / 180);
+  }
+
+  Duration get _presenceHeartbeatInterval {
+    return _isHighFidelityMode
+        ? _highFidelityPresenceHeartbeatInterval
+        : _idlePresenceHeartbeatInterval;
+  }
+
+  Duration get _locationKeepAliveInterval {
+    return _isHighFidelityMode
+        ? _highFidelityLocationKeepAliveInterval
+        : _idleLocationKeepAliveInterval;
+  }
+
+  double get _distanceDeltaThresholdMeters {
+    return _isHighFidelityMode
+        ? _highFidelityDistanceDeltaMeters.toDouble()
+        : _idleDistanceDeltaMeters.toDouble();
   }
 
   void _sendLocationSafely(DriverLocation location) {
     _sendLocation(location).catchError((error) {
-      developer.log(
+      _logger.error(
         'Erro ao enviar localização: $error',
-        name: 'DriverLocationStreamer',
+        driverId: _driverId,
+        error: error,
       );
     });
   }

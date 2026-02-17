@@ -16,12 +16,18 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/source_of_truth/notifications.md`
 - `docs/source_of_truth/location_tracking.md`
 - `docs/source_of_truth/admin.md`
+- `docs/source_of_truth/feature_flags.md`
 
 ## Backlog de arquitetura e qualidade
 - `docs/smells.md`
 
 ## ADRs
 - `docs/adr/README.md`
+
+## Operação (Runbooks)
+- `docs/ops/firestore_query_explain_playbook.md`
+- `docs/ops/firestore_query_explain_admin_reporting_2026-02-16.md`
+- `docs/ops/firestore_ttl_trigger_hardening_2026-02-16.md`
 
 ## Deprecação e arquivo
 - Documentação legada está marcada como `DEPRECATED — do not use`.

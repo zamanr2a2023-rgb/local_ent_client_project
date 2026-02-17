@@ -1,6 +1,7 @@
 import '../entities/client_trip_filter.dart';
 import '../entities/trip.dart';
 import '../entities/trip_date_range.dart';
+import '../entities/trip_list_page.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
 import '../entities/trip_cancellation_actor.dart';
@@ -72,12 +73,32 @@ abstract class TripRepository {
     ClientTripFilter? filter,
   });
 
+  Future<TripListPage> fetchTripsForClientPage({
+    required String clientId,
+    ClientTripFilter? filter,
+    String? cursorTripId,
+    int pageSize = 20,
+  });
+
   Future<List<Trip>> fetchTripsForDriver({
     required String driverId,
     TripDateRange? dateRange,
   });
 
+  Future<TripListPage> fetchTripsForDriverPage({
+    required String driverId,
+    TripDateRange? dateRange,
+    String? cursorTripId,
+    int pageSize = 20,
+  });
+
   Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange});
+
+  Future<TripListPage> fetchOperationalTripsPage({
+    TripDateRange? dateRange,
+    String? cursorTripId,
+    int pageSize = 20,
+  });
 
   Future<void> updateTripSupport({
     required String tripId,

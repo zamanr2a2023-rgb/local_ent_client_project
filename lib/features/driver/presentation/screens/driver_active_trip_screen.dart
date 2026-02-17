@@ -1,16 +1,20 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/application/providers/app_feature_flags_provider.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/application/providers/driver_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
+import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../screens/driver_home_screen.dart';
@@ -36,16 +40,18 @@ class _DriverActiveTripScreenState
       driverActiveTripControllerProvider.notifier,
     );
     final headingCalculator = ref.watch(driverMarkerHeadingCalculatorProvider);
-    final isActiveTripState = ref.watch(isActiveTripStateProvider);
+    final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final activeTrip = activeTripState.trip;
     final isCriticalActionEnabled = ref.watch(
       criticalTripActionAvailabilityProvider,
     );
+    final appFeatureFlags = ref.watch(appFeatureFlagsProvider);
     final canShowActiveTrip = activeTrip != null
-        ? isActiveTripState(
-            activeTrip.state,
-            paymentStatus: activeTrip.payment.status,
-          )
+        ? (() {
+            final phase = deriveTripPhase(activeTrip);
+            return phase == TripPhase.inProgress ||
+                phase == TripPhase.postTripPendingPayment;
+          })()
         : false;
 
     ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (
@@ -61,7 +67,7 @@ class _DriverActiveTripScreenState
       }
       _hasRedirected = true;
       final currentRoute = ModalRoute.of(context)?.settings.name;
-      if (currentRoute == '/driver/home') {
+      if (currentRoute == AppRoutes.driverHome) {
         return;
       }
       developer.log(
@@ -69,7 +75,7 @@ class _DriverActiveTripScreenState
         name: 'DriverActiveTripScreen',
         level: 1000,
       );
-      Navigator.of(context).pushReplacementNamed('/driver/home');
+      Navigator.of(context).pushReplacementNamed(AppRoutes.driverHome);
     });
 
     ref.listen<DriverActiveTripState>(driverActiveTripControllerProvider, (
@@ -113,7 +119,7 @@ class _DriverActiveTripScreenState
                       )
                       .state =
                   true;
-              Navigator.of(context).pushReplacementNamed('/driver/home');
+              Navigator.of(context).pushReplacementNamed(AppRoutes.driverHome);
             },
           ),
           SettingsActionButton(tooltip: l10n.settingsAction),
@@ -143,7 +149,11 @@ class _DriverActiveTripScreenState
             activeTripController,
             isCriticalActionEnabled,
           ),
+          onRetryActiveTripMap: () =>
+              ref.invalidate(driverActiveTripControllerProvider),
           isCriticalActionEnabled: isCriticalActionEnabled,
+          isExtensionWindowPhaseEnabled:
+              appFeatureFlags.enableTripExtensionWindowPhase,
           errorMessage: activeTripState.errorType != null
               ? _activeTripErrorMessage(l10n, activeTripState.errorType!)
               : null,
@@ -171,9 +181,13 @@ class _DriverTripRedirectLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(child: CircularProgressIndicator()),
+      body: ContextualStateView(
+        title: 'A abrir viagem ativa',
+        message: 'A sincronizar o estado atual da viagem do motorista.',
+        showLoader: true,
+      ),
     );
   }
 }

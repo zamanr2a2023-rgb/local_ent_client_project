@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ class WelcomeScreen extends StatelessWidget {
 
   void _navigateToLogin(BuildContext context) {
     developer.log('A navegar para o ecrã de login.', name: 'WelcomeScreen');
-    Navigator.of(context).pushNamed('/login');
+    Navigator.of(context).pushNamed(AppRoutes.login);
   }
 
   @override
@@ -35,7 +36,7 @@ class WelcomeScreen extends StatelessWidget {
                   'A navegar para definições.',
                   name: 'WelcomeScreen',
                 );
-                Navigator.of(context).pushNamed('/settings');
+                Navigator.of(context).pushNamed(AppRoutes.settings);
               },
             ),
         ],
@@ -51,15 +52,9 @@ class WelcomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.welcomeTitle,
-                        style: AppTypography.display,
-                      ),
+                      Text(l10n.welcomeTitle, style: AppTypography.display),
                       const SizedBox(height: AppSpacing.s8),
-                      Text(
-                        l10n.welcomeSubtitle,
-                        style: AppTypography.body,
-                      ),
+                      Text(l10n.welcomeSubtitle, style: AppTypography.body),
                       const Spacer(),
                       AppPrimaryButton(
                         label: l10n.welcomeLoginCta,

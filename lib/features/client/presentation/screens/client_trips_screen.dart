@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
@@ -23,9 +25,7 @@ class ClientTripsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(clientTripsOverviewProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.clientTripsTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.clientTripsTitle)),
       body: _buildBody(context, ref, state),
     );
   }
@@ -36,7 +36,14 @@ class ClientTripsScreen extends ConsumerWidget {
     ClientTripsOverviewState state,
   ) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return ContextualStateView(
+        title: 'A carregar histórico',
+        message: 'A preparar as suas viagens mais recentes.',
+        showLoader: true,
+        primaryActionLabel: AppLocalizations.of(context).retryAction,
+        onPrimaryAction: () =>
+            ref.read(clientTripsOverviewProvider.notifier).load(),
+      );
     }
     if (state.errorMessage != null) {
       return _ErrorState(
@@ -79,12 +86,24 @@ class ClientTripsScreen extends ConsumerWidget {
                   description: AppLocalizations.of(
                     context,
                   ).clientTripsEmptyBody,
+                  actionLabel: 'Pedir viagem',
+                  onAction: () =>
+                      Navigator.of(context).pushNamed('/client/dashboard'),
                 ),
               ),
             )
           else
             ...state.sections.expand(
               (section) => _buildSectionSlivers(context, section),
+            ),
+          if (state.sections.isNotEmpty)
+            SliverToBoxAdapter(
+              child: _PaginationFooter(
+                isLoadingMore: state.isLoadingMore,
+                hasMore: state.hasMore,
+                onLoadMore: () =>
+                    ref.read(clientTripsOverviewProvider.notifier).loadMore(),
+              ),
             ),
         ],
       ),
@@ -106,27 +125,20 @@ class ClientTripsScreen extends ConsumerWidget {
           ),
         ),
       ),
-      const SliverToBoxAdapter(
-        child: SizedBox(height: AppSpacing.s12),
-      ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s12)),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
         sliver: SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final item = section.trips[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                child: _TripCard(item: item),
-              );
-            },
-            childCount: section.trips.length,
-          ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final item = section.trips[index];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+              child: _TripCard(item: item),
+            );
+          }, childCount: section.trips.length),
         ),
       ),
-      const SliverToBoxAdapter(
-        child: SizedBox(height: AppSpacing.s24),
-      ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
     ];
   }
 
@@ -139,6 +151,61 @@ class ClientTripsScreen extends ConsumerWidget {
       case ClientTripStatus.completed:
         return l10n.clientTripsSectionCompleted;
     }
+  }
+}
+
+class _PaginationFooter extends StatelessWidget {
+  const _PaginationFooter({
+    required this.isLoadingMore,
+    required this.hasMore,
+    required this.onLoadMore,
+  });
+
+  final bool isLoadingMore;
+  final bool hasMore;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoadingMore) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.s24,
+          0,
+          AppSpacing.s24,
+          AppSpacing.s24,
+        ),
+        child: Column(
+          children: const [
+            SizedBox(
+              width: AppSpacing.s24,
+              height: AppSpacing.s24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(height: AppSpacing.s8),
+            Text(
+              'A carregar mais viagens...',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+    if (!hasMore) {
+      return const SizedBox(height: AppSpacing.s24);
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s24,
+        0,
+        AppSpacing.s24,
+        AppSpacing.s24,
+      ),
+      child: OutlinedButton(
+        onPressed: onLoadMore,
+        child: const Text('Carregar mais'),
+      ),
+    );
   }
 }
 
@@ -266,7 +333,7 @@ class _TripCard extends StatelessWidget {
             'A abrir detalhe da viagem ${trip.id}.',
             name: 'ClientTripsScreen',
           );
-          Navigator.of(context).pushNamed('/client/trips/${trip.id}');
+          Navigator.of(context).pushNamed(AppRoutes.clientTripDetail(trip.id));
         },
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.s16),
@@ -380,10 +447,17 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.title, required this.description});
+  const _EmptyState({
+    required this.title,
+    required this.description,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String title;
   final String description;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -400,6 +474,10 @@ class _EmptyState extends StatelessWidget {
           Text(title, style: AppTypography.title),
           const SizedBox(height: AppSpacing.s8),
           Text(description, style: AppTypography.body),
+          if (actionLabel != null && onAction != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.s12),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ],
       ),
     );

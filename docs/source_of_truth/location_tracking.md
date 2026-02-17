@@ -10,14 +10,19 @@
 
 ## Workflow canónico
 1. Driver inicia sessão operacional e ativa partilha de localização.
-2. App publica updates de localização/presença no RTDB.
-3. Cliente consome localização do motorista durante viagem ativa.
-4. Backend usa localização/presença para atribuição e monitorização de heartbeat.
+2. App publica updates de localização/presença no RTDB com cadência adaptativa:
+   - modo idle disponível: menor frequência (45s) e envio condicional por mudança relevante;
+   - modo operacional de viagem: maior frequência (30s).
+3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por 120 segundos por motorista) para controlo de custos.
+4. Cliente consome localização do motorista durante viagem ativa.
+5. Backend usa localização/presença para atribuição e monitorização de heartbeat.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
 - Localização stale pode excluir motorista de atribuições automáticas.
+- Heartbeat stale em Firestore é avaliado com margem operacional superior ao throttling do app para evitar falsos positivos de offline.
 - Encerramento de sessão remove/atualiza presença para evitar falso disponível.
+- Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.
 
 ## Regras de autorização
 - Escrita de localização/presença é ownership-based por `driverId`.
@@ -26,7 +31,7 @@
 
 ## Integrações e dependências
 - RTDB para coordenadas e presença.
-- Firestore para estado de viagem e relação cliente-motorista.
+- Firestore para estado de viagem e relação cliente-motorista, incluindo heartbeat resumido (`lastSeenAt`) com write throttling.
 - Cloud Functions para heartbeat monitor e dispatch operacional.
 
 ## Estados de erro e edge cases

@@ -8,6 +8,7 @@ import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_route_point.dart';
 import '../entities/trip_state.dart';
 import '../repositories/trip_repository.dart';
+import 'trip_metering_snapshot_write_policy.dart';
 import 'trip_extension_window_policy.dart';
 import '../usecases/transition_trip_state.dart';
 
@@ -20,6 +21,8 @@ class TripMeteringTracker {
 
   final TripRepository _tripRepository;
   final TransitionTripState _transitionTripState;
+  final TripMeteringSnapshotWritePolicy _snapshotWritePolicy =
+      const TripMeteringSnapshotWritePolicy();
 
   Timer? _tickTimer;
   Timer? _extensionTimer;
@@ -33,6 +36,8 @@ class TripMeteringTracker {
   double _totalDistanceKm = 0;
   String? _activeMultiplierId;
   DateTime? _lastSnapshotAt;
+  TripMeteringSnapshot? _lastPersistedSnapshot;
+  DateTime? _lastPersistedSnapshotAt;
   bool _isPersisting = false;
   bool _isFinalizing = false;
 
@@ -144,6 +149,8 @@ class TripMeteringTracker {
     _totalDistanceKm = snapshot?.totalDistanceKm ?? 0;
     _activeMultiplierId = snapshot?.activeMultiplierId;
     _lastSnapshotAt = snapshot?.lastUpdatedAt;
+    _lastPersistedSnapshot = snapshot;
+    _lastPersistedSnapshotAt = snapshot?.lastUpdatedAt;
     _waitStartedAt = null;
     _tripStartedAt = null;
     _lastLocation = null;
@@ -322,6 +329,21 @@ class TripMeteringTracker {
       activeMultiplierId: _activeMultiplierId,
       lastUpdatedAt: now,
     );
+    final shouldPersist = _snapshotWritePolicy.shouldPersist(
+      snapshot: snapshot,
+      now: now,
+      lastPersistedSnapshot: _lastPersistedSnapshot,
+      lastPersistedAt: _lastPersistedSnapshotAt,
+      forcePersist: false,
+    );
+    if (!shouldPersist) {
+      developer.log(
+        'Metering skip para ${trip.id}: write minimization ativa.',
+        name: 'TripMeteringTracker',
+      );
+      _isPersisting = false;
+      return;
+    }
     developer.log(
       'Persistir metering ${trip.id}: '
       'min=${snapshot.totalMinutes}, espera=${snapshot.totalWaitMinutes}, '
@@ -334,6 +356,8 @@ class TripMeteringTracker {
         snapshot: snapshot,
       );
       _lastSnapshotAt = now;
+      _lastPersistedSnapshot = snapshot;
+      _lastPersistedSnapshotAt = now;
     } catch (error) {
       developer.log(
         'Erro ao atualizar medição da viagem ${trip.id}: $error',
@@ -402,6 +426,10 @@ class TripMeteringTracker {
           tripId: trip.id,
           snapshot: snapshot,
         )
+        .then((_) {
+          _lastPersistedSnapshot = snapshot;
+          _lastPersistedSnapshotAt = now;
+        })
         .catchError((error) {
           developer.log(
             'Erro ao persistir metering final ${trip.id}: $error',
@@ -539,6 +567,8 @@ class TripMeteringTracker {
     _initialTripMinutes = 0;
     _totalDistanceKm = 0;
     _activeMultiplierId = null;
+    _lastPersistedSnapshot = null;
+    _lastPersistedSnapshotAt = null;
     _isPersisting = false;
     _isFinalizing = false;
   }

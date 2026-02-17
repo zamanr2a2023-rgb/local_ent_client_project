@@ -12,8 +12,10 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
@@ -21,6 +23,7 @@ import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
+import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
@@ -52,12 +55,9 @@ class DriverHomeScreen extends ConsumerWidget {
     );
     final profileState = ref.watch(currentUserProfileProvider);
     final activeTrip = activeTripState.trip;
-    final isActiveTripState = ref.watch(isActiveTripStateProvider);
+    final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final canShowActiveTrip = activeTrip != null
-        ? isActiveTripState(
-            activeTrip.state,
-            paymentStatus: activeTrip.payment.status,
-          )
+        ? _canShowDriverActiveTrip(deriveTripPhase(activeTrip))
         : false;
     final stayOnDashboard = ref.watch(driverDashboardOverrideProvider);
 
@@ -83,9 +83,8 @@ class DriverHomeScreen extends ConsumerWidget {
         final latestTrip = ref.read(driverActiveTripControllerProvider).trip;
         final latestStayOnDashboard = ref.read(driverDashboardOverrideProvider);
         final latestCanShowActiveTrip = latestTrip != null
-            ? ref.read(isActiveTripStateProvider)(
-                latestTrip.state,
-                paymentStatus: latestTrip.payment.status,
+            ? _canShowDriverActiveTrip(
+                ref.read(deriveTripPhaseProvider)(latestTrip),
               )
             : false;
         if (!latestCanShowActiveTrip || latestStayOnDashboard) {
@@ -96,14 +95,14 @@ class DriverHomeScreen extends ConsumerWidget {
           return;
         }
         final currentRoute = ModalRoute.of(context)?.settings.name;
-        if (currentRoute == '/driver/trip/current') {
+        if (currentRoute == AppRoutes.driverTripCurrent) {
           return;
         }
         developer.log(
           'A redirecionar para viagem ativa ${latestTrip.id}.',
           name: 'DriverHomeScreen',
         );
-        Navigator.of(context).pushReplacementNamed('/driver/trip/current');
+        Navigator.of(context).pushReplacementNamed(AppRoutes.driverTripCurrent);
       });
       return const _DriverTripRedirectLoading();
     }
@@ -124,13 +123,14 @@ class DriverHomeScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.driverTripsAction,
             icon: const Icon(Icons.list_alt),
-            onPressed: () => Navigator.of(context).pushNamed('/driver/trips'),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.driverTrips),
           ),
           IconButton(
             tooltip: l10n.driverDailyEventsAction,
             icon: const Icon(Icons.event_note),
             onPressed: () =>
-                Navigator.of(context).pushNamed('/driver/daily-events'),
+                Navigator.of(context).pushNamed(AppRoutes.driverDailyEvents),
           ),
           SettingsActionButton(tooltip: l10n.settingsAction),
         ],
@@ -162,7 +162,7 @@ class DriverHomeScreen extends ConsumerWidget {
                         false;
                     Navigator.of(
                       context,
-                    ).pushReplacementNamed('/driver/trip/current');
+                    ).pushReplacementNamed(AppRoutes.driverTripCurrent);
                   },
                 ),
               ],
@@ -180,7 +180,10 @@ class DriverHomeScreen extends ConsumerWidget {
               ],
               if (state.errorType != null) ...[
                 const SizedBox(height: AppSpacing.s16),
-                _ErrorCard(message: _errorMessage(l10n, state.errorType!)),
+                _ErrorCard(
+                  message: _errorMessage(l10n, state.errorType!),
+                  onRetry: controller.refresh,
+                ),
               ],
               if (activeTripState.errorType != null) ...[
                 const SizedBox(height: AppSpacing.s16),
@@ -189,6 +192,8 @@ class DriverHomeScreen extends ConsumerWidget {
                     l10n,
                     activeTripState.errorType!,
                   ),
+                  onRetry: () =>
+                      ref.invalidate(driverActiveTripControllerProvider),
                 ),
               ],
               if (incomingRequestState.errorType != null) ...[
@@ -198,6 +203,8 @@ class DriverHomeScreen extends ConsumerWidget {
                     l10n,
                     incomingRequestState.errorType!,
                   ),
+                  onRetry: () =>
+                      ref.invalidate(driverIncomingRequestControllerProvider),
                 ),
               ],
               if (incomingRequestState.trip == null &&
@@ -207,6 +214,9 @@ class DriverHomeScreen extends ConsumerWidget {
                 _EmptyTripCard(
                   title: l10n.driverNoActiveTripTitle,
                   description: l10n.driverNoActiveTripBody,
+                  actionLabel: 'Ver histórico de viagens',
+                  onAction: () =>
+                      Navigator.of(context).pushNamed('/driver/trips'),
                 ),
               ],
             ],
@@ -217,14 +227,23 @@ class DriverHomeScreen extends ConsumerWidget {
   }
 }
 
+bool _canShowDriverActiveTrip(TripPhase phase) {
+  return phase == TripPhase.inProgress ||
+      phase == TripPhase.postTripPendingPayment;
+}
+
 class _DriverTripRedirectLoading extends StatelessWidget {
   const _DriverTripRedirectLoading();
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.background,
-      body: Center(child: CircularProgressIndicator()),
+      body: ContextualStateView(
+        title: 'A abrir viagem ativa',
+        message: 'A sincronizar o estado atual da viagem do motorista.',
+        showLoader: true,
+      ),
     );
   }
 }
@@ -387,10 +406,17 @@ class _AvailabilityCard extends StatelessWidget {
 }
 
 class _EmptyTripCard extends StatelessWidget {
-  const _EmptyTripCard({required this.title, required this.description});
+  const _EmptyTripCard({
+    required this.title,
+    required this.description,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String title;
   final String description;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -407,6 +433,10 @@ class _EmptyTripCard extends StatelessWidget {
           Text(title, style: AppTypography.title),
           const SizedBox(height: AppSpacing.s8),
           Text(description, style: AppTypography.body),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: AppSpacing.s12),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
         ],
       ),
     );
@@ -518,9 +548,10 @@ class _IncomingTripCard extends StatelessWidget {
 }
 
 class _ErrorCard extends StatelessWidget {
-  const _ErrorCard({required this.message});
+  const _ErrorCard({required this.message, required this.onRetry});
 
   final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -532,9 +563,21 @@ class _ErrorCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.s16),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(
-        message,
-        style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          OutlinedButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context).retryAction),
+          ),
+        ],
       ),
     );
   }
@@ -628,8 +671,10 @@ class ActiveTripBody extends StatelessWidget {
     required this.onRespondExtension,
     required this.onOpenSurcharge,
     required this.onCancelTrip,
+    required this.onRetryActiveTripMap,
     required this.errorMessage,
     required this.isCriticalActionEnabled,
+    required this.isExtensionWindowPhaseEnabled,
   });
 
   final DriverActiveTripState tripState;
@@ -641,10 +686,10 @@ class ActiveTripBody extends StatelessWidget {
   final ValueChanged<bool> onRespondExtension;
   final VoidCallback onOpenSurcharge;
   final VoidCallback onCancelTrip;
+  final VoidCallback onRetryActiveTripMap;
   final String? errorMessage;
   final bool isCriticalActionEnabled;
-
-  static const bool _enableExtensionWindowPhase = false;
+  final bool isExtensionWindowPhaseEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -674,7 +719,8 @@ class ActiveTripBody extends StatelessWidget {
     final isNavigationLaunching = tripState.isNavigationLaunching;
     final extensionStatus = trip.extensionRequest.status;
     final showExtensionCard =
-        _enableExtensionWindowPhase && trip.state == TripState.extensionWindow;
+        isExtensionWindowPhaseEnabled &&
+        trip.state == TripState.extensionWindow;
     final canOpenNavigation = tripState.canOpenExternalNavigation;
 
     final String? nextStepLabel;
@@ -708,6 +754,7 @@ class ActiveTripBody extends StatelessWidget {
                 driverLocation: tripState.driverLocation,
                 isLoading: tripState.isLoading,
                 errorMessage: _mapErrorMessage(l10n, tripState.errorType),
+                onRetry: onRetryActiveTripMap,
                 headingCalculator: headingCalculator,
               ),
               Positioned(
@@ -898,6 +945,7 @@ class _ActiveTripMapView extends StatefulWidget {
     required this.driverLocation,
     required this.isLoading,
     required this.errorMessage,
+    required this.onRetry,
     required this.headingCalculator,
   });
 
@@ -906,6 +954,7 @@ class _ActiveTripMapView extends StatefulWidget {
   final DriverLocation? driverLocation;
   final bool isLoading;
   final String? errorMessage;
+  final VoidCallback onRetry;
   final DriverMarkerHeadingCalculator headingCalculator;
 
   @override
@@ -913,10 +962,12 @@ class _ActiveTripMapView extends StatefulWidget {
 }
 
 class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
+  GoogleMapController? _mapController;
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
-  TripRouteEstimate? _route;
-  int? _polylinePointCount;
+  String? _routeSignature;
+  String? _lastFittedRouteSignature;
+  bool _hasPendingRouteFit = false;
   LatLng? _pickup;
   LatLng? _destination;
   LatLng? _driver;
@@ -927,6 +978,12 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   BitmapDescriptor? _destinationMarkerIcon;
   bool _isLoadingDestinationIcon = false;
   bool _shouldRefreshDestinationIcon = false;
+
+  @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -942,7 +999,11 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       return _MapPlaceholder(message: l10n.driverActiveTripMapMissingKey);
     }
     if (widget.errorMessage != null) {
-      return _MapPlaceholder(message: widget.errorMessage!);
+      return _MapPlaceholder(
+        message: widget.errorMessage!,
+        actionLabel: AppLocalizations.of(context).retryAction,
+        onAction: widget.onRetry,
+      );
     }
     if (widget.isLoading && widget.route == null) {
       return _MapPlaceholder(
@@ -980,6 +1041,24 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       zoomControlsEnabled: false,
       markers: _markers,
       polylines: _polylines,
+      onMapCreated: _handleMapCreated,
+    );
+  }
+
+  void _handleMapCreated(GoogleMapController controller) {
+    _mapController?.dispose();
+    _mapController = controller;
+    if (widget.route == null) {
+      return;
+    }
+    _fitRouteBoundsIfNeeded(
+      pickup: LatLng(widget.trip.pickup.latitude, widget.trip.pickup.longitude),
+      destination: LatLng(
+        widget.trip.destination.latitude,
+        widget.trip.destination.longitude,
+      ),
+      route: widget.route!,
+      driverLocation: widget.driverLocation,
     );
   }
 
@@ -990,12 +1069,12 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     required DriverLocation? driverLocation,
     required TripRouteEstimate route,
   }) {
+    final routeSignature = _buildRouteSignature(route);
     final driver = driverLocation == null
         ? null
         : LatLng(driverLocation.latitude, driverLocation.longitude);
     final shouldUpdate =
-        _route != route ||
-        _polylinePointCount != route.polylinePoints.length ||
+        _routeSignature != routeSignature ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_destination, destination) ||
         !_samePosition(_driver, driver) ||
@@ -1003,10 +1082,15 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         _shouldRefreshDriverIcon ||
         _shouldRefreshDestinationIcon;
     if (!shouldUpdate) {
+      _fitRouteBoundsIfNeeded(
+        pickup: pickup,
+        destination: destination,
+        route: route,
+        driverLocation: driverLocation,
+      );
       return;
     }
-    _route = route;
-    _polylinePointCount = route.polylinePoints.length;
+    _routeSignature = routeSignature;
     _pickup = pickup;
     _destination = destination;
     _driver = driver;
@@ -1060,6 +1144,12 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         name: '_ActiveTripMapView',
       );
     }
+    _fitRouteBoundsIfNeeded(
+      pickup: pickup,
+      destination: destination,
+      route: route,
+      driverLocation: driverLocation,
+    );
   }
 
   void _updateOverlaysWithoutRoute({
@@ -1072,7 +1162,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         ? null
         : LatLng(driverLocation.latitude, driverLocation.longitude);
     final shouldUpdate =
-        _route != null ||
+        _routeSignature != null ||
         !_samePosition(_pickup, pickup) ||
         !_samePosition(_destination, destination) ||
         !_samePosition(_driver, driver) ||
@@ -1082,8 +1172,9 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
     if (!shouldUpdate) {
       return;
     }
-    _route = null;
-    _polylinePointCount = null;
+    _routeSignature = null;
+    _lastFittedRouteSignature = null;
+    _hasPendingRouteFit = false;
     _pickup = pickup;
     _destination = destination;
     _driver = driver;
@@ -1118,6 +1209,112 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         ),
     };
     _polylines = const <Polyline>{};
+  }
+
+  void _fitRouteBoundsIfNeeded({
+    required LatLng pickup,
+    required LatLng destination,
+    required TripRouteEstimate route,
+    required DriverLocation? driverLocation,
+  }) {
+    final routeSignature = _buildRouteSignature(route);
+    if (routeSignature == _lastFittedRouteSignature && !_hasPendingRouteFit) {
+      return;
+    }
+    if (_mapController == null) {
+      _hasPendingRouteFit = true;
+      developer.log(
+        'Fit da câmara adiado até o mapa estar pronto (assinatura: $routeSignature).',
+        name: '_ActiveTripMapView',
+      );
+      return;
+    }
+    final bounds = _buildRouteBounds(
+      pickup: pickup,
+      destination: destination,
+      route: route,
+      driverLocation: driverLocation,
+    );
+    _lastFittedRouteSignature = routeSignature;
+    _hasPendingRouteFit = false;
+    developer.log(
+      'Ajustar câmara da viagem ativa para contexto completo da rota (assinatura: $routeSignature).',
+      name: '_ActiveTripMapView',
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _mapController?.animateCamera(
+        CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
+      );
+    });
+  }
+
+  LatLngBounds _buildRouteBounds({
+    required LatLng pickup,
+    required LatLng destination,
+    required TripRouteEstimate route,
+    required DriverLocation? driverLocation,
+  }) {
+    final points = <LatLng>[
+      pickup,
+      destination,
+      for (final point in route.polylinePoints)
+        LatLng(point.latitude, point.longitude),
+      if (driverLocation != null)
+        LatLng(driverLocation.latitude, driverLocation.longitude),
+    ];
+    var minLat = points.first.latitude;
+    var maxLat = points.first.latitude;
+    var minLng = points.first.longitude;
+    var maxLng = points.first.longitude;
+    for (var index = 1; index < points.length; index += 1) {
+      final point = points[index];
+      if (point.latitude < minLat) {
+        minLat = point.latitude;
+      }
+      if (point.latitude > maxLat) {
+        maxLat = point.latitude;
+      }
+      if (point.longitude < minLng) {
+        minLng = point.longitude;
+      }
+      if (point.longitude > maxLng) {
+        maxLng = point.longitude;
+      }
+    }
+    if (minLat == maxLat) {
+      minLat -= 0.0005;
+      maxLat += 0.0005;
+    }
+    if (minLng == maxLng) {
+      minLng -= 0.0005;
+      maxLng += 0.0005;
+    }
+    return LatLngBounds(
+      southwest: LatLng(minLat, minLng),
+      northeast: LatLng(maxLat, maxLng),
+    );
+  }
+
+  String _buildRouteSignature(TripRouteEstimate route) {
+    final points = route.polylinePoints;
+    final signature = StringBuffer()..write(points.length);
+    if (points.isNotEmpty) {
+      final first = points.first;
+      final last = points.last;
+      signature
+        ..write(':')
+        ..write(first.latitude)
+        ..write(',')
+        ..write(first.longitude)
+        ..write('>')
+        ..write(last.latitude)
+        ..write(',')
+        ..write(last.longitude);
+    }
+    return signature.toString();
   }
 
   bool _samePosition(LatLng? first, LatLng? second) {
@@ -1290,10 +1487,17 @@ class _StatusBanner extends ConsumerWidget {
 }
 
 class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder({required this.message, this.showLoader = false});
+  const _MapPlaceholder({
+    required this.message,
+    this.showLoader = false,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String message;
   final bool showLoader;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -1318,6 +1522,10 @@ class _MapPlaceholder extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppTypography.body,
               ),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: AppSpacing.s12),
+                OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
             ],
           ),
         ),
