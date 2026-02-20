@@ -73,11 +73,13 @@
     - `handleTripFinancialAction` para `propose_surcharge` e `respond_surcharge`.
   - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
 
-## Regras de escrita/leitura do cliente em Firestore
+## Regras de escrita/leitura do cliente e motorista em Firestore
 - `trips/{tripId}`:
   - cliente **não** pode alterar estado operacional da viagem por write direto;
   - cliente pode submeter avaliação (`rating`) por update direto **apenas uma vez** quando a viagem está em `completed` ou `chargeApplied`;
   - update permitido limita campos alterados a `rating` e `updatedAt`.
+  - motorista pode atualizar apenas `meteringSnapshot` por write direto quando é o motorista atribuído e o estado da viagem está entre `driverArrived` e `chargeApplied`;
+  - write de `meteringSnapshot` não pode alterar outros campos do documento.
 - `trips/{tripId}/driverContactSnapshots/{snapshotId}`:
   - leitura permitida para participantes da viagem (`client`/`driver`) e operações (`manager`/`admin`);
   - escrita reservada a `admin`.

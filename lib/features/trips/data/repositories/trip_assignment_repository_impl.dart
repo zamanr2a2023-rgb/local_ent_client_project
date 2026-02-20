@@ -44,42 +44,12 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
   @override
   Future<bool> hasAvailableDrivers() async {
     developer.log(
-      'A consultar motoristas disponíveis com filtro isAvailable=true.',
+      'Pre-check de disponibilidade do cliente delegado ao backend. '
+      'Sem leitura direta de driverStatus para evitar conflitos de permissões.',
       name: 'TripAssignmentRepositoryImpl',
+      level: 1000,
     );
-    try {
-      final availableDrivers = await _firestoreService
-          .getCollectionQuery<String>(
-            path: _driverStatusCollection,
-            queryBuilder: (collection) =>
-                collection.where('isAvailable', isEqualTo: true).limit(1),
-            fromFirestore: (json, id) => id,
-          );
-      return availableDrivers.isNotEmpty;
-    } on FirebaseException catch (error) {
-      if (error.code == 'permission-denied') {
-        developer.log(
-          'Sem permissão para ler driverStatus no pre-check do cliente. '
-          'A continuar sem bloquear; a decisão final é do backend.',
-          name: 'TripAssignmentRepositoryImpl',
-          level: 900,
-        );
-        return true;
-      }
-      developer.log(
-        'Erro ao validar motoristas disponíveis: $error',
-        name: 'TripAssignmentRepositoryImpl',
-        level: 1000,
-      );
-      rethrow;
-    } catch (error) {
-      developer.log(
-        'Erro ao validar motoristas disponíveis: $error',
-        name: 'TripAssignmentRepositoryImpl',
-        level: 1000,
-      );
-      rethrow;
-    }
+    return true;
   }
 
   @override

@@ -1,17 +1,12 @@
 import 'dart:developer' as developer;
 
-import '../../../auth/domain/repositories/user_profile_repository.dart';
 import '../entities/trip_driver_contact.dart';
 import '../repositories/trip_driver_contact_repository.dart';
 
 class GetTripDriverContact {
   final TripDriverContactRepository contactRepository;
-  final UserProfileRepository userProfileRepository;
 
-  const GetTripDriverContact(
-    this.contactRepository,
-    this.userProfileRepository,
-  );
+  const GetTripDriverContact(this.contactRepository);
 
   Future<TripDriverContact?> call({
     required String tripId,
@@ -29,30 +24,12 @@ class GetTripDriverContact {
     if (snapshot != null) {
       return snapshot;
     }
-
-    try {
-      final profile = await userProfileRepository.fetchProfile(driverId);
-      if (profile == null) {
-        developer.log(
-          'Perfil do motorista $driverId indisponível para a viagem $tripId.',
-          name: 'GetTripDriverContact',
-        );
-        return null;
-      }
-
-      return TripDriverContact(
-        driverId: profile.uid,
-        name: profile.name,
-        phone: profile.phone,
-        photoUrl: profile.photoUrl,
-      );
-    } catch (error) {
-      developer.log(
-        'Erro ao obter perfil do motorista $driverId para a viagem $tripId: '
-        '$error',
-        name: 'GetTripDriverContact',
-      );
-      return null;
-    }
+    developer.log(
+      'Sem snapshot de contacto para a viagem $tripId. '
+      'A UI usará os dados embutidos na viagem.',
+      name: 'GetTripDriverContact',
+      level: 1000,
+    );
+    return null;
   }
 }

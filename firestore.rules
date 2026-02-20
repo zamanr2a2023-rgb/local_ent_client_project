@@ -254,6 +254,23 @@ service cloud.firestore {
         && rating.createdAt == request.time;
     }
 
+    function isDriverTripMeteringUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let status = normalizeTripStatus(resource.data.status);
+      return isTripDriver()
+        && status in [
+          'DRIVER_ARRIVED',
+          'IN_TRIP',
+          'ARRIVED_DESTINATION',
+          'EXTENSION_WINDOW',
+          'COMPLETED',
+          'CHARGE_APPLIED'
+        ]
+        && changed.hasOnly([
+          'meteringSnapshot'
+        ]);
+    }
+
     function canReadPublicTariff(tariffId) {
       return tariffId == 'public_default'
         && (isAdmin() || isClient() || isDriver());
@@ -350,6 +367,7 @@ service cloud.firestore {
       allow create: if isAdmin();
       allow update: if isAdmin()
         || (isManager() && isManagerTripSupportUpdateAllowed())
+        || isDriverTripMeteringUpdateAllowed()
         || (isTripClient() && isClientTripRatingUpdateAllowed());
       allow delete: if false;
     }

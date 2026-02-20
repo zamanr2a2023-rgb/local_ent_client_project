@@ -41,7 +41,11 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
 
   StreamSubscription<Trip?>? _activeTripDiscoverySubscription;
   StreamSubscription<Trip?>? _tripDetailsSubscription;
+  Timer? _tripDetailsWatchdogTimer;
   String? _watchedTripId;
+  DateTime? _lastTripDetailsEventAt;
+  static const Duration _tripDetailsWatchdogInterval = Duration(seconds: 20);
+  static const Duration _tripDetailsStaleThreshold = Duration(seconds: 35);
 
   void _subscribe() {
     final clientId = _getCurrentUserId();
@@ -60,18 +64,18 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
       'A iniciar observação de viagem ativa do cliente $clientId.',
       name: 'ClientActiveTripController',
     );
+    _startActiveTripDiscovery(clientId);
     final knownTripId = _getKnownTripId();
     if (knownTripId != null) {
       developer.log(
-        'Viagem conhecida $knownTripId. A ligar diretamente ao documento.',
+        'Viagem conhecida $knownTripId. A ligar ao documento e manter '
+        'discovery ativa para recuperação automática.',
         name: 'ClientActiveTripController',
         level: 1000,
       );
-      _stopActiveTripDiscovery();
       _ensureTripDetailsSubscription(knownTripId);
       return;
     }
-    _startActiveTripDiscovery(clientId);
   }
 
   String? _getKnownTripId() {
@@ -105,6 +109,15 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
       name: 'ClientActiveTripController',
     );
     if (trip == null) {
+      if (_tripDetailsSubscription != null) {
+        developer.log(
+          'Discovery sem viagem ativa, mas listener detalhado permanece ativo. '
+          'A manter estado atual.',
+          name: 'ClientActiveTripController',
+          level: 1000,
+        );
+        return;
+      }
       _clearTripDetailsSubscription(clearWatchedTripId: true);
       _getCurrentTripController().clear();
       state = const AsyncValue.data(null);
@@ -120,9 +133,8 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
       state = const AsyncValue.data(null);
       return;
     }
-    _stopActiveTripDiscovery();
     _ensureTripDetailsSubscription(trip.id);
-    _applyTripSnapshot(trip);
+    _applyTripSnapshot(trip, source: 'discovery');
   }
 
   void _ensureTripDetailsSubscription(String tripId) {
@@ -146,6 +158,8 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
         );
       },
     );
+    _lastTripDetailsEventAt = DateTime.now();
+    _startTripDetailsWatchdog();
   }
 
   void _handleTripDetailsError({
@@ -173,6 +187,7 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     if (!mounted) {
       return;
     }
+    _lastTripDetailsEventAt = DateTime.now();
     if (trip == null) {
       developer.log(
         'Snapshot detalhado vazio para a viagem. A limpar estado.',
@@ -198,20 +213,96 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
       state = const AsyncValue.data(null);
       return;
     }
-    _applyTripSnapshot(trip);
+    _applyTripSnapshot(trip, source: 'details');
   }
 
-  void _applyTripSnapshot(Trip trip) {
+  void _applyTripSnapshot(Trip trip, {required String source}) {
+    final currentTrip = _getCurrentTripController().state;
+    if (currentTrip != null &&
+        _isIncomingSnapshotOlder(incoming: trip, current: currentTrip)) {
+      developer.log(
+        'Snapshot $source ignorado por regressão temporal para ${trip.id}. '
+        'Estado atual=${currentTrip.state.name}, recebido=${trip.state.name}.',
+        name: 'ClientActiveTripController',
+        level: 1000,
+      );
+      return;
+    }
+    if (currentTrip?.id != trip.id || currentTrip?.state != trip.state) {
+      developer.log(
+        'CRITICAL: estado da viagem atualizado via $source '
+        '(trip=${trip.id}, estado=${trip.state.name}).',
+        name: 'ClientActiveTripController',
+        level: 1000,
+      );
+    }
     _getCurrentTripController().setTrip(trip);
     state = AsyncValue.data(trip);
+  }
+
+  bool _isIncomingSnapshotOlder({
+    required Trip incoming,
+    required Trip current,
+  }) {
+    if (incoming.id != current.id) {
+      return false;
+    }
+    final incomingVersion =
+        incoming.statusEnteredAt ?? incoming.timestamps.updatedAt;
+    final currentVersion =
+        current.statusEnteredAt ?? current.timestamps.updatedAt;
+    if (incomingVersion == null || currentVersion == null) {
+      return false;
+    }
+    return incomingVersion.isBefore(currentVersion);
   }
 
   void _clearTripDetailsSubscription({bool clearWatchedTripId = false}) {
     _tripDetailsSubscription?.cancel();
     _tripDetailsSubscription = null;
+    _stopTripDetailsWatchdog();
+    _lastTripDetailsEventAt = null;
     if (clearWatchedTripId) {
       _watchedTripId = null;
     }
+  }
+
+  void _startTripDetailsWatchdog() {
+    _tripDetailsWatchdogTimer?.cancel();
+    _tripDetailsWatchdogTimer = Timer.periodic(
+      _tripDetailsWatchdogInterval,
+      (_) {
+        if (!mounted) {
+          return;
+        }
+        final tripId = _watchedTripId;
+        if (tripId == null || _tripDetailsSubscription == null) {
+          return;
+        }
+        final lastEventAt = _lastTripDetailsEventAt;
+        if (lastEventAt == null) {
+          _lastTripDetailsEventAt = DateTime.now();
+          return;
+        }
+        final staleFor = DateTime.now().difference(lastEventAt);
+        if (staleFor < _tripDetailsStaleThreshold) {
+          return;
+        }
+        developer.log(
+          'CRITICAL: stream detalhado da viagem $tripId sem eventos há '
+          '${staleFor.inSeconds}s. A reestabelecer listener.',
+          name: 'ClientActiveTripController',
+          level: 1000,
+        );
+        _clearTripDetailsSubscription();
+        _ensureTripDetailsSubscription(tripId);
+      },
+    );
+  }
+
+  void _stopTripDetailsWatchdog() {
+    _tripDetailsWatchdogTimer?.cancel();
+    _tripDetailsWatchdogTimer = null;
   }
 
   void _stopActiveTripDiscovery() {
