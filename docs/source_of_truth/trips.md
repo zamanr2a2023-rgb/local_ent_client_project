@@ -100,6 +100,10 @@
   - persiste o estado final em `trips/{tripId}`;
   - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
   - dispara alerta operacional para utilizadores com papel `manager`.
+- A seleção de motorista em `REQUESTED`/reassign:
+  - tenta raios progressivos (`12km` → `24km` → `40km`);
+  - se não houver elegíveis num raio, expande para o próximo;
+  - no esgotamento, grava `unfulfilledReason` explícito (ex.: `no_locations_within_40km`, `no_available_drivers_near_pickup_within_40km`, `no_vehicle_assignment_for_nearby_drivers`, `nearby_drivers_busy`).
 
 ## Observabilidade operacional de recusa de motorista
 - A recusa do motorista é canonicamente representada por evento `tripEvents` com `toState=driverDeclined`.

@@ -56,6 +56,22 @@ class TripAssignmentRepositoryImpl implements TripAssignmentRepository {
             fromFirestore: (json, id) => id,
           );
       return availableDrivers.isNotEmpty;
+    } on FirebaseException catch (error) {
+      if (error.code == 'permission-denied') {
+        developer.log(
+          'Sem permissão para ler driverStatus no pre-check do cliente. '
+          'A continuar sem bloquear; a decisão final é do backend.',
+          name: 'TripAssignmentRepositoryImpl',
+          level: 900,
+        );
+        return true;
+      }
+      developer.log(
+        'Erro ao validar motoristas disponíveis: $error',
+        name: 'TripAssignmentRepositoryImpl',
+        level: 1000,
+      );
+      rethrow;
     } catch (error) {
       developer.log(
         'Erro ao validar motoristas disponíveis: $error',

@@ -17,10 +17,12 @@
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por 120 segundos por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.
 5. Backend usa localização/presença para atribuição e monitorização de heartbeat.
+6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
 - Localização stale pode excluir motorista de atribuições automáticas.
+- Janela stale canónica de localização RTDB para matching: `180s`.
 - Heartbeat stale em Firestore é avaliado com margem operacional superior ao throttling do app para evitar falsos positivos de offline.
 - Encerramento de sessão remove/atualiza presença para evitar falso disponível.
 - Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.

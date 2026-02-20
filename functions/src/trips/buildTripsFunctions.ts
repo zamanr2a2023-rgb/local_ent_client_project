@@ -31,7 +31,7 @@ const RESERVATION_ACTIVATION_TIMEZONE = "Europe/Lisbon";
 const AVERAGE_SPEED_KMH = 35;
 const MIN_RESERVATION_WINDOW_MINUTES = 15;
 const DRIVER_HEARTBEAT_STALE_MS = 3 * 60 * 1000;
-const DRIVER_LOCATION_STALE_MS = 60 * 1000;
+const DRIVER_LOCATION_STALE_MS = 3 * 60 * 1000;
 const OPERATION_CURRENCY_CODE = "EUR";
 const INACTIVE_TRIP_STATUSES = new Set([
   "COMPLETED",
@@ -73,7 +73,7 @@ const DRIVER_STATUS_COLLECTION = "driverStatus";
 const DRIVER_LOCATION_PATH = "driverLocations";
 const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
-const DRIVER_CANDIDATE_RADIUS_KM = 12;
+const DRIVER_CANDIDATE_SEARCH_RADII_KM = [12, 24, 40];
 const MAX_DRIVER_CANDIDATES = 30;
 const TRIP_EVENT_TYPE_STATE_TRANSITION = "state_transition";
 const OPS_UNFULFILLED_NOTIFICATION_TYPE = "ops.trip_unfulfilled";
@@ -109,6 +109,27 @@ type DriverCandidate = NearbyDriverCandidate & {
 
 type DriverVehicleCandidate = DriverCandidate & {
   vehicleId: string;
+};
+
+type DriverCandidateResolution = {
+  candidates: DriverCandidate[];
+  attemptedRadiiKm: number[];
+  matchedRadiusKm: number | null;
+  nearbyUniqueCount: number;
+  filteredOutByStatusCount: number;
+};
+
+type DriverVehicleSelectionDiagnostics = {
+  totalCandidates: number;
+  missingVehicleCount: number;
+  busyCount: number;
+  reservedCount: number;
+  reservationConflictCount: number;
+};
+
+type DriverVehicleSelectionResult = {
+  assignment: DriverVehicleCandidate | null;
+  diagnostics: DriverVehicleSelectionDiagnostics;
 };
 
 type GeoQueryBounds = {
@@ -663,24 +684,32 @@ const assignDriverOnTripCreation = onDocumentCreated(
       logger.info("Finding available drivers for trip.", { tripId });
       const availableDrivers = await fetchAvailableDrivers();
       if (availableDrivers.length === 0) {
+      const reason = "no_available_drivers_status";
       logger.warn("No available drivers found.", {
         tripId,
+        reason,
         availableDrivers: availableDrivers.length,
       });
-      await markTripUnfulfilled(tripId, clientId, "no_drivers");
+      await markTripUnfulfilled(tripId, clientId, reason);
       return;
     }
 
-      const candidates = await resolveDriverCandidates(
+      const candidateResolution = await resolveDriverCandidates(
       availableDrivers,
       pickupLocation,
     );
+      const candidates = candidateResolution.candidates;
       if (candidates.length === 0) {
-      logger.warn("No driver locations available.", {
+      const reason = buildNoLocationFailureReason(candidateResolution);
+      logger.warn("No driver candidates found after radius expansion.", {
         tripId,
+        reason,
         availableDrivers: availableDrivers.length,
+        attemptedRadiiKm: candidateResolution.attemptedRadiiKm,
+        nearbyUniqueCount: candidateResolution.nearbyUniqueCount,
+        filteredOutByStatusCount: candidateResolution.filteredOutByStatusCount,
       });
-      await markTripUnfulfilled(tripId, clientId, "no_locations");
+      await markTripUnfulfilled(tripId, clientId, reason);
       return;
     }
 
@@ -689,17 +718,21 @@ const assignDriverOnTripCreation = onDocumentCreated(
       pickup: pickupLocation,
       destination: destinationLocation,
     });
-      const assignedCandidate = await selectDriverVehicleCandidate({
+      const vehicleSelection = await selectDriverVehicleCandidate({
       candidates,
       window: tripWindow,
       reservedAssignments: [],
     });
+      const assignedCandidate = vehicleSelection.assignment;
       if (!assignedCandidate) {
-      logger.warn("No available vehicle for trip.", {
+      const reason = buildNoAssignableDriverReason(vehicleSelection.diagnostics);
+      logger.warn("No assignable driver/vehicle for trip.", {
         tripId,
+        reason,
         candidates: candidates.length,
+        diagnostics: vehicleSelection.diagnostics,
       });
-      await markTripUnfulfilled(tripId, clientId, "no_vehicles");
+      await markTripUnfulfilled(tripId, clientId, reason);
       return;
     }
 
@@ -975,7 +1008,11 @@ const handleTripStatusUpdates = onDocumentUpdated(
         excludedDriverIds: assignedDriverId ? [assignedDriverId] : [],
       });
       if (reassignment.attempted && !reassignment.assignedDriverId) {
-        await markTripNoDriversAvailable(tripId, clientId, "no_drivers");
+        await markTripNoDriversAvailable(
+          tripId,
+          clientId,
+          reassignment.failureReason ?? "no_available_drivers_status",
+        );
       }
     }
 
@@ -1298,15 +1335,17 @@ const activateReservationsForDayJob = async (): Promise<void> => {
 
         const availableDrivers = await fetchAvailableDrivers();
         if (availableDrivers.length === 0) {
+        const reason = "no_available_drivers_status";
         logger.warn("No available drivers found.", {
           reservations: snapshot.size,
+          reason,
         });
         await Promise.all(
           snapshot.docs.map((doc) =>
             markReservationFailed({
               reservationId: doc.id,
               clientId: doc.data().clientId?.toString(),
-              reason: "no_available_resources",
+              reason,
             }),
           ),
         );
@@ -1365,34 +1404,47 @@ const activateReservationsForDayJob = async (): Promise<void> => {
             pickup,
             destination,
           });
-            const candidates = await resolveDriverCandidates(
+            const candidateResolution = await resolveDriverCandidates(
             availableDrivers,
             pickup,
           );
+            const candidates = candidateResolution.candidates;
             if (candidates.length === 0) {
-            logger.warn("No driver locations available for reservation.", {
+            const reason = buildNoLocationFailureReason(candidateResolution);
+            logger.warn("No driver candidates available for reservation.", {
               reservationId,
+              reason,
+              attemptedRadiiKm: candidateResolution.attemptedRadiiKm,
+              nearbyUniqueCount: candidateResolution.nearbyUniqueCount,
+              filteredOutByStatusCount:
+                candidateResolution.filteredOutByStatusCount,
             });
             await markReservationFailed({
               reservationId,
               clientId,
-              reason: "no_available_resources",
+              reason,
             });
             continue;
           }
-          const assignment = await selectDriverVehicleCandidate({
+          const vehicleSelection = await selectDriverVehicleCandidate({
             candidates,
             window: reservationWindow,
             reservedAssignments,
           });
+          const assignment = vehicleSelection.assignment;
           if (!assignment) {
-            logger.warn("No available driver/vehicle for reservation.", {
+            const reason = buildNoAssignableDriverReason(
+              vehicleSelection.diagnostics,
+            );
+            logger.warn("No assignable driver/vehicle for reservation.", {
               reservationId,
+              reason,
+              diagnostics: vehicleSelection.diagnostics,
             });
             await markReservationFailed({
               reservationId,
               clientId,
-              reason: "no_available_resources",
+              reason,
             });
             continue;
           }
@@ -2034,46 +2086,80 @@ function precisionForRadiusKm(radiusKm: number): number {
 async function resolveDriverCandidates(
   availableDrivers: DriverStatusSnapshot[],
   pickup: Coordinates,
-): Promise<DriverCandidate[]> {
-  const nearbyCandidates = await fetchNearbyDriverCandidates({
-    pickup,
-    radiusKm: DRIVER_CANDIDATE_RADIUS_KM,
-  });
-  if (nearbyCandidates.length === 0) {
-    return [];
-  }
-
+): Promise<DriverCandidateResolution> {
   const availableDriverMap = new Map(
     availableDrivers.map((driver) => [driver.driverId, driver]),
   );
-  const filteredCandidates = nearbyCandidates.flatMap((candidate) => {
-    const driverStatus = availableDriverMap.get(candidate.id);
-    if (!driverStatus) {
-      return [];
+  const nearbyByDriverId = new Map<string, NearbyDriverCandidate>();
+  const attemptedRadiiKm = [...DRIVER_CANDIDATE_SEARCH_RADII_KM];
+
+  for (const radiusKm of DRIVER_CANDIDATE_SEARCH_RADII_KM) {
+    const nearbyCandidates = await fetchNearbyDriverCandidates({
+      pickup,
+      radiusKm,
+    });
+
+    for (const candidate of nearbyCandidates) {
+      const existing = nearbyByDriverId.get(candidate.id);
+      if (!existing || candidate.distanceKm < existing.distanceKm) {
+        nearbyByDriverId.set(candidate.id, candidate);
+      }
     }
-    return [{ ...candidate, driverStatus }];
-  });
-  if (filteredCandidates.length !== nearbyCandidates.length) {
-    logger.info("Filtered candidates by driverStatus availability.", {
-      before: nearbyCandidates.length,
-      after: filteredCandidates.length,
+
+    const filteredCandidates = nearbyCandidates.flatMap((candidate) => {
+      const driverStatus = availableDriverMap.get(candidate.id);
+      if (!driverStatus) {
+        return [];
+      }
+      return [{ ...candidate, driverStatus }];
     });
-  }
-  filteredCandidates.sort((a, b) => a.distanceKm - b.distanceKm);
-  if (filteredCandidates.length > MAX_DRIVER_CANDIDATES) {
-    logger.info("Limiting candidates to closest drivers.", {
-      total: filteredCandidates.length,
-      limitedTo: MAX_DRIVER_CANDIDATES,
+
+    logger.info("Driver candidate resolution at radius tier.", {
+      radiusKm,
+      nearbyCount: nearbyCandidates.length,
+      eligibleCount: filteredCandidates.length,
     });
+
+    if (filteredCandidates.length === 0) {
+      continue;
+    }
+
+    filteredCandidates.sort((a, b) => a.distanceKm - b.distanceKm);
+    if (filteredCandidates.length > MAX_DRIVER_CANDIDATES) {
+      logger.info("Limiting candidates to closest drivers.", {
+        radiusKm,
+        total: filteredCandidates.length,
+        limitedTo: MAX_DRIVER_CANDIDATES,
+      });
+    }
+    return {
+      candidates: filteredCandidates.slice(0, MAX_DRIVER_CANDIDATES),
+      attemptedRadiiKm,
+      matchedRadiusKm: radiusKm,
+      nearbyUniqueCount: nearbyByDriverId.size,
+      filteredOutByStatusCount:
+        nearbyCandidates.length - filteredCandidates.length,
+    };
   }
-  return filteredCandidates.slice(0, MAX_DRIVER_CANDIDATES);
+
+  return {
+    candidates: [],
+    attemptedRadiiKm,
+    matchedRadiusKm: null,
+    nearbyUniqueCount: nearbyByDriverId.size,
+    filteredOutByStatusCount:
+      nearbyByDriverId.size -
+      Array.from(nearbyByDriverId.values()).filter((candidate) =>
+        availableDriverMap.has(candidate.id),
+      ).length,
+  };
 }
 
 async function selectDriverVehicleCandidate(params: {
   candidates: DriverCandidate[];
   window: ReservationWindow;
   reservedAssignments: ReservedAssignment[];
-}): Promise<DriverVehicleCandidate | null> {
+}): Promise<DriverVehicleSelectionResult> {
   const { candidates, window, reservedAssignments } = params;
   let missingVehicleCount = 0;
   let busyCount = 0;
@@ -2118,16 +2204,60 @@ async function selectDriverVehicleCandidate(params: {
       });
       continue;
     }
-    return { ...candidate, vehicleId };
+    return {
+      assignment: { ...candidate, vehicleId },
+      diagnostics: {
+        totalCandidates: candidates.length,
+        missingVehicleCount,
+        busyCount,
+        reservedCount,
+        reservationConflictCount,
+      },
+    };
   }
-  logger.warn("No driver vehicle candidate available after filtering.", {
+  const diagnostics = {
     totalCandidates: candidates.length,
     missingVehicleCount,
     busyCount,
     reservedCount,
     reservationConflictCount,
-  });
-  return null;
+  };
+  logger.warn("No driver vehicle candidate available after filtering.", diagnostics);
+  return {
+    assignment: null,
+    diagnostics,
+  };
+}
+
+function buildNoLocationFailureReason(
+  resolution: DriverCandidateResolution,
+): string {
+  const maxRadiusKm = Math.max(...resolution.attemptedRadiiKm);
+  if (resolution.nearbyUniqueCount === 0) {
+    return `no_locations_within_${maxRadiusKm}km`;
+  }
+  return `no_available_drivers_near_pickup_within_${maxRadiusKm}km`;
+}
+
+function buildNoAssignableDriverReason(
+  diagnostics: DriverVehicleSelectionDiagnostics,
+): string {
+  if (diagnostics.totalCandidates === 0) {
+    return "no_eligible_driver_candidates";
+  }
+  if (diagnostics.missingVehicleCount === diagnostics.totalCandidates) {
+    return "no_vehicle_assignment_for_nearby_drivers";
+  }
+  if (diagnostics.busyCount === diagnostics.totalCandidates) {
+    return "nearby_drivers_busy";
+  }
+  if (diagnostics.reservationConflictCount === diagnostics.totalCandidates) {
+    return "nearby_drivers_with_reservation_conflict";
+  }
+  if (diagnostics.reservedCount === diagnostics.totalCandidates) {
+    return "nearby_drivers_reserved_in_batch";
+  }
+  return "no_assignable_driver_vehicle_candidate";
 }
 
 async function fetchNearbyDriverCandidates(params: {
@@ -4119,13 +4249,31 @@ async function notifyClientUnfulfilled(
     return;
   }
 
-  const isNoDrivers = reason === "no_drivers";
-  const title = isNoDrivers
-    ? "Pedido recusado"
-    : "Pedido de viagem não atribuído";
+  const reasonCode = reason ?? "";
+  const isNoDrivers =
+    reasonCode === "no_drivers" ||
+    reasonCode === "no_available_drivers_status";
+  const isNoLocations = reasonCode.startsWith("no_locations_within_");
+  const isNoNearbyAvailableDrivers = reasonCode.startsWith(
+    "no_available_drivers_near_pickup_within_",
+  );
+  const isNoAssignableDriver =
+    reasonCode === "no_vehicle_assignment_for_nearby_drivers" ||
+    reasonCode === "nearby_drivers_busy" ||
+    reasonCode === "nearby_drivers_with_reservation_conflict" ||
+    reasonCode === "nearby_drivers_reserved_in_batch" ||
+    reasonCode === "no_assignable_driver_vehicle_candidate";
+
+  const title = isNoDrivers ? "Pedido recusado" : "Pedido de viagem não atribuído";
   const body = isNoDrivers
     ? "Sem motoristas disponíveis neste momento."
-    : "Não foi possível encontrar um motorista disponível.";
+    : isNoLocations
+      ? "Não foi possível encontrar motoristas dentro do raio de pesquisa."
+      : isNoNearbyAvailableDrivers
+        ? "Existem motoristas na zona, mas nenhum está disponível para aceitar."
+        : isNoAssignableDriver
+          ? "Existem motoristas próximos, mas sem viatura/agenda compatível."
+          : "Não foi possível encontrar um motorista disponível.";
 
   await sendMulticastNotification({
     userId: clientId,
@@ -4393,6 +4541,7 @@ async function updateDriverTripState(params: {
 type ReassignmentResult = {
   attempted: boolean;
   assignedDriverId?: string;
+  failureReason?: string;
 };
 
 async function assignNextDriverForTrip(params: {
@@ -4413,30 +4562,48 @@ async function assignNextDriverForTrip(params: {
     (driver) => !excluded.has(driver.driverId),
   );
   if (remainingDrivers.length === 0) {
-    logger.warn("No remaining drivers for reassignment.", { tripId });
-    return { attempted: true };
+    const reason = "no_remaining_available_drivers";
+    logger.warn("No remaining drivers for reassignment.", {
+      tripId,
+      reason,
+    });
+    return { attempted: true, failureReason: reason };
   }
-  const candidates = await resolveDriverCandidates(
+  const candidateResolution = await resolveDriverCandidates(
     remainingDrivers,
     pickupLocation,
   );
+  const candidates = candidateResolution.candidates;
   if (candidates.length === 0) {
-    logger.warn("No candidate locations for reassignment.", { tripId });
-    return { attempted: true };
+    const reason = buildNoLocationFailureReason(candidateResolution);
+    logger.warn("No candidate locations for reassignment.", {
+      tripId,
+      reason,
+      attemptedRadiiKm: candidateResolution.attemptedRadiiKm,
+      nearbyUniqueCount: candidateResolution.nearbyUniqueCount,
+      filteredOutByStatusCount: candidateResolution.filteredOutByStatusCount,
+    });
+    return { attempted: true, failureReason: reason };
   }
   const tripWindow = buildReservationWindow({
     start: new Date(),
     pickup: pickupLocation,
     destination: destinationLocation,
   });
-  const assignment = await selectDriverVehicleCandidate({
+  const vehicleSelection = await selectDriverVehicleCandidate({
     candidates,
     window: tripWindow,
     reservedAssignments: [],
   });
+  const assignment = vehicleSelection.assignment;
   if (!assignment) {
-    logger.warn("No available driver/vehicle for reassignment.", { tripId });
-    return { attempted: true };
+    const reason = buildNoAssignableDriverReason(vehicleSelection.diagnostics);
+    logger.warn("No available driver/vehicle for reassignment.", {
+      tripId,
+      reason,
+      diagnostics: vehicleSelection.diagnostics,
+    });
+    return { attempted: true, failureReason: reason };
   }
 
   const tripRef = firestore.doc(`trips/${tripId}`);

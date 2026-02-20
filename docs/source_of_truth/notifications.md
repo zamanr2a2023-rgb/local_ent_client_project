@@ -10,6 +10,7 @@
   - `data.tripId = <tripId>`
   - `data.unfulfilledReason = <reason>`
   - `data.status = "NO_DRIVERS_AVAILABLE"`
+  - `reason` deve refletir causa operacional explícita (ex.: `no_locations_within_40km`, `nearby_drivers_busy`).
 - Evento administrativo agendado em `events/{eventId}` inclui:
   - `reminderOffsetsMinutes` (`number[]`) com offsets em minutos antes de `scheduledAt`.
   - `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`) para deduplicação por offset enviado.

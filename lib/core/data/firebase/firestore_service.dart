@@ -36,8 +36,18 @@ class FirestoreService {
       return null;
     }
 
-    final validation = _validateRead(path, data);
-    _ensureReadValidation(path: path, validation: validation);
+    if (!_shouldSkipReadValidation(
+      path: path,
+      hasPendingWrites: snapshot.metadata.hasPendingWrites,
+    )) {
+      final validation = _validateRead(path, data);
+      _ensureReadValidation(
+        path: path,
+        validation: validation,
+        hasPendingWrites: snapshot.metadata.hasPendingWrites,
+        isFromCache: snapshot.metadata.isFromCache,
+      );
+    }
     return fromFirestore(data);
   }
 
@@ -74,8 +84,18 @@ class FirestoreService {
     for (final doc in snapshot.docs) {
       final data = doc.data();
       final docPath = '$path/${doc.id}';
-      final validation = _validateRead(docPath, data);
-      _ensureReadValidation(path: docPath, validation: validation);
+      if (!_shouldSkipReadValidation(
+        path: docPath,
+        hasPendingWrites: doc.metadata.hasPendingWrites,
+      )) {
+        final validation = _validateRead(docPath, data);
+        _ensureReadValidation(
+          path: docPath,
+          validation: validation,
+          hasPendingWrites: doc.metadata.hasPendingWrites,
+          isFromCache: doc.metadata.isFromCache,
+        );
+      }
       results.add(fromFirestore(data, doc.id));
     }
     return results;
@@ -100,8 +120,18 @@ class FirestoreService {
     for (final doc in snapshot.docs) {
       final data = doc.data();
       final docPath = '$path/${doc.id}';
-      final validation = _validateRead(docPath, data);
-      _ensureReadValidation(path: docPath, validation: validation);
+      if (!_shouldSkipReadValidation(
+        path: docPath,
+        hasPendingWrites: doc.metadata.hasPendingWrites,
+      )) {
+        final validation = _validateRead(docPath, data);
+        _ensureReadValidation(
+          path: docPath,
+          validation: validation,
+          hasPendingWrites: doc.metadata.hasPendingWrites,
+          isFromCache: doc.metadata.isFromCache,
+        );
+      }
       results.add(fromFirestore(data, doc.id));
     }
     return results;
@@ -120,8 +150,18 @@ class FirestoreService {
     for (final doc in snapshot.docs) {
       final data = doc.data();
       final docPath = '$path/${doc.id}';
-      final validation = _validateRead(docPath, data);
-      _ensureReadValidation(path: docPath, validation: validation);
+      if (!_shouldSkipReadValidation(
+        path: docPath,
+        hasPendingWrites: doc.metadata.hasPendingWrites,
+      )) {
+        final validation = _validateRead(docPath, data);
+        _ensureReadValidation(
+          path: docPath,
+          validation: validation,
+          hasPendingWrites: doc.metadata.hasPendingWrites,
+          isFromCache: doc.metadata.isFromCache,
+        );
+      }
     }
     return snapshot;
   }
@@ -145,8 +185,18 @@ class FirestoreService {
       for (final doc in snapshot.docs) {
         final data = doc.data();
         final docPath = '$path/${doc.id}';
-        final validation = _validateRead(docPath, data);
-        _ensureReadValidation(path: docPath, validation: validation);
+        if (!_shouldSkipReadValidation(
+          path: docPath,
+          hasPendingWrites: doc.metadata.hasPendingWrites,
+        )) {
+          final validation = _validateRead(docPath, data);
+          _ensureReadValidation(
+            path: docPath,
+            validation: validation,
+            hasPendingWrites: doc.metadata.hasPendingWrites,
+            isFromCache: doc.metadata.isFromCache,
+          );
+        }
         results.add(fromFirestore(data, doc.id));
       }
       return results;
@@ -168,8 +218,18 @@ class FirestoreService {
         debugPrint('FirestoreService: documento vazio em $path.');
         return null;
       }
-      final validation = _validateRead(path, data);
-      _ensureReadValidation(path: path, validation: validation);
+      if (!_shouldSkipReadValidation(
+        path: path,
+        hasPendingWrites: snapshot.metadata.hasPendingWrites,
+      )) {
+        final validation = _validateRead(path, data);
+        _ensureReadValidation(
+          path: path,
+          validation: validation,
+          hasPendingWrites: snapshot.metadata.hasPendingWrites,
+          isFromCache: snapshot.metadata.isFromCache,
+        );
+      }
       return fromFirestore(data);
     });
   }
@@ -238,11 +298,24 @@ class FirestoreService {
   void _ensureReadValidation({
     required String path,
     required FirestoreValidationResult? validation,
+    bool hasPendingWrites = false,
+    bool isFromCache = false,
   }) {
     if (validation == null) {
       return;
     }
     if (!validation.isValid) {
+      if (_shouldDeferTimestampValidationFailure(
+        validation: validation,
+        hasPendingWrites: hasPendingWrites,
+        isFromCache: isFromCache,
+      )) {
+        debugPrint(
+          'FirestoreService: validação de leitura adiada em $path '
+          '(snapshot transitório com timestamp pendente).',
+        );
+        return;
+      }
       _logCriticalValidation(path, validation.criticalIssues);
       throw FirestoreSchemaValidationException(
         path: path,
@@ -290,6 +363,33 @@ class FirestoreService {
   void _logWarningValidation(String path, List<String> warnings) {
     debugPrint(
       'FirestoreService: validação com avisos em $path: ${warnings.join(' | ')}',
+    );
+  }
+
+  bool _shouldSkipReadValidation({
+    required String path,
+    required bool hasPendingWrites,
+  }) {
+    if (!hasPendingWrites) {
+      return false;
+    }
+    debugPrint(
+      'FirestoreService: validação de leitura adiada em $path (hasPendingWrites=true).',
+    );
+    return true;
+  }
+
+  bool _shouldDeferTimestampValidationFailure({
+    required FirestoreValidationResult validation,
+    required bool hasPendingWrites,
+    required bool isFromCache,
+  }) {
+    final isTransientSnapshot = hasPendingWrites || isFromCache;
+    if (!isTransientSnapshot || validation.criticalIssues.isEmpty) {
+      return false;
+    }
+    return validation.criticalIssues.every(
+      (issue) => issue.endsWith('deve ser timestamp.'),
     );
   }
 }

@@ -45,9 +45,12 @@ class _NotificationBannerListenerState
       return;
     }
 
-    final unfulfilledReason = event.data['unfulfilledReason'];
+    final unfulfilledReason = event.data['unfulfilledReason']?.toString();
+    final isNoDriverAvailabilityReason = _isNoDriverAvailabilityReason(
+      unfulfilledReason,
+    );
     if (event.type == NotificationEventType.clientTripUnfulfilled &&
-        unfulfilledReason == 'no_drivers') {
+        isNoDriverAvailabilityReason) {
       debugPrint(
         'CRITICAL NotificationBannerListener: evento de viagem não '
         'concluída. type=${event.type.name} reason=$unfulfilledReason',
@@ -120,7 +123,9 @@ class _NotificationBannerListenerState
           message: l10n.notificationClientDriverArrivedBody,
         );
       case NotificationEventType.clientTripUnfulfilled:
-        if (event.data['unfulfilledReason'] == 'no_drivers') {
+        if (_isNoDriverAvailabilityReason(
+          event.data['unfulfilledReason']?.toString(),
+        )) {
           return NotificationBannerContent(
             title: l10n.notificationClientTripUnfulfilledNoDriversTitle,
             message: l10n.notificationClientTripUnfulfilledNoDriversBody,
@@ -149,6 +154,22 @@ class _NotificationBannerListenerState
   @override
   Widget build(BuildContext context) {
     return widget.child;
+  }
+
+  bool _isNoDriverAvailabilityReason(String? reason) {
+    if (reason == null || reason.isEmpty) {
+      return false;
+    }
+    return reason == 'no_drivers' ||
+        reason == 'no_available_drivers_status' ||
+        reason.startsWith('no_locations_within_') ||
+        reason.startsWith('no_available_drivers_near_pickup_within_') ||
+        reason == 'no_vehicle_assignment_for_nearby_drivers' ||
+        reason == 'nearby_drivers_busy' ||
+        reason == 'nearby_drivers_with_reservation_conflict' ||
+        reason == 'nearby_drivers_reserved_in_batch' ||
+        reason == 'no_assignable_driver_vehicle_candidate' ||
+        reason == 'no_remaining_available_drivers';
   }
 }
 
