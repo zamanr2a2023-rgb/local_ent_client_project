@@ -53,6 +53,12 @@
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 
+## Repetição rápida de pedido
+- Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
+- Quando a viagem entra em `driverDeclined` no ecrã de espera, a UI expõe a ação `Pedir novamente`.
+- Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.
+- O tipo de transporte é selecionado no passo de transporte para garantir multiplicador e pricing consistentes com o catálogo ativo.
+
 ## Contratos críticos (callables)
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.

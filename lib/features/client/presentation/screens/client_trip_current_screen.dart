@@ -43,6 +43,7 @@ import '../providers/current_trip_driver_location_provider.dart';
 import '../providers/current_trip_extension_request_controller.dart';
 import '../providers/current_trip_surcharge_response_controller.dart';
 import '../providers/current_trip_route_provider.dart';
+import '../services/repeat_trip_request_coordinator.dart';
 import '../widgets/trip_driver_info_card.dart';
 
 class ClientTripCurrentScreen extends ConsumerStatefulWidget {
@@ -58,6 +59,8 @@ class _ClientTripCurrentScreenState
     extends ConsumerState<ClientTripCurrentScreen> {
   DateTime? _lastSurchargePromptAt;
   bool _isSurchargeSheetOpen = false;
+  bool _requestQuickRepeatAfterCancel = false;
+  bool _skipAutoDashboardRedirectOnce = false;
 
   @override
   Widget build(BuildContext context) {
@@ -71,15 +74,27 @@ class _ClientTripCurrentScreenState
     ) {
       if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
+        _requestQuickRepeatAfterCancel = false;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(next.errorMessage!)));
         ref.read(currentTripActionProvider.notifier).clearOutcome();
       }
       if (next.didCancel && next.didCancel != previous?.didCancel) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.clientTripCurrentCancelSuccess)),
-        );
+        final shouldOpenQuickRepeat =
+            _requestQuickRepeatAfterCancel && trip != null;
+        _requestQuickRepeatAfterCancel = false;
+        if (shouldOpenQuickRepeat) {
+          _skipAutoDashboardRedirectOnce = true;
+          _startQuickRepeatRequest(
+            trip,
+            source: 'cancelled_by_client_current_trip',
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.clientTripCurrentCancelSuccess)),
+          );
+        }
         ref.read(currentTripProvider.notifier).clear();
         ref.read(currentTripActionProvider.notifier).clearOutcome();
       }
@@ -129,6 +144,10 @@ class _ClientTripCurrentScreenState
     ref.listen<Trip?>(currentTripProvider, (previous, next) {
       if (next == null) {
         if (previous != null && mounted) {
+          if (_skipAutoDashboardRedirectOnce) {
+            _skipAutoDashboardRedirectOnce = false;
+            return;
+          }
           Navigator.of(context).pushNamedAndRemoveUntil(
             AppRoutes.clientDashboard,
             (route) => false,
@@ -173,6 +192,9 @@ class _ClientTripCurrentScreenState
           : _TripBody(
               trip: trip,
               routeState: routeState,
+              onCancelIntentChanged: (value) {
+                _requestQuickRepeatAfterCancel = value;
+              },
             ),
     );
   }
@@ -186,6 +208,29 @@ class _ClientTripCurrentScreenState
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(AppRoutes.clientDashboard, (route) => false);
+  }
+
+  void _startQuickRepeatRequest(Trip trip, {required String source}) {
+    final prepared = RepeatTripRequestCoordinator(
+      ref,
+    ).prepareDraftFromTripRoute(trip: trip, source: source);
+    if (!prepared) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível reutilizar o percurso da viagem.'),
+        ),
+      );
+      return;
+    }
+    developer.log(
+      'A abrir fluxo rápido de pedido com percurso reaproveitado '
+      '(trip=${trip.id}, source=$source).',
+      name: 'ClientTripCurrentScreen',
+      level: 1000,
+    );
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.clientTripTransport, (route) => false);
   }
 
   Future<void> _showSurchargeSheet(BuildContext context, Trip trip) async {
@@ -236,10 +281,12 @@ class _TripBody extends ConsumerWidget {
   const _TripBody({
     required this.trip,
     required this.routeState,
+    required this.onCancelIntentChanged,
   });
 
   final Trip trip;
   final CurrentTripRouteState routeState;
+  final ValueChanged<bool> onCancelIntentChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -706,6 +753,29 @@ class _TripBody extends ConsumerWidget {
                 TextButton(
                   onPressed: isReady
                       ? () {
+                          developer.log(
+                            'Cliente cancelou viagem ${trip.id} '
+                            'e pediu repetição rápida.',
+                            name: 'ClientTripCurrentScreen',
+                            level: 1000,
+                          );
+                          onCancelIntentChanged(true);
+                          Navigator.of(context).pop();
+                          ref
+                              .read(currentTripActionProvider.notifier)
+                              .cancelTrip(
+                                tripId: trip.id,
+                                quote: quote!,
+                                tripState: trip.state,
+                              );
+                        }
+                      : null,
+                  child: const Text('Cancelar e pedir novamente'),
+                ),
+                TextButton(
+                  onPressed: isReady
+                      ? () {
+                          onCancelIntentChanged(false);
                           Navigator.of(context).pop();
                           ref
                               .read(currentTripActionProvider.notifier)
