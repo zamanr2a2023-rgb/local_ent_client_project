@@ -11,6 +11,7 @@
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
   Pode submeter avaliação de viagem concluída (write restrito de `rating` em `trips/{tripId}`).
+  No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).

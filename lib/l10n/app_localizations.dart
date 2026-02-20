@@ -232,8 +232,14 @@ abstract class AppLocalizations {
   /// No description provided for @clientDashboardGreeting.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Olá.'**
-  String get clientDashboardGreeting;
+  /// **'Olá, {clientName}.'**
+  String clientDashboardGreeting(Object clientName);
+
+  /// No description provided for @clientDashboardGreetingFallbackName.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'cliente'**
+  String get clientDashboardGreetingFallbackName;
 
   /// No description provided for @clientDashboardBalanceLabel.
   ///
@@ -2277,7 +2283,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsBaseFeeLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Preço base (cêntimos)'**
+  /// **'Preço mínimo da viagem (cêntimos)'**
   String get adminTariffsBaseFeeLabel;
 
   /// No description provided for @adminTariffsPerKmFeeLabel.

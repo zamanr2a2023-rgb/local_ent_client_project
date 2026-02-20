@@ -84,7 +84,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aqui encontrará as próximas viagens e o estado das reservas.';
 
   @override
-  String get clientDashboardGreeting => 'Olá.';
+  String clientDashboardGreeting(Object clientName) {
+    return 'Olá, $clientName.';
+  }
+
+  @override
+  String get clientDashboardGreetingFallbackName => 'cliente';
 
   @override
   String get clientDashboardBalanceLabel => 'Saldo atual';
@@ -1228,7 +1233,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Defina os valores base cobrados na viagem.';
 
   @override
-  String get adminTariffsBaseFeeLabel => 'Preço base (cêntimos)';
+  String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem (cêntimos)';
 
   @override
   String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
@@ -2584,7 +2589,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Aqui encontrará as próximas viagens e o estado das reservas.';
 
   @override
-  String get clientDashboardGreeting => 'Olá.';
+  String clientDashboardGreeting(Object clientName) {
+    return 'Olá, $clientName.';
+  }
+
+  @override
+  String get clientDashboardGreetingFallbackName => 'cliente';
 
   @override
   String get clientDashboardBalanceLabel => 'Saldo atual';
@@ -3728,7 +3738,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Defina os valores base cobrados na viagem.';
 
   @override
-  String get adminTariffsBaseFeeLabel => 'Preço base (cêntimos)';
+  String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem (cêntimos)';
 
   @override
   String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';

@@ -33,6 +33,13 @@ class ClientDashboardScreen extends ConsumerWidget {
     final profileState = ref.watch(currentUserProfileProvider);
     ref.watch(clientActiveTripProvider);
     final currentTrip = ref.watch(currentTripProvider);
+    final rawClientName = profileState.maybeWhen(
+      data: (profile) => profile?.name.trim(),
+      orElse: () => null,
+    );
+    final greetingClientName = (rawClientName?.isNotEmpty ?? false)
+        ? rawClientName!
+        : l10n.clientDashboardGreetingFallbackName;
 
     final isBlocked = balanceState.maybeWhen(
       data: (balance) => balance?.isBlockedByDebtLimit ?? false,
@@ -58,7 +65,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                 pinned: true,
                 backgroundColor: AppColors.background,
                 surfaceTintColor: Colors.transparent,
-                title: Text(l10n.clientDashboardGreeting),
+                title: Text(l10n.clientDashboardGreeting(greetingClientName)),
                 actions: [
                   _ProfileAvatar(profileState: profileState),
                   IconButton(

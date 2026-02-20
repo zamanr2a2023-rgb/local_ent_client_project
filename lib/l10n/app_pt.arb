@@ -22,7 +22,13 @@
   "clientHomeTitle": "Área do cliente",
   "clientHomeHeadline": "Bem-vindo de volta.",
   "clientHomeBody": "Aqui encontrará as próximas viagens e o estado das reservas.",
-  "clientDashboardGreeting": "Olá.",
+  "clientDashboardGreeting": "Olá, {clientName}.",
+  "@clientDashboardGreeting": {
+    "placeholders": {
+      "clientName": {}
+    }
+  },
+  "clientDashboardGreetingFallbackName": "cliente",
   "clientDashboardBalanceLabel": "Saldo atual",
   "clientDashboardBalanceLoading": "A carregar saldo...",
   "clientDashboardBalanceEmpty": "Sem saldo registado.",
@@ -414,7 +420,7 @@
   "adminTariffsDescription": "Defina preços, regras e ajustes sazonais.",
   "adminTariffsBaseSectionTitle": "Tarifas base",
   "adminTariffsBaseSectionDescription": "Defina os valores base cobrados na viagem.",
-  "adminTariffsBaseFeeLabel": "Preço base (cêntimos)",
+  "adminTariffsBaseFeeLabel": "Preço mínimo da viagem (cêntimos)",
   "adminTariffsPerKmFeeLabel": "Preço por km (cêntimos)",
   "adminTariffsPerMinFeeLabel": "Preço por minuto (cêntimos)",
   "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera (cêntimos)",
