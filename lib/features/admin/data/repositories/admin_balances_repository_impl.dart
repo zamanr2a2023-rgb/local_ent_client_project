@@ -86,24 +86,46 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       path: balancePath,
       fromFirestore: (json) => _mapBalanceSnapshot(json, draft.clientId),
     );
-    final balanceData = <String, dynamic>{
-      'balance.amountMinor': FieldValue.increment(draft.delta.amountMinor),
-      if (currentBalance == null) ...{
-        'balance.currency': CurrencyCode.eur.code,
+    if (currentBalance == null) {
+      final initialBalanceData = <String, dynamic>{
+        'balance': {
+          'amountMinor': draft.delta.amountMinor,
+          'currency': CurrencyCode.eur.code,
+        },
         'debtLimit': {
           'amountMinor': _defaultDebtLimitMinor,
           'currency': CurrencyCode.eur.code,
         },
-      },
-      if (currentBalance == null) 'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    await _firestoreService.setDocument<Map<String, dynamic>>(
-      path: balancePath,
-      value: balanceData,
-      toFirestore: (value) => value,
-      options: SetOptions(merge: true),
-    );
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      developer.log(
+        'Sem saldo anterior para ${draft.clientId}. '
+        'A criar documento de saldo inicial.',
+        name: 'AdminBalancesRepositoryImpl',
+        level: 1000,
+      );
+      await _firestoreService.setDocument<Map<String, dynamic>>(
+        path: balancePath,
+        value: initialBalanceData,
+        toFirestore: (value) => value,
+      );
+    } else {
+      final updateData = <String, dynamic>{
+        'balance.amountMinor': FieldValue.increment(draft.delta.amountMinor),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      developer.log(
+        'Saldo existente para ${draft.clientId}. '
+        'A aplicar incremento de ${draft.delta.amountMinor}.',
+        name: 'AdminBalancesRepositoryImpl',
+        level: 1000,
+      );
+      await _firestoreService.updateDocument(
+        path: balancePath,
+        data: updateData,
+      );
+    }
     await _firestoreService.setDocument<Map<String, dynamic>>(
       path: 'balance_adjustments/$adjustmentId',
       value: _adjustmentMapper.toCreateJson(draft),
@@ -157,6 +179,23 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     late StreamSubscription<List<ClientProfile>> profilesSubscription;
     late StreamSubscription<List<_BalanceSnapshot>> balancesSubscription;
 
+    void forwardError(
+      Object error,
+      StackTrace stackTrace, {
+      required String source,
+    }) {
+      developer.log(
+        'CRITICAL: erro no stream combinado de saldos (fonte=$source): '
+        '$error',
+        name: 'AdminBalancesRepositoryImpl',
+        stackTrace: stackTrace,
+        level: 1000,
+      );
+      if (!controller.isClosed) {
+        controller.addError(error, stackTrace);
+      }
+    }
+
     void emit() {
       final summaries = profiles.map((profile) {
         final snapshot = balances[profile.id];
@@ -177,16 +216,26 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     }
 
     controller.onListen = () {
-      profilesSubscription = profilesStream.listen((event) {
-        profiles = event;
-        emit();
-      });
-      balancesSubscription = balancesStream.listen((event) {
-        balances = {
-          for (final snapshot in event) snapshot.clientId: snapshot,
-        };
-        emit();
-      });
+      profilesSubscription = profilesStream.listen(
+        (event) {
+          profiles = event;
+          emit();
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          forwardError(error, stackTrace, source: 'users');
+        },
+      );
+      balancesSubscription = balancesStream.listen(
+        (event) {
+          balances = {
+            for (final snapshot in event) snapshot.clientId: snapshot,
+          };
+          emit();
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          forwardError(error, stackTrace, source: 'balances');
+        },
+      );
     };
 
     controller.onCancel = () async {
