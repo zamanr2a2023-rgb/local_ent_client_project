@@ -3,16 +3,29 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/functions_service.dart';
 import '../../domain/entities/reservation.dart';
+import '../../domain/entities/recurring_reservation_series_cancel_request.dart';
+import '../../domain/entities/recurring_reservation_series_request.dart';
+import '../../domain/entities/recurring_reservation_series_result.dart';
 import '../../domain/exceptions/reservation_fetch_exceptions.dart';
 import '../../domain/repositories/reservation_repository.dart';
 import '../mappers/reservation_firestore_mapper.dart';
+import 'recurring_reservation_series_callable_repository.dart';
 
 class ReservationRepositoryImpl implements ReservationRepository {
-  ReservationRepositoryImpl(this._firestoreService, this._mapper);
+  ReservationRepositoryImpl(
+    this._firestoreService,
+    FunctionsService functionsService,
+    this._mapper,
+  ) : _recurringSeriesRepository = RecurringReservationSeriesCallableRepository(
+        functionsService,
+        _mapper,
+      );
 
   final FirestoreService _firestoreService;
   final ReservationFirestoreMapper _mapper;
+  final RecurringReservationSeriesCallableRepository _recurringSeriesRepository;
 
   @override
   Future<Reservation?> fetchReservation(String reservationId) {
@@ -118,6 +131,48 @@ class ReservationRepositoryImpl implements ReservationRepository {
     return _firestoreService.updateDocument(
       path: path,
       data: _mapper.toUpdateJson(reservation),
+    );
+  }
+
+  @override
+  Future<RecurringReservationSeriesResult> createRecurringReservationSeries({
+    required RecurringReservationSeriesRequest request,
+  }) async {
+    developer.log(
+      'A criar série recorrente para cliente via callable.',
+      name: 'ReservationRepositoryImpl',
+    );
+    return _recurringSeriesRepository.create(
+      request: request,
+    );
+  }
+
+  @override
+  Future<RecurringReservationSeriesResult> updateRecurringReservationSeries({
+    required RecurringReservationSeriesRequest request,
+  }) async {
+    if (request.seriesId == null || request.seriesId!.isEmpty) {
+      throw ArgumentError('seriesId é obrigatório para atualizar série.');
+    }
+    developer.log(
+      'A atualizar série recorrente ${request.seriesId} via callable.',
+      name: 'ReservationRepositoryImpl',
+    );
+    return _recurringSeriesRepository.update(
+      request: request,
+    );
+  }
+
+  @override
+  Future<RecurringReservationSeriesResult> cancelRecurringReservationSeries({
+    required RecurringReservationSeriesCancelRequest request,
+  }) async {
+    developer.log(
+      'A cancelar série recorrente ${request.seriesId} via callable.',
+      name: 'ReservationRepositoryImpl',
+    );
+    return _recurringSeriesRepository.cancel(
+      request: request,
     );
   }
 

@@ -48,12 +48,19 @@ const reservationsJobs = buildReservationsJobs({
 const schedules = buildSchedules({
   activateReservationsForDayJob: reservationsJobs.activateReservationsForDayJob,
   sendScheduledEventNotificationsJob: notificationsFunctions.sendScheduledEventNotificationsJob,
+  sendRecurringReservationRemindersJob: tripsFunctions.sendRecurringReservationRemindersJob,
   monitorDriverHeartbeatJob: driversFunctions.monitorDriverHeartbeatJob,
   pruneStaleFcmTokensJob: notificationsFunctions.pruneStaleFcmTokensJob,
   sweepDriverAcceptanceTimeoutsJob: tripsFunctions.sweepDriverAcceptanceTimeoutsJob,
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
+export const createRecurringReservationSeries =
+  tripsFunctions.createRecurringReservationSeries;
+export const updateRecurringReservationSeries =
+  tripsFunctions.updateRecurringReservationSeries;
+export const cancelRecurringReservationSeries =
+  tripsFunctions.cancelRecurringReservationSeries;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
 export const syncPublicTariffFromAdmin = adminFunctions.syncPublicTariffFromAdmin;
 export const assignDriverOnTripCreation = tripsFunctions.assignDriverOnTripCreation;
@@ -71,6 +78,8 @@ export const activateReservationsForDay = schedules.activateReservationsForDay;
 export const notifyDriverOnAdminEventCreation =
   notificationsFunctions.notifyDriverOnAdminEventCreation;
 export const sendScheduledEventNotifications = schedules.sendScheduledEventNotifications;
+export const sendRecurringReservationReminders =
+  schedules.sendRecurringReservationReminders;
 export const monitorDriverHeartbeat = schedules.monitorDriverHeartbeat;
 export const pruneStaleFcmTokens = schedules.pruneStaleFcmTokens;
 export const syncDriversPublicProfile = driversFunctions.syncDriversPublicProfile;

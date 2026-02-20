@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/reservation.dart';
+import '../../domain/entities/reservation_recurrence_metadata.dart';
 import '../../domain/entities/reservation_status.dart';
 import '../../domain/entities/trip_location.dart';
 import '../../domain/entities/trip_transport_type.dart';
@@ -18,6 +19,7 @@ class ReservationFirestoreMapper {
       destination: _mapLocation(json['destination']),
       transportType: _mapTransportType(json['transportType']),
       assignedDriverId: json['assignedDriverId'] as String?,
+      recurrence: _mapRecurrence(json),
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
@@ -32,11 +34,12 @@ class ReservationFirestoreMapper {
         reservation.scheduledAt,
       ),
       'status': _statusToValue(reservation.status),
-      'pickup': _locationToJson(reservation.pickup),
-      'destination': _locationToJson(reservation.destination),
-      'transportType': _transportTypeToJson(reservation.transportType),
+      'pickup': locationToJson(reservation.pickup),
+      'destination': locationToJson(reservation.destination),
+      'transportType': transportTypeToJson(reservation.transportType),
       if (reservation.assignedDriverId != null)
         'assignedDriverId': reservation.assignedDriverId,
+      if (reservation.recurrence != null) ..._recurrenceToJson(reservation),
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -50,11 +53,12 @@ class ReservationFirestoreMapper {
         reservation.scheduledAt,
       ),
       'status': _statusToValue(reservation.status),
-      'pickup': _locationToJson(reservation.pickup),
-      'destination': _locationToJson(reservation.destination),
-      'transportType': _transportTypeToJson(reservation.transportType),
+      'pickup': locationToJson(reservation.pickup),
+      'destination': locationToJson(reservation.destination),
+      'transportType': transportTypeToJson(reservation.transportType),
       if (reservation.assignedDriverId != null)
         'assignedDriverId': reservation.assignedDriverId,
+      if (reservation.recurrence != null) ..._recurrenceToJson(reservation),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }
@@ -118,7 +122,7 @@ class ReservationFirestoreMapper {
     );
   }
 
-  Map<String, dynamic> _locationToJson(TripLocation location) {
+  Map<String, dynamic> locationToJson(TripLocation location) {
     return {
       'latitude': location.latitude,
       'longitude': location.longitude,
@@ -134,7 +138,7 @@ class ReservationFirestoreMapper {
     );
   }
 
-  Map<String, dynamic> _transportTypeToJson(
+  Map<String, dynamic> transportTypeToJson(
     TripTransportType transportType,
   ) {
     return {'id': transportType.id, 'name': transportType.name};
@@ -185,5 +189,76 @@ class ReservationFirestoreMapper {
   int _calculateScheduledMinutesLocal(DateTime scheduledAt) {
     final local = scheduledAt.toLocal();
     return local.hour * 60 + local.minute;
+  }
+
+  ReservationRecurrenceMetadata? _mapRecurrence(Map<String, dynamic> json) {
+    final isRecurring = json['isRecurring'] == true;
+    final seriesId = json['recurrenceSeriesId'] as String?;
+    if (!isRecurring && (seriesId == null || seriesId.isEmpty)) {
+      return null;
+    }
+    final seriesName = (json['recurrenceName'] as String?)?.trim();
+    final timeZone = (json['recurrenceTimeZone'] as String?)?.trim();
+    final occurrenceKey = (json['occurrenceKey'] as String?)?.trim();
+    final localDateKey = (json['localDateKey'] as String?)?.trim();
+    final localTime = (json['localTime'] as String?)?.trim();
+    if (seriesId == null ||
+        seriesId.trim().isEmpty ||
+        seriesName == null ||
+        seriesName.isEmpty ||
+        timeZone == null ||
+        timeZone.isEmpty ||
+        occurrenceKey == null ||
+        occurrenceKey.isEmpty ||
+        localDateKey == null ||
+        localDateKey.isEmpty ||
+        localTime == null ||
+        localTime.isEmpty) {
+      return null;
+    }
+    final offsets = _parseIntList(json['reminderOffsetsMinutes']);
+    final daysOfWeek = _parseIntList(json['recurrenceDaysOfWeek']);
+    final notifyAtStart = json['notifyAtStart'] == true;
+    return ReservationRecurrenceMetadata(
+      seriesId: seriesId,
+      seriesName: seriesName,
+      timeZone: timeZone,
+      occurrenceKey: occurrenceKey,
+      localDateKey: localDateKey,
+      localTime: localTime,
+      reminderOffsetsMinutes: offsets,
+      notifyAtStart: notifyAtStart,
+      daysOfWeek: daysOfWeek,
+      startDateLocal: (json['recurrenceStartDateLocal'] as String?)?.trim(),
+      endDateLocal: (json['recurrenceEndDateLocal'] as String?)?.trim(),
+    );
+  }
+
+  Map<String, dynamic> _recurrenceToJson(Reservation reservation) {
+    final recurrence = reservation.recurrence!;
+    return {
+      'isRecurring': true,
+      'recurrenceSeriesId': recurrence.seriesId,
+      'recurrenceName': recurrence.seriesName,
+      'occurrenceKey': recurrence.occurrenceKey,
+      'recurrenceTimeZone': recurrence.timeZone,
+      'localDateKey': recurrence.localDateKey,
+      'localTime': recurrence.localTime,
+      if (recurrence.daysOfWeek.isNotEmpty)
+        'recurrenceDaysOfWeek': recurrence.daysOfWeek,
+      if (recurrence.startDateLocal != null)
+        'recurrenceStartDateLocal': recurrence.startDateLocal,
+      if (recurrence.endDateLocal != null)
+        'recurrenceEndDateLocal': recurrence.endDateLocal,
+      'reminderOffsetsMinutes': recurrence.reminderOffsetsMinutes,
+      'notifyAtStart': recurrence.notifyAtStart,
+    };
+  }
+
+  List<int> _parseIntList(Object? value) {
+    if (value is! List) {
+      return const <int>[];
+    }
+    return value.whereType<num>().map((item) => item.toInt()).toList();
   }
 }

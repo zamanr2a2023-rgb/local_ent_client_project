@@ -43,6 +43,9 @@ class NotificationEventMapper {
       case 'client.trip_completed_charged':
       case 'client_trip_completed_charged':
         return NotificationEventType.clientTripCompletedCharged;
+      case 'client.reservation_reminder':
+      case 'client_reservation_reminder':
+        return NotificationEventType.clientReservationReminder;
     }
 
     return NotificationEventType.unknown;

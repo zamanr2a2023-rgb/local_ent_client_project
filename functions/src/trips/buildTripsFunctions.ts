@@ -25,6 +25,9 @@ import {
   toMetersFromKm,
   type DistanceTierMinor,
 } from "./distanceTierPricing";
+import {
+  buildRecurringReservationFunctions,
+} from "../reservations/buildRecurringReservationFunctions";
 
 let firestore: admin.firestore.Firestore;
 let realtimeDb: admin.database.Database;
@@ -511,6 +514,9 @@ function throwLimitExceededError(details: LimitExceededDetails): never {
 
 export type TripsFunctions = {
   requestTrip: ReturnType<typeof onCall>;
+  createRecurringReservationSeries: ReturnType<typeof onCall>;
+  updateRecurringReservationSeries: ReturnType<typeof onCall>;
+  cancelRecurringReservationSeries: ReturnType<typeof onCall>;
   assignDriverOnTripCreation: ReturnType<typeof onDocumentCreated>;
   syncDriverVehicleAssignment: ReturnType<typeof onDocumentWritten>;
   handleTripStatusUpdates: ReturnType<typeof onDocumentUpdated>;
@@ -527,6 +533,7 @@ export type TripsFunctions = {
   syncDriversPublicVehicle: ReturnType<typeof onDocumentWritten>;
   activateReservationsForDayJob: () => Promise<void>;
   sendScheduledEventNotificationsJob: () => Promise<void>;
+  sendRecurringReservationRemindersJob: () => Promise<void>;
   monitorDriverHeartbeatJob: () => Promise<void>;
   pruneStaleFcmTokensJob: () => Promise<void>;
   sweepDriverAcceptanceTimeoutsJob: () => Promise<void>;
@@ -540,6 +547,11 @@ export function buildTripsFunctions(params: {
   firestore = params.firestore;
   realtimeDb = params.realtimeDb;
   messaging = params.messaging;
+
+  const recurringReservationFunctions = buildRecurringReservationFunctions({
+    firestore,
+    notifyUser,
+  });
 
 const requestTrip = onCall(
   CRITICAL_CALLABLE_RUNTIME_OPTIONS,
@@ -5222,6 +5234,12 @@ async function markTripNoDriversAvailable(
 
 return {
   requestTrip,
+  createRecurringReservationSeries:
+    recurringReservationFunctions.createRecurringReservationSeries,
+  updateRecurringReservationSeries:
+    recurringReservationFunctions.updateRecurringReservationSeries,
+  cancelRecurringReservationSeries:
+    recurringReservationFunctions.cancelRecurringReservationSeries,
   assignDriverOnTripCreation,
   syncDriverVehicleAssignment,
   handleTripStatusUpdates,
@@ -5238,6 +5256,8 @@ return {
   syncDriversPublicVehicle,
   activateReservationsForDayJob,
   sendScheduledEventNotificationsJob,
+  sendRecurringReservationRemindersJob:
+    recurringReservationFunctions.sendRecurringReservationRemindersJob,
   monitorDriverHeartbeatJob,
   pruneStaleFcmTokensJob,
   sweepDriverAcceptanceTimeoutsJob,

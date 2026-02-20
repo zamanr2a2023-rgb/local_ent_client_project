@@ -759,6 +759,28 @@
   "notificationClientTripUnfulfilledNoDriversBody": "Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.",
   "notificationClientTripCompletedTitle": "Viagem concluída",
   "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
+  "notificationClientReservationReminderTitle": "Lembrete de reserva",
+  "notificationClientReservationReminderBeforeBody": "A reserva {seriesName} começa em {minutes} minutos.",
+  "@notificationClientReservationReminderBeforeBody": {
+    "placeholders": {
+      "seriesName": {},
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationClientReservationReminderStartBody": "A reserva {seriesName} começa agora.",
+  "@notificationClientReservationReminderStartBody": {
+    "placeholders": {
+      "seriesName": {}
+    }
+  },
+  "notificationClientReservationReminderGenericBody": "A reserva {seriesName} está prestes a começar.",
+  "@notificationClientReservationReminderGenericBody": {
+    "placeholders": {
+      "seriesName": {}
+    }
+  },
   "notificationGenericTitle": "Atualização da viagem",
   "notificationGenericBody": "Existe uma atualização na sua viagem.",
   "connectivityOfflineTitle": "Sem ligação à internet.",

@@ -19,6 +19,7 @@ class CancelReservation {
       destination: reservation.destination,
       transportType: reservation.transportType,
       assignedDriverId: reservation.assignedDriverId,
+      recurrence: reservation.recurrence,
       createdAt: reservation.createdAt,
       updatedAt: reservation.updatedAt,
     );

@@ -2159,6 +2159,28 @@ class AppLocalizationsPt extends AppLocalizations {
       'A viagem foi concluída e o pagamento foi efetuado.';
 
   @override
+  String get notificationClientReservationReminderTitle =>
+      'Lembrete de reserva';
+
+  @override
+  String notificationClientReservationReminderBeforeBody(
+    Object seriesName,
+    int minutes,
+  ) {
+    return 'A reserva $seriesName começa em $minutes minutos.';
+  }
+
+  @override
+  String notificationClientReservationReminderStartBody(Object seriesName) {
+    return 'A reserva $seriesName começa agora.';
+  }
+
+  @override
+  String notificationClientReservationReminderGenericBody(Object seriesName) {
+    return 'A reserva $seriesName está prestes a começar.';
+  }
+
+  @override
   String get notificationGenericTitle => 'Atualização da viagem';
 
   @override
@@ -4697,6 +4719,28 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get notificationClientTripCompletedBody =>
       'A viagem foi concluída e o pagamento foi efetuado.';
+
+  @override
+  String get notificationClientReservationReminderTitle =>
+      'Lembrete de reserva';
+
+  @override
+  String notificationClientReservationReminderBeforeBody(
+    Object seriesName,
+    int minutes,
+  ) {
+    return 'A reserva $seriesName começa em $minutes minutos.';
+  }
+
+  @override
+  String notificationClientReservationReminderStartBody(Object seriesName) {
+    return 'A reserva $seriesName começa agora.';
+  }
+
+  @override
+  String notificationClientReservationReminderGenericBody(Object seriesName) {
+    return 'A reserva $seriesName está prestes a começar.';
+  }
 
   @override
   String get notificationGenericTitle => 'Atualização da viagem';

@@ -3972,6 +3972,33 @@ abstract class AppLocalizations {
   /// **'A viagem foi concluída e o pagamento foi efetuado.'**
   String get notificationClientTripCompletedBody;
 
+  /// No description provided for @notificationClientReservationReminderTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Lembrete de reserva'**
+  String get notificationClientReservationReminderTitle;
+
+  /// No description provided for @notificationClientReservationReminderBeforeBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A reserva {seriesName} começa em {minutes} minutos.'**
+  String notificationClientReservationReminderBeforeBody(
+    Object seriesName,
+    int minutes,
+  );
+
+  /// No description provided for @notificationClientReservationReminderStartBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A reserva {seriesName} começa agora.'**
+  String notificationClientReservationReminderStartBody(Object seriesName);
+
+  /// No description provided for @notificationClientReservationReminderGenericBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A reserva {seriesName} está prestes a começar.'**
+  String notificationClientReservationReminderGenericBody(Object seriesName);
+
   /// No description provided for @notificationGenericTitle.
   ///
   /// In pt_PT, this message translates to:

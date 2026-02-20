@@ -4,6 +4,7 @@ import { RESERVATION_ACTIVATION_TIMEZONE } from "../shared/constants";
 export type Schedules = {
   activateReservationsForDay: ReturnType<typeof onSchedule>;
   sendScheduledEventNotifications: ReturnType<typeof onSchedule>;
+  sendRecurringReservationReminders: ReturnType<typeof onSchedule>;
   monitorDriverHeartbeat: ReturnType<typeof onSchedule>;
   pruneStaleFcmTokens: ReturnType<typeof onSchedule>;
   sweepDriverAcceptanceTimeouts: ReturnType<typeof onSchedule>;
@@ -12,6 +13,7 @@ export type Schedules = {
 export function buildSchedules(params: {
   activateReservationsForDayJob: () => Promise<void>;
   sendScheduledEventNotificationsJob: () => Promise<void>;
+  sendRecurringReservationRemindersJob: () => Promise<void>;
   monitorDriverHeartbeatJob: () => Promise<void>;
   pruneStaleFcmTokensJob: () => Promise<void>;
   sweepDriverAcceptanceTimeoutsJob: () => Promise<void>;
@@ -19,6 +21,7 @@ export function buildSchedules(params: {
   const {
     activateReservationsForDayJob,
     sendScheduledEventNotificationsJob,
+    sendRecurringReservationRemindersJob,
     monitorDriverHeartbeatJob,
     pruneStaleFcmTokensJob,
     sweepDriverAcceptanceTimeoutsJob,
@@ -41,6 +44,15 @@ export function buildSchedules(params: {
       region: "europe-west1",
     },
     sendScheduledEventNotificationsJob,
+  );
+
+  const sendRecurringReservationReminders = onSchedule(
+    {
+      schedule: "* * * * *",
+      timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+      region: "europe-west1",
+    },
+    sendRecurringReservationRemindersJob,
   );
 
   const monitorDriverHeartbeat = onSchedule(
@@ -73,6 +85,7 @@ export function buildSchedules(params: {
   return {
     activateReservationsForDay,
     sendScheduledEventNotifications,
+    sendRecurringReservationReminders,
     monitorDriverHeartbeat,
     pruneStaleFcmTokens,
     sweepDriverAcceptanceTimeouts,
