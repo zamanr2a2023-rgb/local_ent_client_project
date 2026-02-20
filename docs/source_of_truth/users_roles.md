@@ -20,6 +20,7 @@
 - Sessão via Firebase Auth.
 - Firestore Rules aplicam autorização por papel e ownership.
 - Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
+- Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.
 - Navegação no app é role-based com redireção por destino autenticado.
 

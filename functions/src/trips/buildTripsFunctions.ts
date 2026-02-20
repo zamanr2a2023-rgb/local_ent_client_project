@@ -92,6 +92,13 @@ type DriverStatusSnapshot = {
   isBusy: boolean;
 };
 
+type DriverContactSnapshot = {
+  driverId: string;
+  name: string;
+  phone: string;
+  photoUrl?: string;
+};
+
 function isFirestoreDocumentMissingError(error: unknown): boolean {
   const firestoreError = error as { code?: unknown } | undefined;
   return firestoreError?.code === 5 || firestoreError?.code === "not-found";
@@ -743,12 +750,17 @@ const assignDriverOnTripCreation = onDocumentCreated(
       distanceKm: assignedCandidate.distanceKm,
     });
 
-      const [driverSummary, vehicleSummary] = await Promise.all([
+      const [driverSummary, vehicleSummary, driverContactSnapshot] =
+      await Promise.all([
       fetchDriverSummary(assignedCandidate.id),
       fetchVehicleSummary(assignedCandidate.vehicleId),
+      fetchDriverContactSnapshot(assignedCandidate.id),
     ]);
 
       const tripRef = firestore.doc(`trips/${tripId}`);
+      const driverContactRef = firestore.doc(
+      `trips/${tripId}/driverContactSnapshots/${tripId}`,
+    );
       await firestore.runTransaction(async (transaction) => {
       const freshSnapshot = await transaction.get(tripRef);
       const freshData = freshSnapshot.data();
@@ -785,6 +797,11 @@ const assignDriverOnTripCreation = onDocumentCreated(
         context: "assignDriverOnTripCreation",
       });
       transaction.update(tripRef, tripUpdatePayload);
+      if (driverContactSnapshot) {
+        transaction.set(driverContactRef, driverContactSnapshot, { merge: true });
+      } else {
+        transaction.delete(driverContactRef);
+      }
     });
     } catch (error) {
       operationError = error instanceof Error ? error : new Error("assignment_failed");
@@ -808,21 +825,115 @@ async function fetchDriverSummary(
       return null;
     }
     const data = snapshot.data() ?? {};
-    const name =
-      typeof data.name === "string" ? data.name.trim() : "";
+    const nameCandidates = [
+      data.displayName,
+      data.name,
+      data.initials,
+    ];
+    const name = nameCandidates.find(
+      (value) => typeof value === "string" && value.trim().length > 0,
+    ) as string | undefined;
     const photoUrl =
       typeof data.photoUrl === "string" ? data.photoUrl.trim() : "";
     if (!name && !photoUrl) {
       return null;
     }
     return {
-      ...(name ? { displayName: name } : {}),
+      ...(name ? { displayName: name.trim() } : {}),
       ...(photoUrl ? { photoUrl } : {}),
     };
   } catch (error) {
     logger.warn("Failed to fetch driver summary.", { driverId, error });
     return null;
   }
+}
+
+async function fetchDriverContactSnapshot(
+  driverId: string,
+): Promise<DriverContactSnapshot | null> {
+  try {
+    const [userSnapshot, publicSnapshot] = await Promise.all([
+      firestore.doc(`users/${driverId}`).get(),
+      firestore.doc(`driversPublic/${driverId}`).get(),
+    ]);
+    const userData = userSnapshot.data() ?? {};
+    const publicData = publicSnapshot.data() ?? {};
+
+    const phone = typeof userData.phone === "string" ? userData.phone.trim() : "";
+    if (!phone) {
+      logger.warn("Driver phone unavailable for contact snapshot.", { driverId });
+      return null;
+    }
+
+    const nameCandidates = [
+      publicData.displayName,
+      publicData.initials,
+      userData.name,
+    ];
+    const nameCandidate = nameCandidates.find(
+      (value) => typeof value === "string" && value.trim().length > 0,
+    ) as string | undefined;
+    const name = nameCandidate?.trim() ?? "Motorista";
+
+    const photoCandidates = [publicData.photoUrl, userData.photoUrl];
+    const photoCandidate = photoCandidates.find(
+      (value) => typeof value === "string" && value.trim().length > 0,
+    ) as string | undefined;
+    const photoUrl = photoCandidate?.trim();
+
+    return {
+      driverId,
+      name,
+      phone,
+      ...(photoUrl ? { photoUrl } : {}),
+    };
+  } catch (error) {
+    logger.warn("Failed to build driver contact snapshot.", { driverId, error });
+    return null;
+  }
+}
+
+async function syncTripDriverContactSnapshot(params: {
+  tripId: string;
+  driverId: string | null;
+}): Promise<void> {
+  const { tripId, driverId } = params;
+  const snapshotRef = firestore.doc(
+    `trips/${tripId}/driverContactSnapshots/${tripId}`,
+  );
+  if (!driverId) {
+    try {
+      await snapshotRef.delete();
+    } catch (error) {
+      if (!isFirestoreDocumentMissingError(error)) {
+        logger.warn("Failed to remove trip driver contact snapshot.", {
+          tripId,
+          error,
+        });
+      }
+    }
+    return;
+  }
+  const snapshot = await fetchDriverContactSnapshot(driverId);
+  if (!snapshot) {
+    try {
+      await snapshotRef.delete();
+    } catch (error) {
+      if (!isFirestoreDocumentMissingError(error)) {
+        logger.warn("Failed to cleanup stale trip driver contact snapshot.", {
+          tripId,
+          driverId,
+          error,
+        });
+      }
+    }
+    logger.warn("Trip driver contact snapshot unavailable.", {
+      tripId,
+      driverId,
+    });
+    return;
+  }
+  await snapshotRef.set(snapshot, { merge: true });
 }
 
 async function fetchVehicleSummary(
@@ -955,6 +1066,13 @@ const handleTripStatusUpdates = onDocumentUpdated(
     const assignedDriverId = afterData.assignedDriverId?.toString();
     const previousDriverId = beforeData?.assignedDriverId?.toString();
     const vehicleId = afterData.vehicleId?.toString();
+
+    if (shouldBeActive && assignedDriverId) {
+      await syncTripDriverContactSnapshot({
+        tripId,
+        driverId: assignedDriverId,
+      });
+    }
 
     if (
       beforeStatus !== "NO_DRIVERS_AVAILABLE" &&
@@ -3374,6 +3492,9 @@ async function createTripFromReservation(params: {
   const tripId = firestore.collection("trips").doc().id;
   const reservationRef = firestore.doc(`reservations/${reservationId}`);
   const tripRef = firestore.doc(`trips/${tripId}`);
+  const driverContactRef = firestore.doc(
+    `trips/${tripId}/driverContactSnapshots/${tripId}`,
+  );
   const eventRef = firestore
     .collection("tripEvents")
     .doc(tripId)
@@ -3394,7 +3515,13 @@ async function createTripFromReservation(params: {
     ...tariffSnapshot,
     estimatedTotalMinor,
   };
-  const clientSupport = await fetchClientSupportSnapshot(clientId);
+  const [clientSupport, driverSummary, vehicleSummary, driverContactSnapshot] =
+    await Promise.all([
+      fetchClientSupportSnapshot(clientId),
+      fetchDriverSummary(assignedDriverId),
+      fetchVehicleSummary(vehicleId),
+      fetchDriverContactSnapshot(assignedDriverId),
+    ]);
 
   const tripPayload = buildTripCreatePayload({
     clientId,
@@ -3414,6 +3541,8 @@ async function createTripFromReservation(params: {
     extra: {
       clientSupport,
       reservationId,
+      ...(driverSummary ? { driverSummary } : {}),
+      ...(vehicleSummary ? { vehicleSummary } : {}),
       driverAssignedAt: admin.firestore.FieldValue.serverTimestamp(),
     },
   });
@@ -3466,6 +3595,9 @@ async function createTripFromReservation(params: {
     }
 
     transaction.set(tripRef, tripPayload);
+    if (driverContactSnapshot) {
+      transaction.set(driverContactRef, driverContactSnapshot, { merge: true });
+    }
 
     transaction.set(eventRef, tripEventPayload);
 
@@ -4606,7 +4738,16 @@ async function assignNextDriverForTrip(params: {
     return { attempted: true, failureReason: reason };
   }
 
+  const [driverSummary, vehicleSummary, driverContactSnapshot] =
+    await Promise.all([
+      fetchDriverSummary(assignment.id),
+      fetchVehicleSummary(assignment.vehicleId),
+      fetchDriverContactSnapshot(assignment.id),
+    ]);
   const tripRef = firestore.doc(`trips/${tripId}`);
+  const driverContactRef = firestore.doc(
+    `trips/${tripId}/driverContactSnapshots/${tripId}`,
+  );
   const updated = await firestore.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(tripRef);
     const currentStatus = normalizeTripStatus(snapshot.data()?.status);
@@ -4620,6 +4761,8 @@ async function assignNextDriverForTrip(params: {
     const tripUpdatePayload = {
       assignedDriverId: assignment.id,
       vehicleId: assignment.vehicleId,
+      ...(driverSummary ? { driverSummary } : {}),
+      ...(vehicleSummary ? { vehicleSummary } : {}),
       status: "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
       statusEnteredAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -4631,6 +4774,11 @@ async function assignNextDriverForTrip(params: {
       context: "assignNextDriverForTrip",
     });
     transaction.update(tripRef, tripUpdatePayload);
+    if (driverContactSnapshot) {
+      transaction.set(driverContactRef, driverContactSnapshot, { merge: true });
+    } else {
+      transaction.delete(driverContactRef);
+    }
     return true;
   });
   if (!updated) {

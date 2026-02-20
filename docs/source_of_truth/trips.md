@@ -82,7 +82,9 @@
   - write de `meteringSnapshot` não pode alterar outros campos do documento.
 - `trips/{tripId}/driverContactSnapshots/{snapshotId}`:
   - leitura permitida para participantes da viagem (`client`/`driver`) e operações (`manager`/`admin`);
-  - escrita reservada a `admin`.
+  - escrita reservada a `admin`;
+  - snapshot é criado/atualizado automaticamente pelo backend quando há atribuição inicial de motorista, reatribuição (`driverDeclined`) e ativação de reserva para viagem;
+  - `snapshotId` canónico é o próprio `tripId`.
 
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
