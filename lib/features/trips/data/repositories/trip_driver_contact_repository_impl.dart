@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/validation/firestore_schema_validation_exception.dart';
 import '../../domain/entities/trip_driver_contact.dart';
 import '../../domain/repositories/trip_driver_contact_repository.dart';
 import '../mappers/trip_driver_contact_snapshot_firestore_mapper.dart';
@@ -28,6 +29,8 @@ class TripDriverContactRepositoryImpl implements TripDriverContactRepository {
         );
       }
       return contact;
+    } on FirestoreSchemaValidationException {
+      rethrow;
     } catch (error) {
       developer.log(
         'Erro ao obter snapshot de contacto para $tripId: $error',

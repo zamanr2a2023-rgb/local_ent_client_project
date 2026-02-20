@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/validation/firestore_schema_validation_exception.dart';
 import '../../domain/entities/pricing_schedule.dart';
 import '../../domain/repositories/pricing_schedule_repository.dart';
 import '../mappers/pricing_schedule_firestore_mapper.dart';
@@ -28,6 +29,8 @@ class PricingScheduleRepositoryImpl implements PricingScheduleRepository {
         );
       }
       return schedules;
+    } on FirestoreSchemaValidationException {
+      rethrow;
     } catch (error) {
       developer.log(
         'Erro ao obter horários de preço: $error',

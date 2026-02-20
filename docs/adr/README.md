@@ -15,4 +15,4 @@
 - `docs/adr/0013-centralized-feature-flags-source.md` - Origem única para flags de produto com DI partilhada e remoção de flags locais por ecrã.
 - `docs/adr/0014-configurable-event-reminder-offsets.md` - Reminders de eventos administrativos configuráveis por offsets canónicos.
 - `docs/adr/0015-reports-query-filter-contract.md` - Contrato de filtros de relatórios no domínio para consistência entre tabela e CSV.
-- `docs/adr/0014-configurable-event-reminder-offsets.md` - Contrato de reminders por evento com offsets configuráveis e deduplicação por offset enviado.
+- `docs/adr/0016-firestore-strict-read-validation.md` - Política de validação estrita em leitura Firestore sem compatibilidade legada de schema.

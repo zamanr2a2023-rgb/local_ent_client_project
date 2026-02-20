@@ -79,7 +79,6 @@ import '../../domain/usecases/watch_incoming_trip_for_driver.dart';
 import '../../domain/usecases/watch_trip_by_id.dart';
 import '../../../../core/time/providers/clock_provider.dart';
 import '../../../../core/services/providers/connectivity_service_provider.dart';
-import '../../../auth/application/providers/user_profile_domain_providers.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
   throw UnimplementedError('TripsRepository deve ser fornecido.');
@@ -212,10 +211,7 @@ final getTripStatusTimerProvider = Provider<GetTripStatusTimer>((ref) {
 });
 
 final getTripDriverContactProvider = Provider<GetTripDriverContact>((ref) {
-  return GetTripDriverContact(
-    ref.watch(tripDriverContactRepositoryProvider),
-    ref.watch(userProfileRepositoryProvider),
-  );
+  return GetTripDriverContact(ref.watch(tripDriverContactRepositoryProvider));
 });
 
 final openTripPickupNavigationProvider = Provider<OpenTripPickupNavigation>((
@@ -457,8 +453,6 @@ final submitTripRatingProvider = Provider<SubmitTripRating>((ref) {
 final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
   return TransitionTripState(
     ref.watch(tripRepositoryProvider),
-    ref.watch(tripEventRepositoryProvider),
-    ref.watch(tripIdGeneratorProvider),
     const TripStateMachine(),
   );
 });

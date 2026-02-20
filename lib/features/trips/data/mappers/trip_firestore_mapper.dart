@@ -176,7 +176,7 @@ class TripFirestoreMapper {
 
   TripRating? _mapRating(Object? value) {
     if (value is Map) {
-      final stars = value['stars'] as int? ?? 0;
+      final stars = _parseIntegerLikeOrZero(value['stars']);
       if (stars <= 0) {
         return null;
       }
@@ -362,20 +362,22 @@ class TripFirestoreMapper {
     if (value is! Map) {
       return null;
     }
-    final baseMinor = value['baseMinor'] as int? ?? 0;
-    final distanceMinor = value['distanceMinor'] as int? ?? 0;
-    final timeMinor = value['timeMinor'] as int? ?? 0;
-    final waitMinor = value['waitMinor'] as int? ?? 0;
-    final penaltiesMinor = value['penaltiesMinor'] as int? ?? 0;
-    final surchargeMinor = value['surchargeMinor'] as int? ?? 0;
-    final subtotalMinor = value['subtotalMinor'] as int? ?? 0;
-    final discountMinor = value['discountMinor'] as int? ?? 0;
+    final baseMinor = _parseIntegerLikeOrZero(value['baseMinor']);
+    final distanceMinor = _parseIntegerLikeOrZero(value['distanceMinor']);
+    final timeMinor = _parseIntegerLikeOrZero(value['timeMinor']);
+    final waitMinor = _parseIntegerLikeOrZero(value['waitMinor']);
+    final penaltiesMinor = _parseIntegerLikeOrZero(value['penaltiesMinor']);
+    final surchargeMinor = _parseIntegerLikeOrZero(value['surchargeMinor']);
+    final subtotalMinor = _parseIntegerLikeOrZero(value['subtotalMinor']);
+    final discountMinor = _parseIntegerLikeOrZero(value['discountMinor']);
     final multiplierValue = (value['multiplierValue'] as num?)?.toDouble() ?? 1;
-    final multiplierChargeMinor = value['multiplierChargeMinor'] as int? ?? 0;
-    final totalMinor = value['totalMinor'] as int? ?? 0;
+    final multiplierChargeMinor = _parseIntegerLikeOrZero(
+      value['multiplierChargeMinor'],
+    );
+    final totalMinor = _parseIntegerLikeOrZero(value['totalMinor']);
     final totalDistanceKm = (value['totalDistanceKm'] as num?)?.toDouble() ?? 0;
-    final totalMinutes = value['totalMinutes'] as int? ?? 0;
-    final totalWaitMinutes = value['totalWaitMinutes'] as int? ?? 0;
+    final totalMinutes = _parseIntegerLikeOrZero(value['totalMinutes']);
+    final totalWaitMinutes = _parseIntegerLikeOrZero(value['totalWaitMinutes']);
     final hasMeteringData = value['hasMeteringData'] as bool? ?? false;
     final discountBreakdown = _mapDiscountBreakdown(value['discountBreakdown']);
     return TripReceipt(
@@ -492,14 +494,41 @@ class TripFirestoreMapper {
           ?.toDouble(),
       discountPercentByDistance: (value['discountPercentByDistance'] as num?)
           ?.toDouble(),
-      discountFixedMinor: value['discountFixedMinor'] as int?,
-      discountGlobalMinor: value['discountGlobalMinor'] as int? ?? 0,
-      discountTimeMinor: value['discountTimeMinor'] as int? ?? 0,
-      discountDistanceMinor: value['discountDistanceMinor'] as int? ?? 0,
-      discountFixedMinorApplied:
-          value['discountFixedMinorApplied'] as int? ?? 0,
-      discountTotalMinor: value['discountTotalMinor'] as int? ?? 0,
+      discountFixedMinor: _parseOptionalIntegerLike(
+        value['discountFixedMinor'],
+      ),
+      discountGlobalMinor: _parseIntegerLikeOrZero(
+        value['discountGlobalMinor'],
+      ),
+      discountTimeMinor: _parseIntegerLikeOrZero(value['discountTimeMinor']),
+      discountDistanceMinor: _parseIntegerLikeOrZero(
+        value['discountDistanceMinor'],
+      ),
+      discountFixedMinorApplied: _parseIntegerLikeOrZero(
+        value['discountFixedMinorApplied'],
+      ),
+      discountTotalMinor: _parseIntegerLikeOrZero(value['discountTotalMinor']),
     );
+  }
+
+  int? _parseOptionalIntegerLike(Object? value) {
+    if (value == null) {
+      return null;
+    }
+    if (value is int) {
+      return value;
+    }
+    if (value is num && value.isFinite) {
+      final asInt = value.toInt();
+      if (value == asInt.toDouble()) {
+        return asInt;
+      }
+    }
+    return null;
+  }
+
+  int _parseIntegerLikeOrZero(Object? value) {
+    return _parseOptionalIntegerLike(value) ?? 0;
   }
 
   Map<String, dynamic> _locationToJson(TripLocation location) {
@@ -715,9 +744,6 @@ class TripFirestoreMapper {
     }
     if (value is DateTime) {
       return value;
-    }
-    if (value is String) {
-      return DateTime.tryParse(value);
     }
     return null;
   }

@@ -202,16 +202,11 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     return _BalanceSnapshot(
       clientId: id,
       balance: Money.fromJson(
-        json['balance'] ??
-            {'amountMinor': 0, 'currency': CurrencyCode.eur.code},
+        json['balance'],
         fieldName: 'balance',
       ),
       debtLimit: Money.fromJson(
-        json['debtLimit'] ??
-            {
-              'amountMinor': _defaultDebtLimitMinor,
-              'currency': CurrencyCode.eur.code,
-            },
+        json['debtLimit'],
         fieldName: 'debtLimit',
       ),
     );

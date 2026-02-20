@@ -71,7 +71,20 @@
   - Endpoints com guard explícito de eventos processados:
     - `transitionTripState`, `cancelTrip`, `requestTripExtension`, `respondTripExtension`.
     - `handleTripFinancialAction` para `propose_surcharge` e `respond_surcharge`.
-    - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
+  - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
+
+## Regras de escrita/leitura do cliente e motorista em Firestore
+- `trips/{tripId}`:
+  - cliente **não** pode alterar estado operacional da viagem por write direto;
+  - cliente pode submeter avaliação (`rating`) por update direto **apenas uma vez** quando a viagem está em `completed` ou `chargeApplied`;
+  - update permitido limita campos alterados a `rating` e `updatedAt`.
+  - motorista pode atualizar apenas `meteringSnapshot` por write direto quando é o motorista atribuído e o estado da viagem está entre `driverArrived` e `chargeApplied`;
+  - write de `meteringSnapshot` não pode alterar outros campos do documento.
+- `trips/{tripId}/driverContactSnapshots/{snapshotId}`:
+  - leitura permitida para participantes da viagem (`client`/`driver`) e operações (`manager`/`admin`);
+  - escrita reservada a `admin`;
+  - snapshot é criado/atualizado automaticamente pelo backend quando há atribuição inicial de motorista, reatribuição (`driverDeclined`) e ativação de reserva para viagem;
+  - `snapshotId` canónico é o próprio `tripId`.
 
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
@@ -100,11 +113,19 @@
   - persiste o estado final em `trips/{tripId}`;
   - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
   - dispara alerta operacional para utilizadores com papel `manager`.
+- A seleção de motorista em `REQUESTED`/reassign:
+  - tenta raios progressivos (`12km` → `24km` → `40km`);
+  - se não houver elegíveis num raio, expande para o próximo;
+  - no esgotamento, grava `unfulfilledReason` explícito (ex.: `no_locations_within_40km`, `no_available_drivers_near_pickup_within_40km`, `no_vehicle_assignment_for_nearby_drivers`, `nearby_drivers_busy`).
 
 ## Observabilidade operacional de recusa de motorista
 - A recusa do motorista é canonicamente representada por evento `tripEvents` com `toState=driverDeclined`.
 - Admin e manager consultam essas recusas no detalhe operacional da viagem (timeline operacional).
 - A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
+
+## Timeline do cliente
+- A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
+- Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`

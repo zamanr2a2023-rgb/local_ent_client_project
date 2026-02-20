@@ -9,6 +9,7 @@
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
     "seed:mvp": "node scripts/seed_mvp.js",
+    "seed:reset:basic": "node scripts/reset_seed_basic.js",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log"
   },

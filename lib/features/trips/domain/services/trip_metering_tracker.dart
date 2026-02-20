@@ -40,6 +40,7 @@ class TripMeteringTracker {
   DateTime? _lastPersistedSnapshotAt;
   bool _isPersisting = false;
   bool _isFinalizing = false;
+  bool _meteringWriteBlockedByPermissions = false;
 
   void handleTripUpdate({required Trip? trip, required String? actorId}) {
     if (trip == null) {
@@ -300,7 +301,7 @@ class TripMeteringTracker {
   }
 
   void _persistSnapshotSafely() {
-    if (_isPersisting) {
+    if (_isPersisting || _meteringWriteBlockedByPermissions) {
       return;
     }
     unawaited(_persistSnapshot());
@@ -363,13 +364,14 @@ class TripMeteringTracker {
         'Erro ao atualizar medição da viagem ${trip.id}: $error',
         name: 'TripMeteringTracker',
       );
+      _handleMeteringWriteFailure(error, trip.id);
     } finally {
       _isPersisting = false;
     }
   }
 
   void _persistFinalSnapshotIfNeeded(Trip trip) {
-    if (_isFinalizing) {
+    if (_isFinalizing || _meteringWriteBlockedByPermissions) {
       return;
     }
     final existing = trip.meteringSnapshot;
@@ -435,10 +437,34 @@ class TripMeteringTracker {
             'Erro ao persistir metering final ${trip.id}: $error',
             name: 'TripMeteringTracker',
           );
+          _handleMeteringWriteFailure(error, trip.id);
         })
         .whenComplete(() {
           _isFinalizing = false;
         });
+  }
+
+  void _handleMeteringWriteFailure(Object? error, String tripId) {
+    if (!_isPermissionDeniedError(error)) {
+      return;
+    }
+    if (_meteringWriteBlockedByPermissions) {
+      return;
+    }
+    _meteringWriteBlockedByPermissions = true;
+    developer.log(
+      'CRITICAL: writes de metering bloqueadas por regras para $tripId. '
+      'A desativar novas tentativas para evitar backlog local.',
+      name: 'TripMeteringTracker',
+      level: 1000,
+    );
+  }
+
+  bool _isPermissionDeniedError(Object? error) {
+    if (error == null) {
+      return false;
+    }
+    return error.toString().toLowerCase().contains('permission-denied');
   }
 
   int _computeWaitMinutes(DateTime now) {
@@ -571,6 +597,7 @@ class TripMeteringTracker {
     _lastPersistedSnapshotAt = null;
     _isPersisting = false;
     _isFinalizing = false;
+    _meteringWriteBlockedByPermissions = false;
   }
 
   void _cancelExtensionTimer() {

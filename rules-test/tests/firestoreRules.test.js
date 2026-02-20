@@ -391,6 +391,88 @@ test('bloqueia updates diretos de condutor em trips e mantém admin autorizado',
   );
 });
 
+test('permite update de meteringSnapshot apenas ao condutor atribuído e em estados permitidos', async () => {
+  const otherDriver = { uid: 'driver-2', role: 'driver' };
+
+  await Promise.all([
+    seedRole(roleFixtures.client),
+    seedRole(roleFixtures.driver),
+    seedRole(otherDriver)
+  ]);
+
+  await seedDocument(
+    testEnv,
+    ['trips', 'trip-metering-allowed'],
+    buildTripFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+      status: 'DRIVER_ARRIVED'
+    })
+  );
+
+  await seedDocument(
+    testEnv,
+    ['trips', 'trip-metering-blocked-state'],
+    buildTripFixture({
+      clientId: roleFixtures.client.uid,
+      assignedDriverId: roleFixtures.driver.uid,
+      status: 'DRIVER_EN_ROUTE'
+    })
+  );
+
+  const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
+  const otherDriverDb = getAuthedFirestore(testEnv, otherDriver);
+
+  await assertSucceeds(
+    updateDoc(doc(driverDb, 'trips', 'trip-metering-allowed'), {
+      meteringSnapshot: {
+        totalMinutes: 3,
+        totalWaitMinutes: 1,
+        totalDistanceKm: 0.8,
+        estimatedCostMinor: 540,
+        lastUpdatedAt: serverTimestamp()
+      }
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(driverDb, 'trips', 'trip-metering-allowed'), {
+      meteringSnapshot: {
+        totalMinutes: 4,
+        totalWaitMinutes: 1,
+        totalDistanceKm: 1.1,
+        estimatedCostMinor: 620,
+        lastUpdatedAt: serverTimestamp()
+      },
+      updatedAt: serverTimestamp()
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(driverDb, 'trips', 'trip-metering-blocked-state'), {
+      meteringSnapshot: {
+        totalMinutes: 1,
+        totalWaitMinutes: 0,
+        totalDistanceKm: 0.2,
+        estimatedCostMinor: 120,
+        lastUpdatedAt: serverTimestamp()
+      }
+    })
+  );
+
+  await assertFails(
+    updateDoc(doc(otherDriverDb, 'trips', 'trip-metering-allowed'), {
+      meteringSnapshot: {
+        totalMinutes: 2,
+        totalWaitMinutes: 0,
+        totalDistanceKm: 0.5,
+        estimatedCostMinor: 300,
+        lastUpdatedAt: serverTimestamp()
+      }
+    })
+  );
+});
+
 test('manager pode gerir estado operacional de condutor e viatura sem alterar roles', async () => {
   await Promise.all([
     seedRole(roleFixtures.manager),

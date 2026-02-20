@@ -7,6 +7,7 @@
 - Localização do motorista em RTDB `driverLocations/{driverId}`.
 - Presença do motorista em RTDB `driverPresence/{driverId}`.
 - Entidade de domínio de localização no app: `DriverLocation`.
+- `driverStatus/{driverId}` no Firestore usa schema estrito para campos operacionais (`isAvailable`, `isActive`, `availabilityEnabled`, `updatedAt`).
 
 ## Workflow canónico
 1. Driver inicia sessão operacional e ativa partilha de localização.
@@ -16,10 +17,12 @@
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por 120 segundos por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.
 5. Backend usa localização/presença para atribuição e monitorização de heartbeat.
+6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
 - Localização stale pode excluir motorista de atribuições automáticas.
+- Janela stale canónica de localização RTDB para matching: `180s`.
 - Heartbeat stale em Firestore é avaliado com margem operacional superior ao throttling do app para evitar falsos positivos de offline.
 - Encerramento de sessão remove/atualiza presença para evitar falso disponível.
 - Paths RTDB canónicos (`driverLocations/{driverId}` e `driverPresence/{driverId}`) e contrato de `onDisconnect` mantêm-se.
@@ -38,6 +41,7 @@
 - Permissão de localização negada no dispositivo.
 - Falha de stream de localização ou conectividade.
 - Dados stale e inconsistentes entre presença e estado real da viagem.
+- Documento `driverStatus` inválido é tratado como erro explícito (sem coerção de tipos legados).
 
 ## Fora de escopo
 - Replaying histórico avançado de trajetos para analytics.
@@ -53,3 +57,4 @@
 - `functions/src/trips/buildTripsFunctions.ts` (despacho por localização RTDB)
 - `functions/src/drivers/buildDriversFunctions.ts` (monitorização heartbeat/sync público)
 - `functions/src/index.ts` (composition root/export surface)
+- `docs/adr/0016-firestore-strict-read-validation.md`
