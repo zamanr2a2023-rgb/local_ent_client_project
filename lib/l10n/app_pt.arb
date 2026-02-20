@@ -583,6 +583,7 @@
   "forgotPasswordLoading": "A enviar pedido de reposição...",
   "forgotPasswordErrorMissingEmail": "Indique o seu email para continuar.",
   "forgotPasswordErrorGeneric": "Não foi possível enviar o pedido. Tente novamente.",
+  "forgotPasswordRequestSentNotice": "Se o email existir, enviámos um link para repor a palavra-passe.",
   "clientTripCurrentTitle": "Viagem em curso",
   "clientTripCurrentEmptyTitle": "Sem viagem ativa",
   "clientTripCurrentEmptyDescription": "Assim que iniciares uma viagem, vais poder acompanhá-la aqui.",

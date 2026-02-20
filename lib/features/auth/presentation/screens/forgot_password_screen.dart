@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../models/forgot_password_navigation_args.dart';
 import '../providers/auth_form_state.dart';
 import '../providers/forgot_password_form_controller.dart';
 
@@ -21,17 +22,40 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   late final TextEditingController _emailController;
+  bool _didApplyPrefill = false;
 
   @override
   void initState() {
     super.initState();
     _emailController = TextEditingController();
+    ref.read(forgotPasswordFormControllerProvider.notifier).reset();
   }
 
   @override
   void dispose() {
     _emailController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didApplyPrefill) {
+      return;
+    }
+    _didApplyPrefill = true;
+    final args =
+        ModalRoute.of(context)?.settings.arguments
+            as ForgotPasswordNavigationArgs?;
+    final prefilledEmail = args?.prefilledEmail.trim();
+    if (prefilledEmail == null || prefilledEmail.isEmpty) {
+      return;
+    }
+    developer.log(
+      'A aplicar prefill do email no ecrã de recuperação.',
+      name: 'ForgotPasswordScreen',
+    );
+    _emailController.text = prefilledEmail;
   }
 
   InputDecoration _inputDecoration(String label) {
@@ -61,6 +85,24 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       forgotPasswordFormControllerProvider.notifier,
     );
     final isLoading = formState.isLoading;
+    ref.listen<AuthFormState>(forgotPasswordFormControllerProvider, (
+      previous,
+      next,
+    ) {
+      if (previous?.status == AuthFormStatus.success ||
+          next.status != AuthFormStatus.success) {
+        return;
+      }
+      if (!mounted) {
+        return;
+      }
+      developer.log(
+        'Recuperação concluída com sucesso. A regressar ao login.',
+        name: 'ForgotPasswordScreen',
+      );
+      formController.reset();
+      Navigator.of(context).pop(true);
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,

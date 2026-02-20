@@ -83,7 +83,24 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> sendPasswordResetEmail({required String email}) async {
     developer.log('A enviar email de recuperação.', name: 'AuthRepositoryImpl');
-    await _authService.sendPasswordResetEmail(email: email);
+    try {
+      await _authService.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (error, stackTrace) {
+      if (error.code == 'user-not-found') {
+        developer.log(
+          'Pedido de recuperação normalizado como sucesso para evitar enumeração de contas.',
+          name: 'AuthRepositoryImpl',
+        );
+        return;
+      }
+      developer.log(
+        'Falha ao enviar email de recuperação.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
   }
 
   Future<AuthStatus> _mapUserToStatus(User? user) async {

@@ -3258,6 +3258,12 @@ abstract class AppLocalizations {
   /// **'Não foi possível enviar o pedido. Tente novamente.'**
   String get forgotPasswordErrorGeneric;
 
+  /// No description provided for @forgotPasswordRequestSentNotice.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Se o email existir, enviámos um link para repor a palavra-passe.'**
+  String get forgotPasswordRequestSentNotice;
+
   /// No description provided for @clientTripCurrentTitle.
   ///
   /// In pt_PT, this message translates to:
