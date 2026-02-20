@@ -512,6 +512,10 @@ class _IncomingTripCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onDecline,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    side: const BorderSide(color: AppColors.error),
+                  ),
                   child: Text(l10n.driverIncomingRequestDecline),
                 ),
               ),
@@ -519,6 +523,10 @@ class _IncomingTripCard extends StatelessWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: onAccept,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: AppColors.surface,
+                  ),
                   child: Text(l10n.driverIncomingRequestAccept),
                 ),
               ),

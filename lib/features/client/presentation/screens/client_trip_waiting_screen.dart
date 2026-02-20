@@ -16,6 +16,7 @@ import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
+import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_request_cancellation_provider.dart';
@@ -88,6 +89,7 @@ class _ClientTripWaitingScreenState
       trip?.state,
       isAwaitingAssignment,
     );
+    final timerMessage = _timerMessage(trip);
     final driverContactState = _watchDriverContact(trip);
     final vehicleState = _watchVehicle(trip);
     final driverInfo = _buildDriverInfo(
@@ -115,6 +117,14 @@ class _ClientTripWaitingScreenState
                 style: AppTypography.body,
                 textAlign: TextAlign.center,
               ),
+              if (timerMessage != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  timerMessage,
+                  style: AppTypography.caption,
+                  textAlign: TextAlign.center,
+                ),
+              ],
               if (driverInfo != null) ...[
                 const SizedBox(height: AppSpacing.s16),
                 driverInfo,
@@ -162,6 +172,48 @@ class _ClientTripWaitingScreenState
       return l10n.tripRequestPendingDriver;
     }
     return l10n.tripRequestWaitingUpdate;
+  }
+
+  String? _timerMessage(Trip? trip) {
+    if (trip == null || !_supportsTripStatusTimer(trip.state)) {
+      return null;
+    }
+    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
+    return timerAsync.when(
+      data: (timer) {
+        final totalSeconds = timer.value.inSeconds;
+        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+        final suffix = timer.mode.name == 'countdown'
+            ? 'restante'
+            : 'decorrido';
+        return '$minutes:$seconds · $suffix';
+      },
+      loading: () => 'A carregar temporizador…',
+      error: (error, stackTrace) => 'Temporizador indisponível.',
+    );
+  }
+
+  bool _supportsTripStatusTimer(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+        return true;
+      case TripState.driverDeclined:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+        return false;
+    }
   }
 
   void _startWatchingTrip(String tripId) {

@@ -33,6 +33,7 @@ import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
+import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/client_active_trip_provider.dart';
@@ -309,7 +310,7 @@ class _TripBody extends ConsumerWidget {
 
     return Column(
       children: [
-        _StatusBanner(statusLabel: statusLabel),
+        _StatusBanner(statusLabel: statusLabel, trip: trip),
         Expanded(
           child: Stack(
             children: [
@@ -1347,13 +1348,32 @@ class _InfoMetric extends StatelessWidget {
   }
 }
 
-class _StatusBanner extends StatelessWidget {
-  const _StatusBanner({required this.statusLabel});
+class _StatusBanner extends ConsumerWidget {
+  const _StatusBanner({required this.statusLabel, required this.trip});
 
   final String statusLabel;
+  final Trip trip;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    String? timerLabel;
+    if (_supportsTripStatusTimer(trip.state)) {
+      final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
+      timerLabel = timerAsync.when(
+        data: (timer) {
+          final totalSeconds = timer.value.inSeconds;
+          final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+          final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+          final suffix = timer.mode.name == 'countdown'
+              ? 'restante'
+              : 'decorrido';
+          return '$minutes:$seconds · $suffix';
+        },
+        loading: () => 'A carregar temporizador…',
+        error: (error, stackTrace) => 'Temporizador indisponível.',
+      );
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -1368,9 +1388,35 @@ class _StatusBanner extends StatelessWidget {
             statusLabel,
             style: AppTypography.title.copyWith(color: AppColors.brand),
           ),
+          if (timerLabel != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            Text(timerLabel, style: AppTypography.caption),
+          ],
         ],
       ),
     );
+  }
+
+  bool _supportsTripStatusTimer(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+        return true;
+      case TripState.driverDeclined:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+        return false;
+    }
   }
 }
 
