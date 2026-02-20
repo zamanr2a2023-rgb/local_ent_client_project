@@ -62,6 +62,7 @@
 ## Contratos críticos (callables)
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.
+  - aceita `tripData.pricingSnapshot.distanceTiers` (faixas em metros) e persiste no snapshot da viagem.
 - `cancelTrip`:
   - exige `fee: Money`.
   - `feeMinor` é rejeitado.
@@ -97,11 +98,14 @@
 - `trips.cancellation.fee` é `Money`.
 - `trips.manualSurcharge.amount` é `Money`.
 - `balance_adjustments.delta` é `Money`.
+- `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
+- `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
 
 ## Autoridade de decisão
 - Backend é autoridade em elegibilidade e débito.
 - Pre-check no cliente é apenas informativo.
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
+- Cobrança final usa sempre o `pricingSnapshot` da viagem (não a tarifa corrente) para evitar drift após alterações de tarifário.
 
 ## Runtime de Callables (custos/latência)
 - Endpoints críticos e não críticos usam `minInstances: 0` para eliminar custo base reservado:

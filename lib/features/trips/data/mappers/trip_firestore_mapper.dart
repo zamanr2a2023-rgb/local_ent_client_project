@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_extension_request.dart';
 import '../../domain/entities/trip_extension_status.dart';
@@ -192,9 +193,17 @@ class TripFirestoreMapper {
 
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {
     final map = _requireMap(value, 'pricingSnapshot');
+    final perKm = Money.fromJson(
+      map['perKm'],
+      fieldName: 'pricingSnapshot.perKm',
+    );
+    final distanceTiers = _mapDistanceTiers(
+      map['distanceTiers'],
+      fallbackPerKm: perKm,
+    );
     return TripPricingSnapshot(
       base: Money.fromJson(map['base'], fieldName: 'pricingSnapshot.base'),
-      perKm: Money.fromJson(map['perKm'], fieldName: 'pricingSnapshot.perKm'),
+      perKm: perKm,
       perMinute: Money.fromJson(
         map['perMinute'],
         fieldName: 'pricingSnapshot.perMinute',
@@ -203,6 +212,7 @@ class TripFirestoreMapper {
         map['perWaitMinute'],
         fieldName: 'pricingSnapshot.perWaitMinute',
       ),
+      distanceTiers: distanceTiers,
       lateCancellationFee: Money.fromJson(
         map['lateCancellationFee'],
         fieldName: 'pricingSnapshot.lateCancellationFee',
@@ -213,6 +223,8 @@ class TripFirestoreMapper {
       ),
       appliedMultiplierId: map['appliedMultiplierId'] as String?,
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
+      tariffId: map['tariffId'] as String?,
+      tariffUpdatedAt: _mapDate(map['tariffUpdatedAt']),
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
       multipliers: _mapMultipliers(map['multipliers']),
@@ -322,11 +334,15 @@ class TripFirestoreMapper {
       'perKm': snapshot.perKm.toJson(),
       'perMinute': snapshot.perMinute.toJson(),
       'perWaitMinute': snapshot.perWaitMinute.toJson(),
+      'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
       'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
       'noShowFee': snapshot.noShowFee.toJson(),
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
+      if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
+      if (snapshot.tariffUpdatedAt != null)
+        'tariffUpdatedAt': snapshot.tariffUpdatedAt,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
@@ -424,6 +440,78 @@ class TripFirestoreMapper {
       if (payment.failedAt != null)
         'paymentFailedAt': Timestamp.fromDate(payment.failedAt!),
     };
+  }
+
+  List<TariffDistanceTier> _mapDistanceTiers(
+    Object? value, {
+    required Money fallbackPerKm,
+  }) {
+    if (value is! List) {
+      return [
+        TariffDistanceTier(
+          startMetersInclusive: 0,
+          endMetersExclusive: null,
+          perKm: fallbackPerKm,
+        ),
+      ];
+    }
+    final tiers = <TariffDistanceTier>[];
+    for (final entry in value) {
+      if (entry is! Map) {
+        continue;
+      }
+      final map = Map<String, dynamic>.from(entry);
+      final start = map['startMetersInclusive'] as int?;
+      if (start == null) {
+        continue;
+      }
+      final end = map['endMetersExclusive'] as int?;
+      if (end != null && end <= start) {
+        continue;
+      }
+      try {
+        tiers.add(
+          TariffDistanceTier(
+            startMetersInclusive: start,
+            endMetersExclusive: end,
+            perKm: Money.fromJson(
+              map['perKm'],
+              fieldName: 'pricingSnapshot.distanceTiers.perKm',
+            ),
+          ),
+        );
+      } catch (_) {
+        continue;
+      }
+    }
+    if (tiers.isEmpty) {
+      return [
+        TariffDistanceTier(
+          startMetersInclusive: 0,
+          endMetersExclusive: null,
+          perKm: fallbackPerKm,
+        ),
+      ];
+    }
+    tiers.sort(
+      (a, b) => a.startMetersInclusive.compareTo(b.startMetersInclusive),
+    );
+    return tiers;
+  }
+
+  List<Map<String, dynamic>> _distanceTiersToJson(
+    List<TariffDistanceTier> tiers,
+  ) {
+    return tiers
+        .map((tier) {
+          return {
+            'startMetersInclusive': tier.startMetersInclusive,
+            if (tier.endMetersExclusive != null)
+              'endMetersExclusive': tier.endMetersExclusive,
+            'perKm': tier.perKm.toJson(),
+          };
+        })
+        .toList(growable: false);
   }
 
   TripPaymentStatus _mapPaymentStatus(Object? value) {

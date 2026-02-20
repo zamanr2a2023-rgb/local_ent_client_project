@@ -422,6 +422,28 @@
   "adminTariffsBaseSectionTitle": "Tarifas base",
   "adminTariffsBaseSectionDescription": "Defina os valores base cobrados na viagem.",
   "adminTariffsBaseFeeLabel": "Preço mínimo da viagem (cêntimos)",
+  "adminTariffsDistanceTiersSectionTitle": "Faixas de preço por km",
+  "adminTariffsDistanceTiersSectionDescription": "Configure entre 1 e 5 faixas contínuas. O fim da última faixa é aberto.",
+  "adminTariffsDistanceTierCountLabel": "Número de faixas",
+  "adminTariffsDistanceTierEndKmLabel": "Fim da faixa (km)",
+  "adminTariffsDistanceTierLabel": "Faixa {index}",
+  "@adminTariffsDistanceTierLabel": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "adminTariffsDistanceTierStartHint": "Início da faixa: {startKm} km",
+  "@adminTariffsDistanceTierStartHint": {
+    "placeholders": {
+      "startKm": {}
+    }
+  },
+  "adminTariffsDistanceTierOpenRange": "Faixa aberta a partir de {startKm} km",
+  "@adminTariffsDistanceTierOpenRange": {
+    "placeholders": {
+      "startKm": {}
+    }
+  },
   "adminTariffsPerKmFeeLabel": "Preço por km (cêntimos)",
   "adminTariffsPerMinFeeLabel": "Preço por minuto (cêntimos)",
   "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera (cêntimos)",
@@ -531,6 +553,7 @@
   "adminAuditFieldPerKm": "Preço por km",
   "adminAuditFieldPerMinute": "Preço por minuto",
   "adminAuditFieldPerWaitMinute": "Preço por minuto de espera",
+  "adminAuditFieldDistanceTiers": "Faixas de preço por km",
   "adminAuditFieldLateCancellation": "Penalização por cancelamento tardio",
   "adminAuditFieldNoShow": "Penalização por não comparência",
   "adminAuditFieldMultiplierRules": "Regras de multiplicador",

@@ -1,3 +1,4 @@
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
@@ -9,6 +10,7 @@ import {
 
 export type AdminFunctions = {
   adminDeleteUser: ReturnType<typeof onCall>;
+  syncPublicTariffFromAdmin: ReturnType<typeof onDocumentWritten>;
 };
 
 export function buildAdminFunctions(params: {
@@ -77,7 +79,101 @@ export function buildAdminFunctions(params: {
     },
   );
 
+  const syncPublicTariffFromAdmin = onDocumentWritten(
+    {
+      document: "tariffs/admin_default",
+      region: "europe-southwest1",
+    },
+    async (event) => {
+      const snapshot = event.data?.after;
+      if (!snapshot?.exists) {
+        logger.error("Admin tariff ausente; sync de public_default cancelado.", {
+          sourcePath: "tariffs/admin_default",
+        });
+        return;
+      }
+      const data = snapshot.data();
+      if (!data || typeof data !== "object") {
+        logger.error("Admin tariff payload inválido para sync.", {
+          path: snapshot.ref.path,
+        });
+        return;
+      }
+      const normalizedPayload = normalizeValue(data);
+      if (!isRecord(normalizedPayload)) {
+        logger.error("Admin tariff payload não pôde ser normalizado.", {
+          path: snapshot.ref.path,
+        });
+        return;
+      }
+      const publicTariffRef = firestore.doc("tariffs/public_default");
+      const currentPublicSnapshot = await publicTariffRef.get();
+      const currentPublicData = currentPublicSnapshot.data() ?? {};
+      if (
+        stableSerialize(currentPublicData) === stableSerialize(normalizedPayload)
+      ) {
+        logger.info("Public tariff já está sincronizado com admin_default.", {
+          sourcePath: snapshot.ref.path,
+          targetPath: publicTariffRef.path,
+        });
+        return;
+      }
+      await publicTariffRef.set(normalizedPayload, { merge: true });
+      logger.info("Public tariff synced from admin_default.", {
+        sourcePath: snapshot.ref.path,
+        targetPath: publicTariffRef.path,
+      });
+    },
+  );
+
   return {
     adminDeleteUser,
+    syncPublicTariffFromAdmin,
   };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === "object" && !Array.isArray(value);
+}
+
+function normalizeValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((entry) => normalizeValue(entry));
+  }
+  if (!isRecord(value)) {
+    return value;
+  }
+  return Object.entries(value).reduce(
+    (acc, [key, entry]) => {
+      if (entry === undefined) {
+        return acc;
+      }
+      acc[key] = normalizeValue(entry);
+      return acc;
+    },
+    {} as Record<string, unknown>,
+  );
+}
+
+function stableSerialize(value: unknown): string {
+  return JSON.stringify(sortValue(value));
+}
+
+function sortValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((entry) => sortValue(entry));
+  }
+  if (!isRecord(value)) {
+    return value;
+  }
+  const sortedEntries = Object.entries(value).sort(([left], [right]) =>
+    left.localeCompare(right),
+  );
+  return sortedEntries.reduce(
+    (acc, [key, entry]) => {
+      acc[key] = sortValue(entry);
+      return acc;
+    },
+    {} as Record<string, unknown>,
+  );
 }

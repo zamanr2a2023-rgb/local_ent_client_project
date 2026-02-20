@@ -23,6 +23,7 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
+    _validateDistanceTiers(builder, data);
     _validatePenaltyFees(builder, data);
     _validateMultiplierRules(builder, data);
     return builder.build();
@@ -51,6 +52,7 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perKm');
     _validateMoney(builder, data, 'perMinute');
     _validateMoney(builder, data, 'perWaitMinute');
+    _validateDistanceTiers(builder, data);
     _validatePenaltyFees(builder, data);
     _validateMultiplierRules(builder, data);
     builder.optionalTimestamp(data, 'createdAt');
@@ -90,6 +92,61 @@ class TariffValidator implements FirestoreCollectionValidator {
       builder.optionalList(rule, 'daysOfWeek');
       builder.optionalMap(rule, 'timeRange');
       builder.optionalList(rule, 'holidayDates');
+    }
+  }
+
+  void _validateDistanceTiers(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final tiers = builder.optionalList(data, 'distanceTiers');
+    if (tiers == null) {
+      return;
+    }
+    if (tiers.isEmpty) {
+      builder.critical('distanceTiers não pode ser vazio.');
+      return;
+    }
+    var expectedStartMeters = 0;
+    for (var index = 0; index < tiers.length; index++) {
+      final entry = tiers[index];
+      if (entry is! Map) {
+        builder.critical('distanceTiers[$index] deve ser mapa.');
+        continue;
+      }
+      final tier = Map<String, dynamic>.from(entry);
+      final start = tier['startMetersInclusive'];
+      if (start is! int || start < 0) {
+        builder.critical(
+          'distanceTiers[$index].startMetersInclusive deve ser inteiro >= 0.',
+        );
+      } else if (start != expectedStartMeters) {
+        builder.critical(
+          'distanceTiers[$index].startMetersInclusive deve ser contíguo.',
+        );
+      }
+      final end = tier['endMetersExclusive'];
+      final isLast = index == tiers.length - 1;
+      if (isLast) {
+        if (end != null) {
+          builder.critical(
+            'distanceTiers[$index].endMetersExclusive deve ser omitido na última faixa.',
+          );
+        }
+      } else {
+        if (end is! int) {
+          builder.critical(
+            'distanceTiers[$index].endMetersExclusive deve ser inteiro.',
+          );
+        } else if (start is int && end <= start) {
+          builder.critical(
+            'distanceTiers[$index].endMetersExclusive deve ser > startMetersInclusive.',
+          );
+        } else {
+          expectedStartMeters = end;
+        }
+      }
+      _validateMoney(builder, tier, 'perKm', requireFields: true);
     }
   }
 

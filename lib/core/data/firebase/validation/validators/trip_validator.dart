@@ -321,10 +321,61 @@ class TripValidator implements FirestoreCollectionValidator {
     }
     builder.optionalString(snapshot, 'appliedMultiplierId');
     builder.optionalNum(snapshot, 'appliedMultiplier');
+    _validateDistanceTiers(builder, snapshot, 'pricingSnapshot.distanceTiers');
+    builder.optionalString(snapshot, 'tariffId');
+    builder.optionalTimestamp(snapshot, 'tariffUpdatedAt');
     builder.optionalString(snapshot, 'pricingScheduleId');
     builder.optionalString(snapshot, 'specialDayId');
     builder.optionalMap(snapshot, 'multipliers');
     _validateMoney(builder, snapshot, 'estimatedTotal');
+  }
+
+  void _validateDistanceTiers(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key,
+  ) {
+    final tiers = builder.optionalList(data, 'distanceTiers');
+    if (tiers == null) {
+      return;
+    }
+    if (tiers.isEmpty) {
+      builder.critical('$key não pode ser vazio.');
+      return;
+    }
+    var expectedStartMeters = 0;
+    for (var index = 0; index < tiers.length; index++) {
+      final entry = tiers[index];
+      if (entry is! Map) {
+        builder.critical('$key[$index] deve ser mapa.');
+        continue;
+      }
+      final tier = Map<String, dynamic>.from(entry);
+      final start = tier['startMetersInclusive'];
+      if (start is! int || start < 0) {
+        builder.critical('$key[$index].startMetersInclusive inválido.');
+      } else if (start != expectedStartMeters) {
+        builder.critical('$key[$index].startMetersInclusive não é contíguo.');
+      }
+      final end = tier['endMetersExclusive'];
+      final isLast = index == tiers.length - 1;
+      if (isLast) {
+        if (end != null) {
+          builder.critical('$key[$index].endMetersExclusive deve ser omitido.');
+        }
+      } else {
+        if (end is! int) {
+          builder.critical('$key[$index].endMetersExclusive inválido.');
+        } else if (start is int && end <= start) {
+          builder.critical(
+            '$key[$index].endMetersExclusive deve ser maior que start.',
+          );
+        } else {
+          expectedStartMeters = end;
+        }
+      }
+      _validateMoney(builder, tier, 'perKm', requireFields: true);
+    }
   }
 
   void _validateMeteringSnapshot(

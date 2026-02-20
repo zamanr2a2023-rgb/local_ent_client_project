@@ -12,14 +12,22 @@
 
 ## Entidades e snapshots
 - `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute`.
+- `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
+- Semântica canónica das faixas:
+  - início inclusivo;
+  - fim exclusivo;
+  - última faixa aberta (sem `endMetersExclusive`).
 - `TariffPenaltyFees` usa `Money` em `lateCancellation` e `noShow`.
-- `TripPricingSnapshot` persistido com campos monetários em `Money`.
+- `TripPricingSnapshot` persistido com campos monetários em `Money` e snapshot de `distanceTiers`.
 - `trips.finalCost` é `Money` no fecho financeiro.
 - `balance_adjustments.delta` é `Money` nos débitos/créditos.
 
 ## Regras de cálculo
 - Estimativa no app usa tarifa + distância + duração + multiplicador.
 - Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
+- Cálculo de distância usa metros inteiros (`totalMeters`) e arredondamento `half up`:
+  - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
+- `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
 - Multiplicadores aplicáveis: agenda, dia especial e transporte.
 - Descontos do cliente são aplicados no backend durante a cobrança final.
 
@@ -34,6 +42,7 @@
 - `lib/core/domain/value_objects/money.dart`
 - `lib/core/domain/value_objects/currency_metadata.dart`
 - `lib/core/services/currency_formatter.dart`
+- `lib/features/pricing/domain/usecases/calculate_distance_tier_charge.dart`
 - `lib/features/pricing/domain/usecases/estimate_trip_price.dart`
 - `functions/src/trips/buildTripsFunctions.ts`
 - `docs/adr/0003-money-contract-and-minor-units.md`

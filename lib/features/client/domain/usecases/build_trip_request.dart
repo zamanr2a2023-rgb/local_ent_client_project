@@ -106,10 +106,13 @@ class BuildTripRequest {
         perKm: tariff.perKm,
         perMinute: tariff.perMinute,
         perWaitMinute: tariff.perWaitMinute,
+        distanceTiers: tariff.resolvedDistanceTiers,
         lateCancellationFee: tariff.penaltyFees.lateCancellation,
         noShowFee: tariff.penaltyFees.noShow,
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
+        tariffId: tariff.id,
+        tariffUpdatedAt: tariff.updatedAt,
         estimatedTotal: Money(
           amountMinor: estimatedTotalMinor,
           currency: tariff.base.currency,

@@ -55,6 +55,7 @@ const schedules = buildSchedules({
 
 export const requestTrip = tripsFunctions.requestTrip;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
+export const syncPublicTariffFromAdmin = adminFunctions.syncPublicTariffFromAdmin;
 export const assignDriverOnTripCreation = tripsFunctions.assignDriverOnTripCreation;
 export const syncDriverVehicleAssignment = driversFunctions.syncDriverVehicleAssignment;
 export const handleTripStatusUpdates = tripsFunctions.handleTripStatusUpdates;

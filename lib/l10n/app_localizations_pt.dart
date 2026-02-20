@@ -1236,6 +1236,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem (cêntimos)';
 
   @override
+  String get adminTariffsDistanceTiersSectionTitle => 'Faixas de preço por km';
+
+  @override
+  String get adminTariffsDistanceTiersSectionDescription =>
+      'Configure entre 1 e 5 faixas contínuas. O fim da última faixa é aberto.';
+
+  @override
+  String get adminTariffsDistanceTierCountLabel => 'Número de faixas';
+
+  @override
+  String get adminTariffsDistanceTierEndKmLabel => 'Fim da faixa (km)';
+
+  @override
+  String adminTariffsDistanceTierLabel(Object index) {
+    return 'Faixa $index';
+  }
+
+  @override
+  String adminTariffsDistanceTierStartHint(Object startKm) {
+    return 'Início da faixa: $startKm km';
+  }
+
+  @override
+  String adminTariffsDistanceTierOpenRange(Object startKm) {
+    return 'Faixa aberta a partir de $startKm km';
+  }
+
+  @override
   String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
 
   @override
@@ -1579,6 +1607,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
+
+  @override
+  String get adminAuditFieldDistanceTiers => 'Faixas de preço por km';
 
   @override
   String get adminAuditFieldLateCancellation =>
@@ -3745,6 +3776,34 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem (cêntimos)';
 
   @override
+  String get adminTariffsDistanceTiersSectionTitle => 'Faixas de preço por km';
+
+  @override
+  String get adminTariffsDistanceTiersSectionDescription =>
+      'Configure entre 1 e 5 faixas contínuas. O fim da última faixa é aberto.';
+
+  @override
+  String get adminTariffsDistanceTierCountLabel => 'Número de faixas';
+
+  @override
+  String get adminTariffsDistanceTierEndKmLabel => 'Fim da faixa (km)';
+
+  @override
+  String adminTariffsDistanceTierLabel(Object index) {
+    return 'Faixa $index';
+  }
+
+  @override
+  String adminTariffsDistanceTierStartHint(Object startKm) {
+    return 'Início da faixa: $startKm km';
+  }
+
+  @override
+  String adminTariffsDistanceTierOpenRange(Object startKm) {
+    return 'Faixa aberta a partir de $startKm km';
+  }
+
+  @override
   String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
 
   @override
@@ -4088,6 +4147,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
+
+  @override
+  String get adminAuditFieldDistanceTiers => 'Faixas de preço por km';
 
   @override
   String get adminAuditFieldLateCancellation =>

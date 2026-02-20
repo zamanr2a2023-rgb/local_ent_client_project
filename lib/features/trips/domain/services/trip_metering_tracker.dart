@@ -11,6 +11,7 @@ import '../repositories/trip_repository.dart';
 import 'trip_metering_snapshot_write_policy.dart';
 import 'trip_extension_window_policy.dart';
 import '../usecases/transition_trip_state.dart';
+import '../../../pricing/domain/usecases/calculate_distance_tier_charge.dart';
 
 class TripMeteringTracker {
   TripMeteringTracker(this._tripRepository, this._transitionTripState);
@@ -23,6 +24,8 @@ class TripMeteringTracker {
   final TransitionTripState _transitionTripState;
   final TripMeteringSnapshotWritePolicy _snapshotWritePolicy =
       const TripMeteringSnapshotWritePolicy();
+  final CalculateDistanceTierCharge _calculateDistanceTierCharge =
+      const CalculateDistanceTierCharge();
 
   Timer? _tickTimer;
   Timer? _extensionTimer;
@@ -543,7 +546,10 @@ class TripMeteringTracker {
   }) {
     final pricing = trip.pricingSnapshot;
     final base = pricing.baseMinor;
-    final perKm = (pricing.perKmMinor * totalDistanceKm).round();
+    final perKm = _calculateDistanceTierCharge(
+      totalMeters: (totalDistanceKm * 1000).round(),
+      tiers: pricing.resolvedDistanceTiers,
+    );
     final perMin = pricing.perMinuteMinor * totalTripMinutes;
     final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
     final penalties = 0;

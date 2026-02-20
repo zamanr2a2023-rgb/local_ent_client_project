@@ -2286,6 +2286,48 @@ abstract class AppLocalizations {
   /// **'Preço mínimo da viagem (cêntimos)'**
   String get adminTariffsBaseFeeLabel;
 
+  /// No description provided for @adminTariffsDistanceTiersSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixas de preço por km'**
+  String get adminTariffsDistanceTiersSectionTitle;
+
+  /// No description provided for @adminTariffsDistanceTiersSectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configure entre 1 e 5 faixas contínuas. O fim da última faixa é aberto.'**
+  String get adminTariffsDistanceTiersSectionDescription;
+
+  /// No description provided for @adminTariffsDistanceTierCountLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de faixas'**
+  String get adminTariffsDistanceTierCountLabel;
+
+  /// No description provided for @adminTariffsDistanceTierEndKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fim da faixa (km)'**
+  String get adminTariffsDistanceTierEndKmLabel;
+
+  /// No description provided for @adminTariffsDistanceTierLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa {index}'**
+  String adminTariffsDistanceTierLabel(Object index);
+
+  /// No description provided for @adminTariffsDistanceTierStartHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Início da faixa: {startKm} km'**
+  String adminTariffsDistanceTierStartHint(Object startKm);
+
+  /// No description provided for @adminTariffsDistanceTierOpenRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa aberta a partir de {startKm} km'**
+  String adminTariffsDistanceTierOpenRange(Object startKm);
+
   /// No description provided for @adminTariffsPerKmFeeLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -2939,6 +2981,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Preço por minuto de espera'**
   String get adminAuditFieldPerWaitMinute;
+
+  /// No description provided for @adminAuditFieldDistanceTiers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixas de preço por km'**
+  String get adminAuditFieldDistanceTiers;
 
   /// No description provided for @adminAuditFieldLateCancellation.
   ///

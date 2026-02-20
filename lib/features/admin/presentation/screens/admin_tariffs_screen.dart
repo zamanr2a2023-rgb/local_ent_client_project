@@ -12,6 +12,7 @@ import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../providers/admin_tariff_controller.dart';
@@ -27,16 +28,20 @@ class AdminTariffsScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
+  static const _maxDistanceTiers = 5;
+
   late final TextEditingController _baseController;
-  late final TextEditingController _perKmController;
   late final TextEditingController _perMinController;
   late final TextEditingController _perWaitMinController;
   late final TextEditingController _lateCancellationController;
   late final TextEditingController _noShowController;
+  late final List<TextEditingController> _distanceTierEndControllers;
+  late final List<TextEditingController> _distanceTierPerKmControllers;
   late final TextEditingController _dayMultiplierController;
   late final TextEditingController _timeMultiplierController;
   late final TextEditingController _holidayMultiplierController;
 
+  int _distanceTierCount = 1;
   bool _initialized = false;
   bool _dayMultiplierEnabled = false;
   bool _timeMultiplierEnabled = false;
@@ -50,11 +55,18 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   void initState() {
     super.initState();
     _baseController = TextEditingController();
-    _perKmController = TextEditingController();
     _perMinController = TextEditingController();
     _perWaitMinController = TextEditingController();
     _lateCancellationController = TextEditingController();
     _noShowController = TextEditingController();
+    _distanceTierEndControllers = List<TextEditingController>.generate(
+      _maxDistanceTiers - 1,
+      (_) => TextEditingController(),
+    );
+    _distanceTierPerKmControllers = List<TextEditingController>.generate(
+      _maxDistanceTiers,
+      (_) => TextEditingController(),
+    );
     _dayMultiplierController = TextEditingController();
     _timeMultiplierController = TextEditingController();
     _holidayMultiplierController = TextEditingController();
@@ -63,11 +75,16 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   @override
   void dispose() {
     _baseController.dispose();
-    _perKmController.dispose();
     _perMinController.dispose();
     _perWaitMinController.dispose();
     _lateCancellationController.dispose();
     _noShowController.dispose();
+    for (final controller in _distanceTierEndControllers) {
+      controller.dispose();
+    }
+    for (final controller in _distanceTierPerKmControllers) {
+      controller.dispose();
+    }
     _dayMultiplierController.dispose();
     _timeMultiplierController.dispose();
     _holidayMultiplierController.dispose();
@@ -148,11 +165,84 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                       label: l10n.adminTariffsBaseFeeLabel,
                     ),
                     const SizedBox(height: AppSpacing.s16),
-                    _numberField(
-                      controller: _perKmController,
-                      label: l10n.adminTariffsPerKmFeeLabel,
+                    _SectionHeader(
+                      title: l10n.adminTariffsDistanceTiersSectionTitle,
+                      description:
+                          l10n.adminTariffsDistanceTiersSectionDescription,
                     ),
                     const SizedBox(height: AppSpacing.s16),
+                    DropdownButtonFormField<int>(
+                      initialValue: _distanceTierCount,
+                      decoration: _inputDecoration(
+                        l10n.adminTariffsDistanceTierCountLabel,
+                      ),
+                      items: List<DropdownMenuItem<int>>.generate(
+                        _maxDistanceTiers,
+                        (index) => DropdownMenuItem(
+                          value: index + 1,
+                          child: Text((index + 1).toString()),
+                        ),
+                      ),
+                      onChanged: (value) {
+                        if (value == null) {
+                          return;
+                        }
+                        setState(() {
+                          _distanceTierCount = value;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    ...List<Widget>.generate(_distanceTierCount, (index) {
+                      final startMeters = _resolveTierStartMeters(index);
+                      final isLastTier = index == _distanceTierCount - 1;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.s16),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(AppSpacing.s16),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.adminTariffsDistanceTierLabel(index + 1),
+                                style: AppTypography.title,
+                              ),
+                              const SizedBox(height: AppSpacing.s8),
+                              Text(
+                                _formatTierStartLabel(
+                                  l10n: l10n,
+                                  startMeters: startMeters,
+                                  isLastTier: isLastTier,
+                                ),
+                                style: AppTypography.bodySmall,
+                              ),
+                              if (!isLastTier) ...[
+                                const SizedBox(height: AppSpacing.s12),
+                                _decimalField(
+                                  controller:
+                                      _distanceTierEndControllers[index],
+                                  label:
+                                      l10n.adminTariffsDistanceTierEndKmLabel,
+                                  enabled: true,
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.s12),
+                              _numberField(
+                                controller:
+                                    _distanceTierPerKmControllers[index],
+                                label: l10n.adminTariffsPerKmFeeLabel,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: AppSpacing.s8),
                     _numberField(
                       controller: _perMinController,
                       label: l10n.adminTariffsPerMinFeeLabel,
@@ -367,12 +457,28 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
   void _populateForm(Tariff tariff) {
     _baseController.text = tariff.baseMinor.toString();
-    _perKmController.text = tariff.perKmMinor.toString();
     _perMinController.text = tariff.perMinuteMinor.toString();
     _perWaitMinController.text = tariff.perWaitMinuteMinor.toString();
     _lateCancellationController.text = tariff.penaltyFees.lateCancellationMinor
         .toString();
     _noShowController.text = tariff.penaltyFees.noShowMinor.toString();
+    for (final controller in _distanceTierEndControllers) {
+      controller.clear();
+    }
+    for (final controller in _distanceTierPerKmControllers) {
+      controller.clear();
+    }
+    final tiers = tariff.resolvedDistanceTiers;
+    _distanceTierCount = tiers.length.clamp(1, _maxDistanceTiers);
+    for (var index = 0; index < _distanceTierCount; index++) {
+      final tier = tiers[index];
+      _distanceTierPerKmControllers[index].text = tier.perKm.amountMinor
+          .toString();
+      if (index < _distanceTierCount - 1 && tier.endMetersExclusive != null) {
+        _distanceTierEndControllers[index].text =
+            (tier.endMetersExclusive! / 1000).toStringAsFixed(3);
+      }
+    }
     final dayRule = _findRule(tariff, TariffMultiplierType.dayOfWeek);
     if (dayRule != null) {
       _dayMultiplierEnabled = true;
@@ -466,18 +572,22 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   void _handleSave(Tariff? currentTariff) {
     final l10n = AppLocalizations.of(context);
     final base = int.tryParse(_baseController.text);
-    final perKm = int.tryParse(_perKmController.text);
     final perMin = int.tryParse(_perMinController.text);
     final perWait = int.tryParse(_perWaitMinController.text);
     final lateCancellation = int.tryParse(_lateCancellationController.text);
     final noShow = int.tryParse(_noShowController.text);
+    final distanceTiers = _buildDistanceTiers();
 
     if (base == null ||
-        perKm == null ||
         perMin == null ||
         perWait == null ||
         lateCancellation == null ||
-        noShow == null) {
+        noShow == null ||
+        distanceTiers == null) {
+      developer.log(
+        'Validação de tarifário falhou por campos em falta ou faixas inválidas.',
+        name: 'AdminTariffsScreen',
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.adminTariffsMissingFieldsError)),
       );
@@ -542,9 +652,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     final tariff = Tariff(
       id: currentTariff?.id ?? 'admin_default',
       base: Money(amountMinor: base, currency: CurrencyCode.eur),
-      perKm: Money(amountMinor: perKm, currency: CurrencyCode.eur),
+      perKm: distanceTiers.first.perKm,
       perMinute: Money(amountMinor: perMin, currency: CurrencyCode.eur),
       perWaitMinute: Money(amountMinor: perWait, currency: CurrencyCode.eur),
+      distanceTiers: distanceTiers,
       penaltyFees: TariffPenaltyFees(
         lateCancellation: Money(
           amountMinor: lateCancellation,
@@ -561,6 +672,76 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       name: 'AdminTariffsScreen',
     );
     ref.read(adminTariffControllerProvider.notifier).saveTariff(tariff);
+  }
+
+  List<TariffDistanceTier>? _buildDistanceTiers() {
+    if (_distanceTierCount < 1 || _distanceTierCount > _maxDistanceTiers) {
+      return null;
+    }
+    var expectedStartMeters = 0;
+    final tiers = <TariffDistanceTier>[];
+    for (var index = 0; index < _distanceTierCount; index++) {
+      final perKmMinor = int.tryParse(
+        _distanceTierPerKmControllers[index].text,
+      );
+      if (perKmMinor == null || perKmMinor < 0) {
+        return null;
+      }
+      final isLastTier = index == _distanceTierCount - 1;
+      int? endMetersExclusive;
+      if (!isLastTier) {
+        final endKm = _parseDouble(_distanceTierEndControllers[index].text);
+        if (endKm == null || endKm <= 0) {
+          return null;
+        }
+        endMetersExclusive = (endKm * 1000).round();
+        if (endMetersExclusive <= expectedStartMeters) {
+          return null;
+        }
+      }
+      tiers.add(
+        TariffDistanceTier(
+          startMetersInclusive: expectedStartMeters,
+          endMetersExclusive: endMetersExclusive,
+          perKm: Money(amountMinor: perKmMinor, currency: CurrencyCode.eur),
+        ),
+      );
+      if (endMetersExclusive != null) {
+        expectedStartMeters = endMetersExclusive;
+      }
+    }
+    return tiers;
+  }
+
+  int _resolveTierStartMeters(int tierIndex) {
+    var startMeters = 0;
+    for (var index = 0; index < tierIndex; index++) {
+      final endKm = _parseDouble(_distanceTierEndControllers[index].text);
+      if (endKm == null || endKm <= 0) {
+        return startMeters;
+      }
+      final endMeters = (endKm * 1000).round();
+      if (endMeters <= startMeters) {
+        return startMeters;
+      }
+      startMeters = endMeters;
+    }
+    return startMeters;
+  }
+
+  String _formatTierStartLabel({
+    required AppLocalizations l10n,
+    required int startMeters,
+    required bool isLastTier,
+  }) {
+    final startKm = NumberFormat.decimalPatternDigits(
+      locale: 'pt_PT',
+      decimalDigits: 3,
+    ).format(startMeters / 1000);
+    if (isLastTier) {
+      return l10n.adminTariffsDistanceTierOpenRange(startKm);
+    }
+    return l10n.adminTariffsDistanceTierStartHint(startKm);
   }
 
   double? _parseDouble(String value) {

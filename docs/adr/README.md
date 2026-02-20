@@ -16,3 +16,4 @@
 - `docs/adr/0014-configurable-event-reminder-offsets.md` - Reminders de eventos administrativos configuráveis por offsets canónicos.
 - `docs/adr/0015-reports-query-filter-contract.md` - Contrato de filtros de relatórios no domínio para consistência entre tabela e CSV.
 - `docs/adr/0016-firestore-strict-read-validation.md` - Política de validação estrita em leitura Firestore sem compatibilidade legada de schema.
+- `docs/adr/0017-tiered-distance-pricing-integer-metering.md` - Faixas de distância com cálculo inteiro em metros e espelho admin/public.

@@ -20,6 +20,10 @@
   - `1..5` tempos por evento
   - cada tempo entre `1..180` minutos antes do horário agendado
   - fallback `[15]` quando a lista chega vazia/inválida ao backend
+- Edição de tarifário:
+  - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
+  - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
+  - `public_default` não é editável diretamente por write de cliente/app.
 
 ## Regras de autorização
 - `admin`: permissões totais de administração.

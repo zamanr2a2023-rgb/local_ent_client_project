@@ -20,6 +20,11 @@ import {
   resolveCallerRole,
   requireAuthenticatedUid,
 } from "../shared/auth/rbacRoleResolver";
+import {
+  calculateDistanceTierChargeMinor,
+  toMetersFromKm,
+  type DistanceTierMinor,
+} from "./distanceTierPricing";
 
 let firestore: admin.firestore.Firestore;
 let realtimeDb: admin.database.Database;
@@ -173,6 +178,11 @@ type TripPricingSnapshot = {
   perKmMinor: number;
   perMinuteMinor: number;
   perWaitMinuteMinor: number;
+  lateCancellationFeeMinor: number;
+  noShowFeeMinor: number;
+  distanceTiers: DistanceTierMinor[];
+  tariffId?: string;
+  tariffUpdatedAt?: Date;
   appliedMultiplierId?: string;
   appliedMultiplier?: number;
   multipliers: Record<string, number>;
@@ -598,7 +608,7 @@ const requestTrip = onCall(
       pickup: tripData.pickup as TripLocationPayload,
       destination: (tripData.destination as TripLocationPayload) ?? null,
       transportType: tripData.transportType as TransportTypePayload,
-      pricingSnapshot: tripData.pricingSnapshot as TripPricingSnapshot,
+      pricingSnapshot: tripData.pricingSnapshot as Record<string, unknown>,
       meteringSnapshot: (tripData.meteringSnapshot as TripMeteringSnapshot) ?? null,
       assignedDriverId: (tripData.assignedDriverId as string) ?? null,
       vehicleId: (tripData.vehicleId as string) ?? null,
@@ -2665,7 +2675,7 @@ type TripCreatePayloadParams = {
   pickup: TripLocationPayload;
   destination: TripLocationPayload | null;
   transportType: TransportTypePayload;
-  pricingSnapshot: TripPricingSnapshot;
+  pricingSnapshot: Record<string, unknown>;
   meteringSnapshot?: TripMeteringSnapshot | null;
   assignedDriverId?: string | null;
   vehicleId?: string | null;
@@ -2847,12 +2857,52 @@ function isPricingSnapshotPayload(value: unknown): boolean {
     return false;
   }
   const payload = value as Record<string, unknown>;
+  if (payload.distanceTiers != null && !isDistanceTierPayloadList(payload.distanceTiers)) {
+    return false;
+  }
   return (
     isMoneyPayload(payload.base) &&
     isMoneyPayload(payload.perKm) &&
     isMoneyPayload(payload.perMinute) &&
     isMoneyPayload(payload.perWaitMinute)
   );
+}
+
+function isDistanceTierPayloadList(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length === 0) {
+    return false;
+  }
+  let expectedStartMeters = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const entry = value[index];
+    if (!entry || typeof entry !== "object") {
+      return false;
+    }
+    const tier = entry as Record<string, unknown>;
+    const start = tier.startMetersInclusive;
+    if (typeof start !== "number" || !Number.isInteger(start) || start < 0) {
+      return false;
+    }
+    if (start !== expectedStartMeters) {
+      return false;
+    }
+    if (!isMoneyPayload(tier.perKm)) {
+      return false;
+    }
+    const isLast = index === value.length - 1;
+    const end = tier.endMetersExclusive;
+    if (isLast) {
+      if (end != null) {
+        return false;
+      }
+    } else {
+      if (typeof end !== "number" || !Number.isInteger(end) || end <= start) {
+        return false;
+      }
+      expectedStartMeters = end;
+    }
+  }
+  return true;
 }
 
 function enforceTripUpdatePayload(params: {
@@ -3319,14 +3369,40 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
       ? appliedMultiplierRaw
       : 1;
   const estimatedTotalRaw = record.estimatedTotal;
+  const perKmMinor = parseRequiredMoneyAmountMinor(
+    record.perKm,
+    "pricingSnapshot.perKm",
+  );
+  const distanceTiers = parseDistanceTierMoneyPayload({
+    value: record.distanceTiers,
+    fieldName: "pricingSnapshot.distanceTiers",
+    fallbackPerKmMinor: perKmMinor,
+  });
   return {
     baseMinor: parseRequiredMoneyAmountMinor(record.base, "pricingSnapshot.base"),
-    perKmMinor: parseRequiredMoneyAmountMinor(record.perKm, "pricingSnapshot.perKm"),
+    perKmMinor,
     perMinuteMinor: parseRequiredMoneyAmountMinor(record.perMinute, "pricingSnapshot.perMinute"),
     perWaitMinuteMinor: parseRequiredMoneyAmountMinor(
       record.perWaitMinute,
       "pricingSnapshot.perWaitMinute",
     ),
+    lateCancellationFeeMinor:
+      record.lateCancellationFee == null
+        ? 0
+        : parseRequiredMoneyAmountMinor(
+            record.lateCancellationFee,
+            "pricingSnapshot.lateCancellationFee",
+          ),
+    noShowFeeMinor:
+      record.noShowFee == null
+        ? 0
+        : parseRequiredMoneyAmountMinor(
+            record.noShowFee,
+            "pricingSnapshot.noShowFee",
+          ),
+    distanceTiers,
+    tariffId: typeof record.tariffId === "string" ? record.tariffId : undefined,
+    tariffUpdatedAt: parseFirestoreDate(record.tariffUpdatedAt),
     appliedMultiplierId:
       typeof record.appliedMultiplierId === "string"
         ? record.appliedMultiplierId
@@ -3394,6 +3470,13 @@ function parseNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && !Number.isNaN(value) ? value : fallback;
 }
 
+function parseInteger(value: unknown, fieldName: string): number {
+  if (typeof value !== "number" || Number.isNaN(value) || !Number.isInteger(value)) {
+    throw new HttpsError("failed-precondition", `${fieldName} inválido.`);
+  }
+  return value;
+}
+
 function parseRequiredMoneyAmountMinor(value: unknown, fieldName: string): number {
   const money = resolveMoneyPayload(value, fieldName);
   assertMoneyCurrencyOrThrow({
@@ -3402,6 +3485,80 @@ function parseRequiredMoneyAmountMinor(value: unknown, fieldName: string): numbe
     fieldName,
   });
   return money.amountMinor;
+}
+
+function parseDistanceTierMoneyPayload(params: {
+  value: unknown;
+  fieldName: string;
+  fallbackPerKmMinor: number;
+}): DistanceTierMinor[] {
+  const { value, fieldName, fallbackPerKmMinor } = params;
+  if (!Array.isArray(value) || value.length === 0) {
+    return [
+      {
+        startMetersInclusive: 0,
+        perKmMinor: fallbackPerKmMinor,
+      },
+    ];
+  }
+
+  const tiers: DistanceTierMinor[] = [];
+  let expectedStartMeters = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const entry = value[index];
+    if (!entry || typeof entry !== "object") {
+      throw new HttpsError(
+        "failed-precondition",
+        `${fieldName}[${index}] inválido.`,
+      );
+    }
+    const tier = entry as Record<string, unknown>;
+    const startMetersInclusive = parseInteger(
+      tier.startMetersInclusive,
+      `${fieldName}[${index}].startMetersInclusive`,
+    );
+    if (startMetersInclusive < 0 || startMetersInclusive !== expectedStartMeters) {
+      throw new HttpsError(
+        "failed-precondition",
+        `${fieldName}[${index}].startMetersInclusive inválido.`,
+      );
+    }
+
+    const isLast = index === value.length - 1;
+    const endRaw = tier.endMetersExclusive;
+    let endMetersExclusive: number | undefined;
+    if (isLast) {
+      if (endRaw != null) {
+        throw new HttpsError(
+          "failed-precondition",
+          `${fieldName}[${index}].endMetersExclusive deve ser omitido na última faixa.`,
+        );
+      }
+    } else {
+      endMetersExclusive = parseInteger(
+        endRaw,
+        `${fieldName}[${index}].endMetersExclusive`,
+      );
+      if (endMetersExclusive <= startMetersInclusive) {
+        throw new HttpsError(
+          "failed-precondition",
+          `${fieldName}[${index}] limites inválidos.`,
+        );
+      }
+      expectedStartMeters = endMetersExclusive;
+    }
+
+    const perKmMinor = parseRequiredMoneyAmountMinor(
+      tier.perKm,
+      `${fieldName}[${index}].perKm`,
+    );
+    tiers.push({
+      startMetersInclusive,
+      endMetersExclusive,
+      perKmMinor,
+    });
+  }
+  return tiers;
 }
 
 function parseFirestoreDate(value: unknown): Date | undefined {
@@ -3422,6 +3579,15 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
     perKmMinor: 120,
     perMinuteMinor: 30,
     perWaitMinuteMinor: 10,
+    lateCancellationFeeMinor: 0,
+    noShowFeeMinor: 0,
+    distanceTiers: [
+      {
+        startMetersInclusive: 0,
+        perKmMinor: 120,
+      },
+    ],
+    tariffId: "public_default",
     multipliers: {
       economy: 1,
       comfort: 1.2,
@@ -3438,16 +3604,42 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
   const multipliers = parseMultiplierMap(data.multipliers);
   const baseMinor = parseRequiredMoneyAmountMinor(data.base, "tariff.base");
   const perKmMinor = parseRequiredMoneyAmountMinor(data.perKm, "tariff.perKm");
+  const distanceTiers = parseDistanceTierMoneyPayload({
+    value: data.distanceTiers,
+    fieldName: "tariff.distanceTiers",
+    fallbackPerKmMinor: perKmMinor,
+  });
   const perMinMinor = parseRequiredMoneyAmountMinor(data.perMinute, "tariff.perMinute");
   const perWaitMinMinor = parseRequiredMoneyAmountMinor(
     data.perWaitMinute,
     "tariff.perWaitMinute",
   );
+  const penaltyFees =
+    data.penaltyFees && typeof data.penaltyFees === "object"
+      ? (data.penaltyFees as Record<string, unknown>)
+      : {};
+  const lateCancellationFeeMinor = penaltyFees.lateCancellation == null
+    ? 0
+    : parseRequiredMoneyAmountMinor(
+        penaltyFees.lateCancellation,
+        "tariff.penaltyFees.lateCancellation",
+      );
+  const noShowFeeMinor = penaltyFees.noShow == null
+    ? 0
+    : parseRequiredMoneyAmountMinor(
+        penaltyFees.noShow,
+        "tariff.penaltyFees.noShow",
+      );
   return {
     baseMinor: baseMinor,
     perKmMinor: perKmMinor,
     perMinuteMinor: perMinMinor,
     perWaitMinuteMinor: perWaitMinMinor,
+    lateCancellationFeeMinor,
+    noShowFeeMinor,
+    distanceTiers,
+    tariffId: "public_default",
+    tariffUpdatedAt: parseFirestoreDate(data.updatedAt),
     multipliers:
       Object.keys(multipliers).length > 0 ? multipliers : fallback.multipliers,
   };
@@ -3460,12 +3652,64 @@ function estimateTripTotalMinor(params: {
   transportTypeId: string;
 }): number {
   const { tariff, distanceKm, durationMinutes, transportTypeId } = params;
+  const totalMeters = toMetersFromKm(distanceKm);
   const base = tariff.baseMinor;
-  const perKm = tariff.perKmMinor * distanceKm;
+  const perKm = calculateDistanceTierChargeMinor({
+    totalMeters,
+    tiers: tariff.distanceTiers,
+    fallbackPerKmMinor: tariff.perKmMinor,
+  });
   const perMin = tariff.perMinuteMinor * durationMinutes;
   const subtotal = base + perKm + perMin;
   const multiplier = tariff.multipliers[transportTypeId] ?? 1;
   return Math.ceil(subtotal * multiplier);
+}
+
+function buildMoneyPayload(amountMinor: number): MoneyPayload {
+  return {
+    amountMinor,
+    currency: OPERATION_CURRENCY_CODE,
+  };
+}
+
+function serializeDistanceTiers(
+  tiers: DistanceTierMinor[],
+): Record<string, unknown>[] {
+  return tiers.map((tier) => {
+    return {
+      startMetersInclusive: tier.startMetersInclusive,
+      ...(tier.endMetersExclusive == null
+        ? {}
+        : { endMetersExclusive: tier.endMetersExclusive }),
+      perKm: buildMoneyPayload(tier.perKmMinor),
+    };
+  });
+}
+
+function serializePricingSnapshotForTrip(
+  snapshot: TripPricingSnapshot,
+): Record<string, unknown> {
+  return {
+    base: buildMoneyPayload(snapshot.baseMinor),
+    perKm: buildMoneyPayload(snapshot.perKmMinor),
+    perMinute: buildMoneyPayload(snapshot.perMinuteMinor),
+    perWaitMinute: buildMoneyPayload(snapshot.perWaitMinuteMinor),
+    distanceTiers: serializeDistanceTiers(snapshot.distanceTiers),
+    lateCancellationFee: buildMoneyPayload(snapshot.lateCancellationFeeMinor),
+    noShowFee: buildMoneyPayload(snapshot.noShowFeeMinor),
+    ...(snapshot.appliedMultiplierId == null
+      ? {}
+      : { appliedMultiplierId: snapshot.appliedMultiplierId }),
+    appliedMultiplier: snapshot.appliedMultiplier ?? 1,
+    ...(snapshot.tariffId == null ? {} : { tariffId: snapshot.tariffId }),
+    ...(snapshot.tariffUpdatedAt == null
+      ? {}
+      : { tariffUpdatedAt: snapshot.tariffUpdatedAt }),
+    multipliers: snapshot.multipliers,
+    ...(snapshot.estimatedTotalMinor == null
+      ? {}
+      : { estimatedTotal: buildMoneyPayload(snapshot.estimatedTotalMinor) }),
+  };
 }
 
 async function createTripFromReservation(params: {
@@ -3515,6 +3759,9 @@ async function createTripFromReservation(params: {
     ...tariffSnapshot,
     estimatedTotalMinor,
   };
+  const pricingSnapshotPayload = serializePricingSnapshotForTrip(
+    pricingSnapshot,
+  );
   const [clientSupport, driverSummary, vehicleSummary, driverContactSnapshot] =
     await Promise.all([
       fetchClientSupportSnapshot(clientId),
@@ -3528,7 +3775,7 @@ async function createTripFromReservation(params: {
     pickup,
     destination,
     transportType,
-    pricingSnapshot,
+    pricingSnapshot: pricingSnapshotPayload,
     meteringSnapshot: {
       totalMinutes: 0,
       totalWaitMinutes: 0,
@@ -3948,9 +4195,14 @@ function buildChargeBreakdown(
   }
 
   const totalDistanceKm = resolvedMetering?.totalDistanceKm ?? 0;
+  const totalDistanceMeters = toMetersFromKm(totalDistanceKm);
   const totalMinutes = resolvedMetering?.totalMinutes ?? 0;
   const totalWaitMinutes = resolvedMetering?.totalWaitMinutes ?? 0;
-  const distanceMinor = Math.round(pricing.perKmMinor * totalDistanceKm);
+  const distanceMinor = calculateDistanceTierChargeMinor({
+    totalMeters: totalDistanceMeters,
+    tiers: pricing.distanceTiers,
+    fallbackPerKmMinor: pricing.perKmMinor,
+  });
   const timeMinor = pricing.perMinuteMinor * totalMinutes;
   const waitMinor = pricing.perWaitMinuteMinor * totalWaitMinutes;
   const baseSubtotalMinor =

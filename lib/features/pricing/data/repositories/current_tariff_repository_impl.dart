@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/tariff.dart';
+import '../../domain/entities/tariff_distance_tier.dart';
 import '../../domain/entities/tariff_penalty_fees.dart';
 import '../../domain/repositories/current_tariff_repository.dart';
 import '../../domain/repositories/tariff_repository.dart';
@@ -33,6 +34,13 @@ class CurrentTariffRepositoryImpl implements CurrentTariffRepository {
       perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
       perMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
       perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
+      distanceTiers: [
+        TariffDistanceTier(
+          startMetersInclusive: 0,
+          endMetersExclusive: null,
+          perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
+        ),
+      ],
       penaltyFees: TariffPenaltyFees.empty(),
       multiplierRules: [],
     );

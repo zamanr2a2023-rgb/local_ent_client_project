@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../../pricing/domain/repositories/tariff_repository.dart';
 import '../../../pricing/application/providers/pricing_domain_providers.dart';
 import '../../../../core/domain/value_objects/money.dart';
@@ -51,6 +52,13 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
             perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
             perMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
             perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
+            distanceTiers: [
+              TariffDistanceTier(
+                startMetersInclusive: 0,
+                endMetersExclusive: null,
+                perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
+              ),
+            ],
             penaltyFees: TariffPenaltyFees.empty(),
             multiplierRules: [],
           );
