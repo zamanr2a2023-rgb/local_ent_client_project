@@ -49,7 +49,7 @@
 
 ## Sugestões de destino no pedido imediato
 - Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
-- Fonte de dados: viagens do cliente em `TripState.completed`, ordenadas por `createdAt desc`.
+- Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 

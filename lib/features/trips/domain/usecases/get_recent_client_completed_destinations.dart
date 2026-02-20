@@ -12,6 +12,10 @@ class GetRecentClientCompletedDestinations {
   final GetClientTripsPage _getClientTripsPage;
   static const int _defaultLimit = 3;
   static const int _pageSize = 20;
+  static const Set<TripState> _eligibleCompletedStates = {
+    TripState.completed,
+    TripState.chargeApplied,
+  };
 
   Future<List<TripLocation>> call({
     required String clientId,
@@ -26,6 +30,9 @@ class GetRecentClientCompletedDestinations {
     final normalizedAddresses = <String>{};
     String? cursorTripId;
     var hasMore = true;
+    var scannedTrips = 0;
+    var ignoredByState = 0;
+    var ignoredByAddress = 0;
 
     while (hasMore && destinations.length < sanitizedLimit) {
       final page = await _getClientTripsPage(
@@ -35,12 +42,15 @@ class GetRecentClientCompletedDestinations {
         pageSize: _pageSize,
       );
       for (final trip in page.trips) {
-        if (trip.state != TripState.completed) {
+        scannedTrips += 1;
+        if (!_eligibleCompletedStates.contains(trip.state)) {
+          ignoredByState += 1;
           continue;
         }
         final normalizedAddress = _normalizeAddress(trip.destination.address);
         if (normalizedAddress.isEmpty ||
             normalizedAddresses.contains(normalizedAddress)) {
+          ignoredByAddress += 1;
           continue;
         }
         normalizedAddresses.add(normalizedAddress);
@@ -54,8 +64,11 @@ class GetRecentClientCompletedDestinations {
     }
 
     developer.log(
-      'Destinos recentes obtidos: ${destinations.length}.',
+      'Destinos recentes obtidos: ${destinations.length}. '
+      'Analisadas=$scannedTrips, ignoradasPorEstado=$ignoredByState, '
+      'ignoradasPorMorada=$ignoredByAddress.',
       name: 'GetRecentClientCompletedDestinations',
+      level: 1000,
     );
     return destinations;
   }
