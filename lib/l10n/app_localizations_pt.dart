@@ -1292,7 +1292,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminTariffsMultiplierSectionDescription =>
-      'Apenas um multiplicador é aplicado no início da viagem.';
+      'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
 
   @override
   String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
@@ -1311,6 +1311,45 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminTariffsTimeRangeMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsTimeRangeEmpty => 'Sem períodos horários definidos.';
+
+  @override
+  String get adminTariffsTimeRangeAddPeriod => 'Adicionar período';
+
+  @override
+  String get adminTariffsTimeRangeRemovePeriod => 'Remover';
+
+  @override
+  String adminTariffsTimeRangePeriodLabel(Object index) {
+    return 'Período $index';
+  }
+
+  @override
+  String get adminTariffsTimeRangeMaxPeriodsError =>
+      'Só pode definir até 5 períodos horários.';
+
+  @override
+  String adminTariffsTimeRangeLegacyOverflowError(Object maxPeriods) {
+    return 'Existem mais de $maxPeriods períodos guardados. Remova períodos para guardar.';
+  }
+
+  @override
+  String get adminTariffsTimeRangeMissingPeriodsError =>
+      'Adicione pelo menos um período horário.';
+
+  @override
+  String get adminTariffsTimeRangeInvalidPeriodError =>
+      'Defina horas válidas (início e fim diferentes).';
+
+  @override
+  String get adminTariffsTimeRangeInvalidMultiplierError =>
+      'Multiplicador inválido. Use um valor entre 0,50 e 3,00.';
+
+  @override
+  String get adminTariffsTimeRangeOverlapError =>
+      'Os períodos horários não podem sobrepor-se.';
 
   @override
   String get adminTariffsHolidayMultiplierTitle => 'Feriados';
@@ -3854,7 +3893,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminTariffsMultiplierSectionDescription =>
-      'Apenas um multiplicador é aplicado no início da viagem.';
+      'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
 
   @override
   String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
@@ -3873,6 +3912,45 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminTariffsTimeRangeMultiplierLabel => 'Multiplicador';
+
+  @override
+  String get adminTariffsTimeRangeEmpty => 'Sem períodos horários definidos.';
+
+  @override
+  String get adminTariffsTimeRangeAddPeriod => 'Adicionar período';
+
+  @override
+  String get adminTariffsTimeRangeRemovePeriod => 'Remover';
+
+  @override
+  String adminTariffsTimeRangePeriodLabel(Object index) {
+    return 'Período $index';
+  }
+
+  @override
+  String get adminTariffsTimeRangeMaxPeriodsError =>
+      'Só pode definir até 5 períodos horários.';
+
+  @override
+  String adminTariffsTimeRangeLegacyOverflowError(Object maxPeriods) {
+    return 'Existem mais de $maxPeriods períodos guardados. Remova períodos para guardar.';
+  }
+
+  @override
+  String get adminTariffsTimeRangeMissingPeriodsError =>
+      'Adicione pelo menos um período horário.';
+
+  @override
+  String get adminTariffsTimeRangeInvalidPeriodError =>
+      'Defina horas válidas (início e fim diferentes).';
+
+  @override
+  String get adminTariffsTimeRangeInvalidMultiplierError =>
+      'Multiplicador inválido. Use um valor entre 0,50 e 3,00.';
+
+  @override
+  String get adminTariffsTimeRangeOverlapError =>
+      'Os períodos horários não podem sobrepor-se.';
 
   @override
   String get adminTariffsHolidayMultiplierTitle => 'Feriados';

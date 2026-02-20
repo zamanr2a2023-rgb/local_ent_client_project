@@ -29,6 +29,12 @@
   - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
 - `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
 - Multiplicadores aplicáveis: agenda, dia especial e transporte.
+- Para `Tariff.multiplierRules` do tipo `time_range`:
+  - suporta `1..5` períodos;
+  - períodos não se podem sobrepor;
+  - overnight é permitido;
+  - semântica temporal canónica: início inclusivo e fim exclusivo;
+  - multiplicador canónico entre `0.50` e `3.00` (normalizado a 2 casas decimais).
 - Descontos do cliente são aplicados no backend durante a cobrança final.
 
 ## Guardrails

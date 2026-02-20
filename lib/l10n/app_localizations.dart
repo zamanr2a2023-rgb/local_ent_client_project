@@ -2379,7 +2379,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsMultiplierSectionDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Apenas um multiplicador é aplicado no início da viagem.'**
+  /// **'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.'**
   String get adminTariffsMultiplierSectionDescription;
 
   /// No description provided for @adminTariffsDayOfWeekMultiplierTitle.
@@ -2417,6 +2417,66 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Multiplicador'**
   String get adminTariffsTimeRangeMultiplierLabel;
+
+  /// No description provided for @adminTariffsTimeRangeEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem períodos horários definidos.'**
+  String get adminTariffsTimeRangeEmpty;
+
+  /// No description provided for @adminTariffsTimeRangeAddPeriod.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar período'**
+  String get adminTariffsTimeRangeAddPeriod;
+
+  /// No description provided for @adminTariffsTimeRangeRemovePeriod.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Remover'**
+  String get adminTariffsTimeRangeRemovePeriod;
+
+  /// No description provided for @adminTariffsTimeRangePeriodLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Período {index}'**
+  String adminTariffsTimeRangePeriodLabel(Object index);
+
+  /// No description provided for @adminTariffsTimeRangeMaxPeriodsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Só pode definir até 5 períodos horários.'**
+  String get adminTariffsTimeRangeMaxPeriodsError;
+
+  /// No description provided for @adminTariffsTimeRangeLegacyOverflowError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Existem mais de {maxPeriods} períodos guardados. Remova períodos para guardar.'**
+  String adminTariffsTimeRangeLegacyOverflowError(Object maxPeriods);
+
+  /// No description provided for @adminTariffsTimeRangeMissingPeriodsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicione pelo menos um período horário.'**
+  String get adminTariffsTimeRangeMissingPeriodsError;
+
+  /// No description provided for @adminTariffsTimeRangeInvalidPeriodError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina horas válidas (início e fim diferentes).'**
+  String get adminTariffsTimeRangeInvalidPeriodError;
+
+  /// No description provided for @adminTariffsTimeRangeInvalidMultiplierError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador inválido. Use um valor entre 0,50 e 3,00.'**
+  String get adminTariffsTimeRangeInvalidMultiplierError;
+
+  /// No description provided for @adminTariffsTimeRangeOverlapError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Os períodos horários não podem sobrepor-se.'**
+  String get adminTariffsTimeRangeOverlapError;
 
   /// No description provided for @adminTariffsHolidayMultiplierTitle.
   ///

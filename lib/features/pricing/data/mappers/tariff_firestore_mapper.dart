@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/services/day_minute_overlap_detector.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/tariff.dart';
 import '../../domain/entities/tariff_distance_tier.dart';
@@ -210,9 +211,18 @@ class TariffFirestoreMapper {
 
   TariffTimeRange? _mapTimeRange(Object? value) {
     if (value is Map) {
-      final start = value['startMinutes'] as int?;
-      final end = value['endMinutes'] as int?;
-      if (start == null || end == null) {
+      final start = value['startMinutes'];
+      final end = value['endMinutes'];
+      if (start is! int || end is! int) {
+        return null;
+      }
+      if (start < 0 ||
+          start >= DayMinuteOverlapDetector.minutesPerDay ||
+          end < 0 ||
+          end >= DayMinuteOverlapDetector.minutesPerDay) {
+        return null;
+      }
+      if (start == end) {
         return null;
       }
       return TariffTimeRange(startMinutes: start, endMinutes: end);

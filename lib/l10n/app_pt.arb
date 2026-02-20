@@ -451,13 +451,33 @@
   "adminTariffsPenaltyLateCancellationLabel": "Cancelamento tardio (cêntimos)",
   "adminTariffsPenaltyNoShowLabel": "Não comparência (cêntimos)",
   "adminTariffsMultiplierSectionTitle": "Multiplicadores dinâmicos",
-  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem.",
+  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
   "adminTariffsDayOfWeekMultiplierTitle": "Por dia da semana",
   "adminTariffsDayOfWeekMultiplierLabel": "Multiplicador",
   "adminTariffsTimeRangeMultiplierTitle": "Por faixa horária",
   "adminTariffsTimeRangeStartLabel": "Hora de início",
   "adminTariffsTimeRangeEndLabel": "Hora de fim",
   "adminTariffsTimeRangeMultiplierLabel": "Multiplicador",
+  "adminTariffsTimeRangeEmpty": "Sem períodos horários definidos.",
+  "adminTariffsTimeRangeAddPeriod": "Adicionar período",
+  "adminTariffsTimeRangeRemovePeriod": "Remover",
+  "adminTariffsTimeRangePeriodLabel": "Período {index}",
+  "@adminTariffsTimeRangePeriodLabel": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "adminTariffsTimeRangeMaxPeriodsError": "Só pode definir até 5 períodos horários.",
+  "adminTariffsTimeRangeLegacyOverflowError": "Existem mais de {maxPeriods} períodos guardados. Remova períodos para guardar.",
+  "@adminTariffsTimeRangeLegacyOverflowError": {
+    "placeholders": {
+      "maxPeriods": {}
+    }
+  },
+  "adminTariffsTimeRangeMissingPeriodsError": "Adicione pelo menos um período horário.",
+  "adminTariffsTimeRangeInvalidPeriodError": "Defina horas válidas (início e fim diferentes).",
+  "adminTariffsTimeRangeInvalidMultiplierError": "Multiplicador inválido. Use um valor entre 0,50 e 3,00.",
+  "adminTariffsTimeRangeOverlapError": "Os períodos horários não podem sobrepor-se.",
   "adminTariffsHolidayMultiplierTitle": "Feriados",
   "adminTariffsHolidayMultiplierLabel": "Multiplicador",
   "adminTariffsHolidayEmpty": "Sem feriados definidos.",
