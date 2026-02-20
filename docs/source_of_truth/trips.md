@@ -71,7 +71,16 @@
   - Endpoints com guard explícito de eventos processados:
     - `transitionTripState`, `cancelTrip`, `requestTripExtension`, `respondTripExtension`.
     - `handleTripFinancialAction` para `propose_surcharge` e `respond_surcharge`.
-    - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
+  - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
+
+## Regras de escrita/leitura do cliente em Firestore
+- `trips/{tripId}`:
+  - cliente **não** pode alterar estado operacional da viagem por write direto;
+  - cliente pode submeter avaliação (`rating`) por update direto **apenas uma vez** quando a viagem está em `completed` ou `chargeApplied`;
+  - update permitido limita campos alterados a `rating` e `updatedAt`.
+- `trips/{tripId}/driverContactSnapshots/{snapshotId}`:
+  - leitura permitida para participantes da viagem (`client`/`driver`) e operações (`manager`/`admin`);
+  - escrita reservada a `admin`.
 
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
@@ -109,6 +118,10 @@
 - A recusa do motorista é canonicamente representada por evento `tripEvents` com `toState=driverDeclined`.
 - Admin e manager consultam essas recusas no detalhe operacional da viagem (timeline operacional).
 - A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
+
+## Timeline do cliente
+- A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
+- Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`

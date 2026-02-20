@@ -30,20 +30,29 @@ class GetTripDriverContact {
       return snapshot;
     }
 
-    final profile = await userProfileRepository.fetchProfile(driverId);
-    if (profile == null) {
+    try {
+      final profile = await userProfileRepository.fetchProfile(driverId);
+      if (profile == null) {
+        developer.log(
+          'Perfil do motorista $driverId indisponível para a viagem $tripId.',
+          name: 'GetTripDriverContact',
+        );
+        return null;
+      }
+
+      return TripDriverContact(
+        driverId: profile.uid,
+        name: profile.name,
+        phone: profile.phone,
+        photoUrl: profile.photoUrl,
+      );
+    } catch (error) {
       developer.log(
-        'Perfil do motorista $driverId indisponível para a viagem $tripId.',
+        'Erro ao obter perfil do motorista $driverId para a viagem $tripId: '
+        '$error',
         name: 'GetTripDriverContact',
       );
       return null;
     }
-
-    return TripDriverContact(
-      driverId: profile.uid,
-      name: profile.name,
-      phone: profile.phone,
-      photoUrl: profile.photoUrl,
-    );
   }
 }

@@ -457,8 +457,6 @@ final submitTripRatingProvider = Provider<SubmitTripRating>((ref) {
 final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
   return TransitionTripState(
     ref.watch(tripRepositoryProvider),
-    ref.watch(tripEventRepositoryProvider),
-    ref.watch(tripIdGeneratorProvider),
     const TripStateMachine(),
   );
 });

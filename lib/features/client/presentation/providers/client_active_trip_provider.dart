@@ -139,13 +139,34 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     _tripDetailsSubscription = _watchTripById(tripId).listen(
       _handleTripDetailsUpdate,
       onError: (Object error, StackTrace stackTrace) {
-        developer.log(
-          'Erro ao observar detalhes da viagem $tripId: $error',
-          name: 'ClientActiveTripController',
+        _handleTripDetailsError(
+          tripId: tripId,
+          error: error,
           stackTrace: stackTrace,
         );
       },
     );
+  }
+
+  void _handleTripDetailsError({
+    required String tripId,
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
+    if (!mounted) {
+      return;
+    }
+    developer.log(
+      'CRITICAL: falha ao observar detalhes da viagem $tripId: $error. '
+      'A limpar estado em cache e retomar discovery por query.',
+      name: 'ClientActiveTripController',
+      stackTrace: stackTrace,
+      level: 1000,
+    );
+    _clearTripDetailsSubscription(clearWatchedTripId: true);
+    _getCurrentTripController().clear();
+    state = AsyncValue.error(error, stackTrace);
+    _restartActiveTripDiscovery();
   }
 
   void _handleTripDetailsUpdate(Trip? trip) {

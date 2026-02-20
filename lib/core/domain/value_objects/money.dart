@@ -104,14 +104,28 @@ class Money implements Comparable<Money> {
     if (value is! Map) {
       throw ArgumentError.value(value, fieldName, 'Valor monetário inválido.');
     }
-    final amountMinor = value['amountMinor'];
+    final rawAmountMinor = value['amountMinor'];
     final currency = value['currency'];
-    if (amountMinor is! int || currency is! String || currency.trim().isEmpty) {
+    final amountMinor = _parseMinorAmount(rawAmountMinor);
+    if (amountMinor == null || currency is! String || currency.trim().isEmpty) {
       throw ArgumentError.value(value, fieldName, 'Valor monetário inválido.');
     }
     return Money(
       amountMinor: amountMinor,
       currency: CurrencyCode.fromCode(currency),
     );
+  }
+
+  static int? _parseMinorAmount(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num && value.isFinite) {
+      final asInt = value.toInt();
+      if (value == asInt.toDouble()) {
+        return asInt;
+      }
+    }
+    return null;
   }
 }

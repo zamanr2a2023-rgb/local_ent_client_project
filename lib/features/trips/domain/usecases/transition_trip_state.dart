@@ -1,23 +1,13 @@
 import 'dart:developer' as developer;
 
-import '../entities/trip_event.dart';
 import '../entities/trip_state.dart';
-import '../repositories/trip_event_repository.dart';
 import '../repositories/trip_repository.dart';
-import '../services/trip_id_generator.dart';
 import '../services/trip_state_machine.dart';
 
 class TransitionTripState {
-  TransitionTripState(
-    this._tripRepository,
-    this._tripEventRepository,
-    this._tripIdGenerator,
-    this._stateMachine,
-  );
+  TransitionTripState(this._tripRepository, this._stateMachine);
 
   final TripRepository _tripRepository;
-  final TripEventRepository _tripEventRepository;
-  final TripIdGenerator _tripIdGenerator;
   final TripStateMachine _stateMachine;
 
   Future<void> call({
@@ -55,18 +45,6 @@ class TransitionTripState {
       reason: reason,
       assignedDriverId: assignedDriverId,
       assignmentAttempt: assignmentAttempt,
-    );
-    final event = TripEvent(
-      id: _tripIdGenerator.generateTripEventId(tripId),
-      tripId: tripId,
-      fromState: fromState,
-      toState: toState,
-      actorId: actorId,
-    );
-    await _tripEventRepository.recordEvent(event);
-    developer.log(
-      'Evento registado para transição $fromState -> $toState.',
-      name: 'TransitionTripState',
     );
   }
 }

@@ -225,6 +225,35 @@ service cloud.firestore {
         && request.resource.data.clientSupport == resource.data.clientSupport;
     }
 
+    function isClientTripRatingUpdateAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let status = normalizeTripStatus(resource.data.status);
+      let rating = request.resource.data.rating;
+      return changed.hasOnly([
+          'rating',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && status in [
+          'COMPLETED',
+          'CHARGE_APPLIED'
+        ]
+        && !resource.data.keys().hasAny(['rating'])
+        && rating is map
+        && rating.keys().hasOnly([
+          'stars',
+          'feedback',
+          'clientId',
+          'createdAt'
+        ])
+        && rating.stars is int
+        && rating.stars >= 1
+        && rating.stars <= 5
+        && (!rating.keys().hasAny(['feedback']) || rating.feedback is string)
+        && rating.clientId == request.auth.uid
+        && rating.createdAt == request.time;
+    }
+
     function canReadPublicTariff(tariffId) {
       return tariffId == 'public_default'
         && (isAdmin() || isClient() || isDriver());
@@ -320,8 +349,14 @@ service cloud.firestore {
       allow read: if isOps() || isTripClient() || isTripDriver();
       allow create: if isAdmin();
       allow update: if isAdmin()
-        || (isManager() && isManagerTripSupportUpdateAllowed());
+        || (isManager() && isManagerTripSupportUpdateAllowed())
+        || (isTripClient() && isClientTripRatingUpdateAllowed());
       allow delete: if false;
+    }
+
+    match /trips/{tripId}/driverContactSnapshots/{snapshotId} {
+      allow read: if isOps() || isTripParticipant(tripId);
+      allow write: if isAdmin();
     }
 
     match /trips/{tripId}/pathPoints/{pointId} {
