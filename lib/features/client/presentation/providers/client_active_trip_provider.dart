@@ -9,6 +9,7 @@ import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
+import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/derive_trip_phase.dart';
 import '../../../trips/domain/usecases/watch_active_trip_for_client.dart';
@@ -90,14 +91,46 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
         .listen(
           _handleActiveTripDiscoveryUpdate,
           onError: (Object error, StackTrace stackTrace) {
-            developer.log(
-              'Erro ao observar viagem ativa do cliente: $error',
-              name: 'ClientActiveTripController',
+            _handleActiveTripDiscoveryError(
+              error: error,
               stackTrace: stackTrace,
             );
-            state = AsyncValue.error(error, stackTrace);
           },
+          onDone: _handleActiveTripDiscoveryDone,
         );
+  }
+
+  void _handleActiveTripDiscoveryError({
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
+    if (!mounted) {
+      return;
+    }
+    developer.log(
+      'CRITICAL: falha no stream de discovery da viagem ativa: $error. '
+      'A reestabelecer listener.',
+      name: 'ClientActiveTripController',
+      stackTrace: stackTrace,
+      level: 1000,
+    );
+    state = AsyncValue.error(error, stackTrace);
+    _stopActiveTripDiscovery();
+    _restartActiveTripDiscovery();
+  }
+
+  void _handleActiveTripDiscoveryDone() {
+    if (!mounted) {
+      return;
+    }
+    developer.log(
+      'CRITICAL: stream de discovery concluído inesperadamente. '
+      'A reativar subscrição.',
+      name: 'ClientActiveTripController',
+      level: 1000,
+    );
+    _stopActiveTripDiscovery();
+    _restartActiveTripDiscovery();
   }
 
   void _handleActiveTripDiscoveryUpdate(Trip? trip) {
@@ -110,6 +143,21 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     );
     if (trip == null) {
       if (_tripDetailsSubscription != null) {
+        final staleFor = _tripDetailsStreamStaleness();
+        if (staleFor >= _tripDetailsStaleThreshold) {
+          developer.log(
+            'CRITICAL: discovery sem viagem ativa e stream detalhado sem '
+            'eventos há ${staleFor.inSeconds}s. '
+            'A recuperar listener detalhado.',
+            name: 'ClientActiveTripController',
+            level: 1000,
+          );
+          _recoverTripDetailsSubscription(
+            reason: 'discovery_without_trip',
+            fallbackTripId: _watchedTripId,
+          );
+          return;
+        }
         developer.log(
           'Discovery sem viagem ativa, mas listener detalhado permanece ativo. '
           'A manter estado atual.',
@@ -157,9 +205,26 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
           stackTrace: stackTrace,
         );
       },
+      onDone: () => _handleTripDetailsDone(tripId),
     );
     _lastTripDetailsEventAt = DateTime.now();
     _startTripDetailsWatchdog();
+  }
+
+  void _handleTripDetailsDone(String tripId) {
+    if (!mounted || _watchedTripId != tripId) {
+      return;
+    }
+    developer.log(
+      'CRITICAL: stream detalhado da viagem $tripId terminou '
+      'inesperadamente. A recuperar listener.',
+      name: 'ClientActiveTripController',
+      level: 1000,
+    );
+    _recoverTripDetailsSubscription(
+      reason: 'details_stream_done',
+      fallbackTripId: tripId,
+    );
   }
 
   void _handleTripDetailsError({
@@ -172,15 +237,40 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     }
     developer.log(
       'CRITICAL: falha ao observar detalhes da viagem $tripId: $error. '
-      'A limpar estado em cache e retomar discovery por query.',
+      'A reestabelecer listener detalhado e manter o último estado conhecido.',
       name: 'ClientActiveTripController',
       stackTrace: stackTrace,
       level: 1000,
     );
-    _clearTripDetailsSubscription(clearWatchedTripId: true);
-    _getCurrentTripController().clear();
     state = AsyncValue.error(error, stackTrace);
+    _recoverTripDetailsSubscription(
+      reason: 'details_stream_error',
+      fallbackTripId: tripId,
+    );
     _restartActiveTripDiscovery();
+  }
+
+  void _recoverTripDetailsSubscription({
+    required String reason,
+    String? fallbackTripId,
+  }) {
+    final tripId = _watchedTripId ?? fallbackTripId ?? _getKnownTripId();
+    if (tripId == null || tripId.isEmpty) {
+      developer.log(
+        'Recuperação de detalhes ignorada ($reason): sem tripId conhecido.',
+        name: 'ClientActiveTripController',
+        level: 1000,
+      );
+      _clearTripDetailsSubscription(clearWatchedTripId: true);
+      return;
+    }
+    developer.log(
+      'A recuperar stream detalhado da viagem $tripId (motivo: $reason).',
+      name: 'ClientActiveTripController',
+      level: 1000,
+    );
+    _clearTripDetailsSubscription();
+    _ensureTripDetailsSubscription(tripId);
   }
 
   void _handleTripDetailsUpdate(Trip? trip) {
@@ -222,7 +312,9 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
         _isIncomingSnapshotOlder(incoming: trip, current: currentTrip)) {
       developer.log(
         'Snapshot $source ignorado por regressão temporal para ${trip.id}. '
-        'Estado atual=${currentTrip.state.name}, recebido=${trip.state.name}.',
+        'Estado atual=${currentTrip.state.name} '
+        '(${_formatTripVersion(currentTrip)}), '
+        'recebido=${trip.state.name} (${_formatTripVersion(trip)}).',
         name: 'ClientActiveTripController',
         level: 1000,
       );
@@ -247,14 +339,67 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
     if (incoming.id != current.id) {
       return false;
     }
-    final incomingVersion =
-        incoming.statusEnteredAt ?? incoming.timestamps.updatedAt;
-    final currentVersion =
-        current.statusEnteredAt ?? current.timestamps.updatedAt;
-    if (incomingVersion == null || currentVersion == null) {
+    final incomingVersion = _tripVersion(incoming);
+    final currentVersion = _tripVersion(current);
+    if (incomingVersion != null && currentVersion != null) {
+      if (incomingVersion.isBefore(currentVersion)) {
+        return true;
+      }
+      if (incomingVersion.isAtSameMomentAs(currentVersion)) {
+        return _tripStateSequence(incoming.state) <
+            _tripStateSequence(current.state);
+      }
       return false;
     }
-    return incomingVersion.isBefore(currentVersion);
+    if (incomingVersion == null && currentVersion != null) {
+      return _tripStateSequence(incoming.state) <
+          _tripStateSequence(current.state);
+    }
+    return false;
+  }
+
+  DateTime? _tripVersion(Trip trip) {
+    return trip.statusEnteredAt ?? trip.timestamps.updatedAt;
+  }
+
+  String _formatTripVersion(Trip trip) {
+    final version = _tripVersion(trip);
+    if (version == null) {
+      return 'sem-timestamp';
+    }
+    return version.toIso8601String();
+  }
+
+  int _tripStateSequence(TripState state) {
+    switch (state) {
+      case TripState.requested:
+        return 0;
+      case TripState.driverAssignedWaitingAcceptance:
+        return 1;
+      case TripState.driverDeclined:
+        return 2;
+      case TripState.driverAccepted:
+        return 3;
+      case TripState.driverEnRoute:
+        return 4;
+      case TripState.driverArrived:
+        return 5;
+      case TripState.inTrip:
+        return 6;
+      case TripState.arrivedDestination:
+        return 7;
+      case TripState.extensionWindow:
+        return 8;
+      case TripState.completed:
+        return 9;
+      case TripState.chargeApplied:
+        return 10;
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return 11;
+    }
   }
 
   void _clearTripDetailsSubscription({bool clearWatchedTripId = false}) {
@@ -275,29 +420,35 @@ class ClientActiveTripController extends StateNotifier<AsyncValue<Trip?>>
         if (!mounted) {
           return;
         }
-        final tripId = _watchedTripId;
-        if (tripId == null || _tripDetailsSubscription == null) {
+        if (_tripDetailsSubscription == null) {
           return;
         }
-        final lastEventAt = _lastTripDetailsEventAt;
-        if (lastEventAt == null) {
-          _lastTripDetailsEventAt = DateTime.now();
-          return;
-        }
-        final staleFor = DateTime.now().difference(lastEventAt);
+        final staleFor = _tripDetailsStreamStaleness();
         if (staleFor < _tripDetailsStaleThreshold) {
           return;
         }
+        final tripId = _watchedTripId ?? _getKnownTripId();
         developer.log(
           'CRITICAL: stream detalhado da viagem $tripId sem eventos há '
           '${staleFor.inSeconds}s. A reestabelecer listener.',
           name: 'ClientActiveTripController',
           level: 1000,
         );
-        _clearTripDetailsSubscription();
-        _ensureTripDetailsSubscription(tripId);
+        _recoverTripDetailsSubscription(
+          reason: 'details_watchdog_stale',
+          fallbackTripId: tripId,
+        );
       },
     );
+  }
+
+  Duration _tripDetailsStreamStaleness() {
+    final lastEventAt = _lastTripDetailsEventAt;
+    if (lastEventAt == null) {
+      _lastTripDetailsEventAt = DateTime.now();
+      return Duration.zero;
+    }
+    return DateTime.now().difference(lastEventAt);
   }
 
   void _stopTripDetailsWatchdog() {
