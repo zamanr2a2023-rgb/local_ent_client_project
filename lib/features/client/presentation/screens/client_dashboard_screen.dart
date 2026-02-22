@@ -78,10 +78,17 @@ class ClientDashboardScreen extends ConsumerWidget {
               .read(clientPostChargeExtensionActionControllerProvider.notifier)
               .clearOutcome();
         }
-        if (next.successMessage != null &&
-            next.successMessage != previous?.successMessage) {
+        if (next.success != null && next.success != previous?.success) {
+          final message = switch (next.success!) {
+            ClientPostChargeExtensionActionSuccess.requestSubmitted =>
+              l10n.clientPostChargeExtensionRequestSubmittedSnack,
+            ClientPostChargeExtensionActionSuccess.closed =>
+              l10n.clientPostChargeExtensionClosedSnack,
+            ClientPostChargeExtensionActionSuccess.endEarlySubmitted =>
+              l10n.clientPostChargeExtensionEndEarlySubmittedSnack,
+          };
           messenger.showSnackBar(
-            SnackBar(content: Text(next.successMessage!)),
+            SnackBar(content: Text(message)),
           );
           ref
               .read(clientPostChargeExtensionActionControllerProvider.notifier)

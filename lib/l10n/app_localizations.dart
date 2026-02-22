@@ -4761,6 +4761,24 @@ abstract class AppLocalizations {
   /// **'Não foi possível atualizar o prolongamento. Tenta novamente.'**
   String get clientPostChargeExtensionActionErrorSnack;
 
+  /// No description provided for @clientPostChargeExtensionRequestSubmittedSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de prolongamento enviado ao motorista.'**
+  String get clientPostChargeExtensionRequestSubmittedSnack;
+
+  /// No description provided for @clientPostChargeExtensionClosedSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento encerrado.'**
+  String get clientPostChargeExtensionClosedSnack;
+
+  /// No description provided for @clientPostChargeExtensionEndEarlySubmittedSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de término enviado. A aplicar cobrança.'**
+  String get clientPostChargeExtensionEndEarlySubmittedSnack;
+
   /// No description provided for @clientPostChargeExtensionCardTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -4963,6 +4981,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível responder ao prolongamento. Tenta novamente.'**
   String get driverPostChargeExtensionActionErrorSnack;
+
+  /// No description provided for @driverPostChargeExtensionAcceptedSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento aceite.'**
+  String get driverPostChargeExtensionAcceptedSnack;
+
+  /// No description provided for @driverPostChargeExtensionDeclinedSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento recusado.'**
+  String get driverPostChargeExtensionDeclinedSnack;
 
   /// No description provided for @driverPostChargeExtensionSyncError.
   ///

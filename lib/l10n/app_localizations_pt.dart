@@ -2608,6 +2608,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar o prolongamento. Tenta novamente.';
 
   @override
+  String get clientPostChargeExtensionRequestSubmittedSnack =>
+      'Pedido de prolongamento enviado ao motorista.';
+
+  @override
+  String get clientPostChargeExtensionClosedSnack => 'Prolongamento encerrado.';
+
+  @override
+  String get clientPostChargeExtensionEndEarlySubmittedSnack =>
+      'Pedido de término enviado. A aplicar cobrança.';
+
+  @override
   String get clientPostChargeExtensionCardTitle =>
       'Prolongamento após cobrança';
 
@@ -2732,6 +2743,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get driverPostChargeExtensionActionErrorSnack =>
       'Não foi possível responder ao prolongamento. Tenta novamente.';
+
+  @override
+  String get driverPostChargeExtensionAcceptedSnack => 'Prolongamento aceite.';
+
+  @override
+  String get driverPostChargeExtensionDeclinedSnack =>
+      'Prolongamento recusado.';
 
   @override
   String get driverPostChargeExtensionSyncError =>
@@ -5417,6 +5435,17 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não foi possível atualizar o prolongamento. Tenta novamente.';
 
   @override
+  String get clientPostChargeExtensionRequestSubmittedSnack =>
+      'Pedido de prolongamento enviado ao motorista.';
+
+  @override
+  String get clientPostChargeExtensionClosedSnack => 'Prolongamento encerrado.';
+
+  @override
+  String get clientPostChargeExtensionEndEarlySubmittedSnack =>
+      'Pedido de término enviado. A aplicar cobrança.';
+
+  @override
   String get clientPostChargeExtensionCardTitle =>
       'Prolongamento após cobrança';
 
@@ -5541,6 +5570,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverPostChargeExtensionActionErrorSnack =>
       'Não foi possível responder ao prolongamento. Tenta novamente.';
+
+  @override
+  String get driverPostChargeExtensionAcceptedSnack => 'Prolongamento aceite.';
+
+  @override
+  String get driverPostChargeExtensionDeclinedSnack =>
+      'Prolongamento recusado.';
 
   @override
   String get driverPostChargeExtensionSyncError =>

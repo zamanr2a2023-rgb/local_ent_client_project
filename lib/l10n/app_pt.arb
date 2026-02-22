@@ -962,6 +962,9 @@
   "adminTransportTypesRequestFailedError": "Não foi possível guardar. Tente novamente.",
   "adminTransportTypesCreateSuccess": "Tipo criado com sucesso.",
   "clientPostChargeExtensionActionErrorSnack": "Não foi possível atualizar o prolongamento. Tenta novamente.",
+  "clientPostChargeExtensionRequestSubmittedSnack": "Pedido de prolongamento enviado ao motorista.",
+  "clientPostChargeExtensionClosedSnack": "Prolongamento encerrado.",
+  "clientPostChargeExtensionEndEarlySubmittedSnack": "Pedido de término enviado. A aplicar cobrança.",
   "clientPostChargeExtensionCardTitle": "Prolongamento após cobrança",
   "clientPostChargeExtensionSyncErrorDescription": "Não foi possível sincronizar o estado do prolongamento.",
   "clientPostChargeExtensionUpdating": "A atualizar prolongamento…",
@@ -1016,6 +1019,8 @@
     }
   },
   "driverPostChargeExtensionActionErrorSnack": "Não foi possível responder ao prolongamento. Tenta novamente.",
+  "driverPostChargeExtensionAcceptedSnack": "Prolongamento aceite.",
+  "driverPostChargeExtensionDeclinedSnack": "Prolongamento recusado.",
   "driverPostChargeExtensionSyncError": "Não foi possível sincronizar o prolongamento pós-cobrança.",
   "driverPostChargeExtensionCardTitle": "Prolongamento pós-cobrança",
   "driverPostChargeExtensionUpdating": "A atualizar resposta…",

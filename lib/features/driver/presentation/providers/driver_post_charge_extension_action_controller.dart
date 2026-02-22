@@ -6,30 +6,33 @@ import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/usecases/respond_post_charge_trip_extension.dart';
 
+enum DriverPostChargeExtensionActionSuccess {
+  accepted,
+  declined,
+}
+
 class DriverPostChargeExtensionActionState {
   const DriverPostChargeExtensionActionState({
     this.isSubmitting = false,
     this.errorMessage,
-    this.successMessage,
+    this.success,
   });
 
   final bool isSubmitting;
   final String? errorMessage;
-  final String? successMessage;
+  final DriverPostChargeExtensionActionSuccess? success;
 
   DriverPostChargeExtensionActionState copyWith({
     bool? isSubmitting,
     String? errorMessage,
-    String? successMessage,
+    DriverPostChargeExtensionActionSuccess? success,
     bool clearError = false,
     bool clearSuccess = false,
   }) {
     return DriverPostChargeExtensionActionState(
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-      successMessage: clearSuccess
-          ? null
-          : successMessage ?? this.successMessage,
+      success: clearSuccess ? null : success ?? this.success,
     );
   }
 }
@@ -64,9 +67,9 @@ class DriverPostChargeExtensionActionController
       await _respondPostChargeTripExtension(trip: trip, isAccepted: isAccepted);
       state = state.copyWith(
         isSubmitting: false,
-        successMessage: isAccepted
-            ? 'Prolongamento aceite.'
-            : 'Prolongamento recusado.',
+        success: isAccepted
+            ? DriverPostChargeExtensionActionSuccess.accepted
+            : DriverPostChargeExtensionActionSuccess.declined,
       );
     } catch (error) {
       developer.log(

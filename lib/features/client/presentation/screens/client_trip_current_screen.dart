@@ -22,7 +22,6 @@ import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_cancellation_quote.dart';
 import '../../../trips/domain/entities/trip_driver_contact.dart';
-import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_route_segment_type.dart';
 import '../../../trips/domain/entities/trip_route_segment.dart';
@@ -31,7 +30,6 @@ import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
-import '../../../trips/presentation/providers/extension_window_countdown_provider.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
@@ -39,7 +37,6 @@ import '../providers/client_active_trip_provider.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/current_trip_action_provider.dart';
 import '../providers/current_trip_driver_location_provider.dart';
-import '../providers/current_trip_extension_request_controller.dart';
 import '../providers/current_trip_surcharge_response_controller.dart';
 import '../providers/current_trip_route_provider.dart';
 import '../services/repeat_trip_request_coordinator.dart';
@@ -96,24 +93,6 @@ class _ClientTripCurrentScreenState
         }
         ref.read(currentTripProvider.notifier).clear();
         ref.read(currentTripActionProvider.notifier).clearOutcome();
-      }
-    });
-    ref.listen<TripExtensionRequestState>(tripExtensionRequestProvider, (
-      previous,
-      next,
-    ) {
-      if (next.errorMessage != null &&
-          next.errorMessage != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.clientTripExtensionRequestError)),
-        );
-        ref.read(tripExtensionRequestProvider.notifier).clearOutcome();
-      }
-      if (next.didRequest && next.didRequest != previous?.didRequest) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.clientTripExtensionRequestSuccess)),
-        );
-        ref.read(tripExtensionRequestProvider.notifier).clearOutcome();
       }
     });
     ref.listen<TripSurchargeResponseState>(tripSurchargeResponseProvider, (
@@ -298,11 +277,6 @@ class _TripBody extends ConsumerWidget {
     );
     final locationAsync = ref.watch(currentTripDriverLocationProvider);
     final actionState = ref.watch(currentTripActionProvider);
-    final extensionRequestState = ref.watch(tripExtensionRequestProvider);
-    final canRequestExtension = ref.watch(canRequestTripExtensionProvider)(
-      trip: trip,
-      now: DateTime.now(),
-    );
     final showExtensionWindowCard =
         _isLegacyExtensionWindowUiEnabled() &&
         trip.state == TripState.extensionWindow;
@@ -462,15 +436,7 @@ class _TripBody extends ConsumerWidget {
                   ),
                   if (showExtensionWindowCard) ...[
                     const SizedBox(height: AppSpacing.s16),
-                    _ExtensionWindowCard(
-                      trip: trip,
-                      canRequestExtension:
-                          canRequestExtension && isCriticalActionEnabled,
-                      isRequesting: extensionRequestState.isSubmitting,
-                      onRequestExtension: () => ref
-                          .read(tripExtensionRequestProvider.notifier)
-                          .requestExtension(trip: trip),
-                    ),
+                    _LegacyExtensionWindowDisabledCard(),
                   ],
                 ],
               ),
@@ -814,6 +780,15 @@ class _TripBody extends ConsumerWidget {
 
 bool _isLegacyExtensionWindowUiEnabled() {
   return false;
+}
+
+class _LegacyExtensionWindowDisabledCard extends StatelessWidget {
+  const _LegacyExtensionWindowDisabledCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
 }
 
 class _TripMapView extends StatefulWidget {
@@ -1661,101 +1636,6 @@ class _MapOverlayMessage extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _ExtensionWindowCard extends ConsumerWidget {
-  const _ExtensionWindowCard({
-    required this.trip,
-    required this.canRequestExtension,
-    required this.isRequesting,
-    required this.onRequestExtension,
-  });
-
-  final Trip trip;
-  final bool canRequestExtension;
-  final bool isRequesting;
-  final VoidCallback onRequestExtension;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final remainingAsync = ref.watch(extensionWindowCountdownProvider);
-    final formatter = ref.watch(formatExtensionCountdownProvider);
-    final remaining = remainingAsync.maybeWhen(
-      data: (value) => value,
-      orElse: () => Duration.zero,
-    );
-    final countdownLabel = formatter(remaining);
-    final statusMessage = _statusMessage(l10n, remaining);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.clientTripExtensionTitle, style: AppTypography.title),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            statusMessage,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            l10n.clientTripExtensionCountdown(countdownLabel),
-            style: AppTypography.caption.copyWith(color: AppColors.brand),
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          AppPrimaryButton(
-            label: l10n.clientTripExtensionRequestButton,
-            onPressed: isRequesting || !canRequestExtension
-                ? null
-                : onRequestExtension,
-          ),
-          if (isRequesting) ...[
-            const SizedBox(height: AppSpacing.s12),
-            Row(
-              children: [
-                const SizedBox(
-                  width: AppSpacing.s16,
-                  height: AppSpacing.s16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: AppSpacing.s8),
-                Text(
-                  l10n.clientTripExtensionRequesting,
-                  style: AppTypography.bodySmall,
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _statusMessage(AppLocalizations l10n, Duration remaining) {
-    switch (trip.extensionRequest.status) {
-      case TripExtensionStatus.none:
-        if (remaining == Duration.zero) {
-          return l10n.clientTripExtensionExpired;
-        }
-        return l10n.clientTripExtensionAvailable;
-      case TripExtensionStatus.requested:
-        return l10n.clientTripExtensionRequested;
-      case TripExtensionStatus.accepted:
-        return l10n.clientTripExtensionAccepted;
-      case TripExtensionStatus.declined:
-        return l10n.clientTripExtensionDeclined;
-    }
   }
 }
 

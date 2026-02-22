@@ -8,30 +8,34 @@ import '../../../trips/domain/usecases/close_trip_extension_flow.dart';
 import '../../../trips/domain/usecases/end_trip_extension_early.dart';
 import '../../../trips/domain/usecases/request_post_charge_trip_extension.dart';
 
+enum ClientPostChargeExtensionActionSuccess {
+  requestSubmitted,
+  closed,
+  endEarlySubmitted,
+}
+
 class ClientPostChargeExtensionActionState {
   const ClientPostChargeExtensionActionState({
     this.isSubmitting = false,
     this.errorMessage,
-    this.successMessage,
+    this.success,
   });
 
   final bool isSubmitting;
   final String? errorMessage;
-  final String? successMessage;
+  final ClientPostChargeExtensionActionSuccess? success;
 
   ClientPostChargeExtensionActionState copyWith({
     bool? isSubmitting,
     String? errorMessage,
-    String? successMessage,
+    ClientPostChargeExtensionActionSuccess? success,
     bool clearError = false,
     bool clearSuccess = false,
   }) {
     return ClientPostChargeExtensionActionState(
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-      successMessage: clearSuccess
-          ? null
-          : successMessage ?? this.successMessage,
+      success: clearSuccess ? null : success ?? this.success,
     );
   }
 }
@@ -75,7 +79,7 @@ class ClientPostChargeExtensionActionController
       );
       state = state.copyWith(
         isSubmitting: false,
-        successMessage: 'Pedido de prolongamento enviado ao motorista.',
+        success: ClientPostChargeExtensionActionSuccess.requestSubmitted,
       );
     } catch (error) {
       developer.log(
@@ -106,7 +110,7 @@ class ClientPostChargeExtensionActionController
       await _closeTripExtensionFlow(tripId: tripId);
       state = state.copyWith(
         isSubmitting: false,
-        successMessage: 'Prolongamento encerrado.',
+        success: ClientPostChargeExtensionActionSuccess.closed,
       );
     } catch (error) {
       developer.log(
@@ -137,7 +141,7 @@ class ClientPostChargeExtensionActionController
       await _endTripExtensionEarly(tripId: tripId);
       state = state.copyWith(
         isSubmitting: false,
-        successMessage: 'Pedido de término enviado. A aplicar cobrança.',
+        success: ClientPostChargeExtensionActionSuccess.endEarlySubmitted,
       );
     } catch (error) {
       developer.log(

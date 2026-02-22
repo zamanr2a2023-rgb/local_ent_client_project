@@ -22,7 +22,6 @@ import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
-import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
@@ -100,9 +99,14 @@ class DriverHomeScreen extends ConsumerWidget {
               .read(driverPostChargeExtensionActionControllerProvider.notifier)
               .clearOutcome();
         }
-        if (next.successMessage != null &&
-            next.successMessage != previous?.successMessage) {
-          messenger.showSnackBar(SnackBar(content: Text(next.successMessage!)));
+        if (next.success != null && next.success != previous?.success) {
+          final message = switch (next.success!) {
+            DriverPostChargeExtensionActionSuccess.accepted =>
+              l10n.driverPostChargeExtensionAcceptedSnack,
+            DriverPostChargeExtensionActionSuccess.declined =>
+              l10n.driverPostChargeExtensionDeclinedSnack,
+          };
+          messenger.showSnackBar(SnackBar(content: Text(message)));
           ref
               .read(driverPostChargeExtensionActionControllerProvider.notifier)
               .clearOutcome();
@@ -646,10 +650,6 @@ class _ErrorCard extends StatelessWidget {
   }
 }
 
-bool _isLegacyExtensionWindowUiEnabled() {
-  return false;
-}
-
 class _DriverPostChargeExtensionCard extends ConsumerWidget {
   const _DriverPostChargeExtensionCard({required this.trip});
 
@@ -854,82 +854,6 @@ String _driverPostChargeStatusLabel(
   }
 }
 
-class _ExtensionRequestCard extends StatelessWidget {
-  const _ExtensionRequestCard({
-    required this.status,
-    required this.isLoading,
-    required this.onAccept,
-    required this.onDecline,
-  });
-
-  final TripExtensionStatus status;
-  final bool isLoading;
-  final VoidCallback onAccept;
-  final VoidCallback onDecline;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final message = _statusMessage(l10n);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.driverExtensionRequestTitle, style: AppTypography.title),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            message,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          if (status == TripExtensionStatus.requested) ...[
-            const SizedBox(height: AppSpacing.s16),
-            Row(
-              children: [
-                Expanded(
-                  child: AppPrimaryButton(
-                    label: l10n.driverExtensionRequestAccept,
-                    onPressed: isLoading ? null : onAccept,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s12),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: isLoading ? null : onDecline,
-                    child: Text(l10n.driverExtensionRequestDecline),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _statusMessage(AppLocalizations l10n) {
-    switch (status) {
-      case TripExtensionStatus.none:
-        return l10n.driverExtensionRequestWaiting;
-      case TripExtensionStatus.requested:
-        return l10n.driverExtensionRequestPending;
-      case TripExtensionStatus.accepted:
-        return l10n.driverExtensionRequestAccepted;
-      case TripExtensionStatus.declined:
-        return l10n.driverExtensionRequestDeclined;
-    }
-  }
-}
-
 class ActiveTripBody extends StatelessWidget {
   const ActiveTripBody({
     super.key,
@@ -939,13 +863,11 @@ class ActiveTripBody extends StatelessWidget {
     required this.onMarkArrived,
     required this.onStartTrip,
     required this.onMarkArrivedDestination,
-    required this.onRespondExtension,
     required this.onOpenSurcharge,
     required this.onCancelTrip,
     required this.onRetryActiveTripMap,
     required this.errorMessage,
     required this.isCriticalActionEnabled,
-    required this.isExtensionWindowPhaseEnabled,
   });
 
   final DriverActiveTripState tripState;
@@ -954,13 +876,11 @@ class ActiveTripBody extends StatelessWidget {
   final VoidCallback onMarkArrived;
   final VoidCallback onStartTrip;
   final VoidCallback onMarkArrivedDestination;
-  final ValueChanged<bool> onRespondExtension;
   final VoidCallback onOpenSurcharge;
   final VoidCallback onCancelTrip;
   final VoidCallback onRetryActiveTripMap;
   final String? errorMessage;
   final bool isCriticalActionEnabled;
-  final bool isExtensionWindowPhaseEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -988,11 +908,6 @@ class ActiveTripBody extends StatelessWidget {
         trip.surchargeRequest.status == TripSurchargeStatus.rejected;
     final isActionLoading = tripState.isActionLoading;
     final isNavigationLaunching = tripState.isNavigationLaunching;
-    final extensionStatus = trip.extensionRequest.status;
-    final showExtensionCard =
-        _isLegacyExtensionWindowUiEnabled() &&
-        isExtensionWindowPhaseEnabled &&
-        trip.state == TripState.extensionWindow;
     final canOpenNavigation = tripState.canOpenExternalNavigation;
 
     final String? nextStepLabel;
@@ -1066,10 +981,6 @@ class ActiveTripBody extends StatelessWidget {
                             canProposeSurcharge && isCriticalActionEnabled,
                         isSurchargeSubmitting: tripState.isSurchargeSubmitting,
                         onOpenSurcharge: onOpenSurcharge,
-                        showExtensionCard: showExtensionCard,
-                        extensionStatus: extensionStatus,
-                        onRespondExtension: onRespondExtension,
-                        isCriticalActionEnabled: isCriticalActionEnabled,
                       ),
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.brand,
@@ -1113,10 +1024,6 @@ class ActiveTripBody extends StatelessWidget {
     required bool canProposeSurcharge,
     required bool isSurchargeSubmitting,
     required VoidCallback onOpenSurcharge,
-    required bool showExtensionCard,
-    required TripExtensionStatus extensionStatus,
-    required ValueChanged<bool> onRespondExtension,
-    required bool isCriticalActionEnabled,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -1158,15 +1065,6 @@ class ActiveTripBody extends StatelessWidget {
                     onPressed: isNavigationLaunching ? null : onOpenNavigation,
                     child: Text(l10n.driverActiveTripOpenNavigation),
                   ),
-                ),
-              ],
-              if (showExtensionCard) ...[
-                const SizedBox(height: AppSpacing.s16),
-                _ExtensionRequestCard(
-                  status: extensionStatus,
-                  isLoading: isActionLoading || !isCriticalActionEnabled,
-                  onAccept: () => onRespondExtension(true),
-                  onDecline: () => onRespondExtension(false),
                 ),
               ],
               if (canCancelTrip) ...[
