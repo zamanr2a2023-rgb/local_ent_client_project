@@ -11,14 +11,14 @@
 - Não existe compat mode em runtime ativo: campos legados não são aceites.
 
 ## Entidades e snapshots
-- `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute`.
+- `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute` e `extensionPerMinute`.
 - `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
 - Semântica canónica das faixas:
   - início inclusivo;
   - fim exclusivo;
   - última faixa aberta (sem `endMetersExclusive`).
 - `TariffPenaltyFees` usa `Money` em `lateCancellation` e `noShow`.
-- `TripPricingSnapshot` persistido com campos monetários em `Money` e snapshot de `distanceTiers`.
+- `TripPricingSnapshot` persistido com campos monetários em `Money`, incluindo `extensionPerMinute`, e snapshot de `distanceTiers`.
 - `trips.finalCost` é `Money` no fecho financeiro.
 - `balance_adjustments.delta` é `Money` nos débitos/créditos.
 
@@ -36,6 +36,9 @@
   - semântica temporal canónica: início inclusivo e fim exclusivo;
   - multiplicador canónico entre `0.50` e `3.00` (normalizado a 2 casas decimais).
 - Descontos do cliente são aplicados no backend durante a cobrança final.
+- Extensão pós-cobrança usa `pricingSnapshot.extensionPerMinute` (snapshot da viagem), sem multiplicadores/descontos/sobretaxas.
+- Cobrança de extensão por ciclo usa minutos faturáveis com arredondamento por minuto iniciado:
+  - `billedMinutes = max(1, ceil(actualSeconds / 60))`.
 
 ## Guardrails
 - Incompatibilidade de moeda falha com erro explícito.

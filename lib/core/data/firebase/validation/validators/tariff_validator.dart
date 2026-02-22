@@ -29,6 +29,7 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perKm', requireFields: true);
     _validateMoney(builder, data, 'perMinute', requireFields: true);
     _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
+    _validateMoney(builder, data, 'extensionPerMinute', requireFields: true);
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
     _validateDistanceTiers(builder, data);
@@ -53,6 +54,7 @@ class TariffValidator implements FirestoreCollectionValidator {
       _validateMoney(builder, data, 'perKm', requireFields: true);
       _validateMoney(builder, data, 'perMinute', requireFields: true);
       _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
+      _validateMoney(builder, data, 'extensionPerMinute', requireFields: true);
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
@@ -60,6 +62,7 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perKm');
     _validateMoney(builder, data, 'perMinute');
     _validateMoney(builder, data, 'perWaitMinute');
+    _validateMoney(builder, data, 'extensionPerMinute');
     _validateDistanceTiers(builder, data);
     _validatePenaltyFees(builder, data);
     _validateMultiplierRules(builder, data, strict: true);

@@ -14,7 +14,7 @@
 - `driverArrived`
 - `inTrip`
 - `arrivedDestination`
-- `extensionWindow`
+- `extensionWindow` (legado; fluxo de produto ativo usa `postChargeExtension`)
 - `completed`
 - `chargeApplied`
 - `cancelledByClient`
@@ -84,7 +84,7 @@
 - `trips/{tripId}`:
   - cliente **não** pode alterar estado operacional da viagem por write direto;
   - cliente pode submeter avaliação (`rating`) por update direto **apenas uma vez** quando a viagem está em `completed` ou `chargeApplied`;
-  - update permitido limita campos alterados a `rating` e `updatedAt`.
+  - update permitido limita campos alterados a `rating`.
   - motorista pode atualizar apenas `meteringSnapshot` por write direto quando é o motorista atribuído e o estado da viagem está entre `driverArrived` e `chargeApplied`;
   - write de `meteringSnapshot` não pode alterar outros campos do documento.
 - `trips/{tripId}/driverContactSnapshots/{snapshotId}`:
@@ -100,6 +100,33 @@
 - `balance_adjustments.delta` é `Money`.
 - `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
 - `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
+- `trips.pricingSnapshot.extensionPerMinute` é persistido para congelar o preço/minuto da extensão pós-cobrança.
+- Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
+  - `trip_{tripId}_extension_{cycleIndex}`.
+
+## Sub-workflow de extensão pós-cobrança (`postChargeExtension`)
+- A extensão repetível após a cobrança principal é modelada em `trips/{tripId}.postChargeExtension` (não altera `TripState` canónico).
+- O fluxo só é elegível quando a viagem está em `CHARGE_APPLIED`.
+- Estados canónicos do sub-workflow:
+  - `clientPrompt`
+  - `driverPending`
+  - `active`
+  - `chargeApplying`
+  - `closed`
+- Campos canónicos mínimos:
+  - `schemaVersion`, `isActive`, `status`, `maxCycles`, `completedCyclesCount`, `nextActionAt`, `currentCycle`, `history`, `closedReason`, `lastErrorCode`, `createdAt`, `updatedAt`.
+- Regras:
+  - `cycleIndex` é `1-based`;
+  - `maxCycles` default `6`;
+  - `driverPending` timeout default `60s`;
+  - o motorista só fica `busy/currentTripId` após aceitar;
+  - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
+  - idempotência é obrigatória (callables + scheduler assumem `at least once`);
+  - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;
+  - scheduler (`1/min`) processa timeouts por query:
+    - `postChargeExtension.status == X`
+    - `postChargeExtension.nextActionAt <= now`
+    - `orderBy(postChargeExtension.nextActionAt)`.
 
 ## Autoridade de decisão
 - Backend é autoridade em elegibilidade e débito.
@@ -110,7 +137,7 @@
 ## Runtime de Callables (custos/latência)
 - Endpoints críticos e não críticos usam `minInstances: 0` para eliminar custo base reservado:
   - críticos: `requestTrip`, `transitionTripState`, `cancelTrip`.
-  - não críticos: `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `handleTripFinancialAction`.
+  - não críticos: `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `closeTripExtensionFlow`, `endTripExtensionEarly`, `handleTripFinancialAction`.
 - O tiering mantém-se por organização/configuração, mas sem reserva mínima ativa.
 - `concurrency` mantém-se em `40` para ambos os perfis; rollout deve ser faseado com monitorização de p95.
 

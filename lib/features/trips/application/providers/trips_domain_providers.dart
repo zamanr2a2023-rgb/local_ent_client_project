@@ -19,6 +19,7 @@ import '../../domain/services/trip_cancellation_policy.dart';
 import '../../domain/usecases/accept_assigned_trip.dart';
 import '../../domain/usecases/cancel_trip.dart';
 import '../../domain/usecases/cancel_trip_by_manager_support.dart';
+import '../../domain/usecases/close_trip_extension_flow.dart';
 import '../../domain/usecases/can_cancel_trip.dart';
 import '../../domain/usecases/can_driver_cancel_trip.dart';
 import '../../domain/usecases/can_execute_critical_trip_action.dart';
@@ -53,6 +54,7 @@ import '../../domain/usecases/get_trip_events.dart';
 import '../../domain/usecases/get_trip_path_route.dart';
 import '../../domain/usecases/build_trip_receipt.dart';
 import '../../domain/usecases/derive_trip_phase.dart';
+import '../../domain/usecases/end_trip_extension_early.dart';
 import '../../domain/usecases/is_active_trip_state.dart';
 import '../../domain/usecases/is_trip_awaiting_assignment.dart';
 import '../../domain/usecases/is_trip_accepted_or_later.dart';
@@ -64,9 +66,11 @@ import '../../domain/usecases/propose_trip_surcharge.dart';
 import '../../domain/usecases/open_trip_destination_navigation.dart';
 import '../../domain/usecases/open_trip_pickup_navigation.dart';
 import '../../domain/usecases/request_trip_extension.dart';
+import '../../domain/usecases/request_post_charge_trip_extension.dart';
 import '../../domain/usecases/request_trip_payment_retry.dart';
 import '../../domain/usecases/request_trip.dart';
 import '../../domain/usecases/respond_trip_extension.dart';
+import '../../domain/usecases/respond_post_charge_trip_extension.dart';
 import '../../domain/usecases/respond_trip_surcharge.dart';
 import '../../domain/usecases/should_request_route_update.dart';
 import '../../domain/usecases/start_trip.dart';
@@ -75,6 +79,8 @@ import '../../domain/usecases/transition_trip_state.dart';
 import '../../domain/usecases/update_trip_support.dart';
 import '../../domain/usecases/watch_active_trip_for_client.dart';
 import '../../domain/usecases/watch_active_trip_for_driver.dart';
+import '../../domain/usecases/watch_active_post_charge_extension_for_client.dart';
+import '../../domain/usecases/watch_active_post_charge_extension_for_driver.dart';
 import '../../domain/usecases/watch_incoming_trip_for_driver.dart';
 import '../../domain/usecases/watch_trip_by_id.dart';
 import '../../../../core/time/providers/clock_provider.dart';
@@ -386,11 +392,25 @@ final watchActiveTripForDriverProvider = Provider<WatchActiveTripForDriver>((
   return WatchActiveTripForDriver(ref.watch(tripRepositoryProvider));
 });
 
+final watchActivePostChargeExtensionForDriverProvider =
+    Provider<WatchActivePostChargeExtensionForDriver>((ref) {
+      return WatchActivePostChargeExtensionForDriver(
+        ref.watch(tripRepositoryProvider),
+      );
+    });
+
 final watchActiveTripForClientProvider = Provider<WatchActiveTripForClient>((
   ref,
 ) {
   return WatchActiveTripForClient(ref.watch(tripRepositoryProvider));
 });
+
+final watchActivePostChargeExtensionForClientProvider =
+    Provider<WatchActivePostChargeExtensionForClient>((ref) {
+      return WatchActivePostChargeExtensionForClient(
+        ref.watch(tripRepositoryProvider),
+      );
+    });
 
 final watchTripByIdProvider = Provider<WatchTripById>((ref) {
   return WatchTripById(ref.watch(tripRepositoryProvider));
@@ -431,11 +451,29 @@ final requestTripExtensionProvider = Provider<RequestTripExtension>((ref) {
   );
 });
 
+final requestPostChargeTripExtensionProvider =
+    Provider<RequestPostChargeTripExtension>((ref) {
+      return RequestPostChargeTripExtension(ref.watch(tripRepositoryProvider));
+    });
+
 final respondTripExtensionProvider = Provider<RespondTripExtension>((ref) {
   return RespondTripExtension(
     ref.watch(tripRepositoryProvider),
     ref.watch(transitionTripStateProvider),
   );
+});
+
+final respondPostChargeTripExtensionProvider =
+    Provider<RespondPostChargeTripExtension>((ref) {
+      return RespondPostChargeTripExtension(ref.watch(tripRepositoryProvider));
+    });
+
+final closeTripExtensionFlowProvider = Provider<CloseTripExtensionFlow>((ref) {
+  return CloseTripExtensionFlow(ref.watch(tripRepositoryProvider));
+});
+
+final endTripExtensionEarlyProvider = Provider<EndTripExtensionEarly>((ref) {
+  return EndTripExtensionEarly(ref.watch(tripRepositoryProvider));
 });
 
 final proposeTripSurchargeProvider = Provider<ProposeTripSurcharge>((ref) {

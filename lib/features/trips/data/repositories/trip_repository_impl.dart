@@ -144,6 +144,44 @@ class TripRepositoryImpl implements TripRepository {
         .map((trips) => _resolveClientActiveTrip(trips));
   }
 
+  @override
+  Stream<Trip?> watchActivePostChargeExtensionForClient(String clientId) {
+    developer.log(
+      'A observar extensão pós-cobrança ativa do cliente $clientId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService
+        .streamCollection<Trip>(
+          path: 'trips',
+          queryBuilder: (collection) => collection
+              .where('clientId', isEqualTo: clientId)
+              .where('postChargeExtension.isActive', isEqualTo: true)
+              .orderBy('updatedAt', descending: true)
+              .limit(1),
+          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+        )
+        .map((trips) => trips.isEmpty ? null : trips.first);
+  }
+
+  @override
+  Stream<Trip?> watchActivePostChargeExtensionForDriver(String driverId) {
+    developer.log(
+      'A observar extensão pós-cobrança ativa do motorista $driverId.',
+      name: 'TripRepositoryImpl',
+    );
+    return _firestoreService
+        .streamCollection<Trip>(
+          path: 'trips',
+          queryBuilder: (collection) => collection
+              .where('assignedDriverId', isEqualTo: driverId)
+              .where('postChargeExtension.isActive', isEqualTo: true)
+              .orderBy('updatedAt', descending: true)
+              .limit(1),
+          fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+        )
+        .map((trips) => trips.isEmpty ? null : trips.first);
+  }
+
   Trip? _resolveClientActiveTrip(List<Trip> trips) {
     for (final trip in trips) {
       final phase = _deriveTripPhase(trip);
@@ -242,7 +280,10 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
-  Future<void> requestTripExtension({required String tripId}) {
+  Future<void> requestTripExtension({
+    required String tripId,
+    int? durationMinutes,
+  }) {
     developer.log(
       'A pedir extensão para a viagem $tripId via callable.',
       name: 'TripRepositoryImpl',
@@ -252,7 +293,10 @@ class TripRepositoryImpl implements TripRepository {
       criticality: QueuedWriteCriticality.requiresOnlineNow,
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'requestTripExtension',
-        parameters: {'tripId': tripId},
+        parameters: {
+          'tripId': tripId,
+          if (durationMinutes != null) 'durationMinutes': durationMinutes,
+        },
       ),
     );
   }
@@ -272,6 +316,38 @@ class TripRepositoryImpl implements TripRepository {
       action: () => _functionsService.call<Map<String, dynamic>>(
         name: 'respondTripExtension',
         parameters: {'tripId': tripId, 'isAccepted': isAccepted},
+      ),
+    );
+  }
+
+  @override
+  Future<void> closeTripExtensionFlow({required String tripId}) {
+    developer.log(
+      'Cliente a fechar loop de extensão em $tripId via callable.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Fechar loop de extensão $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'closeTripExtensionFlow',
+        parameters: {'tripId': tripId},
+      ),
+    );
+  }
+
+  @override
+  Future<void> endTripExtensionEarly({required String tripId}) {
+    developer.log(
+      'Cliente a terminar extensão antecipadamente em $tripId via callable.',
+      name: 'TripRepositoryImpl',
+    );
+    return _writeExecutor.execute(
+      description: 'Terminar extensão antecipadamente $tripId via função',
+      criticality: QueuedWriteCriticality.requiresOnlineNow,
+      action: () => _functionsService.call<Map<String, dynamic>>(
+        name: 'endTripExtensionEarly',
+        parameters: {'tripId': tripId},
       ),
     );
   }
@@ -647,7 +723,6 @@ class TripRepositoryImpl implements TripRepository {
             'clientId': clientId,
             'createdAt': FieldValue.serverTimestamp(),
           },
-          'updatedAt': FieldValue.serverTimestamp(),
         },
       ),
     );

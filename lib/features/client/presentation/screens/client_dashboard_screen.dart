@@ -14,11 +14,18 @@ import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../domain/entities/balance.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_closed_reason.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_cycle.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_cycle_charge_status.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
+import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
 import '../providers/client_active_trip_provider.dart';
 import '../providers/client_balance_provider.dart';
+import '../providers/client_post_charge_extension_action_controller.dart';
+import '../providers/client_post_charge_extension_trip_provider.dart';
 
 class ClientDashboardScreen extends ConsumerWidget {
   const ClientDashboardScreen({super.key});
@@ -33,6 +40,13 @@ class ClientDashboardScreen extends ConsumerWidget {
     final profileState = ref.watch(currentUserProfileProvider);
     ref.watch(clientActiveTripProvider);
     final currentTrip = ref.watch(currentTripProvider);
+    final postChargeExtensionTripAsync = ref.watch(
+      clientPostChargeExtensionTripProvider,
+    );
+    final postChargeExtensionTrip = postChargeExtensionTripAsync.maybeWhen(
+      data: (trip) => trip,
+      orElse: () => null,
+    );
     final rawClientName = profileState.maybeWhen(
       data: (profile) => profile?.name.trim(),
       orElse: () => null,
@@ -46,10 +60,43 @@ class ClientDashboardScreen extends ConsumerWidget {
       orElse: () => false,
     );
 
+    ref.listen<ClientPostChargeExtensionActionState>(
+      clientPostChargeExtensionActionControllerProvider,
+      (previous, next) {
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        if (messenger == null) {
+          return;
+        }
+        if (next.errorMessage != null &&
+            next.errorMessage != previous?.errorMessage) {
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Não foi possível atualizar o prolongamento. Tenta novamente.',
+              ),
+            ),
+          );
+          ref
+              .read(clientPostChargeExtensionActionControllerProvider.notifier)
+              .clearOutcome();
+        }
+        if (next.successMessage != null &&
+            next.successMessage != previous?.successMessage) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(next.successMessage!)),
+          );
+          ref
+              .read(clientPostChargeExtensionActionControllerProvider.notifier)
+              .clearOutcome();
+        }
+      },
+    );
+
     Future<void> onRefresh() async {
       // Conservative refresh approach that won’t assume provider types.
       ref.invalidate(clientBalanceProvider);
       ref.invalidate(currentTripProvider);
+      ref.invalidate(clientPostChargeExtensionTripProvider);
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
 
@@ -128,6 +175,21 @@ class ClientDashboardScreen extends ConsumerWidget {
                               },
                             ),
                     ),
+
+                    if (currentTrip == null) ...[
+                      if (postChargeExtensionTrip != null) ...[
+                        const SizedBox(height: AppSpacing.s16),
+                        _PostChargeExtensionCard(trip: postChargeExtensionTrip),
+                      ] else if (postChargeExtensionTripAsync.hasError) ...[
+                        const SizedBox(height: AppSpacing.s16),
+                        _CurrentTripEmptyCard(
+                          key: const ValueKey('post_charge_extension_error'),
+                          title: 'Prolongamento após cobrança',
+                          description:
+                              'Não foi possível sincronizar o estado do prolongamento.',
+                        ),
+                      ],
+                    ],
 
                     const SizedBox(height: AppSpacing.s16),
 
@@ -542,6 +604,349 @@ class _CurrentTripCard extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PostChargeExtensionCard extends ConsumerWidget {
+  const _PostChargeExtensionCard({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flow = trip.postChargeExtension;
+    final currentCycle = flow.currentCycle;
+    final actionState = ref.watch(
+      clientPostChargeExtensionActionControllerProvider,
+    );
+    final actionController = ref.read(
+      clientPostChargeExtensionActionControllerProvider.notifier,
+    );
+    final locale = Localizations.localeOf(context).toString();
+    final moneyFormatter = euroCurrencyFormatter;
+
+    final lastHistoryCycle = flow.history.isEmpty ? null : flow.history.last;
+    final showLastChargeSummary =
+        lastHistoryCycle?.chargeStatus ==
+            TripPostChargeExtensionCycleChargeStatus.succeeded &&
+        lastHistoryCycle?.chargedAmount != null;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Prolongamento após cobrança',
+                    style: AppTypography.title,
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    _statusLabel(flow.status),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.brand,
+                    ),
+                  ),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              trip.destination.address,
+              style: AppTypography.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (showLastChargeSummary) ...[
+              const SizedBox(height: AppSpacing.s12),
+              _ExtensionChargeSummaryRow(
+                cycle: lastHistoryCycle!,
+                locale: locale,
+                moneyFormatter: moneyFormatter,
+              ),
+            ],
+            if (flow.status == TripPostChargeExtensionStatus.clientPrompt &&
+                flow.closedReason ==
+                    TripPostChargeExtensionClosedReason.chargeFailed)
+              const SizedBox.shrink(),
+            const SizedBox(height: AppSpacing.s12),
+            ..._buildStatusBody(
+              context: context,
+              ref: ref,
+              actionState: actionState,
+              actionController: actionController,
+              trip: trip,
+              currentCycle: currentCycle,
+            ),
+            if (actionState.isSubmitting) ...[
+              const SizedBox(height: AppSpacing.s12),
+              Row(
+                children: [
+                  const SizedBox(
+                    width: AppSpacing.s16,
+                    height: AppSpacing.s16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: AppSpacing.s8),
+                  Text(
+                    'A atualizar prolongamento…',
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildStatusBody({
+    required BuildContext context,
+    required WidgetRef ref,
+    required ClientPostChargeExtensionActionState actionState,
+    required ClientPostChargeExtensionActionController actionController,
+    required Trip trip,
+    required TripPostChargeExtensionCycle? currentCycle,
+  }) {
+    final flow = trip.postChargeExtension;
+    switch (flow.status) {
+      case TripPostChargeExtensionStatus.clientPrompt:
+        return [
+          Text(
+            'A viagem já foi cobrada. Queres prolongar por mais tempo?',
+            style: AppTypography.body,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              for (final minutes in const [5, 10, 15, 30])
+                FilledButton.tonal(
+                  onPressed: actionState.isSubmitting
+                      ? null
+                      : () => actionController.requestDuration(
+                          trip: trip,
+                          durationMinutes: minutes,
+                        ),
+                  child: Text('$minutes min'),
+                ),
+              OutlinedButton(
+                onPressed: actionState.isSubmitting
+                    ? null
+                    : () => _promptCustomMinutes(
+                        context: context,
+                        onSubmit: (minutes) => actionController.requestDuration(
+                          trip: trip,
+                          durationMinutes: minutes,
+                        ),
+                      ),
+                child: const Text('Outro tempo'),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: actionState.isSubmitting
+                  ? null
+                  : () => actionController.closeFlow(tripId: trip.id),
+              icon: const Icon(Icons.close, size: 16),
+              label: const Text('Não prolongar'),
+            ),
+          ),
+        ];
+      case TripPostChargeExtensionStatus.driverPending:
+        return [
+          Text(
+            currentCycle == null
+                ? 'Pedido enviado ao motorista.'
+                : 'Pedido enviado ao motorista para ${currentCycle.requestedMinutes} minutos.',
+            style: AppTypography.body,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          PostChargeExtensionCountdownText(
+            targetAt: flow.nextActionAt,
+            prefix: 'Resposta em',
+            expiredText: 'A expirar…',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          OutlinedButton(
+            onPressed: actionState.isSubmitting
+                ? null
+                : () => actionController.closeFlow(tripId: trip.id),
+            child: const Text('Cancelar pedido'),
+          ),
+        ];
+      case TripPostChargeExtensionStatus.active:
+        return [
+          Text(
+            currentCycle == null
+                ? 'Prolongamento ativo.'
+                : 'Prolongamento ativo (${currentCycle.requestedMinutes} min).',
+            style: AppTypography.body,
+          ),
+          const SizedBox(height: AppSpacing.s6),
+          Text(
+            'O motorista fica indisponível para novas viagens durante este ciclo.',
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          PostChargeExtensionCountdownText(
+            targetAt: currentCycle?.endsAt ?? flow.nextActionAt,
+            prefix: 'Termina em',
+            expiredText: 'A fechar ciclo…',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          FilledButton(
+            onPressed: actionState.isSubmitting
+                ? null
+                : () => actionController.endEarly(tripId: trip.id),
+            child: const Text('Terminar agora'),
+          ),
+        ];
+      case TripPostChargeExtensionStatus.chargeApplying:
+        return [
+          Text(
+            'A aplicar cobrança do prolongamento. Aguarda um momento.',
+            style: AppTypography.body,
+          ),
+        ];
+      case TripPostChargeExtensionStatus.closed:
+        return [
+          Text(
+            'O prolongamento foi encerrado.',
+            style: AppTypography.body,
+          ),
+        ];
+    }
+  }
+
+  String _statusLabel(TripPostChargeExtensionStatus status) {
+    switch (status) {
+      case TripPostChargeExtensionStatus.clientPrompt:
+        return 'Escolha do cliente';
+      case TripPostChargeExtensionStatus.driverPending:
+        return 'À espera do motorista';
+      case TripPostChargeExtensionStatus.active:
+        return 'Ativo';
+      case TripPostChargeExtensionStatus.chargeApplying:
+        return 'A cobrar';
+      case TripPostChargeExtensionStatus.closed:
+        return 'Encerrado';
+    }
+  }
+
+  Future<void> _promptCustomMinutes({
+    required BuildContext context,
+    required Future<void> Function(int minutes) onSubmit,
+  }) async {
+    final textController = TextEditingController();
+    final minutes = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Outro tempo'),
+          content: TextField(
+            controller: textController,
+            keyboardType: TextInputType.number,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Minutos',
+              hintText: 'Entre 5 e 60',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = int.tryParse(textController.text.trim());
+                Navigator.of(dialogContext).pop(value);
+              },
+              child: const Text('Pedir'),
+            ),
+          ],
+        );
+      },
+    );
+    textController.dispose();
+    if (minutes == null) {
+      return;
+    }
+    if (!context.mounted) {
+      return;
+    }
+    if (minutes < 5 || minutes > 60) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Indica um valor entre 5 e 60 minutos.'),
+        ),
+      );
+      return;
+    }
+    await onSubmit(minutes);
+  }
+}
+
+class _ExtensionChargeSummaryRow extends StatelessWidget {
+  const _ExtensionChargeSummaryRow({
+    required this.cycle,
+    required this.locale,
+    required this.moneyFormatter,
+  });
+
+  final TripPostChargeExtensionCycle cycle;
+  final String locale;
+  final CurrencyFormatter moneyFormatter;
+
+  @override
+  Widget build(BuildContext context) {
+    final chargedAmount = cycle.chargedAmount;
+    if (chargedAmount == null) {
+      return const SizedBox.shrink();
+    }
+    final amountLabel = moneyFormatter.formatMoney(
+      chargedAmount,
+      locale: locale,
+      currency: chargedAmount.currency,
+    );
+    final billedMinutes = cycle.billedMinutes ?? cycle.requestedMinutes;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s12),
+      decoration: BoxDecoration(
+        color: AppColors.brandContainer.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.receipt_long_outlined, color: AppColors.brand),
+          const SizedBox(width: AppSpacing.s8),
+          Expanded(
+            child: Text(
+              'Último ciclo cobrado: $amountLabel · $billedMinutes min faturados.',
+              style: AppTypography.bodySmall,
+            ),
+          ),
+        ],
       ),
     );
   }

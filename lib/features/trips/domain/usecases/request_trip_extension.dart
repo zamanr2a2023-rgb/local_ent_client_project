@@ -10,7 +10,10 @@ class RequestTripExtension {
   final TripRepository _tripRepository;
   final CanRequestTripExtension _canRequestTripExtension;
 
-  Future<void> call({required Trip trip}) async {
+  Future<void> call({
+    required Trip trip,
+    int? durationMinutes,
+  }) async {
     final canRequest = _canRequestTripExtension(
       trip: trip,
       now: DateTime.now(),
@@ -26,6 +29,17 @@ class RequestTripExtension {
       'A solicitar extensão para a viagem ${trip.id}.',
       name: 'RequestTripExtension',
     );
-    await _tripRepository.requestTripExtension(tripId: trip.id);
+    if (durationMinutes != null &&
+        (durationMinutes < 5 || durationMinutes > 60)) {
+      developer.log(
+        'Duração de extensão inválida ($durationMinutes) para a viagem ${trip.id}.',
+        name: 'RequestTripExtension',
+      );
+      throw ArgumentError.value(durationMinutes, 'durationMinutes');
+    }
+    await _tripRepository.requestTripExtension(
+      tripId: trip.id,
+      durationMinutes: durationMinutes,
+    );
   }
 }

@@ -9,6 +9,7 @@ class Tariff {
   final Money perKm;
   final Money perMinute;
   final Money perWaitMinute;
+  final Money extensionPerMinute;
   final List<TariffDistanceTier> distanceTiers;
   final TariffPenaltyFees penaltyFees;
   final List<TariffMultiplierRule> multiplierRules;
@@ -22,6 +23,8 @@ class Tariff {
   int get perMinuteMinor => perMinute.amountMinor;
 
   int get perWaitMinuteMinor => perWaitMinute.amountMinor;
+
+  int get extensionPerMinuteMinor => extensionPerMinute.amountMinor;
 
   List<TariffDistanceTier> get resolvedDistanceTiers {
     if (distanceTiers.isNotEmpty) {
@@ -42,6 +45,7 @@ class Tariff {
     required this.perKm,
     required this.perMinute,
     required this.perWaitMinute,
+    required this.extensionPerMinute,
     this.distanceTiers = const [],
     this.penaltyFees = const TariffPenaltyFees.empty(),
     this.multiplierRules = const [],

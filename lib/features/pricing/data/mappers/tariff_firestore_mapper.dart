@@ -35,6 +35,12 @@ class TariffFirestoreMapper {
         json['perWaitMinute'],
         fieldName: 'perWaitMinute',
       ),
+      extensionPerMinute: json['extensionPerMinute'] == null
+          ? Money.fromJson(json['perMinute'], fieldName: 'perMinute')
+          : Money.fromJson(
+              json['extensionPerMinute'],
+              fieldName: 'extensionPerMinute',
+            ),
       distanceTiers: distanceTiers,
       penaltyFees: _mapPenaltyFees(json['penaltyFees']),
       multiplierRules: _mapMultiplierRules(json['multiplierRules']),
@@ -50,6 +56,7 @@ class TariffFirestoreMapper {
       'perKm': distanceTiers.first.perKm.toJson(),
       'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
       'distanceTiers': _distanceTiersToJson(distanceTiers),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
@@ -65,6 +72,7 @@ class TariffFirestoreMapper {
       'perKm': distanceTiers.first.perKm.toJson(),
       'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
       'distanceTiers': _distanceTiersToJson(distanceTiers),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),

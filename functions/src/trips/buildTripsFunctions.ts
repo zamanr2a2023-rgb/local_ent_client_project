@@ -78,6 +78,83 @@ const JOB_LOCK_TTL_DAYS = 7;
 const TRIP_EVENT_TTL_DAYS = 90;
 const FCM_TOKEN_CLEANUP_BATCH_SIZE = 300;
 const DRIVER_STATUS_COLLECTION = "driverStatus";
+const POST_CHARGE_EXTENSION_SCHEMA_VERSION = 1;
+const POST_CHARGE_EXTENSION_MAX_CYCLES = 6;
+const POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS = 60 * 1000;
+const POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE = 100;
+
+const POST_CHARGE_EXTENSION_STATUSES = {
+  clientPrompt: "clientPrompt",
+  driverPending: "driverPending",
+  active: "active",
+  chargeApplying: "chargeApplying",
+  closed: "closed",
+} as const;
+
+type PostChargeExtensionStatus =
+  typeof POST_CHARGE_EXTENSION_STATUSES[keyof typeof POST_CHARGE_EXTENSION_STATUSES];
+
+const POST_CHARGE_EXTENSION_CLOSED_REASONS = {
+  clientClosed: "client_closed",
+  declinedByDriver: "declined_by_driver",
+  driverUnavailable: "driver_unavailable",
+  driverNoResponseTimeout: "driver_no_response_timeout",
+  chargeFailed: "charge_failed",
+  maxCycles: "max_cycles",
+} as const;
+
+type PostChargeExtensionClosedReason =
+  typeof POST_CHARGE_EXTENSION_CLOSED_REASONS[keyof typeof POST_CHARGE_EXTENSION_CLOSED_REASONS];
+
+const POST_CHARGE_EXTENSION_ERROR_CODES = {
+  creditLimit: "credit_limit",
+  invalidState: "invalid_state",
+  notOwner: "not_owner",
+  roleMismatch: "role_mismatch",
+  alreadyProcessed: "already_processed",
+  durationOutOfRange: "duration_out_of_range",
+  driverUnavailable: "driver_unavailable",
+  driverNoResponseTimeout: "driver_no_response_timeout",
+  paymentInternal: "payment_internal",
+  validationFailed: "validation_failed",
+} as const;
+
+type PostChargeExtensionErrorCode =
+  typeof POST_CHARGE_EXTENSION_ERROR_CODES[keyof typeof POST_CHARGE_EXTENSION_ERROR_CODES];
+
+type PostChargeExtensionCycleChargeStatus = "pending" | "succeeded" | "failed";
+
+type PostChargeExtensionCycle = {
+  cycleIndex: number;
+  requestedMinutes: number;
+  requestedAt?: Date;
+  acceptedAt?: Date;
+  startedAt?: Date;
+  endsAt?: Date;
+  endedAt?: Date;
+  endedBy?: "client" | "system";
+  actualSeconds?: number;
+  billedMinutes?: number;
+  ratePerMinute?: MoneyPayload;
+  chargedAmount?: MoneyPayload;
+  chargeStatus: PostChargeExtensionCycleChargeStatus;
+  chargeFailedReason?: string;
+};
+
+type PostChargeExtensionFlow = {
+  schemaVersion: number;
+  isActive: boolean;
+  status: PostChargeExtensionStatus;
+  maxCycles: number;
+  completedCyclesCount: number;
+  nextActionAt?: Date;
+  currentCycle?: PostChargeExtensionCycle;
+  history: PostChargeExtensionCycle[];
+  closedReason?: PostChargeExtensionClosedReason;
+  lastErrorCode?: PostChargeExtensionErrorCode;
+  createdAt?: Date;
+  updatedAt?: Date;
+};
 const DRIVER_LOCATION_PATH = "driverLocations";
 const DRIVER_LOCATION_GEOHASH_FIELD = "g";
 const DRIVER_LOCATION_COORDS_FIELD = "l";
@@ -181,6 +258,7 @@ type TripPricingSnapshot = {
   perKmMinor: number;
   perMinuteMinor: number;
   perWaitMinuteMinor: number;
+  extensionPerMinuteMinor: number;
   lateCancellationFeeMinor: number;
   noShowFeeMinor: number;
   distanceTiers: DistanceTierMinor[];
@@ -526,6 +604,8 @@ export type TripsFunctions = {
   cancelTrip: ReturnType<typeof onCall>;
   requestTripExtension: ReturnType<typeof onCall>;
   respondTripExtension: ReturnType<typeof onCall>;
+  closeTripExtensionFlow: ReturnType<typeof onCall>;
+  endTripExtensionEarly: ReturnType<typeof onCall>;
   handleTripFinancialAction: ReturnType<typeof onCall>;
   autoCompleteTripExtensionWindow: ReturnType<typeof onDocumentUpdated>;
   notifyDriverOnAdminEventCreation: ReturnType<typeof onDocumentCreated>;
@@ -537,6 +617,7 @@ export type TripsFunctions = {
   monitorDriverHeartbeatJob: () => Promise<void>;
   pruneStaleFcmTokensJob: () => Promise<void>;
   sweepDriverAcceptanceTimeoutsJob: () => Promise<void>;
+  sweepPostChargeTripExtensionsJob: () => Promise<void>;
 };
 
 export function buildTripsFunctions(params: {
@@ -1307,10 +1388,855 @@ const tripCriticalCallables = buildTripStateMachineCallables({
 
 const transitionTripState = tripCriticalCallables.transitionTripState;
 const cancelTrip = tripCriticalCallables.cancelTrip;
-const requestTripExtension = tripCriticalCallables.requestTripExtension;
-const respondTripExtension = tripCriticalCallables.respondTripExtension;
+const legacyRequestTripExtension = tripCriticalCallables.requestTripExtension;
+const legacyRespondTripExtension = tripCriticalCallables.respondTripExtension;
 const handleTripFinancialAction =
   tripCriticalCallables.handleTripFinancialAction;
+
+function parseRequiredTripIdFromCallableData(
+  data: Record<string, unknown> | null,
+): string {
+  const tripId = typeof data?.tripId === "string" ? data.tripId.trim() : "";
+  if (!tripId) {
+    throw new HttpsError("invalid-argument", "Viagem inválida.");
+  }
+  return tripId;
+}
+
+function parseExtensionDurationMinutes(
+  data: Record<string, unknown> | null,
+): number {
+  const raw = data?.durationMinutes;
+  if (typeof raw !== "number" || !Number.isInteger(raw)) {
+    throw new HttpsError("invalid-argument", "Duração inválida.");
+  }
+  if (raw < 5 || raw > 60) {
+    throw new HttpsError("invalid-argument", "Duração fora do intervalo.");
+  }
+  return raw;
+}
+
+function assertCallableRole(
+  callerRole: string | null,
+  requiredRole: "client" | "driver",
+): void {
+  if (callerRole !== requiredRole) {
+    throw new HttpsError("permission-denied", "Permissões insuficientes.");
+  }
+}
+
+function buildClosedPostChargeExtensionUpdate(params: {
+  reason: PostChargeExtensionClosedReason;
+  errorCode?: PostChargeExtensionErrorCode;
+}): Record<string, unknown> {
+  const { reason, errorCode } = params;
+  return {
+    "postChargeExtension.isActive": false,
+    "postChargeExtension.status": POST_CHARGE_EXTENSION_STATUSES.closed,
+    "postChargeExtension.nextActionAt": null,
+    "postChargeExtension.closedReason": reason,
+    ...(errorCode == null
+      ? { "postChargeExtension.lastErrorCode": admin.firestore.FieldValue.delete() }
+      : { "postChargeExtension.lastErrorCode": errorCode }),
+    "postChargeExtension.updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function buildPostChargeExtensionCyclePayload(
+  cycle: PostChargeExtensionCycle,
+): Record<string, unknown> {
+  return {
+    cycleIndex: cycle.cycleIndex,
+    requestedMinutes: cycle.requestedMinutes,
+    ...(cycle.requestedAt ? { requestedAt: cycle.requestedAt } : {}),
+    ...(cycle.acceptedAt ? { acceptedAt: cycle.acceptedAt } : {}),
+    ...(cycle.startedAt ? { startedAt: cycle.startedAt } : {}),
+    ...(cycle.endsAt ? { endsAt: cycle.endsAt } : {}),
+    ...(cycle.endedAt ? { endedAt: cycle.endedAt } : {}),
+    ...(cycle.endedBy ? { endedBy: cycle.endedBy } : {}),
+    ...(cycle.actualSeconds != null ? { actualSeconds: cycle.actualSeconds } : {}),
+    ...(cycle.billedMinutes != null ? { billedMinutes: cycle.billedMinutes } : {}),
+    ...(cycle.ratePerMinute ? { ratePerMinute: cycle.ratePerMinute } : {}),
+    ...(cycle.chargedAmount ? { chargedAmount: cycle.chargedAmount } : {}),
+    chargeStatus: cycle.chargeStatus,
+    ...(cycle.chargeFailedReason ? { chargeFailedReason: cycle.chargeFailedReason } : {}),
+  };
+}
+
+function calculateBilledMinutes(actualSeconds: number): number {
+  return Math.max(1, Math.ceil(actualSeconds / 60));
+}
+
+type PostChargeExtensionChargeLockResult =
+  | { status: "locked"; cycleIndex: number }
+  | { status: "noop"; reason: string };
+
+async function lockPostChargeExtensionCycleForCharge(params: {
+  tripId: string;
+  endedBy: "client" | "system";
+}): Promise<PostChargeExtensionChargeLockResult> {
+  const { tripId, endedBy } = params;
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  return firestore.runTransaction<PostChargeExtensionChargeLockResult>(
+    async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+      if (normalizeTripStatus(tripData.status) !== "CHARGE_APPLIED") {
+        return { status: "noop", reason: "invalid_trip_status" };
+      }
+      const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+      if (!flow || !flow.isActive) {
+        return { status: "noop", reason: "flow_inactive" };
+      }
+      if (flow.status === POST_CHARGE_EXTENSION_STATUSES.chargeApplying) {
+        return { status: "noop", reason: "already_processing" };
+      }
+      if (flow.status !== POST_CHARGE_EXTENSION_STATUSES.active || !flow.currentCycle) {
+        return { status: "noop", reason: "not_active_cycle" };
+      }
+      if (!flow.currentCycle.startedAt) {
+        return { status: "noop", reason: "missing_started_at" };
+      }
+      const now = new Date();
+      const actualSeconds = Math.max(
+        0,
+        Math.ceil((now.getTime() - flow.currentCycle.startedAt.getTime()) / 1000),
+      );
+      const billedMinutes = calculateBilledMinutes(actualSeconds);
+      const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
+      const nextCycle: PostChargeExtensionCycle = {
+        ...flow.currentCycle,
+        endedAt: now,
+        endedBy,
+        actualSeconds,
+        billedMinutes,
+        ratePerMinute: buildMoneyPayload(pricingSnapshot.extensionPerMinuteMinor),
+        chargeStatus: "pending",
+        chargeFailedReason: undefined,
+      };
+      const updatePayload = {
+        "postChargeExtension.status": POST_CHARGE_EXTENSION_STATUSES.chargeApplying,
+        "postChargeExtension.nextActionAt": null,
+        "postChargeExtension.currentCycle": buildPostChargeExtensionCyclePayload(nextCycle),
+        "postChargeExtension.updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+        "postChargeExtension.lastErrorCode": admin.firestore.FieldValue.delete(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: updatePayload,
+        context: "lockPostChargeExtensionCycleForCharge",
+      });
+      transaction.update(tripRef, updatePayload);
+      return { status: "locked", cycleIndex: flow.currentCycle.cycleIndex };
+    },
+  );
+}
+
+async function clearDriverBusyForPostChargeExtension(params: {
+  transaction: admin.firestore.Transaction;
+  driverId: string | undefined;
+  tripId: string;
+  driverStatusData?: Record<string, unknown>;
+}): Promise<void> {
+  const { transaction, driverId, tripId, driverStatusData } = params;
+  if (!driverId) {
+    return;
+  }
+  const driverRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${driverId}`);
+  const currentTripId =
+    typeof driverStatusData?.currentTripId === "string"
+      ? driverStatusData.currentTripId
+      : null;
+  if (currentTripId != null && currentTripId !== tripId) {
+    logger.warn("Driver busy clear skipped due to another current trip.", {
+      driverId,
+      tripId,
+      currentTripId,
+    });
+    return;
+  }
+  const clearPayload = {
+    currentTripId: admin.firestore.FieldValue.delete(),
+    isBusy: false,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  enforceDriverStatusPayload({
+    payload: clearPayload,
+    context: "clearDriverBusyForPostChargeExtension",
+  });
+  transaction.set(driverRef, clearPayload, { merge: true });
+}
+
+async function finalizeLockedPostChargeExtensionCharge(params: {
+  tripId: string;
+}): Promise<{ tripId: string; status: string; cycleIndex?: number }> {
+  const { tripId } = params;
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  try {
+    return await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+      const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+      if (!flow || !flow.currentCycle) {
+        return { tripId, status: "noop" };
+      }
+      if (normalizeTripStatus(tripData.status) !== "CHARGE_APPLIED") {
+        return { tripId, status: "noop" };
+      }
+      if (flow.status !== POST_CHARGE_EXTENSION_STATUSES.chargeApplying) {
+        return { tripId, status: "noop" };
+      }
+      const cycle = flow.currentCycle;
+      if (cycle.chargeStatus === "succeeded" || cycle.chargeStatus === "failed") {
+        return { tripId, status: "noop", cycleIndex: cycle.cycleIndex };
+      }
+      const clientId = tripData.clientId?.toString();
+      if (!clientId) {
+        throw new HttpsError("failed-precondition", "Viagem sem cliente.");
+      }
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
+      const billedMinutes = cycle.billedMinutes ?? 0;
+      const chargeMinor = Math.max(0, billedMinutes) * pricingSnapshot.extensionPerMinuteMinor;
+      const ledgerRef = firestore.doc(
+        `balance_adjustments/trip_${tripId}_extension_${cycle.cycleIndex}`,
+      );
+      const balanceRef = firestore.doc(`balances/${clientId}`);
+      const driverRef = assignedDriverId
+        ? firestore.doc(`${DRIVER_STATUS_COLLECTION}/${assignedDriverId}`)
+        : null;
+      const [ledgerSnapshot, balanceSnapshot, driverSnapshot] = await Promise.all([
+        transaction.get(ledgerRef),
+        transaction.get(balanceRef),
+        driverRef == null ? Promise.resolve(null) : transaction.get(driverRef),
+      ]);
+      if (ledgerSnapshot.exists) {
+        logger.warn("Post-charge extension ledger already exists.", {
+          tripId,
+          cycleIndex: cycle.cycleIndex,
+        });
+        return { tripId, status: "noop", cycleIndex: cycle.cycleIndex };
+      }
+      const eligibilitySnapshot = parseTripEligibilitySnapshot(balanceSnapshot.data());
+      assertMoneyCurrencyOrThrow({
+        value: eligibilitySnapshot.balance,
+        expectedCurrency: OPERATION_CURRENCY_CODE,
+        fieldName: "balance",
+      });
+      assertMoneyCurrencyOrThrow({
+        value: eligibilitySnapshot.debtLimit,
+        expectedCurrency: OPERATION_CURRENCY_CODE,
+        fieldName: "debtLimit",
+      });
+      const balanceMinor = eligibilitySnapshot.balance.amountMinor;
+      const debtLimitMinor = eligibilitySnapshot.debtLimit.amountMinor;
+      const creditLimitMinor = resolveCreditLimitMinor(debtLimitMinor);
+      const limitCheckDetails = buildLimitExceededDetails({
+        operation: "post_charge_extension_cycle_charge",
+        currency: eligibilitySnapshot.balance.currency,
+        balanceBeforeMinor: balanceMinor,
+        debitAmountMinor: Math.max(chargeMinor, 0),
+        creditLimitMinor,
+      });
+      if (
+        !isBalanceWithinCreditLimit({
+          balanceAfterMinor: limitCheckDetails.balanceAfterMinor,
+          creditLimitMinor,
+        })
+      ) {
+        throwLimitExceededError(limitCheckDetails);
+      }
+      const updatedBalanceMinor = balanceMinor - chargeMinor;
+      const balancePayload = {
+        balance: {
+          amountMinor: updatedBalanceMinor,
+          currency: OPERATION_CURRENCY_CODE,
+        },
+        debtLimit: {
+          amountMinor: debtLimitMinor,
+          currency: OPERATION_CURRENCY_CODE,
+        },
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ...(balanceSnapshot.exists
+          ? {}
+          : { createdAt: admin.firestore.FieldValue.serverTimestamp() }),
+      };
+      enforceBalancePayload({
+        payload: balancePayload,
+        context: "finalizeLockedPostChargeExtensionCharge.balance",
+      });
+      transaction.set(balanceRef, balancePayload, { merge: true });
+
+      const ledgerPayload = {
+        clientId,
+        adminId: "system",
+        delta: {
+          amountMinor: -chargeMinor,
+          currency: OPERATION_CURRENCY_CODE,
+        },
+        reason: "Cobrança de extensão pós-cobrança",
+        tripId,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        cycleIndex: cycle.cycleIndex,
+        ...buildTripEventTtlField(),
+      };
+      enforceBalanceAdjustmentPayload({
+        payload: ledgerPayload,
+        context: "finalizeLockedPostChargeExtensionCharge.ledger",
+      });
+      transaction.create(ledgerRef, ledgerPayload);
+
+      const chargedCycle: PostChargeExtensionCycle = {
+        ...cycle,
+        ratePerMinute:
+          cycle.ratePerMinute ?? buildMoneyPayload(pricingSnapshot.extensionPerMinuteMinor),
+        chargedAmount: buildMoneyPayload(chargeMinor),
+        chargeStatus: "succeeded",
+        chargeFailedReason: undefined,
+      };
+      const nextCompletedCount = flow.completedCyclesCount + 1;
+      const reachedMaxCycles = nextCompletedCount >= flow.maxCycles;
+      const nextHistory = [...flow.history, chargedCycle]
+        .slice(-POST_CHARGE_EXTENSION_MAX_CYCLES)
+        .map((entry) => buildPostChargeExtensionCyclePayload(entry));
+      const tripUpdatePayload = {
+        "postChargeExtension.status": reachedMaxCycles
+          ? POST_CHARGE_EXTENSION_STATUSES.closed
+          : POST_CHARGE_EXTENSION_STATUSES.clientPrompt,
+        "postChargeExtension.isActive": !reachedMaxCycles,
+        "postChargeExtension.completedCyclesCount": nextCompletedCount,
+        "postChargeExtension.nextActionAt": null,
+        "postChargeExtension.currentCycle": admin.firestore.FieldValue.delete(),
+        "postChargeExtension.history": nextHistory,
+        ...(reachedMaxCycles
+          ? { "postChargeExtension.closedReason": POST_CHARGE_EXTENSION_CLOSED_REASONS.maxCycles }
+          : { "postChargeExtension.closedReason": admin.firestore.FieldValue.delete() }),
+        "postChargeExtension.lastErrorCode": admin.firestore.FieldValue.delete(),
+        "postChargeExtension.updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: tripUpdatePayload,
+        context: "finalizeLockedPostChargeExtensionCharge.trip",
+      });
+      transaction.update(tripRef, tripUpdatePayload);
+      await clearDriverBusyForPostChargeExtension({
+        transaction,
+        driverId: assignedDriverId,
+        tripId,
+        driverStatusData:
+          driverSnapshot?.data() == null
+            ? undefined
+            : (driverSnapshot.data() as Record<string, unknown>),
+      });
+      return { tripId, status: "charged", cycleIndex: cycle.cycleIndex };
+    });
+  } catch (error) {
+    const errorCode =
+      error instanceof HttpsError && error.code === "failed-precondition"
+        ? POST_CHARGE_EXTENSION_ERROR_CODES.creditLimit
+        : POST_CHARGE_EXTENSION_ERROR_CODES.paymentInternal;
+    await firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        return;
+      }
+      const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+      if (!flow || flow.status !== POST_CHARGE_EXTENSION_STATUSES.chargeApplying) {
+        return;
+      }
+      const cycle = flow.currentCycle;
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      const driverRef = assignedDriverId
+        ? firestore.doc(`${DRIVER_STATUS_COLLECTION}/${assignedDriverId}`)
+        : null;
+      const driverSnapshot = driverRef == null ? null : await transaction.get(driverRef);
+      const failedCycle = cycle == null
+        ? undefined
+        : buildPostChargeExtensionCyclePayload({
+            ...cycle,
+            chargeStatus: "failed",
+            chargeFailedReason:
+              errorCode === POST_CHARGE_EXTENSION_ERROR_CODES.creditLimit
+                ? "credit_limit"
+                : "payment_internal",
+          });
+      const failurePayload = {
+        ...buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.chargeFailed,
+          errorCode,
+        }),
+        ...(failedCycle == null ? {} : { "postChargeExtension.currentCycle": failedCycle }),
+      };
+      enforceTripUpdatePayload({
+        payload: failurePayload,
+        context: "finalizeLockedPostChargeExtensionCharge.failure",
+      });
+      transaction.update(tripRef, failurePayload);
+      await clearDriverBusyForPostChargeExtension({
+        transaction,
+        driverId: assignedDriverId,
+        tripId,
+        driverStatusData:
+          driverSnapshot?.data() == null
+            ? undefined
+            : (driverSnapshot.data() as Record<string, unknown>),
+      });
+    });
+    if (error instanceof HttpsError) {
+      throw error;
+    }
+    throw new HttpsError("internal", "Falha na cobrança da extensão.");
+  }
+}
+
+async function processPostChargeExtensionActiveTimeout(params: {
+  tripId: string;
+}): Promise<void> {
+  const lockResult = await lockPostChargeExtensionCycleForCharge({
+    tripId: params.tripId,
+    endedBy: "system",
+  });
+  if (lockResult.status !== "locked") {
+    return;
+  }
+  await finalizeLockedPostChargeExtensionCharge({ tripId: params.tripId });
+}
+
+async function processPostChargeExtensionDriverPendingTimeout(params: {
+  tripId: string;
+}): Promise<void> {
+  const { tripId } = params;
+  const tripRef = firestore.doc(`trips/${tripId}`);
+  await firestore.runTransaction(async (transaction) => {
+    const tripSnapshot = await transaction.get(tripRef);
+    const tripData = tripSnapshot.data();
+    if (!tripData) {
+      return;
+    }
+    if (normalizeTripStatus(tripData.status) !== "CHARGE_APPLIED") {
+      return;
+    }
+    const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+    if (!flow || flow.status !== POST_CHARGE_EXTENSION_STATUSES.driverPending) {
+      return;
+    }
+    const dueAt = flow.nextActionAt;
+    if (!(dueAt instanceof Date) || dueAt.getTime() > Date.now()) {
+      return;
+    }
+    const updatePayload = buildClosedPostChargeExtensionUpdate({
+      reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.driverNoResponseTimeout,
+      errorCode: POST_CHARGE_EXTENSION_ERROR_CODES.driverNoResponseTimeout,
+    });
+    enforceTripUpdatePayload({
+      payload: updatePayload,
+      context: "processPostChargeExtensionDriverPendingTimeout",
+    });
+    transaction.update(tripRef, updatePayload);
+  });
+}
+
+void legacyRequestTripExtension;
+void legacyRespondTripExtension;
+
+const requestTripExtension = onCall(
+  STANDARD_CALLABLE_RUNTIME_OPTIONS,
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Auth required");
+    }
+    const requesterId = requireAuthenticatedUid(request.auth);
+    const callerRole = await resolveCallerRole({
+      firestore,
+      auth: request.auth,
+    });
+    assertCallableRole(callerRole, "client");
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseRequiredTripIdFromCallableData(data);
+    const durationMinutes = parseExtensionDurationMinutes(data);
+    const tripRef = firestore.doc(`trips/${tripId}`);
+
+    return firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+      if (normalizeTripStatus(tripData.status) !== "CHARGE_APPLIED") {
+        throw new HttpsError("failed-precondition", "Estado atual não permite extensão.");
+      }
+      const clientId = tripData.clientId?.toString();
+      if (clientId !== requesterId) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      if (!assignedDriverId) {
+        throw new HttpsError("failed-precondition", "Viagem sem motorista atribuído.");
+      }
+      const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+      if (!flow) {
+        throw new HttpsError("failed-precondition", "Fluxo de extensão indisponível.");
+      }
+      if (!flow.isActive || flow.status === POST_CHARGE_EXTENSION_STATUSES.closed) {
+        return {
+          tripId,
+          status: "closed",
+          reason: flow.closedReason ?? POST_CHARGE_EXTENSION_CLOSED_REASONS.clientClosed,
+        };
+      }
+      if (flow.status === POST_CHARGE_EXTENSION_STATUSES.driverPending) {
+        return {
+          tripId,
+          status: "driverPending",
+          cycleIndex: flow.currentCycle?.cycleIndex ?? flow.completedCyclesCount + 1,
+        };
+      }
+      if (flow.status !== POST_CHARGE_EXTENSION_STATUSES.clientPrompt) {
+        throw new HttpsError("failed-precondition", "Extensão indisponível neste estado.");
+      }
+      if (flow.completedCyclesCount >= flow.maxCycles) {
+        const maxCyclesPayload = buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.maxCycles,
+        });
+        enforceTripUpdatePayload({
+          payload: maxCyclesPayload,
+          context: "requestTripExtension.maxCycles",
+        });
+        transaction.update(tripRef, maxCyclesPayload);
+        return { tripId, status: "closed", reason: "max_cycles" };
+      }
+
+      const driverRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${assignedDriverId}`);
+      const driverSnapshot = await transaction.get(driverRef);
+      const driverData = driverSnapshot.data() ?? {};
+      const currentTripId =
+        typeof driverData.currentTripId === "string" ? driverData.currentTripId : null;
+      const isBusy = driverData.isBusy === true || currentTripId !== null;
+      if (isBusy && currentTripId !== tripId) {
+        const unavailablePayload = buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.driverUnavailable,
+          errorCode: POST_CHARGE_EXTENSION_ERROR_CODES.driverUnavailable,
+        });
+        enforceTripUpdatePayload({
+          payload: unavailablePayload,
+          context: "requestTripExtension.driverUnavailable",
+        });
+        transaction.update(tripRef, unavailablePayload);
+        return { tripId, status: "closed", reason: "driver_unavailable" };
+      }
+
+      const cycleIndex = flow.completedCyclesCount + 1;
+      const now = new Date();
+      const timeoutAt = new Date(now.getTime() + POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS);
+      const updatePayload = {
+        "postChargeExtension.isActive": true,
+        "postChargeExtension.status": POST_CHARGE_EXTENSION_STATUSES.driverPending,
+        "postChargeExtension.nextActionAt": admin.firestore.Timestamp.fromDate(timeoutAt),
+        "postChargeExtension.currentCycle": {
+          cycleIndex,
+          requestedMinutes: durationMinutes,
+          requestedAt: admin.firestore.Timestamp.fromDate(now),
+          chargeStatus: "pending",
+        },
+        "postChargeExtension.closedReason": admin.firestore.FieldValue.delete(),
+        "postChargeExtension.lastErrorCode": admin.firestore.FieldValue.delete(),
+        "postChargeExtension.updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: updatePayload,
+        context: "requestTripExtension",
+      });
+      transaction.update(tripRef, updatePayload);
+      logger.info("Post-charge extension requested.", {
+        tripId,
+        requesterId,
+        cycleIndex,
+        durationMinutes,
+      });
+      return { tripId, status: "driverPending", cycleIndex, durationMinutes };
+    });
+  },
+);
+
+const respondTripExtension = onCall(
+  STANDARD_CALLABLE_RUNTIME_OPTIONS,
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Auth required");
+    }
+    const requesterId = requireAuthenticatedUid(request.auth);
+    const callerRole = await resolveCallerRole({
+      firestore,
+      auth: request.auth,
+    });
+    assertCallableRole(callerRole, "driver");
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseRequiredTripIdFromCallableData(data);
+    const isAccepted = data?.isAccepted === true;
+    const tripRef = firestore.doc(`trips/${tripId}`);
+
+    return firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+      if (normalizeTripStatus(tripData.status) !== "CHARGE_APPLIED") {
+        throw new HttpsError("failed-precondition", "Estado atual não permite resposta.");
+      }
+      const assignedDriverId = tripData.assignedDriverId?.toString();
+      if (!assignedDriverId || assignedDriverId !== requesterId) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+      const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+      if (!flow || !flow.currentCycle) {
+        throw new HttpsError("failed-precondition", "Pedido de extensão indisponível.");
+      }
+      if (flow.status === POST_CHARGE_EXTENSION_STATUSES.active) {
+        return {
+          tripId,
+          status: "active",
+          cycleIndex: flow.currentCycle.cycleIndex,
+        };
+      }
+      if (flow.status !== POST_CHARGE_EXTENSION_STATUSES.driverPending) {
+        throw new HttpsError("failed-precondition", "Sem pedido pendente.");
+      }
+      const now = new Date();
+      if (!isAccepted) {
+        const updatePayload = buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.declinedByDriver,
+        });
+        enforceTripUpdatePayload({
+          payload: updatePayload,
+          context: "respondTripExtension.decline",
+        });
+        transaction.update(tripRef, updatePayload);
+        logger.info("Post-charge extension declined by driver.", {
+          tripId,
+          cycleIndex: flow.currentCycle.cycleIndex,
+          driverId: requesterId,
+        });
+        return {
+          tripId,
+          status: "closed",
+          reason: "declined_by_driver",
+          cycleIndex: flow.currentCycle.cycleIndex,
+        };
+      }
+      const driverStatusRef = firestore.doc(`${DRIVER_STATUS_COLLECTION}/${requesterId}`);
+      const driverStatusSnapshot = await transaction.get(driverStatusRef);
+      const driverStatusData = driverStatusSnapshot.data() ?? {};
+      const driverCurrentTripId =
+        typeof driverStatusData.currentTripId === "string"
+          ? driverStatusData.currentTripId
+          : null;
+      const driverAlreadyBusy =
+        driverStatusData.isBusy === true || driverCurrentTripId !== null;
+      if (driverAlreadyBusy && driverCurrentTripId !== tripId) {
+        const unavailablePayload = buildClosedPostChargeExtensionUpdate({
+          reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.driverUnavailable,
+          errorCode: POST_CHARGE_EXTENSION_ERROR_CODES.driverUnavailable,
+        });
+        enforceTripUpdatePayload({
+          payload: unavailablePayload,
+          context: "respondTripExtension.accept.driverUnavailable",
+        });
+        transaction.update(tripRef, unavailablePayload);
+        return {
+          tripId,
+          status: "closed",
+          reason: "driver_unavailable",
+          cycleIndex: flow.currentCycle.cycleIndex,
+        };
+      }
+      const endsAt = new Date(now.getTime() + flow.currentCycle.requestedMinutes * 60 * 1000);
+      const activeCycle = {
+        ...flow.currentCycle,
+        acceptedAt: now,
+        startedAt: now,
+        endsAt,
+        chargeStatus: "pending" as const,
+      };
+      const updatePayload = {
+        "postChargeExtension.isActive": true,
+        "postChargeExtension.status": POST_CHARGE_EXTENSION_STATUSES.active,
+        "postChargeExtension.nextActionAt": admin.firestore.Timestamp.fromDate(endsAt),
+        "postChargeExtension.currentCycle": buildPostChargeExtensionCyclePayload(activeCycle),
+        "postChargeExtension.closedReason": admin.firestore.FieldValue.delete(),
+        "postChargeExtension.lastErrorCode": admin.firestore.FieldValue.delete(),
+        "postChargeExtension.updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceTripUpdatePayload({
+        payload: updatePayload,
+        context: "respondTripExtension.accept",
+      });
+      transaction.update(tripRef, updatePayload);
+      const driverBusyPayload = {
+        currentTripId: tripId,
+        isBusy: true,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      enforceDriverStatusPayload({
+        payload: driverBusyPayload,
+        context: "respondTripExtension.accept.driverStatus",
+      });
+      transaction.set(
+        driverStatusRef,
+        driverBusyPayload,
+        { merge: true },
+      );
+      logger.info("Post-charge extension accepted by driver.", {
+        tripId,
+        cycleIndex: flow.currentCycle.cycleIndex,
+        driverId: requesterId,
+        endsAt: endsAt.toISOString(),
+      });
+      return {
+        tripId,
+        status: "active",
+        cycleIndex: flow.currentCycle.cycleIndex,
+      };
+    });
+  },
+);
+
+const closeTripExtensionFlow = onCall(
+  STANDARD_CALLABLE_RUNTIME_OPTIONS,
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Auth required");
+    }
+    const requesterId = requireAuthenticatedUid(request.auth);
+    const callerRole = await resolveCallerRole({
+      firestore,
+      auth: request.auth,
+    });
+    assertCallableRole(callerRole, "client");
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseRequiredTripIdFromCallableData(data);
+    const tripRef = firestore.doc(`trips/${tripId}`);
+    return firestore.runTransaction(async (transaction) => {
+      const tripSnapshot = await transaction.get(tripRef);
+      const tripData = tripSnapshot.data();
+      if (!tripData) {
+        throw new HttpsError("not-found", "Viagem não encontrada.");
+      }
+      if (tripData.clientId?.toString() !== requesterId) {
+        throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+      if (normalizeTripStatus(tripData.status) !== "CHARGE_APPLIED") {
+        throw new HttpsError("failed-precondition", "Estado atual não permite fechar.");
+      }
+      const flow = parsePostChargeExtensionFlow(tripData.postChargeExtension);
+      if (!flow || !flow.isActive) {
+        return { tripId, status: "noop" };
+      }
+      if (
+        flow.status !== POST_CHARGE_EXTENSION_STATUSES.clientPrompt &&
+        flow.status !== POST_CHARGE_EXTENSION_STATUSES.driverPending
+      ) {
+        throw new HttpsError("failed-precondition", "Fluxo não pode ser fechado agora.");
+      }
+      const updatePayload = buildClosedPostChargeExtensionUpdate({
+        reason: POST_CHARGE_EXTENSION_CLOSED_REASONS.clientClosed,
+      });
+      enforceTripUpdatePayload({
+        payload: updatePayload,
+        context: "closeTripExtensionFlow",
+      });
+      transaction.update(tripRef, updatePayload);
+      return { tripId, status: "closed", reason: "client_closed" };
+    });
+  },
+);
+
+const endTripExtensionEarly = onCall(
+  STANDARD_CALLABLE_RUNTIME_OPTIONS,
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Auth required");
+    }
+    const requesterId = requireAuthenticatedUid(request.auth);
+    const callerRole = await resolveCallerRole({
+      firestore,
+      auth: request.auth,
+    });
+    assertCallableRole(callerRole, "client");
+    const data = request.data as Record<string, unknown> | null;
+    const tripId = parseRequiredTripIdFromCallableData(data);
+    const tripSnapshot = await firestore.doc(`trips/${tripId}`).get();
+    const tripData = tripSnapshot.data();
+    if (!tripData) {
+      throw new HttpsError("not-found", "Viagem não encontrada.");
+    }
+    if (tripData.clientId?.toString() !== requesterId) {
+      throw new HttpsError("permission-denied", "Permissões insuficientes.");
+    }
+    const lockResult = await lockPostChargeExtensionCycleForCharge({
+      tripId,
+      endedBy: "client",
+    });
+    if (lockResult.status !== "locked") {
+      return { tripId, status: "noop", reason: lockResult.reason };
+    }
+    return finalizeLockedPostChargeExtensionCharge({ tripId });
+  },
+);
+
+const sweepPostChargeTripExtensionsJob = async (): Promise<void> => {
+  const now = admin.firestore.Timestamp.now();
+  const dueQueries = [
+    POST_CHARGE_EXTENSION_STATUSES.active,
+    POST_CHARGE_EXTENSION_STATUSES.driverPending,
+  ] as const;
+
+  for (const status of dueQueries) {
+    const snapshot = await firestore
+      .collection("trips")
+      .where("postChargeExtension.status", "==", status)
+      .where("postChargeExtension.nextActionAt", "<=", now)
+      .orderBy("postChargeExtension.nextActionAt")
+      .limit(POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE)
+      .get();
+
+    if (snapshot.empty) {
+      continue;
+    }
+
+    logger.info("Sweeping post-charge trip extensions.", {
+      status,
+      count: snapshot.size,
+    });
+
+    for (const doc of snapshot.docs) {
+      try {
+        if (status === POST_CHARGE_EXTENSION_STATUSES.active) {
+          await processPostChargeExtensionActiveTimeout({ tripId: doc.id });
+        } else {
+          await processPostChargeExtensionDriverPendingTimeout({ tripId: doc.id });
+        }
+      } catch (error) {
+        logger.error("Failed processing post-charge extension sweep item.", {
+          tripId: doc.id,
+          status,
+          error,
+        });
+      }
+    }
+  }
+};
 
 const TRIP_EXTENSION_WINDOW_MS = 60 * 1000;
 
@@ -2876,7 +3802,8 @@ function isPricingSnapshotPayload(value: unknown): boolean {
     isMoneyPayload(payload.base) &&
     isMoneyPayload(payload.perKm) &&
     isMoneyPayload(payload.perMinute) &&
-    isMoneyPayload(payload.perWaitMinute)
+    isMoneyPayload(payload.perWaitMinute) &&
+    isMoneyPayload(payload.extensionPerMinute)
   );
 }
 
@@ -3238,6 +4165,12 @@ async function finalizeTripPayment({
       });
       const ledgerSnapshot = await transaction.get(ledgerRef);
       const chargeEventSnapshot = await transaction.get(chargeEventRef);
+      const rawPostChargeExtension =
+        tripData.postChargeExtension && typeof tripData.postChargeExtension === "object"
+          ? (tripData.postChargeExtension as Record<string, unknown>)
+          : null;
+      const hasPostChargeExtensionInitialized =
+        rawPostChargeExtension?.schemaVersion === POST_CHARGE_EXTENSION_SCHEMA_VERSION;
 
       const balancePayload = {
         balance: {
@@ -3273,6 +4206,9 @@ async function finalizeTripPayment({
         paymentPaidAt: admin.firestore.FieldValue.serverTimestamp(),
         paymentFailedAt: admin.firestore.FieldValue.delete(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ...(hasPostChargeExtensionInitialized
+          ? {}
+          : { postChargeExtension: buildInitialPostChargeExtensionPayload() }),
       };
       enforceTripUpdatePayload({
         payload: tripUpdatePayload,
@@ -3398,6 +4334,16 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
       record.perWaitMinute,
       "pricingSnapshot.perWaitMinute",
     ),
+    extensionPerMinuteMinor:
+      record.extensionPerMinute == null
+        ? parseRequiredMoneyAmountMinor(
+            record.perMinute,
+            "pricingSnapshot.perMinute",
+          )
+        : parseRequiredMoneyAmountMinor(
+            record.extensionPerMinute,
+            "pricingSnapshot.extensionPerMinute",
+          ),
     lateCancellationFeeMinor:
       record.lateCancellationFee == null
         ? 0
@@ -3428,6 +4374,142 @@ function parsePricingSnapshot(value: unknown): TripPricingSnapshot {
             estimatedTotalRaw,
             "pricingSnapshot.estimatedTotal",
           ),
+  };
+}
+
+function parseOptionalFirestoreDate(value: unknown): Date | undefined {
+  return parseFirestoreDate(value);
+}
+
+function parsePostChargeExtensionFlow(
+  value: unknown,
+): PostChargeExtensionFlow | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  const record = value as Record<string, unknown>;
+  const schemaVersion = parseNumber(record.schemaVersion, 0);
+  if (schemaVersion !== POST_CHARGE_EXTENSION_SCHEMA_VERSION) {
+    return null;
+  }
+  const rawStatus = record.status?.toString();
+  const status = (
+    Object.values(POST_CHARGE_EXTENSION_STATUSES) as string[]
+  ).includes(rawStatus ?? "")
+    ? (rawStatus as PostChargeExtensionStatus)
+    : POST_CHARGE_EXTENSION_STATUSES.closed;
+  const historyRaw = Array.isArray(record.history) ? record.history : [];
+  return {
+    schemaVersion,
+    isActive: record.isActive === true,
+    status,
+    maxCycles: Math.max(1, parseInteger(record.maxCycles, "postChargeExtension.maxCycles")),
+    completedCyclesCount: Math.max(
+      0,
+      parseInteger(record.completedCyclesCount, "postChargeExtension.completedCyclesCount"),
+    ),
+    nextActionAt: parseOptionalFirestoreDate(record.nextActionAt),
+    currentCycle: parsePostChargeExtensionCycle(record.currentCycle) ?? undefined,
+    history: historyRaw
+      .map((entry) => parsePostChargeExtensionCycle(entry))
+      .filter((entry): entry is PostChargeExtensionCycle => entry != null),
+    closedReason: parsePostChargeExtensionClosedReason(record.closedReason),
+    lastErrorCode: parsePostChargeExtensionErrorCode(record.lastErrorCode),
+    createdAt: parseOptionalFirestoreDate(record.createdAt),
+    updatedAt: parseOptionalFirestoreDate(record.updatedAt),
+  };
+}
+
+function parsePostChargeExtensionCycle(
+  value: unknown,
+): PostChargeExtensionCycle | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  const record = value as Record<string, unknown>;
+  const chargeStatusRaw = record.chargeStatus?.toString() ?? "pending";
+  const chargeStatus: PostChargeExtensionCycleChargeStatus =
+    chargeStatusRaw === "succeeded" || chargeStatusRaw === "failed"
+      ? chargeStatusRaw
+      : "pending";
+  return {
+    cycleIndex: parseInteger(record.cycleIndex, "postChargeExtension.currentCycle.cycleIndex"),
+    requestedMinutes: parseInteger(
+      record.requestedMinutes,
+      "postChargeExtension.currentCycle.requestedMinutes",
+    ),
+    requestedAt: parseOptionalFirestoreDate(record.requestedAt),
+    acceptedAt: parseOptionalFirestoreDate(record.acceptedAt),
+    startedAt: parseOptionalFirestoreDate(record.startedAt),
+    endsAt: parseOptionalFirestoreDate(record.endsAt),
+    endedAt: parseOptionalFirestoreDate(record.endedAt),
+    endedBy:
+      record.endedBy === "client" || record.endedBy === "system"
+        ? record.endedBy
+        : undefined,
+    actualSeconds:
+      record.actualSeconds == null
+        ? undefined
+        : parseInteger(record.actualSeconds, "postChargeExtension.currentCycle.actualSeconds"),
+    billedMinutes:
+      record.billedMinutes == null
+        ? undefined
+        : parseInteger(record.billedMinutes, "postChargeExtension.currentCycle.billedMinutes"),
+    ratePerMinute:
+      record.ratePerMinute == null
+        ? undefined
+        : resolveMoneyPayload(
+            record.ratePerMinute,
+            "postChargeExtension.currentCycle.ratePerMinute",
+          ),
+    chargedAmount:
+      record.chargedAmount == null
+        ? undefined
+        : resolveMoneyPayload(
+            record.chargedAmount,
+            "postChargeExtension.currentCycle.chargedAmount",
+          ),
+    chargeStatus,
+    chargeFailedReason:
+      typeof record.chargeFailedReason === "string"
+        ? record.chargeFailedReason
+        : undefined,
+  };
+}
+
+function parsePostChargeExtensionClosedReason(
+  value: unknown,
+): PostChargeExtensionClosedReason | undefined {
+  const raw = value?.toString();
+  return (Object.values(POST_CHARGE_EXTENSION_CLOSED_REASONS) as string[]).includes(
+    raw ?? "",
+  )
+    ? (raw as PostChargeExtensionClosedReason)
+    : undefined;
+}
+
+function parsePostChargeExtensionErrorCode(
+  value: unknown,
+): PostChargeExtensionErrorCode | undefined {
+  const raw = value?.toString();
+  return (Object.values(POST_CHARGE_EXTENSION_ERROR_CODES) as string[]).includes(
+    raw ?? "",
+  )
+    ? (raw as PostChargeExtensionErrorCode)
+    : undefined;
+}
+
+function buildInitialPostChargeExtensionPayload(): Record<string, unknown> {
+  return {
+    schemaVersion: POST_CHARGE_EXTENSION_SCHEMA_VERSION,
+    isActive: true,
+    status: POST_CHARGE_EXTENSION_STATUSES.clientPrompt,
+    maxCycles: POST_CHARGE_EXTENSION_MAX_CYCLES,
+    completedCyclesCount: 0,
+    nextActionAt: null,
+    history: [],
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   };
 }
 
@@ -3591,6 +4673,7 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
     perKmMinor: 120,
     perMinuteMinor: 30,
     perWaitMinuteMinor: 10,
+    extensionPerMinuteMinor: 30,
     lateCancellationFeeMinor: 0,
     noShowFeeMinor: 0,
     distanceTiers: [
@@ -3626,6 +4709,12 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
     data.perWaitMinute,
     "tariff.perWaitMinute",
   );
+  const extensionPerMinuteMinor = data.extensionPerMinute == null
+    ? perMinMinor
+    : parseRequiredMoneyAmountMinor(
+        data.extensionPerMinute,
+        "tariff.extensionPerMinute",
+      );
   const penaltyFees =
     data.penaltyFees && typeof data.penaltyFees === "object"
       ? (data.penaltyFees as Record<string, unknown>)
@@ -3647,6 +4736,7 @@ async function fetchCurrentTariffSnapshot(): Promise<TripPricingSnapshot> {
     perKmMinor: perKmMinor,
     perMinuteMinor: perMinMinor,
     perWaitMinuteMinor: perWaitMinMinor,
+    extensionPerMinuteMinor,
     lateCancellationFeeMinor,
     noShowFeeMinor,
     distanceTiers,
@@ -3706,6 +4796,7 @@ function serializePricingSnapshotForTrip(
     perKm: buildMoneyPayload(snapshot.perKmMinor),
     perMinute: buildMoneyPayload(snapshot.perMinuteMinor),
     perWaitMinute: buildMoneyPayload(snapshot.perWaitMinuteMinor),
+    extensionPerMinute: buildMoneyPayload(snapshot.extensionPerMinuteMinor),
     distanceTiers: serializeDistanceTiers(snapshot.distanceTiers),
     lateCancellationFee: buildMoneyPayload(snapshot.lateCancellationFeeMinor),
     noShowFee: buildMoneyPayload(snapshot.noShowFeeMinor),
@@ -5249,6 +6340,8 @@ return {
   cancelTrip,
   requestTripExtension,
   respondTripExtension,
+  closeTripExtensionFlow,
+  endTripExtensionEarly,
   handleTripFinancialAction,
   autoCompleteTripExtensionWindow,
   notifyDriverOnAdminEventCreation,
@@ -5261,5 +6354,6 @@ return {
   monitorDriverHeartbeatJob,
   pruneStaleFcmTokensJob,
   sweepDriverAcceptanceTimeoutsJob,
+  sweepPostChargeTripExtensionsJob,
 };
 }

@@ -21,6 +21,10 @@ abstract class TripRepository {
 
   Stream<Trip?> watchActiveTripForClient(String clientId);
 
+  Stream<Trip?> watchActivePostChargeExtensionForClient(String clientId);
+
+  Stream<Trip?> watchActivePostChargeExtensionForDriver(String driverId);
+
   Future<void> updateTripStatus({
     required String tripId,
     required TripState state,
@@ -43,12 +47,19 @@ abstract class TripRepository {
     required TripMeteringSnapshot snapshot,
   });
 
-  Future<void> requestTripExtension({required String tripId});
+  Future<void> requestTripExtension({
+    required String tripId,
+    int? durationMinutes,
+  });
 
   Future<void> respondTripExtension({
     required String tripId,
     required bool isAccepted,
   });
+
+  Future<void> closeTripExtensionFlow({required String tripId});
+
+  Future<void> endTripExtensionEarly({required String tripId});
 
   Future<void> proposeTripSurcharge({
     required Trip trip,

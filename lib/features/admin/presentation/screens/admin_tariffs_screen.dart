@@ -42,6 +42,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   late final TextEditingController _baseController;
   late final TextEditingController _perMinController;
   late final TextEditingController _perWaitMinController;
+  late final TextEditingController _extensionPerMinController;
   late final TextEditingController _lateCancellationController;
   late final TextEditingController _noShowController;
   late final List<TextEditingController> _distanceTierEndControllers;
@@ -71,6 +72,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     _baseController = TextEditingController();
     _perMinController = TextEditingController();
     _perWaitMinController = TextEditingController();
+    _extensionPerMinController = TextEditingController();
     _lateCancellationController = TextEditingController();
     _noShowController = TextEditingController();
     _distanceTierEndControllers = List<TextEditingController>.generate(
@@ -90,6 +92,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     _baseController.dispose();
     _perMinController.dispose();
     _perWaitMinController.dispose();
+    _extensionPerMinController.dispose();
     _lateCancellationController.dispose();
     _noShowController.dispose();
     for (final controller in _distanceTierEndControllers) {
@@ -280,6 +283,12 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     _moneyField(
                       controller: _perWaitMinController,
                       label: l10n.adminTariffsPerWaitMinFeeLabel,
+                      currency: editingCurrency,
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    _moneyField(
+                      controller: _extensionPerMinController,
+                      label: 'Preço por minuto da extensão',
                       currency: editingCurrency,
                     ),
                     const SizedBox(height: AppSpacing.s24),
@@ -540,6 +549,11 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: tariff.perWaitMinute.currency,
       locale: _moneyLocale,
     );
+    _extensionPerMinController.text = _moneyCodec.formatMinor(
+      amountMinor: tariff.extensionPerMinuteMinor,
+      currency: tariff.extensionPerMinute.currency,
+      locale: _moneyLocale,
+    );
     _lateCancellationController.text = _moneyCodec.formatMinor(
       amountMinor: tariff.penaltyFees.lateCancellationMinor,
       currency: tariff.penaltyFees.lateCancellation.currency,
@@ -788,6 +802,11 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: resolvedCurrency,
       fieldName: 'perWaitMinute',
     );
+    final extensionPerMinute = _parseMoneyMinor(
+      controller: _extensionPerMinController,
+      currency: resolvedCurrency,
+      fieldName: 'extensionPerMinute',
+    );
     final lateCancellation = _parseMoneyMinor(
       controller: _lateCancellationController,
       currency: resolvedCurrency,
@@ -803,6 +822,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     if (base == null ||
         perMin == null ||
         perWait == null ||
+        extensionPerMinute == null ||
         lateCancellation == null ||
         noShow == null ||
         distanceTiers == null) {
@@ -864,6 +884,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       perKm: distanceTiers.first.perKm,
       perMinute: Money(amountMinor: perMin, currency: resolvedCurrency),
       perWaitMinute: Money(amountMinor: perWait, currency: resolvedCurrency),
+      extensionPerMinute: Money(
+        amountMinor: extensionPerMinute,
+        currency: resolvedCurrency,
+      ),
       distanceTiers: distanceTiers,
       penaltyFees: TariffPenaltyFees(
         lateCancellation: Money(
@@ -880,7 +904,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       'Payload monetário pronto para guardar: '
       'currency=${resolvedCurrency.code}, '
       'baseMinor=$base, perMinuteMinor=$perMin, '
-      'perWaitMinuteMinor=$perWait, lateCancellationMinor=$lateCancellation, '
+      'perWaitMinuteMinor=$perWait, extensionPerMinuteMinor=$extensionPerMinute, '
+      'lateCancellationMinor=$lateCancellation, '
       'noShowMinor=$noShow.',
       name: 'AdminTariffsScreen',
     );
@@ -1138,6 +1163,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       tariff.perKm.currency,
       tariff.perMinute.currency,
       tariff.perWaitMinute.currency,
+      tariff.extensionPerMinute.currency,
       tariff.penaltyFees.lateCancellation.currency,
       tariff.penaltyFees.noShow.currency,
       ...tariff.resolvedDistanceTiers.map((tier) => tier.perKm.currency),

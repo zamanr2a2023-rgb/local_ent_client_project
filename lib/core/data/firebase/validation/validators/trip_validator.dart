@@ -45,6 +45,38 @@ class TripValidator implements FirestoreCollectionValidator {
     'approved',
     'rejected',
   };
+  static const _allowedPostChargeExtensionStatuses = <String>{
+    'clientPrompt',
+    'driverPending',
+    'active',
+    'chargeApplying',
+    'closed',
+  };
+  static const _allowedPostChargeExtensionClosedReasons = <String>{
+    'client_closed',
+    'declined_by_driver',
+    'driver_unavailable',
+    'driver_no_response_timeout',
+    'charge_failed',
+    'max_cycles',
+  };
+  static const _allowedPostChargeExtensionErrorCodes = <String>{
+    'credit_limit',
+    'invalid_state',
+    'not_owner',
+    'role_mismatch',
+    'already_processed',
+    'duration_out_of_range',
+    'driver_unavailable',
+    'driver_no_response_timeout',
+    'payment_internal',
+    'validation_failed',
+  };
+  static const _allowedPostChargeExtensionChargeStatuses = <String>{
+    'pending',
+    'succeeded',
+    'failed',
+  };
 
   @override
   FirestoreValidationResult validateRead(
@@ -97,6 +129,7 @@ class TripValidator implements FirestoreCollectionValidator {
     _validatePaymentStatus(builder, data, isWrite: true);
     _validateReceipt(builder, data);
     _validateRating(builder, data);
+    _validatePostChargeExtension(builder, data);
     _validateTimestamps(builder, data);
     return builder.build();
   }
@@ -170,6 +203,7 @@ class TripValidator implements FirestoreCollectionValidator {
     _validatePaymentStatus(builder, data, isWrite: true);
     _validateReceipt(builder, data);
     _validateRating(builder, data);
+    _validatePostChargeExtension(builder, data);
     _validateTimestamps(builder, data);
     return builder.build();
   }
@@ -307,6 +341,12 @@ class TripValidator implements FirestoreCollectionValidator {
       _validateMoney(
         builder,
         snapshot,
+        'extensionPerMinute',
+        requireFields: true,
+      );
+      _validateMoney(
+        builder,
+        snapshot,
         'lateCancellationFee',
         requireFields: true,
       );
@@ -316,6 +356,7 @@ class TripValidator implements FirestoreCollectionValidator {
       _validateMoney(builder, snapshot, 'perKm');
       _validateMoney(builder, snapshot, 'perMinute');
       _validateMoney(builder, snapshot, 'perWaitMinute');
+      _validateMoney(builder, snapshot, 'extensionPerMinute');
       _validateMoney(builder, snapshot, 'lateCancellationFee');
       _validateMoney(builder, snapshot, 'noShowFee');
     }
@@ -543,6 +584,102 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(rating, 'feedback');
     builder.optionalString(rating, 'clientId');
     builder.optionalTimestamp(rating, 'createdAt');
+  }
+
+  void _validatePostChargeExtension(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final flow = builder.optionalMap(data, 'postChargeExtension');
+    if (flow == null) {
+      return;
+    }
+    builder.optionalInt(flow, 'schemaVersion');
+    builder.optionalBool(flow, 'isActive');
+    final status = flow['status'];
+    if (status != null && status is String) {
+      if (!_allowedPostChargeExtensionStatuses.contains(status)) {
+        builder.warn('postChargeExtension.status inválido: $status.');
+      }
+    } else if (status != null) {
+      builder.warn('postChargeExtension.status deve ser string.');
+    }
+    builder.optionalInt(flow, 'maxCycles');
+    builder.optionalInt(flow, 'completedCyclesCount');
+    builder.optionalTimestamp(flow, 'nextActionAt');
+    builder.optionalTimestamp(flow, 'createdAt');
+    builder.optionalTimestamp(flow, 'updatedAt');
+    final closedReason = flow['closedReason'];
+    if (closedReason != null && closedReason is String) {
+      if (!_allowedPostChargeExtensionClosedReasons.contains(closedReason)) {
+        builder.warn(
+          'postChargeExtension.closedReason inválido: $closedReason.',
+        );
+      }
+    } else if (closedReason != null) {
+      builder.warn('postChargeExtension.closedReason deve ser string.');
+    }
+    final lastErrorCode = flow['lastErrorCode'];
+    if (lastErrorCode != null && lastErrorCode is String) {
+      if (!_allowedPostChargeExtensionErrorCodes.contains(lastErrorCode)) {
+        builder.warn(
+          'postChargeExtension.lastErrorCode inválido: $lastErrorCode.',
+        );
+      }
+    } else if (lastErrorCode != null) {
+      builder.warn('postChargeExtension.lastErrorCode deve ser string.');
+    }
+    _validatePostChargeExtensionCycle(builder, flow, 'currentCycle');
+    final history = builder.optionalList(flow, 'history');
+    if (history == null) {
+      return;
+    }
+    for (var index = 0; index < history.length; index++) {
+      final entry = history[index];
+      if (entry is! Map) {
+        builder.warn('postChargeExtension.history[$index] deve ser mapa.');
+        continue;
+      }
+      _validatePostChargeExtensionCycle(
+        builder,
+        flow,
+        'history[$index]',
+        mapOverride: Map<String, dynamic>.from(entry),
+      );
+    }
+  }
+
+  void _validatePostChargeExtensionCycle(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> parent,
+    String key, {
+    Map<String, dynamic>? mapOverride,
+  }) {
+    final cycle = mapOverride ?? builder.optionalMap(parent, key);
+    if (cycle == null) {
+      return;
+    }
+    builder.optionalInt(cycle, 'cycleIndex');
+    builder.optionalInt(cycle, 'requestedMinutes');
+    builder.optionalTimestamp(cycle, 'requestedAt');
+    builder.optionalTimestamp(cycle, 'acceptedAt');
+    builder.optionalTimestamp(cycle, 'startedAt');
+    builder.optionalTimestamp(cycle, 'endsAt');
+    builder.optionalTimestamp(cycle, 'endedAt');
+    builder.optionalString(cycle, 'endedBy');
+    builder.optionalInt(cycle, 'actualSeconds');
+    builder.optionalInt(cycle, 'billedMinutes');
+    _validateMoney(builder, cycle, 'ratePerMinute');
+    _validateMoney(builder, cycle, 'chargedAmount');
+    final chargeStatus = cycle['chargeStatus'];
+    if (chargeStatus != null && chargeStatus is String) {
+      if (!_allowedPostChargeExtensionChargeStatuses.contains(chargeStatus)) {
+        builder.warn('$key.chargeStatus inválido: $chargeStatus.');
+      }
+    } else if (chargeStatus != null) {
+      builder.warn('$key.chargeStatus deve ser string.');
+    }
+    builder.optionalString(cycle, 'chargeFailedReason');
   }
 
   void _validateTimestamps(

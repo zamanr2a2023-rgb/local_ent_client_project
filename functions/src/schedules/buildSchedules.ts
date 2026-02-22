@@ -8,6 +8,7 @@ export type Schedules = {
   monitorDriverHeartbeat: ReturnType<typeof onSchedule>;
   pruneStaleFcmTokens: ReturnType<typeof onSchedule>;
   sweepDriverAcceptanceTimeouts: ReturnType<typeof onSchedule>;
+  sweepPostChargeTripExtensions: ReturnType<typeof onSchedule>;
 };
 
 export function buildSchedules(params: {
@@ -17,6 +18,7 @@ export function buildSchedules(params: {
   monitorDriverHeartbeatJob: () => Promise<void>;
   pruneStaleFcmTokensJob: () => Promise<void>;
   sweepDriverAcceptanceTimeoutsJob: () => Promise<void>;
+  sweepPostChargeTripExtensionsJob: () => Promise<void>;
 }): Schedules {
   const {
     activateReservationsForDayJob,
@@ -25,6 +27,7 @@ export function buildSchedules(params: {
     monitorDriverHeartbeatJob,
     pruneStaleFcmTokensJob,
     sweepDriverAcceptanceTimeoutsJob,
+    sweepPostChargeTripExtensionsJob,
   } = params;
 
   const activateReservationsForDay = onSchedule(
@@ -82,6 +85,16 @@ export function buildSchedules(params: {
     sweepDriverAcceptanceTimeoutsJob,
   );
 
+  const sweepPostChargeTripExtensions = onSchedule(
+    {
+      schedule: "* * * * *",
+      timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+      region: "europe-west1",
+      maxInstances: 2,
+    },
+    sweepPostChargeTripExtensionsJob,
+  );
+
   return {
     activateReservationsForDay,
     sendScheduledEventNotifications,
@@ -89,5 +102,6 @@ export function buildSchedules(params: {
     monitorDriverHeartbeat,
     pruneStaleFcmTokens,
     sweepDriverAcceptanceTimeouts,
+    sweepPostChargeTripExtensions,
   };
 }

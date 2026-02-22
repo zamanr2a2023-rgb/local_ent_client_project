@@ -24,14 +24,18 @@ import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
+import '../providers/driver_post_charge_extension_action_controller.dart';
+import '../providers/driver_post_charge_extension_trip_provider.dart';
 
 class DriverHomeScreen extends ConsumerWidget {
   const DriverHomeScreen({super.key});
@@ -54,6 +58,13 @@ class DriverHomeScreen extends ConsumerWidget {
       driverIncomingRequestControllerProvider.notifier,
     );
     final profileState = ref.watch(currentUserProfileProvider);
+    final postChargeExtensionTripAsync = ref.watch(
+      driverPostChargeExtensionTripProvider,
+    );
+    final postChargeExtensionTrip = postChargeExtensionTripAsync.maybeWhen(
+      data: (trip) => trip,
+      orElse: () => null,
+    );
     final activeTrip = activeTripState.trip;
     final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final canShowActiveTrip = activeTrip != null
@@ -70,6 +81,36 @@ class DriverHomeScreen extends ConsumerWidget {
         controller.refresh();
       }
     });
+
+    ref.listen<DriverPostChargeExtensionActionState>(
+      driverPostChargeExtensionActionControllerProvider,
+      (previous, next) {
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        if (messenger == null) {
+          return;
+        }
+        if (next.errorMessage != null &&
+            next.errorMessage != previous?.errorMessage) {
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Não foi possível responder ao prolongamento. Tenta novamente.',
+              ),
+            ),
+          );
+          ref
+              .read(driverPostChargeExtensionActionControllerProvider.notifier)
+              .clearOutcome();
+        }
+        if (next.successMessage != null &&
+            next.successMessage != previous?.successMessage) {
+          messenger.showSnackBar(SnackBar(content: Text(next.successMessage!)));
+          ref
+              .read(driverPostChargeExtensionActionControllerProvider.notifier)
+              .clearOutcome();
+        }
+      },
+    );
 
     if (!canShowActiveTrip && stayOnDashboard) {
       ref.read(driverDashboardOverrideProvider.notifier).state = false;
@@ -207,9 +248,26 @@ class DriverHomeScreen extends ConsumerWidget {
                       ref.invalidate(driverIncomingRequestControllerProvider),
                 ),
               ],
+              if (postChargeExtensionTripAsync.hasError) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _ErrorCard(
+                  message:
+                      'Não foi possível sincronizar o prolongamento pós-cobrança.',
+                  onRetry: () =>
+                      ref.invalidate(driverPostChargeExtensionTripProvider),
+                ),
+              ],
               if (incomingRequestState.trip == null &&
                   !canShowActiveTrip &&
-                  !activeTripState.isLoading) ...[
+                  !activeTripState.isLoading &&
+                  postChargeExtensionTrip != null) ...[
+                const SizedBox(height: AppSpacing.s16),
+                _DriverPostChargeExtensionCard(trip: postChargeExtensionTrip),
+              ],
+              if (incomingRequestState.trip == null &&
+                  !canShowActiveTrip &&
+                  !activeTripState.isLoading &&
+                  postChargeExtensionTrip == null) ...[
                 const SizedBox(height: AppSpacing.s24),
                 _EmptyTripCard(
                   title: l10n.driverNoActiveTripTitle,
@@ -588,6 +646,201 @@ class _ErrorCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _DriverPostChargeExtensionCard extends ConsumerWidget {
+  const _DriverPostChargeExtensionCard({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flow = trip.postChargeExtension;
+    final cycle = flow.currentCycle;
+    final actionState = ref.watch(
+      driverPostChargeExtensionActionControllerProvider,
+    );
+    final actionController = ref.read(
+      driverPostChargeExtensionActionControllerProvider.notifier,
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Prolongamento pós-cobrança',
+                  style: AppTypography.title,
+                ),
+              ),
+              Chip(
+                label: Text(
+                  _driverPostChargeStatusLabel(flow.status),
+                  style: AppTypography.caption.copyWith(color: AppColors.brand),
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            trip.destination.address,
+            style: AppTypography.bodySmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          ..._buildDriverPostChargeBody(
+            context: context,
+            trip: trip,
+            actionState: actionState,
+            actionController: actionController,
+            cycleRequestedMinutes: cycle?.requestedMinutes,
+          ),
+          if (actionState.isSubmitting) ...[
+            const SizedBox(height: AppSpacing.s12),
+            Row(
+              children: [
+                const SizedBox(
+                  width: AppSpacing.s16,
+                  height: AppSpacing.s16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Text(
+                  'A atualizar resposta…',
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildDriverPostChargeBody({
+    required BuildContext context,
+    required Trip trip,
+    required DriverPostChargeExtensionActionState actionState,
+    required DriverPostChargeExtensionActionController actionController,
+    required int? cycleRequestedMinutes,
+  }) {
+    final flow = trip.postChargeExtension;
+    switch (flow.status) {
+      case TripPostChargeExtensionStatus.driverPending:
+        return [
+          Text(
+            cycleRequestedMinutes == null
+                ? 'O cliente pediu prolongamento.'
+                : 'O cliente pediu prolongamento por $cycleRequestedMinutes minutos.',
+            style: AppTypography.body,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          PostChargeExtensionCountdownText(
+            targetAt: flow.nextActionAt,
+            prefix: 'Responder em',
+            expiredText: 'A expirar…',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: actionState.isSubmitting
+                      ? null
+                      : () => actionController.respond(
+                          trip: trip,
+                          isAccepted: false,
+                        ),
+                  child: const Text('Recusar'),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: actionState.isSubmitting
+                      ? null
+                      : () => actionController.respond(
+                          trip: trip,
+                          isAccepted: true,
+                        ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: AppColors.surface,
+                  ),
+                  child: const Text('Aceitar'),
+                ),
+              ),
+            ],
+          ),
+        ];
+      case TripPostChargeExtensionStatus.active:
+        return [
+          Text(
+            cycleRequestedMinutes == null
+                ? 'Prolongamento ativo. Continuas indisponível para novas viagens.'
+                : 'Prolongamento ativo por $cycleRequestedMinutes minutos. Continuas indisponível para novas viagens.',
+            style: AppTypography.body,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          PostChargeExtensionCountdownText(
+            targetAt: flow.currentCycle?.endsAt ?? flow.nextActionAt,
+            prefix: 'Termina em',
+            expiredText: 'A fechar ciclo…',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
+          ),
+        ];
+      case TripPostChargeExtensionStatus.chargeApplying:
+        return [
+          Text(
+            'A finalizar o ciclo e a aplicar cobrança ao cliente.',
+            style: AppTypography.body,
+          ),
+        ];
+      case TripPostChargeExtensionStatus.clientPrompt:
+        return [
+          Text(
+            'À espera da decisão do cliente para novo prolongamento.',
+            style: AppTypography.body,
+          ),
+        ];
+      case TripPostChargeExtensionStatus.closed:
+        return [
+          Text(
+            'Prolongamento encerrado.',
+            style: AppTypography.body,
+          ),
+        ];
+    }
+  }
+}
+
+String _driverPostChargeStatusLabel(TripPostChargeExtensionStatus status) {
+  switch (status) {
+    case TripPostChargeExtensionStatus.clientPrompt:
+      return 'Cliente';
+    case TripPostChargeExtensionStatus.driverPending:
+      return 'Pedido pendente';
+    case TripPostChargeExtensionStatus.active:
+      return 'Ativo';
+    case TripPostChargeExtensionStatus.chargeApplying:
+      return 'A cobrar';
+    case TripPostChargeExtensionStatus.closed:
+      return 'Encerrado';
   }
 }
 

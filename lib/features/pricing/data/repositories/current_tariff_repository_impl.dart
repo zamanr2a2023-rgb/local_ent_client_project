@@ -34,6 +34,7 @@ class CurrentTariffRepositoryImpl implements CurrentTariffRepository {
       perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
       perMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
       perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
+      extensionPerMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
       distanceTiers: [
         TariffDistanceTier(
           startMetersInclusive: 0,

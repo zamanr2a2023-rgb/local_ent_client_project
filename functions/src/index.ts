@@ -52,6 +52,7 @@ const schedules = buildSchedules({
   monitorDriverHeartbeatJob: driversFunctions.monitorDriverHeartbeatJob,
   pruneStaleFcmTokensJob: notificationsFunctions.pruneStaleFcmTokensJob,
   sweepDriverAcceptanceTimeoutsJob: tripsFunctions.sweepDriverAcceptanceTimeoutsJob,
+  sweepPostChargeTripExtensionsJob: tripsFunctions.sweepPostChargeTripExtensionsJob,
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
@@ -72,6 +73,8 @@ export const transitionTripState = tripsFunctions.transitionTripState;
 export const cancelTrip = tripsFunctions.cancelTrip;
 export const requestTripExtension = tripsFunctions.requestTripExtension;
 export const respondTripExtension = tripsFunctions.respondTripExtension;
+export const closeTripExtensionFlow = tripsFunctions.closeTripExtensionFlow;
+export const endTripExtensionEarly = tripsFunctions.endTripExtensionEarly;
 export const handleTripFinancialAction = tripsFunctions.handleTripFinancialAction;
 export const autoCompleteTripExtensionWindow = tripsFunctions.autoCompleteTripExtensionWindow;
 export const activateReservationsForDay = schedules.activateReservationsForDay;
@@ -85,3 +88,4 @@ export const pruneStaleFcmTokens = schedules.pruneStaleFcmTokens;
 export const syncDriversPublicProfile = driversFunctions.syncDriversPublicProfile;
 export const syncDriversPublicVehicle = driversFunctions.syncDriversPublicVehicle;
 export const sweepDriverAcceptanceTimeouts = schedules.sweepDriverAcceptanceTimeouts;
+export const sweepPostChargeTripExtensions = schedules.sweepPostChargeTripExtensions;

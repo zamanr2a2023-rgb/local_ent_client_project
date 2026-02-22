@@ -230,10 +230,8 @@ service cloud.firestore {
       let status = normalizeTripStatus(resource.data.status);
       let rating = request.resource.data.rating;
       return changed.hasOnly([
-          'rating',
-          'updatedAt'
+          'rating'
         ])
-        && request.resource.data.updatedAt == request.time
         && status in [
           'COMPLETED',
           'CHARGE_APPLIED'
