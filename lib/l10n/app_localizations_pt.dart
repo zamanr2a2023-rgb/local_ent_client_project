@@ -1233,7 +1233,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Defina os valores base cobrados na viagem.';
 
   @override
-  String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem (cêntimos)';
+  String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem';
 
   @override
   String get adminTariffsDistanceTiersSectionTitle => 'Faixas de preço por km';
@@ -1264,14 +1264,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
+  String get adminTariffsPerKmFeeLabel => 'Preço por km';
 
   @override
-  String get adminTariffsPerMinFeeLabel => 'Preço por minuto (cêntimos)';
+  String get adminTariffsPerMinFeeLabel => 'Preço por minuto';
 
   @override
-  String get adminTariffsPerWaitMinFeeLabel =>
-      'Preço por minuto de espera (cêntimos)';
+  String get adminTariffsPerWaitMinFeeLabel => 'Preço por minuto de espera';
 
   @override
   String get adminTariffsPenaltySectionTitle => 'Taxas de penalização';
@@ -1281,11 +1280,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Configure taxas para cancelamentos e faltas.';
 
   @override
-  String get adminTariffsPenaltyLateCancellationLabel =>
-      'Cancelamento tardio (cêntimos)';
+  String get adminTariffsPenaltyLateCancellationLabel => 'Cancelamento tardio';
 
   @override
-  String get adminTariffsPenaltyNoShowLabel => 'Não comparência (cêntimos)';
+  String get adminTariffsPenaltyNoShowLabel => 'Não comparência';
+
+  @override
+  String get adminTariffsCurrencyMismatchError =>
+      'Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.';
 
   @override
   String get adminTariffsMultiplierSectionTitle => 'Multiplicadores dinâmicos';
@@ -3834,7 +3836,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Defina os valores base cobrados na viagem.';
 
   @override
-  String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem (cêntimos)';
+  String get adminTariffsBaseFeeLabel => 'Preço mínimo da viagem';
 
   @override
   String get adminTariffsDistanceTiersSectionTitle => 'Faixas de preço por km';
@@ -3865,14 +3867,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
-  String get adminTariffsPerKmFeeLabel => 'Preço por km (cêntimos)';
+  String get adminTariffsPerKmFeeLabel => 'Preço por km';
 
   @override
-  String get adminTariffsPerMinFeeLabel => 'Preço por minuto (cêntimos)';
+  String get adminTariffsPerMinFeeLabel => 'Preço por minuto';
 
   @override
-  String get adminTariffsPerWaitMinFeeLabel =>
-      'Preço por minuto de espera (cêntimos)';
+  String get adminTariffsPerWaitMinFeeLabel => 'Preço por minuto de espera';
 
   @override
   String get adminTariffsPenaltySectionTitle => 'Taxas de penalização';
@@ -3882,11 +3883,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Configure taxas para cancelamentos e faltas.';
 
   @override
-  String get adminTariffsPenaltyLateCancellationLabel =>
-      'Cancelamento tardio (cêntimos)';
+  String get adminTariffsPenaltyLateCancellationLabel => 'Cancelamento tardio';
 
   @override
-  String get adminTariffsPenaltyNoShowLabel => 'Não comparência (cêntimos)';
+  String get adminTariffsPenaltyNoShowLabel => 'Não comparência';
+
+  @override
+  String get adminTariffsCurrencyMismatchError =>
+      'Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.';
 
   @override
   String get adminTariffsMultiplierSectionTitle => 'Multiplicadores dinâmicos';

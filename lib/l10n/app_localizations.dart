@@ -2283,7 +2283,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsBaseFeeLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Preço mínimo da viagem (cêntimos)'**
+  /// **'Preço mínimo da viagem'**
   String get adminTariffsBaseFeeLabel;
 
   /// No description provided for @adminTariffsDistanceTiersSectionTitle.
@@ -2331,19 +2331,19 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsPerKmFeeLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Preço por km (cêntimos)'**
+  /// **'Preço por km'**
   String get adminTariffsPerKmFeeLabel;
 
   /// No description provided for @adminTariffsPerMinFeeLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Preço por minuto (cêntimos)'**
+  /// **'Preço por minuto'**
   String get adminTariffsPerMinFeeLabel;
 
   /// No description provided for @adminTariffsPerWaitMinFeeLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Preço por minuto de espera (cêntimos)'**
+  /// **'Preço por minuto de espera'**
   String get adminTariffsPerWaitMinFeeLabel;
 
   /// No description provided for @adminTariffsPenaltySectionTitle.
@@ -2361,14 +2361,20 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsPenaltyLateCancellationLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Cancelamento tardio (cêntimos)'**
+  /// **'Cancelamento tardio'**
   String get adminTariffsPenaltyLateCancellationLabel;
 
   /// No description provided for @adminTariffsPenaltyNoShowLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Não comparência (cêntimos)'**
+  /// **'Não comparência'**
   String get adminTariffsPenaltyNoShowLabel;
+
+  /// No description provided for @adminTariffsCurrencyMismatchError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.'**
+  String get adminTariffsCurrencyMismatchError;
 
   /// No description provided for @adminTariffsMultiplierSectionTitle.
   ///

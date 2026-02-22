@@ -22,6 +22,8 @@
   - fallback `[15]` quando a lista chega vazia/inválida ao backend
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
+  - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;
+  - sem conversão cambial (FX): a moeda de edição é a moeda única do próprio tarifário; drift de moedas bloqueia gravação;
   - admin configura `1..5` períodos de multiplicador `time_range` com regras:
     - sem sobreposição;
     - overnight permitido (ex.: `22:00-02:00`);

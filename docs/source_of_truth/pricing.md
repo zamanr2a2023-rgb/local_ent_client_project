@@ -39,6 +39,8 @@
 
 ## Guardrails
 - Incompatibilidade de moeda falha com erro explícito.
+- Edição administrativa de tarifário usa valores formatados em unidades major, mas persiste sempre `amountMinor`.
+- No módulo de tarifários não existe FX: a edição exige moeda única e consistente em todo o `Tariff`.
 - Payload monetário inválido em paths críticos falha sem fallback legado.
 - Leitura com schema inválido falha de forma explícita (sem fallback de normalização).
 - Timestamps de Firestore em leitura são estritos (`Timestamp`/`DateTime`), sem parsing de string.
