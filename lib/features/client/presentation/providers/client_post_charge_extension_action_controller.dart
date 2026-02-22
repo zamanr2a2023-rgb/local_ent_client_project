@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/domain/entities/post_charge_extension_action_result.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/usecases/close_trip_extension_flow.dart';
 import '../../../trips/domain/usecases/end_trip_extension_early.dart';
@@ -19,23 +20,28 @@ class ClientPostChargeExtensionActionState {
     this.isSubmitting = false,
     this.errorMessage,
     this.success,
+    this.lastResult,
   });
 
   final bool isSubmitting;
   final String? errorMessage;
   final ClientPostChargeExtensionActionSuccess? success;
+  final PostChargeExtensionActionResult? lastResult;
 
   ClientPostChargeExtensionActionState copyWith({
     bool? isSubmitting,
     String? errorMessage,
     ClientPostChargeExtensionActionSuccess? success,
+    PostChargeExtensionActionResult? lastResult,
     bool clearError = false,
     bool clearSuccess = false,
+    bool clearLastResult = false,
   }) {
     return ClientPostChargeExtensionActionState(
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       success: clearSuccess ? null : success ?? this.success,
+      lastResult: clearLastResult ? null : lastResult ?? this.lastResult,
     );
   }
 }
@@ -71,15 +77,17 @@ class ClientPostChargeExtensionActionController
       isSubmitting: true,
       clearError: true,
       clearSuccess: true,
+      clearLastResult: true,
     );
     try {
-      await _requestPostChargeTripExtension(
+      final result = await _requestPostChargeTripExtension(
         trip: trip,
         durationMinutes: durationMinutes,
       );
       state = state.copyWith(
         isSubmitting: false,
         success: ClientPostChargeExtensionActionSuccess.requestSubmitted,
+        lastResult: result,
       );
     } catch (error) {
       developer.log(
@@ -105,12 +113,14 @@ class ClientPostChargeExtensionActionController
       isSubmitting: true,
       clearError: true,
       clearSuccess: true,
+      clearLastResult: true,
     );
     try {
-      await _closeTripExtensionFlow(tripId: tripId);
+      final result = await _closeTripExtensionFlow(tripId: tripId);
       state = state.copyWith(
         isSubmitting: false,
         success: ClientPostChargeExtensionActionSuccess.closed,
+        lastResult: result,
       );
     } catch (error) {
       developer.log(
@@ -136,12 +146,14 @@ class ClientPostChargeExtensionActionController
       isSubmitting: true,
       clearError: true,
       clearSuccess: true,
+      clearLastResult: true,
     );
     try {
-      await _endTripExtensionEarly(tripId: tripId);
+      final result = await _endTripExtensionEarly(tripId: tripId);
       state = state.copyWith(
         isSubmitting: false,
         success: ClientPostChargeExtensionActionSuccess.endEarlySubmitted,
+        lastResult: result,
       );
     } catch (error) {
       developer.log(
@@ -156,7 +168,11 @@ class ClientPostChargeExtensionActionController
   }
 
   void clearOutcome() {
-    state = state.copyWith(clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      clearError: true,
+      clearSuccess: true,
+      clearLastResult: true,
+    );
   }
 }
 

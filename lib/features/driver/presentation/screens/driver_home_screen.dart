@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -20,14 +22,19 @@ import '../../../auth/domain/entities/user_profile.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../driver/domain/entities/driver_location.dart';
+import '../../../driver/domain/entities/driver_status.dart';
 import '../../../driver/domain/services/driver_marker_heading_calculator.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_closed_reason.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_error_code.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_status.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/mappers/post_charge_extension_feedback_ui_mapper.dart';
+import '../../../trips/presentation/models/post_charge_extension_feedback_ui_model.dart';
 import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
@@ -35,6 +42,18 @@ import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
 import '../providers/driver_post_charge_extension_action_controller.dart';
 import '../providers/driver_post_charge_extension_trip_provider.dart';
+import '../providers/driver_status_provider.dart';
+
+final _driverPostChargeFeedbackDedupKeyProvider = StateProvider<String?>(
+  (ref) => null,
+);
+final _driverPostChargeSuppressDropTripIdProvider = StateProvider<String?>(
+  (ref) => null,
+);
+final _driverPostChargeDebugLogKeyProvider = StateProvider<String?>(
+  (ref) => null,
+);
+const _driverPostChargeFeedbackMapper = PostChargeExtensionFeedbackUiMapper();
 
 class DriverHomeScreen extends ConsumerWidget {
   const DriverHomeScreen({super.key});
@@ -60,9 +79,14 @@ class DriverHomeScreen extends ConsumerWidget {
     final postChargeExtensionTripAsync = ref.watch(
       driverPostChargeExtensionTripProvider,
     );
+    final driverStatusAsync = ref.watch(driverStatusProvider);
     final postChargeExtensionTrip = postChargeExtensionTripAsync.maybeWhen(
       data: (trip) => trip,
       orElse: () => null,
+    );
+    final postChargeBusyUiState = _deriveDriverPostChargeBusyUiState(
+      driverStatusAsync,
+      tripId: postChargeExtensionTrip?.id,
     );
     final activeTrip = activeTripState.trip;
     final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
@@ -100,19 +124,72 @@ class DriverHomeScreen extends ConsumerWidget {
               .clearOutcome();
         }
         if (next.success != null && next.success != previous?.success) {
-          final message = switch (next.success!) {
-            DriverPostChargeExtensionActionSuccess.accepted =>
-              l10n.driverPostChargeExtensionAcceptedSnack,
-            DriverPostChargeExtensionActionSuccess.declined =>
-              l10n.driverPostChargeExtensionDeclinedSnack,
-          };
+          final resultChanged = next.lastResult != previous?.lastResult;
+          final result = resultChanged ? next.lastResult : null;
+          if (result != null && result.isClosedTerminal) {
+            ref
+                    .read(_driverPostChargeSuppressDropTripIdProvider.notifier)
+                    .state =
+                result.tripId;
+          }
+          final message = result == null
+              ? switch (next.success!) {
+                  DriverPostChargeExtensionActionSuccess.accepted =>
+                    l10n.driverPostChargeExtensionAcceptedSnack,
+                  DriverPostChargeExtensionActionSuccess.declined =>
+                    l10n.driverPostChargeExtensionDeclinedSnack,
+                }
+              : _postChargeFeedbackText(
+                  _driverPostChargeFeedbackMapper.buildFromActionResult(
+                    l10n: l10n,
+                    audience: PostChargeExtensionFeedbackAudience.driver,
+                    result: result,
+                  ),
+                );
           messenger.showSnackBar(SnackBar(content: Text(message)));
+          ref.invalidate(driverStatusProvider);
           ref
               .read(driverPostChargeExtensionActionControllerProvider.notifier)
               .clearOutcome();
         }
       },
     );
+
+    ref.listen<AsyncValue<Trip?>>(driverPostChargeExtensionTripProvider, (
+      previous,
+      next,
+    ) {
+      if (next is! AsyncData<Trip?>) {
+        return;
+      }
+      final previousTrip = previous is AsyncData<Trip?> ? previous.value : null;
+      final nextTrip = next.value;
+      if (previousTrip == null || nextTrip != null) {
+        return;
+      }
+      final suppressedTripId = ref.read(
+        _driverPostChargeSuppressDropTripIdProvider,
+      );
+      if (suppressedTripId == previousTrip.id) {
+        ref.read(_driverPostChargeSuppressDropTripIdProvider.notifier).state =
+            null;
+        if (kDebugMode) {
+          developer.log(
+            'Watcher drop de extensão pós-cobrança suprimido por ação local '
+            '(trip=${previousTrip.id}).',
+            name: 'DriverHomeScreen',
+          );
+        }
+        return;
+      }
+      unawaited(
+        _handleDriverPostChargeWatcherDrop(
+          context: context,
+          ref: ref,
+          previousTrip: previousTrip,
+        ),
+      );
+    });
 
     if (!canShowActiveTrip && stayOnDashboard) {
       ref.read(driverDashboardOverrideProvider.notifier).state = false;
@@ -263,7 +340,12 @@ class DriverHomeScreen extends ConsumerWidget {
                   !activeTripState.isLoading &&
                   postChargeExtensionTrip != null) ...[
                 const SizedBox(height: AppSpacing.s16),
-                _DriverPostChargeExtensionCard(trip: postChargeExtensionTrip),
+                _DriverPostChargeExtensionCard(
+                  trip: postChargeExtensionTrip,
+                  busyUiState: postChargeBusyUiState,
+                  onRefreshDriverStatus: () =>
+                      ref.invalidate(driverStatusProvider),
+                ),
               ],
               if (incomingRequestState.trip == null &&
                   !canShowActiveTrip &&
@@ -650,10 +732,83 @@ class _ErrorCard extends StatelessWidget {
   }
 }
 
+class _DriverPostChargeBusyUiState {
+  const _DriverPostChargeBusyUiState({
+    required this.isLoading,
+    required this.hasError,
+    required this.isBusy,
+    required this.currentTripId,
+    required this.isBusyForThisTrip,
+    required this.isBusyForAnotherTrip,
+  });
+
+  final bool isLoading;
+  final bool hasError;
+  final bool isBusy;
+  final String? currentTripId;
+  final bool isBusyForThisTrip;
+  final bool isBusyForAnotherTrip;
+
+  bool get canAttemptAccept => !isBusyForAnotherTrip;
+}
+
+_DriverPostChargeBusyUiState _deriveDriverPostChargeBusyUiState(
+  AsyncValue<DriverStatus> driverStatusAsync, {
+  required String? tripId,
+}) {
+  return driverStatusAsync.when(
+    data: (status) {
+      final currentTripId = status.currentTripId;
+      final isBusy = (status.isBusy ?? false) || currentTripId != null;
+      final isBusyForThisTrip =
+          tripId != null &&
+          tripId.isNotEmpty &&
+          currentTripId != null &&
+          currentTripId == tripId;
+      final isBusyForAnotherTrip =
+          tripId != null &&
+          tripId.isNotEmpty &&
+          currentTripId != null &&
+          currentTripId != tripId &&
+          isBusy;
+      return _DriverPostChargeBusyUiState(
+        isLoading: false,
+        hasError: false,
+        isBusy: isBusy,
+        currentTripId: currentTripId,
+        isBusyForThisTrip: isBusyForThisTrip,
+        isBusyForAnotherTrip: isBusyForAnotherTrip,
+      );
+    },
+    loading: () => const _DriverPostChargeBusyUiState(
+      isLoading: true,
+      hasError: false,
+      isBusy: false,
+      currentTripId: null,
+      isBusyForThisTrip: false,
+      isBusyForAnotherTrip: false,
+    ),
+    error: (_, _) => const _DriverPostChargeBusyUiState(
+      isLoading: false,
+      hasError: true,
+      isBusy: false,
+      currentTripId: null,
+      isBusyForThisTrip: false,
+      isBusyForAnotherTrip: false,
+    ),
+  );
+}
+
 class _DriverPostChargeExtensionCard extends ConsumerWidget {
-  const _DriverPostChargeExtensionCard({required this.trip});
+  const _DriverPostChargeExtensionCard({
+    required this.trip,
+    required this.busyUiState,
+    required this.onRefreshDriverStatus,
+  });
 
   final Trip trip;
+  final _DriverPostChargeBusyUiState busyUiState;
+  final VoidCallback onRefreshDriverStatus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -665,6 +820,12 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
     );
     final actionController = ref.read(
       driverPostChargeExtensionActionControllerProvider.notifier,
+    );
+    _debugLogDriverPostChargeBusyInconsistency(
+      ref: ref,
+      tripId: trip.id,
+      flowStatus: flow.status,
+      busyUiState: busyUiState,
     );
 
     return Container(
@@ -710,6 +871,8 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
             actionState: actionState,
             actionController: actionController,
             cycleRequestedMinutes: cycle?.requestedMinutes,
+            busyUiState: busyUiState,
+            onRefreshDriverStatus: onRefreshDriverStatus,
           ),
           if (actionState.isSubmitting) ...[
             const SizedBox(height: AppSpacing.s12),
@@ -739,11 +902,17 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
     required DriverPostChargeExtensionActionState actionState,
     required DriverPostChargeExtensionActionController actionController,
     required int? cycleRequestedMinutes,
+    required _DriverPostChargeBusyUiState busyUiState,
+    required VoidCallback onRefreshDriverStatus,
   }) {
     final flow = trip.postChargeExtension;
     final l10n = AppLocalizations.of(context);
+    final busyStatusWidget = _DriverPostChargeBusyStatusRow(
+      busyUiState: busyUiState,
+    );
     switch (flow.status) {
       case TripPostChargeExtensionStatus.driverPending:
+        final acceptBlockedByBusyOtherTrip = busyUiState.isBusyForAnotherTrip;
         return [
           Text(
             cycleRequestedMinutes == null
@@ -760,6 +929,26 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
             expiredText: l10n.driverPostChargeExtensionCountdownExpiring,
             style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
           ),
+          const SizedBox(height: AppSpacing.s8),
+          busyStatusWidget,
+          if (acceptBlockedByBusyOtherTrip) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              l10n.driverPostChargeExtensionAcceptBlockedBusyOtherTripHint,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onRefreshDriverStatus,
+                icon: const Icon(Icons.refresh, size: 16),
+                label: Text(
+                  l10n.driverPostChargeExtensionRefreshDriverStatusAction,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.s12),
           Row(
             children: [
@@ -777,7 +966,8 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
               const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: actionState.isSubmitting
+                  onPressed:
+                      actionState.isSubmitting || acceptBlockedByBusyOtherTrip
                       ? null
                       : () => actionController.respond(
                           trip: trip,
@@ -804,6 +994,8 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
             style: AppTypography.body,
           ),
           const SizedBox(height: AppSpacing.s8),
+          busyStatusWidget,
+          const SizedBox(height: AppSpacing.s8),
           PostChargeExtensionCountdownText(
             targetAt: flow.currentCycle?.endsAt ?? flow.nextActionAt,
             prefix: l10n.driverPostChargeExtensionActiveCountdownPrefix,
@@ -826,14 +1018,141 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
           ),
         ];
       case TripPostChargeExtensionStatus.closed:
+        final feedback = _driverPostChargeFeedbackMapper.buildFromClosedFlow(
+          l10n: l10n,
+          audience: PostChargeExtensionFeedbackAudience.driver,
+          closedReason: flow.closedReason,
+          errorCode: flow.lastErrorCode,
+        );
         return [
           Text(
-            l10n.driverPostChargeExtensionClosedDescription,
+            feedback.message,
             style: AppTypography.body,
           ),
+          if (feedback.detail != null) ...[
+            const SizedBox(height: AppSpacing.s6),
+            Text(
+              feedback.detail!,
+              style: AppTypography.bodySmall,
+            ),
+          ],
         ];
     }
   }
+}
+
+class _DriverPostChargeBusyStatusRow extends StatelessWidget {
+  const _DriverPostChargeBusyStatusRow({required this.busyUiState});
+
+  final _DriverPostChargeBusyUiState busyUiState;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    late final String text;
+    late final Color color;
+    late final IconData icon;
+    if (busyUiState.isLoading) {
+      text = l10n.driverPostChargeExtensionDriverStatusLoading;
+      color = AppColors.textSecondary;
+      icon = Icons.sync;
+    } else if (busyUiState.hasError) {
+      text = l10n.driverPostChargeExtensionDriverStatusError;
+      color = AppColors.warning;
+      icon = Icons.sync_problem_outlined;
+    } else if (busyUiState.isBusyForAnotherTrip) {
+      text = l10n.driverPostChargeExtensionDriverStatusBusyOtherTrip;
+      color = AppColors.warning;
+      icon = Icons.block_outlined;
+    } else if (busyUiState.isBusyForThisTrip) {
+      text = l10n.driverPostChargeExtensionDriverStatusBusyThisTrip;
+      color = AppColors.brand;
+      icon = Icons.timer_outlined;
+    } else if (busyUiState.isBusy) {
+      text = l10n.driverPostChargeExtensionDriverStatusBusyOtherTrip;
+      color = AppColors.warning;
+      icon = Icons.block_outlined;
+    } else {
+      text = l10n.driverPostChargeExtensionDriverStatusAvailable;
+      color = AppColors.success;
+      icon = Icons.check_circle_outline;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+        border: Border.all(color: color.withValues(alpha: 0.24)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: AppSpacing.s8),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTypography.bodySmall.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+void _debugLogDriverPostChargeBusyInconsistency({
+  required WidgetRef ref,
+  required String tripId,
+  required TripPostChargeExtensionStatus flowStatus,
+  required _DriverPostChargeBusyUiState busyUiState,
+}) {
+  if (!kDebugMode) {
+    return;
+  }
+  String? key;
+  String? message;
+  if (flowStatus == TripPostChargeExtensionStatus.active &&
+      !busyUiState.isLoading &&
+      !busyUiState.hasError &&
+      !busyUiState.isBusyForThisTrip) {
+    key =
+        'active_busy_mismatch|$tripId|${busyUiState.currentTripId}|${busyUiState.isBusy}';
+    message =
+        'Inconsistência UI: flow ativo mas driverStatus não indica busy neste trip '
+        '(trip=$tripId, currentTripId=${busyUiState.currentTripId}, '
+        'isBusy=${busyUiState.isBusy}).';
+  } else if (flowStatus == TripPostChargeExtensionStatus.driverPending &&
+      !busyUiState.isLoading &&
+      !busyUiState.hasError &&
+      busyUiState.isBusyForThisTrip) {
+    key =
+        'pending_same_trip_busy|$tripId|${busyUiState.currentTripId}|${busyUiState.isBusy}';
+    message =
+        'Inconsistência UI: pedido pendente mas driverStatus já está busy neste trip '
+        '(trip=$tripId).';
+  } else if ((flowStatus == TripPostChargeExtensionStatus.driverPending ||
+          flowStatus == TripPostChargeExtensionStatus.active) &&
+      busyUiState.hasError) {
+    key = 'driver_status_sync_error|$tripId|${flowStatus.name}';
+    message =
+        'Erro de sincronização de driverStatus durante prolongamento pós-cobrança '
+        '(trip=$tripId, status=${flowStatus.name}).';
+  }
+
+  if (key == null || message == null) {
+    return;
+  }
+  final lastKey = ref.read(_driverPostChargeDebugLogKeyProvider);
+  if (lastKey == key) {
+    return;
+  }
+  ref.read(_driverPostChargeDebugLogKeyProvider.notifier).state = key;
+  developer.log(message, name: 'DriverHomeScreen');
 }
 
 String _driverPostChargeStatusLabel(
@@ -852,6 +1171,129 @@ String _driverPostChargeStatusLabel(
     case TripPostChargeExtensionStatus.closed:
       return l10n.driverPostChargeExtensionStatusClosed;
   }
+}
+
+Future<void> _handleDriverPostChargeWatcherDrop({
+  required BuildContext context,
+  required WidgetRef ref,
+  required Trip previousTrip,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) {
+    return;
+  }
+
+  final fallbackSignature = _driverPostChargeFeedbackSignature(
+    tripId: previousTrip.id,
+    updatedAt: previousTrip.postChargeExtension.updatedAt,
+    closedReason: null,
+    errorCode: null,
+    suffix: 'drop_fallback',
+  );
+
+  try {
+    final fetchedTrip = await ref.read(getTripByIdProvider)(previousTrip.id);
+    if (!context.mounted) {
+      return;
+    }
+    if (fetchedTrip == null ||
+        fetchedTrip.postChargeExtension.status !=
+            TripPostChargeExtensionStatus.closed) {
+      _showDriverPostChargeDropFallback(
+        ref: ref,
+        messenger: messenger,
+        l10n: l10n,
+        signature: fallbackSignature,
+      );
+      if (kDebugMode) {
+        developer.log(
+          'One-shot fetch após watcher drop não devolveu flow fechado '
+          '(trip=${previousTrip.id}).',
+          name: 'DriverHomeScreen',
+        );
+      }
+      return;
+    }
+    final flow = fetchedTrip.postChargeExtension;
+    final signature = _driverPostChargeFeedbackSignature(
+      tripId: fetchedTrip.id,
+      updatedAt: flow.updatedAt,
+      closedReason: flow.closedReason,
+      errorCode: flow.lastErrorCode,
+      suffix: 'closed',
+    );
+    final dedupKey = ref.read(_driverPostChargeFeedbackDedupKeyProvider);
+    if (dedupKey == signature) {
+      return;
+    }
+    final feedback = _driverPostChargeFeedbackMapper.buildFromClosedFlow(
+      l10n: l10n,
+      audience: PostChargeExtensionFeedbackAudience.driver,
+      closedReason: flow.closedReason,
+      errorCode: flow.lastErrorCode,
+    );
+    messenger.showSnackBar(
+      SnackBar(content: Text(_postChargeFeedbackText(feedback))),
+    );
+    ref.read(_driverPostChargeFeedbackDedupKeyProvider.notifier).state =
+        signature;
+  } catch (error, stackTrace) {
+    if (kDebugMode) {
+      developer.log(
+        'Falha no one-shot fetch após watcher drop do prolongamento (motorista): $error',
+        name: 'DriverHomeScreen',
+        stackTrace: stackTrace,
+      );
+    }
+    _showDriverPostChargeDropFallback(
+      ref: ref,
+      messenger: messenger,
+      l10n: l10n,
+      signature: fallbackSignature,
+    );
+  }
+}
+
+void _showDriverPostChargeDropFallback({
+  required WidgetRef ref,
+  required ScaffoldMessengerState messenger,
+  required AppLocalizations l10n,
+  required String signature,
+}) {
+  final dedupKey = ref.read(_driverPostChargeFeedbackDedupKeyProvider);
+  if (dedupKey == signature) {
+    return;
+  }
+  messenger.showSnackBar(
+    SnackBar(content: Text(l10n.driverPostChargeExtensionTerminalSyncFallback)),
+  );
+  ref.read(_driverPostChargeFeedbackDedupKeyProvider.notifier).state =
+      signature;
+}
+
+String _postChargeFeedbackText(PostChargeExtensionFeedbackUiModel feedback) {
+  final detail = feedback.detail?.trim();
+  if (detail == null || detail.isEmpty) {
+    return feedback.message;
+  }
+  return '${feedback.message}\n$detail';
+}
+
+String _driverPostChargeFeedbackSignature({
+  required String tripId,
+  required String suffix,
+  required DateTime? updatedAt,
+  required TripPostChargeExtensionClosedReason? closedReason,
+  required TripPostChargeExtensionErrorCode? errorCode,
+}) {
+  return [
+    tripId,
+    suffix,
+    updatedAt?.millisecondsSinceEpoch.toString() ?? 'null',
+    closedReason?.name ?? 'null',
+    errorCode?.name ?? 'null',
+  ].join('|');
 }
 
 class ActiveTripBody extends StatelessWidget {

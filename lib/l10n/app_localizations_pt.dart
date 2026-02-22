@@ -2828,6 +2828,138 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverPostChargeExtensionStatusClosed => 'Encerrado';
 
   @override
+  String get clientPostChargeExtensionClosedFallback =>
+      'O prolongamento foi atualizado.';
+
+  @override
+  String get driverPostChargeExtensionClosedFallback =>
+      'O prolongamento pós-cobrança foi atualizado.';
+
+  @override
+  String get clientPostChargeExtensionTerminalSyncFallback =>
+      'O prolongamento foi encerrado ou atualizado. Verifica o estado mais recente.';
+
+  @override
+  String get driverPostChargeExtensionTerminalSyncFallback =>
+      'O prolongamento pós-cobrança foi encerrado ou atualizado. Verifica o estado mais recente.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonClientClosed =>
+      'Prolongamento encerrado a teu pedido.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonDeclinedByDriver =>
+      'O motorista recusou o prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonDriverUnavailable =>
+      'O motorista ficou indisponível para prolongar a viagem.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonDriverNoResponseTimeout =>
+      'O motorista não respondeu a tempo ao pedido de prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonChargeFailed =>
+      'Não foi possível cobrar o prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonMaxCycles =>
+      'Atingiste o número máximo de prolongamentos para esta viagem.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonClientClosed =>
+      'O cliente decidiu não continuar com o prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonDeclinedByDriver =>
+      'Recusaste o pedido de prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonDriverUnavailable =>
+      'O prolongamento foi encerrado porque o motorista estava indisponível.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonDriverNoResponseTimeout =>
+      'O pedido de prolongamento expirou por falta de resposta do motorista.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonChargeFailed =>
+      'O prolongamento foi encerrado porque a cobrança falhou.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonMaxCycles =>
+      'O prolongamento foi encerrado por atingir o limite de ciclos.';
+
+  @override
+  String get postChargeExtensionErrorCodeCreditLimit =>
+      'Limite de crédito excedido para cobrar o prolongamento.';
+
+  @override
+  String get postChargeExtensionErrorCodeInvalidState =>
+      'O prolongamento já não estava num estado válido.';
+
+  @override
+  String get postChargeExtensionErrorCodeNotOwner =>
+      'A ação não pertence ao utilizador autenticado.';
+
+  @override
+  String get postChargeExtensionErrorCodeRoleMismatch =>
+      'O perfil autenticado não tem permissão para esta ação.';
+
+  @override
+  String get postChargeExtensionErrorCodeAlreadyProcessed =>
+      'A ação já tinha sido processada.';
+
+  @override
+  String get postChargeExtensionErrorCodeDurationOutOfRange =>
+      'A duração pedida está fora do intervalo permitido.';
+
+  @override
+  String get postChargeExtensionErrorCodeDriverUnavailable =>
+      'O motorista ficou indisponível.';
+
+  @override
+  String get postChargeExtensionErrorCodeDriverNoResponseTimeout =>
+      'O tempo para resposta do motorista expirou.';
+
+  @override
+  String get postChargeExtensionErrorCodePaymentInternal =>
+      'Ocorreu um erro interno ao aplicar a cobrança.';
+
+  @override
+  String get postChargeExtensionErrorCodeValidationFailed =>
+      'Os dados do prolongamento falharam validação.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusLoading =>
+      'A sincronizar estado do motorista…';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusError =>
+      'Estado do motorista indisponível.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusAvailable =>
+      'Estado do motorista: disponível.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusBusyThisTrip =>
+      'Estado do motorista: ocupado neste prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusBusyOtherTrip =>
+      'Estado do motorista: ocupado noutro serviço.';
+
+  @override
+  String get driverPostChargeExtensionAcceptBlockedBusyOtherTripHint =>
+      'Atualiza o estado antes de aceitar. Se continuar ocupado noutro serviço, o pedido será recusado.';
+
+  @override
+  String get driverPostChargeExtensionRefreshDriverStatusAction =>
+      'Atualizar estado';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }
 
@@ -5653,6 +5785,138 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverPostChargeExtensionStatusClosed => 'Encerrado';
+
+  @override
+  String get clientPostChargeExtensionClosedFallback =>
+      'O prolongamento foi atualizado.';
+
+  @override
+  String get driverPostChargeExtensionClosedFallback =>
+      'O prolongamento pós-cobrança foi atualizado.';
+
+  @override
+  String get clientPostChargeExtensionTerminalSyncFallback =>
+      'O prolongamento foi encerrado ou atualizado. Verifica o estado mais recente.';
+
+  @override
+  String get driverPostChargeExtensionTerminalSyncFallback =>
+      'O prolongamento pós-cobrança foi encerrado ou atualizado. Verifica o estado mais recente.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonClientClosed =>
+      'Prolongamento encerrado a teu pedido.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonDeclinedByDriver =>
+      'O motorista recusou o prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonDriverUnavailable =>
+      'O motorista ficou indisponível para prolongar a viagem.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonDriverNoResponseTimeout =>
+      'O motorista não respondeu a tempo ao pedido de prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonChargeFailed =>
+      'Não foi possível cobrar o prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionClosedReasonMaxCycles =>
+      'Atingiste o número máximo de prolongamentos para esta viagem.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonClientClosed =>
+      'O cliente decidiu não continuar com o prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonDeclinedByDriver =>
+      'Recusaste o pedido de prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonDriverUnavailable =>
+      'O prolongamento foi encerrado porque o motorista estava indisponível.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonDriverNoResponseTimeout =>
+      'O pedido de prolongamento expirou por falta de resposta do motorista.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonChargeFailed =>
+      'O prolongamento foi encerrado porque a cobrança falhou.';
+
+  @override
+  String get driverPostChargeExtensionClosedReasonMaxCycles =>
+      'O prolongamento foi encerrado por atingir o limite de ciclos.';
+
+  @override
+  String get postChargeExtensionErrorCodeCreditLimit =>
+      'Limite de crédito excedido para cobrar o prolongamento.';
+
+  @override
+  String get postChargeExtensionErrorCodeInvalidState =>
+      'O prolongamento já não estava num estado válido.';
+
+  @override
+  String get postChargeExtensionErrorCodeNotOwner =>
+      'A ação não pertence ao utilizador autenticado.';
+
+  @override
+  String get postChargeExtensionErrorCodeRoleMismatch =>
+      'O perfil autenticado não tem permissão para esta ação.';
+
+  @override
+  String get postChargeExtensionErrorCodeAlreadyProcessed =>
+      'A ação já tinha sido processada.';
+
+  @override
+  String get postChargeExtensionErrorCodeDurationOutOfRange =>
+      'A duração pedida está fora do intervalo permitido.';
+
+  @override
+  String get postChargeExtensionErrorCodeDriverUnavailable =>
+      'O motorista ficou indisponível.';
+
+  @override
+  String get postChargeExtensionErrorCodeDriverNoResponseTimeout =>
+      'O tempo para resposta do motorista expirou.';
+
+  @override
+  String get postChargeExtensionErrorCodePaymentInternal =>
+      'Ocorreu um erro interno ao aplicar a cobrança.';
+
+  @override
+  String get postChargeExtensionErrorCodeValidationFailed =>
+      'Os dados do prolongamento falharam validação.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusLoading =>
+      'A sincronizar estado do motorista…';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusError =>
+      'Estado do motorista indisponível.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusAvailable =>
+      'Estado do motorista: disponível.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusBusyThisTrip =>
+      'Estado do motorista: ocupado neste prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionDriverStatusBusyOtherTrip =>
+      'Estado do motorista: ocupado noutro serviço.';
+
+  @override
+  String get driverPostChargeExtensionAcceptBlockedBusyOtherTripHint =>
+      'Atualiza o estado antes de aceitar. Se continuar ocupado noutro serviço, o pedido será recusado.';
+
+  @override
+  String get driverPostChargeExtensionRefreshDriverStatusAction =>
+      'Atualizar estado';
 
   @override
   String get retryAction => 'Tentar novamente';

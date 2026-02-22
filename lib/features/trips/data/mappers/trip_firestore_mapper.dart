@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
@@ -830,7 +832,11 @@ class TripFirestoreMapper {
       case null:
         return null;
       default:
-        throw StateError('postChargeExtension.closedReason inválido: $value');
+        developer.log(
+          'postChargeExtension.closedReason desconhecido ao ler viagem: $value',
+          name: 'TripFirestoreMapper',
+        );
+        return null;
     }
   }
 
@@ -861,7 +867,11 @@ class TripFirestoreMapper {
       case null:
         return null;
       default:
-        throw StateError('postChargeExtension.lastErrorCode inválido: $value');
+        developer.log(
+          'postChargeExtension.lastErrorCode desconhecido ao ler viagem: $value',
+          name: 'TripFirestoreMapper',
+        );
+        return null;
     }
   }
 

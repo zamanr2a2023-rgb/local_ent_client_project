@@ -16,6 +16,8 @@ class FunctionsService {
     'cancelTrip': 'europe-southwest1',
     'requestTripExtension': 'europe-southwest1',
     'respondTripExtension': 'europe-southwest1',
+    'closeTripExtensionFlow': 'europe-southwest1',
+    'endTripExtensionEarly': 'europe-southwest1',
     'handleTripFinancialAction': 'europe-southwest1',
   };
 

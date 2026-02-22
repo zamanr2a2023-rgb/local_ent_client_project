@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,8 +19,12 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_closed_reason.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_cycle.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_cycle_charge_status.dart';
+import '../../../trips/domain/entities/trip_post_charge_extension_error_code.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/mappers/post_charge_extension_feedback_ui_mapper.dart';
+import '../../../trips/presentation/models/post_charge_extension_feedback_ui_model.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
@@ -26,6 +32,14 @@ import '../providers/client_active_trip_provider.dart';
 import '../providers/client_balance_provider.dart';
 import '../providers/client_post_charge_extension_action_controller.dart';
 import '../providers/client_post_charge_extension_trip_provider.dart';
+
+final _clientPostChargeFeedbackDedupKeyProvider = StateProvider<String?>(
+  (ref) => null,
+);
+final _clientPostChargeSuppressDropTripIdProvider = StateProvider<String?>(
+  (ref) => null,
+);
+const _clientPostChargeFeedbackMapper = PostChargeExtensionFeedbackUiMapper();
 
 class ClientDashboardScreen extends ConsumerWidget {
   const ClientDashboardScreen({super.key});
@@ -79,14 +93,30 @@ class ClientDashboardScreen extends ConsumerWidget {
               .clearOutcome();
         }
         if (next.success != null && next.success != previous?.success) {
-          final message = switch (next.success!) {
-            ClientPostChargeExtensionActionSuccess.requestSubmitted =>
-              l10n.clientPostChargeExtensionRequestSubmittedSnack,
-            ClientPostChargeExtensionActionSuccess.closed =>
-              l10n.clientPostChargeExtensionClosedSnack,
-            ClientPostChargeExtensionActionSuccess.endEarlySubmitted =>
-              l10n.clientPostChargeExtensionEndEarlySubmittedSnack,
-          };
+          final resultChanged = next.lastResult != previous?.lastResult;
+          final result = resultChanged ? next.lastResult : null;
+          if (result != null && result.isClosedTerminal) {
+            ref
+                    .read(_clientPostChargeSuppressDropTripIdProvider.notifier)
+                    .state =
+                result.tripId;
+          }
+          final message = result == null
+              ? switch (next.success!) {
+                  ClientPostChargeExtensionActionSuccess.requestSubmitted =>
+                    l10n.clientPostChargeExtensionRequestSubmittedSnack,
+                  ClientPostChargeExtensionActionSuccess.closed =>
+                    l10n.clientPostChargeExtensionClosedSnack,
+                  ClientPostChargeExtensionActionSuccess.endEarlySubmitted =>
+                    l10n.clientPostChargeExtensionEndEarlySubmittedSnack,
+                }
+              : _postChargeFeedbackText(
+                  _clientPostChargeFeedbackMapper.buildFromActionResult(
+                    l10n: l10n,
+                    audience: PostChargeExtensionFeedbackAudience.client,
+                    result: result,
+                  ),
+                );
           messenger.showSnackBar(
             SnackBar(content: Text(message)),
           );
@@ -96,6 +126,42 @@ class ClientDashboardScreen extends ConsumerWidget {
         }
       },
     );
+
+    ref.listen<AsyncValue<Trip?>>(clientPostChargeExtensionTripProvider, (
+      previous,
+      next,
+    ) {
+      if (next is! AsyncData<Trip?>) {
+        return;
+      }
+      final previousTrip = previous is AsyncData<Trip?> ? previous.value : null;
+      final nextTrip = next.value;
+      if (previousTrip == null || nextTrip != null) {
+        return;
+      }
+      final suppressedTripId = ref.read(
+        _clientPostChargeSuppressDropTripIdProvider,
+      );
+      if (suppressedTripId == previousTrip.id) {
+        ref.read(_clientPostChargeSuppressDropTripIdProvider.notifier).state =
+            null;
+        if (kDebugMode) {
+          developer.log(
+            'Watcher drop de extensão pós-cobrança suprimido por ação local '
+            '(trip=${previousTrip.id}).',
+            name: 'ClientDashboardScreen',
+          );
+        }
+        return;
+      }
+      unawaited(
+        _handleClientPostChargeWatcherDrop(
+          context: context,
+          ref: ref,
+          previousTrip: previousTrip,
+        ),
+      );
+    });
 
     Future<void> onRefresh() async {
       // Conservative refresh approach that won’t assume provider types.
@@ -680,10 +746,6 @@ class _PostChargeExtensionCard extends ConsumerWidget {
                 moneyFormatter: moneyFormatter,
               ),
             ],
-            if (flow.status == TripPostChargeExtensionStatus.clientPrompt &&
-                flow.closedReason ==
-                    TripPostChargeExtensionClosedReason.chargeFailed)
-              const SizedBox.shrink(),
             const SizedBox(height: AppSpacing.s12),
             ..._buildStatusBody(
               context: context,
@@ -839,11 +901,24 @@ class _PostChargeExtensionCard extends ConsumerWidget {
           ),
         ];
       case TripPostChargeExtensionStatus.closed:
+        final feedback = _clientPostChargeFeedbackMapper.buildFromClosedFlow(
+          l10n: l10n,
+          audience: PostChargeExtensionFeedbackAudience.client,
+          closedReason: flow.closedReason,
+          errorCode: flow.lastErrorCode,
+        );
         return [
           Text(
-            l10n.clientPostChargeExtensionClosedDescription,
+            feedback.message,
             style: AppTypography.body,
           ),
+          if (feedback.detail != null) ...[
+            const SizedBox(height: AppSpacing.s6),
+            Text(
+              feedback.detail!,
+              style: AppTypography.bodySmall,
+            ),
+          ],
         ];
     }
   }
@@ -1053,6 +1128,129 @@ class _CurrentTripEmptyCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _handleClientPostChargeWatcherDrop({
+  required BuildContext context,
+  required WidgetRef ref,
+  required Trip previousTrip,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) {
+    return;
+  }
+
+  final fallbackSignature = _postChargeFeedbackSignature(
+    tripId: previousTrip.id,
+    updatedAt: previousTrip.postChargeExtension.updatedAt,
+    closedReason: null,
+    errorCode: null,
+    suffix: 'drop_fallback',
+  );
+
+  try {
+    final fetchedTrip = await ref.read(getTripByIdProvider)(previousTrip.id);
+    if (!context.mounted) {
+      return;
+    }
+    if (fetchedTrip == null ||
+        fetchedTrip.postChargeExtension.status !=
+            TripPostChargeExtensionStatus.closed) {
+      _showClientPostChargeDropFallback(
+        ref: ref,
+        messenger: messenger,
+        l10n: l10n,
+        signature: fallbackSignature,
+      );
+      if (kDebugMode) {
+        developer.log(
+          'One-shot fetch após watcher drop não devolveu flow fechado '
+          '(trip=${previousTrip.id}).',
+          name: 'ClientDashboardScreen',
+        );
+      }
+      return;
+    }
+    final flow = fetchedTrip.postChargeExtension;
+    final signature = _postChargeFeedbackSignature(
+      tripId: fetchedTrip.id,
+      updatedAt: flow.updatedAt,
+      closedReason: flow.closedReason,
+      errorCode: flow.lastErrorCode,
+      suffix: 'closed',
+    );
+    final dedupKey = ref.read(_clientPostChargeFeedbackDedupKeyProvider);
+    if (dedupKey == signature) {
+      return;
+    }
+    final feedback = _clientPostChargeFeedbackMapper.buildFromClosedFlow(
+      l10n: l10n,
+      audience: PostChargeExtensionFeedbackAudience.client,
+      closedReason: flow.closedReason,
+      errorCode: flow.lastErrorCode,
+    );
+    messenger.showSnackBar(
+      SnackBar(content: Text(_postChargeFeedbackText(feedback))),
+    );
+    ref.read(_clientPostChargeFeedbackDedupKeyProvider.notifier).state =
+        signature;
+  } catch (error, stackTrace) {
+    if (kDebugMode) {
+      developer.log(
+        'Falha no one-shot fetch após watcher drop do prolongamento: $error',
+        name: 'ClientDashboardScreen',
+        stackTrace: stackTrace,
+      );
+    }
+    _showClientPostChargeDropFallback(
+      ref: ref,
+      messenger: messenger,
+      l10n: l10n,
+      signature: fallbackSignature,
+    );
+  }
+}
+
+void _showClientPostChargeDropFallback({
+  required WidgetRef ref,
+  required ScaffoldMessengerState messenger,
+  required AppLocalizations l10n,
+  required String signature,
+}) {
+  final dedupKey = ref.read(_clientPostChargeFeedbackDedupKeyProvider);
+  if (dedupKey == signature) {
+    return;
+  }
+  messenger.showSnackBar(
+    SnackBar(content: Text(l10n.clientPostChargeExtensionTerminalSyncFallback)),
+  );
+  ref.read(_clientPostChargeFeedbackDedupKeyProvider.notifier).state =
+      signature;
+}
+
+String _postChargeFeedbackText(PostChargeExtensionFeedbackUiModel feedback) {
+  final detail = feedback.detail?.trim();
+  if (detail == null || detail.isEmpty) {
+    return feedback.message;
+  }
+  return '${feedback.message}\n$detail';
+}
+
+String _postChargeFeedbackSignature({
+  required String tripId,
+  required String suffix,
+  required DateTime? updatedAt,
+  required TripPostChargeExtensionClosedReason? closedReason,
+  required TripPostChargeExtensionErrorCode? errorCode,
+}) {
+  return [
+    tripId,
+    suffix,
+    updatedAt?.millisecondsSinceEpoch.toString() ?? 'null',
+    closedReason?.name ?? 'null',
+    errorCode?.name ?? 'null',
+  ].join('|');
 }
 
 class _DebtWarningCard extends StatelessWidget {

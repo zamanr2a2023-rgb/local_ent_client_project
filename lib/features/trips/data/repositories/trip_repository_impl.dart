@@ -10,11 +10,14 @@ import '../../../../core/data/network/queued_write_criticality.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
+import '../../domain/entities/post_charge_extension_action_result.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_date_range.dart';
 import '../../domain/entities/trip_list_page.dart';
 import '../../domain/entities/trip_metering_snapshot.dart';
 import '../../domain/entities/trip_phase.dart';
+import '../../domain/entities/trip_post_charge_extension_closed_reason.dart';
+import '../../domain/entities/trip_post_charge_extension_error_code.dart';
 import '../../domain/entities/trip_state.dart';
 import '../../domain/entities/trip_cancellation_actor.dart';
 import '../../domain/entities/trip_cancellation_type.dart';
@@ -280,75 +283,111 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
-  Future<void> requestTripExtension({
+  Future<PostChargeExtensionActionResult> requestTripExtension({
     required String tripId,
     int? durationMinutes,
-  }) {
+  }) async {
     developer.log(
       'A pedir extensão para a viagem $tripId via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _writeExecutor.execute(
+    Map<String, dynamic>? response;
+    await _writeExecutor.execute(
       description: 'Pedir extensão da viagem $tripId via função',
       criticality: QueuedWriteCriticality.requiresOnlineNow,
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'requestTripExtension',
-        parameters: {
-          'tripId': tripId,
-          if (durationMinutes != null) 'durationMinutes': durationMinutes,
-        },
-      ),
+      action: () async {
+        response = await _functionsService.call<Map<String, dynamic>>(
+          name: 'requestTripExtension',
+          parameters: {
+            'tripId': tripId,
+            if (durationMinutes != null) 'durationMinutes': durationMinutes,
+          },
+        );
+      },
+    );
+    return _parsePostChargeExtensionActionResult(
+      tripId: tripId,
+      callableName: 'requestTripExtension',
+      response: response,
     );
   }
 
   @override
-  Future<void> respondTripExtension({
+  Future<PostChargeExtensionActionResult> respondTripExtension({
     required String tripId,
     required bool isAccepted,
-  }) {
+  }) async {
     developer.log(
       'A responder ao pedido de extensão em $tripId via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _writeExecutor.execute(
+    Map<String, dynamic>? response;
+    await _writeExecutor.execute(
       description: 'Responder extensão da viagem $tripId via função',
       criticality: QueuedWriteCriticality.requiresOnlineNow,
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'respondTripExtension',
-        parameters: {'tripId': tripId, 'isAccepted': isAccepted},
-      ),
+      action: () async {
+        response = await _functionsService.call<Map<String, dynamic>>(
+          name: 'respondTripExtension',
+          parameters: {'tripId': tripId, 'isAccepted': isAccepted},
+        );
+      },
+    );
+    return _parsePostChargeExtensionActionResult(
+      tripId: tripId,
+      callableName: 'respondTripExtension',
+      response: response,
     );
   }
 
   @override
-  Future<void> closeTripExtensionFlow({required String tripId}) {
+  Future<PostChargeExtensionActionResult> closeTripExtensionFlow({
+    required String tripId,
+  }) async {
     developer.log(
       'Cliente a fechar loop de extensão em $tripId via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _writeExecutor.execute(
+    Map<String, dynamic>? response;
+    await _writeExecutor.execute(
       description: 'Fechar loop de extensão $tripId via função',
       criticality: QueuedWriteCriticality.requiresOnlineNow,
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'closeTripExtensionFlow',
-        parameters: {'tripId': tripId},
-      ),
+      action: () async {
+        response = await _functionsService.call<Map<String, dynamic>>(
+          name: 'closeTripExtensionFlow',
+          parameters: {'tripId': tripId},
+        );
+      },
+    );
+    return _parsePostChargeExtensionActionResult(
+      tripId: tripId,
+      callableName: 'closeTripExtensionFlow',
+      response: response,
     );
   }
 
   @override
-  Future<void> endTripExtensionEarly({required String tripId}) {
+  Future<PostChargeExtensionActionResult> endTripExtensionEarly({
+    required String tripId,
+  }) async {
     developer.log(
       'Cliente a terminar extensão antecipadamente em $tripId via callable.',
       name: 'TripRepositoryImpl',
     );
-    return _writeExecutor.execute(
+    Map<String, dynamic>? response;
+    await _writeExecutor.execute(
       description: 'Terminar extensão antecipadamente $tripId via função',
       criticality: QueuedWriteCriticality.requiresOnlineNow,
-      action: () => _functionsService.call<Map<String, dynamic>>(
-        name: 'endTripExtensionEarly',
-        parameters: {'tripId': tripId},
-      ),
+      action: () async {
+        response = await _functionsService.call<Map<String, dynamic>>(
+          name: 'endTripExtensionEarly',
+          parameters: {'tripId': tripId},
+        );
+      },
+    );
+    return _parsePostChargeExtensionActionResult(
+      tripId: tripId,
+      callableName: 'endTripExtensionEarly',
+      response: response,
     );
   }
 
@@ -838,5 +877,135 @@ class TripRepositoryImpl implements TripRepository {
       return value.round();
     }
     return null;
+  }
+
+  PostChargeExtensionActionResult _parsePostChargeExtensionActionResult({
+    required String tripId,
+    required String callableName,
+    required Map<String, dynamic>? response,
+  }) {
+    final data = response ?? const <String, dynamic>{};
+    final rawStatus = data['status']?.toString();
+    final rawReason = data['reason']?.toString();
+    final rawClosedReason = data['closedReason']?.toString();
+    final rawErrorCode = data['errorCode']?.toString();
+    final cycleIndex = _asMinorInt(data['cycleIndex']);
+    final status = _mapPostChargeExtensionActionResultStatus(rawStatus);
+    final closedReason = _parsePostChargeExtensionClosedReason(
+      rawClosedReason ?? rawReason,
+      callableName: callableName,
+      tripId: tripId,
+    );
+    final errorCode = _parsePostChargeExtensionErrorCode(
+      rawErrorCode,
+      callableName: callableName,
+      tripId: tripId,
+    );
+    if (status == PostChargeExtensionActionResultStatus.unknown) {
+      developer.log(
+        'Resposta de callable de extensão pós-cobrança sem status reconhecido '
+        '(callable=$callableName, trip=$tripId, status=$rawStatus).',
+        name: 'TripRepositoryImpl',
+      );
+    }
+    return PostChargeExtensionActionResult(
+      tripId: tripId,
+      status: status,
+      cycleIndex: cycleIndex,
+      closedReason: closedReason,
+      errorCode: errorCode,
+      rawStatus: rawStatus,
+      rawReason: rawReason,
+    );
+  }
+
+  PostChargeExtensionActionResultStatus
+  _mapPostChargeExtensionActionResultStatus(
+    String? rawStatus,
+  ) {
+    switch (rawStatus) {
+      case 'driverPending':
+        return PostChargeExtensionActionResultStatus.driverPending;
+      case 'active':
+        return PostChargeExtensionActionResultStatus.active;
+      case 'closed':
+        return PostChargeExtensionActionResultStatus.closed;
+      case 'charged':
+        return PostChargeExtensionActionResultStatus.charged;
+      case 'noop':
+        return PostChargeExtensionActionResultStatus.noop;
+      case 'submitted':
+        return PostChargeExtensionActionResultStatus.submitted;
+      default:
+        return PostChargeExtensionActionResultStatus.unknown;
+    }
+  }
+
+  TripPostChargeExtensionClosedReason? _parsePostChargeExtensionClosedReason(
+    String? rawReason, {
+    required String callableName,
+    required String tripId,
+  }) {
+    switch (rawReason) {
+      case null:
+        return null;
+      case 'client_closed':
+        return TripPostChargeExtensionClosedReason.clientClosed;
+      case 'declined_by_driver':
+        return TripPostChargeExtensionClosedReason.declinedByDriver;
+      case 'driver_unavailable':
+        return TripPostChargeExtensionClosedReason.driverUnavailable;
+      case 'driver_no_response_timeout':
+        return TripPostChargeExtensionClosedReason.driverNoResponseTimeout;
+      case 'charge_failed':
+        return TripPostChargeExtensionClosedReason.chargeFailed;
+      case 'max_cycles':
+        return TripPostChargeExtensionClosedReason.maxCycles;
+      default:
+        developer.log(
+          'Resposta de callable com reason não canónico '
+          '(callable=$callableName, trip=$tripId, reason=$rawReason).',
+          name: 'TripRepositoryImpl',
+        );
+        return null;
+    }
+  }
+
+  TripPostChargeExtensionErrorCode? _parsePostChargeExtensionErrorCode(
+    String? rawErrorCode, {
+    required String callableName,
+    required String tripId,
+  }) {
+    switch (rawErrorCode) {
+      case null:
+        return null;
+      case 'credit_limit':
+        return TripPostChargeExtensionErrorCode.creditLimit;
+      case 'invalid_state':
+        return TripPostChargeExtensionErrorCode.invalidState;
+      case 'not_owner':
+        return TripPostChargeExtensionErrorCode.notOwner;
+      case 'role_mismatch':
+        return TripPostChargeExtensionErrorCode.roleMismatch;
+      case 'already_processed':
+        return TripPostChargeExtensionErrorCode.alreadyProcessed;
+      case 'duration_out_of_range':
+        return TripPostChargeExtensionErrorCode.durationOutOfRange;
+      case 'driver_unavailable':
+        return TripPostChargeExtensionErrorCode.driverUnavailable;
+      case 'driver_no_response_timeout':
+        return TripPostChargeExtensionErrorCode.driverNoResponseTimeout;
+      case 'payment_internal':
+        return TripPostChargeExtensionErrorCode.paymentInternal;
+      case 'validation_failed':
+        return TripPostChargeExtensionErrorCode.validationFailed;
+      default:
+        developer.log(
+          'Resposta de callable com errorCode não canónico '
+          '(callable=$callableName, trip=$tripId, errorCode=$rawErrorCode).',
+          name: 'TripRepositoryImpl',
+        );
+        return null;
+    }
   }
 }

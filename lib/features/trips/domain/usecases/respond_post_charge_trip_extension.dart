@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../entities/post_charge_extension_action_result.dart';
 import '../entities/trip.dart';
 import '../entities/trip_post_charge_extension_status.dart';
 import '../entities/trip_state.dart';
@@ -10,7 +11,7 @@ class RespondPostChargeTripExtension {
 
   final TripRepository _repository;
 
-  Future<void> call({
+  Future<PostChargeExtensionActionResult> call({
     required Trip trip,
     required bool isAccepted,
   }) async {
@@ -37,7 +38,7 @@ class RespondPostChargeTripExtension {
       '(trip=${trip.id}, accepted=$isAccepted, ciclo=${flow.currentCycle?.cycleIndex}).',
       name: 'RespondPostChargeTripExtension',
     );
-    await _repository.respondTripExtension(
+    return _repository.respondTripExtension(
       tripId: trip.id,
       isAccepted: isAccepted,
     );

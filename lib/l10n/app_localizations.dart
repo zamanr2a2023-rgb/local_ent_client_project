@@ -5120,6 +5120,204 @@ abstract class AppLocalizations {
   /// **'Encerrado'**
   String get driverPostChargeExtensionStatusClosed;
 
+  /// No description provided for @clientPostChargeExtensionClosedFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento foi atualizado.'**
+  String get clientPostChargeExtensionClosedFallback;
+
+  /// No description provided for @driverPostChargeExtensionClosedFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento pós-cobrança foi atualizado.'**
+  String get driverPostChargeExtensionClosedFallback;
+
+  /// No description provided for @clientPostChargeExtensionTerminalSyncFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento foi encerrado ou atualizado. Verifica o estado mais recente.'**
+  String get clientPostChargeExtensionTerminalSyncFallback;
+
+  /// No description provided for @driverPostChargeExtensionTerminalSyncFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento pós-cobrança foi encerrado ou atualizado. Verifica o estado mais recente.'**
+  String get driverPostChargeExtensionTerminalSyncFallback;
+
+  /// No description provided for @clientPostChargeExtensionClosedReasonClientClosed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento encerrado a teu pedido.'**
+  String get clientPostChargeExtensionClosedReasonClientClosed;
+
+  /// No description provided for @clientPostChargeExtensionClosedReasonDeclinedByDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista recusou o prolongamento.'**
+  String get clientPostChargeExtensionClosedReasonDeclinedByDriver;
+
+  /// No description provided for @clientPostChargeExtensionClosedReasonDriverUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista ficou indisponível para prolongar a viagem.'**
+  String get clientPostChargeExtensionClosedReasonDriverUnavailable;
+
+  /// No description provided for @clientPostChargeExtensionClosedReasonDriverNoResponseTimeout.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista não respondeu a tempo ao pedido de prolongamento.'**
+  String get clientPostChargeExtensionClosedReasonDriverNoResponseTimeout;
+
+  /// No description provided for @clientPostChargeExtensionClosedReasonChargeFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível cobrar o prolongamento.'**
+  String get clientPostChargeExtensionClosedReasonChargeFailed;
+
+  /// No description provided for @clientPostChargeExtensionClosedReasonMaxCycles.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atingiste o número máximo de prolongamentos para esta viagem.'**
+  String get clientPostChargeExtensionClosedReasonMaxCycles;
+
+  /// No description provided for @driverPostChargeExtensionClosedReasonClientClosed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cliente decidiu não continuar com o prolongamento.'**
+  String get driverPostChargeExtensionClosedReasonClientClosed;
+
+  /// No description provided for @driverPostChargeExtensionClosedReasonDeclinedByDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusaste o pedido de prolongamento.'**
+  String get driverPostChargeExtensionClosedReasonDeclinedByDriver;
+
+  /// No description provided for @driverPostChargeExtensionClosedReasonDriverUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento foi encerrado porque o motorista estava indisponível.'**
+  String get driverPostChargeExtensionClosedReasonDriverUnavailable;
+
+  /// No description provided for @driverPostChargeExtensionClosedReasonDriverNoResponseTimeout.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O pedido de prolongamento expirou por falta de resposta do motorista.'**
+  String get driverPostChargeExtensionClosedReasonDriverNoResponseTimeout;
+
+  /// No description provided for @driverPostChargeExtensionClosedReasonChargeFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento foi encerrado porque a cobrança falhou.'**
+  String get driverPostChargeExtensionClosedReasonChargeFailed;
+
+  /// No description provided for @driverPostChargeExtensionClosedReasonMaxCycles.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento foi encerrado por atingir o limite de ciclos.'**
+  String get driverPostChargeExtensionClosedReasonMaxCycles;
+
+  /// No description provided for @postChargeExtensionErrorCodeCreditLimit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limite de crédito excedido para cobrar o prolongamento.'**
+  String get postChargeExtensionErrorCodeCreditLimit;
+
+  /// No description provided for @postChargeExtensionErrorCodeInvalidState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento já não estava num estado válido.'**
+  String get postChargeExtensionErrorCodeInvalidState;
+
+  /// No description provided for @postChargeExtensionErrorCodeNotOwner.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A ação não pertence ao utilizador autenticado.'**
+  String get postChargeExtensionErrorCodeNotOwner;
+
+  /// No description provided for @postChargeExtensionErrorCodeRoleMismatch.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O perfil autenticado não tem permissão para esta ação.'**
+  String get postChargeExtensionErrorCodeRoleMismatch;
+
+  /// No description provided for @postChargeExtensionErrorCodeAlreadyProcessed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A ação já tinha sido processada.'**
+  String get postChargeExtensionErrorCodeAlreadyProcessed;
+
+  /// No description provided for @postChargeExtensionErrorCodeDurationOutOfRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A duração pedida está fora do intervalo permitido.'**
+  String get postChargeExtensionErrorCodeDurationOutOfRange;
+
+  /// No description provided for @postChargeExtensionErrorCodeDriverUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista ficou indisponível.'**
+  String get postChargeExtensionErrorCodeDriverUnavailable;
+
+  /// No description provided for @postChargeExtensionErrorCodeDriverNoResponseTimeout.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O tempo para resposta do motorista expirou.'**
+  String get postChargeExtensionErrorCodeDriverNoResponseTimeout;
+
+  /// No description provided for @postChargeExtensionErrorCodePaymentInternal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ocorreu um erro interno ao aplicar a cobrança.'**
+  String get postChargeExtensionErrorCodePaymentInternal;
+
+  /// No description provided for @postChargeExtensionErrorCodeValidationFailed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Os dados do prolongamento falharam validação.'**
+  String get postChargeExtensionErrorCodeValidationFailed;
+
+  /// No description provided for @driverPostChargeExtensionDriverStatusLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A sincronizar estado do motorista…'**
+  String get driverPostChargeExtensionDriverStatusLoading;
+
+  /// No description provided for @driverPostChargeExtensionDriverStatusError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado do motorista indisponível.'**
+  String get driverPostChargeExtensionDriverStatusError;
+
+  /// No description provided for @driverPostChargeExtensionDriverStatusAvailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado do motorista: disponível.'**
+  String get driverPostChargeExtensionDriverStatusAvailable;
+
+  /// No description provided for @driverPostChargeExtensionDriverStatusBusyThisTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado do motorista: ocupado neste prolongamento.'**
+  String get driverPostChargeExtensionDriverStatusBusyThisTrip;
+
+  /// No description provided for @driverPostChargeExtensionDriverStatusBusyOtherTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado do motorista: ocupado noutro serviço.'**
+  String get driverPostChargeExtensionDriverStatusBusyOtherTrip;
+
+  /// No description provided for @driverPostChargeExtensionAcceptBlockedBusyOtherTripHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualiza o estado antes de aceitar. Se continuar ocupado noutro serviço, o pedido será recusado.'**
+  String get driverPostChargeExtensionAcceptBlockedBusyOtherTripHint;
+
+  /// No description provided for @driverPostChargeExtensionRefreshDriverStatusAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizar estado'**
+  String get driverPostChargeExtensionRefreshDriverStatusAction;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:

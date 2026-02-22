@@ -4,6 +4,7 @@ import '../entities/trip_date_range.dart';
 import '../entities/trip_list_page.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
+import '../entities/post_charge_extension_action_result.dart';
 import '../entities/trip_cancellation_actor.dart';
 import '../entities/trip_cancellation_type.dart';
 import '../../../../core/domain/value_objects/money.dart';
@@ -47,19 +48,23 @@ abstract class TripRepository {
     required TripMeteringSnapshot snapshot,
   });
 
-  Future<void> requestTripExtension({
+  Future<PostChargeExtensionActionResult> requestTripExtension({
     required String tripId,
     int? durationMinutes,
   });
 
-  Future<void> respondTripExtension({
+  Future<PostChargeExtensionActionResult> respondTripExtension({
     required String tripId,
     required bool isAccepted,
   });
 
-  Future<void> closeTripExtensionFlow({required String tripId});
+  Future<PostChargeExtensionActionResult> closeTripExtensionFlow({
+    required String tripId,
+  });
 
-  Future<void> endTripExtensionEarly({required String tripId});
+  Future<PostChargeExtensionActionResult> endTripExtensionEarly({
+    required String tripId,
+  });
 
   Future<void> proposeTripSurcharge({
     required Trip trip,

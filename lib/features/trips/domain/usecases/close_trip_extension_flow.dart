@@ -1,3 +1,4 @@
+import '../entities/post_charge_extension_action_result.dart';
 import '../repositories/trip_repository.dart';
 
 class CloseTripExtensionFlow {
@@ -5,7 +6,7 @@ class CloseTripExtensionFlow {
 
   final TripRepository _repository;
 
-  Future<void> call({required String tripId}) {
+  Future<PostChargeExtensionActionResult> call({required String tripId}) {
     return _repository.closeTripExtensionFlow(tripId: tripId);
   }
 }
