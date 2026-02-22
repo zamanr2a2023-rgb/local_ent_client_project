@@ -33,6 +33,10 @@ void main() {
             amountMinor: scenario.perMinuteMinor,
             currency: CurrencyCode.eur,
           ),
+          extensionPerMinute: Money(
+            amountMinor: scenario.perMinuteMinor,
+            currency: CurrencyCode.eur,
+          ),
           perWaitMinute: Money(
             amountMinor: scenario.perWaitMinuteMinor,
             currency: CurrencyCode.eur,
