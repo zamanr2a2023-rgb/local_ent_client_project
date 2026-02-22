@@ -2604,6 +2604,212 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
 
   @override
+  String get clientPostChargeExtensionActionErrorSnack =>
+      'Não foi possível atualizar o prolongamento. Tenta novamente.';
+
+  @override
+  String get clientPostChargeExtensionCardTitle =>
+      'Prolongamento após cobrança';
+
+  @override
+  String get clientPostChargeExtensionSyncErrorDescription =>
+      'Não foi possível sincronizar o estado do prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionUpdating => 'A atualizar prolongamento…';
+
+  @override
+  String get clientPostChargeExtensionClientPromptDescription =>
+      'A viagem já foi cobrada. Queres prolongar por mais tempo?';
+
+  @override
+  String clientPostChargeExtensionPresetMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get clientPostChargeExtensionCustomDurationAction => 'Outro tempo';
+
+  @override
+  String get clientPostChargeExtensionCloseAction => 'Não prolongar';
+
+  @override
+  String get clientPostChargeExtensionDriverPendingRequested =>
+      'Pedido enviado ao motorista.';
+
+  @override
+  String clientPostChargeExtensionDriverPendingRequestedWithMinutes(
+    Object minutes,
+  ) {
+    return 'Pedido enviado ao motorista para $minutes minutos.';
+  }
+
+  @override
+  String get clientPostChargeExtensionDriverPendingCountdownPrefix =>
+      'Resposta em';
+
+  @override
+  String get clientPostChargeExtensionCountdownExpiring => 'A expirar…';
+
+  @override
+  String get clientPostChargeExtensionCancelRequestAction => 'Cancelar pedido';
+
+  @override
+  String get clientPostChargeExtensionActiveDescription =>
+      'Prolongamento ativo.';
+
+  @override
+  String clientPostChargeExtensionActiveDescriptionWithMinutes(Object minutes) {
+    return 'Prolongamento ativo ($minutes min).';
+  }
+
+  @override
+  String get clientPostChargeExtensionDriverBusyHint =>
+      'O motorista fica indisponível para novas viagens durante este ciclo.';
+
+  @override
+  String get clientPostChargeExtensionActiveCountdownPrefix => 'Termina em';
+
+  @override
+  String get clientPostChargeExtensionCountdownClosingCycle =>
+      'A fechar ciclo…';
+
+  @override
+  String get clientPostChargeExtensionEndNowAction => 'Terminar agora';
+
+  @override
+  String get clientPostChargeExtensionChargeApplyingDescription =>
+      'A aplicar cobrança do prolongamento. Aguarda um momento.';
+
+  @override
+  String get clientPostChargeExtensionClosedDescription =>
+      'O prolongamento foi encerrado.';
+
+  @override
+  String get clientPostChargeExtensionStatusClientPrompt =>
+      'Escolha do cliente';
+
+  @override
+  String get clientPostChargeExtensionStatusDriverPending =>
+      'À espera do motorista';
+
+  @override
+  String get clientPostChargeExtensionStatusActive => 'Ativo';
+
+  @override
+  String get clientPostChargeExtensionStatusChargeApplying => 'A cobrar';
+
+  @override
+  String get clientPostChargeExtensionStatusClosed => 'Encerrado';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogTitle => 'Outro tempo';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogFieldLabel => 'Minutos';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 5 e 60';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogCancel => 'Cancelar';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogSubmit => 'Pedir';
+
+  @override
+  String get clientPostChargeExtensionInvalidDurationRange =>
+      'Indica um valor entre 5 e 60 minutos.';
+
+  @override
+  String clientPostChargeExtensionLastChargeSummary(
+    Object amountLabel,
+    Object billedMinutes,
+  ) {
+    return 'Último ciclo cobrado: $amountLabel · $billedMinutes min faturados.';
+  }
+
+  @override
+  String get driverPostChargeExtensionActionErrorSnack =>
+      'Não foi possível responder ao prolongamento. Tenta novamente.';
+
+  @override
+  String get driverPostChargeExtensionSyncError =>
+      'Não foi possível sincronizar o prolongamento pós-cobrança.';
+
+  @override
+  String get driverPostChargeExtensionCardTitle => 'Prolongamento pós-cobrança';
+
+  @override
+  String get driverPostChargeExtensionUpdating => 'A atualizar resposta…';
+
+  @override
+  String get driverPostChargeExtensionPendingDescription =>
+      'O cliente pediu prolongamento.';
+
+  @override
+  String driverPostChargeExtensionPendingDescriptionWithMinutes(
+    Object minutes,
+  ) {
+    return 'O cliente pediu prolongamento por $minutes minutos.';
+  }
+
+  @override
+  String get driverPostChargeExtensionPendingCountdownPrefix => 'Responder em';
+
+  @override
+  String get driverPostChargeExtensionCountdownExpiring => 'A expirar…';
+
+  @override
+  String get driverPostChargeExtensionDeclineAction => 'Recusar';
+
+  @override
+  String get driverPostChargeExtensionAcceptAction => 'Aceitar';
+
+  @override
+  String get driverPostChargeExtensionActiveDescription =>
+      'Prolongamento ativo. Continuas indisponível para novas viagens.';
+
+  @override
+  String driverPostChargeExtensionActiveDescriptionWithMinutes(Object minutes) {
+    return 'Prolongamento ativo por $minutes minutos. Continuas indisponível para novas viagens.';
+  }
+
+  @override
+  String get driverPostChargeExtensionActiveCountdownPrefix => 'Termina em';
+
+  @override
+  String get driverPostChargeExtensionCountdownClosingCycle =>
+      'A fechar ciclo…';
+
+  @override
+  String get driverPostChargeExtensionChargeApplyingDescription =>
+      'A finalizar o ciclo e a aplicar cobrança ao cliente.';
+
+  @override
+  String get driverPostChargeExtensionClientPromptDescription =>
+      'À espera da decisão do cliente para novo prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionClosedDescription =>
+      'Prolongamento encerrado.';
+
+  @override
+  String get driverPostChargeExtensionStatusClientPrompt => 'Cliente';
+
+  @override
+  String get driverPostChargeExtensionStatusDriverPending => 'Pedido pendente';
+
+  @override
+  String get driverPostChargeExtensionStatusActive => 'Ativo';
+
+  @override
+  String get driverPostChargeExtensionStatusChargeApplying => 'A cobrar';
+
+  @override
+  String get driverPostChargeExtensionStatusClosed => 'Encerrado';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }
 
@@ -5205,6 +5411,212 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
+
+  @override
+  String get clientPostChargeExtensionActionErrorSnack =>
+      'Não foi possível atualizar o prolongamento. Tenta novamente.';
+
+  @override
+  String get clientPostChargeExtensionCardTitle =>
+      'Prolongamento após cobrança';
+
+  @override
+  String get clientPostChargeExtensionSyncErrorDescription =>
+      'Não foi possível sincronizar o estado do prolongamento.';
+
+  @override
+  String get clientPostChargeExtensionUpdating => 'A atualizar prolongamento…';
+
+  @override
+  String get clientPostChargeExtensionClientPromptDescription =>
+      'A viagem já foi cobrada. Queres prolongar por mais tempo?';
+
+  @override
+  String clientPostChargeExtensionPresetMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get clientPostChargeExtensionCustomDurationAction => 'Outro tempo';
+
+  @override
+  String get clientPostChargeExtensionCloseAction => 'Não prolongar';
+
+  @override
+  String get clientPostChargeExtensionDriverPendingRequested =>
+      'Pedido enviado ao motorista.';
+
+  @override
+  String clientPostChargeExtensionDriverPendingRequestedWithMinutes(
+    Object minutes,
+  ) {
+    return 'Pedido enviado ao motorista para $minutes minutos.';
+  }
+
+  @override
+  String get clientPostChargeExtensionDriverPendingCountdownPrefix =>
+      'Resposta em';
+
+  @override
+  String get clientPostChargeExtensionCountdownExpiring => 'A expirar…';
+
+  @override
+  String get clientPostChargeExtensionCancelRequestAction => 'Cancelar pedido';
+
+  @override
+  String get clientPostChargeExtensionActiveDescription =>
+      'Prolongamento ativo.';
+
+  @override
+  String clientPostChargeExtensionActiveDescriptionWithMinutes(Object minutes) {
+    return 'Prolongamento ativo ($minutes min).';
+  }
+
+  @override
+  String get clientPostChargeExtensionDriverBusyHint =>
+      'O motorista fica indisponível para novas viagens durante este ciclo.';
+
+  @override
+  String get clientPostChargeExtensionActiveCountdownPrefix => 'Termina em';
+
+  @override
+  String get clientPostChargeExtensionCountdownClosingCycle =>
+      'A fechar ciclo…';
+
+  @override
+  String get clientPostChargeExtensionEndNowAction => 'Terminar agora';
+
+  @override
+  String get clientPostChargeExtensionChargeApplyingDescription =>
+      'A aplicar cobrança do prolongamento. Aguarda um momento.';
+
+  @override
+  String get clientPostChargeExtensionClosedDescription =>
+      'O prolongamento foi encerrado.';
+
+  @override
+  String get clientPostChargeExtensionStatusClientPrompt =>
+      'Escolha do cliente';
+
+  @override
+  String get clientPostChargeExtensionStatusDriverPending =>
+      'À espera do motorista';
+
+  @override
+  String get clientPostChargeExtensionStatusActive => 'Ativo';
+
+  @override
+  String get clientPostChargeExtensionStatusChargeApplying => 'A cobrar';
+
+  @override
+  String get clientPostChargeExtensionStatusClosed => 'Encerrado';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogTitle => 'Outro tempo';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogFieldLabel => 'Minutos';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 5 e 60';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogCancel => 'Cancelar';
+
+  @override
+  String get clientPostChargeExtensionCustomDialogSubmit => 'Pedir';
+
+  @override
+  String get clientPostChargeExtensionInvalidDurationRange =>
+      'Indica um valor entre 5 e 60 minutos.';
+
+  @override
+  String clientPostChargeExtensionLastChargeSummary(
+    Object amountLabel,
+    Object billedMinutes,
+  ) {
+    return 'Último ciclo cobrado: $amountLabel · $billedMinutes min faturados.';
+  }
+
+  @override
+  String get driverPostChargeExtensionActionErrorSnack =>
+      'Não foi possível responder ao prolongamento. Tenta novamente.';
+
+  @override
+  String get driverPostChargeExtensionSyncError =>
+      'Não foi possível sincronizar o prolongamento pós-cobrança.';
+
+  @override
+  String get driverPostChargeExtensionCardTitle => 'Prolongamento pós-cobrança';
+
+  @override
+  String get driverPostChargeExtensionUpdating => 'A atualizar resposta…';
+
+  @override
+  String get driverPostChargeExtensionPendingDescription =>
+      'O cliente pediu prolongamento.';
+
+  @override
+  String driverPostChargeExtensionPendingDescriptionWithMinutes(
+    Object minutes,
+  ) {
+    return 'O cliente pediu prolongamento por $minutes minutos.';
+  }
+
+  @override
+  String get driverPostChargeExtensionPendingCountdownPrefix => 'Responder em';
+
+  @override
+  String get driverPostChargeExtensionCountdownExpiring => 'A expirar…';
+
+  @override
+  String get driverPostChargeExtensionDeclineAction => 'Recusar';
+
+  @override
+  String get driverPostChargeExtensionAcceptAction => 'Aceitar';
+
+  @override
+  String get driverPostChargeExtensionActiveDescription =>
+      'Prolongamento ativo. Continuas indisponível para novas viagens.';
+
+  @override
+  String driverPostChargeExtensionActiveDescriptionWithMinutes(Object minutes) {
+    return 'Prolongamento ativo por $minutes minutos. Continuas indisponível para novas viagens.';
+  }
+
+  @override
+  String get driverPostChargeExtensionActiveCountdownPrefix => 'Termina em';
+
+  @override
+  String get driverPostChargeExtensionCountdownClosingCycle =>
+      'A fechar ciclo…';
+
+  @override
+  String get driverPostChargeExtensionChargeApplyingDescription =>
+      'A finalizar o ciclo e a aplicar cobrança ao cliente.';
+
+  @override
+  String get driverPostChargeExtensionClientPromptDescription =>
+      'À espera da decisão do cliente para novo prolongamento.';
+
+  @override
+  String get driverPostChargeExtensionClosedDescription =>
+      'Prolongamento encerrado.';
+
+  @override
+  String get driverPostChargeExtensionStatusClientPrompt => 'Cliente';
+
+  @override
+  String get driverPostChargeExtensionStatusDriverPending => 'Pedido pendente';
+
+  @override
+  String get driverPostChargeExtensionStatusActive => 'Ativo';
+
+  @override
+  String get driverPostChargeExtensionStatusChargeApplying => 'A cobrar';
+
+  @override
+  String get driverPostChargeExtensionStatusClosed => 'Encerrado';
 
   @override
   String get retryAction => 'Tentar novamente';

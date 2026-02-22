@@ -961,5 +961,91 @@
   "adminTransportTypesMissingFieldsError": "Preencha os campos obrigatórios.",
   "adminTransportTypesRequestFailedError": "Não foi possível guardar. Tente novamente.",
   "adminTransportTypesCreateSuccess": "Tipo criado com sucesso.",
+  "clientPostChargeExtensionActionErrorSnack": "Não foi possível atualizar o prolongamento. Tenta novamente.",
+  "clientPostChargeExtensionCardTitle": "Prolongamento após cobrança",
+  "clientPostChargeExtensionSyncErrorDescription": "Não foi possível sincronizar o estado do prolongamento.",
+  "clientPostChargeExtensionUpdating": "A atualizar prolongamento…",
+  "clientPostChargeExtensionClientPromptDescription": "A viagem já foi cobrada. Queres prolongar por mais tempo?",
+  "clientPostChargeExtensionPresetMinutes": "{minutes} min",
+  "@clientPostChargeExtensionPresetMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientPostChargeExtensionCustomDurationAction": "Outro tempo",
+  "clientPostChargeExtensionCloseAction": "Não prolongar",
+  "clientPostChargeExtensionDriverPendingRequested": "Pedido enviado ao motorista.",
+  "clientPostChargeExtensionDriverPendingRequestedWithMinutes": "Pedido enviado ao motorista para {minutes} minutos.",
+  "@clientPostChargeExtensionDriverPendingRequestedWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientPostChargeExtensionDriverPendingCountdownPrefix": "Resposta em",
+  "clientPostChargeExtensionCountdownExpiring": "A expirar…",
+  "clientPostChargeExtensionCancelRequestAction": "Cancelar pedido",
+  "clientPostChargeExtensionActiveDescription": "Prolongamento ativo.",
+  "clientPostChargeExtensionActiveDescriptionWithMinutes": "Prolongamento ativo ({minutes} min).",
+  "@clientPostChargeExtensionActiveDescriptionWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientPostChargeExtensionDriverBusyHint": "O motorista fica indisponível para novas viagens durante este ciclo.",
+  "clientPostChargeExtensionActiveCountdownPrefix": "Termina em",
+  "clientPostChargeExtensionCountdownClosingCycle": "A fechar ciclo…",
+  "clientPostChargeExtensionEndNowAction": "Terminar agora",
+  "clientPostChargeExtensionChargeApplyingDescription": "A aplicar cobrança do prolongamento. Aguarda um momento.",
+  "clientPostChargeExtensionClosedDescription": "O prolongamento foi encerrado.",
+  "clientPostChargeExtensionStatusClientPrompt": "Escolha do cliente",
+  "clientPostChargeExtensionStatusDriverPending": "À espera do motorista",
+  "clientPostChargeExtensionStatusActive": "Ativo",
+  "clientPostChargeExtensionStatusChargeApplying": "A cobrar",
+  "clientPostChargeExtensionStatusClosed": "Encerrado",
+  "clientPostChargeExtensionCustomDialogTitle": "Outro tempo",
+  "clientPostChargeExtensionCustomDialogFieldLabel": "Minutos",
+  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 5 e 60",
+  "clientPostChargeExtensionCustomDialogCancel": "Cancelar",
+  "clientPostChargeExtensionCustomDialogSubmit": "Pedir",
+  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 5 e 60 minutos.",
+  "clientPostChargeExtensionLastChargeSummary": "Último ciclo cobrado: {amountLabel} · {billedMinutes} min faturados.",
+  "@clientPostChargeExtensionLastChargeSummary": {
+    "placeholders": {
+      "amountLabel": {},
+      "billedMinutes": {}
+    }
+  },
+  "driverPostChargeExtensionActionErrorSnack": "Não foi possível responder ao prolongamento. Tenta novamente.",
+  "driverPostChargeExtensionSyncError": "Não foi possível sincronizar o prolongamento pós-cobrança.",
+  "driverPostChargeExtensionCardTitle": "Prolongamento pós-cobrança",
+  "driverPostChargeExtensionUpdating": "A atualizar resposta…",
+  "driverPostChargeExtensionPendingDescription": "O cliente pediu prolongamento.",
+  "driverPostChargeExtensionPendingDescriptionWithMinutes": "O cliente pediu prolongamento por {minutes} minutos.",
+  "@driverPostChargeExtensionPendingDescriptionWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "driverPostChargeExtensionPendingCountdownPrefix": "Responder em",
+  "driverPostChargeExtensionCountdownExpiring": "A expirar…",
+  "driverPostChargeExtensionDeclineAction": "Recusar",
+  "driverPostChargeExtensionAcceptAction": "Aceitar",
+  "driverPostChargeExtensionActiveDescription": "Prolongamento ativo. Continuas indisponível para novas viagens.",
+  "driverPostChargeExtensionActiveDescriptionWithMinutes": "Prolongamento ativo por {minutes} minutos. Continuas indisponível para novas viagens.",
+  "@driverPostChargeExtensionActiveDescriptionWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "driverPostChargeExtensionActiveCountdownPrefix": "Termina em",
+  "driverPostChargeExtensionCountdownClosingCycle": "A fechar ciclo…",
+  "driverPostChargeExtensionChargeApplyingDescription": "A finalizar o ciclo e a aplicar cobrança ao cliente.",
+  "driverPostChargeExtensionClientPromptDescription": "À espera da decisão do cliente para novo prolongamento.",
+  "driverPostChargeExtensionClosedDescription": "Prolongamento encerrado.",
+  "driverPostChargeExtensionStatusClientPrompt": "Cliente",
+  "driverPostChargeExtensionStatusDriverPending": "Pedido pendente",
+  "driverPostChargeExtensionStatusActive": "Ativo",
+  "driverPostChargeExtensionStatusChargeApplying": "A cobrar",
+  "driverPostChargeExtensionStatusClosed": "Encerrado",
   "retryAction": "Tentar novamente"
 }

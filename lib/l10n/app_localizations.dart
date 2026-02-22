@@ -4755,6 +4755,341 @@ abstract class AppLocalizations {
   /// **'Tipo criado com sucesso.'**
   String get adminTransportTypesCreateSuccess;
 
+  /// No description provided for @clientPostChargeExtensionActionErrorSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível atualizar o prolongamento. Tenta novamente.'**
+  String get clientPostChargeExtensionActionErrorSnack;
+
+  /// No description provided for @clientPostChargeExtensionCardTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento após cobrança'**
+  String get clientPostChargeExtensionCardTitle;
+
+  /// No description provided for @clientPostChargeExtensionSyncErrorDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível sincronizar o estado do prolongamento.'**
+  String get clientPostChargeExtensionSyncErrorDescription;
+
+  /// No description provided for @clientPostChargeExtensionUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar prolongamento…'**
+  String get clientPostChargeExtensionUpdating;
+
+  /// No description provided for @clientPostChargeExtensionClientPromptDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A viagem já foi cobrada. Queres prolongar por mais tempo?'**
+  String get clientPostChargeExtensionClientPromptDescription;
+
+  /// No description provided for @clientPostChargeExtensionPresetMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String clientPostChargeExtensionPresetMinutes(Object minutes);
+
+  /// No description provided for @clientPostChargeExtensionCustomDurationAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Outro tempo'**
+  String get clientPostChargeExtensionCustomDurationAction;
+
+  /// No description provided for @clientPostChargeExtensionCloseAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não prolongar'**
+  String get clientPostChargeExtensionCloseAction;
+
+  /// No description provided for @clientPostChargeExtensionDriverPendingRequested.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado ao motorista.'**
+  String get clientPostChargeExtensionDriverPendingRequested;
+
+  /// No description provided for @clientPostChargeExtensionDriverPendingRequestedWithMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado ao motorista para {minutes} minutos.'**
+  String clientPostChargeExtensionDriverPendingRequestedWithMinutes(
+    Object minutes,
+  );
+
+  /// No description provided for @clientPostChargeExtensionDriverPendingCountdownPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resposta em'**
+  String get clientPostChargeExtensionDriverPendingCountdownPrefix;
+
+  /// No description provided for @clientPostChargeExtensionCountdownExpiring.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A expirar…'**
+  String get clientPostChargeExtensionCountdownExpiring;
+
+  /// No description provided for @clientPostChargeExtensionCancelRequestAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar pedido'**
+  String get clientPostChargeExtensionCancelRequestAction;
+
+  /// No description provided for @clientPostChargeExtensionActiveDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento ativo.'**
+  String get clientPostChargeExtensionActiveDescription;
+
+  /// No description provided for @clientPostChargeExtensionActiveDescriptionWithMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento ativo ({minutes} min).'**
+  String clientPostChargeExtensionActiveDescriptionWithMinutes(Object minutes);
+
+  /// No description provided for @clientPostChargeExtensionDriverBusyHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista fica indisponível para novas viagens durante este ciclo.'**
+  String get clientPostChargeExtensionDriverBusyHint;
+
+  /// No description provided for @clientPostChargeExtensionActiveCountdownPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Termina em'**
+  String get clientPostChargeExtensionActiveCountdownPrefix;
+
+  /// No description provided for @clientPostChargeExtensionCountdownClosingCycle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A fechar ciclo…'**
+  String get clientPostChargeExtensionCountdownClosingCycle;
+
+  /// No description provided for @clientPostChargeExtensionEndNowAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Terminar agora'**
+  String get clientPostChargeExtensionEndNowAction;
+
+  /// No description provided for @clientPostChargeExtensionChargeApplyingDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aplicar cobrança do prolongamento. Aguarda um momento.'**
+  String get clientPostChargeExtensionChargeApplyingDescription;
+
+  /// No description provided for @clientPostChargeExtensionClosedDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O prolongamento foi encerrado.'**
+  String get clientPostChargeExtensionClosedDescription;
+
+  /// No description provided for @clientPostChargeExtensionStatusClientPrompt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha do cliente'**
+  String get clientPostChargeExtensionStatusClientPrompt;
+
+  /// No description provided for @clientPostChargeExtensionStatusDriverPending.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'À espera do motorista'**
+  String get clientPostChargeExtensionStatusDriverPending;
+
+  /// No description provided for @clientPostChargeExtensionStatusActive.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativo'**
+  String get clientPostChargeExtensionStatusActive;
+
+  /// No description provided for @clientPostChargeExtensionStatusChargeApplying.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A cobrar'**
+  String get clientPostChargeExtensionStatusChargeApplying;
+
+  /// No description provided for @clientPostChargeExtensionStatusClosed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Encerrado'**
+  String get clientPostChargeExtensionStatusClosed;
+
+  /// No description provided for @clientPostChargeExtensionCustomDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Outro tempo'**
+  String get clientPostChargeExtensionCustomDialogTitle;
+
+  /// No description provided for @clientPostChargeExtensionCustomDialogFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Minutos'**
+  String get clientPostChargeExtensionCustomDialogFieldLabel;
+
+  /// No description provided for @clientPostChargeExtensionCustomDialogFieldHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Entre 5 e 60'**
+  String get clientPostChargeExtensionCustomDialogFieldHint;
+
+  /// No description provided for @clientPostChargeExtensionCustomDialogCancel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar'**
+  String get clientPostChargeExtensionCustomDialogCancel;
+
+  /// No description provided for @clientPostChargeExtensionCustomDialogSubmit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir'**
+  String get clientPostChargeExtensionCustomDialogSubmit;
+
+  /// No description provided for @clientPostChargeExtensionInvalidDurationRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indica um valor entre 5 e 60 minutos.'**
+  String get clientPostChargeExtensionInvalidDurationRange;
+
+  /// No description provided for @clientPostChargeExtensionLastChargeSummary.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Último ciclo cobrado: {amountLabel} · {billedMinutes} min faturados.'**
+  String clientPostChargeExtensionLastChargeSummary(
+    Object amountLabel,
+    Object billedMinutes,
+  );
+
+  /// No description provided for @driverPostChargeExtensionActionErrorSnack.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível responder ao prolongamento. Tenta novamente.'**
+  String get driverPostChargeExtensionActionErrorSnack;
+
+  /// No description provided for @driverPostChargeExtensionSyncError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível sincronizar o prolongamento pós-cobrança.'**
+  String get driverPostChargeExtensionSyncError;
+
+  /// No description provided for @driverPostChargeExtensionCardTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento pós-cobrança'**
+  String get driverPostChargeExtensionCardTitle;
+
+  /// No description provided for @driverPostChargeExtensionUpdating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A atualizar resposta…'**
+  String get driverPostChargeExtensionUpdating;
+
+  /// No description provided for @driverPostChargeExtensionPendingDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cliente pediu prolongamento.'**
+  String get driverPostChargeExtensionPendingDescription;
+
+  /// No description provided for @driverPostChargeExtensionPendingDescriptionWithMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O cliente pediu prolongamento por {minutes} minutos.'**
+  String driverPostChargeExtensionPendingDescriptionWithMinutes(Object minutes);
+
+  /// No description provided for @driverPostChargeExtensionPendingCountdownPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Responder em'**
+  String get driverPostChargeExtensionPendingCountdownPrefix;
+
+  /// No description provided for @driverPostChargeExtensionCountdownExpiring.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A expirar…'**
+  String get driverPostChargeExtensionCountdownExpiring;
+
+  /// No description provided for @driverPostChargeExtensionDeclineAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recusar'**
+  String get driverPostChargeExtensionDeclineAction;
+
+  /// No description provided for @driverPostChargeExtensionAcceptAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aceitar'**
+  String get driverPostChargeExtensionAcceptAction;
+
+  /// No description provided for @driverPostChargeExtensionActiveDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento ativo. Continuas indisponível para novas viagens.'**
+  String get driverPostChargeExtensionActiveDescription;
+
+  /// No description provided for @driverPostChargeExtensionActiveDescriptionWithMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento ativo por {minutes} minutos. Continuas indisponível para novas viagens.'**
+  String driverPostChargeExtensionActiveDescriptionWithMinutes(Object minutes);
+
+  /// No description provided for @driverPostChargeExtensionActiveCountdownPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Termina em'**
+  String get driverPostChargeExtensionActiveCountdownPrefix;
+
+  /// No description provided for @driverPostChargeExtensionCountdownClosingCycle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A fechar ciclo…'**
+  String get driverPostChargeExtensionCountdownClosingCycle;
+
+  /// No description provided for @driverPostChargeExtensionChargeApplyingDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A finalizar o ciclo e a aplicar cobrança ao cliente.'**
+  String get driverPostChargeExtensionChargeApplyingDescription;
+
+  /// No description provided for @driverPostChargeExtensionClientPromptDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'À espera da decisão do cliente para novo prolongamento.'**
+  String get driverPostChargeExtensionClientPromptDescription;
+
+  /// No description provided for @driverPostChargeExtensionClosedDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Prolongamento encerrado.'**
+  String get driverPostChargeExtensionClosedDescription;
+
+  /// No description provided for @driverPostChargeExtensionStatusClientPrompt.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get driverPostChargeExtensionStatusClientPrompt;
+
+  /// No description provided for @driverPostChargeExtensionStatusDriverPending.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido pendente'**
+  String get driverPostChargeExtensionStatusDriverPending;
+
+  /// No description provided for @driverPostChargeExtensionStatusActive.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ativo'**
+  String get driverPostChargeExtensionStatusActive;
+
+  /// No description provided for @driverPostChargeExtensionStatusChargeApplying.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A cobrar'**
+  String get driverPostChargeExtensionStatusChargeApplying;
+
+  /// No description provided for @driverPostChargeExtensionStatusClosed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Encerrado'**
+  String get driverPostChargeExtensionStatusClosed;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:

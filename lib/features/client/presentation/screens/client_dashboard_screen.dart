@@ -70,10 +70,8 @@ class ClientDashboardScreen extends ConsumerWidget {
         if (next.errorMessage != null &&
             next.errorMessage != previous?.errorMessage) {
           messenger.showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Não foi possível atualizar o prolongamento. Tenta novamente.',
-              ),
+            SnackBar(
+              content: Text(l10n.clientPostChargeExtensionActionErrorSnack),
             ),
           );
           ref
@@ -184,9 +182,9 @@ class ClientDashboardScreen extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.s16),
                         _CurrentTripEmptyCard(
                           key: const ValueKey('post_charge_extension_error'),
-                          title: 'Prolongamento após cobrança',
-                          description:
-                              'Não foi possível sincronizar o estado do prolongamento.',
+                          title: l10n.clientPostChargeExtensionCardTitle,
+                          description: l10n
+                              .clientPostChargeExtensionSyncErrorDescription,
                         ),
                       ],
                     ],
@@ -617,6 +615,7 @@ class _PostChargeExtensionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = trip.postChargeExtension;
+    final l10n = AppLocalizations.of(context);
     final currentCycle = flow.currentCycle;
     final actionState = ref.watch(
       clientPostChargeExtensionActionControllerProvider,
@@ -643,13 +642,13 @@ class _PostChargeExtensionCard extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Prolongamento após cobrança',
+                    l10n.clientPostChargeExtensionCardTitle,
                     style: AppTypography.title,
                   ),
                 ),
                 Chip(
                   label: Text(
-                    _statusLabel(flow.status),
+                    _statusLabel(l10n, flow.status),
                     style: AppTypography.caption.copyWith(
                       color: AppColors.brand,
                     ),
@@ -698,7 +697,7 @@ class _PostChargeExtensionCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: AppSpacing.s8),
                   Text(
-                    'A atualizar prolongamento…',
+                    l10n.clientPostChargeExtensionUpdating,
                     style: AppTypography.bodySmall,
                   ),
                 ],
@@ -719,11 +718,12 @@ class _PostChargeExtensionCard extends ConsumerWidget {
     required TripPostChargeExtensionCycle? currentCycle,
   }) {
     final flow = trip.postChargeExtension;
+    final l10n = AppLocalizations.of(context);
     switch (flow.status) {
       case TripPostChargeExtensionStatus.clientPrompt:
         return [
           Text(
-            'A viagem já foi cobrada. Queres prolongar por mais tempo?',
+            l10n.clientPostChargeExtensionClientPromptDescription,
             style: AppTypography.body,
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -739,7 +739,9 @@ class _PostChargeExtensionCard extends ConsumerWidget {
                           trip: trip,
                           durationMinutes: minutes,
                         ),
-                  child: Text('$minutes min'),
+                  child: Text(
+                    l10n.clientPostChargeExtensionPresetMinutes(minutes),
+                  ),
                 ),
               OutlinedButton(
                 onPressed: actionState.isSubmitting
@@ -751,7 +753,7 @@ class _PostChargeExtensionCard extends ConsumerWidget {
                           durationMinutes: minutes,
                         ),
                       ),
-                child: const Text('Outro tempo'),
+                child: Text(l10n.clientPostChargeExtensionCustomDurationAction),
               ),
             ],
           ),
@@ -763,7 +765,7 @@ class _PostChargeExtensionCard extends ConsumerWidget {
                   ? null
                   : () => actionController.closeFlow(tripId: trip.id),
               icon: const Icon(Icons.close, size: 16),
-              label: const Text('Não prolongar'),
+              label: Text(l10n.clientPostChargeExtensionCloseAction),
             ),
           ),
         ];
@@ -771,15 +773,17 @@ class _PostChargeExtensionCard extends ConsumerWidget {
         return [
           Text(
             currentCycle == null
-                ? 'Pedido enviado ao motorista.'
-                : 'Pedido enviado ao motorista para ${currentCycle.requestedMinutes} minutos.',
+                ? l10n.clientPostChargeExtensionDriverPendingRequested
+                : l10n.clientPostChargeExtensionDriverPendingRequestedWithMinutes(
+                    currentCycle.requestedMinutes,
+                  ),
             style: AppTypography.body,
           ),
           const SizedBox(height: AppSpacing.s8),
           PostChargeExtensionCountdownText(
             targetAt: flow.nextActionAt,
-            prefix: 'Resposta em',
-            expiredText: 'A expirar…',
+            prefix: l10n.clientPostChargeExtensionDriverPendingCountdownPrefix,
+            expiredText: l10n.clientPostChargeExtensionCountdownExpiring,
             style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -787,27 +791,29 @@ class _PostChargeExtensionCard extends ConsumerWidget {
             onPressed: actionState.isSubmitting
                 ? null
                 : () => actionController.closeFlow(tripId: trip.id),
-            child: const Text('Cancelar pedido'),
+            child: Text(l10n.clientPostChargeExtensionCancelRequestAction),
           ),
         ];
       case TripPostChargeExtensionStatus.active:
         return [
           Text(
             currentCycle == null
-                ? 'Prolongamento ativo.'
-                : 'Prolongamento ativo (${currentCycle.requestedMinutes} min).',
+                ? l10n.clientPostChargeExtensionActiveDescription
+                : l10n.clientPostChargeExtensionActiveDescriptionWithMinutes(
+                    currentCycle.requestedMinutes,
+                  ),
             style: AppTypography.body,
           ),
           const SizedBox(height: AppSpacing.s6),
           Text(
-            'O motorista fica indisponível para novas viagens durante este ciclo.',
+            l10n.clientPostChargeExtensionDriverBusyHint,
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: AppSpacing.s8),
           PostChargeExtensionCountdownText(
             targetAt: currentCycle?.endsAt ?? flow.nextActionAt,
-            prefix: 'Termina em',
-            expiredText: 'A fechar ciclo…',
+            prefix: l10n.clientPostChargeExtensionActiveCountdownPrefix,
+            expiredText: l10n.clientPostChargeExtensionCountdownClosingCycle,
             style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -815,38 +821,41 @@ class _PostChargeExtensionCard extends ConsumerWidget {
             onPressed: actionState.isSubmitting
                 ? null
                 : () => actionController.endEarly(tripId: trip.id),
-            child: const Text('Terminar agora'),
+            child: Text(l10n.clientPostChargeExtensionEndNowAction),
           ),
         ];
       case TripPostChargeExtensionStatus.chargeApplying:
         return [
           Text(
-            'A aplicar cobrança do prolongamento. Aguarda um momento.',
+            l10n.clientPostChargeExtensionChargeApplyingDescription,
             style: AppTypography.body,
           ),
         ];
       case TripPostChargeExtensionStatus.closed:
         return [
           Text(
-            'O prolongamento foi encerrado.',
+            l10n.clientPostChargeExtensionClosedDescription,
             style: AppTypography.body,
           ),
         ];
     }
   }
 
-  String _statusLabel(TripPostChargeExtensionStatus status) {
+  String _statusLabel(
+    AppLocalizations l10n,
+    TripPostChargeExtensionStatus status,
+  ) {
     switch (status) {
       case TripPostChargeExtensionStatus.clientPrompt:
-        return 'Escolha do cliente';
+        return l10n.clientPostChargeExtensionStatusClientPrompt;
       case TripPostChargeExtensionStatus.driverPending:
-        return 'À espera do motorista';
+        return l10n.clientPostChargeExtensionStatusDriverPending;
       case TripPostChargeExtensionStatus.active:
-        return 'Ativo';
+        return l10n.clientPostChargeExtensionStatusActive;
       case TripPostChargeExtensionStatus.chargeApplying:
-        return 'A cobrar';
+        return l10n.clientPostChargeExtensionStatusChargeApplying;
       case TripPostChargeExtensionStatus.closed:
-        return 'Encerrado';
+        return l10n.clientPostChargeExtensionStatusClosed;
     }
   }
 
@@ -858,28 +867,29 @@ class _PostChargeExtensionCard extends ConsumerWidget {
     final minutes = await showDialog<int>(
       context: context,
       builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext);
         return AlertDialog(
-          title: const Text('Outro tempo'),
+          title: Text(l10n.clientPostChargeExtensionCustomDialogTitle),
           content: TextField(
             controller: textController,
             keyboardType: TextInputType.number,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Minutos',
-              hintText: 'Entre 5 e 60',
+            decoration: InputDecoration(
+              labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
+              hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancelar'),
+              child: Text(l10n.clientPostChargeExtensionCustomDialogCancel),
             ),
             FilledButton(
               onPressed: () {
                 final value = int.tryParse(textController.text.trim());
                 Navigator.of(dialogContext).pop(value);
               },
-              child: const Text('Pedir'),
+              child: Text(l10n.clientPostChargeExtensionCustomDialogSubmit),
             ),
           ],
         );
@@ -893,9 +903,10 @@ class _PostChargeExtensionCard extends ConsumerWidget {
       return;
     }
     if (minutes < 5 || minutes > 60) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Indica um valor entre 5 e 60 minutos.'),
+        SnackBar(
+          content: Text(l10n.clientPostChargeExtensionInvalidDurationRange),
         ),
       );
       return;
@@ -917,6 +928,7 @@ class _ExtensionChargeSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final chargedAmount = cycle.chargedAmount;
     if (chargedAmount == null) {
       return const SizedBox.shrink();
@@ -942,7 +954,10 @@ class _ExtensionChargeSummaryRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.s8),
           Expanded(
             child: Text(
-              'Último ciclo cobrado: $amountLabel · $billedMinutes min faturados.',
+              l10n.clientPostChargeExtensionLastChargeSummary(
+                amountLabel,
+                billedMinutes,
+              ),
               style: AppTypography.bodySmall,
             ),
           ),

@@ -92,10 +92,8 @@ class DriverHomeScreen extends ConsumerWidget {
         if (next.errorMessage != null &&
             next.errorMessage != previous?.errorMessage) {
           messenger.showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Não foi possível responder ao prolongamento. Tenta novamente.',
-              ),
+            SnackBar(
+              content: Text(l10n.driverPostChargeExtensionActionErrorSnack),
             ),
           );
           ref
@@ -251,8 +249,7 @@ class DriverHomeScreen extends ConsumerWidget {
               if (postChargeExtensionTripAsync.hasError) ...[
                 const SizedBox(height: AppSpacing.s16),
                 _ErrorCard(
-                  message:
-                      'Não foi possível sincronizar o prolongamento pós-cobrança.',
+                  message: l10n.driverPostChargeExtensionSyncError,
                   onRetry: () =>
                       ref.invalidate(driverPostChargeExtensionTripProvider),
                 ),
@@ -649,6 +646,10 @@ class _ErrorCard extends StatelessWidget {
   }
 }
 
+bool _isLegacyExtensionWindowUiEnabled() {
+  return false;
+}
+
 class _DriverPostChargeExtensionCard extends ConsumerWidget {
   const _DriverPostChargeExtensionCard({required this.trip});
 
@@ -657,6 +658,7 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = trip.postChargeExtension;
+    final l10n = AppLocalizations.of(context);
     final cycle = flow.currentCycle;
     final actionState = ref.watch(
       driverPostChargeExtensionActionControllerProvider,
@@ -680,13 +682,13 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Prolongamento pós-cobrança',
+                  l10n.driverPostChargeExtensionCardTitle,
                   style: AppTypography.title,
                 ),
               ),
               Chip(
                 label: Text(
-                  _driverPostChargeStatusLabel(flow.status),
+                  _driverPostChargeStatusLabel(l10n, flow.status),
                   style: AppTypography.caption.copyWith(color: AppColors.brand),
                 ),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -720,7 +722,7 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.s8),
                 Text(
-                  'A atualizar resposta…',
+                  l10n.driverPostChargeExtensionUpdating,
                   style: AppTypography.bodySmall,
                 ),
               ],
@@ -739,20 +741,23 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
     required int? cycleRequestedMinutes,
   }) {
     final flow = trip.postChargeExtension;
+    final l10n = AppLocalizations.of(context);
     switch (flow.status) {
       case TripPostChargeExtensionStatus.driverPending:
         return [
           Text(
             cycleRequestedMinutes == null
-                ? 'O cliente pediu prolongamento.'
-                : 'O cliente pediu prolongamento por $cycleRequestedMinutes minutos.',
+                ? l10n.driverPostChargeExtensionPendingDescription
+                : l10n.driverPostChargeExtensionPendingDescriptionWithMinutes(
+                    cycleRequestedMinutes,
+                  ),
             style: AppTypography.body,
           ),
           const SizedBox(height: AppSpacing.s8),
           PostChargeExtensionCountdownText(
             targetAt: flow.nextActionAt,
-            prefix: 'Responder em',
-            expiredText: 'A expirar…',
+            prefix: l10n.driverPostChargeExtensionPendingCountdownPrefix,
+            expiredText: l10n.driverPostChargeExtensionCountdownExpiring,
             style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -766,7 +771,7 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
                           trip: trip,
                           isAccepted: false,
                         ),
-                  child: const Text('Recusar'),
+                  child: Text(l10n.driverPostChargeExtensionDeclineAction),
                 ),
               ),
               const SizedBox(width: AppSpacing.s12),
@@ -782,7 +787,7 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
                     backgroundColor: AppColors.success,
                     foregroundColor: AppColors.surface,
                   ),
-                  child: const Text('Aceitar'),
+                  child: Text(l10n.driverPostChargeExtensionAcceptAction),
                 ),
               ),
             ],
@@ -792,36 +797,38 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
         return [
           Text(
             cycleRequestedMinutes == null
-                ? 'Prolongamento ativo. Continuas indisponível para novas viagens.'
-                : 'Prolongamento ativo por $cycleRequestedMinutes minutos. Continuas indisponível para novas viagens.',
+                ? l10n.driverPostChargeExtensionActiveDescription
+                : l10n.driverPostChargeExtensionActiveDescriptionWithMinutes(
+                    cycleRequestedMinutes,
+                  ),
             style: AppTypography.body,
           ),
           const SizedBox(height: AppSpacing.s8),
           PostChargeExtensionCountdownText(
             targetAt: flow.currentCycle?.endsAt ?? flow.nextActionAt,
-            prefix: 'Termina em',
-            expiredText: 'A fechar ciclo…',
+            prefix: l10n.driverPostChargeExtensionActiveCountdownPrefix,
+            expiredText: l10n.driverPostChargeExtensionCountdownClosingCycle,
             style: AppTypography.bodySmall.copyWith(color: AppColors.brand),
           ),
         ];
       case TripPostChargeExtensionStatus.chargeApplying:
         return [
           Text(
-            'A finalizar o ciclo e a aplicar cobrança ao cliente.',
+            l10n.driverPostChargeExtensionChargeApplyingDescription,
             style: AppTypography.body,
           ),
         ];
       case TripPostChargeExtensionStatus.clientPrompt:
         return [
           Text(
-            'À espera da decisão do cliente para novo prolongamento.',
+            l10n.driverPostChargeExtensionClientPromptDescription,
             style: AppTypography.body,
           ),
         ];
       case TripPostChargeExtensionStatus.closed:
         return [
           Text(
-            'Prolongamento encerrado.',
+            l10n.driverPostChargeExtensionClosedDescription,
             style: AppTypography.body,
           ),
         ];
@@ -829,18 +836,21 @@ class _DriverPostChargeExtensionCard extends ConsumerWidget {
   }
 }
 
-String _driverPostChargeStatusLabel(TripPostChargeExtensionStatus status) {
+String _driverPostChargeStatusLabel(
+  AppLocalizations l10n,
+  TripPostChargeExtensionStatus status,
+) {
   switch (status) {
     case TripPostChargeExtensionStatus.clientPrompt:
-      return 'Cliente';
+      return l10n.driverPostChargeExtensionStatusClientPrompt;
     case TripPostChargeExtensionStatus.driverPending:
-      return 'Pedido pendente';
+      return l10n.driverPostChargeExtensionStatusDriverPending;
     case TripPostChargeExtensionStatus.active:
-      return 'Ativo';
+      return l10n.driverPostChargeExtensionStatusActive;
     case TripPostChargeExtensionStatus.chargeApplying:
-      return 'A cobrar';
+      return l10n.driverPostChargeExtensionStatusChargeApplying;
     case TripPostChargeExtensionStatus.closed:
-      return 'Encerrado';
+      return l10n.driverPostChargeExtensionStatusClosed;
   }
 }
 
@@ -980,6 +990,7 @@ class ActiveTripBody extends StatelessWidget {
     final isNavigationLaunching = tripState.isNavigationLaunching;
     final extensionStatus = trip.extensionRequest.status;
     final showExtensionCard =
+        _isLegacyExtensionWindowUiEnabled() &&
         isExtensionWindowPhaseEnabled &&
         trip.state == TripState.extensionWindow;
     final canOpenNavigation = tripState.canOpenExternalNavigation;

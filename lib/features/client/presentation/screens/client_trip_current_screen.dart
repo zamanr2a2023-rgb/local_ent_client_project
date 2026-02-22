@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
-import '../../../../app/application/providers/app_feature_flags_provider.dart';
 import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_motion.dart';
@@ -304,9 +303,8 @@ class _TripBody extends ConsumerWidget {
       trip: trip,
       now: DateTime.now(),
     );
-    final appFeatureFlags = ref.watch(appFeatureFlagsProvider);
     final showExtensionWindowCard =
-        appFeatureFlags.enableTripExtensionWindowPhase &&
+        _isLegacyExtensionWindowUiEnabled() &&
         trip.state == TripState.extensionWindow;
     final driverContactState = _watchDriverContact(ref, trip);
     final driverContact = driverContactState.maybeWhen(
@@ -812,6 +810,10 @@ class _TripBody extends ConsumerWidget {
     }
     return l10n.clientTripCurrentCancelFeeLabel(formatted);
   }
+}
+
+bool _isLegacyExtensionWindowUiEnabled() {
+  return false;
 }
 
 class _TripMapView extends StatefulWidget {
