@@ -810,7 +810,7 @@ class ActiveTripBody extends StatelessWidget {
                       backgroundColor: AppColors.surface,
                       foregroundColor: AppColors.brand,
                       tooltip: l10n.driverActiveTripActions,
-                      child: const Icon(Icons.more_horiz),
+                      child: const Icon(Icons.info_outline),
                     ),
                     if (nextStepLabel != null) ...[
                       const SizedBox(height: AppSpacing.s12),
