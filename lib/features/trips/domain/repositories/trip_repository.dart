@@ -4,6 +4,7 @@ import '../entities/trip_date_range.dart';
 import '../entities/trip_list_page.dart';
 import '../entities/trip_metering_snapshot.dart';
 import '../entities/trip_state.dart';
+import '../entities/post_charge_extension_action_result.dart';
 import '../entities/trip_cancellation_actor.dart';
 import '../entities/trip_cancellation_type.dart';
 import '../../../../core/domain/value_objects/money.dart';
@@ -20,6 +21,10 @@ abstract class TripRepository {
   Stream<Trip?> watchActiveTripForDriver(String driverId);
 
   Stream<Trip?> watchActiveTripForClient(String clientId);
+
+  Stream<Trip?> watchActivePostChargeExtensionForClient(String clientId);
+
+  Stream<Trip?> watchActivePostChargeExtensionForDriver(String driverId);
 
   Future<void> updateTripStatus({
     required String tripId,
@@ -43,11 +48,22 @@ abstract class TripRepository {
     required TripMeteringSnapshot snapshot,
   });
 
-  Future<void> requestTripExtension({required String tripId});
+  Future<PostChargeExtensionActionResult> requestTripExtension({
+    required String tripId,
+    int? durationMinutes,
+  });
 
-  Future<void> respondTripExtension({
+  Future<PostChargeExtensionActionResult> respondTripExtension({
     required String tripId,
     required bool isAccepted,
+  });
+
+  Future<PostChargeExtensionActionResult> closeTripExtensionFlow({
+    required String tripId,
+  });
+
+  Future<PostChargeExtensionActionResult> endTripExtensionEarly({
+    required String tripId,
   });
 
   Future<void> proposeTripSurcharge({

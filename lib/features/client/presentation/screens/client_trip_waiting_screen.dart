@@ -16,9 +16,11 @@ import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/presentation/providers/current_trip_provider.dart';
 import '../../../trips/presentation/providers/trip_driver_contact_provider.dart';
+import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../../../trips/presentation/providers/trip_vehicle_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../providers/trip_request_cancellation_provider.dart';
+import '../services/repeat_trip_request_coordinator.dart';
 import '../widgets/trip_driver_info_card.dart';
 
 class ClientTripWaitingArgs {
@@ -41,6 +43,7 @@ class _ClientTripWaitingScreenState
   StreamSubscription<Trip?>? _tripSubscription;
   Trip? _trip;
   String? _tripId;
+  bool _quickRepeatPendingCancellation = false;
 
   @override
   void didChangeDependencies() {
@@ -71,9 +74,15 @@ class _ClientTripWaitingScreenState
           name: 'ClientTripWaitingScreen',
         );
         ref.read(tripRequestCancellationProvider.notifier).clearOutcome();
+        if (_quickRepeatPendingCancellation) {
+          _quickRepeatPendingCancellation = false;
+          _openQuickRepeatFlow();
+          return;
+        }
         _navigateBackAfterCancellation();
       } else if (next.errorMessage != null &&
           next.errorMessage != previous?.errorMessage) {
+        _quickRepeatPendingCancellation = false;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(l10n.tripRequestCancelError)));
@@ -88,6 +97,7 @@ class _ClientTripWaitingScreenState
       trip?.state,
       isAwaitingAssignment,
     );
+    final timerMessage = _timerMessage(trip);
     final driverContactState = _watchDriverContact(trip);
     final vehicleState = _watchVehicle(trip);
     final driverInfo = _buildDriverInfo(
@@ -115,6 +125,23 @@ class _ClientTripWaitingScreenState
                 style: AppTypography.body,
                 textAlign: TextAlign.center,
               ),
+              if (_shouldShowQuickRepeatAction(trip?.state)) ...[
+                const SizedBox(height: AppSpacing.s12),
+                OutlinedButton(
+                  onPressed: cancellationState.isCancelling || trip == null
+                      ? null
+                      : () => _requestQuickRepeat(trip),
+                  child: const Text('Pedir novamente'),
+                ),
+              ],
+              if (timerMessage != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  timerMessage,
+                  style: AppTypography.caption,
+                  textAlign: TextAlign.center,
+                ),
+              ],
               if (driverInfo != null) ...[
                 const SizedBox(height: AppSpacing.s16),
                 driverInfo,
@@ -162,6 +189,109 @@ class _ClientTripWaitingScreenState
       return l10n.tripRequestPendingDriver;
     }
     return l10n.tripRequestWaitingUpdate;
+  }
+
+  String? _timerMessage(Trip? trip) {
+    if (trip == null || !_supportsTripStatusTimer(trip.state)) {
+      return null;
+    }
+    final timerAsync = ref.watch(tripStatusTimerStreamProvider(trip));
+    return timerAsync.when(
+      data: (timer) {
+        final totalSeconds = timer.value.inSeconds;
+        final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+        final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+        final suffix = timer.mode.name == 'countdown'
+            ? 'restante'
+            : 'decorrido';
+        return '$minutes:$seconds · $suffix';
+      },
+      loading: () => 'A carregar temporizador…',
+      error: (error, stackTrace) => 'Temporizador indisponível.',
+    );
+  }
+
+  bool _supportsTripStatusTimer(TripState state) {
+    switch (state) {
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+        return true;
+      case TripState.driverDeclined:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+        return false;
+    }
+  }
+
+  bool _shouldShowQuickRepeatAction(TripState? state) {
+    if (state == null) {
+      return false;
+    }
+    switch (state) {
+      case TripState.driverDeclined:
+      case TripState.cancelledByClient:
+        return true;
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+      case TripState.completed:
+      case TripState.chargeApplied:
+        return false;
+    }
+  }
+
+  void _requestQuickRepeat(Trip? trip) {
+    if (trip == null) {
+      return;
+    }
+    developer.log(
+      'Cliente a iniciar repetição rápida da viagem ${trip.id} '
+      '(estado=${trip.state.name}).',
+      name: 'ClientTripWaitingScreen',
+      level: 1000,
+    );
+    final prepared =
+        RepeatTripRequestCoordinator(
+          ref,
+        ).prepareDraftFromTripRoute(
+          trip: trip,
+          source: 'client_trip_waiting_${trip.state.name}',
+        );
+    if (!prepared) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível reutilizar o percurso da viagem.'),
+        ),
+      );
+      return;
+    }
+    final isAwaitingAssignment = ref.read(isTripAwaitingAssignmentProvider)(
+      trip.state,
+    );
+    if (!isAwaitingAssignment) {
+      _openQuickRepeatFlow();
+      return;
+    }
+    _quickRepeatPendingCancellation = true;
+    ref.read(tripRequestCancellationProvider.notifier).cancelRequest(trip);
   }
 
   void _startWatchingTrip(String tripId) {
@@ -276,6 +406,18 @@ class _ClientTripWaitingScreenState
       return;
     }
     await navigator.pushReplacementNamed(AppRoutes.clientTripPreview);
+  }
+
+  void _openQuickRepeatFlow() {
+    if (!mounted) {
+      return;
+    }
+    developer.log(
+      'A abrir fluxo rápido de pedido com percurso reaproveitado.',
+      name: 'ClientTripWaitingScreen',
+      level: 1000,
+    );
+    Navigator.of(context).pushReplacementNamed(AppRoutes.clientTripTransport);
   }
 
   void _navigateToDashboard() {

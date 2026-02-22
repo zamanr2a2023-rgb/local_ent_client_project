@@ -39,6 +39,26 @@ class ReservationValidator implements FirestoreCollectionValidator {
     builder.optionalInt(data, 'scheduledMinutesLocal');
     builder.optionalString(data, 'assignedDriverId');
     builder.optionalString(data, 'tripId');
+    builder.optionalBool(data, 'isRecurring');
+    builder.optionalString(data, 'recurrenceSeriesId');
+    builder.optionalString(data, 'recurrenceName');
+    builder.optionalString(data, 'occurrenceKey');
+    builder.optionalString(data, 'recurrenceTimeZone');
+    builder.optionalString(data, 'localDateKey');
+    builder.optionalString(data, 'localTime');
+    _validateIntList(builder, data, 'recurrenceDaysOfWeek');
+    builder.optionalString(data, 'recurrenceStartDateLocal');
+    builder.optionalString(data, 'recurrenceEndDateLocal');
+    _validateIntList(builder, data, 'reminderOffsetsMinutes');
+    builder.optionalBool(data, 'notifyAtStart');
+    builder.optionalTimestamp(data, 'nextReminderAt');
+    builder.optionalString(data, 'nextReminderStage');
+    builder.optionalInt(data, 'nextReminderOffsetMinutes');
+    builder.optionalMap(data, 'reminderSentAtByOffsetMinutes');
+    builder.optionalTimestamp(data, 'startReminderSentAt');
+    _validateReminderClaim(builder, data, 'reminderClaim');
+    builder.optionalTimestamp(data, 'lastReminderFailureAt');
+    builder.optionalString(data, 'lastReminderFailureCode');
     builder.optionalTimestamp(data, 'activatedAt');
     builder.optionalTimestamp(data, 'failedAt');
     builder.optionalString(data, 'failureReason');
@@ -74,6 +94,26 @@ class ReservationValidator implements FirestoreCollectionValidator {
     builder.optionalInt(data, 'scheduledMinutesLocal');
     builder.optionalString(data, 'assignedDriverId');
     builder.optionalString(data, 'tripId');
+    builder.optionalBool(data, 'isRecurring');
+    builder.optionalString(data, 'recurrenceSeriesId');
+    builder.optionalString(data, 'recurrenceName');
+    builder.optionalString(data, 'occurrenceKey');
+    builder.optionalString(data, 'recurrenceTimeZone');
+    builder.optionalString(data, 'localDateKey');
+    builder.optionalString(data, 'localTime');
+    _validateIntList(builder, data, 'recurrenceDaysOfWeek');
+    builder.optionalString(data, 'recurrenceStartDateLocal');
+    builder.optionalString(data, 'recurrenceEndDateLocal');
+    _validateIntList(builder, data, 'reminderOffsetsMinutes');
+    builder.optionalBool(data, 'notifyAtStart');
+    builder.optionalTimestamp(data, 'nextReminderAt');
+    builder.optionalString(data, 'nextReminderStage');
+    builder.optionalInt(data, 'nextReminderOffsetMinutes');
+    builder.optionalMap(data, 'reminderSentAtByOffsetMinutes');
+    builder.optionalTimestamp(data, 'startReminderSentAt');
+    _validateReminderClaim(builder, data, 'reminderClaim');
+    builder.optionalTimestamp(data, 'lastReminderFailureAt');
+    builder.optionalString(data, 'lastReminderFailureCode');
     builder.optionalTimestamp(data, 'activatedAt');
     builder.optionalTimestamp(data, 'failedAt');
     builder.optionalString(data, 'failureReason');
@@ -171,5 +211,36 @@ class ReservationValidator implements FirestoreCollectionValidator {
     }
     builder.optionalString(transportType, 'id');
     builder.optionalString(transportType, 'name');
+  }
+
+  void _validateIntList(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key,
+  ) {
+    final list = builder.optionalList(data, key);
+    if (list == null) {
+      return;
+    }
+    for (final item in list) {
+      if (item is! int) {
+        builder.warn('$key deve conter apenas inteiros.');
+        return;
+      }
+    }
+  }
+
+  void _validateReminderClaim(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key,
+  ) {
+    final claim = builder.optionalMap(data, key);
+    if (claim == null) {
+      return;
+    }
+    builder.optionalString(claim, 'claimId');
+    builder.optionalTimestamp(claim, 'claimedAt');
+    builder.optionalTimestamp(claim, 'leaseExpiresAt');
   }
 }

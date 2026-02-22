@@ -2,23 +2,31 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/providers/auth_domain_providers.dart';
+import '../../domain/usecases/send_password_reset_email.dart';
 import 'auth_form_state.dart';
 
 final forgotPasswordFormControllerProvider =
     StateNotifierProvider<ForgotPasswordFormController, AuthFormState>((ref) {
-      return ForgotPasswordFormController();
+      return ForgotPasswordFormController(
+        ref.watch(sendPasswordResetEmailProvider),
+      );
     });
 
 class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
-  ForgotPasswordFormController() : super(const AuthFormState.idle());
+  ForgotPasswordFormController(this._sendPasswordResetEmail)
+    : super(const AuthFormState.idle());
+
+  final SendPasswordResetEmail _sendPasswordResetEmail;
 
   Future<void> submit({required String email}) async {
     developer.log(
       'Pedido de recuperação de palavra-passe recebido.',
       name: 'ForgotPasswordFormController',
     );
+    final trimmedEmail = email.trim();
 
-    if (email.trim().isEmpty) {
+    if (trimmedEmail.isEmpty) {
       developer.log(
         'Email em falta na recuperação de palavra-passe.',
         name: 'ForgotPasswordFormController',
@@ -31,12 +39,29 @@ class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
     }
 
     state = state.copyWith(status: AuthFormStatus.loading, error: null);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
     developer.log(
-      'Pedido de recuperação encaminhado para a camada de domínio.',
+      'A enviar pedido de recuperação para a camada de domínio.',
       name: 'ForgotPasswordFormController',
     );
-    state = state.copyWith(status: AuthFormStatus.idle, error: null);
+    try {
+      await _sendPasswordResetEmail(email: trimmedEmail);
+      developer.log(
+        'Pedido de recuperação concluído com sucesso.',
+        name: 'ForgotPasswordFormController',
+      );
+      state = state.copyWith(status: AuthFormStatus.success, error: null);
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao processar pedido de recuperação.',
+        name: 'ForgotPasswordFormController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        status: AuthFormStatus.error,
+        error: AuthFormError.requestFailed,
+      );
+    }
   }
 
   void resetError() {
@@ -48,5 +73,16 @@ class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
       name: 'ForgotPasswordFormController',
     );
     state = state.copyWith(status: AuthFormStatus.idle, error: null);
+  }
+
+  void reset() {
+    if (state.status == AuthFormStatus.idle && state.error == null) {
+      return;
+    }
+    developer.log(
+      'A repor estado do formulário de recuperação.',
+      name: 'ForgotPasswordFormController',
+    );
+    state = const AuthFormState.idle();
   }
 }

@@ -151,13 +151,21 @@ class ClientReservationsScreen extends ConsumerWidget {
     WidgetRef ref,
     Reservation reservation,
   ) async {
+    final isRecurringSeries = reservation.recurrence != null;
     final shouldCancel = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Cancelar reserva?'),
-          content: const Text(
-            'A reserva será cancelada e ficará no histórico.',
+          title: Text(
+            isRecurringSeries
+                ? 'Cancelar série recorrente?'
+                : 'Cancelar reserva?',
+          ),
+          content: Text(
+            isRecurringSeries
+                ? 'As próximas ocorrências desta série serão canceladas. '
+                      'As reservas passadas mantêm-se no histórico.'
+                : 'A reserva será cancelada e ficará no histórico.',
           ),
           actions: <Widget>[
             TextButton(
@@ -166,7 +174,9 @@ class ClientReservationsScreen extends ConsumerWidget {
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Cancelar reserva'),
+              child: Text(
+                isRecurringSeries ? 'Cancelar série' : 'Cancelar reserva',
+              ),
             ),
           ],
         );
@@ -185,7 +195,15 @@ class ClientReservationsScreen extends ConsumerWidget {
     if (updated != null && context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Reserva cancelada.')));
+      ).showSnackBar(
+        SnackBar(
+          content: Text(
+            isRecurringSeries
+                ? 'Série recorrente cancelada.'
+                : 'Reserva cancelada.',
+          ),
+        ),
+      );
       await ref.read(reservationOverviewProvider.notifier).load();
     }
   }
@@ -242,6 +260,15 @@ class _ReservationCard extends StatelessWidget {
             'Transporte: ${reservation.transportType.name}',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
+          if (reservation.recurrence != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              'Série: ${reservation.recurrence!.seriesName}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
           if (onEdit != null || onCancel != null) ...<Widget>[
             const SizedBox(height: AppSpacing.s16),
             Wrap(

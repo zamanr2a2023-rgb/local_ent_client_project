@@ -1,9 +1,17 @@
+import '../../../../domain/services/day_minute_overlap_detector.dart';
 import '../firestore_collection_validator.dart';
 import '../firestore_validation_builder.dart';
 import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class TariffValidator implements FirestoreCollectionValidator {
+  static const _maxTimeRangeRules = 5;
+  static const _minMultiplier = 0.5;
+  static const _maxMultiplier = 3.0;
+
+  final DayMinuteOverlapDetector _dayMinuteOverlapDetector =
+      const DayMinuteOverlapDetector();
+
   @override
   String get collectionKey => 'tariffs';
 
@@ -21,10 +29,12 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perKm', requireFields: true);
     _validateMoney(builder, data, 'perMinute', requireFields: true);
     _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
+    _validateMoney(builder, data, 'extensionPerMinute', requireFields: true);
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
+    _validateDistanceTiers(builder, data);
     _validatePenaltyFees(builder, data);
-    _validateMultiplierRules(builder, data);
+    _validateMultiplierRules(builder, data, strict: false);
     return builder.build();
   }
 
@@ -44,6 +54,7 @@ class TariffValidator implements FirestoreCollectionValidator {
       _validateMoney(builder, data, 'perKm', requireFields: true);
       _validateMoney(builder, data, 'perMinute', requireFields: true);
       _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
+      _validateMoney(builder, data, 'extensionPerMinute', requireFields: true);
       builder.requireTimestamp(data, 'createdAt');
       builder.requireTimestamp(data, 'updatedAt');
     }
@@ -51,8 +62,10 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perKm');
     _validateMoney(builder, data, 'perMinute');
     _validateMoney(builder, data, 'perWaitMinute');
+    _validateMoney(builder, data, 'extensionPerMinute');
+    _validateDistanceTiers(builder, data);
     _validatePenaltyFees(builder, data);
-    _validateMultiplierRules(builder, data);
+    _validateMultiplierRules(builder, data, strict: true);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
@@ -72,15 +85,23 @@ class TariffValidator implements FirestoreCollectionValidator {
 
   void _validateMultiplierRules(
     FirestoreValidationBuilder builder,
-    Map<String, dynamic> data,
-  ) {
+    Map<String, dynamic> data, {
+    required bool strict,
+  }) {
     final rules = builder.optionalList(data, 'multiplierRules');
     if (rules == null) {
       return;
     }
-    for (final entry in rules) {
+    final timeRanges = <DayMinuteRange>[];
+    var timeRangeRuleCount = 0;
+    for (var index = 0; index < rules.length; index++) {
+      final entry = rules[index];
       if (entry is! Map) {
-        builder.warn('multiplierRules contém entradas inválidas.');
+        _report(
+          builder: builder,
+          strict: strict,
+          message: 'multiplierRules[$index] deve ser mapa.',
+        );
         continue;
       }
       final rule = Map<String, dynamic>.from(entry);
@@ -90,6 +111,172 @@ class TariffValidator implements FirestoreCollectionValidator {
       builder.optionalList(rule, 'daysOfWeek');
       builder.optionalMap(rule, 'timeRange');
       builder.optionalList(rule, 'holidayDates');
+
+      final type = rule['type'];
+      if (type != 'time_range') {
+        continue;
+      }
+      timeRangeRuleCount++;
+      final timeRangeRaw = rule['timeRange'];
+      if (timeRangeRaw is! Map) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message:
+              'multiplierRules[$index].timeRange deve existir em time_range.',
+        );
+        continue;
+      }
+      final timeRange = Map<String, dynamic>.from(timeRangeRaw);
+      final startMinutes = timeRange['startMinutes'];
+      final endMinutes = timeRange['endMinutes'];
+      if (startMinutes is! int || endMinutes is! int) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message:
+              'multiplierRules[$index].timeRange.startMinutes/endMinutes '
+              'devem ser inteiros.',
+        );
+        continue;
+      }
+      timeRanges.add(
+        DayMinuteRange(
+          startMinutes: startMinutes,
+          endMinutes: endMinutes,
+        ),
+      );
+      final multiplier = rule['multiplier'];
+      if (multiplier is! num) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message: 'multiplierRules[$index].multiplier deve ser numérico.',
+        );
+        continue;
+      }
+      final multiplierValue = multiplier.toDouble();
+      if (!multiplierValue.isFinite || multiplierValue.isNaN) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message: 'multiplierRules[$index].multiplier deve ser número finito.',
+        );
+        continue;
+      }
+      if (multiplierValue < _minMultiplier ||
+          multiplierValue > _maxMultiplier) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message:
+              'multiplierRules[$index].multiplier deve estar entre '
+              '$_minMultiplier e $_maxMultiplier.',
+        );
+      }
+    }
+    if (timeRangeRuleCount > _maxTimeRangeRules) {
+      _report(
+        builder: builder,
+        strict: strict,
+        message:
+            'multiplierRules.time_range excede o máximo de '
+            '$_maxTimeRangeRules.',
+      );
+    }
+    if (timeRanges.isEmpty) {
+      return;
+    }
+    final overlapValidation = _dayMinuteOverlapDetector.validate(timeRanges);
+    if (overlapValidation.hasOutOfBounds) {
+      _report(
+        builder: builder,
+        strict: strict,
+        message: 'multiplierRules.time_range contém minutos fora de 0..1439.',
+      );
+    }
+    if (overlapValidation.hasZeroLengthRange) {
+      _report(
+        builder: builder,
+        strict: strict,
+        message:
+            'multiplierRules.time_range contém período inválido com '
+            'startMinutes == endMinutes.',
+      );
+    }
+    if (overlapValidation.hasOverlap) {
+      _report(
+        builder: builder,
+        strict: strict,
+        message: 'multiplierRules.time_range contém períodos sobrepostos.',
+      );
+    }
+  }
+
+  void _report({
+    required FirestoreValidationBuilder builder,
+    required bool strict,
+    required String message,
+  }) {
+    if (strict) {
+      builder.critical(message);
+      return;
+    }
+    builder.warn(message);
+  }
+
+  void _validateDistanceTiers(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final tiers = builder.optionalList(data, 'distanceTiers');
+    if (tiers == null) {
+      return;
+    }
+    if (tiers.isEmpty) {
+      builder.critical('distanceTiers não pode ser vazio.');
+      return;
+    }
+    var expectedStartMeters = 0;
+    for (var index = 0; index < tiers.length; index++) {
+      final entry = tiers[index];
+      if (entry is! Map) {
+        builder.critical('distanceTiers[$index] deve ser mapa.');
+        continue;
+      }
+      final tier = Map<String, dynamic>.from(entry);
+      final start = tier['startMetersInclusive'];
+      if (start is! int || start < 0) {
+        builder.critical(
+          'distanceTiers[$index].startMetersInclusive deve ser inteiro >= 0.',
+        );
+      } else if (start != expectedStartMeters) {
+        builder.critical(
+          'distanceTiers[$index].startMetersInclusive deve ser contíguo.',
+        );
+      }
+      final end = tier['endMetersExclusive'];
+      final isLast = index == tiers.length - 1;
+      if (isLast) {
+        if (end != null) {
+          builder.critical(
+            'distanceTiers[$index].endMetersExclusive deve ser omitido na última faixa.',
+          );
+        }
+      } else {
+        if (end is! int) {
+          builder.critical(
+            'distanceTiers[$index].endMetersExclusive deve ser inteiro.',
+          );
+        } else if (start is int && end <= start) {
+          builder.critical(
+            'distanceTiers[$index].endMetersExclusive deve ser > startMetersInclusive.',
+          );
+        } else {
+          expectedStartMeters = end;
+        }
+      }
+      _validateMoney(builder, tier, 'perKm', requireFields: true);
     }
   }
 

@@ -14,6 +14,7 @@ import 'validators/drivers_public_validator.dart';
 import 'validators/event_validator.dart';
 import 'validators/pricing_schedule_validator.dart';
 import 'validators/reservation_validator.dart';
+import 'validators/reservation_series_validator.dart';
 import 'validators/special_day_validator.dart';
 import 'validators/tariff_validator.dart';
 import 'validators/transport_type_validator.dart';
@@ -85,6 +86,7 @@ class FirestoreSchemaValidator {
         TripEventValidator(),
         TripPathPointValidator(),
         ReservationValidator(),
+        ReservationSeriesValidator(),
         TripDriverContactSnapshotValidator(),
         CancellationPolicyValidator(),
       ];

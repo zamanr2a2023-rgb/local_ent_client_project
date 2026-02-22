@@ -1,6 +1,9 @@
+import 'dart:developer' as developer;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_extension_request.dart';
 import '../../domain/entities/trip_extension_status.dart';
@@ -24,6 +27,12 @@ import '../../domain/entities/trip_surcharge_request.dart';
 import '../../domain/entities/trip_surcharge_status.dart';
 import '../../domain/entities/trip_rating.dart';
 import '../../domain/entities/trip_client_support.dart';
+import '../../domain/entities/trip_post_charge_extension_closed_reason.dart';
+import '../../domain/entities/trip_post_charge_extension_cycle.dart';
+import '../../domain/entities/trip_post_charge_extension_cycle_charge_status.dart';
+import '../../domain/entities/trip_post_charge_extension_error_code.dart';
+import '../../domain/entities/trip_post_charge_extension_flow.dart';
+import '../../domain/entities/trip_post_charge_extension_status.dart';
 
 class TripFirestoreMapper {
   const TripFirestoreMapper();
@@ -54,6 +63,7 @@ class TripFirestoreMapper {
       supportUpdatedBy: json['supportUpdatedBy'] as String?,
       supportUpdatedAt: _mapDate(json['supportUpdatedAt']),
       clientSupport: _mapClientSupport(json['clientSupport']),
+      postChargeExtension: _mapPostChargeExtension(json['postChargeExtension']),
     );
   }
 
@@ -192,9 +202,17 @@ class TripFirestoreMapper {
 
   TripPricingSnapshot _mapPricingSnapshot(Object? value) {
     final map = _requireMap(value, 'pricingSnapshot');
+    final perKm = Money.fromJson(
+      map['perKm'],
+      fieldName: 'pricingSnapshot.perKm',
+    );
+    final distanceTiers = _mapDistanceTiers(
+      map['distanceTiers'],
+      fallbackPerKm: perKm,
+    );
     return TripPricingSnapshot(
       base: Money.fromJson(map['base'], fieldName: 'pricingSnapshot.base'),
-      perKm: Money.fromJson(map['perKm'], fieldName: 'pricingSnapshot.perKm'),
+      perKm: perKm,
       perMinute: Money.fromJson(
         map['perMinute'],
         fieldName: 'pricingSnapshot.perMinute',
@@ -203,6 +221,16 @@ class TripFirestoreMapper {
         map['perWaitMinute'],
         fieldName: 'pricingSnapshot.perWaitMinute',
       ),
+      extensionPerMinute: map['extensionPerMinute'] == null
+          ? Money.fromJson(
+              map['perMinute'],
+              fieldName: 'pricingSnapshot.perMinute',
+            )
+          : Money.fromJson(
+              map['extensionPerMinute'],
+              fieldName: 'pricingSnapshot.extensionPerMinute',
+            ),
+      distanceTiers: distanceTiers,
       lateCancellationFee: Money.fromJson(
         map['lateCancellationFee'],
         fieldName: 'pricingSnapshot.lateCancellationFee',
@@ -213,6 +241,8 @@ class TripFirestoreMapper {
       ),
       appliedMultiplierId: map['appliedMultiplierId'] as String?,
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
+      tariffId: map['tariffId'] as String?,
+      tariffUpdatedAt: _mapDate(map['tariffUpdatedAt']),
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
       multipliers: _mapMultipliers(map['multipliers']),
@@ -302,6 +332,76 @@ class TripFirestoreMapper {
     );
   }
 
+  TripPostChargeExtensionFlow _mapPostChargeExtension(Object? value) {
+    if (value is! Map) {
+      return const TripPostChargeExtensionFlow.none();
+    }
+    final map = Map<String, dynamic>.from(value);
+    final historyRaw = map['history'];
+    final history = historyRaw is List
+        ? historyRaw
+              .whereType<Map>()
+              .map(
+                (entry) => _mapPostChargeExtensionCycle(
+                  Map<String, dynamic>.from(entry),
+                ),
+              )
+              .toList(growable: false)
+        : const <TripPostChargeExtensionCycle>[];
+    return TripPostChargeExtensionFlow(
+      schemaVersion: _parseOptionalIntegerLike(map['schemaVersion']),
+      isActive: map['isActive'] as bool? ?? false,
+      status: _mapPostChargeExtensionStatus(map['status']),
+      maxCycles: _parseOptionalIntegerLike(map['maxCycles']) ?? 6,
+      completedCyclesCount:
+          _parseOptionalIntegerLike(map['completedCyclesCount']) ?? 0,
+      nextActionAt: _mapDate(map['nextActionAt']),
+      currentCycle: map['currentCycle'] is Map
+          ? _mapPostChargeExtensionCycle(
+              Map<String, dynamic>.from(map['currentCycle'] as Map),
+            )
+          : null,
+      history: history,
+      closedReason: _mapPostChargeExtensionClosedReason(map['closedReason']),
+      lastErrorCode: _mapPostChargeExtensionErrorCode(map['lastErrorCode']),
+      createdAt: _mapDate(map['createdAt']),
+      updatedAt: _mapDate(map['updatedAt']),
+    );
+  }
+
+  TripPostChargeExtensionCycle _mapPostChargeExtensionCycle(
+    Map<String, dynamic> map,
+  ) {
+    return TripPostChargeExtensionCycle(
+      cycleIndex: _parseOptionalIntegerLike(map['cycleIndex']) ?? 0,
+      requestedMinutes: _parseOptionalIntegerLike(map['requestedMinutes']) ?? 0,
+      requestedAt: _mapDate(map['requestedAt']),
+      acceptedAt: _mapDate(map['acceptedAt']),
+      startedAt: _mapDate(map['startedAt']),
+      endsAt: _mapDate(map['endsAt']),
+      endedAt: _mapDate(map['endedAt']),
+      endedBy: map['endedBy'] as String?,
+      actualSeconds: _parseOptionalIntegerLike(map['actualSeconds']),
+      billedMinutes: _parseOptionalIntegerLike(map['billedMinutes']),
+      ratePerMinute: map['ratePerMinute'] == null
+          ? null
+          : Money.fromJson(
+              map['ratePerMinute'],
+              fieldName: 'postChargeExtension.currentCycle.ratePerMinute',
+            ),
+      chargedAmount: map['chargedAmount'] == null
+          ? null
+          : Money.fromJson(
+              map['chargedAmount'],
+              fieldName: 'postChargeExtension.currentCycle.chargedAmount',
+            ),
+      chargeStatus: _mapPostChargeExtensionCycleChargeStatus(
+        map['chargeStatus'],
+      ),
+      chargeFailedReason: map['chargeFailedReason'] as String?,
+    );
+  }
+
   TripCancellationInfo? _mapCancellationInfo(Map<String, dynamic> json) {
     final raw = json['cancellation'];
     if (raw == null) {
@@ -322,11 +422,16 @@ class TripFirestoreMapper {
       'perKm': snapshot.perKm.toJson(),
       'perMinute': snapshot.perMinute.toJson(),
       'perWaitMinute': snapshot.perWaitMinute.toJson(),
+      'extensionPerMinute': snapshot.extensionPerMinute.toJson(),
+      'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
       'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
       'noShowFee': snapshot.noShowFee.toJson(),
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
+      if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
+      if (snapshot.tariffUpdatedAt != null)
+        'tariffUpdatedAt': snapshot.tariffUpdatedAt,
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
@@ -424,6 +529,78 @@ class TripFirestoreMapper {
       if (payment.failedAt != null)
         'paymentFailedAt': Timestamp.fromDate(payment.failedAt!),
     };
+  }
+
+  List<TariffDistanceTier> _mapDistanceTiers(
+    Object? value, {
+    required Money fallbackPerKm,
+  }) {
+    if (value is! List) {
+      return [
+        TariffDistanceTier(
+          startMetersInclusive: 0,
+          endMetersExclusive: null,
+          perKm: fallbackPerKm,
+        ),
+      ];
+    }
+    final tiers = <TariffDistanceTier>[];
+    for (final entry in value) {
+      if (entry is! Map) {
+        continue;
+      }
+      final map = Map<String, dynamic>.from(entry);
+      final start = map['startMetersInclusive'] as int?;
+      if (start == null) {
+        continue;
+      }
+      final end = map['endMetersExclusive'] as int?;
+      if (end != null && end <= start) {
+        continue;
+      }
+      try {
+        tiers.add(
+          TariffDistanceTier(
+            startMetersInclusive: start,
+            endMetersExclusive: end,
+            perKm: Money.fromJson(
+              map['perKm'],
+              fieldName: 'pricingSnapshot.distanceTiers.perKm',
+            ),
+          ),
+        );
+      } catch (_) {
+        continue;
+      }
+    }
+    if (tiers.isEmpty) {
+      return [
+        TariffDistanceTier(
+          startMetersInclusive: 0,
+          endMetersExclusive: null,
+          perKm: fallbackPerKm,
+        ),
+      ];
+    }
+    tiers.sort(
+      (a, b) => a.startMetersInclusive.compareTo(b.startMetersInclusive),
+    );
+    return tiers;
+  }
+
+  List<Map<String, dynamic>> _distanceTiersToJson(
+    List<TariffDistanceTier> tiers,
+  ) {
+    return tiers
+        .map((tier) {
+          return {
+            'startMetersInclusive': tier.startMetersInclusive,
+            if (tier.endMetersExclusive != null)
+              'endMetersExclusive': tier.endMetersExclusive,
+            'perKm': tier.perKm.toJson(),
+          };
+        })
+        .toList(growable: false);
   }
 
   TripPaymentStatus _mapPaymentStatus(Object? value) {
@@ -614,6 +791,102 @@ class TripFirestoreMapper {
         return TripExtensionStatus.none;
       default:
         throw StateError('extensionRequestStatus inválido: $value');
+    }
+  }
+
+  TripPostChargeExtensionStatus _mapPostChargeExtensionStatus(Object? value) {
+    final raw = value?.toString();
+    switch (raw) {
+      case 'clientPrompt':
+        return TripPostChargeExtensionStatus.clientPrompt;
+      case 'driverPending':
+        return TripPostChargeExtensionStatus.driverPending;
+      case 'active':
+        return TripPostChargeExtensionStatus.active;
+      case 'chargeApplying':
+        return TripPostChargeExtensionStatus.chargeApplying;
+      case 'closed':
+      case null:
+        return TripPostChargeExtensionStatus.closed;
+      default:
+        throw StateError('postChargeExtension.status inválido: $value');
+    }
+  }
+
+  TripPostChargeExtensionClosedReason? _mapPostChargeExtensionClosedReason(
+    Object? value,
+  ) {
+    switch (value?.toString()) {
+      case 'client_closed':
+        return TripPostChargeExtensionClosedReason.clientClosed;
+      case 'declined_by_driver':
+        return TripPostChargeExtensionClosedReason.declinedByDriver;
+      case 'driver_unavailable':
+        return TripPostChargeExtensionClosedReason.driverUnavailable;
+      case 'driver_no_response_timeout':
+        return TripPostChargeExtensionClosedReason.driverNoResponseTimeout;
+      case 'charge_failed':
+        return TripPostChargeExtensionClosedReason.chargeFailed;
+      case 'max_cycles':
+        return TripPostChargeExtensionClosedReason.maxCycles;
+      case null:
+        return null;
+      default:
+        developer.log(
+          'postChargeExtension.closedReason desconhecido ao ler viagem: $value',
+          name: 'TripFirestoreMapper',
+        );
+        return null;
+    }
+  }
+
+  TripPostChargeExtensionErrorCode? _mapPostChargeExtensionErrorCode(
+    Object? value,
+  ) {
+    switch (value?.toString()) {
+      case 'credit_limit':
+        return TripPostChargeExtensionErrorCode.creditLimit;
+      case 'invalid_state':
+        return TripPostChargeExtensionErrorCode.invalidState;
+      case 'not_owner':
+        return TripPostChargeExtensionErrorCode.notOwner;
+      case 'role_mismatch':
+        return TripPostChargeExtensionErrorCode.roleMismatch;
+      case 'already_processed':
+        return TripPostChargeExtensionErrorCode.alreadyProcessed;
+      case 'duration_out_of_range':
+        return TripPostChargeExtensionErrorCode.durationOutOfRange;
+      case 'driver_unavailable':
+        return TripPostChargeExtensionErrorCode.driverUnavailable;
+      case 'driver_no_response_timeout':
+        return TripPostChargeExtensionErrorCode.driverNoResponseTimeout;
+      case 'payment_internal':
+        return TripPostChargeExtensionErrorCode.paymentInternal;
+      case 'validation_failed':
+        return TripPostChargeExtensionErrorCode.validationFailed;
+      case null:
+        return null;
+      default:
+        developer.log(
+          'postChargeExtension.lastErrorCode desconhecido ao ler viagem: $value',
+          name: 'TripFirestoreMapper',
+        );
+        return null;
+    }
+  }
+
+  TripPostChargeExtensionCycleChargeStatus
+  _mapPostChargeExtensionCycleChargeStatus(Object? value) {
+    switch (value?.toString()) {
+      case 'succeeded':
+        return TripPostChargeExtensionCycleChargeStatus.succeeded;
+      case 'failed':
+        return TripPostChargeExtensionCycleChargeStatus.failed;
+      case 'pending':
+      case null:
+        return TripPostChargeExtensionCycleChargeStatus.pending;
+      default:
+        throw StateError('postChargeExtension.chargeStatus inválido: $value');
     }
   }
 

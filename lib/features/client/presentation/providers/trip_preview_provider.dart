@@ -153,9 +153,10 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         tripStart: DateTime.now(),
         transportMultiplier: draft.transportType!.multiplier,
       );
+      final distanceMeters = (route.distanceKm * 1000).round();
       final estimatedTotalMinor = _estimateTripPrice(
         tariff: tariff,
-        distanceKm: route.distanceKm,
+        distanceMeters: distanceMeters,
         durationMinutes: route.durationMinutes,
         multiplierSelection: multiplierSelection,
       );

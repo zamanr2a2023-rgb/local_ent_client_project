@@ -1,14 +1,15 @@
 import 'dart:developer' as developer;
-import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../models/forgot_password_navigation_args.dart';
 import '../providers/auth_form_state.dart';
 import '../providers/auth_status_provider.dart';
 import '../providers/login_form_controller.dart';
@@ -39,12 +40,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _navigateToForgotPassword(BuildContext context) {
+  Future<void> _navigateToForgotPassword() async {
     developer.log(
       'A navegar para recuperação de palavra-passe.',
       name: 'LoginScreen',
     );
-    Navigator.of(context).pushNamed(AppRoutes.forgotPassword);
+    final didRequestReset = await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.forgotPassword,
+      arguments: ForgotPasswordNavigationArgs(
+        prefilledEmail: _emailController.text.trim(),
+      ),
+    );
+    if (!mounted || didRequestReset != true) {
+      return;
+    }
+    developer.log(
+      'Pedido de recuperação submetido com sucesso. A mostrar confirmação no login.',
+      name: 'LoginScreen',
+    );
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.forgotPasswordRequestSentNotice)),
+    );
   }
 
   void _attemptAuthRedirect() {
@@ -178,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 TextButton(
-                  onPressed: () => _navigateToForgotPassword(context),
+                  onPressed: _navigateToForgotPassword,
                   child: Text(
                     l10n.loginForgotPassword,
                     style: AppTypography.bodySmall.copyWith(

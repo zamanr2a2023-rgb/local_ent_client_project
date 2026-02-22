@@ -13,6 +13,18 @@ import '../providers/reservation_action_provider.dart';
 import '../providers/reservation_draft_provider.dart';
 import '../providers/reservation_overview_provider.dart';
 
+const _maxRecurringDurationDays = 90;
+const _reminderOptionsMinutes = <int>[10, 15, 30, 45, 60, 90, 120, 180];
+const _weekdayLabels = <int, String>{
+  DateTime.monday: 'Seg',
+  DateTime.tuesday: 'Ter',
+  DateTime.wednesday: 'Qua',
+  DateTime.thursday: 'Qui',
+  DateTime.friday: 'Sex',
+  DateTime.saturday: 'Sáb',
+  DateTime.sunday: 'Dom',
+};
+
 class ClientReservationFormScreen extends ConsumerStatefulWidget {
   const ClientReservationFormScreen({super.key});
 
@@ -63,11 +75,11 @@ class _ClientReservationFormScreenState
     final dateFormat = DateFormat.yMMMMd('pt_PT');
     final timeFormat = DateFormat.Hm('pt_PT');
     final scheduledAt = draft?.scheduledAt ?? DateTime.now();
+    final recurringSeries = draft?.recurringSeries;
     final isEditing = _editingReservation != null;
-    final canSubmit =
-        draft?.pickup != null &&
-        draft?.destination != null &&
-        draft?.transportType != null;
+    final isEditingRecurring =
+        isEditing && _editingReservation?.recurrence != null;
+    final canSubmit = _canSubmit(draft);
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? 'Editar reserva' : 'Nova reserva'),
@@ -138,6 +150,133 @@ class _ClientReservationFormScreenState
                             ).pushNamed(AppRoutes.clientReservationsTransport);
                           },
                   ),
+                  const SizedBox(height: AppSpacing.s16),
+                  _SectionTitle(label: 'Recorrência'),
+                  const SizedBox(height: AppSpacing.s8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Repetir semanalmente'),
+                    subtitle: Text(
+                      isEditingRecurring
+                          ? 'Série ativa. Para remover, usa a ação de cancelar série.'
+                          : 'Cria uma série de reservas para os próximos dias.',
+                    ),
+                    value: recurringSeries != null,
+                    onChanged: actionState.isSubmitting || isEditingRecurring
+                        ? null
+                        : (enabled) {
+                            ref
+                                .read(reservationDraftProvider.notifier)
+                                .setRecurringEnabled(enabled);
+                          },
+                  ),
+                  if (recurringSeries != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.s8),
+                    TextFormField(
+                      initialValue: recurringSeries.name,
+                      enabled: !actionState.isSubmitting,
+                      decoration: const InputDecoration(
+                        labelText: 'Nome da série',
+                        hintText: 'Ex.: Fisioterapia',
+                      ),
+                      textInputAction: TextInputAction.next,
+                      onChanged: (value) {
+                        ref
+                            .read(reservationDraftProvider.notifier)
+                            .updateRecurringName(value);
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.event_repeat_outlined),
+                      title: const Text('Dias da semana'),
+                      subtitle: Wrap(
+                        spacing: AppSpacing.s8,
+                        runSpacing: AppSpacing.s8,
+                        children: _weekdayLabels.entries.map((entry) {
+                          final selected = recurringSeries.daysOfWeek.contains(
+                            entry.key,
+                          );
+                          return FilterChip(
+                            label: Text(entry.value),
+                            selected: selected,
+                            onSelected: actionState.isSubmitting
+                                ? null
+                                : (_) {
+                                    ref
+                                        .read(
+                                          reservationDraftProvider.notifier,
+                                        )
+                                        .toggleRecurringDayOfWeek(entry.key);
+                                  },
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.event_outlined),
+                      title: const Text('Data de fim da série'),
+                      subtitle: Text(
+                        dateFormat.format(recurringSeries.endDate),
+                      ),
+                      onTap: actionState.isSubmitting
+                          ? null
+                          : () => _pickRecurringEndDate(
+                              context,
+                              draft: draft,
+                              initialDate: recurringSeries.endDate,
+                            ),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.notifications_outlined),
+                      title: const Text('Lembretes antes da reserva'),
+                      subtitle: Wrap(
+                        spacing: AppSpacing.s8,
+                        runSpacing: AppSpacing.s8,
+                        children: _reminderOptionsMinutes.map((offset) {
+                          final selected = recurringSeries
+                              .reminderOffsetsMinutes
+                              .contains(offset);
+                          return FilterChip(
+                            label: Text('$offset min'),
+                            selected: selected,
+                            onSelected: actionState.isSubmitting
+                                ? null
+                                : (_) {
+                                    ref
+                                        .read(
+                                          reservationDraftProvider.notifier,
+                                        )
+                                        .toggleRecurringReminderOffset(offset);
+                                  },
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Notificar no início'),
+                      subtitle: const Text(
+                        'Envia também um lembrete no momento da reserva.',
+                      ),
+                      value: recurringSeries.notifyAtStart,
+                      onChanged: actionState.isSubmitting
+                          ? null
+                          : (enabled) {
+                              ref
+                                  .read(reservationDraftProvider.notifier)
+                                  .updateRecurringNotifyAtStart(enabled);
+                            },
+                    ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      'Timezone: ${recurringSeries.timeZone}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -219,7 +358,9 @@ class _ClientReservationFormScreenState
       if (updated == null) {
         return;
       }
-      await ref.read(reservationActionProvider.notifier).update(updated);
+      await ref
+          .read(reservationActionProvider.notifier)
+          .update(updated, draft: draft);
       if (!context.mounted) {
         return;
       }
@@ -305,9 +446,70 @@ class _ClientReservationFormScreenState
       destination: draft.destination!,
       transportType: draft.transportType!,
       assignedDriverId: current.assignedDriverId,
+      recurrence: current.recurrence,
       createdAt: current.createdAt,
       updatedAt: current.updatedAt,
     );
+  }
+
+  Future<void> _pickRecurringEndDate(
+    BuildContext context, {
+    required ReservationDraft? draft,
+    required DateTime initialDate,
+  }) async {
+    if (draft == null) {
+      return;
+    }
+    final startDate = DateTime(
+      draft.scheduledAt.year,
+      draft.scheduledAt.month,
+      draft.scheduledAt.day,
+    );
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initialDate.isAfter(startDate) ? initialDate : startDate,
+      firstDate: startDate,
+      lastDate: startDate.add(const Duration(days: _maxRecurringDurationDays)),
+    );
+    if (date == null) {
+      return;
+    }
+    ref.read(reservationDraftProvider.notifier).updateRecurringEndDate(date);
+  }
+
+  bool _canSubmit(ReservationDraft? draft) {
+    if (draft == null ||
+        draft.pickup == null ||
+        draft.destination == null ||
+        draft.transportType == null) {
+      return false;
+    }
+    final recurring = draft.recurringSeries;
+    if (recurring == null) {
+      return true;
+    }
+    if (recurring.name.trim().isEmpty ||
+        recurring.daysOfWeek.isEmpty ||
+        recurring.reminderOffsetsMinutes.isEmpty) {
+      return false;
+    }
+    final startDate = DateTime(
+      draft.scheduledAt.year,
+      draft.scheduledAt.month,
+      draft.scheduledAt.day,
+    );
+    final endDate = DateTime(
+      recurring.endDate.year,
+      recurring.endDate.month,
+      recurring.endDate.day,
+    );
+    if (endDate.isBefore(startDate)) {
+      return false;
+    }
+    final maxDate = startDate.add(
+      const Duration(days: _maxRecurringDurationDays),
+    );
+    return !endDate.isAfter(maxDate);
   }
 }
 

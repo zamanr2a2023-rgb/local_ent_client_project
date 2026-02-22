@@ -11,20 +11,39 @@
 - Não existe compat mode em runtime ativo: campos legados não são aceites.
 
 ## Entidades e snapshots
-- `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute`.
+- `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute` e `extensionPerMinute`.
+- `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
+- Semântica canónica das faixas:
+  - início inclusivo;
+  - fim exclusivo;
+  - última faixa aberta (sem `endMetersExclusive`).
 - `TariffPenaltyFees` usa `Money` em `lateCancellation` e `noShow`.
-- `TripPricingSnapshot` persistido com campos monetários em `Money`.
+- `TripPricingSnapshot` persistido com campos monetários em `Money`, incluindo `extensionPerMinute`, e snapshot de `distanceTiers`.
 - `trips.finalCost` é `Money` no fecho financeiro.
 - `balance_adjustments.delta` é `Money` nos débitos/créditos.
 
 ## Regras de cálculo
 - Estimativa no app usa tarifa + distância + duração + multiplicador.
 - Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
+- Cálculo de distância usa metros inteiros (`totalMeters`) e arredondamento `half up`:
+  - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
+- `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
 - Multiplicadores aplicáveis: agenda, dia especial e transporte.
+- Para `Tariff.multiplierRules` do tipo `time_range`:
+  - suporta `1..5` períodos;
+  - períodos não se podem sobrepor;
+  - overnight é permitido;
+  - semântica temporal canónica: início inclusivo e fim exclusivo;
+  - multiplicador canónico entre `0.50` e `3.00` (normalizado a 2 casas decimais).
 - Descontos do cliente são aplicados no backend durante a cobrança final.
+- Extensão pós-cobrança usa `pricingSnapshot.extensionPerMinute` (snapshot da viagem), sem multiplicadores/descontos/sobretaxas.
+- Cobrança de extensão por ciclo usa minutos faturáveis com arredondamento por minuto iniciado:
+  - `billedMinutes = max(1, ceil(actualSeconds / 60))`.
 
 ## Guardrails
 - Incompatibilidade de moeda falha com erro explícito.
+- Edição administrativa de tarifário usa valores formatados em unidades major, mas persiste sempre `amountMinor`.
+- No módulo de tarifários não existe FX: a edição exige moeda única e consistente em todo o `Tariff`.
 - Payload monetário inválido em paths críticos falha sem fallback legado.
 - Leitura com schema inválido falha de forma explícita (sem fallback de normalização).
 - Timestamps de Firestore em leitura são estritos (`Timestamp`/`DateTime`), sem parsing de string.
@@ -34,6 +53,7 @@
 - `lib/core/domain/value_objects/money.dart`
 - `lib/core/domain/value_objects/currency_metadata.dart`
 - `lib/core/services/currency_formatter.dart`
+- `lib/features/pricing/domain/usecases/calculate_distance_tier_charge.dart`
 - `lib/features/pricing/domain/usecases/estimate_trip_price.dart`
 - `functions/src/trips/buildTripsFunctions.ts`
 - `docs/adr/0003-money-contract-and-minor-units.md`

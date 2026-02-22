@@ -20,6 +20,17 @@
   - `1..5` tempos por evento
   - cada tempo entre `1..180` minutos antes do horário agendado
   - fallback `[15]` quando a lista chega vazia/inválida ao backend
+- Edição de tarifário:
+  - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
+  - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;
+  - sem conversão cambial (FX): a moeda de edição é a moeda única do próprio tarifário; drift de moedas bloqueia gravação;
+  - admin configura `1..5` períodos de multiplicador `time_range` com regras:
+    - sem sobreposição;
+    - overnight permitido (ex.: `22:00-02:00`);
+    - início inclusivo e fim exclusivo;
+    - multiplicador entre `0.50` e `3.00` (2 casas decimais);
+  - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
+  - `public_default` não é editável diretamente por write de cliente/app.
 
 ## Regras de autorização
 - `admin`: permissões totais de administração.

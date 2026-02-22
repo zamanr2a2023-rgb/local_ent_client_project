@@ -21,7 +21,6 @@ import '../../../trips/domain/entities/trip_route_point.dart';
 import '../../../trips/domain/entities/trip_path_point.dart';
 import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_state.dart';
-import '../../../trips/domain/entities/trip_extension_status.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/services/trip_metering_tracker.dart';
 import '../../../trips/domain/services/trip_path_recorder.dart';
@@ -29,7 +28,6 @@ import '../../../trips/domain/usecases/get_trip_route.dart';
 import '../../../trips/domain/usecases/mark_arrived_destination.dart';
 import '../../../trips/domain/usecases/mark_driver_arrived.dart';
 import '../../../trips/domain/usecases/propose_trip_surcharge.dart';
-import '../../../trips/domain/usecases/respond_trip_extension.dart';
 import '../../../trips/domain/usecases/should_request_route_update.dart';
 import '../../../trips/domain/usecases/start_trip.dart';
 import '../../../trips/domain/usecases/can_driver_cancel_trip.dart';
@@ -134,7 +132,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     required this.shouldRequestRouteUpdate,
     required this.markDriverArrived,
     required this.markArrivedDestinationAction,
-    required this.respondTripExtension,
     required this.startTrip,
     required this.proposeTripSurcharge,
     required this.tripMeteringTracker,
@@ -162,7 +159,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   final ShouldRequestRouteUpdate shouldRequestRouteUpdate;
   final MarkDriverArrived markDriverArrived;
   final MarkArrivedDestination markArrivedDestinationAction;
-  final RespondTripExtension respondTripExtension;
   final StartTrip startTrip;
   final ProposeTripSurcharge proposeTripSurcharge;
   final TripMeteringTracker tripMeteringTracker;
@@ -564,39 +560,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     }
   }
 
-  Future<void> respondToExtension({required bool isAccepted}) async {
-    final trip = state.trip;
-    final driverId = _driverId;
-    if (trip == null ||
-        driverId == null ||
-        trip.state != TripState.extensionWindow ||
-        trip.extensionRequest.status != TripExtensionStatus.requested) {
-      return;
-    }
-    developer.log(
-      'Motorista a responder ao pedido de extensão na viagem ${trip.id}.',
-      name: 'DriverActiveTripController',
-    );
-    state = state.copyWith(isActionLoading: true, clearError: true);
-    try {
-      await respondTripExtension(
-        trip: trip,
-        driverId: driverId,
-        isAccepted: isAccepted,
-      );
-      state = state.copyWith(isActionLoading: false);
-    } catch (error) {
-      developer.log(
-        'Erro ao responder ao pedido de extensão: $error',
-        name: 'DriverActiveTripController',
-      );
-      state = state.copyWith(
-        isActionLoading: false,
-        errorType: DriverActiveTripErrorType.actionFailed,
-      );
-    }
-  }
-
   Future<void> cancelActiveTrip({required String reason}) async {
     final trip = state.trip;
     final driverId = _driverId;
@@ -797,7 +760,6 @@ final driverActiveTripControllerProvider =
         shouldRequestRouteUpdate: ref.watch(shouldRequestRouteUpdateProvider),
         markDriverArrived: ref.watch(markDriverArrivedProvider),
         markArrivedDestinationAction: ref.watch(markArrivedDestinationProvider),
-        respondTripExtension: ref.watch(respondTripExtensionProvider),
         startTrip: ref.watch(startTripProvider),
         proposeTripSurcharge: ref.watch(proposeTripSurchargeProvider),
         tripMeteringTracker: ref.watch(tripMeteringTrackerProvider),

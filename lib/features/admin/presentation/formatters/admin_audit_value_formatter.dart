@@ -68,29 +68,33 @@ class AdminAuditValueFormatter {
         };
       case AuditActionType.tariffEdit:
         return {
-          'baseMinor': _AuditFieldDefinition(
+          'base': _AuditFieldDefinition(
             label: l10n.adminAuditFieldBaseFare,
-            formatter: _formatCurrency,
+            formatter: _formatMoneyPayload,
           ),
-          'perKmMinor': _AuditFieldDefinition(
+          'perKm': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerKm,
-            formatter: _formatCurrency,
+            formatter: _formatMoneyPayload,
           ),
-          'perMinuteMinor': _AuditFieldDefinition(
+          'perMinute': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerMinute,
-            formatter: _formatCurrency,
+            formatter: _formatMoneyPayload,
           ),
-          'perWaitMinuteMinor': _AuditFieldDefinition(
+          'perWaitMinute': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerWaitMinute,
-            formatter: _formatCurrency,
+            formatter: _formatMoneyPayload,
           ),
-          'lateCancellationMinor': _AuditFieldDefinition(
+          'distanceTiers': _AuditFieldDefinition(
+            label: l10n.adminAuditFieldDistanceTiers,
+            formatter: _formatDistanceTiers,
+          ),
+          'lateCancellation': _AuditFieldDefinition(
             label: l10n.adminAuditFieldLateCancellation,
-            formatter: _formatCurrency,
+            formatter: _formatMoneyPayload,
           ),
-          'noShowMinor': _AuditFieldDefinition(
+          'noShow': _AuditFieldDefinition(
             label: l10n.adminAuditFieldNoShow,
-            formatter: _formatCurrency,
+            formatter: _formatMoneyPayload,
           ),
           'multiplierRules': _AuditFieldDefinition(
             label: l10n.adminAuditFieldMultiplierRules,
@@ -117,6 +121,41 @@ class AdminAuditValueFormatter {
       return '';
     }
     return _currency.format(amount / 100);
+  }
+
+  String _formatMoneyPayload(Object? value) {
+    if (value is! Map) {
+      return _formatCurrency(value);
+    }
+    final map = Map<String, dynamic>.from(value);
+    final amountMinor = map['amountMinor'];
+    return _formatCurrency(amountMinor);
+  }
+
+  String _formatDistanceTiers(Object? value) {
+    if (value is! List) {
+      return '';
+    }
+    final labels = value
+        .whereType<Map>()
+        .map((entry) {
+          final map = Map<String, dynamic>.from(entry);
+          final start = map['startMetersInclusive'];
+          if (start is! int) {
+            return '';
+          }
+          final end = map['endMetersExclusive'];
+          final price = _formatMoneyPayload(map['perKm']);
+          if (price.isEmpty) {
+            return '';
+          }
+          final startKm = (start / 1000).toStringAsFixed(3);
+          final endLabel = end is int ? (end / 1000).toStringAsFixed(3) : '∞';
+          return '$startKm-$endLabel km: $price';
+        })
+        .where((label) => label.isNotEmpty)
+        .toList(growable: false);
+    return labels.join(' | ');
   }
 
   String _formatValue(Object? value) {
