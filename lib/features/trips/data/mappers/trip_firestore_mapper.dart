@@ -104,9 +104,11 @@ class TripFirestoreMapper {
       'destination': _locationToJson(trip.destination),
       'transportType': _transportTypeToJson(trip.transportType),
       'status': stateToValue(trip.state),
-      'pricingSnapshot': _pricingSnapshotToJson(trip.pricingSnapshot),
+      'pricingSnapshot': _pricingSnapshotToCallableJson(trip.pricingSnapshot),
       if (trip.meteringSnapshot != null)
-        'meteringSnapshot': toMeteringSnapshotJson(trip.meteringSnapshot!),
+        'meteringSnapshot': _meteringSnapshotToCallableJson(
+          trip.meteringSnapshot!,
+        ),
       'assignedDriverId': trip.participants.driverId,
       if (trip.participants.vehicleId != null)
         'vehicleId': trip.participants.vehicleId,
@@ -119,7 +121,7 @@ class TripFirestoreMapper {
           trip.participants.vehicleSummary!,
         ),
       if (trip.payment.status != TripPaymentStatus.none)
-        ..._paymentToJson(trip.payment),
+        ..._paymentToCallableJson(trip.payment),
     };
   }
 
@@ -441,6 +443,31 @@ class TripFirestoreMapper {
     };
   }
 
+  Map<String, dynamic> _pricingSnapshotToCallableJson(
+    TripPricingSnapshot snapshot,
+  ) {
+    return {
+      'base': snapshot.base.toJson(),
+      'perKm': snapshot.perKm.toJson(),
+      'perMinute': snapshot.perMinute.toJson(),
+      'perWaitMinute': snapshot.perWaitMinute.toJson(),
+      'extensionPerMinute': snapshot.extensionPerMinute.toJson(),
+      'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
+      'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
+      'noShowFee': snapshot.noShowFee.toJson(),
+      if (snapshot.appliedMultiplierId != null)
+        'appliedMultiplierId': snapshot.appliedMultiplierId,
+      'appliedMultiplier': snapshot.appliedMultiplier,
+      if (snapshot.tariffId != null) 'tariffId': snapshot.tariffId,
+      if (snapshot.pricingScheduleId != null)
+        'pricingScheduleId': snapshot.pricingScheduleId,
+      if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
+      'multipliers': snapshot.multipliers,
+      if (snapshot.estimatedTotal != null)
+        'estimatedTotal': snapshot.estimatedTotal!.toJson(),
+    };
+  }
+
   Map<String, dynamic> toMeteringSnapshotJson(TripMeteringSnapshot snapshot) {
     return {
       'totalMinutes': snapshot.totalMinutes,
@@ -451,6 +478,19 @@ class TripFirestoreMapper {
         'activeMultiplierId': snapshot.activeMultiplierId,
       if (snapshot.lastUpdatedAt != null)
         'lastUpdatedAt': Timestamp.fromDate(snapshot.lastUpdatedAt!),
+    };
+  }
+
+  Map<String, dynamic> _meteringSnapshotToCallableJson(
+    TripMeteringSnapshot snapshot,
+  ) {
+    return {
+      'totalMinutes': snapshot.totalMinutes,
+      'totalWaitMinutes': snapshot.totalWaitMinutes,
+      'totalDistanceKm': snapshot.totalDistanceKm,
+      'estimatedCostMinor': snapshot.estimatedCostMinor,
+      if (snapshot.activeMultiplierId != null)
+        'activeMultiplierId': snapshot.activeMultiplierId,
     };
   }
 
@@ -528,6 +568,12 @@ class TripFirestoreMapper {
         'paymentPaidAt': Timestamp.fromDate(payment.paidAt!),
       if (payment.failedAt != null)
         'paymentFailedAt': Timestamp.fromDate(payment.failedAt!),
+    };
+  }
+
+  Map<String, dynamic> _paymentToCallableJson(TripPayment payment) {
+    return {
+      'paymentStatus': paymentStatusToValue(payment.status),
     };
   }
 

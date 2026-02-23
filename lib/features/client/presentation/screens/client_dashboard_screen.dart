@@ -945,39 +945,10 @@ class _PostChargeExtensionCard extends ConsumerWidget {
     required BuildContext context,
     required Future<void> Function(int minutes) onSubmit,
   }) async {
-    final textController = TextEditingController();
     final minutes = await showDialog<int>(
       context: context,
-      builder: (dialogContext) {
-        final l10n = AppLocalizations.of(dialogContext);
-        return AlertDialog(
-          title: Text(l10n.clientPostChargeExtensionCustomDialogTitle),
-          content: TextField(
-            controller: textController,
-            keyboardType: TextInputType.number,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
-              hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.clientPostChargeExtensionCustomDialogCancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final value = int.tryParse(textController.text.trim());
-                Navigator.of(dialogContext).pop(value);
-              },
-              child: Text(l10n.clientPostChargeExtensionCustomDialogSubmit),
-            ),
-          ],
-        );
-      },
+      builder: (dialogContext) => const _CustomExtensionMinutesDialog(),
     );
-    textController.dispose();
     if (minutes == null) {
       return;
     }
@@ -994,6 +965,61 @@ class _PostChargeExtensionCard extends ConsumerWidget {
       return;
     }
     await onSubmit(minutes);
+  }
+}
+
+class _CustomExtensionMinutesDialog extends StatefulWidget {
+  const _CustomExtensionMinutesDialog();
+
+  @override
+  State<_CustomExtensionMinutesDialog> createState() =>
+      _CustomExtensionMinutesDialogState();
+}
+
+class _CustomExtensionMinutesDialogState
+    extends State<_CustomExtensionMinutesDialog> {
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.clientPostChargeExtensionCustomDialogTitle),
+      content: TextField(
+        controller: _textController,
+        keyboardType: TextInputType.number,
+        autofocus: true,
+        decoration: InputDecoration(
+          labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
+          hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.clientPostChargeExtensionCustomDialogCancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final value = int.tryParse(_textController.text.trim());
+            Navigator.of(context).pop(value);
+          },
+          child: Text(l10n.clientPostChargeExtensionCustomDialogSubmit),
+        ),
+      ],
+    );
   }
 }
 

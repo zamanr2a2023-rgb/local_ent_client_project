@@ -29,7 +29,7 @@ class TariffValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'perKm', requireFields: true);
     _validateMoney(builder, data, 'perMinute', requireFields: true);
     _validateMoney(builder, data, 'perWaitMinute', requireFields: true);
-    _validateMoney(builder, data, 'extensionPerMinute', requireFields: true);
+    _validateExtensionPerMinuteRead(builder, data);
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
     _validateDistanceTiers(builder, data);
@@ -299,5 +299,49 @@ class TariffValidator implements FirestoreCollectionValidator {
     }
     builder.optionalInt(money, 'amountMinor');
     builder.optionalNonEmptyString(money, 'currency');
+  }
+
+  void _validateExtensionPerMinuteRead(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final value = data['extensionPerMinute'];
+    final legacyValue = data['extensionPerMinuteMinor'];
+    if (value is Map) {
+      _validateMoney(builder, data, 'extensionPerMinute', requireFields: true);
+      return;
+    }
+    if (_isLegacyMinorAmount(value)) {
+      builder.warn(
+        'extensionPerMinute em formato legado (inteiro) em leitura; '
+        'migrar para Money {amountMinor, currency}.',
+      );
+      return;
+    }
+    if (value == null && _isLegacyMinorAmount(legacyValue)) {
+      builder.warn(
+        'extensionPerMinuteMinor em formato legado (inteiro) em leitura; '
+        'migrar para extensionPerMinute Money {amountMinor, currency}.',
+      );
+      return;
+    }
+    if (value == null) {
+      builder.warn(
+        'extensionPerMinute ausente/nulo em leitura; '
+        'fallback para perMinute será aplicado.',
+      );
+      return;
+    }
+    builder.critical('extensionPerMinute deve ser mapa.');
+  }
+
+  bool _isLegacyMinorAmount(Object? value) {
+    if (value is int) {
+      return true;
+    }
+    if (value is num && value.isFinite) {
+      return value == value.toInt().toDouble();
+    }
+    return false;
   }
 }
