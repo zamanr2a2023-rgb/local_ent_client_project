@@ -121,7 +121,12 @@ class TripValidator implements FirestoreCollectionValidator {
     _validateSummary(builder, data, 'driverSummary');
     _validateVehicleSummary(builder, data, 'vehicleSummary');
     _validateClientSupport(builder, data);
-    _validatePricingSnapshot(builder, data, requireFields: true);
+    _validatePricingSnapshot(
+      builder,
+      data,
+      requireFields: true,
+      allowLegacyExtensionPerMinuteRead: true,
+    );
     _validateMeteringSnapshot(builder, data);
     _validateExtensionStatus(builder, data, isWrite: true);
     _validateCancellation(builder, data);
@@ -326,6 +331,7 @@ class TripValidator implements FirestoreCollectionValidator {
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
     bool requireFields = false,
+    bool allowLegacyExtensionPerMinuteRead = false,
   }) {
     final snapshot = requireFields
         ? builder.requireMap(data, 'pricingSnapshot')
@@ -338,12 +344,16 @@ class TripValidator implements FirestoreCollectionValidator {
       _validateMoney(builder, snapshot, 'perKm', requireFields: true);
       _validateMoney(builder, snapshot, 'perMinute', requireFields: true);
       _validateMoney(builder, snapshot, 'perWaitMinute', requireFields: true);
-      _validateMoney(
-        builder,
-        snapshot,
-        'extensionPerMinute',
-        requireFields: true,
-      );
+      if (allowLegacyExtensionPerMinuteRead) {
+        _validatePricingSnapshotExtensionPerMinuteRead(builder, snapshot);
+      } else {
+        _validateMoney(
+          builder,
+          snapshot,
+          'extensionPerMinute',
+          requireFields: true,
+        );
+      }
       _validateMoney(
         builder,
         snapshot,
@@ -488,6 +498,55 @@ class TripValidator implements FirestoreCollectionValidator {
     }
     builder.optionalInt(money, 'amountMinor');
     builder.optionalNonEmptyString(money, 'currency');
+  }
+
+  void _validatePricingSnapshotExtensionPerMinuteRead(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> snapshot,
+  ) {
+    final value = snapshot['extensionPerMinute'];
+    final legacyValue = snapshot['extensionPerMinuteMinor'];
+    if (value is Map) {
+      _validateMoney(
+        builder,
+        snapshot,
+        'extensionPerMinute',
+        requireFields: true,
+      );
+      return;
+    }
+    if (_isLegacyMinorAmount(value)) {
+      builder.warn(
+        'pricingSnapshot.extensionPerMinute em formato legado (inteiro) em leitura; '
+        'migrar para Money {amountMinor, currency}.',
+      );
+      return;
+    }
+    if (value == null && _isLegacyMinorAmount(legacyValue)) {
+      builder.warn(
+        'pricingSnapshot.extensionPerMinuteMinor em formato legado (inteiro) em leitura; '
+        'migrar para pricingSnapshot.extensionPerMinute Money {amountMinor, currency}.',
+      );
+      return;
+    }
+    if (value == null) {
+      builder.warn(
+        'pricingSnapshot.extensionPerMinute ausente/nulo em leitura; '
+        'fallback para pricingSnapshot.perMinute será aplicado.',
+      );
+      return;
+    }
+    builder.critical('pricingSnapshot.extensionPerMinute deve ser mapa.');
+  }
+
+  bool _isLegacyMinorAmount(Object? value) {
+    if (value is int) {
+      return true;
+    }
+    if (value is num && value.isFinite) {
+      return value == value.toInt().toDouble();
+    }
+    return false;
   }
 
   void _validatePaymentStatus(

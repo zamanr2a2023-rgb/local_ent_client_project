@@ -208,6 +208,10 @@ class TripFirestoreMapper {
       map['perKm'],
       fieldName: 'pricingSnapshot.perKm',
     );
+    final perMinute = Money.fromJson(
+      map['perMinute'],
+      fieldName: 'pricingSnapshot.perMinute',
+    );
     final distanceTiers = _mapDistanceTiers(
       map['distanceTiers'],
       fallbackPerKm: perKm,
@@ -215,23 +219,16 @@ class TripFirestoreMapper {
     return TripPricingSnapshot(
       base: Money.fromJson(map['base'], fieldName: 'pricingSnapshot.base'),
       perKm: perKm,
-      perMinute: Money.fromJson(
-        map['perMinute'],
-        fieldName: 'pricingSnapshot.perMinute',
-      ),
+      perMinute: perMinute,
       perWaitMinute: Money.fromJson(
         map['perWaitMinute'],
         fieldName: 'pricingSnapshot.perWaitMinute',
       ),
-      extensionPerMinute: map['extensionPerMinute'] == null
-          ? Money.fromJson(
-              map['perMinute'],
-              fieldName: 'pricingSnapshot.perMinute',
-            )
-          : Money.fromJson(
-              map['extensionPerMinute'],
-              fieldName: 'pricingSnapshot.extensionPerMinute',
-            ),
+      extensionPerMinute: _mapPricingSnapshotExtensionPerMinute(
+        primaryValue: map['extensionPerMinute'],
+        legacyMinorValue: map['extensionPerMinuteMinor'],
+        fallback: perMinute,
+      ),
       distanceTiers: distanceTiers,
       lateCancellationFee: Money.fromJson(
         map['lateCancellationFee'],
@@ -255,6 +252,71 @@ class TripFirestoreMapper {
               fieldName: 'pricingSnapshot.estimatedTotal',
             ),
     );
+  }
+
+  Money _mapPricingSnapshotExtensionPerMinute({
+    required Object? primaryValue,
+    required Object? legacyMinorValue,
+    required Money fallback,
+  }) {
+    if (primaryValue is Map) {
+      return Money.fromJson(
+        primaryValue,
+        fieldName: 'pricingSnapshot.extensionPerMinute',
+      );
+    }
+    final primaryLegacyAmountMinor = _parseLegacyMinorAmount(primaryValue);
+    if (primaryLegacyAmountMinor != null) {
+      developer.log(
+        'pricingSnapshot.extensionPerMinute em formato legado numérico. '
+        'A converter usando moeda de pricingSnapshot.perMinute '
+        '(${fallback.currency.code}).',
+        name: 'TripFirestoreMapper',
+      );
+      return Money(
+        amountMinor: primaryLegacyAmountMinor,
+        currency: fallback.currency,
+      );
+    }
+    final legacyFieldAmountMinor = _parseLegacyMinorAmount(legacyMinorValue);
+    if (legacyFieldAmountMinor != null) {
+      developer.log(
+        'pricingSnapshot.extensionPerMinuteMinor em formato legado. '
+        'A converter para Money usando moeda de pricingSnapshot.perMinute '
+        '(${fallback.currency.code}).',
+        name: 'TripFirestoreMapper',
+      );
+      return Money(
+        amountMinor: legacyFieldAmountMinor,
+        currency: fallback.currency,
+      );
+    }
+    if (primaryValue == null) {
+      developer.log(
+        'pricingSnapshot.extensionPerMinute ausente/nulo. '
+        'A aplicar fallback de pricingSnapshot.perMinute.',
+        name: 'TripFirestoreMapper',
+      );
+      return fallback;
+    }
+    throw ArgumentError.value(
+      primaryValue,
+      'pricingSnapshot.extensionPerMinute',
+      'Valor monetário inválido.',
+    );
+  }
+
+  int? _parseLegacyMinorAmount(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num && value.isFinite) {
+      final asInt = value.toInt();
+      if (value == asInt.toDouble()) {
+        return asInt;
+      }
+    }
+    return null;
   }
 
   TripMeteringSnapshot? _mapMeteringSnapshot(Object? value) {
