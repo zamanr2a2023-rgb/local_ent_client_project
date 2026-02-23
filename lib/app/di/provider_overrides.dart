@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/environment_config.dart';
 import '../../features/admin/data/providers/admin_repository_provider.dart';
 import '../../features/admin/data/providers/admin_audit_repository_provider.dart';
 import '../../features/admin/data/providers/admin_balances_repository_provider.dart';
@@ -28,6 +30,7 @@ import '../../features/driver/data/providers/driver_heartbeat_store_provider.dar
 import '../../features/driver/data/providers/driver_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_presence_store_provider.dart';
 import '../../features/driver/data/providers/driver_status_store_provider.dart';
+import '../../features/driver/data/repositories/dev_driver_device_location_repository_decorator.dart';
 import '../../features/driver/application/providers/driver_domain_providers.dart';
 import '../../features/events/data/providers/scheduled_event_id_generator_provider.dart';
 import '../../features/events/data/providers/scheduled_event_repository_provider.dart';
@@ -63,6 +66,7 @@ import '../../features/trips/data/providers/reservation_repository_provider.dart
 import '../../features/trips/application/providers/reservation_domain_providers.dart';
 import '../../features/trips/application/providers/trips_domain_providers.dart';
 import '../../core/services/providers/connectivity_service_provider.dart';
+import '../../core/services/providers/driver_location_simulation_preferences_service_provider.dart';
 import '../../core/data/network/providers/connectivity_service_provider.dart';
 
 List<Override> buildProviderOverrides() {
@@ -121,7 +125,21 @@ List<Override> buildProviderOverrides() {
       return ref.watch(driverHeartbeatStoreImplementationProvider);
     }),
     driverDeviceLocationRepositoryProvider.overrideWith((ref) {
-      return ref.watch(driverDeviceLocationRepositoryImplementationProvider);
+      final delegate = ref.watch(
+        driverDeviceLocationRepositoryImplementationProvider,
+      );
+      if (!EnvironmentConfig.isDev && !kDebugMode) {
+        return delegate;
+      }
+      return DevDriverDeviceLocationRepositoryDecorator(
+        delegate: delegate,
+        preferencesService: ref.watch(
+          driverLocationSimulationPreferencesServiceProvider,
+        ),
+        readCurrentDriverId: () => ref.read(getCurrentUserIdProvider)(),
+        watchActiveTripForDriver: (driverId) =>
+            ref.read(watchActiveTripForDriverProvider)(driverId),
+      );
     }),
     driverStatusStoreProvider.overrideWith((ref) {
       return ref.watch(driverStatusStoreImplementationProvider);

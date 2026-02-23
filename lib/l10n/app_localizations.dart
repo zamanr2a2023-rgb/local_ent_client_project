@@ -3264,6 +3264,24 @@ abstract class AppLocalizations {
   /// **'Ferramentas de desenvolvimento'**
   String get settingsDeveloperSection;
 
+  /// No description provided for @settingsDriverLocationSimulationTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Simulação de localização (demo)'**
+  String get settingsDriverLocationSimulationTitle;
+
+  /// No description provided for @settingsDriverLocationSimulationDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Disponível apenas em ambiente de desenvolvimento. No dispositivo do motorista, publica movimento simulado em direção à recolha na viagem ativa, sem marcar chegada automaticamente.'**
+  String get settingsDriverLocationSimulationDescription;
+
+  /// No description provided for @settingsDriverLocationSimulationSwitchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Simular movimento do motorista'**
+  String get settingsDriverLocationSimulationSwitchLabel;
+
   /// No description provided for @settingsResetOnboarding.
   ///
   /// In pt_PT, this message translates to:
