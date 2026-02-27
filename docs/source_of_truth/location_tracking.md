@@ -17,7 +17,7 @@
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por 120 segundos por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.
 5. Backend usa localização/presença para atribuição e monitorização de heartbeat.
-6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
+6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.

@@ -14,6 +14,7 @@
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
+- Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `driver` e `broadcast`
