@@ -2,8 +2,10 @@ import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/services/day_minute_overlap_detector.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/tariff.dart';
+import '../../domain/entities/tariff_distance_tier.dart';
 import '../../domain/entities/tariff_multiplier_rule.dart';
 import '../../domain/entities/tariff_penalty_fees.dart';
 
@@ -11,15 +13,35 @@ class TariffFirestoreMapper {
   const TariffFirestoreMapper();
 
   Tariff fromJson(Map<String, dynamic> json, {required String id}) {
+    final parsedDistanceTiers = _mapDistanceTiers(json['distanceTiers']);
+    final distanceTiers = parsedDistanceTiers.isNotEmpty
+        ? parsedDistanceTiers
+        : [
+            TariffDistanceTier(
+              startMetersInclusive: 0,
+              endMetersExclusive: null,
+              perKm: Money.fromJson(json['perKm'], fieldName: 'perKm'),
+            ),
+          ];
+    final perKm = json['perKm'] == null
+        ? distanceTiers.first.perKm
+        : Money.fromJson(json['perKm'], fieldName: 'perKm');
+    final perMinute = Money.fromJson(json['perMinute'], fieldName: 'perMinute');
     return Tariff(
       id: id,
       base: Money.fromJson(json['base'], fieldName: 'base'),
-      perKm: Money.fromJson(json['perKm'], fieldName: 'perKm'),
-      perMinute: Money.fromJson(json['perMinute'], fieldName: 'perMinute'),
+      perKm: perKm,
+      perMinute: perMinute,
       perWaitMinute: Money.fromJson(
         json['perWaitMinute'],
         fieldName: 'perWaitMinute',
       ),
+      extensionPerMinute: _mapExtensionPerMinute(
+        primaryValue: json['extensionPerMinute'],
+        legacyMinorValue: json['extensionPerMinuteMinor'],
+        fallback: perMinute,
+      ),
+      distanceTiers: distanceTiers,
       penaltyFees: _mapPenaltyFees(json['penaltyFees']),
       multiplierRules: _mapMultiplierRules(json['multiplierRules']),
       createdAt: _mapDate(json['createdAt']),
@@ -27,12 +49,78 @@ class TariffFirestoreMapper {
     );
   }
 
+  Money _mapExtensionPerMinute({
+    required Object? primaryValue,
+    required Object? legacyMinorValue,
+    required Money fallback,
+  }) {
+    if (primaryValue is Map) {
+      return Money.fromJson(
+        primaryValue,
+        fieldName: 'extensionPerMinute',
+      );
+    }
+    final primaryLegacyAmountMinor = _parseLegacyMinorAmount(primaryValue);
+    if (primaryLegacyAmountMinor != null) {
+      developer.log(
+        'extensionPerMinute em formato legado numérico. '
+        'A converter usando moeda de perMinute (${fallback.currency.code}).',
+        name: 'TariffFirestoreMapper',
+      );
+      return Money(
+        amountMinor: primaryLegacyAmountMinor,
+        currency: fallback.currency,
+      );
+    }
+    final legacyFieldAmountMinor = _parseLegacyMinorAmount(legacyMinorValue);
+    if (legacyFieldAmountMinor != null) {
+      developer.log(
+        'extensionPerMinuteMinor em formato legado. '
+        'A converter para Money usando moeda de perMinute '
+        '(${fallback.currency.code}).',
+        name: 'TariffFirestoreMapper',
+      );
+      return Money(
+        amountMinor: legacyFieldAmountMinor,
+        currency: fallback.currency,
+      );
+    }
+    if (primaryValue == null) {
+      developer.log(
+        'extensionPerMinute ausente/nulo. A aplicar fallback de perMinute.',
+        name: 'TariffFirestoreMapper',
+      );
+      return fallback;
+    }
+    throw ArgumentError.value(
+      primaryValue,
+      'extensionPerMinute',
+      'Valor monetário inválido.',
+    );
+  }
+
+  int? _parseLegacyMinorAmount(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num && value.isFinite) {
+      final asInt = value.toInt();
+      if (value == asInt.toDouble()) {
+        return asInt;
+      }
+    }
+    return null;
+  }
+
   Map<String, dynamic> toCreateJson(Tariff tariff) {
+    final distanceTiers = tariff.resolvedDistanceTiers;
     return {
       'base': tariff.base.toJson(),
-      'perKm': tariff.perKm.toJson(),
+      'perKm': distanceTiers.first.perKm.toJson(),
       'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
+      'distanceTiers': _distanceTiersToJson(distanceTiers),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
       'createdAt': FieldValue.serverTimestamp(),
@@ -41,11 +129,14 @@ class TariffFirestoreMapper {
   }
 
   Map<String, dynamic> toUpdateJson(Tariff tariff) {
+    final distanceTiers = tariff.resolvedDistanceTiers;
     return {
       'base': tariff.base.toJson(),
-      'perKm': tariff.perKm.toJson(),
+      'perKm': distanceTiers.first.perKm.toJson(),
       'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
+      'distanceTiers': _distanceTiersToJson(distanceTiers),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -77,6 +168,63 @@ class TariffFirestoreMapper {
       'lateCancellation': fees.lateCancellation.toJson(),
       'noShow': fees.noShow.toJson(),
     };
+  }
+
+  List<TariffDistanceTier> _mapDistanceTiers(Object? value) {
+    if (value is! List) {
+      return const [];
+    }
+    final parsed = <TariffDistanceTier>[];
+    for (final entry in value) {
+      if (entry is! Map) {
+        continue;
+      }
+      final map = Map<String, dynamic>.from(entry);
+      final start = map['startMetersInclusive'] as int?;
+      if (start == null) {
+        continue;
+      }
+      final end = map['endMetersExclusive'] as int?;
+      if (end != null && end <= start) {
+        continue;
+      }
+      try {
+        parsed.add(
+          TariffDistanceTier(
+            startMetersInclusive: start,
+            endMetersExclusive: end,
+            perKm: Money.fromJson(
+              map['perKm'],
+              fieldName: 'distanceTiers.perKm',
+            ),
+          ),
+        );
+      } catch (_) {
+        continue;
+      }
+    }
+    if (parsed.isEmpty) {
+      return const [];
+    }
+    parsed.sort(
+      (a, b) => a.startMetersInclusive.compareTo(b.startMetersInclusive),
+    );
+    return parsed;
+  }
+
+  List<Map<String, dynamic>> _distanceTiersToJson(
+    List<TariffDistanceTier> tiers,
+  ) {
+    return tiers
+        .map((tier) {
+          return {
+            'startMetersInclusive': tier.startMetersInclusive,
+            if (tier.endMetersExclusive != null)
+              'endMetersExclusive': tier.endMetersExclusive,
+            'perKm': tier.perKm.toJson(),
+          };
+        })
+        .toList(growable: false);
   }
 
   List<TariffMultiplierRule> _mapMultiplierRules(Object? value) {
@@ -134,9 +282,18 @@ class TariffFirestoreMapper {
 
   TariffTimeRange? _mapTimeRange(Object? value) {
     if (value is Map) {
-      final start = value['startMinutes'] as int?;
-      final end = value['endMinutes'] as int?;
-      if (start == null || end == null) {
+      final start = value['startMinutes'];
+      final end = value['endMinutes'];
+      if (start is! int || end is! int) {
+        return null;
+      }
+      if (start < 0 ||
+          start >= DayMinuteOverlapDetector.minutesPerDay ||
+          end < 0 ||
+          end >= DayMinuteOverlapDetector.minutesPerDay) {
+        return null;
+      }
+      if (start == end) {
         return null;
       }
       return TariffTimeRange(startMinutes: start, endMinutes: end);
@@ -199,9 +356,6 @@ class TariffFirestoreMapper {
     }
     if (value is DateTime) {
       return value;
-    }
-    if (value is String) {
-      return DateTime.tryParse(value);
     }
     return null;
   }

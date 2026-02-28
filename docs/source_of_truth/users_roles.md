@@ -10,13 +10,19 @@
 
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
+  Pode submeter avaliação de viagem concluída (write restrito de `rating` em `trips/{tripId}`).
+  No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
-- `manager`: operações administrativas restritas (especialmente suporte e operações de frota/driver).
+  Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
+- `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
 
 ## Regras de autenticação e autorização
 - Sessão via Firebase Auth.
+- Recuperação de palavra-passe no login usa confirmação genérica (`Se o email existir...`) para evitar enumeração de contas.
 - Firestore Rules aplicam autorização por papel e ownership.
+- Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
+- Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.
 - Navegação no app é role-based com redireção por destino autenticado.
 

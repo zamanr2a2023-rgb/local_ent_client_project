@@ -19,6 +19,7 @@ class AdminRepositoryImpl implements AdminRepository {
     final configPaths = <String>[
       'config/cancellation_policy_admin',
       'tariffs/admin_default',
+      'tariffs/public_default',
     ];
 
     for (final path in configPaths) {

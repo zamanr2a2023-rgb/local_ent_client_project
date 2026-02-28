@@ -5,6 +5,22 @@
 
 ## Entidades e contratos
 - Evento no app: `NotificationEvent` + `NotificationEventType`.
+- Evento de reminder de reserva recorrente:
+  - `data.type = "client.reservation_reminder"`
+  - `data.reservationId = <reservationId>`
+  - `data.recurrenceSeriesId = <seriesId>`
+  - `data.stage = "before" | "start"`
+  - `data.offsetMinutes` opcional quando `stage="before"`
+  - envio com `notification + data`.
+- Evento operacional para gestão de frota/trips sem motorista:
+  - `data.type = "ops.trip_unfulfilled"`
+  - `data.tripId = <tripId>`
+  - `data.unfulfilledReason = <reason>`
+  - `data.status = "NO_DRIVERS_AVAILABLE"`
+  - `reason` deve refletir causa operacional explícita (ex.: `no_locations_within_100km`, `nearby_drivers_busy`).
+- Evento administrativo agendado em `events/{eventId}` inclui:
+  - `reminderOffsetsMinutes` (`number[]`) com offsets em minutos antes de `scheduledAt`.
+  - `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`) para deduplicação por offset enviado.
 - Tokens FCM por utilizador em `users/{uid}/fcmTokens/{token}`.
 - Token inclui estado de ativação e `tokenExpiresAt` para limpeza automática.
 
@@ -13,11 +29,26 @@
 2. Token é registado/atualizado em Firestore.
 3. Backend envia notificações em eventos de viagem e eventos administrativos.
 4. Tokens expirados ou inválidos são limpos por rotina agendada.
+5. Reminder job de reservas recorrentes despacha lembretes por `nextReminderAt`.
 
 ## Regras de entrega e elegibilidade
 - Notificação depende de token ativo e não expirado.
 - Notificações são disparadas por eventos de negócio (atribuição, unfulfilled, reserva falhada, eventos admin).
+- Reminders de reservas recorrentes são elegíveis quando:
+  - `status in ["scheduled","pending","confirmed"]`
+  - `nextReminderAt` dentro da janela `now-2m .. now+1m`.
+- Quando a viagem transita para `NO_DRIVERS_AVAILABLE`, o backend envia alerta para todos os utilizadores com papel `manager`.
 - Falha de envio individual não deve interromper o fluxo operacional principal.
+- Reminders de eventos administrativos para motoristas (`targetType=driver|broadcast`) usam offsets por evento.
+- Normalização canónica de offsets:
+  - faixa válida: `1..180` minutos
+  - máximo: `5` offsets por evento
+  - ordenação descendente e valores únicos
+  - fallback: `[15]` quando ausente/inválido
+- Cálculo por bandas:
+  - para offsets `[60,30,15]`: `diff=50` envia `60`, `diff=20` envia `30`, `diff=10` envia `15`.
+  - `diff<=0` não envia reminder.
+  - offset já presente em `reminderSentAtByOffsetMinutes` não é reenviado.
 
 ## Regras de autorização
 - Cada utilizador só manipula os próprios tokens.
@@ -34,6 +65,7 @@
 - Utilizador sem tokens ativos no momento do evento.
 - Corrida entre dispatch e remoção TTL/manual de evento: updates de estado pós-envio devem tolerar `not-found`.
 - Reprocessamento/retry de trigger: cálculo de lembrete deve usar snapshot fresco do documento antes do envio.
+- Reexecução de scheduler/callable: dedupe é transacional por claim com lease/reclaim e marcações de envio no documento.
 
 ## Fora de escopo
 - Segmentação avançada por campanhas de marketing.
@@ -46,7 +78,10 @@
 - `lib/core/data/firebase/firebase_messaging_initializer.dart`
 - `lib/features/notifications/data/repositories/notification_token_repository_impl.dart`
 - `lib/features/notifications/domain/entities/notification_event_type.dart`
+- `lib/features/notifications/data/mappers/notification_event_mapper.dart`
+- `lib/features/notifications/presentation/widgets/notification_banner_listener.dart`
 - `functions/src/notifications/buildNotificationsFunctions.ts`
 - `functions/src/notifications/eventReminderEvaluator.ts`
+- `functions/src/reservations/buildRecurringReservationFunctions.ts`
 - `functions/src/trips/buildTripsFunctions.ts` (dispatch partilhado)
 - `functions/src/index.ts` (composition root/export surface)

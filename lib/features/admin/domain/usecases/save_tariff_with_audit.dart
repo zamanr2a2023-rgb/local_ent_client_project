@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../pricing/domain/entities/tariff.dart';
+import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/repositories/tariff_repository.dart';
 import '../entities/audit_action_type.dart';
@@ -30,8 +31,15 @@ class SaveTariffWithAudit {
       'A guardar tarifário ${tariff.id} com auditoria.',
       name: 'SaveTariffWithAudit',
     );
+    if (tariff.id != 'admin_default') {
+      throw ArgumentError('tariff.id');
+    }
     final existingTariff = await _tariffRepository.fetchTariff(tariff.id);
-    await _tariffRepository.upsertTariff(tariff);
+    if (existingTariff == null) {
+      await _tariffRepository.createTariff(tariff);
+    } else {
+      await _tariffRepository.upsertTariff(tariff);
+    }
     final entry = AuditEntryDraft(
       actionType: AuditActionType.tariffEdit,
       adminId: trimmedAdminId,
@@ -61,10 +69,25 @@ class SaveTariffWithAudit {
       'perKm': tariff.perKm.toJson(),
       'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
+      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
+      'distanceTiers': _mapDistanceTiers(tariff.resolvedDistanceTiers),
       'lateCancellation': tariff.penaltyFees.lateCancellation.toJson(),
       'noShow': tariff.penaltyFees.noShow.toJson(),
       'multiplierRules': _mapRules(tariff.multiplierRules),
     };
+  }
+
+  List<Map<String, dynamic>> _mapDistanceTiers(List<TariffDistanceTier> tiers) {
+    return tiers
+        .map((tier) {
+          return {
+            'startMetersInclusive': tier.startMetersInclusive,
+            if (tier.endMetersExclusive != null)
+              'endMetersExclusive': tier.endMetersExclusive,
+            'perKm': tier.perKm.toJson(),
+          };
+        })
+        .toList(growable: false);
   }
 
   List<Map<String, dynamic>> _mapRules(List<TariffMultiplierRule> rules) {

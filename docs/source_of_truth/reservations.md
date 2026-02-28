@@ -1,51 +1,102 @@
 # Source of Truth: Reservations
 
 ## Objetivo do domínio
-- Permitir planeamento antecipado de viagens e ativação operacional no dia/hora agendados.
+- Permitir planeamento antecipado de viagens, incluindo séries recorrentes semanais, e ativação operacional no dia/hora agendados.
 
 ## Entidades e contratos
-- Entidade: `Reservation` com `clientId`, `scheduledAt`, `pickup`, `destination`, `transportType`, `status`.
+- Entidade: `Reservation` (ocorrência) com `clientId`, `scheduledAt`, `pickup`, `destination`, `transportType`, `status`.
 - Estados: `scheduled`, `pending`, `confirmed`, `cancelled`, `failed`, `completed`.
+- Série recorrente: `reservationSeries/{seriesId}` com `clientId`, `name`, `timeZone`, `localTime`, `daysOfWeek`, `startDateLocal`, `endDateLocal`, `reminderOffsetsMinutes`, `notifyAtStart`, `status`.
+- Ocorrência recorrente em `reservations/{reservationId}`:
+  - `isRecurring`, `recurrenceSeriesId`, `recurrenceName`, `occurrenceKey`
+  - `recurrenceTimeZone`, `localDateKey`, `localTime`
+  - `recurrenceDaysOfWeek`, `recurrenceStartDateLocal`, `recurrenceEndDateLocal`
+  - `nextReminderAt`, `nextReminderStage`, `nextReminderOffsetMinutes`
+  - `reminderSentAtByOffsetMinutes`, `startReminderSentAt`
+  - `reminderClaim`, `lastReminderFailureAt`, `lastReminderFailureCode`
+- IDs determinísticos:
+  - `reservationId = ${seriesId}_${YYYYMMDD}`
+  - `occurrenceKey = YYYY-MM-DD` na timezone da série.
+
+## Contrato temporal e DST
+- Timezone canónica da v2: `Europe/Lisbon`.
+- Contrato temporal da série é local-first (`localTime`, `startDateLocal`, `endDateLocal`, `daysOfWeek`) com materialização UTC em `scheduledAt`.
+- Política DST:
+  - hora local inválida (salto da primavera): avança para o próximo minuto válido.
+  - hora local ambígua (outono): usa a primeira ocorrência local.
 
 ## Workflow canónico
-1. Cliente cria/edita reserva.
-2. Scheduler `activateReservationsForDay` procura reservas elegíveis na janela do dia.
-3. Sistema tenta converter reserva em viagem operacional.
-4. Reserva é marcada como `confirmed` quando ativada com sucesso.
-5. Em falha operacional, reserva é marcada como `failed` e pode gerar notificação ao cliente.
+1. Cliente cria série recorrente via callable `createRecurringReservationSeries`.
+2. Backend valida contrato semanal, gera ocorrências (até 90 dias) e grava em volume com `BulkWriter`.
+3. Cliente pode gerir a série via:
+   - `updateRecurringReservationSeries` (future-only)
+   - `cancelRecurringReservationSeries` (future-only em estados não finais).
+4. Reminder job minutely processa apenas ocorrências elegíveis por `nextReminderAt` em janela curta `now-2m .. now+1m`.
+5. Scheduler diário `activateReservationsForDay` mantém ativação operacional às `05:00` em `Europe/Lisbon`.
+6. Fluxo de viagem após ativação mantém o comportamento canónico existente.
+
+## Reminder pipeline (recorrência)
+- Orquestração por `nextReminderAt` (sem varrimento amplo por horas).
+- Claim atómico em transação:
+  - `reminderClaim = { claimId, claimedAt, leaseExpiresAt }`
+  - lease default: `3 minutos`, com reclaim após expiração (stale-claim recovery).
+- Envio ocorre fora da transação (idempotência garantida no documento).
+- Finalização:
+  - sucesso: marca `sentAt`, recalcula próximo reminder e limpa claim.
+  - falha: grava `lastReminderFailureAt`/`lastReminderFailureCode`, limpa claim e agenda retry com backoff controlado.
+
+## UX de seleção de destino (reserva)
+- O ecrã de destino da reserva reutiliza o mesmo fluxo de pesquisa manual do pedido imediato.
+- Antes de escrever, o cliente vê até `3` destinos recentes provenientes de viagens `completed`.
+- A lista não repete destinos com a mesma morada normalizada.
+- Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
 
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.
 - Reserva não deve gerar viagens duplicadas para o mesmo agendamento.
+- Série recorrente:
+  - frequência inicial suportada: semanal;
+  - limite máximo de horizonte: `90 dias`;
+  - `daysOfWeek` dentro de `1..7`;
+  - offsets de reminder canónicos: `1..180`, únicos, descendentes, máximo `5`, fallback `[30]`.
 
 ## Regras de autorização
 - Cliente gere as próprias reservas.
-- Operações de ativação/falha são server-side (scheduler/functions).
+- Criação/edição/cancelamento de série recorrente é backend-only (callables).
+- Campos operacionais de reminder são backend-only.
+- Operações de ativação/falha continuam server-side (scheduler/functions).
 - Admin tem capacidade de leitura/gestão operacional.
 
 ## Integrações e dependências
-- Firestore: `reservations`, `trips`, `tripEvents`, `audit`.
+- Firestore: `reservationSeries`, `reservations`, `trips`, `tripEvents`, `audit`.
 - Functions scheduler: `activateReservationsForDay`.
-- Notificações para falhas de ativação.
+- Functions scheduler minutely: `sendRecurringReservationReminders`.
+- Notificações para reminders e falhas de ativação.
 
 ## Estados de erro e edge cases
 - Sem localização válida de motoristas na janela de ativação.
 - Sem motorista/viatura elegível para a reserva.
 - Dados de reserva incompletos (`clientId`, `scheduledAt`, pickup/destination).
+- Falha de envio FCM não pode bloquear reminders futuros (claim com lease + retry).
+- Execução duplicada/paralela de scheduler/callables deve manter deduplicação atómica.
 
 ## Fora de escopo
 - Reagendamento automático inteligente em massa.
-- Gestão de recorrência complexa (semanal/mensal com exceções avançadas).
+- Recorrência mensal/anual e exceções avançadas de calendário.
 
 ## Desvios do baseline MVP
-- Nenhum desvio funcional intencional relevante identificado neste domínio.
+- Introdução de recorrência semanal server-side com série separada e ocorrências materializadas.
 
 ## Referências de implementação
 - `lib/features/trips/domain/entities/reservation.dart`
+- `lib/features/trips/domain/entities/reservation_recurrence_metadata.dart`
+- `lib/features/trips/domain/entities/reservation_recurring_series_draft.dart`
 - `lib/features/trips/domain/entities/reservation_status.dart`
 - `lib/features/trips/data/repositories/reservation_repository_impl.dart`
-- `functions/src/trips/buildTripsFunctions.ts` (job de ativação/falha)
+- `lib/features/client/presentation/providers/destination_step_provider.dart`
+- `functions/src/reservations/buildRecurringReservationFunctions.ts`
+- `functions/src/trips/buildTripsFunctions.ts` (ativação diária + composition)
 - `functions/src/reservations/buildReservationsJobs.ts`
 - `functions/src/schedules/buildSchedules.ts`
 - `functions/src/index.ts` (composition root/export surface)

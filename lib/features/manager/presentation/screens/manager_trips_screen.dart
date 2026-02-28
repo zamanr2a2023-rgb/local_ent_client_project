@@ -10,6 +10,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
 class ManagerTripsScreen extends ConsumerWidget {
@@ -121,12 +122,18 @@ class _PaginationFooter extends StatelessWidget {
 class _TripCard extends StatelessWidget {
   const _TripCard({required this.trip, required this.onTap});
 
+  static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
+      ManagerUnfulfilledReasonPresenter();
+
   final Trip trip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final clientSupport = trip.clientSupport;
+    final unfulfilledReason = trip.state == TripState.noDriversAvailable
+        ? _reasonPresenter.present(trip.unfulfilledReason)
+        : null;
     final supportContact = [
       if (clientSupport?.displayName.isNotEmpty ?? false)
         clientSupport!.displayName,
@@ -182,6 +189,22 @@ class _TripCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
+              ],
+              if (unfulfilledReason != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  'Motivo: ${unfulfilledReason.label}',
+                  style: AppTypography.bodySmall,
+                ),
+                if (unfulfilledReason.hasTechnicalCode) ...[
+                  const SizedBox(height: AppSpacing.s4),
+                  Text(
+                    'Código técnico: ${unfulfilledReason.technicalCode}',
+                    style: AppTypography.bodySmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ],
           ),

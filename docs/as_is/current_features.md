@@ -34,7 +34,7 @@
 - Gestão admin de ajustes e saldo.
 - Backend usa regra de limite com `LIMIT_EXCEEDED`.
 - Contrato principal em `money` (`amountMinor` + `currency`) nos fluxos críticos.
-- Existem campos/nomes legacy `*Cents` ainda ativos em partes de reporting e helpers internos.
+- Leitura de schema inválido em Firestore falha explicitamente (sem fallback de normalização).
 
 ### Notifications
 - Registo de token FCM em `users/{uid}/fcmTokens`.
@@ -51,9 +51,7 @@
 - Ação admin crítica: `adminDeleteUser`.
 
 ## Funcionalidades parciais, duplicadas ou com risco
-- Parte do domínio financeiro ainda lê/escreve `*Cents` em caminhos específicos.
-- Reporting continua a consumir campos legados em snapshots antigos.
-- Legacy naming (`*Cents`) permanece em alguns DTOs/helpers apesar do contrato canónico já estar em money.
+- `SM-015` (audit action type) permanece aberto como principal risco funcional transversal.
 
 ## Notas do snapshot
 - Snapshot atualizado após cleanup MVP v3 (PR1-PR3).

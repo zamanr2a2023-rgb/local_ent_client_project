@@ -11,6 +11,7 @@ import '../repositories/trip_repository.dart';
 import 'trip_metering_snapshot_write_policy.dart';
 import 'trip_extension_window_policy.dart';
 import '../usecases/transition_trip_state.dart';
+import '../../../pricing/domain/usecases/calculate_distance_tier_charge.dart';
 
 class TripMeteringTracker {
   TripMeteringTracker(this._tripRepository, this._transitionTripState);
@@ -23,6 +24,8 @@ class TripMeteringTracker {
   final TransitionTripState _transitionTripState;
   final TripMeteringSnapshotWritePolicy _snapshotWritePolicy =
       const TripMeteringSnapshotWritePolicy();
+  final CalculateDistanceTierCharge _calculateDistanceTierCharge =
+      const CalculateDistanceTierCharge();
 
   Timer? _tickTimer;
   Timer? _extensionTimer;
@@ -40,6 +43,7 @@ class TripMeteringTracker {
   DateTime? _lastPersistedSnapshotAt;
   bool _isPersisting = false;
   bool _isFinalizing = false;
+  bool _meteringWriteBlockedByPermissions = false;
 
   void handleTripUpdate({required Trip? trip, required String? actorId}) {
     if (trip == null) {
@@ -300,7 +304,7 @@ class TripMeteringTracker {
   }
 
   void _persistSnapshotSafely() {
-    if (_isPersisting) {
+    if (_isPersisting || _meteringWriteBlockedByPermissions) {
       return;
     }
     unawaited(_persistSnapshot());
@@ -363,13 +367,14 @@ class TripMeteringTracker {
         'Erro ao atualizar medição da viagem ${trip.id}: $error',
         name: 'TripMeteringTracker',
       );
+      _handleMeteringWriteFailure(error, trip.id);
     } finally {
       _isPersisting = false;
     }
   }
 
   void _persistFinalSnapshotIfNeeded(Trip trip) {
-    if (_isFinalizing) {
+    if (_isFinalizing || _meteringWriteBlockedByPermissions) {
       return;
     }
     final existing = trip.meteringSnapshot;
@@ -435,10 +440,34 @@ class TripMeteringTracker {
             'Erro ao persistir metering final ${trip.id}: $error',
             name: 'TripMeteringTracker',
           );
+          _handleMeteringWriteFailure(error, trip.id);
         })
         .whenComplete(() {
           _isFinalizing = false;
         });
+  }
+
+  void _handleMeteringWriteFailure(Object? error, String tripId) {
+    if (!_isPermissionDeniedError(error)) {
+      return;
+    }
+    if (_meteringWriteBlockedByPermissions) {
+      return;
+    }
+    _meteringWriteBlockedByPermissions = true;
+    developer.log(
+      'CRITICAL: writes de metering bloqueadas por regras para $tripId. '
+      'A desativar novas tentativas para evitar backlog local.',
+      name: 'TripMeteringTracker',
+      level: 1000,
+    );
+  }
+
+  bool _isPermissionDeniedError(Object? error) {
+    if (error == null) {
+      return false;
+    }
+    return error.toString().toLowerCase().contains('permission-denied');
   }
 
   int _computeWaitMinutes(DateTime now) {
@@ -517,7 +546,10 @@ class TripMeteringTracker {
   }) {
     final pricing = trip.pricingSnapshot;
     final base = pricing.baseMinor;
-    final perKm = (pricing.perKmMinor * totalDistanceKm).round();
+    final perKm = _calculateDistanceTierCharge(
+      totalMeters: (totalDistanceKm * 1000).round(),
+      tiers: pricing.resolvedDistanceTiers,
+    );
     final perMin = pricing.perMinuteMinor * totalTripMinutes;
     final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
     final penalties = 0;
@@ -571,6 +603,7 @@ class TripMeteringTracker {
     _lastPersistedSnapshotAt = null;
     _isPersisting = false;
     _isFinalizing = false;
+    _meteringWriteBlockedByPermissions = false;
   }
 
   void _cancelExtensionTimer() {

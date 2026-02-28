@@ -22,7 +22,13 @@
   "clientHomeTitle": "Área do cliente",
   "clientHomeHeadline": "Bem-vindo de volta.",
   "clientHomeBody": "Aqui encontrará as próximas viagens e o estado das reservas.",
-  "clientDashboardGreeting": "Olá.",
+  "clientDashboardGreeting": "Olá, {clientName}.",
+  "@clientDashboardGreeting": {
+    "placeholders": {
+      "clientName": {}
+    }
+  },
+  "clientDashboardGreetingFallbackName": "cliente",
   "clientDashboardBalanceLabel": "Saldo atual",
   "clientDashboardBalanceLoading": "A carregar saldo...",
   "clientDashboardBalanceEmpty": "Sem saldo registado.",
@@ -89,6 +95,7 @@
   "clientTripPickupConfirmLabel": "Confirmar recolha",
   "clientTripDestinationTitle": "Destino",
   "clientTripDestinationSearchLabel": "Para onde vamos?",
+  "clientTripRecentDestinationsTitle": "Destinos recentes",
   "clientTripDestinationEmptyMessage": "Introduz um destino para começar.",
   "clientTripDestinationConfirmLabel": "Confirmar destino",
   "clientTripTransportTitle": "Tipo de transporte",
@@ -413,22 +420,65 @@
   "adminTariffsDescription": "Defina preços, regras e ajustes sazonais.",
   "adminTariffsBaseSectionTitle": "Tarifas base",
   "adminTariffsBaseSectionDescription": "Defina os valores base cobrados na viagem.",
-  "adminTariffsBaseFeeLabel": "Preço base (cêntimos)",
-  "adminTariffsPerKmFeeLabel": "Preço por km (cêntimos)",
-  "adminTariffsPerMinFeeLabel": "Preço por minuto (cêntimos)",
-  "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera (cêntimos)",
+  "adminTariffsBaseFeeLabel": "Preço mínimo da viagem",
+  "adminTariffsDistanceTiersSectionTitle": "Faixas de preço por km",
+  "adminTariffsDistanceTiersSectionDescription": "Configure entre 1 e 5 faixas contínuas. O fim da última faixa é aberto.",
+  "adminTariffsDistanceTierCountLabel": "Número de faixas",
+  "adminTariffsDistanceTierEndKmLabel": "Fim da faixa (km)",
+  "adminTariffsDistanceTierLabel": "Faixa {index}",
+  "@adminTariffsDistanceTierLabel": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "adminTariffsDistanceTierStartHint": "Início da faixa: {startKm} km",
+  "@adminTariffsDistanceTierStartHint": {
+    "placeholders": {
+      "startKm": {}
+    }
+  },
+  "adminTariffsDistanceTierOpenRange": "Faixa aberta a partir de {startKm} km",
+  "@adminTariffsDistanceTierOpenRange": {
+    "placeholders": {
+      "startKm": {}
+    }
+  },
+  "adminTariffsPerKmFeeLabel": "Preço por km",
+  "adminTariffsPerMinFeeLabel": "Preço por minuto",
+  "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera",
   "adminTariffsPenaltySectionTitle": "Taxas de penalização",
   "adminTariffsPenaltySectionDescription": "Configure taxas para cancelamentos e faltas.",
-  "adminTariffsPenaltyLateCancellationLabel": "Cancelamento tardio (cêntimos)",
-  "adminTariffsPenaltyNoShowLabel": "Não comparência (cêntimos)",
+  "adminTariffsPenaltyLateCancellationLabel": "Cancelamento tardio",
+  "adminTariffsPenaltyNoShowLabel": "Não comparência",
+  "adminTariffsCurrencyMismatchError": "Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.",
   "adminTariffsMultiplierSectionTitle": "Multiplicadores dinâmicos",
-  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem.",
+  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
   "adminTariffsDayOfWeekMultiplierTitle": "Por dia da semana",
   "adminTariffsDayOfWeekMultiplierLabel": "Multiplicador",
   "adminTariffsTimeRangeMultiplierTitle": "Por faixa horária",
   "adminTariffsTimeRangeStartLabel": "Hora de início",
   "adminTariffsTimeRangeEndLabel": "Hora de fim",
   "adminTariffsTimeRangeMultiplierLabel": "Multiplicador",
+  "adminTariffsTimeRangeEmpty": "Sem períodos horários definidos.",
+  "adminTariffsTimeRangeAddPeriod": "Adicionar período",
+  "adminTariffsTimeRangeRemovePeriod": "Remover",
+  "adminTariffsTimeRangePeriodLabel": "Período {index}",
+  "@adminTariffsTimeRangePeriodLabel": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "adminTariffsTimeRangeMaxPeriodsError": "Só pode definir até 5 períodos horários.",
+  "adminTariffsTimeRangeLegacyOverflowError": "Existem mais de {maxPeriods} períodos guardados. Remova períodos para guardar.",
+  "@adminTariffsTimeRangeLegacyOverflowError": {
+    "placeholders": {
+      "maxPeriods": {}
+    }
+  },
+  "adminTariffsTimeRangeMissingPeriodsError": "Adicione pelo menos um período horário.",
+  "adminTariffsTimeRangeInvalidPeriodError": "Defina horas válidas (início e fim diferentes).",
+  "adminTariffsTimeRangeInvalidMultiplierError": "Multiplicador inválido. Use um valor entre 0,50 e 3,00.",
+  "adminTariffsTimeRangeOverlapError": "Os períodos horários não podem sobrepor-se.",
   "adminTariffsHolidayMultiplierTitle": "Feriados",
   "adminTariffsHolidayMultiplierLabel": "Multiplicador",
   "adminTariffsHolidayEmpty": "Sem feriados definidos.",
@@ -523,6 +573,7 @@
   "adminAuditFieldPerKm": "Preço por km",
   "adminAuditFieldPerMinute": "Preço por minuto",
   "adminAuditFieldPerWaitMinute": "Preço por minuto de espera",
+  "adminAuditFieldDistanceTiers": "Faixas de preço por km",
   "adminAuditFieldLateCancellation": "Penalização por cancelamento tardio",
   "adminAuditFieldNoShow": "Penalização por não comparência",
   "adminAuditFieldMultiplierRules": "Regras de multiplicador",
@@ -558,6 +609,9 @@
   "settingsSignOutLoading": "A terminar sessão...",
   "settingsSignOutError": "Não foi possível terminar sessão. Tente novamente.",
   "settingsDeveloperSection": "Ferramentas de desenvolvimento",
+  "settingsDriverLocationSimulationTitle": "Simulação de localização (demo)",
+  "settingsDriverLocationSimulationDescription": "Disponível apenas em ambiente de desenvolvimento. No dispositivo do motorista, publica movimento simulado em direção à recolha na viagem ativa, sem marcar chegada automaticamente.",
+  "settingsDriverLocationSimulationSwitchLabel": "Simular movimento do motorista",
   "settingsResetOnboarding": "Repor onboarding",
   "settingsResetDone": "Onboarding reposto.",
   "loginTitle": "Iniciar sessão",
@@ -576,6 +630,7 @@
   "forgotPasswordLoading": "A enviar pedido de reposição...",
   "forgotPasswordErrorMissingEmail": "Indique o seu email para continuar.",
   "forgotPasswordErrorGeneric": "Não foi possível enviar o pedido. Tente novamente.",
+  "forgotPasswordRequestSentNotice": "Se o email existir, enviámos um link para repor a palavra-passe.",
   "clientTripCurrentTitle": "Viagem em curso",
   "clientTripCurrentEmptyTitle": "Sem viagem ativa",
   "clientTripCurrentEmptyDescription": "Assim que iniciares uma viagem, vais poder acompanhá-la aqui.",
@@ -680,9 +735,18 @@
   "adminReportsTypeDriver": "Por motorista",
   "adminReportsTypeVehicle": "Por veículo",
   "adminReportsTypePeriod": "Por período",
+  "adminReportsDebtFilterLabel": "Estado de dívida",
+  "adminReportsDebtFilterAll": "Todos",
+  "adminReportsDebtFilterWithDebt": "Com dívida",
+  "adminReportsDebtFilterWithoutDebt": "Sem dívida",
   "adminReportsDateRangeLabel": "Intervalo de datas",
   "adminReportsDateRangeConfirm": "Aplicar",
   "adminReportsDateRangeCancel": "Cancelar",
+  "adminReportsDriverSearchLabel": "Filtrar por motorista",
+  "adminReportsDriverSearchHint": "Nome do motorista",
+  "adminReportsVehicleSearchLabel": "Filtrar por viatura",
+  "adminReportsVehicleSearchHint": "Modelo ou matrícula",
+  "adminReportsContextualFiltersHint": "Alguns filtros são ocultados consoante o tipo de relatório selecionado.",
   "adminReportsResultsTitle": "Resultados",
   "adminReportsExportAction": "Exportar CSV",
   "adminReportsExportDialogTitle": "Exportação CSV",
@@ -716,6 +780,28 @@
   "notificationClientTripUnfulfilledBody": "Não foi possível concluir a viagem.",
   "notificationClientTripCompletedTitle": "Viagem concluída",
   "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
+  "notificationClientReservationReminderTitle": "Lembrete de reserva",
+  "notificationClientReservationReminderBeforeBody": "A reserva {seriesName} começa em {minutes} minutos.",
+  "@notificationClientReservationReminderBeforeBody": {
+    "placeholders": {
+      "seriesName": {},
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationClientReservationReminderStartBody": "A reserva {seriesName} começa agora.",
+  "@notificationClientReservationReminderStartBody": {
+    "placeholders": {
+      "seriesName": {}
+    }
+  },
+  "notificationClientReservationReminderGenericBody": "A reserva {seriesName} está prestes a começar.",
+  "@notificationClientReservationReminderGenericBody": {
+    "placeholders": {
+      "seriesName": {}
+    }
+  },
   "notificationGenericTitle": "Atualização da viagem",
   "notificationGenericBody": "Existe uma atualização na sua viagem.",
   "connectivityOfflineTitle": "Sem ligação à internet.",
@@ -800,6 +886,30 @@
   "adminEventsTitleLabel": "Título",
   "adminEventsMessageLabel": "Mensagem",
   "adminEventsScheduleLabel": "Agendar envio",
+  "adminEventsRemindersLabel": "Lembretes antes do evento",
+  "adminEventsRemindersHint": "Adicione entre 1 e 5 tempos (minutos) antes da hora agendada.",
+  "adminEventsReminderInputLabel": "Minutos antes",
+  "adminEventsReminderAddAction": "Adicionar",
+  "adminEventsReminderDuplicateOffset": "Este tempo já foi adicionado.",
+  "adminEventsReminderMaxOffsets": "Pode definir no máximo {count} lembretes por evento.",
+  "@adminEventsReminderMaxOffsets": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "adminEventsReminderInvalidRange": "Introduza um valor entre {min} e {max} minutos.",
+  "@adminEventsReminderInvalidRange": {
+    "placeholders": {
+      "min": {},
+      "max": {}
+    }
+  },
+  "adminEventsReminderOffsetChip": "{minutes} min",
+  "@adminEventsReminderOffsetChip": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "adminEventsSubmitLabel": "Enviar alerta",
   "adminEventsLoadingDrivers": "A carregar motoristas...",
   "adminEventsDriversLoadError": "Não foi possível carregar os motoristas.",
@@ -854,5 +964,129 @@
   "adminTransportTypesMissingFieldsError": "Preencha os campos obrigatórios.",
   "adminTransportTypesRequestFailedError": "Não foi possível guardar. Tente novamente.",
   "adminTransportTypesCreateSuccess": "Tipo criado com sucesso.",
+  "clientPostChargeExtensionActionErrorSnack": "Não foi possível atualizar o prolongamento. Tenta novamente.",
+  "clientPostChargeExtensionRequestSubmittedSnack": "Pedido de prolongamento enviado ao motorista.",
+  "clientPostChargeExtensionClosedSnack": "Prolongamento encerrado.",
+  "clientPostChargeExtensionEndEarlySubmittedSnack": "Pedido de término enviado. A aplicar cobrança.",
+  "clientPostChargeExtensionCardTitle": "Prolongamento após cobrança",
+  "clientPostChargeExtensionSyncErrorDescription": "Não foi possível sincronizar o estado do prolongamento.",
+  "clientPostChargeExtensionUpdating": "A atualizar prolongamento…",
+  "clientPostChargeExtensionClientPromptDescription": "A viagem já foi cobrada. Queres prolongar por mais tempo?",
+  "clientPostChargeExtensionPresetMinutes": "{minutes} min",
+  "@clientPostChargeExtensionPresetMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientPostChargeExtensionCustomDurationAction": "Outro tempo",
+  "clientPostChargeExtensionCloseAction": "Não prolongar",
+  "clientPostChargeExtensionDriverPendingRequested": "Pedido enviado ao motorista.",
+  "clientPostChargeExtensionDriverPendingRequestedWithMinutes": "Pedido enviado ao motorista para {minutes} minutos.",
+  "@clientPostChargeExtensionDriverPendingRequestedWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientPostChargeExtensionDriverPendingCountdownPrefix": "Resposta em",
+  "clientPostChargeExtensionCountdownExpiring": "A expirar…",
+  "clientPostChargeExtensionCancelRequestAction": "Cancelar pedido",
+  "clientPostChargeExtensionActiveDescription": "Prolongamento ativo.",
+  "clientPostChargeExtensionActiveDescriptionWithMinutes": "Prolongamento ativo ({minutes} min).",
+  "@clientPostChargeExtensionActiveDescriptionWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientPostChargeExtensionDriverBusyHint": "O motorista fica indisponível para novas viagens durante este ciclo.",
+  "clientPostChargeExtensionActiveCountdownPrefix": "Termina em",
+  "clientPostChargeExtensionCountdownClosingCycle": "A fechar ciclo…",
+  "clientPostChargeExtensionEndNowAction": "Terminar agora",
+  "clientPostChargeExtensionChargeApplyingDescription": "A aplicar cobrança do prolongamento. Aguarda um momento.",
+  "clientPostChargeExtensionClosedDescription": "O prolongamento foi encerrado.",
+  "clientPostChargeExtensionStatusClientPrompt": "Escolha do cliente",
+  "clientPostChargeExtensionStatusDriverPending": "À espera do motorista",
+  "clientPostChargeExtensionStatusActive": "Ativo",
+  "clientPostChargeExtensionStatusChargeApplying": "A cobrar",
+  "clientPostChargeExtensionStatusClosed": "Encerrado",
+  "clientPostChargeExtensionCustomDialogTitle": "Outro tempo",
+  "clientPostChargeExtensionCustomDialogFieldLabel": "Minutos",
+  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 5 e 60",
+  "clientPostChargeExtensionCustomDialogCancel": "Cancelar",
+  "clientPostChargeExtensionCustomDialogSubmit": "Pedir",
+  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 5 e 60 minutos.",
+  "clientPostChargeExtensionLastChargeSummary": "Último ciclo cobrado: {amountLabel} · {billedMinutes} min faturados.",
+  "@clientPostChargeExtensionLastChargeSummary": {
+    "placeholders": {
+      "amountLabel": {},
+      "billedMinutes": {}
+    }
+  },
+  "driverPostChargeExtensionActionErrorSnack": "Não foi possível responder ao prolongamento. Tenta novamente.",
+  "driverPostChargeExtensionAcceptedSnack": "Prolongamento aceite.",
+  "driverPostChargeExtensionDeclinedSnack": "Prolongamento recusado.",
+  "driverPostChargeExtensionSyncError": "Não foi possível sincronizar o prolongamento pós-cobrança.",
+  "driverPostChargeExtensionCardTitle": "Prolongamento pós-cobrança",
+  "driverPostChargeExtensionUpdating": "A atualizar resposta…",
+  "driverPostChargeExtensionPendingDescription": "O cliente pediu prolongamento.",
+  "driverPostChargeExtensionPendingDescriptionWithMinutes": "O cliente pediu prolongamento por {minutes} minutos.",
+  "@driverPostChargeExtensionPendingDescriptionWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "driverPostChargeExtensionPendingCountdownPrefix": "Responder em",
+  "driverPostChargeExtensionCountdownExpiring": "A expirar…",
+  "driverPostChargeExtensionDeclineAction": "Recusar",
+  "driverPostChargeExtensionAcceptAction": "Aceitar",
+  "driverPostChargeExtensionActiveDescription": "Prolongamento ativo. Continuas indisponível para novas viagens.",
+  "driverPostChargeExtensionActiveDescriptionWithMinutes": "Prolongamento ativo por {minutes} minutos. Continuas indisponível para novas viagens.",
+  "@driverPostChargeExtensionActiveDescriptionWithMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "driverPostChargeExtensionActiveCountdownPrefix": "Termina em",
+  "driverPostChargeExtensionCountdownClosingCycle": "A fechar ciclo…",
+  "driverPostChargeExtensionChargeApplyingDescription": "A finalizar o ciclo e a aplicar cobrança ao cliente.",
+  "driverPostChargeExtensionClientPromptDescription": "À espera da decisão do cliente para novo prolongamento.",
+  "driverPostChargeExtensionClosedDescription": "Prolongamento encerrado.",
+  "driverPostChargeExtensionStatusClientPrompt": "Cliente",
+  "driverPostChargeExtensionStatusDriverPending": "Pedido pendente",
+  "driverPostChargeExtensionStatusActive": "Ativo",
+  "driverPostChargeExtensionStatusChargeApplying": "A cobrar",
+  "driverPostChargeExtensionStatusClosed": "Encerrado",
+  "clientPostChargeExtensionClosedFallback": "O prolongamento foi atualizado.",
+  "driverPostChargeExtensionClosedFallback": "O prolongamento pós-cobrança foi atualizado.",
+  "clientPostChargeExtensionTerminalSyncFallback": "O prolongamento foi encerrado ou atualizado. Verifica o estado mais recente.",
+  "driverPostChargeExtensionTerminalSyncFallback": "O prolongamento pós-cobrança foi encerrado ou atualizado. Verifica o estado mais recente.",
+  "clientPostChargeExtensionClosedReasonClientClosed": "Prolongamento encerrado a teu pedido.",
+  "clientPostChargeExtensionClosedReasonDeclinedByDriver": "O motorista recusou o prolongamento.",
+  "clientPostChargeExtensionClosedReasonDriverUnavailable": "O motorista ficou indisponível para prolongar a viagem.",
+  "clientPostChargeExtensionClosedReasonDriverNoResponseTimeout": "O motorista não respondeu a tempo ao pedido de prolongamento.",
+  "clientPostChargeExtensionClosedReasonChargeFailed": "Não foi possível cobrar o prolongamento.",
+  "clientPostChargeExtensionClosedReasonMaxCycles": "Atingiste o número máximo de prolongamentos para esta viagem.",
+  "driverPostChargeExtensionClosedReasonClientClosed": "O cliente decidiu não continuar com o prolongamento.",
+  "driverPostChargeExtensionClosedReasonDeclinedByDriver": "Recusaste o pedido de prolongamento.",
+  "driverPostChargeExtensionClosedReasonDriverUnavailable": "O prolongamento foi encerrado porque o motorista estava indisponível.",
+  "driverPostChargeExtensionClosedReasonDriverNoResponseTimeout": "O pedido de prolongamento expirou por falta de resposta do motorista.",
+  "driverPostChargeExtensionClosedReasonChargeFailed": "O prolongamento foi encerrado porque a cobrança falhou.",
+  "driverPostChargeExtensionClosedReasonMaxCycles": "O prolongamento foi encerrado por atingir o limite de ciclos.",
+  "postChargeExtensionErrorCodeCreditLimit": "Limite de crédito excedido para cobrar o prolongamento.",
+  "postChargeExtensionErrorCodeInvalidState": "O prolongamento já não estava num estado válido.",
+  "postChargeExtensionErrorCodeNotOwner": "A ação não pertence ao utilizador autenticado.",
+  "postChargeExtensionErrorCodeRoleMismatch": "O perfil autenticado não tem permissão para esta ação.",
+  "postChargeExtensionErrorCodeAlreadyProcessed": "A ação já tinha sido processada.",
+  "postChargeExtensionErrorCodeDurationOutOfRange": "A duração pedida está fora do intervalo permitido.",
+  "postChargeExtensionErrorCodeDriverUnavailable": "O motorista ficou indisponível.",
+  "postChargeExtensionErrorCodeDriverNoResponseTimeout": "O tempo para resposta do motorista expirou.",
+  "postChargeExtensionErrorCodePaymentInternal": "Ocorreu um erro interno ao aplicar a cobrança.",
+  "postChargeExtensionErrorCodeValidationFailed": "Os dados do prolongamento falharam validação.",
+  "driverPostChargeExtensionDriverStatusLoading": "A sincronizar estado do motorista…",
+  "driverPostChargeExtensionDriverStatusError": "Estado do motorista indisponível.",
+  "driverPostChargeExtensionDriverStatusAvailable": "Estado do motorista: disponível.",
+  "driverPostChargeExtensionDriverStatusBusyThisTrip": "Estado do motorista: ocupado neste prolongamento.",
+  "driverPostChargeExtensionDriverStatusBusyOtherTrip": "Estado do motorista: ocupado noutro serviço.",
+  "driverPostChargeExtensionAcceptBlockedBusyOtherTripHint": "Atualiza o estado antes de aceitar. Se continuar ocupado noutro serviço, o pedido será recusado.",
+  "driverPostChargeExtensionRefreshDriverStatusAction": "Atualizar estado",
   "retryAction": "Tentar novamente"
 }

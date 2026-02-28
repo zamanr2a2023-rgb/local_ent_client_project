@@ -38,6 +38,7 @@ class AppRoutes {
   static const String managerHome = '/manager/home';
   static const String managerTrips = '/manager/trips';
   static const String managerDrivers = '/manager/drivers';
+  static const String managerReports = '/manager/reports';
 
   static const String onboarding = '/onboarding';
   static const String welcome = '/welcome';

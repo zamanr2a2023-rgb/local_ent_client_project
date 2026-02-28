@@ -233,10 +233,26 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     late StreamSubscription<List<_DriverAvailabilitySnapshot>>
     statusSubscription;
 
+    void forwardError(
+      Object error,
+      StackTrace stackTrace, {
+      required String source,
+    }) {
+      developer.log(
+        'CRITICAL: erro no stream combinado de utilizadores (fonte=$source): '
+        '$error',
+        name: 'AdminUsersRepositoryImpl',
+        stackTrace: stackTrace,
+        level: 1000,
+      );
+      if (!controller.isClosed) {
+        controller.addError(error, stackTrace);
+      }
+    }
+
     void emit() {
       final merged = users.map((user) {
         final status = statuses[user.id];
-        final availability = status?.availabilityEnabled ?? status?.isAvailable;
         return AdminUser(
           id: user.id,
           name: user.name,
@@ -246,7 +262,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
           email: user.email,
           photoUrl: user.photoUrl,
           driverAvailability: user.role == ProfileRole.driver
-              ? availability
+              ? status?.availabilityEnabled
               : null,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
@@ -256,14 +272,26 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
     }
 
     controller.onListen = () {
-      usersSubscription = usersStream.listen((event) {
-        users = event;
-        emit();
-      });
-      statusSubscription = statusStream.listen((event) {
-        statuses = {for (final snapshot in event) snapshot.driverId: snapshot};
-        emit();
-      });
+      usersSubscription = usersStream.listen(
+        (event) {
+          users = event;
+          emit();
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          forwardError(error, stackTrace, source: 'users');
+        },
+      );
+      statusSubscription = statusStream.listen(
+        (event) {
+          statuses = {
+            for (final snapshot in event) snapshot.driverId: snapshot,
+          };
+          emit();
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          forwardError(error, stackTrace, source: 'driverStatus');
+        },
+      );
     };
 
     controller.onCancel = () async {
@@ -281,8 +309,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   ) {
     return _DriverAvailabilitySnapshot(
       driverId: id,
-      availabilityEnabled: json['availabilityEnabled'] as bool?,
-      isAvailable: json['isAvailable'] as bool?,
+      availabilityEnabled: json['availabilityEnabled'] as bool,
     );
   }
 
@@ -293,6 +320,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       await _firestoreService.setDocument<Map<String, dynamic>>(
         path: 'driverStatus/${update.id}',
         value: <String, dynamic>{
+          'isActive': false,
           'availabilityEnabled': false,
           'isAvailable': false,
           'updatedAt': FieldValue.serverTimestamp(),
@@ -306,6 +334,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
       return;
     }
     final statusPayload = <String, dynamic>{
+      'isActive': update.isActive,
       'availabilityEnabled': availability,
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -347,10 +376,8 @@ class _DriverAvailabilitySnapshot {
   const _DriverAvailabilitySnapshot({
     required this.driverId,
     required this.availabilityEnabled,
-    required this.isAvailable,
   });
 
   final String driverId;
-  final bool? availabilityEnabled;
-  final bool? isAvailable;
+  final bool availabilityEnabled;
 }

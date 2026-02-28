@@ -1,12 +1,18 @@
 import 'dart:developer' as developer;
 import 'dart:math' as math;
 
+import '../../../pricing/domain/usecases/calculate_distance_tier_charge.dart';
 import '../entities/trip.dart';
 import '../entities/trip_receipt.dart';
 import '../entities/trip_surcharge_status.dart';
 
 class BuildTripReceipt {
-  const BuildTripReceipt();
+  const BuildTripReceipt({
+    CalculateDistanceTierCharge calculateDistanceTierCharge =
+        const CalculateDistanceTierCharge(),
+  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge;
+
+  final CalculateDistanceTierCharge _calculateDistanceTierCharge;
 
   TripReceipt call(Trip trip) {
     final storedReceipt = trip.receipt;
@@ -19,7 +25,10 @@ class BuildTripReceipt {
     final totalMinutes = metering.totalMinutes;
     final totalWaitMinutes = metering.totalWaitMinutes;
     final baseMinor = pricing.baseMinor;
-    final distanceChargeMinor = (pricing.perKmMinor * totalDistanceKm).round();
+    final distanceChargeMinor = _calculateDistanceTierCharge(
+      totalMeters: (totalDistanceKm * 1000).round(),
+      tiers: pricing.resolvedDistanceTiers,
+    );
     final timeChargeMinor = pricing.perMinuteMinor * totalMinutes;
     final waitChargeMinor = pricing.perWaitMinuteMinor * totalWaitMinutes;
     final penaltiesMinor = trip.cancellationInfo?.feeMinor ?? 0;

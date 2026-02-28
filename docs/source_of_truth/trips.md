@@ -14,7 +14,7 @@
 - `driverArrived`
 - `inTrip`
 - `arrivedDestination`
-- `extensionWindow`
+- `extensionWindow` (legado; fluxo de produto ativo usa `postChargeExtension`)
 - `completed`
 - `chargeApplied`
 - `cancelledByClient`
@@ -47,9 +47,22 @@
 - Ordenação preservada: `createdAt desc`.
 - Cursor de paginação é aplicado com `startAfterDocument(lastDoc)` no repositório de dados.
 
+## Sugestões de destino no pedido imediato
+- Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
+- Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
+- Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
+- Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
+
+## Repetição rápida de pedido
+- Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
+- Quando a viagem entra em `driverDeclined` no ecrã de espera, a UI expõe a ação `Pedir novamente`.
+- Em ambos os casos, o fluxo rápido reaproveita `pickup` e `destination` da viagem anterior no `tripDraft`.
+- O tipo de transporte é selecionado no passo de transporte para garantir multiplicador e pricing consistentes com o catálogo ativo.
+
 ## Contratos críticos (callables)
 - `requestTrip`:
   - exige `tripData.pricingSnapshot.estimatedTotal: Money`.
+  - aceita `tripData.pricingSnapshot.distanceTiers` (faixas em metros) e persiste no snapshot da viagem.
 - `cancelTrip`:
   - exige `fee: Money`.
   - `feeMinor` é rejeitado.
@@ -65,23 +78,66 @@
   - Endpoints com guard explícito de eventos processados:
     - `transitionTripState`, `cancelTrip`, `requestTripExtension`, `respondTripExtension`.
     - `handleTripFinancialAction` para `propose_surcharge` e `respond_surcharge`.
-    - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
+  - `handleTripFinancialAction` para `retry_payment` reutiliza resposta previamente processada por `idempotencyKey` e grava audit com docId determinístico por chave.
+
+## Regras de escrita/leitura do cliente e motorista em Firestore
+- `trips/{tripId}`:
+  - cliente **não** pode alterar estado operacional da viagem por write direto;
+  - cliente pode submeter avaliação (`rating`) por update direto **apenas uma vez** quando a viagem está em `completed` ou `chargeApplied`;
+  - update permitido limita campos alterados a `rating`.
+  - motorista pode atualizar apenas `meteringSnapshot` por write direto quando é o motorista atribuído e o estado da viagem está entre `driverArrived` e `chargeApplied`;
+  - write de `meteringSnapshot` não pode alterar outros campos do documento.
+- `trips/{tripId}/driverContactSnapshots/{snapshotId}`:
+  - leitura permitida para participantes da viagem (`client`/`driver`) e operações (`manager`/`admin`);
+  - escrita reservada a `admin`;
+  - snapshot é criado/atualizado automaticamente pelo backend quando há atribuição inicial de motorista, reatribuição (`driverDeclined`) e ativação de reserva para viagem;
+  - `snapshotId` canónico é o próprio `tripId`.
 
 ## Persistência financeira ativa
 - `trips.finalCost` é `Money`.
 - `trips.cancellation.fee` é `Money`.
 - `trips.manualSurcharge.amount` é `Money`.
 - `balance_adjustments.delta` é `Money`.
+- `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
+- `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
+- `trips.pricingSnapshot.extensionPerMinute` é persistido para congelar o preço/minuto da extensão pós-cobrança.
+- Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
+  - `trip_{tripId}_extension_{cycleIndex}`.
+
+## Sub-workflow de extensão pós-cobrança (`postChargeExtension`)
+- A extensão repetível após a cobrança principal é modelada em `trips/{tripId}.postChargeExtension` (não altera `TripState` canónico).
+- O fluxo só é elegível quando a viagem está em `CHARGE_APPLIED`.
+- Estados canónicos do sub-workflow:
+  - `clientPrompt`
+  - `driverPending`
+  - `active`
+  - `chargeApplying`
+  - `closed`
+- Campos canónicos mínimos:
+  - `schemaVersion`, `isActive`, `status`, `maxCycles`, `completedCyclesCount`, `nextActionAt`, `currentCycle`, `history`, `closedReason`, `lastErrorCode`, `createdAt`, `updatedAt`.
+- Regras:
+  - `cycleIndex` é `1-based`;
+  - `maxCycles` default `6`;
+  - `driverPending` timeout default `60s`;
+  - o motorista só fica `busy/currentTripId` após aceitar;
+  - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
+  - idempotência é obrigatória (callables + scheduler assumem `at least once`);
+  - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;
+  - scheduler (`1/min`) processa timeouts por query:
+    - `postChargeExtension.status == X`
+    - `postChargeExtension.nextActionAt <= now`
+    - `orderBy(postChargeExtension.nextActionAt)`.
 
 ## Autoridade de decisão
 - Backend é autoridade em elegibilidade e débito.
 - Pre-check no cliente é apenas informativo.
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
+- Cobrança final usa sempre o `pricingSnapshot` da viagem (não a tarifa corrente) para evitar drift após alterações de tarifário.
 
 ## Runtime de Callables (custos/latência)
 - Endpoints críticos e não críticos usam `minInstances: 0` para eliminar custo base reservado:
   - críticos: `requestTrip`, `transitionTripState`, `cancelTrip`.
-  - não críticos: `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `handleTripFinancialAction`.
+  - não críticos: `retryTripPayment`, `requestTripExtension`, `respondTripExtension`, `closeTripExtensionFlow`, `endTripExtensionEarly`, `handleTripFinancialAction`.
 - O tiering mantém-se por organização/configuração, mas sem reserva mínima ativa.
 - `concurrency` mantém-se em `40` para ambos os perfis; rollout deve ser faseado com monitorização de p95.
 
@@ -90,6 +146,24 @@
 - Moeda é obrigatória e validada em paths críticos.
 - Operações entre moedas diferentes falham explicitamente.
 - A classificação de fase (`TripPhase`) é a única fonte para decisões de "ativo vs não ativo" em listeners e UI.
+- Sempre que uma viagem entra em `NO_DRIVERS_AVAILABLE`, o backend:
+  - persiste o estado final em `trips/{tripId}`;
+  - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
+  - dispara alerta operacional para utilizadores com papel `manager`.
+- A seleção de motorista em `REQUESTED`/reassign:
+  - tenta raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`);
+  - se não houver elegíveis num raio, expande para o próximo;
+  - no esgotamento, grava `unfulfilledReason` explícito (ex.: `no_locations_within_100km`, `no_available_drivers_near_pickup_within_100km`, `no_vehicle_assignment_for_nearby_drivers`, `nearby_drivers_busy`).
+
+## Observabilidade operacional de recusa de motorista
+- A recusa do motorista é canonicamente representada por evento `tripEvents` com `toState=driverDeclined`.
+- Admin e manager consultam essas recusas no detalhe operacional da viagem (timeline operacional).
+- A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
+- Quando a viagem entra em `NO_DRIVERS_AVAILABLE`, a UI operacional de `manager` deve exibir `unfulfilledReason` em formato legível (pt-PT) com código técnico visível para diagnóstico.
+
+## Timeline do cliente
+- A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
+- Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`
@@ -98,3 +172,4 @@
 - `functions/src/trips/buildTripsFunctions.ts`
 - `lib/features/trips/data/repositories/trip_repository_impl.dart`
 - `lib/features/trips/domain/usecases/derive_trip_phase.dart`
+- `lib/features/trips/domain/usecases/get_recent_client_completed_destinations.dart`

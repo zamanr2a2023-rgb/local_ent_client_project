@@ -16,10 +16,10 @@ class UserProfileFirestoreMapper {
     return UserProfile(
       uid: uid,
       role: role,
-      name: json['name'] as String? ?? '',
-      phone: json['phone'] as String? ?? '',
+      name: json['name'] as String,
+      phone: json['phone'] as String,
       photoUrl: json['photoUrl'] as String?,
-      isActive: json['isActive'] as bool? ?? false,
+      isActive: json['isActive'] as bool,
       discountPercentGlobal: (json['discountPercentGlobal'] as num?)
           ?.toDouble(),
       discountPercentByTime: (json['discountPercentByTime'] as num?)
@@ -98,9 +98,6 @@ class UserProfileFirestoreMapper {
     }
     if (value is DateTime) {
       return value;
-    }
-    if (value is String) {
-      return DateTime.parse(value);
     }
     return null;
   }

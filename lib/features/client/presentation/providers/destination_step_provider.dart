@@ -3,6 +3,10 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../auth/application/providers/auth_domain_providers.dart';
+import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/domain/usecases/get_recent_client_completed_destinations.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 import '../../application/providers/client_domain_providers.dart';
@@ -16,7 +20,9 @@ class DestinationStepState {
     required this.isLoadingSuggestions,
     required this.isLoadingDetails,
     required this.isLoadingReverseGeocode,
+    required this.isLoadingRecentDestinations,
     required this.suggestions,
+    required this.recentDestinations,
     required this.selectedPlace,
     required this.errorMessage,
   });
@@ -25,16 +31,22 @@ class DestinationStepState {
   final bool isLoadingSuggestions;
   final bool isLoadingDetails;
   final bool isLoadingReverseGeocode;
+  final bool isLoadingRecentDestinations;
   final List<PlaceSuggestion> suggestions;
+  final List<PlaceDetails> recentDestinations;
   final PlaceDetails? selectedPlace;
   final String? errorMessage;
+
+  bool get shouldShowRecentDestinations => query.trim().isEmpty;
 
   DestinationStepState copyWith({
     String? query,
     bool? isLoadingSuggestions,
     bool? isLoadingDetails,
     bool? isLoadingReverseGeocode,
+    bool? isLoadingRecentDestinations,
     List<PlaceSuggestion>? suggestions,
+    List<PlaceDetails>? recentDestinations,
     PlaceDetails? selectedPlace,
     bool clearSelectedPlace = false,
     String? errorMessage,
@@ -45,7 +57,10 @@ class DestinationStepState {
       isLoadingDetails: isLoadingDetails ?? this.isLoadingDetails,
       isLoadingReverseGeocode:
           isLoadingReverseGeocode ?? this.isLoadingReverseGeocode,
+      isLoadingRecentDestinations:
+          isLoadingRecentDestinations ?? this.isLoadingRecentDestinations,
       suggestions: suggestions ?? this.suggestions,
+      recentDestinations: recentDestinations ?? this.recentDestinations,
       selectedPlace: clearSelectedPlace
           ? null
           : selectedPlace ?? this.selectedPlace,
@@ -59,13 +74,17 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     this._getSuggestions,
     this._getDetails,
     this._getDetailsFromCoordinates,
+    this._getCurrentUserId,
+    this._getRecentDestinations,
   ) : super(
         const DestinationStepState(
           query: '',
           isLoadingSuggestions: false,
           isLoadingDetails: false,
           isLoadingReverseGeocode: false,
+          isLoadingRecentDestinations: false,
           suggestions: <PlaceSuggestion>[],
+          recentDestinations: <PlaceDetails>[],
           selectedPlace: null,
           errorMessage: null,
         ),
@@ -74,8 +93,65 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
   final GetPlaceDetailsFromCoordinates _getDetailsFromCoordinates;
+  final GetCurrentUserId _getCurrentUserId;
+  final GetRecentClientCompletedDestinations _getRecentDestinations;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
+
+  Future<void> loadRecentDestinations() async {
+    final clientId = _getCurrentUserId();
+    if (clientId == null || clientId.isEmpty) {
+      developer.log(
+        'Cliente autenticado indisponível para destinos recentes.',
+        name: 'DestinationStepController',
+      );
+      state = state.copyWith(
+        recentDestinations: const <PlaceDetails>[],
+        isLoadingRecentDestinations: false,
+      );
+      return;
+    }
+    developer.log(
+      'A iniciar carregamento de destinos recentes para $clientId.',
+      name: 'DestinationStepController',
+    );
+    state = state.copyWith(
+      isLoadingRecentDestinations: true,
+      errorMessage: null,
+    );
+    try {
+      final recentDestinations = await _getRecentDestinations(
+        clientId: clientId,
+      );
+      final mapped = recentDestinations
+          .map(
+            (destination) => PlaceDetails(
+              latitude: destination.latitude,
+              longitude: destination.longitude,
+              formattedAddress: destination.address,
+            ),
+          )
+          .toList(growable: false);
+      state = state.copyWith(
+        isLoadingRecentDestinations: false,
+        recentDestinations: mapped,
+      );
+      developer.log(
+        'Carregamento de destinos recentes concluído com ${mapped.length} itens.',
+        name: 'DestinationStepController',
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Erro ao carregar destinos recentes: $error',
+        name: 'DestinationStepController',
+        stackTrace: stackTrace,
+      );
+      state = state.copyWith(
+        isLoadingRecentDestinations: false,
+        recentDestinations: const <PlaceDetails>[],
+      );
+    }
+  }
 
   Future<void> updateQuery(String query) async {
     state = state.copyWith(
@@ -216,6 +292,19 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     }
   }
 
+  void selectRecentDestination(PlaceDetails destination) {
+    state = state.copyWith(
+      selectedPlace: destination,
+      query: destination.formattedAddress,
+      suggestions: <PlaceSuggestion>[],
+      errorMessage: null,
+    );
+    developer.log(
+      'Destino recente selecionado: ${destination.formattedAddress}.',
+      name: 'DestinationStepController',
+    );
+  }
+
   void resetSelection() {
     state = state.copyWith(
       clearSelectedPlace: true,
@@ -238,5 +327,7 @@ final destinationStepProvider =
         ref.watch(getPlaceSuggestionsProvider),
         ref.watch(getPlaceDetailsProvider),
         ref.watch(getPlaceDetailsFromCoordinatesProvider),
-      );
+        ref.watch(getCurrentUserIdProvider),
+        ref.watch(getRecentClientCompletedDestinationsProvider),
+      )..loadRecentDestinations();
     });

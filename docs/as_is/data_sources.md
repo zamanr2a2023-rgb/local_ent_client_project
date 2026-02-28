@@ -47,3 +47,5 @@
 - Contrato monetário ativo convergido para `Money` (`{ amountMinor, currency }`).
 - Campos legados `*Cents` removidos dos paths ativos (`lib/`, `functions/src/`, `contracts/`).
 - Validadores ativos de pricing/balances/trips/reporting sem compatibilidade legacy em runtime.
+- Leitura de schema inválido em Firestore é invalidante e gera erro explícito.
+- Parsing de timestamp por string foi removido dos mappers ativos.

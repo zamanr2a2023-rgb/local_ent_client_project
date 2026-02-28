@@ -2,12 +2,17 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_state.dart';
+import '../mappers/manager_unfulfilled_reason_presenter.dart';
+import '../providers/manager_trip_driver_declines_provider.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
 class ManagerTripDetailScreen extends ConsumerStatefulWidget {
@@ -45,6 +50,9 @@ class _ManagerTripDetailScreenState
   @override
   Widget build(BuildContext context) {
     final tripState = ref.watch(managerTripByIdProvider(widget.tripId));
+    final driverDeclinesState = ref.watch(
+      managerTripDriverDeclinesProvider(widget.tripId),
+    );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text('Viagem ${widget.tripId}')),
@@ -79,6 +87,10 @@ class _ManagerTripDetailScreenState
                         .trim(),
                     style: AppTypography.bodySmall,
                   ),
+                const SizedBox(height: AppSpacing.s24),
+                _OperationalStatusSection(trip: trip),
+                const SizedBox(height: AppSpacing.s24),
+                _DriverDeclinesSection(state: driverDeclinesState),
                 const SizedBox(height: AppSpacing.s24),
                 const Text('Suporte', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s12),
@@ -271,6 +283,204 @@ class _ManagerTripDetailScreenState
             ? Theme.of(context).colorScheme.error
             : AppColors.brand,
       ),
+    );
+  }
+}
+
+class _OperationalStatusSection extends StatelessWidget {
+  const _OperationalStatusSection({required this.trip});
+
+  static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
+      ManagerUnfulfilledReasonPresenter();
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = DateFormat.yMMMd(locale).add_Hm();
+    final unfulfilledReason = trip.state == TripState.noDriversAvailable
+        ? _reasonPresenter.present(trip.unfulfilledReason)
+        : null;
+
+    return _ManagerDetailSectionContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Estado operacional', style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s12),
+          Text(
+            'Estado: ${_statusLabel(trip.state)}',
+            style: AppTypography.bodySmall,
+          ),
+          if (trip.statusEnteredAt != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            Text(
+              'Entrou neste estado: ${formatter.format(trip.statusEnteredAt!)}',
+              style: AppTypography.bodySmall,
+            ),
+          ],
+          if (unfulfilledReason != null) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              'Motivo: ${unfulfilledReason.label}',
+              style: AppTypography.bodySmall,
+            ),
+            if (unfulfilledReason.hasTechnicalCode) ...[
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                'Código técnico: ${unfulfilledReason.technicalCode}',
+                style: AppTypography.bodySmall,
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _statusLabel(TripState state) {
+    switch (state) {
+      case TripState.requested:
+        return 'Pedida';
+      case TripState.driverAssignedWaitingAcceptance:
+        return 'Aguarda aceitação';
+      case TripState.driverAccepted:
+        return 'Aceite';
+      case TripState.driverDeclined:
+        return 'Recusada';
+      case TripState.noDriversAvailable:
+        return 'Sem motoristas';
+      case TripState.driverEnRoute:
+        return 'A caminho';
+      case TripState.driverArrived:
+        return 'Chegada';
+      case TripState.inTrip:
+        return 'Em viagem';
+      case TripState.arrivedDestination:
+        return 'No destino';
+      case TripState.extensionWindow:
+        return 'Janela extensão';
+      case TripState.completed:
+        return 'Concluída';
+      case TripState.chargeApplied:
+        return 'Cobrada';
+      case TripState.cancelledByClient:
+        return 'Cancelada cliente';
+      case TripState.cancelledByDriver:
+        return 'Cancelada motorista';
+      case TripState.noShow:
+        return 'No-show';
+    }
+  }
+}
+
+class _DriverDeclinesSection extends StatelessWidget {
+  const _DriverDeclinesSection({required this.state});
+
+  final AsyncValue<List<ManagerTripDriverDeclineEntry>> state;
+
+  @override
+  Widget build(BuildContext context) {
+    return state.when(
+      data: (entries) {
+        if (entries.isEmpty) {
+          return const _ManagerDetailSectionContainer(
+            child: Text(
+              'Recusas de motorista: sem registos.',
+              style: AppTypography.bodySmall,
+            ),
+          );
+        }
+        final locale = Localizations.localeOf(context).toString();
+        final formatter = DateFormat.yMMMd(locale).add_Hm();
+        return _ManagerDetailSectionContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Recusas de motorista', style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s12),
+              ...entries.map((entry) {
+                final occurredAtLabel = entry.occurredAt == null
+                    ? 'Data indisponível'
+                    : formatter.format(entry.occurredAt!);
+                final reason = entry.reason.isEmpty
+                    ? 'Sem motivo indicado.'
+                    : entry.reason;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Motorista: ${entry.driverId}',
+                        style: AppTypography.bodySmall,
+                      ),
+                      Text(
+                        'Data: $occurredAtLabel',
+                        style: AppTypography.bodySmall,
+                      ),
+                      Text(
+                        'Motivo: $reason',
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
+      loading: () => const _ManagerDetailSectionContainer(
+        child: Row(
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: AppSpacing.s8),
+            Text(
+              'A carregar recusas de motorista...',
+              style: AppTypography.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      error: (error, stackTrace) {
+        developer.log(
+          'Falha ao carregar recusas de motorista.',
+          name: 'ManagerTripDetailScreen',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return const _ManagerDetailSectionContainer(
+          child: Text(
+            'Falha ao carregar recusas de motorista.',
+            style: AppTypography.bodySmall,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ManagerDetailSectionContainer extends StatelessWidget {
+  const _ManagerDetailSectionContainer({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s12),
+      ),
+      child: child,
     );
   }
 }

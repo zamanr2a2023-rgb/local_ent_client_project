@@ -91,7 +91,11 @@ final driverLocationSharingCoordinatorProvider =
 
 final driverMarkerHeadingCalculatorProvider =
     Provider<DriverMarkerHeadingCalculator>((ref) {
-      return const DriverMarkerHeadingCalculator();
+      // The car asset points east (right) at zero rotation, but heading is
+      // compass-based (0° = north), so we calibrate marker rotation once here.
+      return const DriverMarkerHeadingCalculator(
+        assetHeadingOffsetDegrees: -90,
+      );
     });
 
 final watchDriverLocationProvider = Provider<WatchDriverLocation>((ref) {

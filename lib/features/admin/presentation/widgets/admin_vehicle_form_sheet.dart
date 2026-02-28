@@ -116,6 +116,10 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
     final l10n = AppLocalizations.of(context);
     final isCreate = widget.mode == AdminVehicleFormMode.create;
     final transportTypes = _uniqueTransportTypes(widget.transportTypes);
+    final selectedTransportTypeId = _resolveSelectedTransportTypeId(
+      transportTypes,
+      _selectedTransportTypeId,
+    );
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
     final safeBottomInset = rawBottomInset.isFinite && rawBottomInset > 0
         ? rawBottomInset
@@ -203,7 +207,7 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
               ),
               const SizedBox(height: AppSpacing.s12),
               DropdownButtonFormField<String?>(
-                initialValue: _selectedTransportTypeId,
+                initialValue: selectedTransportTypeId,
                 decoration: _inputDecoration(
                   l10n.adminFleetDefaultTransportLabel,
                 ),
@@ -349,8 +353,44 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
   ) {
     final unique = <String, VehicleTransportType>{};
     for (final type in transportTypes) {
-      unique[type.id] = type;
+      final normalizedId = type.id.trim();
+      if (normalizedId.isEmpty) {
+        developer.log(
+          'Tipo de transporte ignorado por id vazio.',
+          name: 'AdminVehicleFormSheet',
+        );
+        continue;
+      }
+      if (unique.containsKey(normalizedId)) {
+        developer.log(
+          'Tipo de transporte duplicado detetado: $normalizedId.',
+          name: 'AdminVehicleFormSheet',
+        );
+      }
+      unique[normalizedId] = VehicleTransportType(
+        id: normalizedId,
+        name: type.name,
+      );
     }
     return unique.values.toList();
+  }
+
+  String? _resolveSelectedTransportTypeId(
+    List<VehicleTransportType> transportTypes,
+    String? selectedTransportTypeId,
+  ) {
+    if (selectedTransportTypeId == null) {
+      return null;
+    }
+    for (final type in transportTypes) {
+      if (type.id == selectedTransportTypeId) {
+        return selectedTransportTypeId;
+      }
+    }
+    developer.log(
+      'Seleção de tipo de transporte inválida ignorada: $selectedTransportTypeId.',
+      name: 'AdminVehicleFormSheet',
+    );
+    return null;
   }
 }

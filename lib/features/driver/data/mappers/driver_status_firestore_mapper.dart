@@ -7,9 +7,9 @@ class DriverStatusFirestoreMapper {
 
   DriverStatus fromJson(Map<String, dynamic> json) {
     return DriverStatus(
-      isAvailable: json['isAvailable'] as bool? ?? false,
-      isActive: json['isActive'] as bool?,
-      availabilityEnabled: json['availabilityEnabled'] as bool?,
+      isAvailable: json['isAvailable'] as bool,
+      isActive: json['isActive'] as bool,
+      availabilityEnabled: json['availabilityEnabled'] as bool,
       vehicleId: json['vehicleId'] as String?,
       lastSeenAt: _asDateTime(json['lastSeenAt']),
       currentTripId: json['currentTripId'] as String?,
@@ -49,9 +49,6 @@ class DriverStatusFirestoreMapper {
     }
     if (value is DateTime) {
       return value;
-    }
-    if (value is String) {
-      return DateTime.tryParse(value);
     }
     return null;
   }

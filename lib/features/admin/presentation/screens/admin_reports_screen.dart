@@ -12,12 +12,13 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/services/currency_formatter.dart';
-import '../../../reports/domain/entities/report_date_range.dart';
+import '../../../reports/domain/entities/report_debt_filter.dart';
 import '../../../reports/domain/entities/report_query.dart';
 import '../../../reports/domain/entities/report_row.dart';
 import '../../../reports/domain/entities/report_type.dart';
 import '../../../reports/presentation/providers/reports_export_controller.dart';
 import '../../../reports/presentation/providers/reports_filter_controller.dart';
+import '../../../reports/presentation/providers/reports_filter_query_mapper.dart';
 import '../../../reports/presentation/providers/reports_filter_state.dart';
 import '../../../reports/presentation/providers/reports_results_provider.dart';
 
@@ -77,6 +78,15 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                 onTypeChanged: (type) =>
                     ref.read(reportsFilterProvider.notifier).updateType(type),
                 onDateRangeTap: () => _pickDateRange(context, filter),
+                onDebtFilterChanged: (debtFilter) => ref
+                    .read(reportsFilterProvider.notifier)
+                    .updateDebtFilter(debtFilter),
+                onDriverSearchChanged: (value) => ref
+                    .read(reportsFilterProvider.notifier)
+                    .updateDriverSearchText(value),
+                onVehicleSearchChanged: (value) => ref
+                    .read(reportsFilterProvider.notifier)
+                    .updateVehicleSearchText(value),
               ),
               const SizedBox(height: AppSpacing.s24),
               Row(
@@ -181,13 +191,7 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
   }
 
   ReportQuery _buildQuery(ReportsFilterState filter) {
-    return ReportQuery(
-      type: filter.type,
-      dateRange: ReportDateRange(
-        start: filter.dateRange.start,
-        end: filter.dateRange.end,
-      ),
-    );
+    return buildReportQueryFromFilter(filter);
   }
 
   Future<void> _showExportDialog(BuildContext context, String csv) async {
@@ -234,11 +238,17 @@ class _ReportsFiltersCard extends StatelessWidget {
     required this.filter,
     required this.onTypeChanged,
     required this.onDateRangeTap,
+    required this.onDebtFilterChanged,
+    required this.onDriverSearchChanged,
+    required this.onVehicleSearchChanged,
   });
 
   final ReportsFilterState filter;
   final ValueChanged<ReportType> onTypeChanged;
   final VoidCallback onDateRangeTap;
+  final ValueChanged<ReportDebtFilter> onDebtFilterChanged;
+  final ValueChanged<String> onDriverSearchChanged;
+  final ValueChanged<String> onVehicleSearchChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +258,8 @@ class _ReportsFiltersCard extends StatelessWidget {
     final dateLabel =
         '${dateFormat.format(filter.dateRange.start)} — '
         '${dateFormat.format(filter.dateRange.end)}';
+    final showDriverFilter = shouldShowDriverFilter(filter.type);
+    final showVehicleFilter = shouldShowVehicleFilter(filter.type);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
@@ -301,6 +313,35 @@ class _ReportsFiltersCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
+                width: 240,
+                child: DropdownButtonFormField<ReportDebtFilter>(
+                  initialValue: filter.debtFilter,
+                  decoration: InputDecoration(
+                    labelText: l10n.adminReportsDebtFilterLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: ReportDebtFilter.all,
+                      child: Text(l10n.adminReportsDebtFilterAll),
+                    ),
+                    DropdownMenuItem(
+                      value: ReportDebtFilter.withDebt,
+                      child: Text(l10n.adminReportsDebtFilterWithDebt),
+                    ),
+                    DropdownMenuItem(
+                      value: ReportDebtFilter.withoutDebt,
+                      child: Text(l10n.adminReportsDebtFilterWithoutDebt),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      onDebtFilterChanged(value);
+                    }
+                  },
+                ),
+              ),
+              SizedBox(
                 width: 280,
                 child: OutlinedButton(
                   onPressed: onDateRangeTap,
@@ -322,8 +363,41 @@ class _ReportsFiltersCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (showDriverFilter)
+                SizedBox(
+                  width: 280,
+                  child: TextFormField(
+                    initialValue: filter.driverSearchText,
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsDriverSearchLabel,
+                      hintText: l10n.adminReportsDriverSearchHint,
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: onDriverSearchChanged,
+                  ),
+                ),
+              if (showVehicleFilter)
+                SizedBox(
+                  width: 280,
+                  child: TextFormField(
+                    initialValue: filter.vehicleSearchText,
+                    decoration: InputDecoration(
+                      labelText: l10n.adminReportsVehicleSearchLabel,
+                      hintText: l10n.adminReportsVehicleSearchHint,
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: onVehicleSearchChanged,
+                  ),
+                ),
             ],
           ),
+          if (!showDriverFilter || !showVehicleFilter) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              l10n.adminReportsContextualFiltersHint,
+              style: AppTypography.caption,
+            ),
+          ],
         ],
       ),
     );

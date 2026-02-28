@@ -286,6 +286,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
       case 'config/cancellation_policy_admin':
         return l10n.adminStatusMissingConfigCancellationPolicy;
       case 'tariffs/admin_default':
+      case 'tariffs/public_default':
         return l10n.adminStatusMissingConfigDefaultTariff;
       default:
         return l10n.adminStatusMissingConfigUnknown;
@@ -294,6 +295,7 @@ class _AdminMissingConfigBanner extends StatelessWidget {
 
   String? _missingConfigRoute(List<String> configs) {
     if (configs.contains('tariffs/admin_default') ||
+        configs.contains('tariffs/public_default') ||
         configs.contains('config/cancellation_policy_admin')) {
       return AppRoutes.adminTariffs;
     }

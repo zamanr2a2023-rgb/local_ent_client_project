@@ -75,6 +75,10 @@ class _ClientTripDestinationScreenState
               isLoadingSuggestions: state.isLoadingSuggestions,
               isLoadingDetails: state.isLoadingDetails,
               suggestions: state.suggestions,
+              showRecentDestinations: state.shouldShowRecentDestinations,
+              recentDestinations: state.recentDestinations,
+              isLoadingRecentDestinations: state.isLoadingRecentDestinations,
+              recentDestinationsLabel: l10n.clientTripRecentDestinationsTitle,
               onQueryChanged: (value) {
                 ref.read(destinationStepProvider.notifier).updateQuery(value);
               },
@@ -82,6 +86,11 @@ class _ClientTripDestinationScreenState
                 ref
                     .read(destinationStepProvider.notifier)
                     .selectSuggestion(suggestion);
+              },
+              onRecentDestinationSelected: (destination) {
+                ref
+                    .read(destinationStepProvider.notifier)
+                    .selectRecentDestination(destination);
               },
               errorMessage: state.errorMessage,
             )

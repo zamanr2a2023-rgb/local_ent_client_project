@@ -11,6 +11,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
 import '../navigation/app_navigator_key.dart';
+import '../providers/driver_location_simulation_controller.dart';
 import '../../../core/domain/value_objects/money.dart';
 import '../providers/display_currency_controller.dart';
 import '../../../features/auth/application/providers/auth_domain_providers.dart';
@@ -183,6 +184,47 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _buildDriverLocationSimulationToggle(
+    BuildContext context,
+    WidgetRef ref,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(driverLocationSimulationControllerProvider);
+    final isLoading = state.isLoading && !state.hasValue;
+    final value = state.valueOrNull ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.settingsDriverLocationSimulationTitle,
+          style: AppTypography.title,
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          l10n.settingsDriverLocationSimulationDescription,
+          style: AppTypography.body,
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsDriverLocationSimulationSwitchLabel),
+          value: value,
+          onChanged: isLoading
+              ? null
+              : (enabled) {
+                  developer.log(
+                    'Toggle simulação de localização alterado para $enabled.',
+                    name: 'SettingsScreen',
+                  );
+                  ref
+                      .read(driverLocationSimulationControllerProvider.notifier)
+                      .setEnabled(enabled);
+                },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -190,32 +232,31 @@ class SettingsScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: SafeArea(
-        child: Padding(
+        child: ListView(
           padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.settingsDescription, style: AppTypography.body),
-              const SizedBox(height: AppSpacing.s24),
-              _buildCurrencySelector(context, ref),
-              const SizedBox(height: AppSpacing.s24),
-              Text(l10n.settingsAccountSection, style: AppTypography.title),
+          children: [
+            Text(l10n.settingsDescription, style: AppTypography.body),
+            const SizedBox(height: AppSpacing.s24),
+            _buildCurrencySelector(context, ref),
+            const SizedBox(height: AppSpacing.s24),
+            Text(l10n.settingsAccountSection, style: AppTypography.title),
+            const SizedBox(height: AppSpacing.s12),
+            AppPrimaryButton(
+              label: l10n.settingsSignOutAction,
+              onPressed: () => _confirmSignOut(context, ref),
+            ),
+            const SizedBox(height: AppSpacing.s24),
+            if (kDebugMode) ...[
+              Text(l10n.settingsDeveloperSection, style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s12),
+              _buildDriverLocationSimulationToggle(context, ref),
               const SizedBox(height: AppSpacing.s12),
               AppPrimaryButton(
-                label: l10n.settingsSignOutAction,
-                onPressed: () => _confirmSignOut(context, ref),
+                label: l10n.settingsResetOnboarding,
+                onPressed: () => _resetOnboarding(context, ref),
               ),
-              const SizedBox(height: AppSpacing.s24),
-              if (kDebugMode) ...[
-                Text(l10n.settingsDeveloperSection, style: AppTypography.title),
-                const SizedBox(height: AppSpacing.s12),
-                AppPrimaryButton(
-                  label: l10n.settingsResetOnboarding,
-                  onPressed: () => _resetOnboarding(context, ref),
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );

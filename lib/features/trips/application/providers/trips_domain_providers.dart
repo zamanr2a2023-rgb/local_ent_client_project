@@ -10,7 +10,6 @@ import '../../domain/repositories/trip_navigation_repository.dart';
 import '../../domain/repositories/trip_path_repository.dart';
 import '../../domain/repositories/trip_driver_contact_repository.dart';
 import '../../domain/services/trip_id_generator.dart';
-import '../../domain/services/trip_extension_window_policy.dart';
 import '../../domain/services/trip_assignment_acceptance_policy.dart';
 import '../../domain/services/trip_metering_tracker.dart';
 import '../../domain/services/trip_path_recorder.dart';
@@ -19,12 +18,12 @@ import '../../domain/services/trip_cancellation_policy.dart';
 import '../../domain/usecases/accept_assigned_trip.dart';
 import '../../domain/usecases/cancel_trip.dart';
 import '../../domain/usecases/cancel_trip_by_manager_support.dart';
+import '../../domain/usecases/close_trip_extension_flow.dart';
 import '../../domain/usecases/can_cancel_trip.dart';
 import '../../domain/usecases/can_driver_cancel_trip.dart';
 import '../../domain/usecases/can_execute_critical_trip_action.dart';
 import '../../domain/usecases/can_navigate_to_pickup.dart';
 import '../../domain/usecases/can_open_external_navigation.dart';
-import '../../domain/usecases/can_request_trip_extension.dart';
 import '../../domain/usecases/calculate_points_bounds.dart';
 import '../../domain/usecases/calculate_route_bounds.dart';
 import '../../domain/usecases/check_driver_availability.dart';
@@ -34,15 +33,14 @@ import '../../domain/usecases/build_client_trip_summary.dart';
 import '../../domain/usecases/build_driver_ratings_summary.dart';
 import '../../domain/usecases/build_trip_timeline.dart';
 import '../../domain/usecases/build_trip_tracking_segments.dart';
-import '../../domain/usecases/format_extension_countdown.dart';
 import '../../domain/usecases/get_client_trips.dart';
 import '../../domain/usecases/get_client_trips_page.dart';
+import '../../domain/usecases/get_recent_client_completed_destinations.dart';
 import '../../domain/usecases/get_driver_trips.dart';
 import '../../domain/usecases/get_driver_trips_page.dart';
 import '../../domain/usecases/get_operational_trips.dart';
 import '../../domain/usecases/get_operational_trips_page.dart';
 import '../../domain/usecases/get_trip_by_id.dart';
-import '../../domain/usecases/get_extension_window_remaining.dart';
 import '../../domain/usecases/get_trip_cancellation_quote.dart';
 import '../../domain/usecases/get_trip_driver_contact.dart';
 import '../../domain/usecases/get_trip_route.dart';
@@ -52,6 +50,7 @@ import '../../domain/usecases/get_trip_events.dart';
 import '../../domain/usecases/get_trip_path_route.dart';
 import '../../domain/usecases/build_trip_receipt.dart';
 import '../../domain/usecases/derive_trip_phase.dart';
+import '../../domain/usecases/end_trip_extension_early.dart';
 import '../../domain/usecases/is_active_trip_state.dart';
 import '../../domain/usecases/is_trip_awaiting_assignment.dart';
 import '../../domain/usecases/is_trip_accepted_or_later.dart';
@@ -62,10 +61,10 @@ import '../../domain/usecases/merge_geo_bounds.dart';
 import '../../domain/usecases/propose_trip_surcharge.dart';
 import '../../domain/usecases/open_trip_destination_navigation.dart';
 import '../../domain/usecases/open_trip_pickup_navigation.dart';
-import '../../domain/usecases/request_trip_extension.dart';
+import '../../domain/usecases/request_post_charge_trip_extension.dart';
 import '../../domain/usecases/request_trip_payment_retry.dart';
 import '../../domain/usecases/request_trip.dart';
-import '../../domain/usecases/respond_trip_extension.dart';
+import '../../domain/usecases/respond_post_charge_trip_extension.dart';
 import '../../domain/usecases/respond_trip_surcharge.dart';
 import '../../domain/usecases/should_request_route_update.dart';
 import '../../domain/usecases/start_trip.dart';
@@ -74,11 +73,12 @@ import '../../domain/usecases/transition_trip_state.dart';
 import '../../domain/usecases/update_trip_support.dart';
 import '../../domain/usecases/watch_active_trip_for_client.dart';
 import '../../domain/usecases/watch_active_trip_for_driver.dart';
+import '../../domain/usecases/watch_active_post_charge_extension_for_client.dart';
+import '../../domain/usecases/watch_active_post_charge_extension_for_driver.dart';
 import '../../domain/usecases/watch_incoming_trip_for_driver.dart';
 import '../../domain/usecases/watch_trip_by_id.dart';
 import '../../../../core/time/providers/clock_provider.dart';
 import '../../../../core/services/providers/connectivity_service_provider.dart';
-import '../../../auth/application/providers/user_profile_domain_providers.dart';
 
 final tripsRepositoryProvider = Provider<TripsRepository>((ref) {
   throw UnimplementedError('TripsRepository deve ser fornecido.');
@@ -130,12 +130,6 @@ final tripNavigationRepositoryProvider = Provider<TripNavigationRepository>((
   throw UnimplementedError('TripNavigationRepository deve ser fornecido.');
 });
 
-final tripExtensionWindowPolicyProvider = Provider<TripExtensionWindowPolicy>((
-  ref,
-) {
-  return TripExtensionWindowPolicy();
-});
-
 final tripAssignmentAcceptancePolicyProvider =
     Provider<TripAssignmentAcceptancePolicy>((ref) {
       return TripAssignmentAcceptancePolicy();
@@ -156,6 +150,13 @@ final getClientTripsProvider = Provider<GetClientTrips>((ref) {
 final getClientTripsPageProvider = Provider<GetClientTripsPage>((ref) {
   return GetClientTripsPage(ref.watch(tripRepositoryProvider));
 });
+
+final getRecentClientCompletedDestinationsProvider =
+    Provider<GetRecentClientCompletedDestinations>((ref) {
+      return GetRecentClientCompletedDestinations(
+        ref.watch(getClientTripsPageProvider),
+      );
+    });
 
 final getDriverTripsProvider = Provider<GetDriverTrips>((ref) {
   return GetDriverTrips(ref.watch(tripRepositoryProvider));
@@ -204,10 +205,7 @@ final getTripStatusTimerProvider = Provider<GetTripStatusTimer>((ref) {
 });
 
 final getTripDriverContactProvider = Provider<GetTripDriverContact>((ref) {
-  return GetTripDriverContact(
-    ref.watch(tripDriverContactRepositoryProvider),
-    ref.watch(userProfileRepositoryProvider),
-  );
+  return GetTripDriverContact(ref.watch(tripDriverContactRepositoryProvider));
 });
 
 final openTripPickupNavigationProvider = Provider<OpenTripPickupNavigation>((
@@ -321,35 +319,16 @@ final getTripCancellationQuoteProvider = Provider<GetTripCancellationQuote>((
   );
 });
 
-final canRequestTripExtensionProvider = Provider<CanRequestTripExtension>((
-  ref,
-) {
-  return CanRequestTripExtension(ref.watch(tripExtensionWindowPolicyProvider));
-});
-
 final requestTripPaymentRetryProvider = Provider<RequestTripPaymentRetry>((
   ref,
 ) {
   return RequestTripPaymentRetry(ref.watch(tripRepositoryProvider));
 });
 
-final getExtensionWindowRemainingProvider =
-    Provider<GetExtensionWindowRemaining>((ref) {
-      return GetExtensionWindowRemaining(
-        ref.watch(tripExtensionWindowPolicyProvider),
-      );
-    });
-
 final isAssignmentWindowOpenProvider = Provider<IsAssignmentWindowOpen>((ref) {
   return IsAssignmentWindowOpen(
     ref.watch(tripAssignmentAcceptancePolicyProvider),
   );
-});
-
-final formatExtensionCountdownProvider = Provider<FormatExtensionCountdown>((
-  ref,
-) {
-  return const FormatExtensionCountdown();
 });
 
 final cancelTripProvider = Provider<CancelTrip>((ref) {
@@ -382,11 +361,25 @@ final watchActiveTripForDriverProvider = Provider<WatchActiveTripForDriver>((
   return WatchActiveTripForDriver(ref.watch(tripRepositoryProvider));
 });
 
+final watchActivePostChargeExtensionForDriverProvider =
+    Provider<WatchActivePostChargeExtensionForDriver>((ref) {
+      return WatchActivePostChargeExtensionForDriver(
+        ref.watch(tripRepositoryProvider),
+      );
+    });
+
 final watchActiveTripForClientProvider = Provider<WatchActiveTripForClient>((
   ref,
 ) {
   return WatchActiveTripForClient(ref.watch(tripRepositoryProvider));
 });
+
+final watchActivePostChargeExtensionForClientProvider =
+    Provider<WatchActivePostChargeExtensionForClient>((ref) {
+      return WatchActivePostChargeExtensionForClient(
+        ref.watch(tripRepositoryProvider),
+      );
+    });
 
 final watchTripByIdProvider = Provider<WatchTripById>((ref) {
   return WatchTripById(ref.watch(tripRepositoryProvider));
@@ -420,18 +413,22 @@ final requestTripProvider = Provider<RequestTrip>((ref) {
   );
 });
 
-final requestTripExtensionProvider = Provider<RequestTripExtension>((ref) {
-  return RequestTripExtension(
-    ref.watch(tripRepositoryProvider),
-    ref.watch(canRequestTripExtensionProvider),
-  );
+final requestPostChargeTripExtensionProvider =
+    Provider<RequestPostChargeTripExtension>((ref) {
+      return RequestPostChargeTripExtension(ref.watch(tripRepositoryProvider));
+    });
+
+final respondPostChargeTripExtensionProvider =
+    Provider<RespondPostChargeTripExtension>((ref) {
+      return RespondPostChargeTripExtension(ref.watch(tripRepositoryProvider));
+    });
+
+final closeTripExtensionFlowProvider = Provider<CloseTripExtensionFlow>((ref) {
+  return CloseTripExtensionFlow(ref.watch(tripRepositoryProvider));
 });
 
-final respondTripExtensionProvider = Provider<RespondTripExtension>((ref) {
-  return RespondTripExtension(
-    ref.watch(tripRepositoryProvider),
-    ref.watch(transitionTripStateProvider),
-  );
+final endTripExtensionEarlyProvider = Provider<EndTripExtensionEarly>((ref) {
+  return EndTripExtensionEarly(ref.watch(tripRepositoryProvider));
 });
 
 final proposeTripSurchargeProvider = Provider<ProposeTripSurcharge>((ref) {
@@ -449,8 +446,6 @@ final submitTripRatingProvider = Provider<SubmitTripRating>((ref) {
 final transitionTripStateProvider = Provider<TransitionTripState>((ref) {
   return TransitionTripState(
     ref.watch(tripRepositoryProvider),
-    ref.watch(tripEventRepositoryProvider),
-    ref.watch(tripIdGeneratorProvider),
     const TripStateMachine(),
   );
 });

@@ -11,12 +11,12 @@ class AdminUserFirestoreMapper {
   AdminUser fromJson(Map<String, dynamic> json, String id) {
     return AdminUser(
       id: id,
-      name: json['name'] as String? ?? '',
-      phone: json['phone'] as String? ?? '',
+      name: json['name'] as String,
+      phone: json['phone'] as String,
       email: json['email'] as String?,
       photoUrl: json['photoUrl'] as String?,
       role: _mapRole(json['role']),
-      isActive: json['isActive'] as bool? ?? false,
+      isActive: json['isActive'] as bool,
       createdAt: _mapTimestamp(json['createdAt']),
       updatedAt: _mapTimestamp(json['updatedAt']),
     );
@@ -61,7 +61,7 @@ class AdminUserFirestoreMapper {
       case 'admin':
         return ProfileRole.admin;
     }
-    return ProfileRole.client;
+    throw StateError('role inválido em users: $roleValue');
   }
 
   DateTime? _mapTimestamp(Object? value) {
@@ -70,9 +70,6 @@ class AdminUserFirestoreMapper {
     }
     if (value is DateTime) {
       return value;
-    }
-    if (value is String) {
-      return DateTime.tryParse(value);
     }
     return null;
   }

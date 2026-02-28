@@ -1,4 +1,7 @@
 import '../entities/reservation.dart';
+import '../entities/recurring_reservation_series_cancel_request.dart';
+import '../entities/recurring_reservation_series_request.dart';
+import '../entities/recurring_reservation_series_result.dart';
 
 abstract class ReservationRepository {
   Future<Reservation?> fetchReservation(String reservationId);
@@ -14,4 +17,16 @@ abstract class ReservationRepository {
   Future<void> createReservation(Reservation reservation);
 
   Future<void> updateReservation(Reservation reservation);
+
+  Future<RecurringReservationSeriesResult> createRecurringReservationSeries({
+    required RecurringReservationSeriesRequest request,
+  });
+
+  Future<RecurringReservationSeriesResult> updateRecurringReservationSeries({
+    required RecurringReservationSeriesRequest request,
+  });
+
+  Future<RecurringReservationSeriesResult> cancelRecurringReservationSeries({
+    required RecurringReservationSeriesCancelRequest request,
+  });
 }

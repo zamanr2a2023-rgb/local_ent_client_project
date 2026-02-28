@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import '../../domain/entities/transport_type.dart';
 import '../../domain/repositories/transport_type_repository.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/validation/firestore_schema_validation_exception.dart';
 import '../config/transport_type_catalog.dart';
 import '../mappers/transport_type_firestore_mapper.dart';
 
@@ -31,6 +32,8 @@ class TransportTypeRepositoryImpl implements TransportTypeRepository {
         );
       }
       return types;
+    } on FirestoreSchemaValidationException {
+      rethrow;
     } catch (error) {
       developer.log(
         'Erro ao obter tipos de transporte: $error',

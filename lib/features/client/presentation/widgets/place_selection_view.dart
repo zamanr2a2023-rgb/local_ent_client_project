@@ -22,6 +22,11 @@ class PlaceSearchPanel extends StatefulWidget {
     required this.suggestions,
     required this.onQueryChanged,
     required this.onSuggestionSelected,
+    this.showRecentDestinations = false,
+    this.recentDestinations = const <PlaceDetails>[],
+    this.isLoadingRecentDestinations = false,
+    this.recentDestinationsLabel,
+    this.onRecentDestinationSelected,
     this.errorMessage,
     this.permissionMessage,
     this.onRetry,
@@ -39,6 +44,11 @@ class PlaceSearchPanel extends StatefulWidget {
   final List<PlaceSuggestion> suggestions;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<PlaceSuggestion> onSuggestionSelected;
+  final bool showRecentDestinations;
+  final List<PlaceDetails> recentDestinations;
+  final bool isLoadingRecentDestinations;
+  final String? recentDestinationsLabel;
+  final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
   final String? errorMessage;
   final String? permissionMessage;
   final VoidCallback? onRetry;
@@ -174,29 +184,103 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
             )
           else
             Expanded(
-              child: widget.suggestions.isEmpty
-                  ? Center(
-                      child: Text(
-                        widget.emptyMessage,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
+              child: widget.showRecentDestinations
+                  ? _RecentDestinationsList(
+                      emptyMessage: widget.emptyMessage,
+                      isLoadingRecentDestinations:
+                          widget.isLoadingRecentDestinations,
+                      recentDestinations: widget.recentDestinations,
+                      recentDestinationsLabel: widget.recentDestinationsLabel,
+                      onRecentDestinationSelected:
+                          widget.onRecentDestinationSelected,
                     )
-                  : ListView.separated(
-                      itemCount: widget.suggestions.length,
-                      separatorBuilder: (context, index) => const Divider(),
-                      itemBuilder: (context, index) {
-                        final suggestion = widget.suggestions[index];
-                        return ListTile(
-                          leading: const Icon(Icons.place_outlined),
-                          title: Text(suggestion.description),
-                          onTap: () => widget.onSuggestionSelected(suggestion),
-                        );
-                      },
-                    ),
+                  : (widget.suggestions.isEmpty
+                        ? Center(
+                            child: Text(
+                              widget.emptyMessage,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: widget.suggestions.length,
+                            separatorBuilder: (context, index) =>
+                                const Divider(),
+                            itemBuilder: (context, index) {
+                              final suggestion = widget.suggestions[index];
+                              return ListTile(
+                                leading: const Icon(Icons.place_outlined),
+                                title: Text(suggestion.description),
+                                onTap: () =>
+                                    widget.onSuggestionSelected(suggestion),
+                              );
+                            },
+                          )),
             ),
         ],
       ),
+    );
+  }
+}
+
+class _RecentDestinationsList extends StatelessWidget {
+  const _RecentDestinationsList({
+    required this.emptyMessage,
+    required this.isLoadingRecentDestinations,
+    required this.recentDestinations,
+    required this.recentDestinationsLabel,
+    required this.onRecentDestinationSelected,
+  });
+
+  final String emptyMessage;
+  final bool isLoadingRecentDestinations;
+  final List<PlaceDetails> recentDestinations;
+  final String? recentDestinationsLabel;
+  final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasHeader =
+        recentDestinationsLabel != null &&
+        recentDestinationsLabel!.trim().isNotEmpty;
+    if (isLoadingRecentDestinations) {
+      return const Center(
+        child: SizedBox(
+          width: AppSpacing.s24,
+          height: AppSpacing.s24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    if (recentDestinations.isEmpty) {
+      return Center(
+        child: Text(
+          emptyMessage,
+          style: Theme.of(context).textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return ListView.separated(
+      itemCount: recentDestinations.length + (hasHeader ? 1 : 0),
+      separatorBuilder: (context, index) => const Divider(),
+      itemBuilder: (context, index) {
+        if (hasHeader && index == 0) {
+          return ListTile(
+            dense: true,
+            title: Text(
+              recentDestinationsLabel!,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          );
+        }
+        final destination = recentDestinations[hasHeader ? index - 1 : index];
+        return ListTile(
+          leading: const Icon(Icons.history),
+          title: Text(destination.formattedAddress),
+          onTap: () => onRecentDestinationSelected?.call(destination),
+        );
+      },
     );
   }
 }

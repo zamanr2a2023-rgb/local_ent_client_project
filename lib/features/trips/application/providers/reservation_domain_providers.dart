@@ -6,9 +6,12 @@ import '../../domain/services/reservation_id_generator.dart';
 import '../../domain/services/reservation_policy.dart';
 import '../../domain/usecases/build_reservation_overview.dart';
 import '../../domain/usecases/cancel_reservation.dart';
+import '../../domain/usecases/cancel_recurring_reservation_series.dart';
 import '../../domain/usecases/create_reservation.dart';
+import '../../domain/usecases/create_recurring_reservation_series.dart';
 import '../../domain/usecases/get_client_reservations.dart';
 import '../../domain/usecases/get_driver_daily_reservations.dart';
+import '../../domain/usecases/update_recurring_reservation_series.dart';
 import '../../domain/usecases/update_reservation.dart';
 
 final reservationRepositoryProvider = Provider<ReservationRepository>((ref) {
@@ -43,6 +46,27 @@ final createReservationProvider = Provider<CreateReservation>((ref) {
 final updateReservationProvider = Provider<UpdateReservation>((ref) {
   return UpdateReservation(ref.watch(reservationRepositoryProvider));
 });
+
+final createRecurringReservationSeriesProvider =
+    Provider<CreateRecurringReservationSeries>((ref) {
+      return CreateRecurringReservationSeries(
+        ref.watch(reservationRepositoryProvider),
+      );
+    });
+
+final updateRecurringReservationSeriesProvider =
+    Provider<UpdateRecurringReservationSeries>((ref) {
+      return UpdateRecurringReservationSeries(
+        ref.watch(reservationRepositoryProvider),
+      );
+    });
+
+final cancelRecurringReservationSeriesProvider =
+    Provider<CancelRecurringReservationSeries>((ref) {
+      return CancelRecurringReservationSeries(
+        ref.watch(reservationRepositoryProvider),
+      );
+    });
 
 final cancelReservationProvider = Provider<CancelReservation>((ref) {
   return CancelReservation(ref.watch(reservationRepositoryProvider));

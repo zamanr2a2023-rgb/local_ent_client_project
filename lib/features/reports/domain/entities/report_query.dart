@@ -1,9 +1,19 @@
 import 'report_date_range.dart';
+import 'report_debt_filter.dart';
 import 'report_type.dart';
 
 class ReportQuery {
-  const ReportQuery({required this.type, required this.dateRange});
+  const ReportQuery({
+    required this.type,
+    required this.dateRange,
+    this.debtFilter = ReportDebtFilter.all,
+    this.driverSearchText,
+    this.vehicleSearchText,
+  });
 
   final ReportType type;
   final ReportDateRange dateRange;
+  final ReportDebtFilter debtFilter;
+  final String? driverSearchText;
+  final String? vehicleSearchText;
 }
