@@ -9,6 +9,9 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_state.dart';
+import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_trip_driver_declines_provider.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
@@ -84,6 +87,8 @@ class _ManagerTripDetailScreenState
                         .trim(),
                     style: AppTypography.bodySmall,
                   ),
+                const SizedBox(height: AppSpacing.s24),
+                _OperationalStatusSection(trip: trip),
                 const SizedBox(height: AppSpacing.s24),
                 _DriverDeclinesSection(state: driverDeclinesState),
                 const SizedBox(height: AppSpacing.s24),
@@ -282,6 +287,94 @@ class _ManagerTripDetailScreenState
   }
 }
 
+class _OperationalStatusSection extends StatelessWidget {
+  const _OperationalStatusSection({required this.trip});
+
+  static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
+      ManagerUnfulfilledReasonPresenter();
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = DateFormat.yMMMd(locale).add_Hm();
+    final unfulfilledReason = trip.state == TripState.noDriversAvailable
+        ? _reasonPresenter.present(trip.unfulfilledReason)
+        : null;
+
+    return _ManagerDetailSectionContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Estado operacional', style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s12),
+          Text(
+            'Estado: ${_statusLabel(trip.state)}',
+            style: AppTypography.bodySmall,
+          ),
+          if (trip.statusEnteredAt != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            Text(
+              'Entrou neste estado: ${formatter.format(trip.statusEnteredAt!)}',
+              style: AppTypography.bodySmall,
+            ),
+          ],
+          if (unfulfilledReason != null) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              'Motivo: ${unfulfilledReason.label}',
+              style: AppTypography.bodySmall,
+            ),
+            if (unfulfilledReason.hasTechnicalCode) ...[
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                'Código técnico: ${unfulfilledReason.technicalCode}',
+                style: AppTypography.bodySmall,
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _statusLabel(TripState state) {
+    switch (state) {
+      case TripState.requested:
+        return 'Pedida';
+      case TripState.driverAssignedWaitingAcceptance:
+        return 'Aguarda aceitação';
+      case TripState.driverAccepted:
+        return 'Aceite';
+      case TripState.driverDeclined:
+        return 'Recusada';
+      case TripState.noDriversAvailable:
+        return 'Sem motoristas';
+      case TripState.driverEnRoute:
+        return 'A caminho';
+      case TripState.driverArrived:
+        return 'Chegada';
+      case TripState.inTrip:
+        return 'Em viagem';
+      case TripState.arrivedDestination:
+        return 'No destino';
+      case TripState.extensionWindow:
+        return 'Janela extensão';
+      case TripState.completed:
+        return 'Concluída';
+      case TripState.chargeApplied:
+        return 'Cobrada';
+      case TripState.cancelledByClient:
+        return 'Cancelada cliente';
+      case TripState.cancelledByDriver:
+        return 'Cancelada motorista';
+      case TripState.noShow:
+        return 'No-show';
+    }
+  }
+}
+
 class _DriverDeclinesSection extends StatelessWidget {
   const _DriverDeclinesSection({required this.state});
 
@@ -292,7 +385,7 @@ class _DriverDeclinesSection extends StatelessWidget {
     return state.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return const _DriverDeclinesContainer(
+          return const _ManagerDetailSectionContainer(
             child: Text(
               'Recusas de motorista: sem registos.',
               style: AppTypography.bodySmall,
@@ -301,7 +394,7 @@ class _DriverDeclinesSection extends StatelessWidget {
         }
         final locale = Localizations.localeOf(context).toString();
         final formatter = DateFormat.yMMMd(locale).add_Hm();
-        return _DriverDeclinesContainer(
+        return _ManagerDetailSectionContainer(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -339,7 +432,7 @@ class _DriverDeclinesSection extends StatelessWidget {
           ),
         );
       },
-      loading: () => const _DriverDeclinesContainer(
+      loading: () => const _ManagerDetailSectionContainer(
         child: Row(
           children: [
             SizedBox(
@@ -362,7 +455,7 @@ class _DriverDeclinesSection extends StatelessWidget {
           error: error,
           stackTrace: stackTrace,
         );
-        return const _DriverDeclinesContainer(
+        return const _ManagerDetailSectionContainer(
           child: Text(
             'Falha ao carregar recusas de motorista.',
             style: AppTypography.bodySmall,
@@ -373,8 +466,8 @@ class _DriverDeclinesSection extends StatelessWidget {
   }
 }
 
-class _DriverDeclinesContainer extends StatelessWidget {
-  const _DriverDeclinesContainer({required this.child});
+class _ManagerDetailSectionContainer extends StatelessWidget {
+  const _ManagerDetailSectionContainer({required this.child});
 
   final Widget child;
 

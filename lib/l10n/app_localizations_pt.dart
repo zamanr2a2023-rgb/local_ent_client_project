@@ -1767,6 +1767,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
 
   @override
+  String get settingsDriverLocationSimulationTitle =>
+      'Simulação de localização (demo)';
+
+  @override
+  String get settingsDriverLocationSimulationDescription =>
+      'Disponível apenas em ambiente de desenvolvimento. No dispositivo do motorista, publica movimento simulado em direção à recolha na viagem ativa, sem marcar chegada automaticamente.';
+
+  @override
+  String get settingsDriverLocationSimulationSwitchLabel =>
+      'Simular movimento do motorista';
+
+  @override
   String get settingsResetOnboarding => 'Repor onboarding';
 
   @override
@@ -4724,6 +4736,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get settingsDeveloperSection => 'Ferramentas de desenvolvimento';
+
+  @override
+  String get settingsDriverLocationSimulationTitle =>
+      'Simulação de localização (demo)';
+
+  @override
+  String get settingsDriverLocationSimulationDescription =>
+      'Disponível apenas em ambiente de desenvolvimento. No dispositivo do motorista, publica movimento simulado em direção à recolha na viagem ativa, sem marcar chegada automaticamente.';
+
+  @override
+  String get settingsDriverLocationSimulationSwitchLabel =>
+      'Simular movimento do motorista';
 
   @override
   String get settingsResetOnboarding => 'Repor onboarding';

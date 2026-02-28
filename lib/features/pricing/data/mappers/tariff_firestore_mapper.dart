@@ -26,27 +26,90 @@ class TariffFirestoreMapper {
     final perKm = json['perKm'] == null
         ? distanceTiers.first.perKm
         : Money.fromJson(json['perKm'], fieldName: 'perKm');
+    final perMinute = Money.fromJson(json['perMinute'], fieldName: 'perMinute');
     return Tariff(
       id: id,
       base: Money.fromJson(json['base'], fieldName: 'base'),
       perKm: perKm,
-      perMinute: Money.fromJson(json['perMinute'], fieldName: 'perMinute'),
+      perMinute: perMinute,
       perWaitMinute: Money.fromJson(
         json['perWaitMinute'],
         fieldName: 'perWaitMinute',
       ),
-      extensionPerMinute: json['extensionPerMinute'] == null
-          ? Money.fromJson(json['perMinute'], fieldName: 'perMinute')
-          : Money.fromJson(
-              json['extensionPerMinute'],
-              fieldName: 'extensionPerMinute',
-            ),
+      extensionPerMinute: _mapExtensionPerMinute(
+        primaryValue: json['extensionPerMinute'],
+        legacyMinorValue: json['extensionPerMinuteMinor'],
+        fallback: perMinute,
+      ),
       distanceTiers: distanceTiers,
       penaltyFees: _mapPenaltyFees(json['penaltyFees']),
       multiplierRules: _mapMultiplierRules(json['multiplierRules']),
       createdAt: _mapDate(json['createdAt']),
       updatedAt: _mapDate(json['updatedAt']),
     );
+  }
+
+  Money _mapExtensionPerMinute({
+    required Object? primaryValue,
+    required Object? legacyMinorValue,
+    required Money fallback,
+  }) {
+    if (primaryValue is Map) {
+      return Money.fromJson(
+        primaryValue,
+        fieldName: 'extensionPerMinute',
+      );
+    }
+    final primaryLegacyAmountMinor = _parseLegacyMinorAmount(primaryValue);
+    if (primaryLegacyAmountMinor != null) {
+      developer.log(
+        'extensionPerMinute em formato legado numérico. '
+        'A converter usando moeda de perMinute (${fallback.currency.code}).',
+        name: 'TariffFirestoreMapper',
+      );
+      return Money(
+        amountMinor: primaryLegacyAmountMinor,
+        currency: fallback.currency,
+      );
+    }
+    final legacyFieldAmountMinor = _parseLegacyMinorAmount(legacyMinorValue);
+    if (legacyFieldAmountMinor != null) {
+      developer.log(
+        'extensionPerMinuteMinor em formato legado. '
+        'A converter para Money usando moeda de perMinute '
+        '(${fallback.currency.code}).',
+        name: 'TariffFirestoreMapper',
+      );
+      return Money(
+        amountMinor: legacyFieldAmountMinor,
+        currency: fallback.currency,
+      );
+    }
+    if (primaryValue == null) {
+      developer.log(
+        'extensionPerMinute ausente/nulo. A aplicar fallback de perMinute.',
+        name: 'TariffFirestoreMapper',
+      );
+      return fallback;
+    }
+    throw ArgumentError.value(
+      primaryValue,
+      'extensionPerMinute',
+      'Valor monetário inválido.',
+    );
+  }
+
+  int? _parseLegacyMinorAmount(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num && value.isFinite) {
+      final asInt = value.toInt();
+      if (value == asInt.toDouble()) {
+        return asInt;
+      }
+    }
+    return null;
   }
 
   Map<String, dynamic> toCreateJson(Tariff tariff) {

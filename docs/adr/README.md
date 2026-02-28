@@ -18,3 +18,5 @@
 - `docs/adr/0016-firestore-strict-read-validation.md` - Política de validação estrita em leitura Firestore sem compatibilidade legada de schema.
 - `docs/adr/0017-tiered-distance-pricing-integer-metering.md` - Faixas de distância com cálculo inteiro em metros e espelho admin/public.
 - `docs/adr/0018-recurring-reservations-server-side-reminder-queue.md` - Recorrência semanal server-side com contrato temporal DST-safe, `BulkWriter` e reminder queue com claim transacional.
+- `docs/adr/0019-post-charge-trip-extension-subworkflow.md` - Extensão pós-cobrança modelada como sub-workflow separado em `Trip`.
+- `docs/adr/0020-dev-driver-location-simulation-via-device-source-decorator.md` - Simulação de demo no app do motorista via decorator da fonte de localização do dispositivo.

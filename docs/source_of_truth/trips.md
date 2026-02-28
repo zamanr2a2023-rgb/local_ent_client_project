@@ -151,14 +151,15 @@
   - grava evento de transição em `tripEvents/{tripId}/events/{eventId}` com `eventType=state_transition`, `actorId=system` e `metadata.reason`;
   - dispara alerta operacional para utilizadores com papel `manager`.
 - A seleção de motorista em `REQUESTED`/reassign:
-  - tenta raios progressivos (`12km` → `24km` → `40km`);
+  - tenta raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`);
   - se não houver elegíveis num raio, expande para o próximo;
-  - no esgotamento, grava `unfulfilledReason` explícito (ex.: `no_locations_within_40km`, `no_available_drivers_near_pickup_within_40km`, `no_vehicle_assignment_for_nearby_drivers`, `nearby_drivers_busy`).
+  - no esgotamento, grava `unfulfilledReason` explícito (ex.: `no_locations_within_100km`, `no_available_drivers_near_pickup_within_100km`, `no_vehicle_assignment_for_nearby_drivers`, `nearby_drivers_busy`).
 
 ## Observabilidade operacional de recusa de motorista
 - A recusa do motorista é canonicamente representada por evento `tripEvents` com `toState=driverDeclined`.
 - Admin e manager consultam essas recusas no detalhe operacional da viagem (timeline operacional).
 - A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
+- Quando a viagem entra em `NO_DRIVERS_AVAILABLE`, a UI operacional de `manager` deve exibir `unfulfilledReason` em formato legível (pt-PT) com código técnico visível para diagnóstico.
 
 ## Timeline do cliente
 - A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
