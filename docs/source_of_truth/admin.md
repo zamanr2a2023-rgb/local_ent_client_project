@@ -17,10 +17,12 @@
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
-  - alvo `driver` e `broadcast`
+  - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
+  - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado
   - `1..5` tempos por evento
   - cada tempo entre `1..180` minutos antes do horário agendado
   - fallback `[15]` quando a lista chega vazia/inválida ao backend
+  - contrato `targetId` (singular) removido do runtime
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
   - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;

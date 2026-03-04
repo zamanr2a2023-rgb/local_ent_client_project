@@ -541,10 +541,8 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (isSignedIn()
           && (resource.data.targetType == 'broadcast'
-            || (resource.data.targetType == 'driver'
-              && resource.data.targetId == request.auth.uid)
-            || (resource.data.targetType == 'client'
-              && resource.data.targetId == request.auth.uid)));
+            || (resource.data.targetIds is list
+              && resource.data.targetIds.hasAny([request.auth.uid]))));
       allow create: if isAdmin();
       allow update: if isAdmin();
       allow delete: if isAdmin();

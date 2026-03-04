@@ -11,9 +11,8 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../events/domain/entities/scheduled_event_target_type.dart';
-import '../../domain/entities/admin_user.dart';
-import '../providers/admin_driver_users_provider.dart';
 import '../providers/admin_event_action_controller.dart';
+import '../widgets/admin_event_driver_target_picker_sheet.dart';
 
 class AdminEventsScreen extends ConsumerStatefulWidget {
   const AdminEventsScreen({super.key});
@@ -27,12 +26,13 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
   static const int _minReminderOffsetMinutes = 1;
   static const int _maxReminderOffsetMinutes = 180;
   static const int _maxReminderOffsetsPerEvent = 5;
+  static const int _maxTargetDrivers = 200;
 
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
   final _reminderOffsetController = TextEditingController();
   ScheduledEventTargetType _targetType = ScheduledEventTargetType.broadcast;
-  String? _selectedDriverId;
+  Set<String> _selectedDriverIds = <String>{};
   DateTime _scheduledAt = DateTime.now().add(const Duration(hours: 1));
   List<int> _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
 
@@ -56,6 +56,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         _reminderOffsetController.clear();
         setState(() {
           _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
+          _selectedDriverIds = <String>{};
         });
       }
       if (next.errorMessage != null) {
@@ -94,18 +95,19 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
                   setState(() {
                     _targetType = value;
                     if (_targetType == ScheduledEventTargetType.broadcast) {
-                      _selectedDriverId = null;
+                      _selectedDriverIds = <String>{};
                     }
                   });
                 },
               ),
               const SizedBox(height: AppSpacing.s16),
               if (_targetType == ScheduledEventTargetType.driver)
-                _DriverSelector(
-                  selectedDriverId: _selectedDriverId,
-                  onChanged: (driverId) {
+                AdminEventDriverTargetPicker(
+                  selectedDriverIds: _selectedDriverIds,
+                  maxSelectionCount: _maxTargetDrivers,
+                  onChanged: (driverIds) {
                     setState(() {
-                      _selectedDriverId = driverId;
+                      _selectedDriverIds = driverIds;
                     });
                   },
                 ),
@@ -156,7 +158,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
 
   Future<void> _handleSubmit(BuildContext context) async {
     developer.log(
-      'A enviar alerta para ${_targetType.name}.',
+      'A enviar alerta targetType=${_targetType.name} selectedCount=${_selectedDriverIds.length} scheduledAt=$_scheduledAt reminderOffsetsCount=${_reminderOffsetsMinutes.length}.',
       name: 'AdminEventsScreen',
     );
     final focusScope = FocusScope.of(context);
@@ -164,7 +166,9 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         .read(adminEventActionControllerProvider.notifier)
         .createEvent(
           targetType: _targetType,
-          targetId: _selectedDriverId,
+          targetIds: _targetType == ScheduledEventTargetType.broadcast
+              ? const <String>[]
+              : _selectedDriverIds.toList(growable: false),
           title: _titleController.text.trim(),
           message: _messageController.text.trim(),
           scheduledAt: _scheduledAt,
@@ -350,87 +354,6 @@ class _TargetTypeSelector extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _DriverSelector extends ConsumerWidget {
-  const _DriverSelector({
-    required this.selectedDriverId,
-    required this.onChanged,
-  });
-
-  final String? selectedDriverId;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final driversState = ref.watch(adminDriverUsersProvider);
-    return driversState.when(
-      data: (drivers) => _DriverDropdown(
-        drivers: drivers,
-        selectedDriverId: selectedDriverId,
-        onChanged: onChanged,
-      ),
-      loading: () => Row(
-        children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          Text(l10n.adminEventsLoadingDrivers),
-        ],
-      ),
-      error: (error, stackTrace) {
-        developer.log(
-          'Falha ao carregar motoristas para alertas.',
-          name: 'AdminEventsScreen',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        return Text(
-          l10n.adminEventsDriversLoadError,
-          style: AppTypography.bodySmall.copyWith(color: AppColors.error),
-        );
-      },
-    );
-  }
-}
-
-class _DriverDropdown extends StatelessWidget {
-  const _DriverDropdown({
-    required this.drivers,
-    required this.selectedDriverId,
-    required this.onChanged,
-  });
-
-  final List<AdminUser> drivers;
-  final String? selectedDriverId;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<String>(
-      key: ValueKey(selectedDriverId),
-      initialValue: selectedDriverId,
-      items: drivers
-          .map(
-            (driver) => DropdownMenuItem<String>(
-              value: driver.id,
-              child: Text(driver.name),
-            ),
-          )
-          .toList(),
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: l10n.adminEventsDriverLabel,
-        filled: true,
-        fillColor: AppColors.surface,
-      ),
     );
   }
 }

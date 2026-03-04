@@ -20,3 +20,4 @@
 - `docs/adr/0018-recurring-reservations-server-side-reminder-queue.md` - Recorrência semanal server-side com contrato temporal DST-safe, `BulkWriter` e reminder queue com claim transacional.
 - `docs/adr/0019-post-charge-trip-extension-subworkflow.md` - Extensão pós-cobrança modelada como sub-workflow separado em `Trip`.
 - `docs/adr/0020-dev-driver-location-simulation-via-device-source-decorator.md` - Simulação de demo no app do motorista via decorator da fonte de localização do dispositivo.
+- `docs/adr/0021-multi-driver-targeting-for-admin-events.md` - Eventos administrativos direcionados por `targetIds` com seleção multi-motorista e sem fallback legado.

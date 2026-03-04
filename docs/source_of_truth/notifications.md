@@ -19,6 +19,8 @@
   - `data.status = "NO_DRIVERS_AVAILABLE"`
   - `reason` deve refletir causa operacional explícita (ex.: `no_locations_within_100km`, `nearby_drivers_busy`).
 - Evento administrativo agendado em `events/{eventId}` inclui:
+  - `targetType` (`broadcast` ou `driver`).
+  - `targetIds` (`string[]`) para eventos `driver`.
   - `reminderOffsetsMinutes` (`number[]`) com offsets em minutos antes de `scheduledAt`.
   - `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`) para deduplicação por offset enviado.
 - Tokens FCM por utilizador em `users/{uid}/fcmTokens/{token}`.
@@ -40,6 +42,8 @@
 - Quando a viagem transita para `NO_DRIVERS_AVAILABLE`, o backend envia alerta para todos os utilizadores com papel `manager`.
 - Falha de envio individual não deve interromper o fluxo operacional principal.
 - Reminders de eventos administrativos para motoristas (`targetType=driver|broadcast`) usam offsets por evento.
+- Em eventos `driver`, o backend notifica todos os IDs incluídos em `targetIds`.
+- Contrato `targetId` (singular) foi removido do runtime.
 - Normalização canónica de offsets:
   - faixa válida: `1..180` minutos
   - máximo: `5` offsets por evento
@@ -66,6 +70,8 @@
 - Corrida entre dispatch e remoção TTL/manual de evento: updates de estado pós-envio devem tolerar `not-found`.
 - Reprocessamento/retry de trigger: cálculo de lembrete deve usar snapshot fresco do documento antes do envio.
 - Reexecução de scheduler/callable: dedupe é transacional por claim com lease/reclaim e marcações de envio no documento.
+- Envio multicast usa lotes de até `500` tokens por chamada FCM.
+- Evento `driver` sem `targetIds` válido é ignorado com log explícito.
 
 ## Fora de escopo
 - Segmentação avançada por campanhas de marketing.

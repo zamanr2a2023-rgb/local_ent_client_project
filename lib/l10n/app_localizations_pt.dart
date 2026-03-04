@@ -2422,10 +2422,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminEventsTargetBroadcast => 'Todos os motoristas';
 
   @override
-  String get adminEventsTargetDriver => 'Motorista específico';
+  String get adminEventsTargetDriver => 'Motoristas específicos';
 
   @override
-  String get adminEventsDriverLabel => 'Selecionar motorista';
+  String get adminEventsDriverLabel => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerOpenAction => 'Escolher motoristas';
+
+  @override
+  String get adminEventsDriverPickerTitle => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerSearchLabel => 'Pesquisar motorista';
+
+  @override
+  String adminEventsDriverPickerSelectedCount(Object selected, Object max) {
+    return 'Selecionados: $selected/$max';
+  }
+
+  @override
+  String get adminEventsDriverPickerNoResults => 'Sem motoristas encontrados.';
+
+  @override
+  String get adminEventsDriverPickerEmptyDrivers =>
+      'Sem motoristas disponíveis.';
+
+  @override
+  String get adminEventsDriverPickerClearAction => 'Limpar';
+
+  @override
+  String get adminEventsDriverPickerApplyAction => 'Aplicar';
+
+  @override
+  String adminEventsDriverPickerLimitExceeded(Object count) {
+    return 'Pode selecionar no máximo $count motoristas.';
+  }
 
   @override
   String get adminEventsTitleLabel => 'Título';
@@ -5393,10 +5425,42 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminEventsTargetBroadcast => 'Todos os motoristas';
 
   @override
-  String get adminEventsTargetDriver => 'Motorista específico';
+  String get adminEventsTargetDriver => 'Motoristas específicos';
 
   @override
-  String get adminEventsDriverLabel => 'Selecionar motorista';
+  String get adminEventsDriverLabel => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerOpenAction => 'Escolher motoristas';
+
+  @override
+  String get adminEventsDriverPickerTitle => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerSearchLabel => 'Pesquisar motorista';
+
+  @override
+  String adminEventsDriverPickerSelectedCount(Object selected, Object max) {
+    return 'Selecionados: $selected/$max';
+  }
+
+  @override
+  String get adminEventsDriverPickerNoResults => 'Sem motoristas encontrados.';
+
+  @override
+  String get adminEventsDriverPickerEmptyDrivers =>
+      'Sem motoristas disponíveis.';
+
+  @override
+  String get adminEventsDriverPickerClearAction => 'Limpar';
+
+  @override
+  String get adminEventsDriverPickerApplyAction => 'Aplicar';
+
+  @override
+  String adminEventsDriverPickerLimitExceeded(Object count) {
+    return 'Pode selecionar no máximo $count motoristas.';
+  }
 
   @override
   String get adminEventsTitleLabel => 'Título';

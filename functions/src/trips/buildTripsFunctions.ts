@@ -2593,7 +2593,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
     const eventId = event.params.eventId;
     const data = snapshot.data() as ScheduledEventSnapshot;
     const targetType = data.targetType?.toString();
-    const targetId = data.targetId?.toString();
+    const targetIds = normalizeEventTargetIds(data.targetIds);
     const createdByAdminId = data.createdByAdminId?.toString();
 
     if (targetType !== "driver") {
@@ -2604,14 +2604,15 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       return;
     }
 
-    if (!targetId) {
-      logger.warn("Driver event missing targetId.", { eventId });
+    if (targetIds.length === 0) {
+      logger.warn("Driver event missing targetIds.", { eventId });
       return;
     }
 
     if (!createdByAdminId || createdByAdminId === "system") {
       logger.info("Driver event notification skipped (system origin).", {
         eventId,
+        targetCount: targetIds.length,
         createdByAdminId,
       });
       return;
@@ -2622,12 +2623,19 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
     if (!freshEventSnapshot.exists) {
       logger.info("Driver event removed before notification dispatch.", {
         eventId,
-        targetId,
+        targetCount: targetIds.length,
         createdByAdminId,
       });
       return;
     }
     const freshData = freshEventSnapshot.data() as ScheduledEventSnapshot;
+    const freshTargetIds = normalizeEventTargetIds(freshData.targetIds);
+    if (freshTargetIds.length === 0) {
+      logger.warn("Driver event missing targetIds in fresh snapshot.", {
+        eventId,
+      });
+      return;
+    }
     const reminderEvaluation = evaluateEventReminder({
       event: freshData,
       now,
@@ -2648,7 +2656,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
           "Admin driver event created; reminder notification deferred.",
           {
             eventId,
-            targetId,
+            targetCount: freshTargetIds.length,
             createdByAdminId,
             diffMinutes: reminderEvaluation.diffMinutes,
             reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
@@ -2657,7 +2665,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       } else {
         logger.info("Driver event reminder not due on creation.", {
           eventId,
-          targetId,
+          targetCount: freshTargetIds.length,
           createdByAdminId,
           diffMinutes: reminderEvaluation.diffMinutes,
           reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
@@ -2669,7 +2677,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
     const payload = { eventId };
     logger.info("Sending driver reminder on admin event creation.", {
       eventId,
-      targetId,
+      targetCount: freshTargetIds.length,
       createdByAdminId,
       payload,
       diffMinutes: reminderEvaluation.diffMinutes,
@@ -2677,7 +2685,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
     });
 
-    await notifyDriver(targetId, {
+    await notifyDrivers(freshTargetIds, {
       title: reminderEvaluation.title,
       body: reminderEvaluation.body,
       data: payload,
@@ -2693,7 +2701,7 @@ const notifyDriverOnAdminEventCreation = onDocumentCreated(
       if (isFirestoreDocumentMissingError(error)) {
         logger.info("Driver event removed before reminder state update.", {
           eventId,
-          targetId,
+          targetCount: freshTargetIds.length,
         });
         return;
       }
@@ -2757,8 +2765,15 @@ const sendScheduledEventNotificationsJob = async (): Promise<void> => {
           body: reminderEvaluation.body,
           data: { eventId },
         });
-      } else if (data.targetType === "driver" && data.targetId) {
-        await notifyDriver(data.targetId, {
+      } else if (data.targetType === "driver") {
+        const targetIds = normalizeEventTargetIds(data.targetIds);
+        if (targetIds.length === 0) {
+          logger.warn("Scheduled driver event missing targetIds.", {
+            eventId,
+          });
+          continue;
+        }
+        await notifyDrivers(targetIds, {
           title: reminderEvaluation.title,
           body: reminderEvaluation.body,
           data: { eventId },
@@ -2788,6 +2803,7 @@ const sendScheduledEventNotificationsJob = async (): Promise<void> => {
       }
       logger.info("Event reminder sent.", {
         eventId,
+        targetType: data.targetType,
         dueOffsetMinutes: reminderEvaluation.dueOffsetMinutes,
         diffMinutes: reminderEvaluation.diffMinutes,
         reminderOffsetsMinutes: reminderEvaluation.normalizedOffsetsMinutes,
@@ -2996,6 +3012,19 @@ function splitIntoChunks<T>(items: T[], size: number): T[][] {
     chunks.push(items.slice(i, i + size));
   }
   return chunks;
+}
+
+function normalizeEventTargetIds(rawTargetIds: unknown): string[] {
+  if (!Array.isArray(rawTargetIds)) {
+    return [];
+  }
+  const targetIds = [...new Set(
+    rawTargetIds
+      .map((value) => (typeof value === "string" ? value.trim() : ""))
+      .filter((value) => value.length > 0),
+  )];
+  targetIds.sort();
+  return targetIds;
 }
 
 const GEOHASH_BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
@@ -5409,7 +5438,7 @@ async function createDriverHeartbeatAlert(driverId: string): Promise<void> {
   const eventRef = firestore.collection("events").doc();
   await eventRef.set({
     targetType: "driver",
-    targetId: driverId,
+    targetIds: [driverId],
     title: "Ligação instável",
     message: "O condutor deixou de atualizar a localização.",
     scheduledAt: admin.firestore.Timestamp.fromDate(new Date()),
@@ -5840,6 +5869,7 @@ const INVALID_TOKEN_ERROR_CODES = new Set([
   "messaging/invalid-argument",
   "messaging/invalid-registration-token",
 ]);
+const MAX_FCM_TOKENS_PER_BATCH = 500;
 
 type MulticastMessagePayload = {
   title: string;
@@ -5854,28 +5884,48 @@ async function sendMulticastNotification(params: {
   context: string;
 }): Promise<void> {
   const { userId, tokens, message, context } = params;
-  const response = await messaging.sendEachForMulticast({
-    tokens,
-    notification: {
-      title: message.title,
-      body: message.body,
-    },
-    data: message.data,
-  });
+  const tokenChunks = splitIntoChunks(tokens, MAX_FCM_TOKENS_PER_BATCH);
+  let successCount = 0;
+  let failureCount = 0;
+
+  for (let index = 0; index < tokenChunks.length; index++) {
+    const tokenChunk = tokenChunks[index];
+    const response = await messaging.sendEachForMulticast({
+      tokens: tokenChunk,
+      notification: {
+        title: message.title,
+        body: message.body,
+      },
+      data: message.data,
+    });
+
+    successCount += response.successCount;
+    failureCount += response.failureCount;
+
+    logger.info("Multicast notification batch dispatched.", {
+      context,
+      userId,
+      batchIndex: index + 1,
+      batchCount: tokenChunks.length,
+      tokenCount: tokenChunk.length,
+      successCount: response.successCount,
+      failureCount: response.failureCount,
+    });
+
+    await cleanupInvalidTokens({
+      userId,
+      tokens: tokenChunk,
+      responses: response.responses,
+      context,
+    });
+  }
 
   logger.info("Multicast notification dispatched.", {
     context,
     userId,
     tokenCount: tokens.length,
-    successCount: response.successCount,
-    failureCount: response.failureCount,
-  });
-
-  await cleanupInvalidTokens({
-    userId,
-    tokens,
-    responses: response.responses,
-    context,
+    successCount,
+    failureCount,
   });
 }
 

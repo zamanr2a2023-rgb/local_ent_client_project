@@ -8,7 +8,7 @@ export const MAX_EVENT_REMINDER_OFFSETS_PER_EVENT = 5;
 
 export type ScheduledEventSnapshot = {
   targetType?: string;
-  targetId?: string;
+  targetIds?: string[];
   title?: string;
   message?: string;
   scheduledAt?: admin.firestore.Timestamp;

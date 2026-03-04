@@ -4434,14 +4434,68 @@ abstract class AppLocalizations {
   /// No description provided for @adminEventsTargetDriver.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Motorista específico'**
+  /// **'Motoristas específicos'**
   String get adminEventsTargetDriver;
 
   /// No description provided for @adminEventsDriverLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Selecionar motorista'**
+  /// **'Selecionar motoristas'**
   String get adminEventsDriverLabel;
+
+  /// No description provided for @adminEventsDriverPickerOpenAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher motoristas'**
+  String get adminEventsDriverPickerOpenAction;
+
+  /// No description provided for @adminEventsDriverPickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar motoristas'**
+  String get adminEventsDriverPickerTitle;
+
+  /// No description provided for @adminEventsDriverPickerSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar motorista'**
+  String get adminEventsDriverPickerSearchLabel;
+
+  /// No description provided for @adminEventsDriverPickerSelectedCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionados: {selected}/{max}'**
+  String adminEventsDriverPickerSelectedCount(Object selected, Object max);
+
+  /// No description provided for @adminEventsDriverPickerNoResults.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas encontrados.'**
+  String get adminEventsDriverPickerNoResults;
+
+  /// No description provided for @adminEventsDriverPickerEmptyDrivers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis.'**
+  String get adminEventsDriverPickerEmptyDrivers;
+
+  /// No description provided for @adminEventsDriverPickerClearAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar'**
+  String get adminEventsDriverPickerClearAction;
+
+  /// No description provided for @adminEventsDriverPickerApplyAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar'**
+  String get adminEventsDriverPickerApplyAction;
+
+  /// No description provided for @adminEventsDriverPickerLimitExceeded.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pode selecionar no máximo {count} motoristas.'**
+  String adminEventsDriverPickerLimitExceeded(Object count);
 
   /// No description provided for @adminEventsTitleLabel.
   ///

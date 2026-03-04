@@ -881,8 +881,28 @@
   "adminEventsHeadline": "Criar evento",
   "adminEventsTargetLabel": "Destino do alerta",
   "adminEventsTargetBroadcast": "Todos os motoristas",
-  "adminEventsTargetDriver": "Motorista específico",
-  "adminEventsDriverLabel": "Selecionar motorista",
+  "adminEventsTargetDriver": "Motoristas específicos",
+  "adminEventsDriverLabel": "Selecionar motoristas",
+  "adminEventsDriverPickerOpenAction": "Escolher motoristas",
+  "adminEventsDriverPickerTitle": "Selecionar motoristas",
+  "adminEventsDriverPickerSearchLabel": "Pesquisar motorista",
+  "adminEventsDriverPickerSelectedCount": "Selecionados: {selected}/{max}",
+  "@adminEventsDriverPickerSelectedCount": {
+    "placeholders": {
+      "selected": {},
+      "max": {}
+    }
+  },
+  "adminEventsDriverPickerNoResults": "Sem motoristas encontrados.",
+  "adminEventsDriverPickerEmptyDrivers": "Sem motoristas disponíveis.",
+  "adminEventsDriverPickerClearAction": "Limpar",
+  "adminEventsDriverPickerApplyAction": "Aplicar",
+  "adminEventsDriverPickerLimitExceeded": "Pode selecionar no máximo {count} motoristas.",
+  "@adminEventsDriverPickerLimitExceeded": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "adminEventsTitleLabel": "Título",
   "adminEventsMessageLabel": "Mensagem",
   "adminEventsScheduleLabel": "Agendar envio",

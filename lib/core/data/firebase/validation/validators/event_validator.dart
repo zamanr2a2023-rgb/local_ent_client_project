@@ -4,6 +4,8 @@ import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class EventValidator implements FirestoreCollectionValidator {
+  static const _maxTargetIdsPerEvent = 200;
+
   @override
   String get collectionKey => 'events';
 
@@ -25,7 +27,12 @@ class EventValidator implements FirestoreCollectionValidator {
     builder.requireString(data, 'status');
     builder.requireTimestamp(data, 'createdAt');
     builder.requireTimestamp(data, 'updatedAt');
-    builder.optionalString(data, 'targetId');
+    _validateTargeting(
+      builder,
+      data,
+      isCreate: false,
+      shouldUseCriticalIssues: true,
+    );
     return builder.build();
   }
 
@@ -51,7 +58,12 @@ class EventValidator implements FirestoreCollectionValidator {
       builder.requireTimestamp(data, 'updatedAt');
     }
     builder.optionalString(data, 'targetType');
-    builder.optionalString(data, 'targetId');
+    _validateTargeting(
+      builder,
+      data,
+      isCreate: action == FirestoreWriteAction.create,
+      shouldUseCriticalIssues: true,
+    );
     builder.optionalString(data, 'title');
     builder.optionalString(data, 'message');
     builder.optionalTimestamp(data, 'scheduledAt');
@@ -60,5 +72,99 @@ class EventValidator implements FirestoreCollectionValidator {
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
+  }
+
+  void _validateTargeting(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isCreate,
+    required bool shouldUseCriticalIssues,
+  }) {
+    final targetTypeValue = data['targetType'];
+    final targetIdsRaw = data['targetIds'];
+
+    if (targetIdsRaw != null && targetIdsRaw is! List) {
+      _reportIssue(
+        builder,
+        'targetIds deve ser lista.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+      return;
+    }
+
+    final targetIds = targetIdsRaw is List ? targetIdsRaw : const <dynamic>[];
+    var hasInvalidTargetId = false;
+    var hasDuplicateTargetIds = false;
+    final normalizedTargetIds = <String>{};
+    for (final targetId in targetIds) {
+      if (targetId is! String || targetId.trim().isEmpty) {
+        hasInvalidTargetId = true;
+        break;
+      }
+      if (!normalizedTargetIds.add(targetId.trim())) {
+        hasDuplicateTargetIds = true;
+      }
+    }
+    if (hasInvalidTargetId) {
+      _reportIssue(
+        builder,
+        'targetIds deve conter apenas strings não vazias.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+    if (hasDuplicateTargetIds) {
+      _reportIssue(
+        builder,
+        'targetIds não pode conter destinatários repetidos.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+    if (targetIds.length > _maxTargetIdsPerEvent) {
+      _reportIssue(
+        builder,
+        'targetIds excede o máximo de $_maxTargetIdsPerEvent.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+
+    if (targetTypeValue is! String) {
+      return;
+    }
+
+    final hasTargetIds = targetIds.isNotEmpty;
+    final isBroadcastTarget = targetTypeValue == 'broadcast';
+
+    if (isBroadcastTarget && hasTargetIds) {
+      _reportIssue(
+        builder,
+        'targetIds deve estar vazio para eventos broadcast.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+      return;
+    }
+
+    if (!isCreate || isBroadcastTarget) {
+      return;
+    }
+
+    if (!hasTargetIds) {
+      _reportIssue(
+        builder,
+        'targetIds é obrigatório para eventos direcionados.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+  }
+
+  void _reportIssue(
+    FirestoreValidationBuilder builder,
+    String message, {
+    required bool shouldUseCriticalIssues,
+  }) {
+    if (shouldUseCriticalIssues) {
+      builder.critical(message);
+      return;
+    }
+    builder.warn(message);
   }
 }

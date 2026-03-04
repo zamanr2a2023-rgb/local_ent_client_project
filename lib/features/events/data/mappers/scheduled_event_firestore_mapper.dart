@@ -10,6 +10,7 @@ class ScheduledEventFirestoreMapper {
   static const int _minReminderOffsetMinutes = 1;
   static const int _maxReminderOffsetMinutes = 180;
   static const int _maxReminderOffsetsPerEvent = 5;
+  static const int _maxTargetIdsPerEvent = 200;
 
   ScheduledEvent fromJson(Map<String, dynamic> json, {required String id}) {
     final targetType = _targetTypeFromValue(json['targetType']?.toString());
@@ -28,7 +29,7 @@ class ScheduledEventFirestoreMapper {
     return ScheduledEvent(
       id: id,
       targetType: targetType,
-      targetId: json['targetId']?.toString(),
+      targetIds: _normalizeTargetIds(json['targetIds']),
       title: json['title']?.toString() ?? '',
       message: json['message']?.toString() ?? '',
       scheduledAt: (scheduledAt as Timestamp).toDate(),
@@ -41,9 +42,10 @@ class ScheduledEventFirestoreMapper {
   }
 
   Map<String, dynamic> toCreateJson(ScheduledEvent event) {
+    final targetIds = _normalizeTargetIds(event.targetIds);
     return {
       'targetType': _targetTypeToValue(event.targetType),
-      if (event.targetId != null) 'targetId': event.targetId,
+      if (targetIds.isNotEmpty) 'targetIds': targetIds,
       'title': event.title,
       'message': event.message,
       'scheduledAt': Timestamp.fromDate(event.scheduledAt),
@@ -120,5 +122,21 @@ class ScheduledEventFirestoreMapper {
       return const [_defaultReminderOffsetMinutes];
     }
     return limitedOffsets;
+  }
+
+  List<String> _normalizeTargetIds(Object? rawValue) {
+    if (rawValue is! List) {
+      return const <String>[];
+    }
+
+    final uniqueTargetIds =
+        rawValue
+            .map((value) => value.toString().trim())
+            .where((value) => value.isNotEmpty)
+            .toSet()
+            .toList(growable: false)
+          ..sort();
+
+    return uniqueTargetIds.take(_maxTargetIdsPerEvent).toList(growable: false);
   }
 }
