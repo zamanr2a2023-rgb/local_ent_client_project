@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -16,6 +17,8 @@ import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../mappers/manager_support_status_presenter.dart';
+import '../mappers/manager_trip_status_presenter.dart';
 import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_trip_driver_declines_provider.dart';
 import '../providers/manager_operational_trips_provider.dart';
@@ -35,10 +38,13 @@ class _ManagerTripDetailScreenState
   final _supportFormKey = GlobalKey<FormState>();
   final _supportStatusFieldKey = GlobalKey<FormFieldState<String>>();
   final _supportNoteFieldKey = GlobalKey<FormFieldState<String>>();
+  static const ManagerSupportStatusPresenter _supportStatusPresenter =
+      ManagerSupportStatusPresenter();
   late final TextEditingController _supportNoteController;
-  late final TextEditingController _supportStatusController;
   late final FocusNode _supportStatusFocusNode;
   late final FocusNode _supportNoteFocusNode;
+  String? _selectedSupportStatusCode;
+  String? _legacySupportStatusRawValue;
   bool _didSeedInitialSupportFields = false;
   bool _isSavingSupport = false;
   bool _isCancelling = false;
@@ -47,7 +53,6 @@ class _ManagerTripDetailScreenState
   void initState() {
     super.initState();
     _supportNoteController = TextEditingController();
-    _supportStatusController = TextEditingController();
     _supportStatusFocusNode = FocusNode();
     _supportNoteFocusNode = FocusNode();
   }
@@ -55,7 +60,6 @@ class _ManagerTripDetailScreenState
   @override
   void dispose() {
     _supportNoteController.dispose();
-    _supportStatusController.dispose();
     _supportStatusFocusNode.dispose();
     _supportNoteFocusNode.dispose();
     super.dispose();
@@ -84,10 +88,20 @@ class _ManagerTripDetailScreenState
             }
             if (!_didSeedInitialSupportFields) {
               _supportNoteController.text = trip.supportNote ?? '';
-              _supportStatusController.text = trip.supportStatus ?? '';
+              final normalizedStatus = _supportStatusPresenter.normalizeCode(
+                trip.supportStatus,
+              );
+              _selectedSupportStatusCode = normalizedStatus;
+              _legacySupportStatusRawValue = normalizedStatus == null
+                  ? trip.supportStatus?.trim()
+                  : null;
               _didSeedInitialSupportFields = true;
             }
             final clientSupport = trip.clientSupport;
+            final canCancelBySupport = ref.watch(canCancelTripProvider)(
+              trip.state,
+            );
+            final supportStatusOptions = _supportStatusPresenter.options(l10n);
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.s24),
               children: [
@@ -121,25 +135,48 @@ class _ManagerTripDetailScreenState
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
                     children: [
-                      TextFormField(
+                      DropdownButtonFormField<String>(
                         key: _supportStatusFieldKey,
                         focusNode: _supportStatusFocusNode,
-                        controller: _supportStatusController,
-                        decoration: const InputDecoration(
-                          labelText: 'Estado de suporte',
+                        initialValue: _selectedSupportStatusCode,
+                        decoration: InputDecoration(
+                          labelText: l10n.managerSupportStatusFieldLabel,
                           border: OutlineInputBorder(),
                         ),
-                        validator: AppValidators.compose([
-                          AppValidators.requiredTrimmed(
-                            message: 'Introduza o estado de suporte.',
-                          ),
-                          AppValidators.maxLength(
-                            max: 120,
-                            message: 'Introduza no máximo 120 caracteres.',
-                          ),
-                        ]),
-                        onChanged: (_) => setState(() {}),
+                        items: supportStatusOptions
+                            .map(
+                              (option) => DropdownMenuItem<String>(
+                                value: option.code,
+                                child: Text(option.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        validator: (value) {
+                          final normalized = _supportStatusPresenter
+                              .normalizeCode(value);
+                          if (normalized == null) {
+                            return l10n.managerSupportStatusFieldRequired;
+                          }
+                          return null;
+                        },
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedSupportStatusCode = value;
+                            _legacySupportStatusRawValue = null;
+                          });
+                        },
                       ),
+                      if ((_legacySupportStatusRawValue ?? '').isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.s8),
+                        Text(
+                          l10n.managerSupportStatusLegacyNeedsSelection(
+                            _legacySupportStatusRawValue!,
+                          ),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.warning,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.s12),
                       TextFormField(
                         key: _supportNoteFieldKey,
@@ -185,9 +222,9 @@ class _ManagerTripDetailScreenState
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 OutlinedButton.icon(
-                  onPressed: _isCancelling
+                  onPressed: _isCancelling || !canCancelBySupport
                       ? null
-                      : () => _openCancelDialog(context),
+                      : () => _openCancelDialog(context, trip),
                   icon: const Icon(Icons.cancel_outlined),
                   label: _isCancelling
                       ? const SizedBox(
@@ -197,6 +234,15 @@ class _ManagerTripDetailScreenState
                         )
                       : const Text('Cancelar viagem (suporte)'),
                 ),
+                if (!canCancelBySupport) ...[
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    l10n.managerSupportCancelNotAvailableInCurrentState,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.warning,
+                    ),
+                  ),
+                ],
               ],
             );
           },
@@ -250,7 +296,7 @@ class _ManagerTripDetailScreenState
       await ref.read(updateTripSupportProvider)(
         tripId: widget.tripId,
         supportNote: _supportNoteController.text,
-        supportStatus: _supportStatusController.text,
+        supportStatus: _selectedSupportStatusCode,
         supportUpdatedBy: managerId,
       );
       if (!mounted) {
@@ -277,12 +323,24 @@ class _ManagerTripDetailScreenState
   }
 
   bool _canSaveSupport() {
-    final status = _supportStatusController.text.trim();
+    final status = _supportStatusPresenter.normalizeCode(
+      _selectedSupportStatusCode,
+    );
     final note = _supportNoteController.text;
-    return status.isNotEmpty && status.length <= 120 && note.length <= 500;
+    return status != null && note.length <= 500;
   }
 
-  Future<void> _openCancelDialog(BuildContext context) async {
+  Future<void> _openCancelDialog(BuildContext context, Trip trip) async {
+    final canCancelBySupport = ref.read(canCancelTripProvider)(trip.state);
+    if (!canCancelBySupport) {
+      _showSnackBar(
+        AppLocalizations.of(
+          context,
+        ).managerSupportCancelNotAvailableInCurrentState,
+        isError: true,
+      );
+      return;
+    }
     final reasonController = TextEditingController();
     final reasonFocusNode = FocusNode();
     final formKey = GlobalKey<FormState>();
@@ -394,13 +452,38 @@ class _ManagerTripDetailScreenState
         stackTrace: stackTrace,
       );
       if (mounted) {
-        _showSnackBar('Falha ao cancelar viagem.', isError: true);
+        if (_isSupportCancellationBlocked(error)) {
+          _showSnackBar(
+            AppLocalizations.of(
+              context,
+            ).managerSupportCancelNotAvailableInCurrentState,
+            isError: true,
+          );
+        } else {
+          _showSnackBar('Falha ao cancelar viagem.', isError: true);
+        }
       }
     } finally {
       if (mounted) {
         setState(() => _isCancelling = false);
       }
     }
+  }
+
+  bool _isSupportCancellationBlocked(Object error) {
+    if (error is! FirebaseFunctionsException) {
+      return false;
+    }
+    if (error.code != 'failed-precondition') {
+      return false;
+    }
+    final details = error.details;
+    if (details is! Map) {
+      return false;
+    }
+    final normalizedDetails = Map<String, dynamic>.from(details);
+    final reason = normalizedDetails['reason']?.toString();
+    return reason == 'cannot_cancel_after_trip_started';
   }
 
   void _showSnackBar(String message, {required bool isError}) {
@@ -423,16 +506,23 @@ class _OperationalStatusSection extends StatelessWidget {
 
   static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
       ManagerUnfulfilledReasonPresenter();
+  static const ManagerTripStatusPresenter _statusPresenter =
+      ManagerTripStatusPresenter();
 
   final Trip trip;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final formatter = DateFormat.yMMMd(locale).add_Hm();
     final unfulfilledReason = trip.state == TripState.noDriversAvailable
         ? _reasonPresenter.present(trip.unfulfilledReason)
         : null;
+    final statusPresentation = _statusPresenter.present(
+      l10n: l10n,
+      state: trip.state,
+    );
 
     return _ManagerDetailSectionContainer(
       child: Column(
@@ -440,9 +530,8 @@ class _OperationalStatusSection extends StatelessWidget {
         children: [
           const Text('Estado operacional', style: AppTypography.title),
           const SizedBox(height: AppSpacing.s12),
-          Text(
-            'Estado: ${_statusLabel(trip.state)}',
-            style: AppTypography.bodySmall,
+          _OperationalStatusPill(
+            presentation: statusPresentation,
           ),
           if (trip.statusEnteredAt != null) ...[
             const SizedBox(height: AppSpacing.s4),
@@ -469,40 +558,43 @@ class _OperationalStatusSection extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _statusLabel(TripState state) {
-    switch (state) {
-      case TripState.requested:
-        return 'Pedida';
-      case TripState.driverAssignedWaitingAcceptance:
-        return 'Aguarda aceitação';
-      case TripState.driverAccepted:
-        return 'Aceite';
-      case TripState.driverDeclined:
-        return 'Recusada';
-      case TripState.noDriversAvailable:
-        return 'Sem motoristas';
-      case TripState.driverEnRoute:
-        return 'A caminho';
-      case TripState.driverArrived:
-        return 'Chegada';
-      case TripState.inTrip:
-        return 'Em viagem';
-      case TripState.arrivedDestination:
-        return 'No destino';
-      case TripState.extensionWindow:
-        return 'Janela extensão';
-      case TripState.completed:
-        return 'Concluída';
-      case TripState.chargeApplied:
-        return 'Cobrada';
-      case TripState.cancelledByClient:
-        return 'Cancelada cliente';
-      case TripState.cancelledByDriver:
-        return 'Cancelada motorista';
-      case TripState.noShow:
-        return 'No-show';
-    }
+class _OperationalStatusPill extends StatelessWidget {
+  const _OperationalStatusPill({required this.presentation});
+
+  final ManagerTripStatusPresentation presentation;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s6,
+      ),
+      decoration: BoxDecoration(
+        color: presentation.backgroundColor,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            presentation.icon,
+            size: 16,
+            color: presentation.foregroundColor,
+          ),
+          const SizedBox(width: AppSpacing.s6),
+          Text(
+            presentation.label,
+            style: AppTypography.bodySmall.copyWith(
+              color: presentation.foregroundColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

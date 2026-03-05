@@ -212,6 +212,30 @@
 - Cancelamento por motorista e sobretaxa manual usam validação inline com submit bloqueado até valores válidos.
 - Inputs monetários operacionais aceitam `,` e `.` no teclado e convertem para minor units sem `double`.
 - Ecrã operacional de manager valida `supportStatus`, `supportNote` e motivo de cancelamento com foco no primeiro erro no submit.
+- `supportStatus` está fechado em enum (persistido como código string):
+  - `open`
+  - `in_analysis`
+  - `waiting_client`
+  - `resolved`
+  - `escalated`
+- Valores legacy de `supportStatus` fora da política são legíveis, mas exigem seleção válida do enum antes de guardar.
+- Cancelamento por suporte (manager/admin com `actor=support`) é permitido apenas até `DRIVER_ARRIVED`:
+  - permitidos: `REQUESTED`, `DRIVER_ASSIGNED_WAITING_ACCEPTANCE`, `DRIVER_ACCEPTED`, `DRIVER_DECLINED`, `DRIVER_EN_ROUTE`, `DRIVER_ARRIVED`;
+  - bloqueados: `IN_TRIP`, `ARRIVED_DESTINATION`, `EXTENSION_WINDOW`, `COMPLETED`, `CHARGE_APPLIED`, `CANCELLED_BY_CLIENT`, `CANCELLED_BY_DRIVER`, `NO_SHOW`, `NO_DRIVERS_AVAILABLE`.
+- O bloqueio de cancelamento por suporte é aplicado em duas camadas:
+  - UI (botão indisponível e mensagem explícita);
+  - callable backend (`failed-precondition` com `reason=cannot_cancel_after_trip_started`).
+
+## Estado operacional no gestor (chips)
+- Lista e detalhe operacional do gestor usam chip com:
+  - label textual (obrigatório para acessibilidade);
+  - ícone semântico por categoria;
+  - cor de foreground/background com contraste.
+- Semântica de cor:
+  - sucesso (verde): `COMPLETED`, `CHARGE_APPLIED`;
+  - erro (vermelho): `CANCELLED_BY_CLIENT`, `CANCELLED_BY_DRIVER`, `NO_SHOW`;
+  - warning (laranja): `NO_DRIVERS_AVAILABLE`;
+  - ativo/info (azul): restantes estados operacionais ativos.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`

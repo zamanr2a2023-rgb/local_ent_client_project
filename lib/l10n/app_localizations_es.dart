@@ -3469,6 +3469,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get managerTripStatusUpdatedAtLabel => 'Estado actualizado';
 
   @override
+  String get managerSupportStatusFieldLabel => 'Estado de soporte';
+
+  @override
+  String get managerSupportStatusFieldRequired =>
+      'Seleccione un estado de soporte.';
+
+  @override
+  String get managerSupportStatusOpen => 'Abierto';
+
+  @override
+  String get managerSupportStatusInAnalysis => 'En análisis';
+
+  @override
+  String get managerSupportStatusWaitingClient => 'Esperando al cliente';
+
+  @override
+  String get managerSupportStatusResolved => 'Resuelto';
+
+  @override
+  String get managerSupportStatusEscalated => 'Escalado';
+
+  @override
+  String get managerSupportStatusNotDefined => 'No definido';
+
+  @override
+  String managerSupportStatusLegacy(Object rawValue) {
+    return 'Legacy: $rawValue';
+  }
+
+  @override
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
+    return 'El valor legado \"$rawValue\" está fuera de la política. Seleccione un estado válido para guardar.';
+  }
+
+  @override
+  String get managerSupportCancelNotAvailableInCurrentState =>
+      'La cancelación no está disponible en el estado actual.';
+
+  @override
   String get adminAuditSubjectTripLabel => 'Viaje';
 
   @override

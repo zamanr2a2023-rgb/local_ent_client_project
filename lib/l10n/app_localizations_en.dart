@@ -3468,6 +3468,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get managerTripStatusUpdatedAtLabel => 'Status updated';
 
   @override
+  String get managerSupportStatusFieldLabel => 'Support status';
+
+  @override
+  String get managerSupportStatusFieldRequired => 'Select a support status.';
+
+  @override
+  String get managerSupportStatusOpen => 'Open';
+
+  @override
+  String get managerSupportStatusInAnalysis => 'In analysis';
+
+  @override
+  String get managerSupportStatusWaitingClient => 'Waiting for client';
+
+  @override
+  String get managerSupportStatusResolved => 'Resolved';
+
+  @override
+  String get managerSupportStatusEscalated => 'Escalated';
+
+  @override
+  String get managerSupportStatusNotDefined => 'Not defined';
+
+  @override
+  String managerSupportStatusLegacy(Object rawValue) {
+    return 'Legacy: $rawValue';
+  }
+
+  @override
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
+    return 'Legacy value \"$rawValue\" is outside policy. Select a valid status before saving.';
+  }
+
+  @override
+  String get managerSupportCancelNotAvailableInCurrentState =>
+      'Cancellation is not available in the current state.';
+
+  @override
   String get adminAuditSubjectTripLabel => 'Trip';
 
   @override

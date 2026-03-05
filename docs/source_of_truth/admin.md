@@ -86,6 +86,15 @@
 - `client`/`driver`: sem permissões de administração global.
 - Firestore Rules e callables aplicam fronteiras de acesso.
 
+## Operação de suporte (manager)
+- `supportStatus` no detalhe operacional é enum fechado com os códigos:
+  - `open`, `in_analysis`, `waiting_client`, `resolved`, `escalated`.
+- Cancelamento por suporte é pré-viagem:
+  - permitido apenas até `DRIVER_ARRIVED`;
+  - bloqueado de `IN_TRIP` em diante.
+- O bloqueio é aplicado em UI e callable backend (`failed-precondition`, `reason=cannot_cancel_after_trip_started`).
+- Lista e detalhe do gestor exibem estado operacional com chips coloridos + ícone + texto (acessível, sem depender apenas da cor).
+
 ## Integrações e dependências
 - Firestore: coleções administrativas e operacionais.
 - Cloud Functions: ações administrativas sensíveis (ex.: delete user, eventos).

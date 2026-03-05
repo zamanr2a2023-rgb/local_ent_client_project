@@ -1314,6 +1314,27 @@
   "managerTripDetailTitle": "Detalhe operacional",
   "managerTripTitleFallback": "Viagem",
   "managerTripStatusUpdatedAtLabel": "Estado atualizado",
+  "managerSupportStatusFieldLabel": "Estado de suporte",
+  "managerSupportStatusFieldRequired": "Selecione um estado de suporte.",
+  "managerSupportStatusOpen": "Aberto",
+  "managerSupportStatusInAnalysis": "Em análise",
+  "managerSupportStatusWaitingClient": "A aguardar cliente",
+  "managerSupportStatusResolved": "Resolvido",
+  "managerSupportStatusEscalated": "Escalado",
+  "managerSupportStatusNotDefined": "Não definido",
+  "managerSupportStatusLegacy": "Legacy: {rawValue}",
+  "@managerSupportStatusLegacy": {
+    "placeholders": {
+      "rawValue": {}
+    }
+  },
+  "managerSupportStatusLegacyNeedsSelection": "Valor legado \"{rawValue}\" fora da política. Selecione um estado válido para guardar.",
+  "@managerSupportStatusLegacyNeedsSelection": {
+    "placeholders": {
+      "rawValue": {}
+    }
+  },
+  "managerSupportCancelNotAvailableInCurrentState": "Cancelamento indisponível no estado atual.",
   "adminAuditSubjectTripLabel": "Viagem",
   "adminAuditSubjectClientLabel": "Cliente",
   "adminAuditSubjectTariffLabel": "Tarifário",

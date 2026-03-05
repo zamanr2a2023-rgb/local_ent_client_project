@@ -3469,6 +3469,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String get managerTripStatusUpdatedAtLabel => 'Estado atualizado';
 
   @override
+  String get managerSupportStatusFieldLabel => 'Estado de suporte';
+
+  @override
+  String get managerSupportStatusFieldRequired =>
+      'Selecione um estado de suporte.';
+
+  @override
+  String get managerSupportStatusOpen => 'Aberto';
+
+  @override
+  String get managerSupportStatusInAnalysis => 'Em análise';
+
+  @override
+  String get managerSupportStatusWaitingClient => 'A aguardar cliente';
+
+  @override
+  String get managerSupportStatusResolved => 'Resolvido';
+
+  @override
+  String get managerSupportStatusEscalated => 'Escalado';
+
+  @override
+  String get managerSupportStatusNotDefined => 'Não definido';
+
+  @override
+  String managerSupportStatusLegacy(Object rawValue) {
+    return 'Legacy: $rawValue';
+  }
+
+  @override
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
+    return 'Valor legado \"$rawValue\" fora da política. Selecione um estado válido para guardar.';
+  }
+
+  @override
+  String get managerSupportCancelNotAvailableInCurrentState =>
+      'Cancelamento indisponível no estado atual.';
+
+  @override
   String get adminAuditSubjectTripLabel => 'Viagem';
 
   @override
@@ -6944,6 +6983,45 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get managerTripStatusUpdatedAtLabel => 'Estado atualizado';
+
+  @override
+  String get managerSupportStatusFieldLabel => 'Estado de suporte';
+
+  @override
+  String get managerSupportStatusFieldRequired =>
+      'Selecione um estado de suporte.';
+
+  @override
+  String get managerSupportStatusOpen => 'Aberto';
+
+  @override
+  String get managerSupportStatusInAnalysis => 'Em análise';
+
+  @override
+  String get managerSupportStatusWaitingClient => 'A aguardar cliente';
+
+  @override
+  String get managerSupportStatusResolved => 'Resolvido';
+
+  @override
+  String get managerSupportStatusEscalated => 'Escalado';
+
+  @override
+  String get managerSupportStatusNotDefined => 'Não definido';
+
+  @override
+  String managerSupportStatusLegacy(Object rawValue) {
+    return 'Legacy: $rawValue';
+  }
+
+  @override
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
+    return 'Valor legado \"$rawValue\" fora da política. Selecione um estado válido para guardar.';
+  }
+
+  @override
+  String get managerSupportCancelNotAvailableInCurrentState =>
+      'Cancelamento indisponível no estado atual.';
 
   @override
   String get adminAuditSubjectTripLabel => 'Viagem';

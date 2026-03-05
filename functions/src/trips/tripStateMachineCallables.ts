@@ -93,6 +93,15 @@ const TRIP_STATE_MACHINE: Record<string, ReadonlySet<string>> = {
   NO_DRIVERS_AVAILABLE: new Set(),
 };
 
+const SUPPORT_CANCEL_ALLOWED_STATUSES = new Set<string>([
+  "REQUESTED",
+  "DRIVER_ASSIGNED_WAITING_ACCEPTANCE",
+  "DRIVER_ACCEPTED",
+  "DRIVER_DECLINED",
+  "DRIVER_EN_ROUTE",
+  "DRIVER_ARRIVED",
+]);
+
 function assertTransitionAllowed(
   fromStatus: string,
   toStatus: string,
@@ -107,6 +116,24 @@ function assertTransitionAllowed(
     });
     throw new HttpsError("failed-precondition", "Transição de estado inválida.");
   }
+}
+
+function assertSupportCancellationAllowed(status: string): void {
+  if (SUPPORT_CANCEL_ALLOWED_STATUSES.has(status)) {
+    return;
+  }
+  logger.warn("Support cancellation blocked for trip state.", {
+    status,
+    reason: "cannot_cancel_after_trip_started",
+  });
+  throw new HttpsError(
+    "failed-precondition",
+    "Cancelamento indisponível no estado atual.",
+    {
+      reason: "cannot_cancel_after_trip_started",
+      currentStatus: status,
+    },
+  );
 }
 
 function buildTripEventTtlDate(): admin.firestore.Timestamp {
@@ -472,6 +499,9 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
           }
 
           const currentStatus = normalizeTripStatus(tripData.status);
+          if (isSupportCancellation) {
+            assertSupportCancellationAllowed(currentStatus);
+          }
           assertTransitionAllowed(currentStatus, targetStatus, "cancelTrip");
 
           const clientId = tripData.clientId?.toString();

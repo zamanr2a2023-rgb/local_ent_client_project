@@ -1314,6 +1314,27 @@
   "managerTripDetailTitle": "Operational trip details",
   "managerTripTitleFallback": "Trip",
   "managerTripStatusUpdatedAtLabel": "Status updated",
+  "managerSupportStatusFieldLabel": "Support status",
+  "managerSupportStatusFieldRequired": "Select a support status.",
+  "managerSupportStatusOpen": "Open",
+  "managerSupportStatusInAnalysis": "In analysis",
+  "managerSupportStatusWaitingClient": "Waiting for client",
+  "managerSupportStatusResolved": "Resolved",
+  "managerSupportStatusEscalated": "Escalated",
+  "managerSupportStatusNotDefined": "Not defined",
+  "managerSupportStatusLegacy": "Legacy: {rawValue}",
+  "@managerSupportStatusLegacy": {
+    "placeholders": {
+      "rawValue": {}
+    }
+  },
+  "managerSupportStatusLegacyNeedsSelection": "Legacy value \"{rawValue}\" is outside policy. Select a valid status before saving.",
+  "@managerSupportStatusLegacyNeedsSelection": {
+    "placeholders": {
+      "rawValue": {}
+    }
+  },
+  "managerSupportCancelNotAvailableInCurrentState": "Cancellation is not available in the current state.",
   "adminAuditSubjectTripLabel": "Trip",
   "adminAuditSubjectClientLabel": "Client",
   "adminAuditSubjectTariffLabel": "Tariff",

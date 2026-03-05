@@ -18,6 +18,8 @@ import '../../../trips/domain/entities/operational_trip_filter.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../mappers/manager_support_status_presenter.dart';
+import '../mappers/manager_trip_status_presenter.dart';
 import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
@@ -290,6 +292,10 @@ class _TripCard extends StatelessWidget {
 
   static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
       ManagerUnfulfilledReasonPresenter();
+  static const ManagerTripStatusPresenter _statusPresenter =
+      ManagerTripStatusPresenter();
+  static const ManagerSupportStatusPresenter _supportStatusPresenter =
+      ManagerSupportStatusPresenter();
   static const DisplayIdentityFormatter _identityFormatter =
       DisplayIdentityFormatter();
 
@@ -328,6 +334,15 @@ class _TripCard extends StatelessWidget {
       destinationAddress: trip.destination.address,
       fallbackTitle: l10n.managerTripTitleFallback,
     );
+    final statusPresentation = _statusPresenter.present(
+      l10n: l10n,
+      state: trip.state,
+    );
+    final supportStatusLabel = _supportStatusPresenter.labelForCode(
+      l10n,
+      trip.supportStatus,
+      legacyRawValue: trip.supportStatus,
+    );
     final locale = Localizations.localeOf(context).toString();
     final statusEnteredAt = trip.statusEnteredAt == null
         ? null
@@ -352,7 +367,7 @@ class _TripCard extends StatelessWidget {
                       style: AppTypography.title,
                     ),
                   ),
-                  _StatusPill(label: _statusLabel(trip.state)),
+                  _StatusPill(presentation: statusPresentation),
                 ],
               ),
               if (clientIdentity.title.isNotEmpty) ...[
@@ -386,7 +401,7 @@ class _TripCard extends StatelessWidget {
               if ((trip.supportStatus ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Estado suporte: ${trip.supportStatus}',
+                  'Estado suporte: $supportStatusLabel',
                   style: AppTypography.bodySmall,
                 ),
               ],
@@ -428,47 +443,12 @@ class _TripCard extends StatelessWidget {
       ),
     );
   }
-
-  String _statusLabel(TripState state) {
-    switch (state) {
-      case TripState.requested:
-        return 'Pedida';
-      case TripState.driverAssignedWaitingAcceptance:
-        return 'Aguarda aceitação';
-      case TripState.driverAccepted:
-        return 'Aceite';
-      case TripState.driverDeclined:
-        return 'Recusada';
-      case TripState.noDriversAvailable:
-        return 'Sem motoristas';
-      case TripState.driverEnRoute:
-        return 'A caminho';
-      case TripState.driverArrived:
-        return 'Chegada';
-      case TripState.inTrip:
-        return 'Em viagem';
-      case TripState.arrivedDestination:
-        return 'No destino';
-      case TripState.extensionWindow:
-        return 'Janela extensão';
-      case TripState.completed:
-        return 'Concluída';
-      case TripState.chargeApplied:
-        return 'Cobrada';
-      case TripState.cancelledByClient:
-        return 'Cancelada cliente';
-      case TripState.cancelledByDriver:
-        return 'Cancelada motorista';
-      case TripState.noShow:
-        return 'No-show';
-    }
-  }
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
+  const _StatusPill({required this.presentation});
 
-  final String label;
+  final ManagerTripStatusPresentation presentation;
 
   @override
   Widget build(BuildContext context) {
@@ -478,10 +458,27 @@ class _StatusPill extends StatelessWidget {
         vertical: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: presentation.backgroundColor,
         borderRadius: BorderRadius.circular(AppSpacing.s8),
       ),
-      child: Text(label, style: AppTypography.bodySmall),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            presentation.icon,
+            size: 14,
+            color: presentation.foregroundColor,
+          ),
+          const SizedBox(width: AppSpacing.s4),
+          Text(
+            presentation.label,
+            style: AppTypography.bodySmall.copyWith(
+              color: presentation.foregroundColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

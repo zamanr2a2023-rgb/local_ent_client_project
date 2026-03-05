@@ -6210,6 +6210,72 @@ abstract class AppLocalizations {
   /// **'Estado atualizado'**
   String get managerTripStatusUpdatedAtLabel;
 
+  /// No description provided for @managerSupportStatusFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado de suporte'**
+  String get managerSupportStatusFieldLabel;
+
+  /// No description provided for @managerSupportStatusFieldRequired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um estado de suporte.'**
+  String get managerSupportStatusFieldRequired;
+
+  /// No description provided for @managerSupportStatusOpen.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aberto'**
+  String get managerSupportStatusOpen;
+
+  /// No description provided for @managerSupportStatusInAnalysis.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em análise'**
+  String get managerSupportStatusInAnalysis;
+
+  /// No description provided for @managerSupportStatusWaitingClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aguardar cliente'**
+  String get managerSupportStatusWaitingClient;
+
+  /// No description provided for @managerSupportStatusResolved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolvido'**
+  String get managerSupportStatusResolved;
+
+  /// No description provided for @managerSupportStatusEscalated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escalado'**
+  String get managerSupportStatusEscalated;
+
+  /// No description provided for @managerSupportStatusNotDefined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não definido'**
+  String get managerSupportStatusNotDefined;
+
+  /// No description provided for @managerSupportStatusLegacy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Legacy: {rawValue}'**
+  String managerSupportStatusLegacy(Object rawValue);
+
+  /// No description provided for @managerSupportStatusLegacyNeedsSelection.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor legado \"{rawValue}\" fora da política. Selecione um estado válido para guardar.'**
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue);
+
+  /// No description provided for @managerSupportCancelNotAvailableInCurrentState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento indisponível no estado atual.'**
+  String get managerSupportCancelNotAvailableInCurrentState;
+
   /// No description provided for @adminAuditSubjectTripLabel.
   ///
   /// In pt_PT, this message translates to:
