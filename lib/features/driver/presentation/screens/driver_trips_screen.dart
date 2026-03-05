@@ -9,8 +9,12 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../app/presentation/navigation/app_routes.dart';
+import '../../../trips/domain/entities/driver_trip_filter.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -37,12 +41,13 @@ class DriverTripsScreen extends ConsumerWidget {
     WidgetRef ref,
     DriverTripsOverviewState state,
   ) {
+    final l10n = AppLocalizations.of(context);
     if (state.isLoading) {
       return ContextualStateView(
         title: 'A carregar viagens',
         message: 'A reunir as viagens do período selecionado.',
         showLoader: true,
-        primaryActionLabel: AppLocalizations.of(context).driverTripsRetry,
+        primaryActionLabel: l10n.driverTripsRetry,
         onPrimaryAction: () =>
             ref.read(driverTripsOverviewProvider.notifier).load(),
       );
@@ -83,10 +88,12 @@ class DriverTripsScreen extends ConsumerWidget {
               ),
               sliver: SliverToBoxAdapter(
                 child: _EmptyState(
-                  title: AppLocalizations.of(context).driverTripsEmptyTitle,
-                  description: AppLocalizations.of(
-                    context,
-                  ).driverTripsEmptyBody,
+                  title: state.hasActiveFilters
+                      ? l10n.listFiltersNoResultsTitle
+                      : l10n.driverTripsEmptyTitle,
+                  description: state.hasActiveFilters
+                      ? l10n.listFiltersNoResultsDescription
+                      : l10n.driverTripsEmptyBody,
                   actionLabel: 'Ver pedidos disponíveis',
                   onAction: () =>
                       Navigator.of(context).pushNamed('/driver/home'),
@@ -175,7 +182,7 @@ class _PaginationFooter extends StatelessWidget {
       ),
       child: OutlinedButton(
         onPressed: onLoadMore,
-        child: const Text('Carregar mais'),
+        child: Text(AppLocalizations.of(context).listFiltersLoadMoreAction),
       ),
     );
   }
@@ -190,59 +197,68 @@ class _FiltersSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(driverTripsOverviewProvider.notifier);
-    final dateRangeLabel = _dateRangeLabel(l10n, state.dateRange);
-    final isToday = _isTodayRange(state.dateRange);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          l10n.driverTripsFiltersTitle,
-          style: Theme.of(context).textTheme.titleMedium,
+    return FilterBar<SortOrder>(
+      searchValue: state.searchQuery,
+      searchHint: l10n.listFiltersSearchDriverTripsHint,
+      onSearchChanged: (value) => controller.updateSearchQuery(value),
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: 'Todas',
+          isSelected: state.status == DriverTripStatusFilter.all,
         ),
-        const SizedBox(height: AppSpacing.s12),
-        Wrap(
-          spacing: AppSpacing.s8,
-          runSpacing: AppSpacing.s8,
-          children: <Widget>[
-            ChoiceChip(
-              label: Text(l10n.driverTripsFilterToday),
-              selected: isToday,
-              onSelected: (_) => controller.resetToToday(),
-            ),
-          ],
+        FilterBarChipOption<Object>(
+          value: 'completed',
+          label: 'Finalizadas',
+          isSelected: state.status == DriverTripStatusFilter.completed,
         ),
-        const SizedBox(height: AppSpacing.s16),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _pickDateRange(context, controller),
-                icon: const Icon(Icons.date_range),
-                label: Text(dateRangeLabel),
-              ),
-            ),
-            if (!isToday) ...<Widget>[
-              const SizedBox(width: AppSpacing.s8),
-              TextButton(
-                onPressed: controller.resetToToday,
-                child: Text(l10n.driverTripsFilterResetToday),
-              ),
-            ],
-          ],
+        FilterBarChipOption<Object>(
+          value: 'cancelled',
+          label: 'Canceladas',
+          isSelected: state.status == DriverTripStatusFilter.cancelled,
         ),
       ],
+      selectedSort: state.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      onChipSelected: (chip) {
+        switch (chip) {
+          case 'completed':
+            controller.updateStatus(DriverTripStatusFilter.completed);
+          case 'cancelled':
+            controller.updateStatus(DriverTripStatusFilter.cancelled);
+          default:
+            controller.updateStatus(DriverTripStatusFilter.all);
+        }
+      },
+      onSortSelected: controller.updateSortOrder,
+      onMoreFiltersPressed: () =>
+          _openMoreFilters(context, controller, state.dateRange),
     );
   }
 
-  Future<void> _pickDateRange(
+  Future<TripDateRange?> _pickDateRange(
     BuildContext context,
     DriverTripsOverviewController controller,
+    TripDateRange initialRange,
   ) async {
     final now = DateTime.now();
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 5),
+      initialDateRange: DateTimeRange(
+        start: initialRange.start!,
+        end: initialRange.end!,
+      ),
       locale: Localizations.localeOf(context),
     );
     if (picked != null) {
@@ -250,39 +266,82 @@ class _FiltersSection extends ConsumerWidget {
         'Intervalo de datas selecionado: ${picked.start} - ${picked.end}.',
         name: 'DriverTripsScreen',
       );
-      await controller.updateDateRange(
-        TripDateRange(
-          start: picked.start,
-          end: DateTime(
-            picked.end.year,
-            picked.end.month,
-            picked.end.day,
-            23,
-            59,
-          ),
+      final range = TripDateRange(
+        start: picked.start,
+        end: DateTime(
+          picked.end.year,
+          picked.end.month,
+          picked.end.day,
+          23,
+          59,
         ),
       );
+      await controller.updateDateRange(range);
+      return range;
     }
+    return null;
   }
 
-  String _dateRangeLabel(AppLocalizations l10n, TripDateRange range) {
+  Future<void> _openMoreFilters(
+    BuildContext context,
+    DriverTripsOverviewController controller,
+    TripDateRange selectedDateRange,
+  ) async {
+    var currentRange = selectedDateRange;
+    await FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          final label = _dateRangeLabel(context, currentRange);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final pickedRange = await _pickDateRange(
+                    context,
+                    controller,
+                    currentRange,
+                  );
+                  if (pickedRange != null) {
+                    setState(() {
+                      currentRange = pickedRange;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.date_range),
+                label: Text(label),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              TextButton(
+                onPressed: controller.resetToToday,
+                child: Text(
+                  AppLocalizations.of(context).driverTripsFilterResetToday,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        controller.resetFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  String _dateRangeLabel(BuildContext context, TripDateRange range) {
+    final l10n = AppLocalizations.of(context);
+    if (range.start == null || range.end == null) {
+      return l10n.listFiltersDateRange;
+    }
     final format = DateFormat.yMMMMd('pt_PT');
     return '${format.format(range.start!)} - ${format.format(range.end!)}';
-  }
-
-  bool _isTodayRange(TripDateRange range) {
-    final now = DateTime.now();
-    final start = range.start;
-    final end = range.end;
-    if (start == null || end == null) {
-      return false;
-    }
-    return start.year == now.year &&
-        start.month == now.month &&
-        start.day == now.day &&
-        end.year == now.year &&
-        end.month == now.month &&
-        end.day == now.day;
   }
 }
 

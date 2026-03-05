@@ -8,9 +8,15 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/reservation.dart';
+import '../../../trips/domain/entities/client_reservation_filter.dart';
 import '../../../trips/domain/entities/reservation_overview.dart';
 import '../../../trips/domain/entities/reservation_status.dart';
+import '../../../trips/domain/entities/trip_date_range.dart';
 import '../providers/reservation_action_provider.dart';
 import '../providers/reservation_overview_provider.dart';
 
@@ -47,6 +53,7 @@ class ClientReservationsScreen extends ConsumerWidget {
     ReservationOverviewState state,
     ReservationActionState actionState,
   ) {
+    final l10n = AppLocalizations.of(context);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -58,6 +65,10 @@ class ClientReservationsScreen extends ConsumerWidget {
     }
     if (state.upcoming.isEmpty && state.past.isEmpty) {
       return _EmptyState(
+        title: state.hasActiveFilters ? l10n.listFiltersNoResultsTitle : null,
+        description: state.hasActiveFilters
+            ? l10n.listFiltersNoResultsDescription
+            : null,
         onCreate: () {
           Navigator.of(context).pushNamed(AppRoutes.clientReservationsNew);
         },
@@ -67,6 +78,18 @@ class ClientReservationsScreen extends ConsumerWidget {
       onRefresh: () => ref.read(reservationOverviewProvider.notifier).load(),
       child: CustomScrollView(
         slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s24,
+              AppSpacing.s24,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _FiltersSection(state: state),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
           if (state.upcoming.isNotEmpty)
             ..._buildReservationSectionSlivers(
               context: context,
@@ -87,7 +110,7 @@ class ClientReservationsScreen extends ConsumerWidget {
               reservations: state.past,
               onEdit: null,
               onCancel: null,
-              includeTopPadding: state.upcoming.isEmpty,
+              includeTopPadding: false,
             ),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
@@ -206,6 +229,206 @@ class ClientReservationsScreen extends ConsumerWidget {
       );
       await ref.read(reservationOverviewProvider.notifier).load();
     }
+  }
+}
+
+class _FiltersSection extends ConsumerWidget {
+  const _FiltersSection({required this.state});
+
+  final ReservationOverviewState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(reservationOverviewProvider.notifier);
+    return FilterBar<SortOrder>(
+      searchValue: state.searchQuery,
+      searchHint: l10n.listFiltersSearchReservationsHint,
+      onSearchChanged: controller.updateSearchQuery,
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.listFiltersScopeAll,
+          isSelected: state.scope == ClientReservationScopeFilter.all,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'upcoming',
+          label: l10n.listFiltersScopeUpcoming,
+          isSelected: state.scope == ClientReservationScopeFilter.upcoming,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'past',
+          label: l10n.listFiltersScopePast,
+          isSelected: state.scope == ClientReservationScopeFilter.past,
+        ),
+      ],
+      selectedSort: state.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortNearest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+      ],
+      onChipSelected: (chip) {
+        switch (chip) {
+          case 'upcoming':
+            controller.updateScope(ClientReservationScopeFilter.upcoming);
+          case 'past':
+            controller.updateScope(ClientReservationScopeFilter.past);
+          default:
+            controller.updateScope(ClientReservationScopeFilter.all);
+        }
+      },
+      onSortSelected: controller.updateSortOrder,
+      onMoreFiltersPressed: () => _openMoreFilters(context, controller),
+    );
+  }
+
+  Future<void> _openMoreFilters(
+    BuildContext context,
+    ReservationOverviewController controller,
+  ) async {
+    var status = state.status;
+    var weekday = state.weekday;
+    var range = state.dateRange;
+    await FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              DropdownButtonFormField<ReservationStatus?>(
+                initialValue: status,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(
+                    context,
+                  ).listFiltersStatusLabel,
+                  border: OutlineInputBorder(),
+                ),
+                items: const <DropdownMenuItem<ReservationStatus?>>[
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: null,
+                    child: Text('Todos'),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.scheduled,
+                    child: Text('Agendada'),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.pending,
+                    child: Text('Pendente'),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.confirmed,
+                    child: Text('Confirmada'),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.cancelled,
+                    child: Text('Cancelada'),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.completed,
+                    child: Text('Concluída'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    status = value;
+                  });
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              DropdownButtonFormField<int?>(
+                initialValue: weekday,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(
+                    context,
+                  ).listFiltersWeekdayLabel,
+                  border: OutlineInputBorder(),
+                ),
+                items: const <DropdownMenuItem<int?>>[
+                  DropdownMenuItem<int?>(value: null, child: Text('Todos')),
+                  DropdownMenuItem<int?>(value: 1, child: Text('Segunda')),
+                  DropdownMenuItem<int?>(value: 2, child: Text('Terça')),
+                  DropdownMenuItem<int?>(value: 3, child: Text('Quarta')),
+                  DropdownMenuItem<int?>(value: 4, child: Text('Quinta')),
+                  DropdownMenuItem<int?>(value: 5, child: Text('Sexta')),
+                  DropdownMenuItem<int?>(value: 6, child: Text('Sábado')),
+                  DropdownMenuItem<int?>(value: 7, child: Text('Domingo')),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    weekday = value;
+                  });
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(now.year - 5),
+                    lastDate: DateTime(now.year + 5),
+                    initialDateRange: range?.start != null && range?.end != null
+                        ? DateTimeRange(
+                            start: range!.start!,
+                            end: range!.end!,
+                          )
+                        : null,
+                    locale: Localizations.localeOf(context),
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      range = TripDateRange(
+                        start: picked.start,
+                        end: DateTime(
+                          picked.end.year,
+                          picked.end.month,
+                          picked.end.day,
+                          23,
+                          59,
+                          59,
+                        ),
+                      );
+                    });
+                  }
+                },
+                icon: const Icon(Icons.date_range),
+                label: Text(_dateRangeLabel(context, range)),
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        controller.resetFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        controller.applyAdvancedFilters(
+          status: status,
+          dateRange: range,
+          weekday: weekday,
+        );
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  String _dateRangeLabel(BuildContext context, TripDateRange? range) {
+    if (range?.start == null || range?.end == null) {
+      return AppLocalizations.of(context).listFiltersDateRange;
+    }
+    final format = DateFormat.yMMMMd('pt_PT');
+    return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
 
@@ -361,9 +584,15 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onCreate});
+  const _EmptyState({
+    required this.onCreate,
+    this.title,
+    this.description,
+  });
 
   final VoidCallback onCreate;
+  final String? title;
+  final String? description;
 
   @override
   Widget build(BuildContext context) {
@@ -379,13 +608,13 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s16),
           Text(
-            'Ainda não há reservas.',
+            title ?? 'Ainda não há reservas.',
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
-            'Agenda uma viagem para planear o teu dia.',
+            description ?? 'Agenda uma viagem para planear o teu dia.',
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),

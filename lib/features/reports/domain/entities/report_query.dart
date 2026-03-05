@@ -1,5 +1,6 @@
 import 'report_date_range.dart';
 import 'report_debt_filter.dart';
+import 'report_sort.dart';
 import 'report_type.dart';
 
 class ReportQuery {
@@ -9,6 +10,7 @@ class ReportQuery {
     this.debtFilter = ReportDebtFilter.all,
     this.driverSearchText,
     this.vehicleSearchText,
+    this.sort = const ReportSort(),
   });
 
   final ReportType type;
@@ -16,4 +18,5 @@ class ReportQuery {
   final ReportDebtFilter debtFilter;
   final String? driverSearchText;
   final String? vehicleSearchText;
+  final ReportSort sort;
 }

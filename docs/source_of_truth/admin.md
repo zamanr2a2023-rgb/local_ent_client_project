@@ -48,6 +48,17 @@
   - foco/scroll para o primeiro erro apenas no submit;
   - parsing numérico locale-aware (`pt-PT`) com aceitação de `,` e `.` no input.
 
+## Filtros e ordenação em listas administrativas (Fase 1)
+- Relatórios (`admin_reports_screen`):
+  - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`) e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
+  - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
+  - período mantém-se obrigatório para consulta.
+- Auditoria (`admin_audit_screen`):
+  - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);
+  - filtros avançados em bottom sheet (`dateRange`, `adminId`);
+  - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
+- Persistência local de filtros ativa para `adminReports` e `adminAudit`.
+
 ## Regras de autorização
 - `admin`: permissões totais de administração.
 - `manager`: subconjunto operacional (suporte e operações de terreno).

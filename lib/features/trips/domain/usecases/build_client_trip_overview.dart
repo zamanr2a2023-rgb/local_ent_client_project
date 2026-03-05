@@ -1,3 +1,4 @@
+import '../../../../core/domain/entities/sort_order.dart';
 import '../entities/client_trip_overview.dart';
 import '../entities/client_trip_status.dart';
 import '../entities/trip.dart';
@@ -8,10 +9,13 @@ class BuildClientTripOverview {
 
   final BuildClientTripSummary _buildSummary;
 
-  List<ClientTripSection> call(List<Trip> trips) {
+  List<ClientTripSection> call(
+    List<Trip> trips, {
+    SortOrder sortOrder = SortOrder.descending,
+  }) {
     final items =
         trips.map(_buildSummary.call).whereType<ClientTripListItem>().toList()
-          ..sort((a, b) => _sortByDate(a.date, b.date));
+          ..sort((a, b) => _sortByDate(a.date, b.date, sortOrder));
     final sections = <ClientTripSection>[];
     for (final status in ClientTripStatus.values) {
       final filtered = items.where((item) => item.status == status).toList();
@@ -22,7 +26,7 @@ class BuildClientTripOverview {
     return sections;
   }
 
-  int _sortByDate(DateTime? a, DateTime? b) {
+  int _sortByDate(DateTime? a, DateTime? b, SortOrder sortOrder) {
     if (a == null && b == null) {
       return 0;
     }
@@ -32,6 +36,7 @@ class BuildClientTripOverview {
     if (b == null) {
       return -1;
     }
-    return b.compareTo(a);
+    final comparison = a.compareTo(b);
+    return sortOrder == SortOrder.ascending ? comparison : -comparison;
   }
 }

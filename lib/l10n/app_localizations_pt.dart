@@ -3240,6 +3240,86 @@ class AppLocalizationsPt extends AppLocalizations {
       'Atualizar estado';
 
   @override
+  String get listFiltersMoreAction => 'Mais filtros';
+
+  @override
+  String get listFiltersClearAction => 'Limpar';
+
+  @override
+  String get listFiltersApplyAction => 'Aplicar';
+
+  @override
+  String get listFiltersSortNewest => 'Mais recentes';
+
+  @override
+  String get listFiltersSortOldest => 'Mais antigas';
+
+  @override
+  String get listFiltersSortNearest => 'Mais próximas';
+
+  @override
+  String get listFiltersDateRange => 'Intervalo de datas';
+
+  @override
+  String get listFiltersNoResultsTitle => 'Sem resultados';
+
+  @override
+  String get listFiltersNoResultsDescription =>
+      'Ajuste os filtros para encontrar resultados.';
+
+  @override
+  String get listFiltersNoAdvancedFilters => 'Sem filtros avançados ativos.';
+
+  @override
+  String get listFiltersLoadMoreAction => 'Carregar mais';
+
+  @override
+  String get listFiltersSearchClientTripsHint =>
+      'Pesquisar por viagem, destino ou motorista';
+
+  @override
+  String get listFiltersSearchDriverTripsHint =>
+      'Pesquisar por viagem, cliente ou percurso';
+
+  @override
+  String get listFiltersSearchManagerTripsHint =>
+      'Pesquisar por viagem, cliente, motorista ou percurso';
+
+  @override
+  String get listFiltersSearchReservationsHint =>
+      'Pesquisar por reserva, destino ou série';
+
+  @override
+  String get listFiltersScopeAll => 'Todas';
+
+  @override
+  String get listFiltersScopeUpcoming => 'Próximas';
+
+  @override
+  String get listFiltersScopePast => 'Passadas';
+
+  @override
+  String get listFiltersClearDateRangeAction => 'Limpar intervalo';
+
+  @override
+  String get listFiltersStatusLabel => 'Estado';
+
+  @override
+  String get listFiltersWeekdayLabel => 'Dia da semana';
+
+  @override
+  String get adminReportsSortHighestCost => 'Maior custo';
+
+  @override
+  String get adminReportsSortMostTrips => 'Mais viagens';
+
+  @override
+  String get adminReportsSortLongestDuration => 'Maior duração';
+
+  @override
+  String get adminReportsSortAlphabetical => 'Ordem alfabética';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }
 
@@ -6477,6 +6557,86 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverPostChargeExtensionRefreshDriverStatusAction =>
       'Atualizar estado';
+
+  @override
+  String get listFiltersMoreAction => 'Mais filtros';
+
+  @override
+  String get listFiltersClearAction => 'Limpar';
+
+  @override
+  String get listFiltersApplyAction => 'Aplicar';
+
+  @override
+  String get listFiltersSortNewest => 'Mais recentes';
+
+  @override
+  String get listFiltersSortOldest => 'Mais antigas';
+
+  @override
+  String get listFiltersSortNearest => 'Mais próximas';
+
+  @override
+  String get listFiltersDateRange => 'Intervalo de datas';
+
+  @override
+  String get listFiltersNoResultsTitle => 'Sem resultados';
+
+  @override
+  String get listFiltersNoResultsDescription =>
+      'Ajuste os filtros para encontrar resultados.';
+
+  @override
+  String get listFiltersNoAdvancedFilters => 'Sem filtros avançados ativos.';
+
+  @override
+  String get listFiltersLoadMoreAction => 'Carregar mais';
+
+  @override
+  String get listFiltersSearchClientTripsHint =>
+      'Pesquisar por viagem, destino ou motorista';
+
+  @override
+  String get listFiltersSearchDriverTripsHint =>
+      'Pesquisar por viagem, cliente ou percurso';
+
+  @override
+  String get listFiltersSearchManagerTripsHint =>
+      'Pesquisar por viagem, cliente, motorista ou percurso';
+
+  @override
+  String get listFiltersSearchReservationsHint =>
+      'Pesquisar por reserva, destino ou série';
+
+  @override
+  String get listFiltersScopeAll => 'Todas';
+
+  @override
+  String get listFiltersScopeUpcoming => 'Próximas';
+
+  @override
+  String get listFiltersScopePast => 'Passadas';
+
+  @override
+  String get listFiltersClearDateRangeAction => 'Limpar intervalo';
+
+  @override
+  String get listFiltersStatusLabel => 'Estado';
+
+  @override
+  String get listFiltersWeekdayLabel => 'Dia da semana';
+
+  @override
+  String get adminReportsSortHighestCost => 'Maior custo';
+
+  @override
+  String get adminReportsSortMostTrips => 'Mais viagens';
+
+  @override
+  String get adminReportsSortLongestDuration => 'Maior duração';
+
+  @override
+  String get adminReportsSortAlphabetical => 'Ordem alfabética';
 
   @override
   String get retryAction => 'Tentar novamente';

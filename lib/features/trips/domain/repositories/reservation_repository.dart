@@ -1,3 +1,4 @@
+import '../entities/client_reservation_filter.dart';
 import '../entities/reservation.dart';
 import '../entities/recurring_reservation_series_cancel_request.dart';
 import '../entities/recurring_reservation_series_request.dart';
@@ -6,7 +7,10 @@ import '../entities/recurring_reservation_series_result.dart';
 abstract class ReservationRepository {
   Future<Reservation?> fetchReservation(String reservationId);
 
-  Future<List<Reservation>> fetchReservationsForClient(String clientId);
+  Future<List<Reservation>> fetchReservationsForClient(
+    String clientId, {
+    ClientReservationFilter? filter,
+  });
 
   Future<List<Reservation>> fetchReservationsForDriver({
     required String driverId,

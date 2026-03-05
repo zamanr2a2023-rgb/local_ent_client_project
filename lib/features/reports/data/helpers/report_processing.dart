@@ -1,10 +1,12 @@
 import 'package:intl/intl.dart';
 
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_conversion_engine.dart';
 import '../../domain/entities/report_metrics.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_row.dart';
+import '../../domain/entities/report_sort.dart';
 import '../../domain/entities/report_type.dart';
 import '../models/report_trip_record.dart';
 
@@ -12,6 +14,8 @@ const _rowsTypeKey = 'type';
 const _rowsStartMsKey = 'startMs';
 const _rowsEndMsKey = 'endMs';
 const _rowsRecordsKey = 'records';
+const _rowsSortByKey = 'sortBy';
+const _rowsSortOrderKey = 'sortOrder';
 
 const _recordStartedAtMsKey = 'startedAtMs';
 const _recordClientNameKey = 'clientName';
@@ -46,6 +50,8 @@ Map<String, Object?> buildReportRowsInput(
     _rowsStartMsKey: query.dateRange.start.millisecondsSinceEpoch,
     _rowsEndMsKey: query.dateRange.end.millisecondsSinceEpoch,
     _rowsRecordsKey: records.map(_serializeRecord).toList(),
+    _rowsSortByKey: query.sort.by.name,
+    _rowsSortOrderKey: query.sort.order.name,
   };
 }
 
@@ -70,6 +76,8 @@ List<Map<String, Object?>> buildReportRowsInIsolate(
   final endMs = input[_rowsEndMsKey]! as int;
   final records = (input[_rowsRecordsKey]! as List)
       .cast<Map<String, Object?>>();
+  final sortBy = _reportSortByFromName(input[_rowsSortByKey]! as String);
+  final sortOrder = _sortOrderFromName(input[_rowsSortOrderKey]! as String);
   final start = DateTime.fromMillisecondsSinceEpoch(startMs);
   final end = DateTime.fromMillisecondsSinceEpoch(endMs);
   final Map<String, _SerializableReportAccumulator> groups = {};
@@ -104,14 +112,7 @@ List<Map<String, Object?>> buildReportRowsInIsolate(
       )
       .toList();
 
-  rows.sort((a, b) {
-    if (type == ReportType.period) {
-      final aDate = (a[_rowPeriodStartMsKey] as int?) ?? 0;
-      final bDate = (b[_rowPeriodStartMsKey] as int?) ?? 0;
-      return aDate.compareTo(bDate);
-    }
-    return (a[_rowLabelKey]! as String).compareTo(b[_rowLabelKey]! as String);
-  });
+  rows.sort((a, b) => _compareRows(a, b, type, sortBy, sortOrder));
 
   return rows;
 }
@@ -307,6 +308,53 @@ String _escapeCsvValue(String value) {
 
 ReportType _reportTypeFromName(String name) {
   return ReportType.values.firstWhere((type) => type.name == name);
+}
+
+ReportSortBy _reportSortByFromName(String name) {
+  return ReportSortBy.values.firstWhere((value) => value.name == name);
+}
+
+SortOrder _sortOrderFromName(String name) {
+  return SortOrder.values.firstWhere((value) => value.name == name);
+}
+
+int _compareRows(
+  Map<String, Object?> a,
+  Map<String, Object?> b,
+  ReportType type,
+  ReportSortBy sortBy,
+  SortOrder order,
+) {
+  final direction = order == SortOrder.ascending ? 1 : -1;
+  int result;
+  switch (sortBy) {
+    case ReportSortBy.totalCost:
+      result = (a[_rowTotalCostKey]! as num).round().compareTo(
+        (b[_rowTotalCostKey]! as num).round(),
+      );
+    case ReportSortBy.tripCount:
+      result = (a[_rowTripCountKey]! as int).compareTo(
+        b[_rowTripCountKey]! as int,
+      );
+    case ReportSortBy.totalDuration:
+      result = (a[_rowTotalDurationSecondsKey]! as int).compareTo(
+        b[_rowTotalDurationSecondsKey]! as int,
+      );
+    case ReportSortBy.label:
+      if (type == ReportType.period) {
+        final aDate = (a[_rowPeriodStartMsKey] as int?) ?? 0;
+        final bDate = (b[_rowPeriodStartMsKey] as int?) ?? 0;
+        result = aDate.compareTo(bDate);
+      } else {
+        result = (a[_rowLabelKey]! as String).compareTo(
+          b[_rowLabelKey]! as String,
+        );
+      }
+  }
+  if (result == 0) {
+    result = (a[_rowLabelKey]! as String).compareTo(b[_rowLabelKey]! as String);
+  }
+  return result * direction;
 }
 
 String _formatCurrencyFromEurMinor({

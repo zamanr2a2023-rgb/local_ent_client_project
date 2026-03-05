@@ -56,6 +56,15 @@
 - Em recorrência ativa, `name` da série é obrigatório (`trim`) com limites práticos de comprimento.
 - No submit, o foco desloca para o primeiro campo inválido.
 
+## Lista de reservas do cliente (Fase 1)
+- Padrão UX de filtros:
+  - barra superior com pesquisa textual, chips rápidos (`Todas`, `Próximas`, `Passadas`) e ordenação;
+  - filtros avançados em bottom sheet (`status`, `dia da semana`, `intervalo de datas`).
+- Estratégia híbrida:
+  - Firestore aplica `clientId`, `status`, `scheduledAt range` e ordenação `scheduledAt asc|desc`.
+  - pesquisa textual e filtro por `weekday` são aplicados localmente.
+- Persistência local do estado de filtros ativa para `clientReservations`.
+
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.

@@ -3,12 +3,19 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../trips/domain/entities/operational_trip_filter.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_operational_trips_provider.dart';
@@ -30,6 +37,7 @@ class ManagerTripsScreen extends ConsumerWidget {
         child: _buildBody(
           context: context,
           state: tripsState,
+          controller: controller,
           onRefresh: controller.load,
           onLoadMore: controller.loadMore,
         ),
@@ -40,6 +48,7 @@ class ManagerTripsScreen extends ConsumerWidget {
   Widget _buildBody({
     required BuildContext context,
     required ManagerOperationalTripsState state,
+    required ManagerOperationalTripsController controller,
     required Future<void> Function() onRefresh,
     required Future<void> Function() onLoadMore,
   }) {
@@ -56,19 +65,23 @@ class ManagerTripsScreen extends ConsumerWidget {
       onRefresh: onRefresh,
       child: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.s24),
-        itemCount: state.trips.length + 1,
-        separatorBuilder: (_, index) => index == state.trips.length - 1
-            ? const SizedBox.shrink()
-            : const SizedBox(height: AppSpacing.s12),
+        itemCount: state.trips.length + 2,
+        separatorBuilder: (_, index) => const SizedBox(height: AppSpacing.s12),
         itemBuilder: (context, index) {
-          if (index == state.trips.length) {
+          if (index == 0) {
+            return _ManagerFiltersSection(
+              state: state,
+              controller: controller,
+            );
+          }
+          if (index == state.trips.length + 1) {
             return _PaginationFooter(
               isLoadingMore: state.isLoadingMore,
               hasMore: state.hasMore,
               onLoadMore: onLoadMore,
             );
           }
-          final trip = state.trips[index];
+          final trip = state.trips[index - 1];
           return _TripCard(
             trip: trip,
             onTap: () {
@@ -84,6 +97,156 @@ class ManagerTripsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+class _ManagerFiltersSection extends StatelessWidget {
+  const _ManagerFiltersSection({
+    required this.state,
+    required this.controller,
+  });
+
+  final ManagerOperationalTripsState state;
+  final ManagerOperationalTripsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<SortOrder>(
+      searchValue: state.searchQuery,
+      searchHint: l10n.listFiltersSearchManagerTripsHint,
+      onSearchChanged: controller.updateSearchQuery,
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: 'Todas',
+          isSelected: state.status == OperationalTripStatusFilter.all,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'open',
+          label: 'Em curso',
+          isSelected: state.status == OperationalTripStatusFilter.open,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'finalized',
+          label: 'Finalizadas',
+          isSelected: state.status == OperationalTripStatusFilter.finalized,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'cancelled',
+          label: 'Canceladas',
+          isSelected: state.status == OperationalTripStatusFilter.cancelled,
+        ),
+      ],
+      selectedSort: state.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      onChipSelected: (chip) {
+        switch (chip) {
+          case 'open':
+            controller.updateStatus(OperationalTripStatusFilter.open);
+          case 'finalized':
+            controller.updateStatus(OperationalTripStatusFilter.finalized);
+          case 'cancelled':
+            controller.updateStatus(OperationalTripStatusFilter.cancelled);
+          default:
+            controller.updateStatus(OperationalTripStatusFilter.all);
+        }
+      },
+      onSortSelected: controller.updateSortOrder,
+      onMoreFiltersPressed: () => _openMoreFilters(context),
+    );
+  }
+
+  Future<void> _openMoreFilters(BuildContext context) async {
+    var selectedRange = state.dateRange;
+    await FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(now.year - 5),
+                    lastDate: DateTime(now.year + 5),
+                    initialDateRange:
+                        selectedRange?.start != null &&
+                            selectedRange?.end != null
+                        ? DateTimeRange(
+                            start: selectedRange!.start!,
+                            end: selectedRange!.end!,
+                          )
+                        : null,
+                    locale: Localizations.localeOf(context),
+                  );
+                  if (picked != null) {
+                    final range = TripDateRange(
+                      start: picked.start,
+                      end: DateTime(
+                        picked.end.year,
+                        picked.end.month,
+                        picked.end.day,
+                        23,
+                        59,
+                        59,
+                      ),
+                    );
+                    await controller.updateDateRange(
+                      range,
+                    );
+                    setState(() {
+                      selectedRange = range;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.date_range),
+                label: Text(_dateRangeLabel(context, selectedRange)),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              TextButton(
+                onPressed: () {
+                  controller.clearDateRange();
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  AppLocalizations.of(context).listFiltersClearDateRangeAction,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        controller.resetFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  String _dateRangeLabel(BuildContext context, TripDateRange? range) {
+    if (range?.start == null || range?.end == null) {
+      return AppLocalizations.of(context).listFiltersDateRange;
+    }
+    final format = DateFormat.yMMMMd('pt_PT');
+    return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
 
@@ -113,7 +276,7 @@ class _PaginationFooter extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.s8),
       child: OutlinedButton(
         onPressed: () => onLoadMore(),
-        child: const Text('Carregar mais'),
+        child: Text(AppLocalizations.of(context).listFiltersLoadMoreAction),
       ),
     );
   }

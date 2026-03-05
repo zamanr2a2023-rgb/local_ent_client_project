@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_transport/features/trips/domain/entities/recurring_reservation_series_cancel_request.dart';
 import 'package:local_transport/features/trips/domain/entities/recurring_reservation_series_request.dart';
 import 'package:local_transport/features/trips/domain/entities/recurring_reservation_series_result.dart';
+import 'package:local_transport/features/trips/domain/entities/client_reservation_filter.dart';
 import 'package:local_transport/features/trips/domain/entities/reservation.dart';
 import 'package:local_transport/features/trips/domain/entities/reservation_draft.dart';
 import 'package:local_transport/features/trips/domain/entities/reservation_recurrence_metadata.dart';
@@ -169,7 +170,10 @@ class _FakeReservationRepository implements ReservationRepository {
   }
 
   @override
-  Future<List<Reservation>> fetchReservationsForClient(String clientId) async {
+  Future<List<Reservation>> fetchReservationsForClient(
+    String clientId, {
+    ClientReservationFilter? filter,
+  }) async {
     return const <Reservation>[];
   }
 

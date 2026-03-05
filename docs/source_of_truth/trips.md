@@ -44,8 +44,23 @@
 ## Política de paginação de listas de viagens
 - Queries de histórico (`cliente`, `motorista`, `operacional`) usam cursor sem offsets.
 - Page size canónico: `20`.
-- Ordenação preservada: `createdAt desc`.
+- Ordenação canónica suportada: `createdAt desc` (default) e `createdAt asc`.
 - Cursor de paginação é aplicado com `startAfterDocument(lastDoc)` no repositório de dados.
+
+## Filtros, pesquisa e ordenação (Fase 1)
+- Padrão UX único nas listas de viagens:
+  - barra superior com pesquisa textual, chips rápidos e menu de ordenação;
+  - filtros avançados em bottom sheet (`Mais filtros`) com ações `Limpar` e `Aplicar`.
+- Estratégia híbrida:
+  - Firestore aplica filtros indexáveis (`status`, `dateRange`, `orderBy(createdAt)`).
+  - Pesquisa textual (`tripId`, nomes e moradas) é local sobre o dataset carregado.
+- Persistência de estado de filtros:
+  - `clientTrips`: persistido localmente.
+  - `driverTrips`: persistido localmente.
+  - `managerTrips`: apenas sessão (sem persistência nesta fase).
+- Estados vazios:
+  - sem dados;
+  - sem resultados para filtros ativos.
 
 ## Sugestões de destino no pedido imediato
 - Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.

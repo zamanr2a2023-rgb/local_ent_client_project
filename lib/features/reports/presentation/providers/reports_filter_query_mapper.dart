@@ -1,5 +1,6 @@
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/report_query.dart';
+import '../../domain/entities/report_sort.dart';
 import '../../domain/entities/report_type.dart';
 import 'reports_filter_state.dart';
 
@@ -17,6 +18,7 @@ ReportQuery buildReportQueryFromFilter(ReportsFilterState filter) {
     vehicleSearchText: shouldShowVehicleFilter(filter.type)
         ? filter.vehicleSearchText
         : null,
+    sort: ReportSort(by: filter.sortBy, order: filter.sortOrder),
   );
 }
 

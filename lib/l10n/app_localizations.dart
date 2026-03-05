@@ -5780,6 +5780,156 @@ abstract class AppLocalizations {
   /// **'Atualizar estado'**
   String get driverPostChargeExtensionRefreshDriverStatusAction;
 
+  /// No description provided for @listFiltersMoreAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais filtros'**
+  String get listFiltersMoreAction;
+
+  /// No description provided for @listFiltersClearAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar'**
+  String get listFiltersClearAction;
+
+  /// No description provided for @listFiltersApplyAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar'**
+  String get listFiltersApplyAction;
+
+  /// No description provided for @listFiltersSortNewest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais recentes'**
+  String get listFiltersSortNewest;
+
+  /// No description provided for @listFiltersSortOldest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais antigas'**
+  String get listFiltersSortOldest;
+
+  /// No description provided for @listFiltersSortNearest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais próximas'**
+  String get listFiltersSortNearest;
+
+  /// No description provided for @listFiltersDateRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Intervalo de datas'**
+  String get listFiltersDateRange;
+
+  /// No description provided for @listFiltersNoResultsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem resultados'**
+  String get listFiltersNoResultsTitle;
+
+  /// No description provided for @listFiltersNoResultsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste os filtros para encontrar resultados.'**
+  String get listFiltersNoResultsDescription;
+
+  /// No description provided for @listFiltersNoAdvancedFilters.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem filtros avançados ativos.'**
+  String get listFiltersNoAdvancedFilters;
+
+  /// No description provided for @listFiltersLoadMoreAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Carregar mais'**
+  String get listFiltersLoadMoreAction;
+
+  /// No description provided for @listFiltersSearchClientTripsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, destino ou motorista'**
+  String get listFiltersSearchClientTripsHint;
+
+  /// No description provided for @listFiltersSearchDriverTripsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, cliente ou percurso'**
+  String get listFiltersSearchDriverTripsHint;
+
+  /// No description provided for @listFiltersSearchManagerTripsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, cliente, motorista ou percurso'**
+  String get listFiltersSearchManagerTripsHint;
+
+  /// No description provided for @listFiltersSearchReservationsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por reserva, destino ou série'**
+  String get listFiltersSearchReservationsHint;
+
+  /// No description provided for @listFiltersScopeAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas'**
+  String get listFiltersScopeAll;
+
+  /// No description provided for @listFiltersScopeUpcoming.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Próximas'**
+  String get listFiltersScopeUpcoming;
+
+  /// No description provided for @listFiltersScopePast.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Passadas'**
+  String get listFiltersScopePast;
+
+  /// No description provided for @listFiltersClearDateRangeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar intervalo'**
+  String get listFiltersClearDateRangeAction;
+
+  /// No description provided for @listFiltersStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado'**
+  String get listFiltersStatusLabel;
+
+  /// No description provided for @listFiltersWeekdayLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dia da semana'**
+  String get listFiltersWeekdayLabel;
+
+  /// No description provided for @adminReportsSortHighestCost.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Maior custo'**
+  String get adminReportsSortHighestCost;
+
+  /// No description provided for @adminReportsSortMostTrips.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais viagens'**
+  String get adminReportsSortMostTrips;
+
+  /// No description provided for @adminReportsSortLongestDuration.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Maior duração'**
+  String get adminReportsSortLongestDuration;
+
+  /// No description provided for @adminReportsSortAlphabetical.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ordem alfabética'**
+  String get adminReportsSortAlphabetical;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:
