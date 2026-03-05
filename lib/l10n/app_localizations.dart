@@ -679,6 +679,222 @@ abstract class AppLocalizations {
   /// **'Continuar'**
   String get clientTripTransportContinue;
 
+  /// No description provided for @clientTripPreviewTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pré-visualização da viagem'**
+  String get clientTripPreviewTitle;
+
+  /// No description provided for @clientTripPreviewSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo da viagem'**
+  String get clientTripPreviewSummaryTitle;
+
+  /// No description provided for @clientTripPreviewCalculating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular'**
+  String get clientTripPreviewCalculating;
+
+  /// No description provided for @clientTripPreviewPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço estimado total'**
+  String get clientTripPreviewPriceLabel;
+
+  /// No description provided for @clientTripPreviewTransportTypeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de transporte'**
+  String get clientTripPreviewTransportTypeLabel;
+
+  /// No description provided for @clientTripPreviewDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância estimada'**
+  String get clientTripPreviewDistanceLabel;
+
+  /// No description provided for @clientTripPreviewEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração estimada'**
+  String get clientTripPreviewEtaLabel;
+
+  /// No description provided for @clientTripPreviewTransportTypeUnset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo por definir'**
+  String get clientTripPreviewTransportTypeUnset;
+
+  /// No description provided for @clientTripPreviewPickupUnset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha por definir'**
+  String get clientTripPreviewPickupUnset;
+
+  /// No description provided for @clientTripPreviewDestinationUnset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino por definir'**
+  String get clientTripPreviewDestinationUnset;
+
+  /// No description provided for @clientTripPreviewEstimationContext.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa baseada na rota sugerida.'**
+  String get clientTripPreviewEstimationContext;
+
+  /// No description provided for @clientTripPreviewRequestTimeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Horário do pedido'**
+  String get clientTripPreviewRequestTimeLabel;
+
+  /// No description provided for @clientTripPreviewRecalculate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recalcular'**
+  String get clientTripPreviewRecalculate;
+
+  /// No description provided for @clientTripPreviewConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar pedido de viagem'**
+  String get clientTripPreviewConfirm;
+
+  /// No description provided for @clientTripPreviewMapLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar rota…'**
+  String get clientTripPreviewMapLoading;
+
+  /// No description provided for @clientTripPreviewMapMissingData.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirma a recolha e o destino para ver o mapa.'**
+  String get clientTripPreviewMapMissingData;
+
+  /// No description provided for @clientTripPreviewMapNoKey.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa indisponível sem chave Google Maps.'**
+  String get clientTripPreviewMapNoKey;
+
+  /// No description provided for @clientTripPreviewMultiplierFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador aplicado'**
+  String get clientTripPreviewMultiplierFallback;
+
+  /// No description provided for @clientTripPreviewMultiplierHoliday.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriado'**
+  String get clientTripPreviewMultiplierHoliday;
+
+  /// No description provided for @clientTripPreviewMultiplierTimeRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa horária'**
+  String get clientTripPreviewMultiplierTimeRange;
+
+  /// No description provided for @clientTripPreviewMultiplierDayOfWeek.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dia da semana'**
+  String get clientTripPreviewMultiplierDayOfWeek;
+
+  /// No description provided for @clientTripPreviewPriceDetailsToggle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver detalhe do preço'**
+  String get clientTripPreviewPriceDetailsToggle;
+
+  /// No description provided for @clientTripPreviewPriceBase.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa base'**
+  String get clientTripPreviewPriceBase;
+
+  /// No description provided for @clientTripPreviewPriceSubtotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Subtotal'**
+  String get clientTripPreviewPriceSubtotal;
+
+  /// No description provided for @clientTripPreviewPriceTotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total estimado'**
+  String get clientTripPreviewPriceTotal;
+
+  /// No description provided for @clientTripPreviewPriceWaitingHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera: 0 min (não incluído na estimativa).'**
+  String get clientTripPreviewPriceWaitingHint;
+
+  /// No description provided for @clientTripPreviewPricePenaltiesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalizações: 0 (aplicadas só em casos específicos).'**
+  String get clientTripPreviewPricePenaltiesHint;
+
+  /// No description provided for @clientTripPreviewPriceFooterDisclaimer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O preço final pode variar consoante trânsito, percurso e tempo de espera.'**
+  String get clientTripPreviewPriceFooterDisclaimer;
+
+  /// No description provided for @clientTripPreviewDistanceValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distanceKm} km'**
+  String clientTripPreviewDistanceValue(Object distanceKm);
+
+  /// No description provided for @clientTripPreviewEtaValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String clientTripPreviewEtaValue(Object minutes);
+
+  /// No description provided for @clientTripPreviewRequestTimeToday.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hoje, {time}'**
+  String clientTripPreviewRequestTimeToday(Object time);
+
+  /// No description provided for @clientTripPreviewRequestTimeDate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{time}'**
+  String clientTripPreviewRequestTimeDate(Object time);
+
+  /// No description provided for @clientTripPreviewUpdatedAgo.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado há {minutes} min'**
+  String clientTripPreviewUpdatedAgo(int minutes);
+
+  /// No description provided for @clientTripPreviewPriceDistanceWithKm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância ({distanceKm} km)'**
+  String clientTripPreviewPriceDistanceWithKm(Object distanceKm);
+
+  /// No description provided for @clientTripPreviewPriceDistanceFormula.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância ({distanceKm} km × {perKm}/km)'**
+  String clientTripPreviewPriceDistanceFormula(Object distanceKm, Object perKm);
+
+  /// No description provided for @clientTripPreviewPriceTimeFormula.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo ({minutes} min × {perMinute}/min)'**
+  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute);
+
   /// No description provided for @clientTripDetailTitle.
   ///
   /// In pt_PT, this message translates to:

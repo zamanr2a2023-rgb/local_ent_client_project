@@ -44,6 +44,21 @@
 - Cálculo de distância usa metros inteiros (`totalMeters`) e arredondamento `half up`:
   - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
 - `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
+- Para o Trip Preview (pedido imediato), o breakdown canónico exposto à UI inclui:
+  - `baseMinor`
+  - `distanceMinor`
+  - `timeMinor`
+  - `subtotalMinor`
+  - `multiplier`
+  - `multiplierId`
+  - `multiplierChargeMinor`
+  - `totalMinor`
+  - `distanceKm`
+  - `durationMinutes`
+- Regra canónica de rounding no preview:
+  - `subtotal = base + distance + time`
+  - `total = ceil(subtotal * multiplier)`
+  - `multiplierCharge = total - subtotal`
 - Multiplicadores aplicáveis: agenda, dia especial e transporte.
 - Para `Tariff.multiplierRules` do tipo `time_range`:
   - suporta `1..5` períodos;

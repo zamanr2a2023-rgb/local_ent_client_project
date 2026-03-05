@@ -6,17 +6,20 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/config/environment_config.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
-import '../../domain/entities/trip_draft.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
+import '../../domain/entities/trip_draft.dart';
 import '../providers/trip_draft_provider.dart';
-import '../../../../app/presentation/navigation/app_routes.dart';
 import '../providers/trip_preview_provider.dart';
+import '../widgets/client_trip_preview_summary_sheet.dart';
+import '../widgets/trip_preview_price_details_panel.dart';
 
 class ClientTripPreviewScreen extends ConsumerStatefulWidget {
   const ClientTripPreviewScreen({super.key});
@@ -33,30 +36,55 @@ class _ClientTripPreviewScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final draft = ref.watch(tripDraftProvider);
     final previewState = ref.watch(tripPreviewProvider);
     final screenHeight = MediaQuery.of(context).size.height;
     final sheetHeight = screenHeight * _sheetHeightFactor;
-    final transportTypeName = draft?.transportType?.name ?? 'Tipo por definir';
+    final transportTypeName =
+        draft?.transportType?.name ?? l10n.clientTripPreviewTransportTypeUnset;
     final locale = Localizations.localeOf(context).toString();
     final distanceFormat = NumberFormat('#0.0', locale);
     final minuteFormat = NumberFormat.decimalPattern(locale);
     final distanceText = previewState.route == null
-        ? 'A calcular'
-        : '${distanceFormat.format(previewState.route!.distanceKm)} km';
+        ? l10n.clientTripPreviewCalculating
+        : l10n.clientTripPreviewDistanceValue(
+            distanceFormat.format(previewState.route!.distanceKm),
+          );
     final etaText = previewState.route == null
-        ? 'A calcular'
-        : '${minuteFormat.format(previewState.route!.durationMinutes)} min';
+        ? l10n.clientTripPreviewCalculating
+        : l10n.clientTripPreviewEtaValue(
+            minuteFormat.format(previewState.route!.durationMinutes),
+          );
     final priceText = previewState.estimatedTotalMinor == null
-        ? 'A calcular'
+        ? l10n.clientTripPreviewCalculating
         : euroCurrencyFormatter.formatMinor(
             previewState.estimatedTotalMinor!,
             locale: locale,
             sourceCurrency: CurrencyCode.eur,
           );
+    final requestTimeText = _requestTimeText(
+      referenceAt: previewState.pricingReferenceAt,
+      locale: locale,
+      l10n: l10n,
+    );
+    final updatedAgoText = _updatedAgoText(
+      isStale: previewState.isStale,
+      referenceAt: previewState.pricingReferenceAt,
+      l10n: l10n,
+    );
+    final multiplierBadgeText = _multiplierBadgeText(
+      state: previewState,
+      l10n: l10n,
+      locale: locale,
+    );
+    final multiplierDetailLabel = _multiplierDetailLabel(
+      state: previewState,
+      l10n: l10n,
+    );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pré-visualização da viagem')),
+      appBar: AppBar(title: Text(l10n.clientTripPreviewTitle)),
       body: Stack(
         children: <Widget>[
           Positioned(
@@ -71,6 +99,11 @@ class _ClientTripPreviewScreenState
               isLoading: previewState.isLoading,
               errorMessage: previewState.errorMessage,
               bottomPadding: AppSpacing.s12,
+              loadingMessage: l10n.clientTripPreviewMapLoading,
+              missingLocationMessage: l10n.clientTripPreviewMapMissingData,
+              missingKeyMessage: l10n.clientTripPreviewMapNoKey,
+              pickupLabel: l10n.clientTripsPickupLabel,
+              destinationLabel: l10n.clientTripsDestinationLabel,
             ),
           ),
           Positioned(
@@ -78,15 +111,48 @@ class _ClientTripPreviewScreenState
             right: 0,
             bottom: 0,
             height: sheetHeight,
-            child: _PreviewBottomSheet(
-              pickupAddress: draft?.pickupAddress ?? 'Recolha por definir',
+            child: ClientTripPreviewSummarySheet(
+              pickupAddress:
+                  draft?.pickupAddress ?? l10n.clientTripPreviewPickupUnset,
               destinationAddress:
-                  draft?.destinationAddress ?? 'Destino por definir',
+                  draft?.destinationAddress ??
+                  l10n.clientTripPreviewDestinationUnset,
               transportType: transportTypeName,
               distanceText: distanceText,
               etaText: etaText,
               priceText: priceText,
+              priceLabel: l10n.clientTripPreviewPriceLabel,
+              summaryTitle: l10n.clientTripPreviewSummaryTitle,
+              pickupLabel: l10n.clientTripsPickupLabel,
+              destinationLabel: l10n.clientTripsDestinationLabel,
+              transportTypeLabel: l10n.clientTripPreviewTransportTypeLabel,
+              distanceLabel: l10n.clientTripPreviewDistanceLabel,
+              etaLabel: l10n.clientTripPreviewEtaLabel,
+              contextText: l10n.clientTripPreviewEstimationContext,
+              requestTimeLabel: l10n.clientTripPreviewRequestTimeLabel,
+              requestTimeText: requestTimeText,
+              multiplierBadgeText: multiplierBadgeText,
+              updatedAgoText: updatedAgoText,
+              recalculateLabel: l10n.clientTripPreviewRecalculate,
+              onRecalculate: previewState.isStale && !previewState.isLoading
+                  ? () => ref
+                        .read(tripPreviewProvider.notifier)
+                        .recalculate(draft)
+                  : null,
+              priceDetails:
+                  previewState.priceBreakdown != null &&
+                      previewState.tariff != null
+                  ? TripPreviewPriceDetailsPanel(
+                      breakdown: previewState.priceBreakdown!,
+                      tariff: previewState.tariff!,
+                      multiplierLabel: multiplierDetailLabel,
+                      locale: locale,
+                      moneyFormatter: euroCurrencyFormatter,
+                      l10n: l10n,
+                    )
+                  : null,
               errorMessage: previewState.errorMessage,
+              confirmLabel: l10n.clientTripPreviewConfirm,
               onConfirm:
                   previewState.errorMessage == null &&
                       previewState.route != null
@@ -106,6 +172,86 @@ class _ClientTripPreviewScreenState
     );
     Navigator.of(context).pushNamed(AppRoutes.clientTripConfirm);
   }
+
+  String _requestTimeText({
+    required DateTime? referenceAt,
+    required String locale,
+    required AppLocalizations l10n,
+  }) {
+    if (referenceAt == null) {
+      return l10n.clientTripPreviewCalculating;
+    }
+    final now = DateTime.now();
+    final formatted = _isSameLocalDay(now, referenceAt)
+        ? DateFormat('HH:mm', locale).format(referenceAt)
+        : DateFormat('dd/MM, HH:mm', locale).format(referenceAt);
+    if (_isSameLocalDay(now, referenceAt)) {
+      return l10n.clientTripPreviewRequestTimeToday(formatted);
+    }
+    return l10n.clientTripPreviewRequestTimeDate(formatted);
+  }
+
+  String? _updatedAgoText({
+    required bool isStale,
+    required DateTime? referenceAt,
+    required AppLocalizations l10n,
+  }) {
+    if (!isStale || referenceAt == null) {
+      return null;
+    }
+    final elapsed = DateTime.now().difference(referenceAt);
+    final minutes = elapsed.inMinutes < 1 ? 1 : elapsed.inMinutes;
+    return l10n.clientTripPreviewUpdatedAgo(minutes);
+  }
+
+  String? _multiplierBadgeText({
+    required TripPreviewState state,
+    required AppLocalizations l10n,
+    required String locale,
+  }) {
+    final selection = state.multiplierSelection;
+    if (selection == null || selection.id == null) {
+      return null;
+    }
+    final label = _multiplierDetailLabel(state: state, l10n: l10n);
+    final multiplier = NumberFormat(
+      '0.00',
+      locale,
+    ).format(selection.multiplier);
+    return '$label ×$multiplier';
+  }
+
+  String _multiplierDetailLabel({
+    required TripPreviewState state,
+    required AppLocalizations l10n,
+  }) {
+    final selection = state.multiplierSelection;
+    final selectedId = selection?.id;
+    if (selectedId == null) {
+      return l10n.clientTripPreviewMultiplierFallback;
+    }
+    for (final rule
+        in state.tariff?.multiplierRules ?? const <TariffMultiplierRule>[]) {
+      if (rule.id != selectedId) {
+        continue;
+      }
+      switch (rule.type) {
+        case TariffMultiplierType.holiday:
+          return l10n.clientTripPreviewMultiplierHoliday;
+        case TariffMultiplierType.timeRange:
+          return l10n.clientTripPreviewMultiplierTimeRange;
+        case TariffMultiplierType.dayOfWeek:
+          return l10n.clientTripPreviewMultiplierDayOfWeek;
+      }
+    }
+    return l10n.clientTripPreviewMultiplierFallback;
+  }
+
+  bool _isSameLocalDay(DateTime left, DateTime right) {
+    return left.year == right.year &&
+        left.month == right.month &&
+        left.day == right.day;
+  }
 }
 
 class _MapView extends StatefulWidget {
@@ -116,6 +262,11 @@ class _MapView extends StatefulWidget {
     required this.isLoading,
     required this.errorMessage,
     required this.bottomPadding,
+    required this.loadingMessage,
+    required this.missingLocationMessage,
+    required this.missingKeyMessage,
+    required this.pickupLabel,
+    required this.destinationLabel,
   });
 
   final TripDraft? draft;
@@ -124,6 +275,11 @@ class _MapView extends StatefulWidget {
   final bool isLoading;
   final String? errorMessage;
   final double bottomPadding;
+  final String loadingMessage;
+  final String missingLocationMessage;
+  final String missingKeyMessage;
+  final String pickupLabel;
+  final String destinationLabel;
 
   @override
   State<_MapView> createState() => _MapViewState();
@@ -158,24 +314,20 @@ class _MapViewState extends State<_MapView> {
     final destinationLat = widget.draft?.destinationLatitude;
     final destinationLng = widget.draft?.destinationLongitude;
     if (EnvironmentConfig.googleMapsApiKey.isEmpty) {
-      return const _MapPlaceholder(
-        message: 'Mapa indisponível sem chave Google Maps.',
-      );
+      return _MapPlaceholder(message: widget.missingKeyMessage);
     }
     if (pickupLat == null ||
         pickupLng == null ||
         destinationLat == null ||
         destinationLng == null) {
-      return const _MapPlaceholder(
-        message: 'Confirma a recolha e o destino para ver o mapa.',
-      );
+      return _MapPlaceholder(message: widget.missingLocationMessage);
     }
     if (widget.errorMessage != null) {
       return _MapPlaceholder(message: widget.errorMessage!);
     }
     if (widget.isLoading || widget.route == null) {
-      return const _MapPlaceholder(
-        message: 'A carregar rota…',
+      return _MapPlaceholder(
+        message: widget.loadingMessage,
         showLoader: true,
       );
     }
@@ -256,12 +408,12 @@ class _MapViewState extends State<_MapView> {
       Marker(
         markerId: const MarkerId('pickup'),
         position: pickup,
-        infoWindow: const InfoWindow(title: 'Recolha'),
+        infoWindow: InfoWindow(title: widget.pickupLabel),
       ),
       Marker(
         markerId: const MarkerId('destination'),
         position: destination,
-        infoWindow: const InfoWindow(title: 'Destino'),
+        infoWindow: InfoWindow(title: widget.destinationLabel),
       ),
     };
     _polylines = <Polyline>{
@@ -326,175 +478,6 @@ class _MapPlaceholder extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PreviewBottomSheet extends StatelessWidget {
-  const _PreviewBottomSheet({
-    required this.pickupAddress,
-    required this.destinationAddress,
-    required this.transportType,
-    required this.distanceText,
-    required this.etaText,
-    required this.priceText,
-    required this.errorMessage,
-    required this.onConfirm,
-  });
-
-  final String pickupAddress;
-  final String destinationAddress;
-  final String transportType;
-  final String distanceText;
-  final String etaText;
-  final String priceText;
-  final String? errorMessage;
-  final VoidCallback? onConfirm;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppSpacing.s24),
-          ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.overlay,
-              blurRadius: 12,
-              offset: Offset(0, -4),
-            ),
-          ],
-        ),
-        child: SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Resumo da viagem',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                _RouteLineItem(
-                  icon: Icons.radio_button_checked,
-                  label: 'Recolha',
-                  value: pickupAddress,
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                _RouteLineItem(
-                  icon: Icons.location_on,
-                  label: 'Destino',
-                  value: destinationAddress,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                _InfoRow(label: 'Tipo de transporte', value: transportType),
-                const SizedBox(height: AppSpacing.s8),
-                _InfoRow(label: 'Distância estimada', value: distanceText),
-                const SizedBox(height: AppSpacing.s8),
-                _InfoRow(label: 'Tempo estimado', value: etaText),
-                const SizedBox(height: AppSpacing.s8),
-                _InfoRow(
-                  label: 'Preço estimado',
-                  value: priceText,
-                  valueStyle: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
-                ),
-                if (errorMessage != null) ...<Widget>[
-                  const SizedBox(height: AppSpacing.s12),
-                  Text(
-                    errorMessage!,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.s16),
-                AppPrimaryButton(
-                  label: 'Confirmar pedido de viagem',
-                  onPressed: onConfirm,
-                ),
-                const SizedBox(height: AppSpacing.s8),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RouteLineItem extends StatelessWidget {
-  const _RouteLineItem({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Icon(icon, color: AppColors.brand, size: 20),
-        const SizedBox(width: AppSpacing.s12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s4),
-              Text(value, style: Theme.of(context).textTheme.bodyMedium),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value, this.valueStyle});
-
-  final String label;
-  final String value;
-  final TextStyle? valueStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.s12),
-        Text(
-          value,
-          style: valueStyle ?? Theme.of(context).textTheme.bodyMedium,
-        ),
-      ],
     );
   }
 }

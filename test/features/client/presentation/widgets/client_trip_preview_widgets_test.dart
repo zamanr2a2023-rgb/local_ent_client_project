@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_transport/core/domain/value_objects/money.dart';
+import 'package:local_transport/core/services/currency_formatter.dart';
+import 'package:local_transport/features/client/presentation/widgets/client_trip_preview_summary_sheet.dart';
+import 'package:local_transport/features/client/presentation/widgets/trip_preview_price_details_panel.dart';
+import 'package:local_transport/features/pricing/domain/entities/tariff.dart';
+import 'package:local_transport/features/pricing/domain/entities/tariff_penalty_fees.dart';
+import 'package:local_transport/features/pricing/domain/entities/trip_price_breakdown.dart';
+import 'package:local_transport/l10n/app_localizations.dart';
+
+void main() {
+  testWidgets(
+    'summary sheet shows essential info and recalculate only when stale',
+    (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ClientTripPreviewSummarySheet(
+              pickupAddress: 'Praça',
+              destinationAddress: 'Aeroporto',
+              transportType: 'Standard',
+              distanceText: '8.4 km',
+              etaText: '18 min',
+              priceText: '€12,30',
+              priceLabel: 'Preço estimado total',
+              summaryTitle: 'Resumo da viagem',
+              pickupLabel: 'Recolha',
+              destinationLabel: 'Destino',
+              transportTypeLabel: 'Tipo de transporte',
+              distanceLabel: 'Distância estimada',
+              etaLabel: 'Duração estimada',
+              contextText: 'Estimativa baseada na rota sugerida.',
+              requestTimeLabel: 'Horário do pedido',
+              requestTimeText: 'Hoje, 10:30',
+              confirmLabel: 'Confirmar pedido de viagem',
+              errorMessage: null,
+              onConfirm: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Preço estimado total'), findsOneWidget);
+      expect(find.text('Distância estimada'), findsOneWidget);
+      expect(find.text('Duração estimada'), findsOneWidget);
+      expect(find.text('Horário do pedido'), findsOneWidget);
+      expect(find.text('Recalcular'), findsNothing);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ClientTripPreviewSummarySheet(
+              pickupAddress: 'Praça',
+              destinationAddress: 'Aeroporto',
+              transportType: 'Standard',
+              distanceText: '8.4 km',
+              etaText: '18 min',
+              priceText: '€12,30',
+              priceLabel: 'Preço estimado total',
+              summaryTitle: 'Resumo da viagem',
+              pickupLabel: 'Recolha',
+              destinationLabel: 'Destino',
+              transportTypeLabel: 'Tipo de transporte',
+              distanceLabel: 'Distância estimada',
+              etaLabel: 'Duração estimada',
+              contextText: 'Estimativa baseada na rota sugerida.',
+              requestTimeLabel: 'Horário do pedido',
+              requestTimeText: 'Hoje, 10:30',
+              updatedAgoText: 'Atualizado há 2 min',
+              recalculateLabel: 'Recalcular',
+              confirmLabel: 'Confirmar pedido de viagem',
+              errorMessage: null,
+              onConfirm: () {},
+              onRecalculate: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Atualizado há 2 min'), findsOneWidget);
+      expect(find.text('Recalcular'), findsOneWidget);
+    },
+  );
+
+  testWidgets('price details panel expands and collapses', (tester) async {
+    final tariff = Tariff(
+      id: 'tariff_1',
+      base: const Money(amountMinor: 200, currency: CurrencyCode.eur),
+      perKm: const Money(amountMinor: 150, currency: CurrencyCode.eur),
+      perMinute: const Money(amountMinor: 10, currency: CurrencyCode.eur),
+      extensionPerMinute: const Money(
+        amountMinor: 10,
+        currency: CurrencyCode.eur,
+      ),
+      perWaitMinute: const Money(amountMinor: 5, currency: CurrencyCode.eur),
+      penaltyFees: const TariffPenaltyFees.empty(),
+    );
+    const breakdown = TripPriceBreakdown(
+      baseMinor: 200,
+      distanceMinor: 1260,
+      timeMinor: 180,
+      subtotalMinor: 1640,
+      multiplier: 1.2,
+      multiplierId: 'time_range_1',
+      multiplierChargeMinor: 328,
+      totalMinor: 1968,
+      distanceKm: 8.4,
+      durationMinutes: 18,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt', 'PT'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            return Scaffold(
+              body: TripPreviewPriceDetailsPanel(
+                breakdown: breakdown,
+                tariff: tariff,
+                multiplierLabel: 'Faixa horária',
+                locale: 'pt_PT',
+                moneyFormatter: euroCurrencyFormatter,
+                l10n: AppLocalizations.of(context),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('Ver detalhe do preço'), findsOneWidget);
+    expect(find.text('Tarifa base'), findsNothing);
+
+    await tester.tap(find.text('Ver detalhe do preço'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tarifa base'), findsOneWidget);
+    expect(find.text('Total estimado'), findsOneWidget);
+
+    await tester.tap(find.text('Ver detalhe do preço'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tarifa base'), findsNothing);
+  });
+}

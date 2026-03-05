@@ -332,6 +332,139 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripTransportContinue => 'Continuar';
 
   @override
+  String get clientTripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String get clientTripPreviewSummaryTitle => 'Resumo da viagem';
+
+  @override
+  String get clientTripPreviewCalculating => 'A calcular';
+
+  @override
+  String get clientTripPreviewPriceLabel => 'Preço estimado total';
+
+  @override
+  String get clientTripPreviewTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get clientTripPreviewDistanceLabel => 'Distância estimada';
+
+  @override
+  String get clientTripPreviewEtaLabel => 'Duração estimada';
+
+  @override
+  String get clientTripPreviewTransportTypeUnset => 'Tipo por definir';
+
+  @override
+  String get clientTripPreviewPickupUnset => 'Recolha por definir';
+
+  @override
+  String get clientTripPreviewDestinationUnset => 'Destino por definir';
+
+  @override
+  String get clientTripPreviewEstimationContext =>
+      'Estimativa baseada na rota sugerida.';
+
+  @override
+  String get clientTripPreviewRequestTimeLabel => 'Horário do pedido';
+
+  @override
+  String get clientTripPreviewRecalculate => 'Recalcular';
+
+  @override
+  String get clientTripPreviewConfirm => 'Confirmar pedido de viagem';
+
+  @override
+  String get clientTripPreviewMapLoading => 'A carregar rota…';
+
+  @override
+  String get clientTripPreviewMapMissingData =>
+      'Confirma a recolha e o destino para ver o mapa.';
+
+  @override
+  String get clientTripPreviewMapNoKey =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+
+  @override
+  String get clientTripPreviewMultiplierHoliday => 'Feriado';
+
+  @override
+  String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
+
+  @override
+  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
+
+  @override
+  String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
+
+  @override
+  String get clientTripPreviewPriceBase => 'Tarifa base';
+
+  @override
+  String get clientTripPreviewPriceSubtotal => 'Subtotal';
+
+  @override
+  String get clientTripPreviewPriceTotal => 'Total estimado';
+
+  @override
+  String get clientTripPreviewPriceWaitingHint =>
+      'Espera: 0 min (não incluído na estimativa).';
+
+  @override
+  String get clientTripPreviewPricePenaltiesHint =>
+      'Penalizações: 0 (aplicadas só em casos específicos).';
+
+  @override
+  String get clientTripPreviewPriceFooterDisclaimer =>
+      'O preço final pode variar consoante trânsito, percurso e tempo de espera.';
+
+  @override
+  String clientTripPreviewDistanceValue(Object distanceKm) {
+    return '$distanceKm km';
+  }
+
+  @override
+  String clientTripPreviewEtaValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeToday(Object time) {
+    return 'Hoje, $time';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeDate(Object time) {
+    return '$time';
+  }
+
+  @override
+  String clientTripPreviewUpdatedAgo(int minutes) {
+    return 'Atualizado há $minutes min';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceWithKm(Object distanceKm) {
+    return 'Distância ($distanceKm km)';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceFormula(
+    Object distanceKm,
+    Object perKm,
+  ) {
+    return 'Distância ($distanceKm km × $perKm/km)';
+  }
+
+  @override
+  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
+    return 'Tempo ($minutes min × $perMinute/min)';
+  }
+
+  @override
   String get clientTripDetailTitle => 'Detalhe da viagem';
 
   @override
@@ -3436,6 +3569,139 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientTripTransportContinue => 'Continuar';
+
+  @override
+  String get clientTripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String get clientTripPreviewSummaryTitle => 'Resumo da viagem';
+
+  @override
+  String get clientTripPreviewCalculating => 'A calcular';
+
+  @override
+  String get clientTripPreviewPriceLabel => 'Preço estimado total';
+
+  @override
+  String get clientTripPreviewTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get clientTripPreviewDistanceLabel => 'Distância estimada';
+
+  @override
+  String get clientTripPreviewEtaLabel => 'Duração estimada';
+
+  @override
+  String get clientTripPreviewTransportTypeUnset => 'Tipo por definir';
+
+  @override
+  String get clientTripPreviewPickupUnset => 'Recolha por definir';
+
+  @override
+  String get clientTripPreviewDestinationUnset => 'Destino por definir';
+
+  @override
+  String get clientTripPreviewEstimationContext =>
+      'Estimativa baseada na rota sugerida.';
+
+  @override
+  String get clientTripPreviewRequestTimeLabel => 'Horário do pedido';
+
+  @override
+  String get clientTripPreviewRecalculate => 'Recalcular';
+
+  @override
+  String get clientTripPreviewConfirm => 'Confirmar pedido de viagem';
+
+  @override
+  String get clientTripPreviewMapLoading => 'A carregar rota…';
+
+  @override
+  String get clientTripPreviewMapMissingData =>
+      'Confirma a recolha e o destino para ver o mapa.';
+
+  @override
+  String get clientTripPreviewMapNoKey =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+
+  @override
+  String get clientTripPreviewMultiplierHoliday => 'Feriado';
+
+  @override
+  String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
+
+  @override
+  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
+
+  @override
+  String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
+
+  @override
+  String get clientTripPreviewPriceBase => 'Tarifa base';
+
+  @override
+  String get clientTripPreviewPriceSubtotal => 'Subtotal';
+
+  @override
+  String get clientTripPreviewPriceTotal => 'Total estimado';
+
+  @override
+  String get clientTripPreviewPriceWaitingHint =>
+      'Espera: 0 min (não incluído na estimativa).';
+
+  @override
+  String get clientTripPreviewPricePenaltiesHint =>
+      'Penalizações: 0 (aplicadas só em casos específicos).';
+
+  @override
+  String get clientTripPreviewPriceFooterDisclaimer =>
+      'O preço final pode variar consoante trânsito, percurso e tempo de espera.';
+
+  @override
+  String clientTripPreviewDistanceValue(Object distanceKm) {
+    return '$distanceKm km';
+  }
+
+  @override
+  String clientTripPreviewEtaValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeToday(Object time) {
+    return 'Hoje, $time';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeDate(Object time) {
+    return '$time';
+  }
+
+  @override
+  String clientTripPreviewUpdatedAgo(int minutes) {
+    return 'Atualizado há $minutes min';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceWithKm(Object distanceKm) {
+    return 'Distância ($distanceKm km)';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceFormula(
+    Object distanceKm,
+    Object perKm,
+  ) {
+    return 'Distância ($distanceKm km × $perKm/km)';
+  }
+
+  @override
+  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
+    return 'Tempo ($minutes min × $perMinute/min)';
+  }
 
   @override
   String get clientTripDetailTitle => 'Detalhe da viagem';

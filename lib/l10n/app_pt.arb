@@ -102,6 +102,88 @@
   "clientTripTransportSelectionTitle": "Escolhe o tipo de transporte",
   "clientTripTransportSelectionDescription": "O preço será ajustado com base no tipo selecionado.",
   "clientTripTransportContinue": "Continuar",
+  "clientTripPreviewTitle": "Pré-visualização da viagem",
+  "clientTripPreviewSummaryTitle": "Resumo da viagem",
+  "clientTripPreviewCalculating": "A calcular",
+  "clientTripPreviewPriceLabel": "Preço estimado total",
+  "clientTripPreviewTransportTypeLabel": "Tipo de transporte",
+  "clientTripPreviewDistanceLabel": "Distância estimada",
+  "clientTripPreviewEtaLabel": "Duração estimada",
+  "clientTripPreviewTransportTypeUnset": "Tipo por definir",
+  "clientTripPreviewPickupUnset": "Recolha por definir",
+  "clientTripPreviewDestinationUnset": "Destino por definir",
+  "clientTripPreviewEstimationContext": "Estimativa baseada na rota sugerida.",
+  "clientTripPreviewRequestTimeLabel": "Horário do pedido",
+  "clientTripPreviewRecalculate": "Recalcular",
+  "clientTripPreviewConfirm": "Confirmar pedido de viagem",
+  "clientTripPreviewMapLoading": "A carregar rota…",
+  "clientTripPreviewMapMissingData": "Confirma a recolha e o destino para ver o mapa.",
+  "clientTripPreviewMapNoKey": "Mapa indisponível sem chave Google Maps.",
+  "clientTripPreviewMultiplierFallback": "Multiplicador aplicado",
+  "clientTripPreviewMultiplierHoliday": "Feriado",
+  "clientTripPreviewMultiplierTimeRange": "Faixa horária",
+  "clientTripPreviewMultiplierDayOfWeek": "Dia da semana",
+  "clientTripPreviewPriceDetailsToggle": "Ver detalhe do preço",
+  "clientTripPreviewPriceBase": "Tarifa base",
+  "clientTripPreviewPriceSubtotal": "Subtotal",
+  "clientTripPreviewPriceTotal": "Total estimado",
+  "clientTripPreviewPriceWaitingHint": "Espera: 0 min (não incluído na estimativa).",
+  "clientTripPreviewPricePenaltiesHint": "Penalizações: 0 (aplicadas só em casos específicos).",
+  "clientTripPreviewPriceFooterDisclaimer": "O preço final pode variar consoante trânsito, percurso e tempo de espera.",
+  "clientTripPreviewDistanceValue": "{distanceKm} km",
+  "@clientTripPreviewDistanceValue": {
+    "placeholders": {
+      "distanceKm": {}
+    }
+  },
+  "clientTripPreviewEtaValue": "{minutes} min",
+  "@clientTripPreviewEtaValue": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientTripPreviewRequestTimeToday": "Hoje, {time}",
+  "@clientTripPreviewRequestTimeToday": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "clientTripPreviewRequestTimeDate": "{time}",
+  "@clientTripPreviewRequestTimeDate": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "clientTripPreviewUpdatedAgo": "Atualizado há {minutes} min",
+  "@clientTripPreviewUpdatedAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "clientTripPreviewPriceDistanceWithKm": "Distância ({distanceKm} km)",
+  "@clientTripPreviewPriceDistanceWithKm": {
+    "placeholders": {
+      "distanceKm": {}
+    }
+  },
+  "clientTripPreviewPriceDistanceFormula": "Distância ({distanceKm} km × {perKm}/km)",
+  "@clientTripPreviewPriceDistanceFormula": {
+    "placeholders": {
+      "distanceKm": {},
+      "perKm": {}
+    }
+  },
+  "clientTripPreviewPriceTimeFormula": "Tempo ({minutes} min × {perMinute}/min)",
+  "@clientTripPreviewPriceTimeFormula": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "perMinute": {}
+    }
+  },
   "clientTripDetailTitle": "Detalhe da viagem",
   "clientTripDetailMissingTitle": "Viagem indisponível",
   "clientTripDetailMissingBody": "Não foi possível encontrar esta viagem.",

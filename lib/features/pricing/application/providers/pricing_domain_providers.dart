@@ -6,6 +6,7 @@ import '../../domain/repositories/pricing_schedule_repository.dart';
 import '../../domain/repositories/special_day_repository.dart';
 import '../../domain/repositories/tariff_repository.dart';
 import '../../domain/usecases/estimate_trip_price.dart';
+import '../../domain/usecases/estimate_trip_price_breakdown.dart';
 import '../../domain/usecases/get_current_tariff.dart';
 import '../../domain/usecases/get_pricing_status.dart';
 import '../../domain/usecases/resolve_pricing_multiplier.dart';
@@ -47,6 +48,14 @@ final getCurrentTariffProvider = Provider<GetCurrentTariff>((ref) {
 final estimateTripPriceProvider = Provider<EstimateTripPrice>((ref) {
   return const EstimateTripPrice();
 });
+
+final estimateTripPriceBreakdownProvider = Provider<EstimateTripPriceBreakdown>(
+  (
+    ref,
+  ) {
+    return const EstimateTripPriceBreakdown();
+  },
+);
 
 final resolveTariffMultiplierProvider = Provider<ResolveTariffMultiplier>((
   ref,

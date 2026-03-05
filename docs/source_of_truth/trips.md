@@ -53,6 +53,22 @@
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
 
+## Trip Preview do pedido imediato
+- O ecrã de pré-visualização mostra sempre, sem expansão:
+  - total estimado;
+  - distância estimada;
+  - duração estimada;
+  - horário de referência do cálculo (`Hoje, HH:mm` ou `dd/MM, HH:mm`);
+  - badge de multiplicador quando existe regra ativa.
+- O breakdown completo do preço é exibido numa secção expandível `Ver detalhe do preço`.
+- O objetivo é progressive disclosure: manter o ecrã limpo em mobile sem perder transparência de cálculo.
+- O cálculo do preview usa `referenceAt = now()` no momento de avaliação do tarifário/multiplicador.
+- Staleness:
+  - após `120s`, a estimativa é marcada como desatualizada;
+  - a UI mostra `Atualizado há X min` e ação manual `Recalcular`;
+  - não existe recálculo automático em background.
+- Escopo atual: apenas pedido imediato. No fluxo de reserva, o rótulo de referência deve evoluir para `Agendado para` usando o timestamp agendado.
+
 ## Repetição rápida de pedido
 - Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
 - Quando a viagem entra em `driverDeclined` no ecrã de espera, a UI expõe a ação `Pedir novamente`.
