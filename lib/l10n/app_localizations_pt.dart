@@ -3520,6 +3520,217 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminAuditSubjectTariffLabel => 'Tarifário';
 
   @override
+  String get settingsChangePasswordAction => 'Mudar palavra-passe';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Confirme a palavra-passe atual e defina uma nova palavra-passe segura.';
+
+  @override
+  String get changePasswordCurrentPasswordLabel => 'Palavra-passe atual';
+
+  @override
+  String get changePasswordNewPasswordLabel => 'Nova palavra-passe';
+
+  @override
+  String get changePasswordConfirmPasswordLabel =>
+      'Confirmar nova palavra-passe';
+
+  @override
+  String get changePasswordSubmitAction => 'Guardar nova palavra-passe';
+
+  @override
+  String get changePasswordLoading => 'A guardar…';
+
+  @override
+  String get changePasswordSuccessMessage =>
+      'Palavra-passe atualizada com sucesso.';
+
+  @override
+  String get changePasswordMissingFieldsError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String changePasswordMinLengthError(int minLength) {
+    return 'A nova palavra-passe deve ter pelo menos $minLength caracteres.';
+  }
+
+  @override
+  String get changePasswordMismatchError =>
+      'A confirmação da palavra-passe não coincide.';
+
+  @override
+  String get changePasswordWrongCurrentPasswordError =>
+      'A palavra-passe atual está incorreta.';
+
+  @override
+  String get changePasswordWeakPasswordError =>
+      'A nova palavra-passe não cumpre a política de segurança.';
+
+  @override
+  String get changePasswordRequiresRecentLoginError =>
+      'Para continuar, confirme novamente a palavra-passe atual.';
+
+  @override
+  String get changePasswordProviderUnsupportedError =>
+      'Esta conta não suporta alteração de palavra-passe neste fluxo.';
+
+  @override
+  String get changePasswordGenericError =>
+      'Não foi possível alterar a palavra-passe. Tente novamente.';
+
+  @override
+  String get forgotPasswordConfirmTitle => 'Confirmar pedido de ajuda';
+
+  @override
+  String get forgotPasswordConfirmMessage =>
+      'Tem a certeza? Vamos notificar a equipa operacional.';
+
+  @override
+  String get forgotPasswordConfirmAction => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordSubmitHelp => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordLoadingHelp => 'A enviar pedido…';
+
+  @override
+  String get forgotPasswordRequestSentSupportNoticeWithoutPhone =>
+      'Pedido enviado. Dirija-se ao balcão para recuperar o acesso.';
+
+  @override
+  String forgotPasswordRequestSentSupportNoticeWithPhone(Object supportPhone) {
+    return 'Pedido enviado. Dirija-se ao balcão ou contacte o número $supportPhone.';
+  }
+
+  @override
+  String get adminSupportRequestsTitle => 'Pedidos de password';
+
+  @override
+  String get adminSupportRequestsDescription =>
+      'Acompanhar pedidos operacionais de recuperação de acesso.';
+
+  @override
+  String get adminSupportSettingsTitle => 'Contacto de suporte';
+
+  @override
+  String get adminSupportSettingsDescription =>
+      'Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.';
+
+  @override
+  String get adminSupportSettingsHeadline =>
+      'Configuração de contacto de suporte';
+
+  @override
+  String get adminSupportSettingsLoadError =>
+      'Não foi possível carregar a configuração de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneLabel => 'Número de suporte';
+
+  @override
+  String get adminSupportSettingsPhoneRequiredError =>
+      'Introduza o número de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneInvalidError =>
+      'Introduza um número de telefone válido.';
+
+  @override
+  String get adminSupportSettingsSaveAction => 'Guardar número';
+
+  @override
+  String get adminSupportSettingsSaving => 'A guardar…';
+
+  @override
+  String get adminSupportSettingsSaveSuccess =>
+      'Número de suporte atualizado com sucesso.';
+
+  @override
+  String get adminSupportSettingsSaveError =>
+      'Não foi possível guardar o número de suporte.';
+
+  @override
+  String get adminSupportSettingsMissingAdminError =>
+      'Não foi possível identificar o utilizador autenticado para guardar a configuração.';
+
+  @override
+  String get adminSupportSettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminSupportSettingsLastUpdated(Object updatedAt, Object updatedBy) {
+    return 'Última atualização: $updatedAt por $updatedBy.';
+  }
+
+  @override
+  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+
+  @override
+  String get supportRequestsEmptyState =>
+      'Sem pedidos de recuperação pendentes.';
+
+  @override
+  String get supportRequestsLoadError =>
+      'Não foi possível carregar os pedidos de recuperação.';
+
+  @override
+  String get supportRequestsResolveAction => 'Marcar como resolvido';
+
+  @override
+  String get supportRequestsResolving => 'A resolver…';
+
+  @override
+  String get supportRequestsResolveSuccess => 'Pedido marcado como resolvido.';
+
+  @override
+  String get supportRequestsResolveError =>
+      'Não foi possível resolver o pedido.';
+
+  @override
+  String get supportRequestsStatusOpen => 'Aberto';
+
+  @override
+  String get supportRequestsStatusResolved => 'Resolvido';
+
+  @override
+  String get supportRequestsStatusUnknown => 'Estado desconhecido';
+
+  @override
+  String get supportRequestsUnknownUser => 'Utilizador sem identificação';
+
+  @override
+  String get supportRequestsUnknownRole => 'Papel desconhecido';
+
+  @override
+  String get supportRequestsUnknownDate => 'Data indisponível';
+
+  @override
+  String supportRequestsReference(Object value) {
+    return 'Referência $value';
+  }
+
+  @override
+  String supportRequestsCardSubtitle(Object role, Object requestedAt) {
+    return '$role · pedido em $requestedAt';
+  }
+
+  @override
+  String get adminUsersPasswordHelpOpenLabel => 'Pedido de password';
+
+  @override
+  String get adminUsersPasswordHelpResolvedLabel => 'Pedido resolvido';
+
+  @override
+  String get adminStatusMissingConfigSupportPhone =>
+      'Número de suporte não configurado';
+
+  @override
+  String get adminStatusMissingConfigCtaSupportPhone =>
+      'Configurar contacto de suporte';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }
 
@@ -7037,6 +7248,217 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminAuditSubjectTariffLabel => 'Tarifário';
+
+  @override
+  String get settingsChangePasswordAction => 'Mudar palavra-passe';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Confirme a palavra-passe atual e defina uma nova palavra-passe segura.';
+
+  @override
+  String get changePasswordCurrentPasswordLabel => 'Palavra-passe atual';
+
+  @override
+  String get changePasswordNewPasswordLabel => 'Nova palavra-passe';
+
+  @override
+  String get changePasswordConfirmPasswordLabel =>
+      'Confirmar nova palavra-passe';
+
+  @override
+  String get changePasswordSubmitAction => 'Guardar nova palavra-passe';
+
+  @override
+  String get changePasswordLoading => 'A guardar…';
+
+  @override
+  String get changePasswordSuccessMessage =>
+      'Palavra-passe atualizada com sucesso.';
+
+  @override
+  String get changePasswordMissingFieldsError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String changePasswordMinLengthError(int minLength) {
+    return 'A nova palavra-passe deve ter pelo menos $minLength caracteres.';
+  }
+
+  @override
+  String get changePasswordMismatchError =>
+      'A confirmação da palavra-passe não coincide.';
+
+  @override
+  String get changePasswordWrongCurrentPasswordError =>
+      'A palavra-passe atual está incorreta.';
+
+  @override
+  String get changePasswordWeakPasswordError =>
+      'A nova palavra-passe não cumpre a política de segurança.';
+
+  @override
+  String get changePasswordRequiresRecentLoginError =>
+      'Para continuar, confirme novamente a palavra-passe atual.';
+
+  @override
+  String get changePasswordProviderUnsupportedError =>
+      'Esta conta não suporta alteração de palavra-passe neste fluxo.';
+
+  @override
+  String get changePasswordGenericError =>
+      'Não foi possível alterar a palavra-passe. Tente novamente.';
+
+  @override
+  String get forgotPasswordConfirmTitle => 'Confirmar pedido de ajuda';
+
+  @override
+  String get forgotPasswordConfirmMessage =>
+      'Tem a certeza? Vamos notificar a equipa operacional.';
+
+  @override
+  String get forgotPasswordConfirmAction => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordSubmitHelp => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordLoadingHelp => 'A enviar pedido…';
+
+  @override
+  String get forgotPasswordRequestSentSupportNoticeWithoutPhone =>
+      'Pedido enviado. Dirija-se ao balcão para recuperar o acesso.';
+
+  @override
+  String forgotPasswordRequestSentSupportNoticeWithPhone(Object supportPhone) {
+    return 'Pedido enviado. Dirija-se ao balcão ou contacte o número $supportPhone.';
+  }
+
+  @override
+  String get adminSupportRequestsTitle => 'Pedidos de password';
+
+  @override
+  String get adminSupportRequestsDescription =>
+      'Acompanhar pedidos operacionais de recuperação de acesso.';
+
+  @override
+  String get adminSupportSettingsTitle => 'Contacto de suporte';
+
+  @override
+  String get adminSupportSettingsDescription =>
+      'Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.';
+
+  @override
+  String get adminSupportSettingsHeadline =>
+      'Configuração de contacto de suporte';
+
+  @override
+  String get adminSupportSettingsLoadError =>
+      'Não foi possível carregar a configuração de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneLabel => 'Número de suporte';
+
+  @override
+  String get adminSupportSettingsPhoneRequiredError =>
+      'Introduza o número de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneInvalidError =>
+      'Introduza um número de telefone válido.';
+
+  @override
+  String get adminSupportSettingsSaveAction => 'Guardar número';
+
+  @override
+  String get adminSupportSettingsSaving => 'A guardar…';
+
+  @override
+  String get adminSupportSettingsSaveSuccess =>
+      'Número de suporte atualizado com sucesso.';
+
+  @override
+  String get adminSupportSettingsSaveError =>
+      'Não foi possível guardar o número de suporte.';
+
+  @override
+  String get adminSupportSettingsMissingAdminError =>
+      'Não foi possível identificar o utilizador autenticado para guardar a configuração.';
+
+  @override
+  String get adminSupportSettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminSupportSettingsLastUpdated(Object updatedAt, Object updatedBy) {
+    return 'Última atualização: $updatedAt por $updatedBy.';
+  }
+
+  @override
+  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+
+  @override
+  String get supportRequestsEmptyState =>
+      'Sem pedidos de recuperação pendentes.';
+
+  @override
+  String get supportRequestsLoadError =>
+      'Não foi possível carregar os pedidos de recuperação.';
+
+  @override
+  String get supportRequestsResolveAction => 'Marcar como resolvido';
+
+  @override
+  String get supportRequestsResolving => 'A resolver…';
+
+  @override
+  String get supportRequestsResolveSuccess => 'Pedido marcado como resolvido.';
+
+  @override
+  String get supportRequestsResolveError =>
+      'Não foi possível resolver o pedido.';
+
+  @override
+  String get supportRequestsStatusOpen => 'Aberto';
+
+  @override
+  String get supportRequestsStatusResolved => 'Resolvido';
+
+  @override
+  String get supportRequestsStatusUnknown => 'Estado desconhecido';
+
+  @override
+  String get supportRequestsUnknownUser => 'Utilizador sem identificação';
+
+  @override
+  String get supportRequestsUnknownRole => 'Papel desconhecido';
+
+  @override
+  String get supportRequestsUnknownDate => 'Data indisponível';
+
+  @override
+  String supportRequestsReference(Object value) {
+    return 'Referência $value';
+  }
+
+  @override
+  String supportRequestsCardSubtitle(Object role, Object requestedAt) {
+    return '$role · pedido em $requestedAt';
+  }
+
+  @override
+  String get adminUsersPasswordHelpOpenLabel => 'Pedido de password';
+
+  @override
+  String get adminUsersPasswordHelpResolvedLabel => 'Pedido resolvido';
+
+  @override
+  String get adminStatusMissingConfigSupportPhone =>
+      'Número de suporte não configurado';
+
+  @override
+  String get adminStatusMissingConfigCtaSupportPhone =>
+      'Configurar contacto de suporte';
 
   @override
   String get retryAction => 'Tentar novamente';

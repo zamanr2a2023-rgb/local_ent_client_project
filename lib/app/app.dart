@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../features/auth/domain/entities/profile_role.dart';
+import '../features/auth/presentation/screens/change_password_screen.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
@@ -38,9 +39,11 @@ import '../features/admin/presentation/screens/admin_events_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
 import '../features/admin/presentation/screens/admin_reports_screen.dart';
+import '../features/admin/presentation/screens/admin_support_settings_screen.dart';
 import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
+import '../features/admin/presentation/screens/support_requests_screen.dart';
 import '../features/manager/presentation/screens/manager_home_shell.dart';
 import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
@@ -175,6 +178,10 @@ class LocalTransportApp extends ConsumerWidget {
           allowedRoles: {ProfileRole.admin},
           child: AdminReportsScreen(),
         ),
+        AppRoutes.adminSupportSettings: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminSupportSettingsScreen(),
+        ),
         AppRoutes.adminTariffs: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminTariffsScreen(),
@@ -232,6 +239,11 @@ class LocalTransportApp extends ConsumerWidget {
         AppRoutes.welcome: (_) => const WelcomeScreen(),
         AppRoutes.login: (_) => const LoginScreen(),
         AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
+        AppRoutes.changePassword: (_) => const ChangePasswordScreen(),
+        AppRoutes.supportRequests: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: SupportRequestsScreen(),
+        ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },

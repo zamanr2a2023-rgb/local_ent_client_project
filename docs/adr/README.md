@@ -26,3 +26,4 @@
 - `docs/adr/0024-consistent-list-filtering-pattern.md` - Padrão único de filtros/pesquisa/ordenação em listas críticas com estratégia híbrida Firestore+local.
 - `docs/adr/0025-app-language-resolution-and-user-override.md` - Resolução de idioma por dispositivo com fallback `pt_PT`, override local em runtime e mapeamento BCP-47 para integrações externas.
 - `docs/adr/0026-human-friendly-operational-trip-identities.md` - Identidade operacional human-friendly com fallback de referência curta e IDs completos apenas em detalhes técnicos.
+- `docs/adr/0027-password-help-operational-flow-with-app-check.md` - Recuperação de password operacional com callable anti-enumeração, App Check enforcement e visibilidade `admin|manager` via `supportRequests`.

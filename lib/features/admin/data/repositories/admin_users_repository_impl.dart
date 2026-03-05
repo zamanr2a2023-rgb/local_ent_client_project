@@ -264,6 +264,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
           driverAvailability: user.role == ProfileRole.driver
               ? status?.availabilityEnabled
               : null,
+          passwordHelpNote: user.passwordHelpNote,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         );

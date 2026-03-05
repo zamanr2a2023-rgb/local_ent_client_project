@@ -56,22 +56,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       'A navegar para recuperação de palavra-passe.',
       name: 'LoginScreen',
     );
-    final didRequestReset = await Navigator.of(context).pushNamed<bool>(
+    final requestNotice = await Navigator.of(context).pushNamed<String>(
       AppRoutes.forgotPassword,
       arguments: ForgotPasswordNavigationArgs(
         prefilledEmail: _emailController.text.trim(),
       ),
     );
-    if (!mounted || didRequestReset != true) {
+    if (!mounted || requestNotice == null || requestNotice.trim().isEmpty) {
       return;
     }
     developer.log(
       'Pedido de recuperação submetido com sucesso. A mostrar confirmação no login.',
       name: 'LoginScreen',
     );
-    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.forgotPasswordRequestSentNotice)),
+      SnackBar(content: Text(requestNotice)),
     );
   }
 

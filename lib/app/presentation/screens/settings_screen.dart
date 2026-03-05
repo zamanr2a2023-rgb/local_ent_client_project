@@ -12,6 +12,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
 import '../navigation/app_navigator_key.dart';
+import '../navigation/app_routes.dart';
 import '../providers/driver_location_simulation_controller.dart';
 import '../providers/language_controller.dart';
 import '../../../core/domain/value_objects/money.dart';
@@ -126,6 +127,14 @@ class SettingsScreen extends ConsumerWidget {
         );
       }
     }
+  }
+
+  Future<void> _openChangePassword(BuildContext context) async {
+    developer.log(
+      'A navegar para alteração de palavra-passe.',
+      name: 'SettingsScreen',
+    );
+    await Navigator.of(context).pushNamed(AppRoutes.changePassword);
   }
 
   String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) {
@@ -345,6 +354,11 @@ class SettingsScreen extends ConsumerWidget {
             _buildCurrencySelector(context, ref),
             const SizedBox(height: AppSpacing.s24),
             Text(l10n.settingsAccountSection, style: AppTypography.title),
+            const SizedBox(height: AppSpacing.s12),
+            AppPrimaryButton(
+              label: l10n.settingsChangePasswordAction,
+              onPressed: () => _openChangePassword(context),
+            ),
             const SizedBox(height: AppSpacing.s12),
             AppPrimaryButton(
               label: l10n.settingsSignOutAction,

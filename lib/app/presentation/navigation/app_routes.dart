@@ -45,7 +45,10 @@ class AppRoutes {
   static const String welcome = '/welcome';
   static const String login = '/login';
   static const String forgotPassword = '/forgot-password';
+  static const String changePassword = '/change-password';
   static const String settings = '/settings';
+  static const String adminSupportSettings = '/admin/support-settings';
+  static const String supportRequests = '/ops/support-requests';
   static const String roleRouter = '/role-router';
 
   static const String _clientTripDetailPrefix = '/client/trips/';

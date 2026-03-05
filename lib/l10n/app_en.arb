@@ -1339,5 +1339,92 @@
   "adminAuditSubjectTripLabel": "Trip",
   "adminAuditSubjectClientLabel": "Client",
   "adminAuditSubjectTariffLabel": "Tariff",
+  "settingsChangePasswordAction": "Change password",
+  "changePasswordSubtitle": "Confirm your current password and set a new secure password.",
+  "changePasswordCurrentPasswordLabel": "Current password",
+  "changePasswordNewPasswordLabel": "New password",
+  "changePasswordConfirmPasswordLabel": "Confirm new password",
+  "changePasswordSubmitAction": "Save new password",
+  "changePasswordLoading": "Saving…",
+  "changePasswordSuccessMessage": "Password updated successfully.",
+  "changePasswordMissingFieldsError": "Fill in all required fields.",
+  "changePasswordMinLengthError": "The new password must have at least {minLength} characters.",
+  "@changePasswordMinLengthError": {
+    "placeholders": {
+      "minLength": {
+        "type": "int"
+      }
+    }
+  },
+  "changePasswordMismatchError": "Password confirmation does not match.",
+  "changePasswordWrongCurrentPasswordError": "Current password is incorrect.",
+  "changePasswordWeakPasswordError": "The new password does not meet security requirements.",
+  "changePasswordRequiresRecentLoginError": "Please confirm your current password again to continue.",
+  "changePasswordProviderUnsupportedError": "This account does not support password change in this flow.",
+  "changePasswordGenericError": "Unable to change password. Please try again.",
+  "forgotPasswordConfirmTitle": "Confirm help request",
+  "forgotPasswordConfirmMessage": "Are you sure? We will notify the operations team.",
+  "forgotPasswordConfirmAction": "Request help",
+  "forgotPasswordSubmitHelp": "Request help",
+  "forgotPasswordLoadingHelp": "Sending request…",
+  "forgotPasswordRequestSentSupportNoticeWithoutPhone": "Request sent. Please go to the service desk to recover access.",
+  "forgotPasswordRequestSentSupportNoticeWithPhone": "Request sent. Please go to the service desk or call {supportPhone}.",
+  "@forgotPasswordRequestSentSupportNoticeWithPhone": {
+    "placeholders": {
+      "supportPhone": {}
+    }
+  },
+  "adminSupportRequestsTitle": "Password requests",
+  "adminSupportRequestsDescription": "Track operational access recovery requests.",
+  "adminSupportSettingsTitle": "Support contact",
+  "adminSupportSettingsDescription": "Define the official contact number used in password recovery flow.",
+  "adminSupportSettingsHeadline": "Support contact configuration",
+  "adminSupportSettingsLoadError": "Unable to load support configuration.",
+  "adminSupportSettingsPhoneLabel": "Support phone number",
+  "adminSupportSettingsPhoneRequiredError": "Enter the support phone number.",
+  "adminSupportSettingsPhoneInvalidError": "Enter a valid phone number.",
+  "adminSupportSettingsSaveAction": "Save number",
+  "adminSupportSettingsSaving": "Saving…",
+  "adminSupportSettingsSaveSuccess": "Support number updated successfully.",
+  "adminSupportSettingsSaveError": "Unable to save support number.",
+  "adminSupportSettingsMissingAdminError": "Unable to identify authenticated user to save configuration.",
+  "adminSupportSettingsLastUpdatedUnknown": "Last update unavailable.",
+  "adminSupportSettingsLastUpdated": "Last update: {updatedAt} by {updatedBy}.",
+  "@adminSupportSettingsLastUpdated": {
+    "placeholders": {
+      "updatedAt": {},
+      "updatedBy": {}
+    }
+  },
+  "supportRequestsTitle": "Password recovery requests",
+  "supportRequestsEmptyState": "No pending recovery requests.",
+  "supportRequestsLoadError": "Unable to load recovery requests.",
+  "supportRequestsResolveAction": "Mark as resolved",
+  "supportRequestsResolving": "Resolving…",
+  "supportRequestsResolveSuccess": "Request marked as resolved.",
+  "supportRequestsResolveError": "Unable to resolve request.",
+  "supportRequestsStatusOpen": "Open",
+  "supportRequestsStatusResolved": "Resolved",
+  "supportRequestsStatusUnknown": "Unknown status",
+  "supportRequestsUnknownUser": "Unidentified user",
+  "supportRequestsUnknownRole": "Unknown role",
+  "supportRequestsUnknownDate": "Date unavailable",
+  "supportRequestsReference": "Reference {value}",
+  "@supportRequestsReference": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "supportRequestsCardSubtitle": "{role} · requested at {requestedAt}",
+  "@supportRequestsCardSubtitle": {
+    "placeholders": {
+      "role": {},
+      "requestedAt": {}
+    }
+  },
+  "adminUsersPasswordHelpOpenLabel": "Password request",
+  "adminUsersPasswordHelpResolvedLabel": "Request resolved",
+  "adminStatusMissingConfigSupportPhone": "Support phone number is not configured",
+  "adminStatusMissingConfigCtaSupportPhone": "Configure support contact",
   "retryAction": "Tentar novamente"
 }

@@ -26,6 +26,18 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.people_outline,
       ),
       _AdminModuleItem(
+        title: l10n.adminSupportRequestsTitle,
+        description: l10n.adminSupportRequestsDescription,
+        routeName: AppRoutes.supportRequests,
+        icon: Icons.support_agent_outlined,
+      ),
+      _AdminModuleItem(
+        title: l10n.adminSupportSettingsTitle,
+        description: l10n.adminSupportSettingsDescription,
+        routeName: AppRoutes.adminSupportSettings,
+        icon: Icons.phone_in_talk_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminEventsTitle,
         description: l10n.adminEventsDescription,
         routeName: AppRoutes.adminEvents,
@@ -296,12 +308,17 @@ class _AdminMissingConfigBanner extends StatelessWidget {
         return l10n.adminStatusMissingConfigDefaultTariff;
       case 'config/currency':
         return l10n.adminStatusMissingConfigCurrency;
+      case 'config/support':
+        return l10n.adminStatusMissingConfigSupportPhone;
       default:
         return l10n.adminStatusMissingConfigUnknown;
     }
   }
 
   String? _missingConfigRoute(List<String> configs) {
+    if (configs.contains('config/support')) {
+      return AppRoutes.adminSupportSettings;
+    }
     if (configs.contains('config/currency')) {
       return AppRoutes.adminCurrencySettings;
     }
@@ -319,6 +336,9 @@ class _AdminMissingConfigBanner extends StatelessWidget {
     }
     if (route == AppRoutes.adminCurrencySettings) {
       return l10n.adminStatusMissingConfigCtaCurrency;
+    }
+    if (route == AppRoutes.adminSupportSettings) {
+      return l10n.adminStatusMissingConfigCtaSupportPhone;
     }
     return null;
   }

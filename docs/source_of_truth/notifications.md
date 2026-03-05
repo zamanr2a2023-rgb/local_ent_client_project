@@ -18,6 +18,12 @@
   - `data.unfulfilledReason = <reason>`
   - `data.status = "NO_DRIVERS_AVAILABLE"`
   - `reason` deve refletir causa operacional explícita (ex.: `no_locations_within_100km`, `nearby_drivers_busy`).
+- Evento operacional para recuperação de password:
+  - `data.type = "ops.password_help_request"`
+  - `data.requestId = <supportRequestId>`
+  - `data.userId = <uid>`
+  - `data.userRole = <role>`
+  - destinatários: todos os utilizadores com papel `admin` e `manager`.
 - Evento administrativo agendado em `events/{eventId}` inclui:
   - `targetType` (`broadcast` ou `driver`).
   - `targetIds` (`string[]`) para eventos `driver`.
@@ -41,6 +47,7 @@
   - `nextReminderAt` dentro da janela `now-2m .. now+1m`.
 - Quando a viagem transita para `NO_DRIVERS_AVAILABLE`, o backend envia alerta para todos os utilizadores com papel `manager`.
 - Falha de envio individual não deve interromper o fluxo operacional principal.
+- No fluxo de recuperação de password, falha de notificação não altera a resposta do callable (`{ok:true}`), para manter anti-enumeração e previsibilidade operacional.
 - Reminders de eventos administrativos para motoristas (`targetType=driver|broadcast`) usam offsets por evento.
 - Em eventos `driver`, o backend notifica todos os IDs incluídos em `targetIds`.
 - Contrato `targetId` (singular) foi removido do runtime.

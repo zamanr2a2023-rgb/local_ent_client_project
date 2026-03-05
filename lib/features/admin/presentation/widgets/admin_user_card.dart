@@ -99,6 +99,21 @@ class AdminUserCard extends StatelessWidget {
                           color: statusColor.withValues(alpha: 0.12),
                           textColor: statusColor,
                         ),
+                        if (presentation.hasOpenPasswordHelp)
+                          _SemanticChip(
+                            label: l10n.adminUsersPasswordHelpOpenLabel,
+                            icon: Icons.lock_reset_outlined,
+                            color: AppColors.warning.withValues(alpha: 0.12),
+                            textColor: AppColors.warning,
+                          ),
+                        if (!presentation.hasOpenPasswordHelp &&
+                            presentation.hasResolvedPasswordHelp)
+                          _SemanticChip(
+                            label: l10n.adminUsersPasswordHelpResolvedLabel,
+                            icon: Icons.verified_outlined,
+                            color: AppColors.success.withValues(alpha: 0.12),
+                            textColor: AppColors.success,
+                          ),
                         if (presentation.role == ProfileRole.driver)
                           _SemanticChip(
                             label: availabilityLabel,

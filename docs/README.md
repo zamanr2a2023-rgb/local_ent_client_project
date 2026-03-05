@@ -25,7 +25,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0026-human-friendly-operational-trip-identities.md`
+- `docs/adr/0027-password-help-operational-flow-with-app-check.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

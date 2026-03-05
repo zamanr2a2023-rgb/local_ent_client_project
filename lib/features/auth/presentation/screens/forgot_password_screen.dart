@@ -100,6 +100,30 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     if (!isValid) {
       return;
     }
+    if (!mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.forgotPasswordConfirmTitle),
+        content: Text(l10n.forgotPasswordConfirmMessage),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.settingsSignOutCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.forgotPasswordConfirmAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
     developer.log(
       'Submeter formulário de recuperação de palavra-passe.',
       name: 'ForgotPasswordScreen',
@@ -135,8 +159,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         'Recuperação concluída com sucesso. A regressar ao login.',
         name: 'ForgotPasswordScreen',
       );
+      final result = formController.lastResult;
+      final notice = _buildSuccessNotice(l10n, result?.supportPhone);
       formController.reset();
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(notice);
     });
 
     return Scaffold(
@@ -198,8 +224,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     absorbing: isLoading,
                     child: AppPrimaryButton(
                       label: isLoading
-                          ? l10n.forgotPasswordLoading
-                          : l10n.forgotPasswordSubmit,
+                          ? l10n.forgotPasswordLoadingHelp
+                          : l10n.forgotPasswordSubmitHelp,
                       onPressed: isLoading || !_canSubmit()
                           ? null
                           : () => _handleSubmit(formController),
@@ -223,5 +249,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       case null:
         return '';
     }
+  }
+
+  String _buildSuccessNotice(AppLocalizations l10n, String? supportPhone) {
+    final normalizedPhone = supportPhone?.trim() ?? '';
+    if (normalizedPhone.isEmpty) {
+      return l10n.forgotPasswordRequestSentSupportNoticeWithoutPhone;
+    }
+    return l10n.forgotPasswordRequestSentSupportNoticeWithPhone(
+      normalizedPhone,
+    );
   }
 }

@@ -9,6 +9,10 @@ class UserValidator implements FirestoreCollectionValidator {
 
   static const _allowedRoles = <String>{'client', 'driver', 'manager', 'admin'};
   static const _allowedUiCurrencies = <String>{'CVE', 'EUR', 'USD'};
+  static const _allowedSupportPasswordHelpStatus = <String>{
+    'open',
+    'resolved',
+  };
 
   @override
   FirestoreValidationResult validateRead(
@@ -38,6 +42,7 @@ class UserValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'discountFixed');
     builder.optionalNonEmptyString(data, 'uiCurrency');
     _validateUiCurrency(builder, data);
+    _validateSupport(builder, data, isWrite: false);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
@@ -74,6 +79,7 @@ class UserValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'discountFixed');
     builder.optionalNonEmptyString(data, 'uiCurrency');
     _validateUiCurrency(builder, data);
+    _validateSupport(builder, data, isWrite: true);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
@@ -136,6 +142,57 @@ class UserValidator implements FirestoreCollectionValidator {
     final normalized = uiCurrency.trim().toUpperCase();
     if (!_allowedUiCurrencies.contains(normalized)) {
       builder.critical('uiCurrency inválida: $uiCurrency.');
+    }
+  }
+
+  void _validateSupport(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isWrite,
+  }) {
+    final supportRaw = data['support'];
+    if (supportRaw == null) {
+      return;
+    }
+    if (supportRaw is! Map) {
+      if (isWrite) {
+        builder.critical('support deve ser mapa.');
+      } else {
+        builder.warn('support deve ser mapa.');
+      }
+      return;
+    }
+    final support = Map<String, dynamic>.from(supportRaw);
+    final passwordHelpRaw = support['passwordHelp'];
+    if (passwordHelpRaw == null) {
+      return;
+    }
+    if (passwordHelpRaw is! Map) {
+      if (isWrite) {
+        builder.critical('support.passwordHelp deve ser mapa.');
+      } else {
+        builder.warn('support.passwordHelp deve ser mapa.');
+      }
+      return;
+    }
+    final passwordHelp = Map<String, dynamic>.from(passwordHelpRaw);
+    builder.optionalNonEmptyString(passwordHelp, 'status');
+    builder.optionalTimestamp(passwordHelp, 'requestedAt');
+    builder.optionalNonEmptyString(passwordHelp, 'requestedBy');
+    builder.optionalTimestamp(passwordHelp, 'resolvedAt');
+    builder.optionalNonEmptyString(passwordHelp, 'resolvedBy');
+    builder.optionalTimestamp(passwordHelp, 'updatedAt');
+    final status = passwordHelp['status'];
+    if (status is! String) {
+      return;
+    }
+    final normalized = status.trim().toLowerCase();
+    if (!_allowedSupportPasswordHelpStatus.contains(normalized)) {
+      if (isWrite) {
+        builder.critical('support.passwordHelp.status inválido: $status.');
+      } else {
+        builder.warn('support.passwordHelp.status inválido: $status.');
+      }
     }
   }
 }

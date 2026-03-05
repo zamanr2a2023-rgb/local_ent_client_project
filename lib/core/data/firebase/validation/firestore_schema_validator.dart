@@ -16,6 +16,8 @@ import 'validators/pricing_schedule_validator.dart';
 import 'validators/reservation_validator.dart';
 import 'validators/reservation_series_validator.dart';
 import 'validators/special_day_validator.dart';
+import 'validators/support_config_validator.dart';
+import 'validators/support_request_validator.dart';
 import 'validators/tariff_validator.dart';
 import 'validators/transport_type_validator.dart';
 import 'validators/trip_driver_contact_snapshot_validator.dart';
@@ -28,26 +30,29 @@ import 'validators/vehicle_validator.dart';
 
 class FirestoreSchemaValidator {
   FirestoreSchemaValidator({List<FirestoreCollectionValidator>? validators})
-    : _validators = {
-        for (final validator in validators ?? _defaultValidators)
-          validator.collectionKey: validator,
-      };
+    : _validators = _groupValidatorsByCollection(
+        validators ?? _defaultValidators,
+      );
 
-  final Map<String, FirestoreCollectionValidator> _validators;
+  final Map<String, List<FirestoreCollectionValidator>> _validators;
 
   FirestoreValidationResult validateRead({
     required String path,
     required Map<String, dynamic> data,
   }) {
     final collectionKey = FirestorePathParser.collectionKeyFromPath(path);
-    final validator = _validators[collectionKey];
-    if (validator == null) {
+    final validators = _validators[collectionKey];
+    if (validators == null || validators.isEmpty) {
       debugPrint(
         'FirestoreSchemaValidator: sem validador para $collectionKey em $path.',
       );
       return FirestoreValidationResult.valid();
     }
-    return validator.validateRead(path, data);
+    var result = const FirestoreValidationResult.valid();
+    for (final validator in validators) {
+      result = result.merge(validator.validateRead(path, data));
+    }
+    return result;
   }
 
   FirestoreValidationResult validateWrite({
@@ -56,14 +61,18 @@ class FirestoreSchemaValidator {
     required FirestoreWriteAction action,
   }) {
     final collectionKey = FirestorePathParser.collectionKeyFromPath(path);
-    final validator = _validators[collectionKey];
-    if (validator == null) {
+    final validators = _validators[collectionKey];
+    if (validators == null || validators.isEmpty) {
       debugPrint(
         'FirestoreSchemaValidator: sem validador para $collectionKey em $path.',
       );
       return FirestoreValidationResult.valid();
     }
-    return validator.validateWrite(path, data, action);
+    var result = const FirestoreValidationResult.valid();
+    for (final validator in validators) {
+      result = result.merge(validator.validateWrite(path, data, action));
+    }
+    return result;
   }
 
   static final List<FirestoreCollectionValidator> _defaultValidators =
@@ -89,5 +98,21 @@ class FirestoreSchemaValidator {
         ReservationSeriesValidator(),
         TripDriverContactSnapshotValidator(),
         CancellationPolicyValidator(),
+        SupportConfigValidator(),
+        SupportRequestValidator(),
       ];
+
+  static Map<String, List<FirestoreCollectionValidator>>
+  _groupValidatorsByCollection(List<FirestoreCollectionValidator> validators) {
+    final grouped = <String, List<FirestoreCollectionValidator>>{};
+    for (final validator in validators) {
+      grouped
+          .putIfAbsent(
+            validator.collectionKey,
+            () => <FirestoreCollectionValidator>[],
+          )
+          .add(validator);
+    }
+    return grouped;
+  }
 }

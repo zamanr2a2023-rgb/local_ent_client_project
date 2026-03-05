@@ -8,6 +8,7 @@ import 'app/app.dart';
 import 'app/config/environment_config.dart';
 import 'app/di/provider_overrides.dart';
 import 'core/data/firebase/firebase_app_initializer.dart';
+import 'core/data/firebase/firebase_app_check_initializer.dart';
 import 'core/data/firebase/firebase_messaging_background_handler.dart';
 import 'core/data/firebase/providers/firebase_messaging_initializer_provider.dart';
 import 'core/services/currency_formatter.dart';
@@ -27,6 +28,7 @@ void main() async {
     );
   }
   await const FirebaseAppInitializer().initialize();
+  await const FirebaseAppCheckInitializer().initialize();
   registerFirebaseMessagingBackgroundHandler();
   final container = ProviderContainer(overrides: buildProviderOverrides());
   await _initializeDisplayCurrency(container);

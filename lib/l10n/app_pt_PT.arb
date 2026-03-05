@@ -1339,5 +1339,92 @@
   "adminAuditSubjectTripLabel": "Viagem",
   "adminAuditSubjectClientLabel": "Cliente",
   "adminAuditSubjectTariffLabel": "Tarifário",
+  "settingsChangePasswordAction": "Mudar palavra-passe",
+  "changePasswordSubtitle": "Confirme a palavra-passe atual e defina uma nova palavra-passe segura.",
+  "changePasswordCurrentPasswordLabel": "Palavra-passe atual",
+  "changePasswordNewPasswordLabel": "Nova palavra-passe",
+  "changePasswordConfirmPasswordLabel": "Confirmar nova palavra-passe",
+  "changePasswordSubmitAction": "Guardar nova palavra-passe",
+  "changePasswordLoading": "A guardar…",
+  "changePasswordSuccessMessage": "Palavra-passe atualizada com sucesso.",
+  "changePasswordMissingFieldsError": "Preencha todos os campos obrigatórios.",
+  "changePasswordMinLengthError": "A nova palavra-passe deve ter pelo menos {minLength} caracteres.",
+  "@changePasswordMinLengthError": {
+    "placeholders": {
+      "minLength": {
+        "type": "int"
+      }
+    }
+  },
+  "changePasswordMismatchError": "A confirmação da palavra-passe não coincide.",
+  "changePasswordWrongCurrentPasswordError": "A palavra-passe atual está incorreta.",
+  "changePasswordWeakPasswordError": "A nova palavra-passe não cumpre a política de segurança.",
+  "changePasswordRequiresRecentLoginError": "Para continuar, confirme novamente a palavra-passe atual.",
+  "changePasswordProviderUnsupportedError": "Esta conta não suporta alteração de palavra-passe neste fluxo.",
+  "changePasswordGenericError": "Não foi possível alterar a palavra-passe. Tente novamente.",
+  "forgotPasswordConfirmTitle": "Confirmar pedido de ajuda",
+  "forgotPasswordConfirmMessage": "Tem a certeza? Vamos notificar a equipa operacional.",
+  "forgotPasswordConfirmAction": "Pedir ajuda",
+  "forgotPasswordSubmitHelp": "Pedir ajuda",
+  "forgotPasswordLoadingHelp": "A enviar pedido…",
+  "forgotPasswordRequestSentSupportNoticeWithoutPhone": "Pedido enviado. Dirija-se ao balcão para recuperar o acesso.",
+  "forgotPasswordRequestSentSupportNoticeWithPhone": "Pedido enviado. Dirija-se ao balcão ou contacte o número {supportPhone}.",
+  "@forgotPasswordRequestSentSupportNoticeWithPhone": {
+    "placeholders": {
+      "supportPhone": {}
+    }
+  },
+  "adminSupportRequestsTitle": "Pedidos de password",
+  "adminSupportRequestsDescription": "Acompanhar pedidos operacionais de recuperação de acesso.",
+  "adminSupportSettingsTitle": "Contacto de suporte",
+  "adminSupportSettingsDescription": "Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.",
+  "adminSupportSettingsHeadline": "Configuração de contacto de suporte",
+  "adminSupportSettingsLoadError": "Não foi possível carregar a configuração de suporte.",
+  "adminSupportSettingsPhoneLabel": "Número de suporte",
+  "adminSupportSettingsPhoneRequiredError": "Introduza o número de suporte.",
+  "adminSupportSettingsPhoneInvalidError": "Introduza um número de telefone válido.",
+  "adminSupportSettingsSaveAction": "Guardar número",
+  "adminSupportSettingsSaving": "A guardar…",
+  "adminSupportSettingsSaveSuccess": "Número de suporte atualizado com sucesso.",
+  "adminSupportSettingsSaveError": "Não foi possível guardar o número de suporte.",
+  "adminSupportSettingsMissingAdminError": "Não foi possível identificar o utilizador autenticado para guardar a configuração.",
+  "adminSupportSettingsLastUpdatedUnknown": "Última atualização indisponível.",
+  "adminSupportSettingsLastUpdated": "Última atualização: {updatedAt} por {updatedBy}.",
+  "@adminSupportSettingsLastUpdated": {
+    "placeholders": {
+      "updatedAt": {},
+      "updatedBy": {}
+    }
+  },
+  "supportRequestsTitle": "Pedidos de recuperação de password",
+  "supportRequestsEmptyState": "Sem pedidos de recuperação pendentes.",
+  "supportRequestsLoadError": "Não foi possível carregar os pedidos de recuperação.",
+  "supportRequestsResolveAction": "Marcar como resolvido",
+  "supportRequestsResolving": "A resolver…",
+  "supportRequestsResolveSuccess": "Pedido marcado como resolvido.",
+  "supportRequestsResolveError": "Não foi possível resolver o pedido.",
+  "supportRequestsStatusOpen": "Aberto",
+  "supportRequestsStatusResolved": "Resolvido",
+  "supportRequestsStatusUnknown": "Estado desconhecido",
+  "supportRequestsUnknownUser": "Utilizador sem identificação",
+  "supportRequestsUnknownRole": "Papel desconhecido",
+  "supportRequestsUnknownDate": "Data indisponível",
+  "supportRequestsReference": "Referência {value}",
+  "@supportRequestsReference": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "supportRequestsCardSubtitle": "{role} · pedido em {requestedAt}",
+  "@supportRequestsCardSubtitle": {
+    "placeholders": {
+      "role": {},
+      "requestedAt": {}
+    }
+  },
+  "adminUsersPasswordHelpOpenLabel": "Pedido de password",
+  "adminUsersPasswordHelpResolvedLabel": "Pedido resolvido",
+  "adminStatusMissingConfigSupportPhone": "Número de suporte não configurado",
+  "adminStatusMissingConfigCtaSupportPhone": "Configurar contacto de suporte",
   "retryAction": "Tentar novamente"
 }

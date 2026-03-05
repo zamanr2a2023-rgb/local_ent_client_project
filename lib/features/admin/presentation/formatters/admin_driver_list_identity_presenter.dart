@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import '../../../../core/presentation/formatters/display_identity_formatter.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../domain/entities/admin_user.dart';
+import '../../domain/entities/admin_user_password_help_note.dart';
 import '../models/admin_driver_card_presentation.dart';
 
 class AdminDriverListIdentityPresenter {
@@ -64,6 +65,11 @@ class AdminDriverListIdentityPresenter {
           : unassignedVehicleLabel,
       assignedVehicleId: normalizedVehicleId,
       assignedVehiclePlate: assignedVehicle?.plate,
+      hasOpenPasswordHelp:
+          user.passwordHelpNote?.status == AdminUserPasswordHelpStatus.open,
+      hasResolvedPasswordHelp:
+          user.passwordHelpNote?.status == AdminUserPasswordHelpStatus.resolved,
+      passwordHelpRequestedAt: user.passwordHelpNote?.requestedAt,
       shortReference: personIdentity.shortReference,
       photoUrl: user.photoUrl,
     );

@@ -11,6 +11,9 @@ class AdminDriverCardPresentation {
     required this.vehicleLabel,
     required this.assignedVehicleId,
     required this.assignedVehiclePlate,
+    required this.hasOpenPasswordHelp,
+    required this.hasResolvedPasswordHelp,
+    required this.passwordHelpRequestedAt,
     required this.shortReference,
     required this.photoUrl,
   });
@@ -24,6 +27,9 @@ class AdminDriverCardPresentation {
   final String vehicleLabel;
   final String? assignedVehicleId;
   final String? assignedVehiclePlate;
+  final bool hasOpenPasswordHelp;
+  final bool hasResolvedPasswordHelp;
+  final DateTime? passwordHelpRequestedAt;
   final String? shortReference;
   final String? photoUrl;
 

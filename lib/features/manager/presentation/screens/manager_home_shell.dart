@@ -21,6 +21,12 @@ class ManagerHomeShell extends StatelessWidget {
         icon: Icons.alt_route_outlined,
       ),
       const _ManagerModuleItem(
+        title: 'Pedidos de password',
+        description: 'Resolva pedidos operacionais de recuperação de acesso.',
+        routeName: AppRoutes.supportRequests,
+        icon: Icons.support_agent_outlined,
+      ),
+      const _ManagerModuleItem(
         title: 'Motoristas',
         description: 'Gerir estado operacional e atribuições de viaturas.',
         routeName: AppRoutes.managerDrivers,

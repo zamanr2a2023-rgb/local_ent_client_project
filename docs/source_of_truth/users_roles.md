@@ -18,13 +18,16 @@
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
+  Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
   Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
   (nome/contacto/matrícula), com IDs completos apenas em contexto técnico explícito.
 
 ## Regras de autenticação e autorização
 - Sessão via Firebase Auth.
-- Recuperação de palavra-passe no login usa confirmação genérica (`Se o email existir...`) para evitar enumeração de contas.
+- Utilizador autenticado pode alterar a palavra-passe em `Definições > Mudar palavra-passe`, com reautenticação obrigatória e tratamento explícito de `requires-recent-login`.
+- Fluxo `Esqueci-me da palavra-passe` é operacional (sem email reset): callable público `requestPasswordHelp` com App Check enforcement, resposta invariável `{ok: true}` e mensagem final com `config/support.supportPhone` quando disponível.
+- Pedidos de ajuda ficam visíveis para `admin|manager` em `supportRequests/{id}` e são espelhados em `users/{uid}.support.passwordHelp` quando o perfil existe.
 - Firestore Rules aplicam autorização por papel e ownership.
 - Self-update de `users/{uid}` é restrito por allowlist a `uiCurrency` e `updatedAt` (sem edição de outros campos por write direto do próprio utilizador).
 - Idioma não é persistido em `users/{uid}` nesta fase (apenas storage local), preservando a política de allowlist atual.

@@ -19,6 +19,13 @@
 - Ecrã administrativo de FX com guardrails:
   - helpers inversos somente leitura (`1 EUR ≈ ... CVE`, `1 USD ≈ ... CVE`);
   - aviso não bloqueante quando configuração está em falta/inválida (renderização da app cai para EUR).
+- Gestão de contacto operacional de recuperação de password em `config/support`:
+  - campo `supportPhone` definido por admin;
+  - metadados `updatedAt`, `updatedBy`, `version` opcional.
+- Pedidos operacionais de recuperação de password:
+  - criados por callable público `requestPasswordHelp` (resposta invariável);
+  - visíveis em `supportRequests/{id}` para `admin|manager`;
+  - resolução via callable autenticado `resolvePasswordHelpRequest`.
 - Experiência administrativa partilha o seletor global de idioma da app (`EN`, `PT-PT`, `ES`) em tempo real:
   - override manual em Definições;
   - ação explícita para repor “idioma do dispositivo”;
@@ -96,6 +103,7 @@
 ## Regras de autorização
 - `admin`: permissões totais de administração.
 - `manager`: subconjunto operacional (suporte e operações de terreno).
+- `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
 - `client`/`driver`: sem permissões de administração global.
 - Firestore Rules e callables aplicam fronteiras de acesso.
 - O atalho de definições por ícone segue a política global de navegação:

@@ -2,12 +2,16 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 import '../../../../core/data/firebase/auth_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/functions_service.dart';
 import '../../domain/entities/auth_status.dart';
+import '../../domain/entities/password_help_request_result.dart';
 import '../../domain/entities/profile_role.dart';
 import '../../domain/entities/user_profile.dart';
+import '../../domain/exceptions/auth_account_exceptions.dart';
 import '../../domain/exceptions/user_profile_exceptions.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../mappers/user_profile_firestore_mapper.dart';
@@ -16,6 +20,7 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(
     this._authService,
     this._firestoreService,
+    this._functionsService,
     this._profileMapper,
   );
 
@@ -23,6 +28,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   final AuthService _authService;
   final FirestoreService _firestoreService;
+  final FunctionsService _functionsService;
   final UserProfileFirestoreMapper _profileMapper;
 
   @override
@@ -81,26 +87,116 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> sendPasswordResetEmail({required String email}) async {
-    developer.log('A enviar email de recuperação.', name: 'AuthRepositoryImpl');
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    developer.log(
+      'A iniciar alteração de palavra-passe com reautenticação.',
+      name: 'AuthRepositoryImpl',
+    );
+    final user = _authService.currentUser();
+    if (user == null) {
+      throw const AuthRequiresRecentLoginException();
+    }
+    final supportsEmailPassword = user.providerData.any(
+      (provider) => provider.providerId == 'password',
+    );
+    if (!supportsEmailPassword) {
+      throw const AuthPasswordProviderUnsupportedException();
+    }
+    final email = user.email?.trim() ?? '';
+    if (email.isEmpty) {
+      throw const AuthPasswordProviderUnsupportedException();
+    }
     try {
-      await _authService.sendPasswordResetEmail(email: email);
+      await _authService.reauthenticateWithEmailPassword(
+        email: email,
+        password: currentPassword,
+      );
+      await _authService.updatePassword(newPassword: newPassword);
     } on FirebaseAuthException catch (error, stackTrace) {
-      if (error.code == 'user-not-found') {
-        developer.log(
-          'Pedido de recuperação normalizado como sucesso para evitar enumeração de contas.',
-          name: 'AuthRepositoryImpl',
-        );
-        return;
-      }
       developer.log(
-        'Falha ao enviar email de recuperação.',
+        'Falha ao alterar palavra-passe.',
         name: 'AuthRepositoryImpl',
         error: error,
         stackTrace: stackTrace,
       );
-      rethrow;
+      switch (error.code) {
+        case 'wrong-password':
+        case 'invalid-credential':
+          throw const AuthWrongCurrentPasswordException();
+        case 'weak-password':
+          throw const AuthWeakPasswordException();
+        case 'requires-recent-login':
+          throw const AuthRequiresRecentLoginException();
+        case 'operation-not-allowed':
+        case 'user-not-found':
+          throw const AuthPasswordProviderUnsupportedException();
+        default:
+          throw const AuthAccountException(
+            'Não foi possível alterar a palavra-passe.',
+          );
+      }
     }
+  }
+
+  @override
+  Future<PasswordHelpRequestResult> requestPasswordHelp({
+    required String emailOrLogin,
+  }) async {
+    final normalizedInput = emailOrLogin.trim().toLowerCase();
+    developer.log(
+      'A submeter pedido operacional de ajuda para palavra-passe.',
+      name: 'AuthRepositoryImpl',
+    );
+    try {
+      final response = await _functionsService.call<Map<String, dynamic>>(
+        name: 'requestPasswordHelp',
+        parameters: <String, dynamic>{
+          'emailOrLogin': normalizedInput,
+        },
+      );
+      final supportPhone = _normalizeSupportPhone(response);
+      return PasswordHelpRequestResult(
+        ok: response?['ok'] == true || response == null,
+        supportPhone: supportPhone,
+      );
+    } on FirebaseFunctionsException catch (error, stackTrace) {
+      developer.log(
+        'Falha ao submeter pedido de ajuda para palavra-passe.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (error.code == 'failed-precondition' ||
+          error.code == 'unauthenticated') {
+        developer.log(
+          'CRITICAL: fallback aplicado para pedido de ajuda sem App Check válido.',
+          name: 'AuthRepositoryImpl',
+          level: 1000,
+        );
+        return const PasswordHelpRequestResult(ok: true);
+      }
+      throw const AuthPasswordHelpRequestException();
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha inesperada ao submeter pedido de ajuda para palavra-passe.',
+        name: 'AuthRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      throw const AuthPasswordHelpRequestException();
+    }
+  }
+
+  String? _normalizeSupportPhone(Map<String, dynamic>? response) {
+    final raw = response?['supportPhone'];
+    if (raw is! String) {
+      return null;
+    }
+    final normalized = raw.trim();
+    return normalized.isEmpty ? null : normalized;
   }
 
   Future<AuthStatus> _mapUserToStatus(User? user) async {

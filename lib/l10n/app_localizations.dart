@@ -6300,6 +6300,354 @@ abstract class AppLocalizations {
   /// **'Tarifário'**
   String get adminAuditSubjectTariffLabel;
 
+  /// No description provided for @settingsChangePasswordAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mudar palavra-passe'**
+  String get settingsChangePasswordAction;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirme a palavra-passe atual e defina uma nova palavra-passe segura.'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @changePasswordCurrentPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe atual'**
+  String get changePasswordCurrentPasswordLabel;
+
+  /// No description provided for @changePasswordNewPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova palavra-passe'**
+  String get changePasswordNewPasswordLabel;
+
+  /// No description provided for @changePasswordConfirmPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar nova palavra-passe'**
+  String get changePasswordConfirmPasswordLabel;
+
+  /// No description provided for @changePasswordSubmitAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar nova palavra-passe'**
+  String get changePasswordSubmitAction;
+
+  /// No description provided for @changePasswordLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar…'**
+  String get changePasswordLoading;
+
+  /// No description provided for @changePasswordSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe atualizada com sucesso.'**
+  String get changePasswordSuccessMessage;
+
+  /// No description provided for @changePasswordMissingFieldsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha todos os campos obrigatórios.'**
+  String get changePasswordMissingFieldsError;
+
+  /// No description provided for @changePasswordMinLengthError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A nova palavra-passe deve ter pelo menos {minLength} caracteres.'**
+  String changePasswordMinLengthError(int minLength);
+
+  /// No description provided for @changePasswordMismatchError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A confirmação da palavra-passe não coincide.'**
+  String get changePasswordMismatchError;
+
+  /// No description provided for @changePasswordWrongCurrentPasswordError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A palavra-passe atual está incorreta.'**
+  String get changePasswordWrongCurrentPasswordError;
+
+  /// No description provided for @changePasswordWeakPasswordError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A nova palavra-passe não cumpre a política de segurança.'**
+  String get changePasswordWeakPasswordError;
+
+  /// No description provided for @changePasswordRequiresRecentLoginError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Para continuar, confirme novamente a palavra-passe atual.'**
+  String get changePasswordRequiresRecentLoginError;
+
+  /// No description provided for @changePasswordProviderUnsupportedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Esta conta não suporta alteração de palavra-passe neste fluxo.'**
+  String get changePasswordProviderUnsupportedError;
+
+  /// No description provided for @changePasswordGenericError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível alterar a palavra-passe. Tente novamente.'**
+  String get changePasswordGenericError;
+
+  /// No description provided for @forgotPasswordConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar pedido de ajuda'**
+  String get forgotPasswordConfirmTitle;
+
+  /// No description provided for @forgotPasswordConfirmMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tem a certeza? Vamos notificar a equipa operacional.'**
+  String get forgotPasswordConfirmMessage;
+
+  /// No description provided for @forgotPasswordConfirmAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir ajuda'**
+  String get forgotPasswordConfirmAction;
+
+  /// No description provided for @forgotPasswordSubmitHelp.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir ajuda'**
+  String get forgotPasswordSubmitHelp;
+
+  /// No description provided for @forgotPasswordLoadingHelp.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar pedido…'**
+  String get forgotPasswordLoadingHelp;
+
+  /// No description provided for @forgotPasswordRequestSentSupportNoticeWithoutPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado. Dirija-se ao balcão para recuperar o acesso.'**
+  String get forgotPasswordRequestSentSupportNoticeWithoutPhone;
+
+  /// No description provided for @forgotPasswordRequestSentSupportNoticeWithPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado. Dirija-se ao balcão ou contacte o número {supportPhone}.'**
+  String forgotPasswordRequestSentSupportNoticeWithPhone(Object supportPhone);
+
+  /// No description provided for @adminSupportRequestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos de password'**
+  String get adminSupportRequestsTitle;
+
+  /// No description provided for @adminSupportRequestsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhar pedidos operacionais de recuperação de acesso.'**
+  String get adminSupportRequestsDescription;
+
+  /// No description provided for @adminSupportSettingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contacto de suporte'**
+  String get adminSupportSettingsTitle;
+
+  /// No description provided for @adminSupportSettingsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.'**
+  String get adminSupportSettingsDescription;
+
+  /// No description provided for @adminSupportSettingsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração de contacto de suporte'**
+  String get adminSupportSettingsHeadline;
+
+  /// No description provided for @adminSupportSettingsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a configuração de suporte.'**
+  String get adminSupportSettingsLoadError;
+
+  /// No description provided for @adminSupportSettingsPhoneLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de suporte'**
+  String get adminSupportSettingsPhoneLabel;
+
+  /// No description provided for @adminSupportSettingsPhoneRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza o número de suporte.'**
+  String get adminSupportSettingsPhoneRequiredError;
+
+  /// No description provided for @adminSupportSettingsPhoneInvalidError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um número de telefone válido.'**
+  String get adminSupportSettingsPhoneInvalidError;
+
+  /// No description provided for @adminSupportSettingsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar número'**
+  String get adminSupportSettingsSaveAction;
+
+  /// No description provided for @adminSupportSettingsSaving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar…'**
+  String get adminSupportSettingsSaving;
+
+  /// No description provided for @adminSupportSettingsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de suporte atualizado com sucesso.'**
+  String get adminSupportSettingsSaveSuccess;
+
+  /// No description provided for @adminSupportSettingsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar o número de suporte.'**
+  String get adminSupportSettingsSaveError;
+
+  /// No description provided for @adminSupportSettingsMissingAdminError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível identificar o utilizador autenticado para guardar a configuração.'**
+  String get adminSupportSettingsMissingAdminError;
+
+  /// No description provided for @adminSupportSettingsLastUpdatedUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização indisponível.'**
+  String get adminSupportSettingsLastUpdatedUnknown;
+
+  /// No description provided for @adminSupportSettingsLastUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização: {updatedAt} por {updatedBy}.'**
+  String adminSupportSettingsLastUpdated(Object updatedAt, Object updatedBy);
+
+  /// No description provided for @supportRequestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos de recuperação de password'**
+  String get supportRequestsTitle;
+
+  /// No description provided for @supportRequestsEmptyState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem pedidos de recuperação pendentes.'**
+  String get supportRequestsEmptyState;
+
+  /// No description provided for @supportRequestsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os pedidos de recuperação.'**
+  String get supportRequestsLoadError;
+
+  /// No description provided for @supportRequestsResolveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcar como resolvido'**
+  String get supportRequestsResolveAction;
+
+  /// No description provided for @supportRequestsResolving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A resolver…'**
+  String get supportRequestsResolving;
+
+  /// No description provided for @supportRequestsResolveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido marcado como resolvido.'**
+  String get supportRequestsResolveSuccess;
+
+  /// No description provided for @supportRequestsResolveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível resolver o pedido.'**
+  String get supportRequestsResolveError;
+
+  /// No description provided for @supportRequestsStatusOpen.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aberto'**
+  String get supportRequestsStatusOpen;
+
+  /// No description provided for @supportRequestsStatusResolved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolvido'**
+  String get supportRequestsStatusResolved;
+
+  /// No description provided for @supportRequestsStatusUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado desconhecido'**
+  String get supportRequestsStatusUnknown;
+
+  /// No description provided for @supportRequestsUnknownUser.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Utilizador sem identificação'**
+  String get supportRequestsUnknownUser;
+
+  /// No description provided for @supportRequestsUnknownRole.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Papel desconhecido'**
+  String get supportRequestsUnknownRole;
+
+  /// No description provided for @supportRequestsUnknownDate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data indisponível'**
+  String get supportRequestsUnknownDate;
+
+  /// No description provided for @supportRequestsReference.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência {value}'**
+  String supportRequestsReference(Object value);
+
+  /// No description provided for @supportRequestsCardSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{role} · pedido em {requestedAt}'**
+  String supportRequestsCardSubtitle(Object role, Object requestedAt);
+
+  /// No description provided for @adminUsersPasswordHelpOpenLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de password'**
+  String get adminUsersPasswordHelpOpenLabel;
+
+  /// No description provided for @adminUsersPasswordHelpResolvedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido resolvido'**
+  String get adminUsersPasswordHelpResolvedLabel;
+
+  /// No description provided for @adminStatusMissingConfigSupportPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de suporte não configurado'**
+  String get adminStatusMissingConfigSupportPhone;
+
+  /// No description provided for @adminStatusMissingConfigCtaSupportPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurar contacto de suporte'**
+  String get adminStatusMissingConfigCtaSupportPhone;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:

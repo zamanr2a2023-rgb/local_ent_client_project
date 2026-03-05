@@ -319,6 +319,14 @@ service cloud.firestore {
       return isAdmin() && docId == 'currency';
     }
 
+    function canReadSupportConfig(docId) {
+      return isAdmin() && docId == 'support';
+    }
+
+    function canWriteSupportConfig(docId) {
+      return isAdmin() && docId == 'support';
+    }
+
     function isClientReservationCreateAllowed() {
       return request.resource.data.clientId == request.auth.uid
         && request.resource.data.keys().hasOnly([
@@ -601,9 +609,16 @@ service cloud.firestore {
 
     match /config/{docId} {
       allow read: if canReadCancellationPolicy(docId)
-        || canReadCurrencyConfig(docId);
+        || canReadCurrencyConfig(docId)
+        || canReadSupportConfig(docId);
       allow write: if canWriteCancellationPolicy(docId)
-        || canWriteCurrencyConfig(docId);
+        || canWriteCurrencyConfig(docId)
+        || canWriteSupportConfig(docId);
+    }
+
+    match /supportRequests/{requestId} {
+      allow read: if isOps();
+      allow write: if false;
     }
 
     match /{document=**} {
