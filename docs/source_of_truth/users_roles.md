@@ -17,6 +17,7 @@
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
+  No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.

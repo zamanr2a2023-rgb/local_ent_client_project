@@ -4861,6 +4861,12 @@ abstract class AppLocalizations {
   /// **'Ver eventos do dia'**
   String get driverDailyEventsAction;
 
+  /// No description provided for @driverDailyEventsActionPendingSemantics.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver eventos do dia, com pendentes'**
+  String get driverDailyEventsActionPendingSemantics;
+
   /// No description provided for @adminEventsTitle.
   ///
   /// In pt_PT, this message translates to:

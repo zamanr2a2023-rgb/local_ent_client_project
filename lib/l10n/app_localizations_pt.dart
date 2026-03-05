@@ -2682,6 +2682,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverDailyEventsAction => 'Ver eventos do dia';
 
   @override
+  String get driverDailyEventsActionPendingSemantics =>
+      'Ver eventos do dia, com pendentes';
+
+  @override
   String get adminEventsTitle => 'Eventos e alertas';
 
   @override
@@ -6410,6 +6414,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverDailyEventsAction => 'Ver eventos do dia';
+
+  @override
+  String get driverDailyEventsActionPendingSemantics =>
+      'Ver eventos do dia, com pendentes';
 
   @override
   String get adminEventsTitle => 'Eventos e alertas';

@@ -38,6 +38,7 @@ import '../../../trips/presentation/models/post_charge_extension_feedback_ui_mod
 import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
+import '../providers/driver_daily_events_badge_provider.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
 import '../providers/driver_post_charge_extension_action_controller.dart';
@@ -246,12 +247,7 @@ class DriverHomeScreen extends ConsumerWidget {
             onPressed: () =>
                 Navigator.of(context).pushNamed(AppRoutes.driverTrips),
           ),
-          IconButton(
-            tooltip: l10n.driverDailyEventsAction,
-            icon: const Icon(Icons.event_note),
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.driverDailyEvents),
-          ),
+          const _DriverDailyEventsActionButton(),
           SettingsActionButton(tooltip: l10n.settingsAction),
         ],
       ),
@@ -452,6 +448,46 @@ class _ProfileAvatar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.s8),
       child: _AvatarBadge(photoUrl: photoUrl),
+    );
+  }
+}
+
+class _DriverDailyEventsActionButton extends ConsumerWidget {
+  const _DriverDailyEventsActionButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final badgeState = ref.watch(driverDailyEventsBadgeProvider);
+    final hasPendingItems =
+        badgeState.errorMessage == null && badgeState.hasPendingItems;
+    final semanticsLabel = hasPendingItems
+        ? l10n.driverDailyEventsActionPendingSemantics
+        : l10n.driverDailyEventsAction;
+    final icon = hasPendingItems
+        ? Badge(
+            backgroundColor: AppColors.error,
+            child: const Icon(Icons.event_note),
+          )
+        : const Icon(Icons.event_note);
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: IconButton(
+          tooltip: l10n.driverDailyEventsAction,
+          icon: icon,
+          onPressed: () async {
+            await Navigator.of(context).pushNamed(AppRoutes.driverDailyEvents);
+            if (!context.mounted) {
+              return;
+            }
+            unawaited(
+              ref.read(driverDailyEventsBadgeProvider.notifier).refresh(),
+            );
+          },
+        ),
+      ),
     );
   }
 }

@@ -2681,6 +2681,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverDailyEventsAction => 'Ver eventos do dia';
 
   @override
+  String get driverDailyEventsActionPendingSemantics =>
+      'View today\'s events, with pending items';
+
+  @override
   String get adminEventsTitle => 'Eventos e alertas';
 
   @override
