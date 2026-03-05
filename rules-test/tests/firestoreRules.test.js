@@ -25,6 +25,16 @@ import { tripCreateFixtures } from '../src/fixtures/tripCreateFixtures.js';
 let testEnv;
 const seededTimestamp = Timestamp.fromDate(new Date('2024-01-01T00:00:00Z'));
 
+function managerAuthWithPermissions(permissions) {
+  return {
+    uid: roleFixtures.manager.uid,
+    token: {
+      role: 'manager',
+      mp: permissions
+    }
+  };
+}
+
 test.before(async () => {
   testEnv = await createFirestoreTestEnvironment();
 });
@@ -79,7 +89,10 @@ test('permite leitura de viagens para cliente, condutor, manager e admin', async
 
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
   const driverDb = getAuthedFirestore(testEnv, roleFixtures.driver);
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ vt: true }),
+  );
   const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
   const otherDb = getAuthedFirestore(testEnv, otherClient);
 
@@ -115,7 +128,10 @@ test('manager consegue ler reservas operacionais', async () => {
     updatedAt: seededTimestamp,
   });
 
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ vt: true }),
+  );
 
   await assertSucceeds(getDoc(doc(managerDb, 'reservations', 'reservation-1')));
 });
@@ -147,7 +163,7 @@ test('usa precedência de claims: token manager vence user doc client', async ()
 
   const managerFromTokenDb = getAuthedFirestore(testEnv, {
     uid: tokenManagerUser.uid,
-    token: { role: 'manager' }
+    token: { role: 'manager', mp: { vt: true, ts: true } }
   });
 
   await assertSucceeds(getDoc(doc(managerFromTokenDb, 'trips', 'trip-claims-precedence')));
@@ -162,7 +178,7 @@ test('usa precedência de claims: token manager vence user doc client', async ()
   );
 });
 
-test('usa fallback para users/{uid}.role quando token role não existe', async () => {
+test('usa fallback para users/{uid}.role quando token role não existe e mp está presente', async () => {
   await Promise.all([
     seedRole(roleFixtures.client),
     seedRole(roleFixtures.driver),
@@ -185,7 +201,12 @@ test('usa fallback para users/{uid}.role quando token role não existe', async (
     }
   );
 
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(testEnv, {
+    uid: roleFixtures.manager.uid,
+    token: {
+      mp: { vt: true, ts: true }
+    }
+  });
 
   await assertSucceeds(getDoc(doc(managerDb, 'trips', 'trip-doc-fallback')));
   await assertSucceeds(
@@ -222,7 +243,10 @@ test('manager pode atualizar apenas campos support* em trips', async () => {
     }
   );
 
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ ts: true }),
+  );
 
   await assertSucceeds(
     updateDoc(doc(managerDb, 'trips', 'trip-support-only'), {
@@ -299,7 +323,10 @@ test('enforce invariantes anti-spoofing em updates support do manager', async ()
     }
   );
 
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ ts: true }),
+  );
 
   await assertFails(
     updateDoc(doc(managerDb, 'trips', 'trip-support-invariants'), {
@@ -499,7 +526,10 @@ test('manager pode gerir estado operacional de condutor e viatura sem alterar ro
     updatedAt: seededTimestamp
   });
 
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ ed: true, av: true }),
+  );
 
   await assertSucceeds(
     updateDoc(doc(managerDb, 'users', roleFixtures.driver.uid), {
@@ -680,7 +710,7 @@ test('bloqueia self-promotion de role no perfil do cliente', async () => {
 
   await assertSucceeds(
     updateDoc(doc(clientDb, 'users', roleFixtures.client.uid), {
-      name: 'Cliente Atualizado',
+      uiCurrency: 'EUR',
       updatedAt: serverTimestamp()
     })
   );
@@ -722,7 +752,10 @@ test('protege users de condutor e expõe apenas driversPublic com leitura operac
   });
 
   const clientDb = getAuthedFirestore(testEnv, roleFixtures.client);
-  const managerDb = getAuthedFirestore(testEnv, roleFixtures.manager);
+  const managerDb = getAuthedFirestore(
+    testEnv,
+    managerAuthWithPermissions({ vd: true }),
+  );
   const otherDb = getAuthedFirestore(testEnv, otherClient);
   const adminDb = getAuthedFirestore(testEnv, roleFixtures.admin);
 
