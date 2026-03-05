@@ -64,7 +64,8 @@
   - frequência inicial suportada: semanal;
   - limite máximo de horizonte: `90 dias`;
   - `daysOfWeek` dentro de `1..7`;
-  - offsets de reminder canónicos: `1..180`, únicos, descendentes, máximo `5`, fallback `[30]`.
+  - offsets de reminder canónicos em escrita: `1..60`, únicos, descendentes, máximo `5`, fallback `[30]`;
+  - dados legacy com offsets `>60` continuam legíveis para runtime, mas bloqueiam nova gravação até correção.
 
 ## Regras de autorização
 - Cliente gere as próprias reservas.

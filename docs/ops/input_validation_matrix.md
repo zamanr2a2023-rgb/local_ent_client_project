@@ -41,7 +41,7 @@
   - `title`: required, max 120.
   - `message`: required, max 500.
   - `driver target`: required when target mode is `driver`.
-  - Reminder input enforces integer-only formatter.
+  - Reminder input enforces integer-only formatter and range `1..60`.
   - Submit disabled when invalid.
   - First invalid field receives focus on submit.
 - `admin_balance_adjustment_sheet.dart`
@@ -61,6 +61,8 @@
 ## Client
 - `client_reservation_form_screen.dart`
   - Recurring series name: required when recurrence active, min 2, max 80.
+  - Reminder offsets in recurrence are write-limited to `1..60`.
+  - Legacy offsets `>60` are shown explicitly and block submit until removed.
   - Submit disabled when draft is invalid.
   - First invalid field receives focus on submit.
 - `client_dashboard_screen.dart` (custom extension dialog)

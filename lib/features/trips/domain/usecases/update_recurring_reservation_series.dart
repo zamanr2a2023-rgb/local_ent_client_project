@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
 import '../entities/recurring_reservation_series_request.dart';
 import '../entities/recurring_reservation_series_result.dart';
 import '../entities/reservation.dart';
@@ -10,6 +11,13 @@ class UpdateRecurringReservationSeries {
   UpdateRecurringReservationSeries(this._repository);
 
   final ReservationRepository _repository;
+  static const int _minReminderOffsetMinutes = ReminderOffsetPolicy.minMinutes;
+  static const int _maxReminderOffsetMinutes =
+      ReminderOffsetPolicy.maxWriteMinutes;
+  static const int _maxReminderOffsetsPerSeries =
+      ReminderOffsetPolicy.maxOffsetsPerEntity;
+  static const int _defaultReminderOffsetMinutes =
+      ReminderOffsetPolicy.defaultRecurringReservationOffsetMinutes;
 
   Future<RecurringReservationSeriesResult> call({
     required String clientId,
@@ -132,14 +140,27 @@ class UpdateRecurringReservationSeries {
   }
 
   List<int> _normalizeReminderOffsets(List<int> input) {
-    final normalized =
-        input.where((item) => item >= 1 && item <= 180).toSet().toList()
-          ..sort((a, b) => b.compareTo(a));
-    if (normalized.isEmpty) {
-      return const <int>[30];
+    final hasOutOfPolicyOffset = input.any(
+      (item) =>
+          item < _minReminderOffsetMinutes || item > _maxReminderOffsetMinutes,
+    );
+    if (hasOutOfPolicyOffset) {
+      throw ArgumentError(
+        'Os lembretes devem estar entre $_minReminderOffsetMinutes e $_maxReminderOffsetMinutes minutos.',
+      );
     }
-    if (normalized.length > 5) {
-      return normalized.take(5).toList();
+
+    final normalized = input.toSet().toList(growable: false)
+      ..sort((a, b) => b.compareTo(a));
+
+    if (normalized.length > _maxReminderOffsetsPerSeries) {
+      throw ArgumentError(
+        'Pode definir no máximo $_maxReminderOffsetsPerSeries lembretes por série.',
+      );
+    }
+
+    if (normalized.isEmpty) {
+      return const <int>[_defaultReminderOffsetMinutes];
     }
     return normalized;
   }

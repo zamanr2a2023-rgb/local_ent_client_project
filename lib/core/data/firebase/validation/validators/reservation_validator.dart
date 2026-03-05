@@ -4,6 +4,10 @@ import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class ReservationValidator implements FirestoreCollectionValidator {
+  static const _minReminderOffsetMinutes = 1;
+  static const _maxReminderOffsetWriteMinutes = 60;
+  static const _maxReminderOffsetsPerReservation = 5;
+
   @override
   String get collectionKey => 'reservations';
 
@@ -49,7 +53,12 @@ class ReservationValidator implements FirestoreCollectionValidator {
     _validateIntList(builder, data, 'recurrenceDaysOfWeek');
     builder.optionalString(data, 'recurrenceStartDateLocal');
     builder.optionalString(data, 'recurrenceEndDateLocal');
-    _validateIntList(builder, data, 'reminderOffsetsMinutes');
+    _validateReminderOffsets(
+      builder,
+      data,
+      shouldUseCriticalIssues: false,
+      isWrite: false,
+    );
     builder.optionalBool(data, 'notifyAtStart');
     builder.optionalTimestamp(data, 'nextReminderAt');
     builder.optionalString(data, 'nextReminderStage');
@@ -104,7 +113,12 @@ class ReservationValidator implements FirestoreCollectionValidator {
     _validateIntList(builder, data, 'recurrenceDaysOfWeek');
     builder.optionalString(data, 'recurrenceStartDateLocal');
     builder.optionalString(data, 'recurrenceEndDateLocal');
-    _validateIntList(builder, data, 'reminderOffsetsMinutes');
+    _validateReminderOffsets(
+      builder,
+      data,
+      shouldUseCriticalIssues: true,
+      isWrite: true,
+    );
     builder.optionalBool(data, 'notifyAtStart');
     builder.optionalTimestamp(data, 'nextReminderAt');
     builder.optionalString(data, 'nextReminderStage');
@@ -242,5 +256,85 @@ class ReservationValidator implements FirestoreCollectionValidator {
     builder.optionalString(claim, 'claimId');
     builder.optionalTimestamp(claim, 'claimedAt');
     builder.optionalTimestamp(claim, 'leaseExpiresAt');
+  }
+
+  void _validateReminderOffsets(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool shouldUseCriticalIssues,
+    required bool isWrite,
+  }) {
+    final list = builder.optionalList(data, 'reminderOffsetsMinutes');
+    if (list == null) {
+      return;
+    }
+    if (list.isEmpty) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes não pode estar vazio.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+      return;
+    }
+    if (list.length > _maxReminderOffsetsPerReservation) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes excede o máximo de $_maxReminderOffsetsPerReservation.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+
+    final uniqueOffsets = <int>{};
+    for (final item in list) {
+      if (item is! int) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes deve conter apenas inteiros.',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+        return;
+      }
+      if (item < _minReminderOffsetMinutes) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes deve conter valores >= $_minReminderOffsetMinutes.',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+      }
+      if (isWrite && item > _maxReminderOffsetWriteMinutes) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes deve conter valores <= $_maxReminderOffsetWriteMinutes em escrita.',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+      }
+      if (!isWrite && item > _maxReminderOffsetWriteMinutes) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes contém valor fora da política atual (> $_maxReminderOffsetWriteMinutes).',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+      }
+      uniqueOffsets.add(item);
+    }
+    if (uniqueOffsets.length != list.length) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes não pode conter valores repetidos.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+  }
+
+  void _reportIssue(
+    FirestoreValidationBuilder builder,
+    String message, {
+    required bool shouldUseCriticalIssues,
+  }) {
+    if (shouldUseCriticalIssues) {
+      builder.critical(message);
+      return;
+    }
+    builder.warn(message);
   }
 }

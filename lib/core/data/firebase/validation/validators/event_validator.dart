@@ -4,6 +4,9 @@ import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class EventValidator implements FirestoreCollectionValidator {
+  static const _minReminderOffsetMinutes = 1;
+  static const _maxReminderOffsetWriteMinutes = 60;
+  static const _maxReminderOffsetsPerEvent = 5;
   static const _maxTargetIdsPerEvent = 200;
 
   @override
@@ -32,6 +35,12 @@ class EventValidator implements FirestoreCollectionValidator {
       data,
       isCreate: false,
       shouldUseCriticalIssues: true,
+    );
+    _validateReminderOffsets(
+      builder,
+      data,
+      shouldUseCriticalIssues: false,
+      isWrite: false,
     );
     return builder.build();
   }
@@ -63,6 +72,12 @@ class EventValidator implements FirestoreCollectionValidator {
       data,
       isCreate: action == FirestoreWriteAction.create,
       shouldUseCriticalIssues: true,
+    );
+    _validateReminderOffsets(
+      builder,
+      data,
+      shouldUseCriticalIssues: true,
+      isWrite: true,
     );
     builder.optionalString(data, 'title');
     builder.optionalString(data, 'message');
@@ -151,6 +166,87 @@ class EventValidator implements FirestoreCollectionValidator {
       _reportIssue(
         builder,
         'targetIds é obrigatório para eventos direcionados.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+  }
+
+  void _validateReminderOffsets(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool shouldUseCriticalIssues,
+    required bool isWrite,
+  }) {
+    final rawOffsets = data['reminderOffsetsMinutes'];
+    if (rawOffsets == null) {
+      return;
+    }
+    if (rawOffsets is! List) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes deve ser lista.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+      return;
+    }
+    if (rawOffsets.isEmpty) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes não pode estar vazio.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+      return;
+    }
+    if (rawOffsets.length > _maxReminderOffsetsPerEvent) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes excede o máximo de $_maxReminderOffsetsPerEvent.',
+        shouldUseCriticalIssues: shouldUseCriticalIssues,
+      );
+    }
+
+    final uniqueOffsets = <int>{};
+    for (final rawOffset in rawOffsets) {
+      if (rawOffset is! int) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes deve conter apenas inteiros.',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+        return;
+      }
+      if (rawOffset < _minReminderOffsetMinutes) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes deve conter valores >= $_minReminderOffsetMinutes.',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+        continue;
+      }
+
+      if (isWrite && rawOffset > _maxReminderOffsetWriteMinutes) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes deve conter valores <= $_maxReminderOffsetWriteMinutes em escrita.',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+        continue;
+      }
+
+      if (!isWrite && rawOffset > _maxReminderOffsetWriteMinutes) {
+        _reportIssue(
+          builder,
+          'reminderOffsetsMinutes contém valor fora da política atual (> $_maxReminderOffsetWriteMinutes).',
+          shouldUseCriticalIssues: shouldUseCriticalIssues,
+        );
+      }
+      uniqueOffsets.add(rawOffset);
+    }
+
+    if (uniqueOffsets.length != rawOffsets.length) {
+      _reportIssue(
+        builder,
+        'reminderOffsetsMinutes não pode conter valores repetidos.',
         shouldUseCriticalIssues: shouldUseCriticalIssues,
       );
     }

@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
@@ -25,10 +26,13 @@ class AdminEventsScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
-  static const int _defaultReminderOffsetMinutes = 15;
-  static const int _minReminderOffsetMinutes = 1;
-  static const int _maxReminderOffsetMinutes = 180;
-  static const int _maxReminderOffsetsPerEvent = 5;
+  static const int _defaultReminderOffsetMinutes =
+      ReminderOffsetPolicy.defaultEventOffsetMinutes;
+  static const int _minReminderOffsetMinutes = ReminderOffsetPolicy.minMinutes;
+  static const int _maxReminderOffsetMinutes =
+      ReminderOffsetPolicy.maxWriteMinutes;
+  static const int _maxReminderOffsetsPerEvent =
+      ReminderOffsetPolicy.maxOffsetsPerEntity;
   static const int _maxTargetDrivers = 200;
 
   final _formKey = GlobalKey<FormState>();

@@ -27,7 +27,8 @@
   - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
   - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado
   - `1..5` tempos por evento
-  - cada tempo entre `1..180` minutos antes do horário agendado
+  - cada tempo entre `1..60` minutos antes do horário agendado em novas gravações
+  - eventos legacy com offset `>60` continuam legíveis, mas não podem ser regravados sem correção
   - fallback `[15]` quando a lista chega vazia/inválida ao backend
   - contrato `targetId` (singular) removido do runtime
 - Edição de tarifário:

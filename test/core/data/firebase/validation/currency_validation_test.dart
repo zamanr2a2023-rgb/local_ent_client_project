@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_transport/core/data/firebase/validation/firestore_write_action.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/cancellation_policy_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/reservation_series_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
 
 void main() {
@@ -72,6 +75,87 @@ void main() {
 
       expect(result.isValid, isFalse);
       expect(result.criticalIssues.isNotEmpty, isTrue);
+    });
+  });
+
+  group('Reminder offset validators', () {
+    test('EventValidator write rejects offsets above 60', () {
+      final validator = EventValidator();
+      final result = validator.validateWrite(
+        'events/event_1',
+        {
+          'reminderOffsetsMinutes': <int>[61],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('EventValidator read keeps legacy offsets >60 as warning', () {
+      final validator = EventValidator();
+      final result = validator.validateRead(
+        'events/event_legacy',
+        {
+          'targetType': 'driver',
+          'title': 'Alerta',
+          'message': 'Mensagem',
+          'scheduledAt': DateTime(2026, 3, 5, 12, 0),
+          'createdByAdminId': 'admin_1',
+          'status': 'scheduled',
+          'createdAt': DateTime(2026, 3, 5, 10, 0),
+          'updatedAt': DateTime(2026, 3, 5, 10, 0),
+          'targetIds': const ['driver_1'],
+          'reminderOffsetsMinutes': const <int>[120],
+        },
+      );
+
+      expect(result.isValid, isTrue);
+      expect(result.hasWarnings, isTrue);
+    });
+
+    test('ReservationSeriesValidator write rejects offsets above 60', () {
+      final validator = ReservationSeriesValidator();
+      final result = validator.validateWrite(
+        'reservationSeries/series_1',
+        {
+          'reminderOffsetsMinutes': const <int>[61],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('ReservationValidator write rejects offsets above 60', () {
+      final validator = ReservationValidator();
+      final result = validator.validateWrite(
+        'reservations/res_1',
+        {
+          'reminderOffsetsMinutes': const <int>[61],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
     });
   });
 }

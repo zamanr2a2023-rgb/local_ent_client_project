@@ -45,10 +45,11 @@
 - Em eventos `driver`, o backend notifica todos os IDs incluídos em `targetIds`.
 - Contrato `targetId` (singular) foi removido do runtime.
 - Normalização canónica de offsets:
-  - faixa válida: `1..180` minutos
+  - faixa válida em escrita: `1..60` minutos
   - máximo: `5` offsets por evento
   - ordenação descendente e valores únicos
   - fallback: `[15]` quando ausente/inválido
+  - leitura runtime tolera offsets legacy até `180` para não quebrar reminders existentes
 - Cálculo por bandas:
   - para offsets `[60,30,15]`: `diff=50` envia `60`, `diff=20` envia `30`, `diff=10` envia `15`.
   - `diff<=0` não envia reminder.

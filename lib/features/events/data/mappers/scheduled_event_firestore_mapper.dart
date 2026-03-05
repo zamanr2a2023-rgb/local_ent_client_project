@@ -1,15 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
 import '../../domain/entities/scheduled_event.dart';
 import '../../domain/entities/scheduled_event_status.dart';
 import '../../domain/entities/scheduled_event_target_type.dart';
 
 class ScheduledEventFirestoreMapper {
   const ScheduledEventFirestoreMapper();
-  static const int _defaultReminderOffsetMinutes = 15;
-  static const int _minReminderOffsetMinutes = 1;
-  static const int _maxReminderOffsetMinutes = 180;
-  static const int _maxReminderOffsetsPerEvent = 5;
+  static const int _defaultReminderOffsetMinutes =
+      ReminderOffsetPolicy.defaultEventOffsetMinutes;
+  static const int _minReminderOffsetMinutes = ReminderOffsetPolicy.minMinutes;
+  static const int _maxReminderOffsetWriteMinutes =
+      ReminderOffsetPolicy.maxWriteMinutes;
+  static const int _maxReminderOffsetLegacyReadMinutes =
+      ReminderOffsetPolicy.maxLegacyReadMinutes;
+  static const int _maxReminderOffsetsPerEvent =
+      ReminderOffsetPolicy.maxOffsetsPerEntity;
   static const int _maxTargetIdsPerEvent = 200;
 
   ScheduledEvent fromJson(Map<String, dynamic> json, {required String id}) {
@@ -18,7 +24,7 @@ class ScheduledEventFirestoreMapper {
     final scheduledAt = json['scheduledAt'];
     final createdAt = json['createdAt'];
     final updatedAt = json['updatedAt'];
-    final reminderOffsetsMinutes = _normalizeReminderOffsets(
+    final reminderOffsetsMinutes = _normalizeReminderOffsetsForRead(
       json['reminderOffsetsMinutes'],
     );
 
@@ -43,13 +49,16 @@ class ScheduledEventFirestoreMapper {
 
   Map<String, dynamic> toCreateJson(ScheduledEvent event) {
     final targetIds = _normalizeTargetIds(event.targetIds);
+    final reminderOffsetsMinutes = _normalizeReminderOffsetsForWrite(
+      event.reminderOffsetsMinutes,
+    );
     return {
       'targetType': _targetTypeToValue(event.targetType),
       if (targetIds.isNotEmpty) 'targetIds': targetIds,
       'title': event.title,
       'message': event.message,
       'scheduledAt': Timestamp.fromDate(event.scheduledAt),
-      'reminderOffsetsMinutes': event.reminderOffsetsMinutes,
+      'reminderOffsetsMinutes': reminderOffsetsMinutes,
       'createdByAdminId': event.createdByAdminId,
       'status': _statusToValue(event.status),
       'createdAt': FieldValue.serverTimestamp(),
@@ -91,27 +100,20 @@ class ScheduledEventFirestoreMapper {
     return status.name;
   }
 
-  List<int> _normalizeReminderOffsets(Object? rawValue) {
+  List<int> _normalizeReminderOffsetsForRead(Object? rawValue) {
     if (rawValue is! List) {
       return const [_defaultReminderOffsetMinutes];
     }
 
     final uniqueOffsets =
-        rawValue
-            .map((value) {
-              if (value is num) {
-                return value.toInt();
-              }
-              return int.tryParse(value.toString());
-            })
-            .whereType<int>()
+        _parseOffsets(rawValue)
             .where(
               (offset) =>
                   offset >= _minReminderOffsetMinutes &&
-                  offset <= _maxReminderOffsetMinutes,
+                  offset <= _maxReminderOffsetLegacyReadMinutes,
             )
             .toSet()
-            .toList()
+            .toList(growable: false)
           ..sort((a, b) => b.compareTo(a));
 
     final limitedOffsets = uniqueOffsets
@@ -122,6 +124,42 @@ class ScheduledEventFirestoreMapper {
       return const [_defaultReminderOffsetMinutes];
     }
     return limitedOffsets;
+  }
+
+  List<int> _normalizeReminderOffsetsForWrite(List<int> offsets) {
+    final hasOutOfPolicyOffset = offsets.any(
+      (offset) =>
+          offset < _minReminderOffsetMinutes ||
+          offset > _maxReminderOffsetWriteMinutes,
+    );
+    if (hasOutOfPolicyOffset) {
+      throw ArgumentError(
+        'Os lembretes devem estar entre $_minReminderOffsetMinutes e $_maxReminderOffsetWriteMinutes minutos.',
+      );
+    }
+
+    final normalizedOffsets = offsets.toSet().toList(growable: false)
+      ..sort((a, b) => b.compareTo(a));
+
+    if (normalizedOffsets.length > _maxReminderOffsetsPerEvent) {
+      throw ArgumentError(
+        'Pode definir no máximo $_maxReminderOffsetsPerEvent lembretes por evento.',
+      );
+    }
+
+    if (normalizedOffsets.isEmpty) {
+      return const [_defaultReminderOffsetMinutes];
+    }
+    return normalizedOffsets;
+  }
+
+  Iterable<int> _parseOffsets(List<dynamic> rawOffsets) {
+    return rawOffsets.map((value) {
+      if (value is num) {
+        return value.toInt();
+      }
+      return int.tryParse(value.toString());
+    }).whereType<int>();
   }
 
   List<String> _normalizeTargetIds(Object? rawValue) {

@@ -1,3 +1,5 @@
+import '../../domain/value_objects/reminder_offset_policy.dart';
+
 class ValidationLimits {
   const ValidationLimits._();
 
@@ -33,6 +35,7 @@ class ValidationLimits {
   static const String multiplierMax = '10.00';
 
   static const int eventTargetMax = 200;
-  static const int eventReminderMinMinutes = 1;
-  static const int eventReminderMaxMinutes = 180;
+  static const int eventReminderMinMinutes = ReminderOffsetPolicy.minMinutes;
+  static const int eventReminderMaxMinutes =
+      ReminderOffsetPolicy.maxWriteMinutes;
 }

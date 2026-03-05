@@ -49,6 +49,21 @@ service cloud.firestore {
       return value in ['CVE', 'EUR', 'USD'];
     }
 
+    function isReminderOffsetInWriteRange(value) {
+      return value is int && value >= 1 && value <= 60;
+    }
+
+    function hasValidReminderOffsetsForWrite(offsets) {
+      return offsets is list
+        && offsets.size() >= 1
+        && offsets.size() <= 5
+        && (offsets.size() < 1 || isReminderOffsetInWriteRange(offsets[0]))
+        && (offsets.size() < 2 || isReminderOffsetInWriteRange(offsets[1]))
+        && (offsets.size() < 3 || isReminderOffsetInWriteRange(offsets[2]))
+        && (offsets.size() < 4 || isReminderOffsetInWriteRange(offsets[3]))
+        && (offsets.size() < 5 || isReminderOffsetInWriteRange(offsets[4]));
+    }
+
     function tripClientId(data) {
       return data.clientId;
     }
@@ -360,7 +375,10 @@ service cloud.firestore {
           'createdAt',
           'updatedAt',
           'cancelledAt'
-        ]);
+        ])
+        && hasValidReminderOffsetsForWrite(
+          request.resource.data.reminderOffsetsMinutes
+        );
     }
 
     function isReservationSeriesUpdateAllowed() {
@@ -378,7 +396,11 @@ service cloud.firestore {
           'status',
           'updatedAt',
           'cancelledAt'
-        ]);
+        ])
+        && (!changed.hasAny(['reminderOffsetsMinutes'])
+          || hasValidReminderOffsetsForWrite(
+            request.resource.data.reminderOffsetsMinutes
+          ));
     }
 
     match /users/{uid} {
@@ -561,8 +583,19 @@ service cloud.firestore {
           && (resource.data.targetType == 'broadcast'
             || (resource.data.targetIds is list
               && resource.data.targetIds.hasAny([request.auth.uid]))));
-      allow create: if isAdmin();
-      allow update: if isAdmin();
+      allow create: if isAdmin()
+        && hasValidReminderOffsetsForWrite(
+          request.resource.data.reminderOffsetsMinutes
+        );
+      allow update: if isAdmin()
+        && (
+          !request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasAny(['reminderOffsetsMinutes'])
+          || hasValidReminderOffsetsForWrite(
+            request.resource.data.reminderOffsetsMinutes
+          )
+        );
       allow delete: if isAdmin();
     }
 

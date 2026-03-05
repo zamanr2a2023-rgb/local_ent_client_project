@@ -7,16 +7,18 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../trips/domain/entities/reservation.dart';
 import '../../../trips/domain/entities/reservation_draft.dart';
+import '../../../trips/domain/entities/reservation_recurring_series_draft.dart';
 import '../providers/reservation_action_provider.dart';
 import '../providers/reservation_draft_provider.dart';
 import '../providers/reservation_overview_provider.dart';
 
 const _maxRecurringDurationDays = 90;
-const _reminderOptionsMinutes = <int>[10, 15, 30, 45, 60, 90, 120, 180];
+const _reminderOptionsMinutes = <int>[10, 15, 30, 45, 60];
 const _weekdayLabels = <int, String>{
   DateTime.monday: 'Seg',
   DateTime.tuesday: 'Ter',
@@ -87,6 +89,9 @@ class _ClientReservationFormScreenState
     final timeFormat = DateFormat.Hm('pt_PT');
     final scheduledAt = draft?.scheduledAt ?? DateTime.now();
     final recurringSeries = draft?.recurringSeries;
+    final legacyReminderOffsets = recurringSeries == null
+        ? const <int>[]
+        : _legacyReminderOffsets(recurringSeries);
     final isEditing = _editingReservation != null;
     final isEditingRecurring =
         isEditing && _editingReservation?.recurrence != null;
@@ -291,6 +296,40 @@ class _ClientReservationFormScreenState
                           }).toList(),
                         ),
                       ),
+                      if (legacyReminderOffsets.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: AppSpacing.s8),
+                        Text(
+                          'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                        ),
+                        const SizedBox(height: AppSpacing.s8),
+                        Wrap(
+                          spacing: AppSpacing.s8,
+                          runSpacing: AppSpacing.s8,
+                          children: legacyReminderOffsets
+                              .map(
+                                (offset) => InputChip(
+                                  label: Text('$offset min (fora da política)'),
+                                  onDeleted: actionState.isSubmitting
+                                      ? null
+                                      : () {
+                                          ref
+                                              .read(
+                                                reservationDraftProvider
+                                                    .notifier,
+                                              )
+                                              .removeRecurringReminderOffset(
+                                                offset,
+                                              );
+                                        },
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ],
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Notificar no início'),
@@ -548,7 +587,8 @@ class _ClientReservationFormScreenState
         recurring.name.trim().length < 2 ||
         recurring.name.trim().length > 80 ||
         recurring.daysOfWeek.isEmpty ||
-        recurring.reminderOffsetsMinutes.isEmpty) {
+        recurring.reminderOffsetsMinutes.isEmpty ||
+        _legacyReminderOffsets(recurring).isNotEmpty) {
       return false;
     }
     final startDate = DateTime(
@@ -568,6 +608,12 @@ class _ClientReservationFormScreenState
       const Duration(days: _maxRecurringDurationDays),
     );
     return !endDate.isAfter(maxDate);
+  }
+
+  List<int> _legacyReminderOffsets(ReservationRecurringSeriesDraft recurring) {
+    return recurring.reminderOffsetsMinutes
+        .where((offset) => !ReminderOffsetPolicy.isWriteOffsetAllowed(offset))
+        .toList(growable: false);
   }
 }
 
