@@ -41,7 +41,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   static const _maxTimeRangePeriods = 5;
   static const _minMultiplier = 0.5;
   static const _maxMultiplier = 3.0;
-  static const _moneyLocale = 'pt_PT';
 
   late final TextEditingController _baseController;
   late final TextEditingController _perMinController;
@@ -468,6 +467,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required String label,
     required CurrencyCode? currency,
   }) {
+    final locale = _moneyLocaleTag();
     final resolvedCurrency = currency ?? CurrencyCode.eur;
     final eurHint = _buildEurEquivalentHint(
       raw: controller.text,
@@ -483,7 +483,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
             AdminTariffMoneyInputFormatter(
               codec: _moneyCodec,
               currency: resolvedCurrency,
-              locale: _moneyLocale,
+              locale: locale,
             ),
           ],
           decoration: _inputDecoration(label),
@@ -533,6 +533,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   }
 
   void _populateForm(Tariff tariff, CurrencyCode editingCurrency) {
+    final locale = _moneyLocaleTag();
     _hasTariffCurrencyMismatch = false;
     _tariffCurrency = editingCurrency;
     developer.log(
@@ -556,7 +557,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     _perMinController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
@@ -565,7 +566,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     _perWaitMinController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
@@ -574,7 +575,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     _extensionPerMinController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
@@ -583,7 +584,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     _lateCancellationController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
@@ -592,7 +593,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     _noShowController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
@@ -601,7 +602,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     for (final controller in _distanceTierEndControllers) {
       controller.clear();
@@ -620,7 +621,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
           toCurrency: editingCurrency,
         ),
         currency: editingCurrency,
-        locale: _moneyLocale,
+        locale: locale,
       );
       if (index < _distanceTierCount - 1 && tier.endMetersExclusive != null) {
         _distanceTierEndControllers[index].text =
@@ -1236,7 +1237,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required bool isLastTier,
   }) {
     final startKm = NumberFormat.decimalPatternDigits(
-      locale: 'pt_PT',
+      locale: l10n.localeName,
       decimalDigits: 3,
     ).format(startMeters / 1000);
     if (isLastTier) {
@@ -1270,13 +1271,14 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required String raw,
     required CurrencyCode sourceCurrency,
   }) {
+    final locale = _moneyLocaleTag();
     if (sourceCurrency == CurrencyCode.eur) {
       return null;
     }
     final parsedMinor = _moneyCodec.parseToMinor(
       raw: raw,
       currency: sourceCurrency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     if (parsedMinor == null) {
       return null;
@@ -1288,7 +1290,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     );
     final formattedEur = euroCurrencyFormatter.formatMinor(
       eurMinor,
-      locale: _moneyLocale,
+      locale: locale,
       sourceCurrency: CurrencyCode.eur,
       currency: CurrencyCode.eur,
     );
@@ -1300,11 +1302,12 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required CurrencyCode currency,
     required String fieldName,
   }) {
+    final locale = _moneyLocaleTag();
     final raw = controller.text;
     final parsed = _moneyCodec.parseToMinor(
       raw: raw,
       currency: currency,
-      locale: _moneyLocale,
+      locale: locale,
     );
     if (parsed == null) {
       developer.log(
@@ -1346,6 +1349,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       _WeekdayOption(weekday: DateTime.saturday, label: 'Sáb'),
       _WeekdayOption(weekday: DateTime.sunday, label: 'Dom'),
     ];
+  }
+
+  String _moneyLocaleTag() {
+    return Localizations.localeOf(context).toString();
   }
 }
 

@@ -166,7 +166,8 @@ class _TotalsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final distanceFormat = NumberFormat.decimalPattern('pt_PT');
+    final locale = Localizations.localeOf(context).toString();
+    final distanceFormat = NumberFormat.decimalPattern(locale);
     return _CardContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,7 +272,9 @@ class _TimelineCard extends StatelessWidget {
         ),
       );
     }
-    final dateFormat = DateFormat.yMMMMd('pt_PT').add_Hm();
+    final dateFormat = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    ).add_Hm();
     return _CardContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

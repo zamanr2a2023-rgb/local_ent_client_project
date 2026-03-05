@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
 import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
@@ -93,6 +95,8 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
     Locale('pt'),
     Locale('pt', 'PT'),
   ];
@@ -3612,6 +3616,60 @@ abstract class AppLocalizations {
   /// **'Dólar dos EUA (US\$)'**
   String get settingsCurrencyUsd;
 
+  /// No description provided for @settingsLanguageSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Idioma'**
+  String get settingsLanguageSectionTitle;
+
+  /// No description provided for @settingsLanguageSectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.'**
+  String get settingsLanguageSectionDescription;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsLanguagePortuguesePortugal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Português (Portugal)'**
+  String get settingsLanguagePortuguesePortugal;
+
+  /// No description provided for @settingsLanguageSpanish.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Español'**
+  String get settingsLanguageSpanish;
+
+  /// No description provided for @settingsLanguageFollowingDevice.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A seguir o idioma do dispositivo: {language}.'**
+  String settingsLanguageFollowingDevice(Object language);
+
+  /// No description provided for @settingsLanguageManualOverride.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Idioma definido manualmente: {language}.'**
+  String settingsLanguageManualOverride(Object language);
+
+  /// No description provided for @settingsLanguageResetToDeviceAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Repor para idioma do dispositivo'**
+  String get settingsLanguageResetToDeviceAction;
+
+  /// No description provided for @settingsLanguageResetToDeviceDone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Idioma reposto para o do dispositivo.'**
+  String get settingsLanguageResetToDeviceDone;
+
   /// No description provided for @settingsAccountSection.
   ///
   /// In pt_PT, this message translates to:
@@ -6056,7 +6114,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['pt'].contains(locale.languageCode);
+      <String>['en', 'es', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -6077,6 +6135,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
     case 'pt':
       return AppLocalizationsPt();
   }

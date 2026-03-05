@@ -1980,6 +1980,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
 
   @override
+  String get settingsLanguageSectionTitle => 'Idioma';
+
+  @override
+  String get settingsLanguageSectionDescription =>
+      'Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguagePortuguesePortugal => 'Português (Portugal)';
+
+  @override
+  String get settingsLanguageSpanish => 'Español';
+
+  @override
+  String settingsLanguageFollowingDevice(Object language) {
+    return 'A seguir o idioma do dispositivo: $language.';
+  }
+
+  @override
+  String settingsLanguageManualOverride(Object language) {
+    return 'Idioma definido manualmente: $language.';
+  }
+
+  @override
+  String get settingsLanguageResetToDeviceAction =>
+      'Repor para idioma do dispositivo';
+
+  @override
+  String get settingsLanguageResetToDeviceDone =>
+      'Idioma reposto para o do dispositivo.';
+
+  @override
   String get settingsAccountSection => 'Conta';
 
   @override
@@ -5355,6 +5389,40 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
+
+  @override
+  String get settingsLanguageSectionTitle => 'Idioma';
+
+  @override
+  String get settingsLanguageSectionDescription =>
+      'Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguagePortuguesePortugal => 'Português (Portugal)';
+
+  @override
+  String get settingsLanguageSpanish => 'Español';
+
+  @override
+  String settingsLanguageFollowingDevice(Object language) {
+    return 'A seguir o idioma do dispositivo: $language.';
+  }
+
+  @override
+  String settingsLanguageManualOverride(Object language) {
+    return 'Idioma definido manualmente: $language.';
+  }
+
+  @override
+  String get settingsLanguageResetToDeviceAction =>
+      'Repor para idioma do dispositivo';
+
+  @override
+  String get settingsLanguageResetToDeviceDone =>
+      'Idioma reposto para o do dispositivo.';
 
   @override
   String get settingsAccountSection => 'Conta';

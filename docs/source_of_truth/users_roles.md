@@ -8,6 +8,8 @@
 - Estado de autenticação usa `AuthStatus` com papel resolvido.
 - Papel é resolvido por custom claims com fallback para `users/{uid}.role`.
 - Perfil de utilizador inclui preferência opcional `uiCurrency` (`CVE`/`EUR`/`USD`), com default funcional em `CVE`.
+- Preferência de idioma da app é local (dispositivo), com suporte explícito a `en`, `pt_PT` e `es`.
+  Sem override local, a app segue o idioma preferido do dispositivo; se não suportado, fallback fixo `pt_PT`.
 
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
@@ -23,6 +25,7 @@
 - Recuperação de palavra-passe no login usa confirmação genérica (`Se o email existir...`) para evitar enumeração de contas.
 - Firestore Rules aplicam autorização por papel e ownership.
 - Self-update de `users/{uid}` é restrito por allowlist a `uiCurrency` e `updatedAt` (sem edição de outros campos por write direto do próprio utilizador).
+- Idioma não é persistido em `users/{uid}` nesta fase (apenas storage local), preservando a política de allowlist atual.
 - Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
 - Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.

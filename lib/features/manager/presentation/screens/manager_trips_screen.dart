@@ -245,7 +245,9 @@ class _ManagerFiltersSection extends StatelessWidget {
     if (range?.start == null || range?.end == null) {
       return AppLocalizations.of(context).listFiltersDateRange;
     }
-    final format = DateFormat.yMMMMd('pt_PT');
+    final format = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    );
     return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }

@@ -427,7 +427,9 @@ class _FiltersSection extends ConsumerWidget {
     if (range?.start == null || range?.end == null) {
       return AppLocalizations.of(context).listFiltersDateRange;
     }
-    final format = DateFormat.yMMMMd('pt_PT');
+    final format = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    );
     return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
@@ -446,8 +448,9 @@ class _ReservationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reservation = overview.reservation;
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
     final statusLabel = _statusLabel(reservation.status);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),

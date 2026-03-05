@@ -469,8 +469,9 @@ class _SchedulePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

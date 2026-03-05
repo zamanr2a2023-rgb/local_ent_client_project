@@ -725,6 +725,25 @@
   "settingsCurrencyCve": "Escudo cabo-verdiano (CVE)",
   "settingsCurrencyEur": "Euro (€)",
   "settingsCurrencyUsd": "Dólar dos EUA (US$)",
+  "settingsLanguageSectionTitle": "Idioma",
+  "settingsLanguageSectionDescription": "Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguagePortuguesePortugal": "Português (Portugal)",
+  "settingsLanguageSpanish": "Español",
+  "settingsLanguageFollowingDevice": "A seguir o idioma do dispositivo: {language}.",
+  "@settingsLanguageFollowingDevice": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsLanguageManualOverride": "Idioma definido manualmente: {language}.",
+  "@settingsLanguageManualOverride": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsLanguageResetToDeviceAction": "Repor para idioma do dispositivo",
+  "settingsLanguageResetToDeviceDone": "Idioma reposto para o do dispositivo.",
   "settingsAccountSection": "Conta",
   "settingsSignOutTitle": "Terminar sessão",
   "settingsSignOutDescription": "Tem a certeza de que pretende terminar sessão?",

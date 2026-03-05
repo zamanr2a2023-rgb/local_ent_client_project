@@ -321,6 +321,7 @@
       "balanceAfter": {}
     }
   },
+  "tripRequestNoDrivers": "Não há motoristas disponíveis neste momento.",
   "tripRequestRetry": "Tentar novamente",
   "tripRequestTrackTrip": "Acompanhar viagem",
   "driverHomeTitle": "Área do motorista",
@@ -724,6 +725,25 @@
   "settingsCurrencyCve": "Escudo cabo-verdiano (CVE)",
   "settingsCurrencyEur": "Euro (€)",
   "settingsCurrencyUsd": "Dólar dos EUA (US$)",
+  "settingsLanguageSectionTitle": "Idioma",
+  "settingsLanguageSectionDescription": "Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguagePortuguesePortugal": "Português (Portugal)",
+  "settingsLanguageSpanish": "Español",
+  "settingsLanguageFollowingDevice": "A seguir o idioma do dispositivo: {language}.",
+  "@settingsLanguageFollowingDevice": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsLanguageManualOverride": "Idioma definido manualmente: {language}.",
+  "@settingsLanguageManualOverride": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsLanguageResetToDeviceAction": "Repor para idioma do dispositivo",
+  "settingsLanguageResetToDeviceDone": "Idioma reposto para o do dispositivo.",
   "settingsAccountSection": "Conta",
   "settingsSignOutTitle": "Terminar sessão",
   "settingsSignOutDescription": "Tem a certeza de que pretende terminar sessão?",
@@ -901,6 +921,8 @@
   "notificationClientDriverArrivedBody": "O motorista chegou ao ponto de recolha.",
   "notificationClientTripUnfulfilledTitle": "Viagem não concluída",
   "notificationClientTripUnfulfilledBody": "Não foi possível concluir a viagem.",
+  "notificationClientTripUnfulfilledNoDriversTitle": "Sem motoristas disponíveis",
+  "notificationClientTripUnfulfilledNoDriversBody": "Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.",
   "notificationClientTripCompletedTitle": "Viagem concluída",
   "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
   "notificationClientReservationReminderTitle": "Lembrete de reserva",

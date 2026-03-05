@@ -24,3 +24,4 @@
 - `docs/adr/0022-multi-currency-ui-with-eur-ledger.md` - Multi-moeda de UI com FX administrado pelo backoffice e persistência financeira EUR-only.
 - `docs/adr/0023-centralized-input-validation-ux.md` - Validação de inputs centralizada com UX consistente (erro inline, submit bloqueado e foco no primeiro erro).
 - `docs/adr/0024-consistent-list-filtering-pattern.md` - Padrão único de filtros/pesquisa/ordenação em listas críticas com estratégia híbrida Firestore+local.
+- `docs/adr/0025-app-language-resolution-and-user-override.md` - Resolução de idioma por dispositivo com fallback `pt_PT`, override local em runtime e mapeamento BCP-47 para integrações externas.

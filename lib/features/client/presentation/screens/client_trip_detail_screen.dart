@@ -496,8 +496,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
     if (date == null) {
       return l10n.clientTripsDateUnknown;
     }
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final dateFormat = DateFormat.yMMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
   }
 
@@ -505,8 +505,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
     if (date == null) {
       return l10n.clientTripsDateUnknown;
     }
-    final dateFormat = DateFormat.yMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final dateFormat = DateFormat.yMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
   }
 

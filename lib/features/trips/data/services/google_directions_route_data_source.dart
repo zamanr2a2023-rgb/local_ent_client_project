@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
+import '../../../../core/localization/app_locale_runtime.dart';
 import '../../domain/entities/trip_route_estimate.dart';
 import '../../domain/entities/trip_route_point.dart';
 
@@ -10,14 +11,14 @@ class GoogleDirectionsRouteDataSource {
   GoogleDirectionsRouteDataSource({
     required http.Client client,
     required String apiKey,
-    this.language = 'pt-PT',
+    this.language,
     this.mode = 'driving',
   }) : _client = client,
        _apiKey = apiKey;
 
   final http.Client _client;
   final String _apiKey;
-  final String language;
+  final String? language;
   final String mode;
 
   Future<TripRouteEstimate> fetchRoute({
@@ -38,7 +39,7 @@ class GoogleDirectionsRouteDataSource {
         'origin': '${origin.latitude},${origin.longitude}',
         'destination': '${destination.latitude},${destination.longitude}',
         'mode': mode,
-        'language': language,
+        'language': language ?? AppLocaleRuntime.apiLanguageTag,
         'key': _apiKey,
       },
     );

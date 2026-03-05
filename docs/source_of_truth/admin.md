@@ -18,6 +18,10 @@
 - Ecrã administrativo de FX com guardrails:
   - helpers inversos somente leitura (`1 EUR ≈ ... CVE`, `1 USD ≈ ... CVE`);
   - aviso não bloqueante quando configuração está em falta/inválida (renderização da app cai para EUR).
+- Experiência administrativa partilha o seletor global de idioma da app (`EN`, `PT-PT`, `ES`) em tempo real:
+  - override manual em Definições;
+  - ação explícita para repor “idioma do dispositivo”;
+  - fallback para `pt_PT` quando idioma do dispositivo não é suportado.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.

@@ -376,7 +376,7 @@ class _FiltersSection extends ConsumerWidget {
     if (range?.start == null || range?.end == null) {
       return l10n.listFiltersDateRange;
     }
-    final format = DateFormat.yMMMMd('pt_PT');
+    final format = DateFormat.yMMMMd(l10n.localeName);
     return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
@@ -453,8 +453,8 @@ class _TripCard extends StatelessWidget {
     if (date == null) {
       return l10n.clientTripsDateUnknown;
     }
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final dateFormat = DateFormat.yMMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
   }
 

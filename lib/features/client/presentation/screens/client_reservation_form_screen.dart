@@ -85,8 +85,9 @@ class _ClientReservationFormScreenState
   Widget build(BuildContext context) {
     final draft = ref.watch(reservationDraftProvider);
     final actionState = ref.watch(reservationActionProvider);
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
     final scheduledAt = draft?.scheduledAt ?? DateTime.now();
     final recurringSeries = draft?.recurringSeries;
     final legacyReminderOffsets = recurringSeries == null

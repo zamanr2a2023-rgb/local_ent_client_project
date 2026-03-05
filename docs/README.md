@@ -24,6 +24,9 @@ Este índice define a documentação **oficial** e canónica do MVP.
 ## ADRs
 - `docs/adr/README.md`
 
+### Última decisão arquitetural
+- `docs/adr/0025-app-language-resolution-and-user-override.md`
+
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`
 - `docs/ops/firestore_query_explain_admin_reporting_2026-02-16.md`

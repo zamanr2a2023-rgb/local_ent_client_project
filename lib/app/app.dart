@@ -49,11 +49,15 @@ import '../features/notifications/presentation/widgets/notification_banner_liste
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
 import 'presentation/providers/display_currency_controller.dart';
+import 'presentation/providers/language_controller.dart';
 import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
 import 'presentation/widgets/role_route_guard.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'presentation/screens/settings_screen.dart';
+import '../core/localization/app_locale_resolution.dart';
+import '../core/localization/app_locale_runtime.dart';
+import '../core/localization/supported_app_locales.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
@@ -62,8 +66,10 @@ class LocalTransportApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final languageState = ref.watch(languageControllerProvider);
     ref.watch(displayCurrencyControllerProvider);
     ref.watch(currencyFormatterRuntimeBinderProvider);
+    final localeOverride = languageState.valueOrNull;
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -81,7 +87,15 @@ class LocalTransportApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: SupportedAppLocales.values,
+      locale: localeOverride,
+      localeListResolutionCallback: (deviceLocales, supportedLocales) {
+        final resolvedLocale = localeOverride == null
+            ? resolveAppLocaleFromDevice(deviceLocales)
+            : resolveSupportedAppLocale(localeOverride);
+        AppLocaleRuntime.setEffectiveLocale(resolvedLocale);
+        return resolvedLocale;
+      },
       theme: AppTheme.light(),
       builder: (context, child) {
         return AuthStateRedirector(

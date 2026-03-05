@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../core/localization/supported_app_locales.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
 import '../navigation/app_navigator_key.dart';
 import '../providers/driver_location_simulation_controller.dart';
+import '../providers/language_controller.dart';
 import '../../../core/domain/value_objects/money.dart';
 import '../providers/display_currency_controller.dart';
 import '../../../features/auth/application/providers/auth_domain_providers.dart';
@@ -141,6 +143,101 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  String _languageLabel(AppLocalizations l10n, Locale locale) {
+    final languageCode = locale.languageCode.toLowerCase();
+    if (languageCode == 'en') {
+      return l10n.settingsLanguageEnglish;
+    }
+    if (languageCode == 'es') {
+      return l10n.settingsLanguageSpanish;
+    }
+    return l10n.settingsLanguagePortuguesePortugal;
+  }
+
+  Widget _buildLanguageSelector(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final languageState = ref.watch(languageControllerProvider);
+    final overrideLocale = languageState.valueOrNull;
+    final effectiveLocale = ref.watch(effectiveAppLocaleProvider);
+    final selectedLocale = overrideLocale ?? effectiveLocale;
+    const selectableLocales = <Locale>[
+      SupportedAppLocales.english,
+      SupportedAppLocales.portuguesePortugal,
+      SupportedAppLocales.spanish,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.settingsLanguageSectionTitle, style: AppTypography.title),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          l10n.settingsLanguageSectionDescription,
+          style: AppTypography.body,
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        DropdownButtonFormField<Locale>(
+          initialValue: selectedLocale,
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+          items: selectableLocales
+              .map(
+                (locale) => DropdownMenuItem<Locale>(
+                  value: locale,
+                  child: Text(_languageLabel(l10n, locale)),
+                ),
+              )
+              .toList(),
+          onChanged: languageState.isLoading
+              ? null
+              : (locale) {
+                  if (locale == null) {
+                    return;
+                  }
+                  developer.log(
+                    'Seleção de idioma: $locale.',
+                    name: 'SettingsScreen',
+                  );
+                  ref
+                      .read(languageControllerProvider.notifier)
+                      .setLanguage(locale);
+                },
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          overrideLocale == null
+              ? l10n.settingsLanguageFollowingDevice(
+                  _languageLabel(l10n, effectiveLocale),
+                )
+              : l10n.settingsLanguageManualOverride(
+                  _languageLabel(l10n, overrideLocale),
+                ),
+          style: AppTypography.caption,
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: overrideLocale == null || languageState.isLoading
+                ? null
+                : () async {
+                    await ref
+                        .read(languageControllerProvider.notifier)
+                        .resetToDeviceLanguage();
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.settingsLanguageResetToDeviceDone),
+                      ),
+                    );
+                  },
+            child: Text(l10n.settingsLanguageResetToDeviceAction),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCurrencySelector(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(displayCurrencyControllerProvider);
@@ -242,6 +339,8 @@ class SettingsScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.s24),
           children: [
             Text(l10n.settingsDescription, style: AppTypography.body),
+            const SizedBox(height: AppSpacing.s24),
+            _buildLanguageSelector(context, ref),
             const SizedBox(height: AppSpacing.s24),
             _buildCurrencySelector(context, ref),
             const SizedBox(height: AppSpacing.s24),

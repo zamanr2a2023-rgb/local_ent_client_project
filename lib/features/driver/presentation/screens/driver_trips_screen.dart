@@ -340,7 +340,9 @@ class _FiltersSection extends ConsumerWidget {
     if (range.start == null || range.end == null) {
       return l10n.listFiltersDateRange;
     }
-    final format = DateFormat.yMMMMd('pt_PT');
+    final format = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    );
     return '${format.format(range.start!)} - ${format.format(range.end!)}';
   }
 }
@@ -353,7 +355,8 @@ class _TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dateLabel = _tripDateLabel(trip.timestamps.createdAt, l10n);
+    final locale = Localizations.localeOf(context).toString();
+    final dateLabel = _tripDateLabel(trip.timestamps.createdAt, l10n, locale);
     final statusLabel = _tripStatusLabel(l10n, trip.state);
     return Material(
       color: AppColors.surface,
@@ -399,11 +402,15 @@ class _TripCard extends StatelessWidget {
     );
   }
 
-  String _tripDateLabel(DateTime? date, AppLocalizations l10n) {
+  String _tripDateLabel(
+    DateTime? date,
+    AppLocalizations l10n,
+    String locale,
+  ) {
     if (date == null) {
       return l10n.driverTripsDateUnavailable;
     }
-    final format = DateFormat.yMMMMd('pt_PT').add_Hm();
+    final format = DateFormat.yMMMMd(locale).add_Hm();
     return format.format(date);
   }
 
