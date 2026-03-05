@@ -39,12 +39,12 @@ void main() {
       sortOrder: SortOrder.descending,
     );
 
+    final controller = _TestReportsFilterController(filterState);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          reportsFilterProvider.overrideWith(
-            (ref) => _TestReportsFilterController(filterState),
-          ),
+          reportsFilterProvider.overrideWith((ref) => controller),
           reportsResultsProvider.overrideWith((ref) async => _reportResult()),
         ],
         child: MaterialApp(
@@ -68,6 +68,12 @@ void main() {
     expect(find.text('Intervalo de datas'), findsWidgets);
     expect(find.text('Limpar'), findsOneWidget);
     expect(find.text('Aplicar'), findsOneWidget);
+
+    await tester.tap(find.text('Limpar').first);
+    await tester.pumpAndSettle();
+
+    expect(controller.didClearFilters, isTrue);
+    expect(find.text('Relatórios'), findsOneWidget);
   });
 }
 
@@ -77,8 +83,16 @@ class _TestReportsFilterController extends ReportsFilterController {
     state = initialState;
   }
 
+  bool didClearFilters = false;
+
   @override
   Future<void> initialize() async {}
+
+  @override
+  void clearFilters() {
+    didClearFilters = true;
+    super.clearFilters();
+  }
 }
 
 ReportResult _reportResult() {

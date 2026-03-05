@@ -92,16 +92,16 @@ const queries = [
               },
               {
                 fieldFilter: {
-                  field: { fieldPath: "timestamps.startedAt" },
+                  field: { fieldPath: "startedAt" },
                   op: "GREATER_THAN_OR_EQUAL",
                   value: { timestampValue: "2025-01-01T00:00:00Z" },
                 },
               },
               {
                 fieldFilter: {
-                  field: { fieldPath: "timestamps.startedAt" },
-                  op: "LESS_THAN_OR_EQUAL",
-                  value: { timestampValue: "2026-12-31T23:59:59Z" },
+                  field: { fieldPath: "startedAt" },
+                  op: "LESS_THAN",
+                  value: { timestampValue: "2027-01-01T00:00:00Z" },
                 },
               },
             ],
@@ -109,7 +109,7 @@ const queries = [
         },
         orderBy: [
           {
-            field: { fieldPath: "timestamps.startedAt" },
+            field: { fieldPath: "startedAt" },
             direction: "ASCENDING",
           },
           {
@@ -146,16 +146,16 @@ const queries = [
               },
               {
                 fieldFilter: {
-                  field: { fieldPath: "timestamps.completedAt" },
+                  field: { fieldPath: "completedAt" },
                   op: "GREATER_THAN_OR_EQUAL",
                   value: { timestampValue: "2025-01-01T00:00:00Z" },
                 },
               },
               {
                 fieldFilter: {
-                  field: { fieldPath: "timestamps.completedAt" },
-                  op: "LESS_THAN_OR_EQUAL",
-                  value: { timestampValue: "2026-12-31T23:59:59Z" },
+                  field: { fieldPath: "completedAt" },
+                  op: "LESS_THAN",
+                  value: { timestampValue: "2027-01-01T00:00:00Z" },
                 },
               },
             ],
@@ -163,7 +163,7 @@ const queries = [
         },
         orderBy: [
           {
-            field: { fieldPath: "timestamps.completedAt" },
+            field: { fieldPath: "completedAt" },
             direction: "ASCENDING",
           },
           {

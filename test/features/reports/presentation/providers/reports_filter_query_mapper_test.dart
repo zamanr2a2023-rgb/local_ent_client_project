@@ -53,4 +53,27 @@ void main() {
     expect(query.driverSearchText, isNull);
     expect(query.vehicleSearchText, 'still visible');
   });
+
+  test(
+    'preserves midnight date range end for datasource exclusive [from,to) window',
+    () {
+      final state = ReportsFilterState(
+        type: ReportType.period,
+        dateRange: DateTimeRange(
+          start: DateTime(2026, 3, 1),
+          end: DateTime(2026, 3, 31),
+        ),
+        debtFilter: ReportDebtFilter.all,
+        driverSearchText: '',
+        vehicleSearchText: '',
+        sortBy: ReportSortBy.label,
+        sortOrder: SortOrder.ascending,
+      );
+
+      final query = buildReportQueryFromFilter(state);
+
+      expect(query.dateRange.start, DateTime(2026, 3, 1));
+      expect(query.dateRange.end, DateTime(2026, 3, 31));
+    },
+  );
 }

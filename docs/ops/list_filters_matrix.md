@@ -48,8 +48,10 @@ Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação na
 - Filtros avançados: `dateRange`, `debtFilter`, pesquisa contextual
 - Ordenação: `totalCost`, `tripCount`, `totalDuration`, `label` com `asc|desc`
 - Persistência: `SharedPreferences` (`scope=adminReports`)
-- Query Firestore (records): período obrigatório + filtros de tipo/dívida; ordenação final aplicada no processamento de rows
-- Índices necessários: sem novos índices adicionais nesta fase para a ordenação agregada (sorting pós-agrupamento)
+- Query Firestore (records): `status in [COMPLETED, CHARGE_APPLIED]` + período obrigatório por `completedAt` em janela `[from, to)` + `orderBy(completedAt)`; filtros de dívida/motorista/viatura aplicados após carga para agregação
+- Índices necessários:
+  - `trips(status, completedAt ASC)` para a query base de relatórios concluídos
+  - `trips(status, startedAt ASC)` mantido para compatibilidade operacional de troubleshooting
 
 ## Admin — Auditoria (`admin_audit_screen.dart`)
 - Pesquisa local: não aplicável nesta fase

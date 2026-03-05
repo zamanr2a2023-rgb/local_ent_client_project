@@ -96,7 +96,17 @@ class ReportsRepositoryImpl implements ReportsRepository {
   }
 
   Future<List<ReportTripRecord>> _fetchRecords(ReportQuery query) async {
-    final tripQuery = ReportTripQuery(dateRange: query.dateRange);
+    const dateField = ReportTripDateField.completedAt;
+    final fromInclusive = query.dateRange.start;
+    final toExclusive = _toExclusiveRangeEnd(query.dateRange.end);
+    developer.log(
+      'A preparar leitura de relatórios com dateField=${dateField.name}, fromInclusive=$fromInclusive e toExclusive=$toExclusive.',
+      name: 'ReportsRepositoryImpl',
+    );
+    final tripQuery = ReportTripQuery(
+      dateRange: query.dateRange,
+      dateField: dateField,
+    );
     var remaining = tripQuery.maxRecords;
     var cursor = tripQuery.cursor;
     final records = <ReportTripRecord>[];
@@ -132,7 +142,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
     }
 
     developer.log(
-      'Registos carregados para relatório: ${records.length}.',
+      'Registos carregados para relatório: ${records.length}. dateField=${tripQuery.dateField.name}, fromInclusive=$fromInclusive, toExclusive=$toExclusive.',
       name: 'ReportsRepositoryImpl',
     );
     final filteredByDebt = _applyDebtFilter(records, query.debtFilter);
@@ -196,5 +206,15 @@ class ReportsRepositoryImpl implements ReportsRepository {
       return '';
     }
     return value.trim().toLowerCase();
+  }
+
+  DateTime _toExclusiveRangeEnd(DateTime end) {
+    final isMidnight =
+        end.hour == 0 &&
+        end.minute == 0 &&
+        end.second == 0 &&
+        end.millisecond == 0 &&
+        end.microsecond == 0;
+    return isMidnight ? end.add(const Duration(days: 1)) : end;
   }
 }

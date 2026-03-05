@@ -23,6 +23,8 @@
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
+  - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
+  - Para evitar falha de permissões em `manager`, os nomes são resolvidos primeiro a partir de `clientSummary`/`driverSummary`/`vehicleSummary` da viagem e só depois por lookup externo, com fallback final por ID.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
   - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado

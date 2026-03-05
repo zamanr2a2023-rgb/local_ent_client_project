@@ -331,7 +331,7 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "timestamps.startedAt", "order": "ASCENDING" }
+        { "fieldPath": "startedAt", "order": "ASCENDING" }
       ]
     },
     {
@@ -339,7 +339,7 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "timestamps.completedAt", "order": "ASCENDING" }
+        { "fieldPath": "completedAt", "order": "ASCENDING" }
       ]
     },
     {
