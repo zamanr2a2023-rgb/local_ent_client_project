@@ -14,6 +14,8 @@ import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
+import '../../../auth/domain/entities/manager_permission.dart';
+import '../../../auth/presentation/providers/manager_permissions_provider.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
@@ -98,9 +100,17 @@ class _ManagerTripDetailScreenState
               _didSeedInitialSupportFields = true;
             }
             final clientSupport = trip.clientSupport;
-            final canCancelBySupport = ref.watch(canCancelTripProvider)(
-              trip.state,
+            final canUpdateSupport = ref.watch(
+              managerCanAccessProvider(ManagerPermission.updateTripSupport),
             );
+            final canCancelByPermission = ref.watch(
+              managerCanAccessProvider(ManagerPermission.cancelTripBySupport),
+            );
+            final canCancelBySupport =
+                canCancelByPermission &&
+                ref.watch(canCancelTripProvider)(
+                  trip.state,
+                );
             final supportStatusOptions = _supportStatusPresenter.options(l10n);
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.s24),
@@ -209,7 +219,10 @@ class _ManagerTripDetailScreenState
                   ),
                 const SizedBox(height: AppSpacing.s16),
                 FilledButton(
-                  onPressed: _isSavingSupport || !_canSaveSupport()
+                  onPressed:
+                      _isSavingSupport ||
+                          !_canSaveSupport() ||
+                          !canUpdateSupport
                       ? null
                       : () => _saveSupportUpdate(context),
                   child: _isSavingSupport
@@ -237,7 +250,9 @@ class _ManagerTripDetailScreenState
                 if (!canCancelBySupport) ...[
                   const SizedBox(height: AppSpacing.s8),
                   Text(
-                    l10n.managerSupportCancelNotAvailableInCurrentState,
+                    canCancelByPermission
+                        ? l10n.managerSupportCancelNotAvailableInCurrentState
+                        : l10n.managerNoPermissionDescription,
                     style: AppTypography.caption.copyWith(
                       color: AppColors.warning,
                     ),
@@ -267,6 +282,16 @@ class _ManagerTripDetailScreenState
   }
 
   Future<void> _saveSupportUpdate(BuildContext context) async {
+    final canUpdateSupport = ref.read(
+      managerCanAccessProvider(ManagerPermission.updateTripSupport),
+    );
+    if (!canUpdateSupport) {
+      _showSnackBar(
+        AppLocalizations.of(context).managerNoPermissionDescription,
+        isError: true,
+      );
+      return;
+    }
     final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
       context: context,
       formKey: _supportFormKey,
@@ -331,6 +356,16 @@ class _ManagerTripDetailScreenState
   }
 
   Future<void> _openCancelDialog(BuildContext context, Trip trip) async {
+    final canCancelByPermission = ref.read(
+      managerCanAccessProvider(ManagerPermission.cancelTripBySupport),
+    );
+    if (!canCancelByPermission) {
+      _showSnackBar(
+        AppLocalizations.of(context).managerNoPermissionDescription,
+        isError: true,
+      );
+      return;
+    }
     final canCancelBySupport = ref.read(canCancelTripProvider)(trip.state);
     if (!canCancelBySupport) {
       _showSnackBar(

@@ -6654,6 +6654,210 @@ abstract class AppLocalizations {
   /// **'Configurar contacto de suporte'**
   String get adminStatusMissingConfigCtaSupportPhone;
 
+  /// No description provided for @managerNoPermissionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem acesso ao módulo'**
+  String get managerNoPermissionTitle;
+
+  /// No description provided for @managerNoPermissionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não tem permissões para aceder a esta área. Atualize as permissões ou contacte um administrador.'**
+  String get managerNoPermissionDescription;
+
+  /// No description provided for @managerPermissionsRefreshAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizar permissões'**
+  String get managerPermissionsRefreshAction;
+
+  /// No description provided for @managerPermissionsUnconfiguredDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As permissões deste manager ainda não foram configuradas. Peça ao administrador para aplicar um preset e volte a atualizar.'**
+  String get managerPermissionsUnconfiguredDescription;
+
+  /// No description provided for @adminManagerPermissionsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permissões de managers'**
+  String get adminManagerPermissionsTitle;
+
+  /// No description provided for @adminManagerPermissionsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina, por manager, os módulos e ações operacionais permitidos.'**
+  String get adminManagerPermissionsDescription;
+
+  /// No description provided for @adminManagerPermissionsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração operacional de permissões'**
+  String get adminManagerPermissionsHeadline;
+
+  /// No description provided for @adminManagerPermissionsEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem managers disponíveis para configuração.'**
+  String get adminManagerPermissionsEmpty;
+
+  /// No description provided for @adminManagerPermissionsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os managers para configuração de permissões.'**
+  String get adminManagerPermissionsLoadError;
+
+  /// No description provided for @adminManagerPermissionsNeverUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nunca atualizado'**
+  String get adminManagerPermissionsNeverUpdated;
+
+  /// No description provided for @adminManagerPermissionsUnknownActor.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ator desconhecido'**
+  String get adminManagerPermissionsUnknownActor;
+
+  /// No description provided for @adminManagerPermissionsUpdatedBy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado em {updatedAt} por {updatedBy}'**
+  String adminManagerPermissionsUpdatedBy(Object updatedAt, Object updatedBy);
+
+  /// No description provided for @adminManagerPermissionsPresetReadOnly.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar preset leitura'**
+  String get adminManagerPermissionsPresetReadOnly;
+
+  /// No description provided for @adminManagerPermissionsPresetOperational.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar preset operacional'**
+  String get adminManagerPermissionsPresetOperational;
+
+  /// No description provided for @adminManagerPermissionsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar permissões'**
+  String get adminManagerPermissionsSaveAction;
+
+  /// No description provided for @adminManagerPermissionsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permissões do manager atualizadas com sucesso.'**
+  String get adminManagerPermissionsSaveSuccess;
+
+  /// No description provided for @adminManagerPermissionsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar as permissões do manager.'**
+  String get adminManagerPermissionsSaveError;
+
+  /// No description provided for @adminManagerPermissionsBulkApplied.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preset operacional aplicado aos managers não configurados.'**
+  String get adminManagerPermissionsBulkApplied;
+
+  /// No description provided for @adminManagerPermissionsConfigured.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurado'**
+  String get adminManagerPermissionsConfigured;
+
+  /// No description provided for @adminManagerPermissionsUnconfigured.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não configurado'**
+  String get adminManagerPermissionsUnconfigured;
+
+  /// No description provided for @adminManagerPermissionsUnconfiguredCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count} manager(s) sem configuração de permissões.'**
+  String adminManagerPermissionsUnconfiguredCount(Object count);
+
+  /// No description provided for @adminManagerPermissionsApplyOperationalToPending.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar preset operacional aos não configurados'**
+  String get adminManagerPermissionsApplyOperationalToPending;
+
+  /// No description provided for @managerPermissionViewTrips.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver viagens'**
+  String get managerPermissionViewTrips;
+
+  /// No description provided for @managerPermissionViewReports.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver relatórios'**
+  String get managerPermissionViewReports;
+
+  /// No description provided for @managerPermissionViewAudit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver auditoria'**
+  String get managerPermissionViewAudit;
+
+  /// No description provided for @managerPermissionViewDrivers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver motoristas'**
+  String get managerPermissionViewDrivers;
+
+  /// No description provided for @managerPermissionViewClients.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver clientes'**
+  String get managerPermissionViewClients;
+
+  /// No description provided for @managerPermissionViewSupportRequests.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver pedidos de suporte'**
+  String get managerPermissionViewSupportRequests;
+
+  /// No description provided for @managerPermissionCancelTripBySupport.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem por suporte'**
+  String get managerPermissionCancelTripBySupport;
+
+  /// No description provided for @managerPermissionUpdateTripSupport.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizar suporte da viagem'**
+  String get managerPermissionUpdateTripSupport;
+
+  /// No description provided for @managerPermissionResolvePasswordHelpRequest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolver pedidos de password'**
+  String get managerPermissionResolvePasswordHelpRequest;
+
+  /// No description provided for @managerPermissionManageEvents.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gerir eventos'**
+  String get managerPermissionManageEvents;
+
+  /// No description provided for @managerPermissionAssignVehicleToDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir viatura'**
+  String get managerPermissionAssignVehicleToDriver;
+
+  /// No description provided for @managerPermissionEditDriverStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar estado do motorista'**
+  String get managerPermissionEditDriverStatus;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:

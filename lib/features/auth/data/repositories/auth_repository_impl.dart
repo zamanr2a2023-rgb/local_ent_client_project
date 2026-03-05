@@ -8,6 +8,8 @@ import '../../../../core/data/firebase/auth_service.dart';
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../domain/entities/auth_status.dart';
+import '../../domain/entities/manager_permission.dart';
+import '../../domain/entities/manager_permissions_snapshot.dart';
 import '../../domain/entities/password_help_request_result.dart';
 import '../../domain/entities/profile_role.dart';
 import '../../domain/entities/user_profile.dart';
@@ -142,6 +144,50 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<ManagerPermissionsSnapshot> fetchManagerPermissions({
+    bool forceRefresh = false,
+  }) async {
+    final user = _authService.currentUser();
+    if (user == null) {
+      developer.log(
+        'CRITICAL: pedido de permissões sem utilizador autenticado.',
+        name: 'AuthRepositoryImpl',
+        level: 1000,
+      );
+      return ManagerPermissionsSnapshot.managerBlocked();
+    }
+
+    final role = await _resolveProfileRole(user, forceRefresh: forceRefresh);
+    if (role == ProfileRole.admin) {
+      return ManagerPermissionsSnapshot.allowAll();
+    }
+    if (role != ProfileRole.manager) {
+      return ManagerPermissionsSnapshot.managerBlocked();
+    }
+
+    final tokenResult = await _authService
+        .getIdTokenResult(user, forceRefresh: forceRefresh)
+        .timeout(_profileTimeout);
+    final rawPermissions = tokenResult.claims?['mp'];
+    if (rawPermissions is! Map) {
+      developer.log(
+        'Permissões de manager ausentes nas claims. Manager ficará bloqueado.',
+        name: 'AuthRepositoryImpl',
+      );
+      return ManagerPermissionsSnapshot.managerBlocked();
+    }
+
+    final normalized = <ManagerPermission, bool>{
+      for (final permission in ManagerPermission.values)
+        permission: rawPermissions[permission.code] == true,
+    };
+    return ManagerPermissionsSnapshot(
+      isConfigured: true,
+      grants: normalized,
+    );
+  }
+
+  @override
   Future<PasswordHelpRequestResult> requestPasswordHelp({
     required String emailOrLogin,
   }) async {
@@ -234,8 +280,14 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  Future<ProfileRole> _resolveProfileRole(User user) async {
-    final claimedRole = await _loadRoleFromClaims(user);
+  Future<ProfileRole> _resolveProfileRole(
+    User user, {
+    bool forceRefresh = false,
+  }) async {
+    final claimedRole = await _loadRoleFromClaims(
+      user,
+      forceRefresh: forceRefresh,
+    );
     if (claimedRole != null) {
       developer.log(
         'Papel obtido via custom claims: ${claimedRole.name}.',
@@ -249,10 +301,13 @@ class AuthRepositoryImpl implements AuthRepository {
     return profile.role;
   }
 
-  Future<ProfileRole?> _loadRoleFromClaims(User user) async {
+  Future<ProfileRole?> _loadRoleFromClaims(
+    User user, {
+    bool forceRefresh = false,
+  }) async {
     try {
       final tokenResult = await _authService
-          .getIdTokenResult(user)
+          .getIdTokenResult(user, forceRefresh: forceRefresh)
           .timeout(_profileTimeout);
       final roleValue = tokenResult.claims?['role'];
       if (roleValue is String && roleValue.isNotEmpty) {

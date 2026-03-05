@@ -13,6 +13,22 @@ class UserValidator implements FirestoreCollectionValidator {
     'open',
     'resolved',
   };
+  static const _allowedManagerPermissionKeys = <String>{
+    'vt',
+    'vr',
+    'va',
+    'vd',
+    'vc',
+    'vs',
+    'cs',
+    'ts',
+    'rp',
+    'me',
+    'av',
+    'ed',
+    'updatedAt',
+    'updatedBy',
+  };
 
   @override
   FirestoreValidationResult validateRead(
@@ -42,6 +58,7 @@ class UserValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'discountFixed');
     builder.optionalNonEmptyString(data, 'uiCurrency');
     _validateUiCurrency(builder, data);
+    _validateManagerPermissions(builder, data, isWrite: false);
     _validateSupport(builder, data, isWrite: false);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
@@ -79,6 +96,7 @@ class UserValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'discountFixed');
     builder.optionalNonEmptyString(data, 'uiCurrency');
     _validateUiCurrency(builder, data);
+    _validateManagerPermissions(builder, data, isWrite: true);
     _validateSupport(builder, data, isWrite: true);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
@@ -194,5 +212,44 @@ class UserValidator implements FirestoreCollectionValidator {
         builder.warn('support.passwordHelp.status inválido: $status.');
       }
     }
+  }
+
+  void _validateManagerPermissions(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isWrite,
+  }) {
+    final permissionsRaw = data['managerPermissions'];
+    if (permissionsRaw == null) {
+      return;
+    }
+    if (permissionsRaw is! Map) {
+      if (isWrite) {
+        builder.critical('managerPermissions deve ser mapa.');
+      } else {
+        builder.warn('managerPermissions deve ser mapa.');
+      }
+      return;
+    }
+
+    final permissions = Map<String, dynamic>.from(permissionsRaw);
+    for (final key in permissions.keys) {
+      if (_allowedManagerPermissionKeys.contains(key)) {
+        continue;
+      }
+      if (isWrite) {
+        builder.critical('managerPermissions.$key não é permitido.');
+      } else {
+        builder.warn('managerPermissions.$key não é permitido.');
+      }
+    }
+    for (final key in _allowedManagerPermissionKeys) {
+      if (key == 'updatedAt' || key == 'updatedBy') {
+        continue;
+      }
+      builder.optionalBool(permissions, key);
+    }
+    builder.optionalTimestamp(permissions, 'updatedAt');
+    builder.optionalNonEmptyString(permissions, 'updatedBy');
   }
 }

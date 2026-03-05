@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_transport/core/domain/entities/sort_order.dart';
 import 'package:local_transport/core/services/preferences/list_filters_preferences_service.dart';
 import 'package:local_transport/features/auth/domain/entities/auth_status.dart';
+import 'package:local_transport/features/auth/domain/entities/manager_permissions_snapshot.dart';
 import 'package:local_transport/features/auth/domain/entities/password_help_request_result.dart';
 import 'package:local_transport/features/auth/domain/entities/profile_role.dart';
 import 'package:local_transport/features/auth/domain/repositories/auth_repository.dart';
@@ -136,6 +137,13 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<ProfileRole> fetchProfileRole() async => ProfileRole.client;
+
+  @override
+  Future<ManagerPermissionsSnapshot> fetchManagerPermissions({
+    bool forceRefresh = false,
+  }) async {
+    return ManagerPermissionsSnapshot.managerBlocked();
+  }
 
   @override
   String? currentUserId() => 'client_1';

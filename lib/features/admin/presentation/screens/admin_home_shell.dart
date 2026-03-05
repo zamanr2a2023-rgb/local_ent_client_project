@@ -26,6 +26,12 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.people_outline,
       ),
       _AdminModuleItem(
+        title: l10n.adminManagerPermissionsTitle,
+        description: l10n.adminManagerPermissionsDescription,
+        routeName: AppRoutes.adminManagerPermissions,
+        icon: Icons.admin_panel_settings_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminSupportRequestsTitle,
         description: l10n.adminSupportRequestsDescription,
         routeName: AppRoutes.supportRequests,

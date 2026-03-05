@@ -33,6 +33,72 @@ service cloud.firestore {
       return role() == 'manager';
     }
 
+    function hasManagerClaimsMap() {
+      return isManager()
+        && request.auth.token.keys().hasAny(['mp'])
+        && request.auth.token.mp is map;
+    }
+
+    function managerCanVt() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['vt'])
+        && request.auth.token.mp.vt == true;
+    }
+
+    function managerCanVr() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['vr'])
+        && request.auth.token.mp.vr == true;
+    }
+
+    function managerCanVa() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['va'])
+        && request.auth.token.mp.va == true;
+    }
+
+    function managerCanVd() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['vd'])
+        && request.auth.token.mp.vd == true;
+    }
+
+    function managerCanVc() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['vc'])
+        && request.auth.token.mp.vc == true;
+    }
+
+    function managerCanVs() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['vs'])
+        && request.auth.token.mp.vs == true;
+    }
+
+    function managerCanTs() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['ts'])
+        && request.auth.token.mp.ts == true;
+    }
+
+    function managerCanMe() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['me'])
+        && request.auth.token.mp.me == true;
+    }
+
+    function managerCanAv() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['av'])
+        && request.auth.token.mp.av == true;
+    }
+
+    function managerCanEd() {
+      return hasManagerClaimsMap()
+        && request.auth.token.mp.keys().hasAny(['ed'])
+        && request.auth.token.mp.ed == true;
+    }
+
     function isOps() {
       return isAdmin() || isManager();
     }
@@ -414,7 +480,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if (isSignedIn() && request.auth.uid == uid)
         || isAdmin()
-        || (isManager() && resource.data.role == 'driver');
+        || (managerCanVd() && resource.data.role == 'driver')
+        || (managerCanVc() && resource.data.role == 'client');
       allow create: if (isSignedIn()
           && request.auth.uid == uid
           && request.resource.data.role == 'client'
@@ -439,7 +506,7 @@ service cloud.firestore {
         || (isSignedIn()
           && request.auth.uid == uid
           && isSelfUserUpdateAllowed())
-        || (isManager() && isManagerDriverUserUpdateAllowed());
+        || (managerCanEd() && isManagerDriverUserUpdateAllowed());
       allow delete: if isAdmin();
     }
 
@@ -459,26 +526,28 @@ service cloud.firestore {
 
     match /driverStatus/{driverId} {
       allow read: if (isSignedIn() && request.auth.uid == driverId)
-        || isOps()
+        || isAdmin()
+        || managerCanVd()
         || canClientAccessDriverData(driverId, resource.data.currentTripId);
       allow create: if isAdmin()
         || (isSignedIn() && request.auth.uid == driverId)
-        || (isManager() && isManagerDriverStatusCreateAllowed());
+        || (managerCanEd() && isManagerDriverStatusCreateAllowed());
       allow update: if isAdmin()
         || (isSignedIn() && request.auth.uid == driverId)
-        || (isManager() && isManagerDriverStatusUpdateAllowed());
+        || (managerCanEd() && isManagerDriverStatusUpdateAllowed());
       allow delete: if isAdmin();
     }
 
     match /driverVehicleAssignments/{driverId} {
-      allow read: if isSignedIn();
+      allow read: if (isManager() && managerCanVd())
+        || (!isManager() && isSignedIn());
       allow create: if isAdmin()
-        || (isManager() && isDriverAssignmentCreateAllowed())
+        || (managerCanAv() && isDriverAssignmentCreateAllowed())
         || (isSignedIn()
           && request.auth.uid == driverId
           && isDriverAssignmentCreateAllowed());
       allow update: if isAdmin()
-        || (isManager() && isDriverAssignmentUpdateAllowed())
+        || (managerCanAv() && isDriverAssignmentUpdateAllowed())
         || (isSignedIn()
           && request.auth.uid == driverId
           && isDriverAssignmentUpdateAllowed());
@@ -486,22 +555,26 @@ service cloud.firestore {
     }
 
     match /trips/{tripId} {
-      allow read: if isOps() || isTripClient() || isTripDriver();
+      allow read: if isAdmin()
+        || managerCanVt()
+        || managerCanVr()
+        || isTripClient()
+        || isTripDriver();
       allow create: if isAdmin();
       allow update: if isAdmin()
-        || (isManager() && isManagerTripSupportUpdateAllowed())
+        || (managerCanTs() && isManagerTripSupportUpdateAllowed())
         || isDriverTripMeteringUpdateAllowed()
         || (isTripClient() && isClientTripRatingUpdateAllowed());
       allow delete: if false;
     }
 
     match /trips/{tripId}/driverContactSnapshots/{snapshotId} {
-      allow read: if isOps() || isTripParticipant(tripId);
+      allow read: if isAdmin() || managerCanVt() || isTripParticipant(tripId);
       allow write: if isAdmin();
     }
 
     match /trips/{tripId}/pathPoints/{pointId} {
-      allow read: if isOps() || isTripParticipant(tripId);
+      allow read: if isAdmin() || managerCanVt() || isTripParticipant(tripId);
       allow write: if isAdmin()
         || (isSignedIn()
           && tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
@@ -515,10 +588,11 @@ service cloud.firestore {
     }
 
     match /vehicles/{vehicleId} {
-      allow read: if isSignedIn();
+      allow read: if (isManager() && managerCanVd())
+        || (!isManager() && isSignedIn());
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
-        || (isManager() && isManagerVehicleUpdateAllowed());
+        || (managerCanAv() && isManagerVehicleUpdateAllowed());
     }
 
     match /transport_types/{transportTypeId} {
@@ -548,13 +622,14 @@ service cloud.firestore {
     }
 
     match /audit/{entryId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || managerCanVa();
       allow create, update, delete: if isAdmin();
     }
 
     match /reservations/{reservationId} {
       allow read: if isAdmin()
-        || isManager()
+        || managerCanVt()
+        || managerCanVr()
         || (isSignedIn()
           && (resource.data.clientId == request.auth.uid
             || resource.data.assignedDriverId == request.auth.uid));
@@ -570,7 +645,8 @@ service cloud.firestore {
 
     match /reservationSeries/{seriesId} {
       allow read: if isAdmin()
-        || isManager()
+        || managerCanVt()
+        || managerCanVr()
         || isReservationSeriesOwner();
       allow create: if isAdmin()
         || (isSignedIn() && isReservationSeriesCreateAllowed());
@@ -580,22 +656,24 @@ service cloud.firestore {
     }
 
     match /tripEvents/{tripId}/events/{eventId} {
-      allow read: if isOps() || isTripParticipant(tripId);
+      allow read: if isAdmin() || managerCanVt() || isTripParticipant(tripId);
       allow create: if isAdmin() || isTripParticipant(tripId);
       allow update, delete: if false;
     }
 
     match /events/{eventId} {
       allow read: if isAdmin()
+        || (isManager() && managerCanMe())
         || (isSignedIn()
+          && !isManager()
           && (resource.data.targetType == 'broadcast'
             || (resource.data.targetIds is list
               && resource.data.targetIds.hasAny([request.auth.uid]))));
-      allow create: if isAdmin()
+      allow create: if (isAdmin() || managerCanMe())
         && hasValidReminderOffsetsForWrite(
           request.resource.data.reminderOffsetsMinutes
         );
-      allow update: if isAdmin()
+      allow update: if (isAdmin() || managerCanMe())
         && (
           !request.resource.data.diff(resource.data)
             .affectedKeys()
@@ -604,7 +682,7 @@ service cloud.firestore {
             request.resource.data.reminderOffsetsMinutes
           )
         );
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || managerCanMe();
     }
 
     match /config/{docId} {
@@ -617,7 +695,7 @@ service cloud.firestore {
     }
 
     match /supportRequests/{requestId} {
-      allow read: if isOps();
+      allow read: if isAdmin() || managerCanVs();
       allow write: if false;
     }
 

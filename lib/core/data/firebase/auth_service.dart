@@ -95,11 +95,14 @@ class AuthService {
     return _auth.currentUser;
   }
 
-  Future<IdTokenResult> getIdTokenResult(User user) async {
+  Future<IdTokenResult> getIdTokenResult(
+    User user, {
+    bool forceRefresh = false,
+  }) async {
     developer.log(
-      'A carregar claims do token de autenticação.',
+      'A carregar claims do token de autenticação (forceRefresh=$forceRefresh).',
       name: 'AuthService',
     );
-    return user.getIdTokenResult();
+    return user.getIdTokenResult(forceRefresh);
   }
 }

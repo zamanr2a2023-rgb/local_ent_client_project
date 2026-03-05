@@ -32,6 +32,11 @@
   - fallback para `pt_PT` quando idioma do dispositivo não é suportado.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
+- Configuração de permissões por manager:
+  - ecrã dedicado `Permissões de managers` no home admin;
+  - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
+  - gravação via callable `setManagerPermissions` com merge seguro de claims e validação de payload `<= 1000 bytes`;
+  - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
   - linhas com cliente legível e referência curta da viagem.
@@ -106,6 +111,14 @@
 - `admin`: permissões totais de administração.
 - `manager`: subconjunto operacional (suporte e operações de terreno).
 - `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
+- Enforcement em três camadas para manager:
+  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`).
+  - Firestore Rules: gates explícitos `managerCan*` por coleção/ação.
+  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`).
+- Query safety (“rules are not filters”):
+  - no modo manager, consultas de utilizadores evitam query mista insegura;
+  - `vc=false`: query apenas `role == driver`;
+  - `vc=true`: duas queries separadas (`driver` + `client`) com merge local determinístico.
 - `client`/`driver`: sem permissões de administração global.
 - Firestore Rules e callables aplicam fronteiras de acesso.
 - O atalho de definições por ícone segue a política global de navegação:

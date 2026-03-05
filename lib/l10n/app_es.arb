@@ -1427,5 +1427,50 @@
   "adminUsersPasswordHelpResolvedLabel": "Solicitud resuelta",
   "adminStatusMissingConfigSupportPhone": "Número de soporte no configurado",
   "adminStatusMissingConfigCtaSupportPhone": "Configurar contacto de soporte",
+  "managerNoPermissionTitle": "Sin acceso al módulo",
+  "managerNoPermissionDescription": "No tienes permiso para acceder a esta área. Actualiza permisos o contacta con un administrador.",
+  "managerPermissionsRefreshAction": "Actualizar permisos",
+  "managerPermissionsUnconfiguredDescription": "Esta cuenta de manager todavía no está configurada. Pide a un administrador aplicar un preset y vuelve a actualizar.",
+  "adminManagerPermissionsTitle": "Permisos de managers",
+  "adminManagerPermissionsDescription": "Define por manager los módulos y acciones operativas permitidas.",
+  "adminManagerPermissionsHeadline": "Configuración operativa de permisos",
+  "adminManagerPermissionsEmpty": "No hay managers disponibles para configurar.",
+  "adminManagerPermissionsLoadError": "No fue posible cargar managers para configurar permisos.",
+  "adminManagerPermissionsNeverUpdated": "Nunca actualizado",
+  "adminManagerPermissionsUnknownActor": "actor desconocido",
+  "adminManagerPermissionsUpdatedBy": "Actualizado en {updatedAt} por {updatedBy}",
+  "@adminManagerPermissionsUpdatedBy": {
+    "placeholders": {
+      "updatedAt": {},
+      "updatedBy": {}
+    }
+  },
+  "adminManagerPermissionsPresetReadOnly": "Aplicar preset de lectura",
+  "adminManagerPermissionsPresetOperational": "Aplicar preset operativo",
+  "adminManagerPermissionsSaveAction": "Guardar permisos",
+  "adminManagerPermissionsSaveSuccess": "Permisos del manager actualizados con éxito.",
+  "adminManagerPermissionsSaveError": "No fue posible guardar los permisos del manager.",
+  "adminManagerPermissionsBulkApplied": "Preset operativo aplicado a managers no configurados.",
+  "adminManagerPermissionsConfigured": "Configurado",
+  "adminManagerPermissionsUnconfigured": "Sin configurar",
+  "adminManagerPermissionsUnconfiguredCount": "{count} manager(s) sin configuración de permisos.",
+  "@adminManagerPermissionsUnconfiguredCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "adminManagerPermissionsApplyOperationalToPending": "Aplicar preset operativo a no configurados",
+  "managerPermissionViewTrips": "Ver viajes",
+  "managerPermissionViewReports": "Ver informes",
+  "managerPermissionViewAudit": "Ver auditoría",
+  "managerPermissionViewDrivers": "Ver conductores",
+  "managerPermissionViewClients": "Ver clientes",
+  "managerPermissionViewSupportRequests": "Ver solicitudes de soporte",
+  "managerPermissionCancelTripBySupport": "Cancelar viaje por soporte",
+  "managerPermissionUpdateTripSupport": "Actualizar soporte del viaje",
+  "managerPermissionResolvePasswordHelpRequest": "Resolver solicitudes de contraseña",
+  "managerPermissionManageEvents": "Gestionar eventos",
+  "managerPermissionAssignVehicleToDriver": "Asignar vehículo",
+  "managerPermissionEditDriverStatus": "Editar estado del conductor",
   "retryAction": "Tentar novamente"
 }

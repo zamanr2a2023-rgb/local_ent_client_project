@@ -1427,5 +1427,50 @@
   "adminUsersPasswordHelpResolvedLabel": "Request resolved",
   "adminStatusMissingConfigSupportPhone": "Support phone number is not configured",
   "adminStatusMissingConfigCtaSupportPhone": "Configure support contact",
+  "managerNoPermissionTitle": "No access to this module",
+  "managerNoPermissionDescription": "You do not have permission to access this area. Refresh permissions or contact an administrator.",
+  "managerPermissionsRefreshAction": "Refresh permissions",
+  "managerPermissionsUnconfiguredDescription": "This manager account has not been configured yet. Ask an admin to apply a preset and refresh permissions.",
+  "adminManagerPermissionsTitle": "Manager permissions",
+  "adminManagerPermissionsDescription": "Configure, per manager, the allowed modules and operational actions.",
+  "adminManagerPermissionsHeadline": "Operational permission configuration",
+  "adminManagerPermissionsEmpty": "No managers available for configuration.",
+  "adminManagerPermissionsLoadError": "Unable to load managers for permission configuration.",
+  "adminManagerPermissionsNeverUpdated": "Never updated",
+  "adminManagerPermissionsUnknownActor": "unknown actor",
+  "adminManagerPermissionsUpdatedBy": "Updated at {updatedAt} by {updatedBy}",
+  "@adminManagerPermissionsUpdatedBy": {
+    "placeholders": {
+      "updatedAt": {},
+      "updatedBy": {}
+    }
+  },
+  "adminManagerPermissionsPresetReadOnly": "Apply read-only preset",
+  "adminManagerPermissionsPresetOperational": "Apply operational preset",
+  "adminManagerPermissionsSaveAction": "Save permissions",
+  "adminManagerPermissionsSaveSuccess": "Manager permissions updated successfully.",
+  "adminManagerPermissionsSaveError": "Unable to save manager permissions.",
+  "adminManagerPermissionsBulkApplied": "Operational preset applied to unconfigured managers.",
+  "adminManagerPermissionsConfigured": "Configured",
+  "adminManagerPermissionsUnconfigured": "Unconfigured",
+  "adminManagerPermissionsUnconfiguredCount": "{count} manager(s) without permission configuration.",
+  "@adminManagerPermissionsUnconfiguredCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "adminManagerPermissionsApplyOperationalToPending": "Apply operational preset to unconfigured managers",
+  "managerPermissionViewTrips": "View trips",
+  "managerPermissionViewReports": "View reports",
+  "managerPermissionViewAudit": "View audit",
+  "managerPermissionViewDrivers": "View drivers",
+  "managerPermissionViewClients": "View clients",
+  "managerPermissionViewSupportRequests": "View support requests",
+  "managerPermissionCancelTripBySupport": "Cancel trip by support",
+  "managerPermissionUpdateTripSupport": "Update trip support",
+  "managerPermissionResolvePasswordHelpRequest": "Resolve password help requests",
+  "managerPermissionManageEvents": "Manage events",
+  "managerPermissionAssignVehicleToDriver": "Assign vehicle",
+  "managerPermissionEditDriverStatus": "Edit driver status",
   "retryAction": "Tentar novamente"
 }

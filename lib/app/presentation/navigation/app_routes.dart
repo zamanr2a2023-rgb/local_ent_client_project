@@ -7,6 +7,7 @@ class AppRoutes {
   static const String adminEvents = '/admin/events';
   static const String adminFleet = '/admin/fleet';
   static const String adminHome = '/admin/home';
+  static const String adminManagerPermissions = '/admin/manager-permissions';
   static const String adminReports = '/admin/reports';
   static const String adminTariffs = '/admin/tariffs';
   static const String adminTransportTypes = '/admin/transport-types';
@@ -37,8 +38,10 @@ class AppRoutes {
   static const String driverTrips = '/driver/trips';
 
   static const String managerHome = '/manager/home';
+  static const String managerAudit = '/manager/audit';
   static const String managerTrips = '/manager/trips';
   static const String managerDrivers = '/manager/drivers';
+  static const String managerEvents = '/manager/events';
   static const String managerReports = '/manager/reports';
 
   static const String onboarding = '/onboarding';

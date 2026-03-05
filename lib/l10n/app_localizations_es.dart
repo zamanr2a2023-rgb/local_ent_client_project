@@ -3736,5 +3736,127 @@ class AppLocalizationsEs extends AppLocalizations {
       'Configurar contacto de soporte';
 
   @override
+  String get managerNoPermissionTitle => 'Sin acceso al módulo';
+
+  @override
+  String get managerNoPermissionDescription =>
+      'No tienes permiso para acceder a esta área. Actualiza permisos o contacta con un administrador.';
+
+  @override
+  String get managerPermissionsRefreshAction => 'Actualizar permisos';
+
+  @override
+  String get managerPermissionsUnconfiguredDescription =>
+      'Esta cuenta de manager todavía no está configurada. Pide a un administrador aplicar un preset y vuelve a actualizar.';
+
+  @override
+  String get adminManagerPermissionsTitle => 'Permisos de managers';
+
+  @override
+  String get adminManagerPermissionsDescription =>
+      'Define por manager los módulos y acciones operativas permitidas.';
+
+  @override
+  String get adminManagerPermissionsHeadline =>
+      'Configuración operativa de permisos';
+
+  @override
+  String get adminManagerPermissionsEmpty =>
+      'No hay managers disponibles para configurar.';
+
+  @override
+  String get adminManagerPermissionsLoadError =>
+      'No fue posible cargar managers para configurar permisos.';
+
+  @override
+  String get adminManagerPermissionsNeverUpdated => 'Nunca actualizado';
+
+  @override
+  String get adminManagerPermissionsUnknownActor => 'actor desconocido';
+
+  @override
+  String adminManagerPermissionsUpdatedBy(Object updatedAt, Object updatedBy) {
+    return 'Actualizado en $updatedAt por $updatedBy';
+  }
+
+  @override
+  String get adminManagerPermissionsPresetReadOnly =>
+      'Aplicar preset de lectura';
+
+  @override
+  String get adminManagerPermissionsPresetOperational =>
+      'Aplicar preset operativo';
+
+  @override
+  String get adminManagerPermissionsSaveAction => 'Guardar permisos';
+
+  @override
+  String get adminManagerPermissionsSaveSuccess =>
+      'Permisos del manager actualizados con éxito.';
+
+  @override
+  String get adminManagerPermissionsSaveError =>
+      'No fue posible guardar los permisos del manager.';
+
+  @override
+  String get adminManagerPermissionsBulkApplied =>
+      'Preset operativo aplicado a managers no configurados.';
+
+  @override
+  String get adminManagerPermissionsConfigured => 'Configurado';
+
+  @override
+  String get adminManagerPermissionsUnconfigured => 'Sin configurar';
+
+  @override
+  String adminManagerPermissionsUnconfiguredCount(Object count) {
+    return '$count manager(s) sin configuración de permisos.';
+  }
+
+  @override
+  String get adminManagerPermissionsApplyOperationalToPending =>
+      'Aplicar preset operativo a no configurados';
+
+  @override
+  String get managerPermissionViewTrips => 'Ver viajes';
+
+  @override
+  String get managerPermissionViewReports => 'Ver informes';
+
+  @override
+  String get managerPermissionViewAudit => 'Ver auditoría';
+
+  @override
+  String get managerPermissionViewDrivers => 'Ver conductores';
+
+  @override
+  String get managerPermissionViewClients => 'Ver clientes';
+
+  @override
+  String get managerPermissionViewSupportRequests =>
+      'Ver solicitudes de soporte';
+
+  @override
+  String get managerPermissionCancelTripBySupport =>
+      'Cancelar viaje por soporte';
+
+  @override
+  String get managerPermissionUpdateTripSupport =>
+      'Actualizar soporte del viaje';
+
+  @override
+  String get managerPermissionResolvePasswordHelpRequest =>
+      'Resolver solicitudes de contraseña';
+
+  @override
+  String get managerPermissionManageEvents => 'Gestionar eventos';
+
+  @override
+  String get managerPermissionAssignVehicleToDriver => 'Asignar vehículo';
+
+  @override
+  String get managerPermissionEditDriverStatus => 'Editar estado del conductor';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }

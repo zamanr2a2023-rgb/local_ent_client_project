@@ -11,7 +11,9 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../auth/domain/entities/manager_permission.dart';
 import '../../../auth/domain/entities/profile_role.dart';
+import '../../../auth/presentation/providers/manager_permissions_controller.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
@@ -23,7 +25,7 @@ import '../providers/admin_user_action_state.dart';
 import '../providers/admin_driver_vehicle_assignment_controller.dart';
 import '../providers/admin_driver_vehicle_assignment_state.dart';
 import '../providers/admin_driver_vehicle_assignments_provider.dart';
-import '../providers/admin_driver_users_provider.dart';
+import '../providers/manager_visible_users_provider.dart';
 import '../providers/admin_vehicle_lookup_provider.dart';
 import '../providers/admin_vehicle_list_provider.dart';
 import '../providers/admin_users_list_provider.dart';
@@ -176,8 +178,14 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     required AdminUsersFiltersState filters,
     required bool isRestrictedMode,
   }) {
+    final canEditDriverStatus = ref.watch(
+      managerHasPermissionProvider(ManagerPermission.editDriverStatus),
+    );
+    final canAssignVehicle = ref.watch(
+      managerHasPermissionProvider(ManagerPermission.assignVehicleToDriver),
+    );
     final usersAsync = isRestrictedMode
-        ? ref.watch(adminDriverUsersProvider)
+        ? ref.watch(managerVisibleUsersProvider)
         : ref.watch(adminUsersListProvider);
     final assignments = ref.watch(driverToVehicleAssignmentMapProvider);
     final vehicleLookup = ref.watch(adminVehicleLookupProvider);
@@ -236,8 +244,24 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             );
             return AdminUserCard(
               presentation: cardPresentation,
-              onTap: () => _openEditSheet(context, user),
-              onAssignVehicle: user.role == ProfileRole.driver
+              onTap: () {
+                if (isRestrictedMode) {
+                  final canEditThisUser =
+                      canEditDriverStatus && user.role == ProfileRole.driver;
+                  if (!canEditThisUser) {
+                    _showSnackBar(
+                      context,
+                      l10n.managerNoPermissionDescription,
+                      isError: true,
+                    );
+                    return;
+                  }
+                }
+                _openEditSheet(context, user);
+              },
+              onAssignVehicle:
+                  user.role == ProfileRole.driver &&
+                      (!isRestrictedMode || canAssignVehicle)
                   ? () => _openAssignVehicleSheet(
                       context,
                       user,
@@ -280,7 +304,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           actionLabel: l10n.adminUsersLoadErrorAction,
           onRetry: () => ref.invalidate(
             isRestrictedMode
-                ? adminDriverUsersProvider
+                ? managerVisibleUsersProvider
                 : adminUsersListProvider,
           ),
         );
@@ -306,9 +330,10 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                 return false;
               }
               final shouldApplyDriverAvailability =
-                  isRestrictedMode ||
-                  filters.role == AdminUsersRoleFilter.all ||
-                  filters.role == AdminUsersRoleFilter.driver;
+                  user.role == ProfileRole.driver &&
+                  (isRestrictedMode ||
+                      filters.role == AdminUsersRoleFilter.all ||
+                      filters.role == AdminUsersRoleFilter.driver);
               if (shouldApplyDriverAvailability &&
                   !_matchesDriverAvailability(
                     user,

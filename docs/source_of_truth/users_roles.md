@@ -41,6 +41,26 @@
 - Em rotas internas (detalhe/listas/formulários), o ícone fica oculto.
 - Exceção explícita: `Welcome` mantém atalho de definições apenas em `kDebugMode`.
 
+## Permissões configuráveis de manager (claims `mp`)
+- Autoridade de segurança: custom claims Firebase Auth (`request.auth.token.mp`).
+- Espelho informativo em Firestore: `users/{uid}.managerPermissions` (UI/admin), sem autoridade de segurança.
+- Catálogo canónico:
+  - Leitura: `vt` (trips), `vr` (reports), `va` (audit), `vd` (drivers), `vc` (clients), `vs` (supportRequests).
+  - Ações: `cs` (cancelTripBySupport), `ts` (updateTripSupport), `rp` (resolvePasswordHelpRequest), `me` (manageEvents), `av` (assignVehicleToDriver), `ed` (editDriverStatus).
+- Dependências normalizadas no backend:
+  - `cs => vt`
+  - `ts => vt`
+  - `rp => vs`
+  - `av => vd`
+  - `me => vd`
+- Manager sem `mp` válido fica bloqueado por defeito:
+  - home operacional com estado “sem permissões configuradas”;
+  - ações disponíveis: `Atualizar permissões` (refresh manual) e `Terminar sessão`.
+- Refresh de claims:
+  - manual: força `getIdToken(true)`;
+  - foreground: refresh com debounce de 10 minutos;
+  - quando hash de permissões muda, providers operacionais são invalidados para reinício real dos listeners.
+
 ## Integrações e dependências
 - Firebase Auth para identidade.
 - Firestore `users/{uid}` para fallback de papel e perfil.

@@ -9,6 +9,7 @@ import {
   requireAuthenticatedUid,
   resolveCallerRole,
 } from "../shared/auth/rbacRoleResolver";
+import { assertManagerPermission } from "../shared/auth/managerPermissionClaims";
 import {
   buildTripCallableIdempotencyPath,
   parseOptionalIdempotencyKey,
@@ -472,6 +473,14 @@ export function buildTripStateMachineCallables(deps: TripCriticalCallablesDeps) 
       }
       if (isSupportCancellation && !isManager && !isAdmin) {
         throw new HttpsError("permission-denied", "Permissões insuficientes.");
+      }
+      if (isSupportCancellation) {
+        assertManagerPermission({
+          role: callerRole,
+          authToken: request.auth?.token ?? null,
+          permission: "cs",
+          context: "cancelTrip",
+        });
       }
       if (isSupportCancellation && rawReason.length === 0) {
         throw new HttpsError(

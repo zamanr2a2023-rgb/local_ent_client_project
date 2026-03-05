@@ -9,6 +9,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../auth/domain/entities/manager_permission.dart';
+import '../../../auth/presentation/providers/manager_permissions_provider.dart';
 import '../../../support/application/providers/support_domain_providers.dart';
 import '../../../support/domain/entities/support_request.dart';
 
@@ -27,6 +29,9 @@ class _SupportRequestsScreenState extends ConsumerState<SupportRequestsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final requestsAsync = ref.watch(supportRequestsStreamProvider);
+    final canResolveRequests = ref.watch(
+      managerCanAccessProvider(ManagerPermission.resolvePasswordHelpRequest),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -54,7 +59,9 @@ class _SupportRequestsScreenState extends ConsumerState<SupportRequestsScreen> {
                 return _SupportRequestCard(
                   request: request,
                   isResolving: _resolvingRequestIds.contains(request.id),
-                  onResolve: request.status == SupportRequestStatus.open
+                  onResolve:
+                      canResolveRequests &&
+                          request.status == SupportRequestStatus.open
                       ? () => _handleResolve(request)
                       : null,
                 );

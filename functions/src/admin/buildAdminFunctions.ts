@@ -10,12 +10,19 @@ import {
   requireAuthenticatedUid,
 } from "../shared/auth/rbacRoleResolver";
 import {
+  assertManagerPermission,
+  claimsByteSize,
+  mergeClaimsWithManagerPermissions,
+  normalizeManagerPermissionsInput,
+} from "../shared/auth/managerPermissionClaims";
+import {
   dispatchNotificationToTargets,
   fetchNotificationTargetsByRoles,
 } from "../shared/notifications/fcmFanout";
 
 export type AdminFunctions = {
   adminDeleteUser: ReturnType<typeof onCall>;
+  setManagerPermissions: ReturnType<typeof onCall>;
   requestPasswordHelp: ReturnType<typeof onCall>;
   resolvePasswordHelpRequest: ReturnType<typeof onCall>;
   syncPublicTariffFromAdmin: ReturnType<typeof onDocumentWritten>;
@@ -85,6 +92,80 @@ export function buildAdminFunctions(params: {
       });
 
       return {userId: trimmedUserId};
+    },
+  );
+
+  const setManagerPermissions = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      assertCallerIsAdmin(callerRole);
+
+      const payload = request.data as Record<string, unknown> | null;
+      const userId = typeof payload?.userId === "string" ?
+        payload.userId.trim() :
+        "";
+      if (!userId) {
+        throw new HttpsError("invalid-argument", "Utilizador inválido.");
+      }
+
+      const userRef = firestore.doc(`users/${userId}`);
+      const userSnapshot = await userRef.get();
+      if (!userSnapshot.exists) {
+        throw new HttpsError("not-found", "Utilizador não encontrado.");
+      }
+      const userData = userSnapshot.data() ?? {};
+      const userRoleRaw = userData.role;
+      const userRole = typeof userRoleRaw === "string" ?
+        userRoleRaw.trim().toLowerCase() :
+        "";
+      if (userRole !== "manager") {
+        throw new HttpsError(
+          "failed-precondition",
+          "Permissões de manager só podem ser aplicadas a utilizadores manager.",
+        );
+      }
+
+      const permissions = normalizeManagerPermissionsInput(payload?.permissions);
+      const authUser = await auth.getUser(userId);
+      const mergedClaims = mergeClaimsWithManagerPermissions({
+        existingClaims: authUser.customClaims ?? {},
+        permissions,
+      });
+      const payloadSize = claimsByteSize(mergedClaims);
+      if (payloadSize > 1000) {
+        throw new HttpsError(
+          "failed-precondition",
+          "Payload de permissões excede o limite permitido.",
+        );
+      }
+
+      await auth.setCustomUserClaims(userId, mergedClaims);
+      await userRef.set(
+        {
+          managerPermissions: {
+            ...permissions,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedBy: requesterId,
+          },
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true },
+      );
+
+      logger.info("Manager permissions updated.", {
+        userId,
+        requesterId,
+        payloadSize,
+        permissions,
+      });
+      return { ok: true };
     },
   );
 
@@ -175,6 +256,12 @@ export function buildAdminFunctions(params: {
         auth: request.auth,
       });
       assertCallerIsOps(callerRole);
+      assertManagerPermission({
+        role: callerRole,
+        authToken: request.auth?.token ?? null,
+        permission: "rp",
+        context: "resolvePasswordHelpRequest",
+      });
 
       const payload = request.data as Record<string, unknown> | null;
       const requestId = typeof payload?.requestId === "string" ?
@@ -283,6 +370,7 @@ export function buildAdminFunctions(params: {
 
   return {
     adminDeleteUser,
+    setManagerPermissions,
     requestPasswordHelp,
     resolvePasswordHelpRequest,
     syncPublicTariffFromAdmin,
