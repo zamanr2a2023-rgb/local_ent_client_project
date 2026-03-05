@@ -332,6 +332,139 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripTransportContinue => 'Continuar';
 
   @override
+  String get clientTripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String get clientTripPreviewSummaryTitle => 'Resumo da viagem';
+
+  @override
+  String get clientTripPreviewCalculating => 'A calcular';
+
+  @override
+  String get clientTripPreviewPriceLabel => 'Preço estimado total';
+
+  @override
+  String get clientTripPreviewTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get clientTripPreviewDistanceLabel => 'Distância estimada';
+
+  @override
+  String get clientTripPreviewEtaLabel => 'Duração estimada';
+
+  @override
+  String get clientTripPreviewTransportTypeUnset => 'Tipo por definir';
+
+  @override
+  String get clientTripPreviewPickupUnset => 'Recolha por definir';
+
+  @override
+  String get clientTripPreviewDestinationUnset => 'Destino por definir';
+
+  @override
+  String get clientTripPreviewEstimationContext =>
+      'Estimativa baseada na rota sugerida.';
+
+  @override
+  String get clientTripPreviewRequestTimeLabel => 'Horário do pedido';
+
+  @override
+  String get clientTripPreviewRecalculate => 'Recalcular';
+
+  @override
+  String get clientTripPreviewConfirm => 'Confirmar pedido de viagem';
+
+  @override
+  String get clientTripPreviewMapLoading => 'A carregar rota…';
+
+  @override
+  String get clientTripPreviewMapMissingData =>
+      'Confirma a recolha e o destino para ver o mapa.';
+
+  @override
+  String get clientTripPreviewMapNoKey =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+
+  @override
+  String get clientTripPreviewMultiplierHoliday => 'Feriado';
+
+  @override
+  String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
+
+  @override
+  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
+
+  @override
+  String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
+
+  @override
+  String get clientTripPreviewPriceBase => 'Tarifa base';
+
+  @override
+  String get clientTripPreviewPriceSubtotal => 'Subtotal';
+
+  @override
+  String get clientTripPreviewPriceTotal => 'Total estimado';
+
+  @override
+  String get clientTripPreviewPriceWaitingHint =>
+      'Espera: 0 min (não incluído na estimativa).';
+
+  @override
+  String get clientTripPreviewPricePenaltiesHint =>
+      'Penalizações: 0 (aplicadas só em casos específicos).';
+
+  @override
+  String get clientTripPreviewPriceFooterDisclaimer =>
+      'O preço final pode variar consoante trânsito, percurso e tempo de espera.';
+
+  @override
+  String clientTripPreviewDistanceValue(Object distanceKm) {
+    return '$distanceKm km';
+  }
+
+  @override
+  String clientTripPreviewEtaValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeToday(Object time) {
+    return 'Hoje, $time';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeDate(Object time) {
+    return '$time';
+  }
+
+  @override
+  String clientTripPreviewUpdatedAgo(int minutes) {
+    return 'Atualizado há $minutes min';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceWithKm(Object distanceKm) {
+    return 'Distância ($distanceKm km)';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceFormula(
+    Object distanceKm,
+    Object perKm,
+  ) {
+    return 'Distância ($distanceKm km × $perKm/km)';
+  }
+
+  @override
+  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
+    return 'Tempo ($minutes min × $perMinute/min)';
+  }
+
+  @override
   String get clientTripDetailTitle => 'Detalhe da viagem';
 
   @override
@@ -531,6 +664,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String adminDriverRatingsClient(Object clientName) {
     return 'Cliente: $clientName';
   }
+
+  @override
+  String get adminDriverRatingsClientUnknown => 'Cliente indisponível';
 
   @override
   String get adminDriverRatingsAction => 'Ver avaliações';
@@ -968,7 +1104,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminStatusMissingConfigDefaultTariff => 'Tarifário base';
 
   @override
+  String get adminStatusMissingConfigCurrency => 'Configuração cambial (FX)';
+
+  @override
   String get adminStatusMissingConfigUnknown => 'Configuração por definir';
+
+  @override
+  String get adminStatusMissingConfigCtaCurrency => 'Abrir câmbio';
 
   @override
   String get adminUsersTitle => 'Utilizadores';
@@ -1083,6 +1225,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminUsersRoleDriver => 'Motorista';
+
+  @override
+  String get adminUsersRoleManager => 'Gestor';
 
   @override
   String get adminUsersRoleAdmin => 'Administrador';
@@ -1462,12 +1607,93 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminBalancesAdjustInvalidAmount => 'Introduza um valor válido.';
 
   @override
+  String get adminBalancesAdjustMissingFx =>
+      'Configuração cambial indisponível para converter para EUR.';
+
+  @override
   String get adminBalancesAdjustMissingAdmin =>
       'Sessão de administrador indisponível.';
 
   @override
   String get adminBalancesAdjustRequestFailed =>
       'Não foi possível registar o ajuste.';
+
+  @override
+  String get adminBalancesAdjustEurEquivalentUnknown => '≈ EUR indisponível';
+
+  @override
+  String adminBalancesAdjustEurEquivalentValue(Object equivalent) {
+    return '≈ $equivalent';
+  }
+
+  @override
+  String get adminCurrencySettingsTitle => 'Configuração cambial';
+
+  @override
+  String get adminCurrencySettingsDescription =>
+      'Defina as taxas FX usadas pela visualização em CVE e USD.';
+
+  @override
+  String get adminCurrencySettingsHeadline => 'Taxas de conversão';
+
+  @override
+  String get adminCurrencySettingsLoadError =>
+      'Não foi possível carregar a configuração cambial.';
+
+  @override
+  String get adminCurrencySettingsMissingConfigWarning =>
+      'Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.';
+
+  @override
+  String get adminCurrencySettingsInvalidConfigWarning =>
+      'Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.';
+
+  @override
+  String get adminCurrencySettingsCveToEurLabel => '1 CVE = X EUR';
+
+  @override
+  String get adminCurrencySettingsCveToUsdLabel => '1 CVE = Y USD';
+
+  @override
+  String get adminCurrencySettingsEurToCveHelperPrefix => '1 EUR ≈';
+
+  @override
+  String get adminCurrencySettingsUsdToCveHelperPrefix => '1 USD ≈';
+
+  @override
+  String get adminCurrencySettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminCurrencySettingsLastUpdated(Object dateLabel, Object updatedBy) {
+    return 'Última atualização: $dateLabel por $updatedBy';
+  }
+
+  @override
+  String get adminCurrencySettingsValidationInvalid =>
+      'Preencha valores numéricos válidos para as taxas.';
+
+  @override
+  String get adminCurrencySettingsValidationRange =>
+      'As taxas devem ser positivas e menores que 1.';
+
+  @override
+  String get adminCurrencySettingsValidationMissingAdmin =>
+      'Não foi possível identificar o administrador autenticado.';
+
+  @override
+  String get adminCurrencySettingsSaveAction => 'Guardar taxas';
+
+  @override
+  String get adminCurrencySettingsSaving => 'A guardar...';
+
+  @override
+  String get adminCurrencySettingsSaveSuccess =>
+      'Taxas cambiais guardadas com sucesso.';
+
+  @override
+  String get adminCurrencySettingsSaveError =>
+      'Não foi possível guardar as taxas cambiais.';
 
   @override
   String get adminReportsTitle => 'Relatórios';
@@ -1739,6 +1965,56 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsDescription =>
       'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsCurrencySectionTitle => 'Moeda de visualização';
+
+  @override
+  String get settingsCurrencySectionDescription =>
+      'Escolha em que moeda pretende ver os valores na app.';
+
+  @override
+  String get settingsCurrencyCve => 'Escudo cabo-verdiano (CVE)';
+
+  @override
+  String get settingsCurrencyEur => 'Euro (€)';
+
+  @override
+  String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
+
+  @override
+  String get settingsLanguageSectionTitle => 'Idioma';
+
+  @override
+  String get settingsLanguageSectionDescription =>
+      'Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguagePortuguesePortugal => 'Português (Portugal)';
+
+  @override
+  String get settingsLanguageSpanish => 'Español';
+
+  @override
+  String settingsLanguageFollowingDevice(Object language) {
+    return 'A seguir o idioma do dispositivo: $language.';
+  }
+
+  @override
+  String settingsLanguageManualOverride(Object language) {
+    return 'Idioma definido manualmente: $language.';
+  }
+
+  @override
+  String get settingsLanguageResetToDeviceAction =>
+      'Repor para idioma do dispositivo';
+
+  @override
+  String get settingsLanguageResetToDeviceDone =>
+      'Idioma reposto para o do dispositivo.';
 
   @override
   String get settingsAccountSection => 'Conta';
@@ -2406,6 +2682,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverDailyEventsAction => 'Ver eventos do dia';
 
   @override
+  String get driverDailyEventsActionPendingSemantics =>
+      'Ver eventos do dia, com pendentes';
+
+  @override
   String get adminEventsTitle => 'Eventos e alertas';
 
   @override
@@ -2422,10 +2702,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminEventsTargetBroadcast => 'Todos os motoristas';
 
   @override
-  String get adminEventsTargetDriver => 'Motorista específico';
+  String get adminEventsTargetDriver => 'Motoristas específicos';
 
   @override
-  String get adminEventsDriverLabel => 'Selecionar motorista';
+  String get adminEventsDriverLabel => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerOpenAction => 'Escolher motoristas';
+
+  @override
+  String get adminEventsDriverPickerTitle => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerSearchLabel => 'Pesquisar motorista';
+
+  @override
+  String adminEventsDriverPickerSelectedCount(Object selected, Object max) {
+    return 'Selecionados: $selected/$max';
+  }
+
+  @override
+  String get adminEventsDriverPickerNoResults => 'Sem motoristas encontrados.';
+
+  @override
+  String get adminEventsDriverPickerEmptyDrivers =>
+      'Sem motoristas disponíveis.';
+
+  @override
+  String get adminEventsDriverPickerClearAction => 'Limpar';
+
+  @override
+  String get adminEventsDriverPickerApplyAction => 'Aplicar';
+
+  @override
+  String adminEventsDriverPickerLimitExceeded(Object count) {
+    return 'Pode selecionar no máximo $count motoristas.';
+  }
 
   @override
   String get adminEventsTitleLabel => 'Título';
@@ -2970,6 +3282,577 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get driverPostChargeExtensionRefreshDriverStatusAction =>
       'Atualizar estado';
+
+  @override
+  String get placeSelectionRecentFilter => 'Recentes';
+
+  @override
+  String get placeSelectionFavoritesFilter => 'Favoritos';
+
+  @override
+  String get placeSelectionFavoritesEmptyMessage =>
+      'Sem favoritos. Marque destinos com a estrela.';
+
+  @override
+  String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
+
+  @override
+  String get placeSelectionFavoriteRemoveAction => 'Remover dos favoritos';
+
+  @override
+  String get listFiltersMoreAction => 'Mais filtros';
+
+  @override
+  String get listFiltersClearAction => 'Limpar';
+
+  @override
+  String get listFiltersApplyAction => 'Aplicar';
+
+  @override
+  String get listFiltersSortNewest => 'Mais recentes';
+
+  @override
+  String get listFiltersSortOldest => 'Mais antigas';
+
+  @override
+  String get listFiltersSortNearest => 'Mais próximas';
+
+  @override
+  String get listFiltersSortAlphabetical => 'A-Z';
+
+  @override
+  String get listFiltersSortReverseAlphabetical => 'Z-A';
+
+  @override
+  String get listFiltersSortHighestBalance => 'Maior saldo';
+
+  @override
+  String get listFiltersSortLowestBalance => 'Menor saldo';
+
+  @override
+  String get listFiltersDateRange => 'Intervalo de datas';
+
+  @override
+  String get listFiltersNoResultsTitle => 'Sem resultados';
+
+  @override
+  String get listFiltersNoResultsDescription =>
+      'Ajuste os filtros para encontrar resultados.';
+
+  @override
+  String get listFiltersNoAdvancedFilters => 'Sem filtros avançados ativos.';
+
+  @override
+  String get listFiltersLoadMoreAction => 'Carregar mais';
+
+  @override
+  String get listFiltersSearchClientTripsHint =>
+      'Pesquisar por viagem, destino ou motorista';
+
+  @override
+  String get listFiltersSearchDriverTripsHint =>
+      'Pesquisar por viagem, cliente ou percurso';
+
+  @override
+  String get listFiltersSearchManagerTripsHint =>
+      'Pesquisar por viagem, cliente, motorista ou percurso';
+
+  @override
+  String get listFiltersSearchReservationsHint =>
+      'Pesquisar por reserva, destino ou série';
+
+  @override
+  String get listFiltersSearchAdminUsersHint =>
+      'Pesquisar por nome, email, telefone ou ID';
+
+  @override
+  String get listFiltersSearchAdminFleetHint =>
+      'Pesquisar por matrícula, modelo ou motorista';
+
+  @override
+  String get listFiltersSearchAdminBalancesHint =>
+      'Pesquisar por cliente, telefone, email ou ID';
+
+  @override
+  String get listFiltersScopeAll => 'Todas';
+
+  @override
+  String get listFiltersScopeUpcoming => 'Próximas';
+
+  @override
+  String get listFiltersScopePast => 'Passadas';
+
+  @override
+  String get listFiltersClearDateRangeAction => 'Limpar intervalo';
+
+  @override
+  String get listFiltersStatusLabel => 'Estado';
+
+  @override
+  String get listFiltersAssignmentLabel => 'Atribuição';
+
+  @override
+  String get listFiltersAssignmentAssigned => 'Com atribuição';
+
+  @override
+  String get listFiltersAssignmentUnassigned => 'Sem atribuição';
+
+  @override
+  String get listFiltersDebtNegative => 'Saldo negativo';
+
+  @override
+  String get listFiltersDebtOverLimit => 'No limite';
+
+  @override
+  String get listFiltersWeekdayLabel => 'Dia da semana';
+
+  @override
+  String get adminReportsSortHighestCost => 'Maior custo';
+
+  @override
+  String get adminReportsSortMostTrips => 'Mais viagens';
+
+  @override
+  String get adminReportsSortLongestDuration => 'Maior duração';
+
+  @override
+  String get adminReportsSortAlphabetical => 'Ordem alfabética';
+
+  @override
+  String get identityReferenceLabel => 'Referência';
+
+  @override
+  String get tripParticipantsSectionTitle => 'Participantes';
+
+  @override
+  String get tripParticipantClientLabel => 'Cliente';
+
+  @override
+  String get tripParticipantDriverLabel => 'Motorista';
+
+  @override
+  String get tripParticipantVehicleLabel => 'Viatura';
+
+  @override
+  String get technicalDetailsTitle => 'Detalhes técnicos';
+
+  @override
+  String get technicalDetailsCopyTooltip => 'Copiar';
+
+  @override
+  String get technicalDetailsCopiedMessage => 'Valor copiado.';
+
+  @override
+  String get technicalDetailsTripIdLabel => 'Trip ID';
+
+  @override
+  String get technicalDetailsClientIdLabel => 'Client ID';
+
+  @override
+  String get technicalDetailsDriverIdLabel => 'Driver ID';
+
+  @override
+  String get technicalDetailsVehicleIdLabel => 'Vehicle ID';
+
+  @override
+  String get technicalDetailsUpdatedByLabel => 'Atualizado por';
+
+  @override
+  String get technicalDetailsAuditEntryIdLabel => 'Audit ID';
+
+  @override
+  String get technicalDetailsAdminIdLabel => 'Admin ID';
+
+  @override
+  String get technicalDetailsAuditSubjectRawLabel => 'Subject bruto';
+
+  @override
+  String get managerTripDetailTitle => 'Detalhe operacional';
+
+  @override
+  String get managerTripTitleFallback => 'Viagem';
+
+  @override
+  String get managerTripStatusUpdatedAtLabel => 'Estado atualizado';
+
+  @override
+  String get managerSupportStatusFieldLabel => 'Estado de suporte';
+
+  @override
+  String get managerSupportStatusFieldRequired =>
+      'Selecione um estado de suporte.';
+
+  @override
+  String get managerSupportStatusOpen => 'Aberto';
+
+  @override
+  String get managerSupportStatusInAnalysis => 'Em análise';
+
+  @override
+  String get managerSupportStatusWaitingClient => 'A aguardar cliente';
+
+  @override
+  String get managerSupportStatusResolved => 'Resolvido';
+
+  @override
+  String get managerSupportStatusEscalated => 'Escalado';
+
+  @override
+  String get managerSupportStatusNotDefined => 'Não definido';
+
+  @override
+  String managerSupportStatusLegacy(Object rawValue) {
+    return 'Legacy: $rawValue';
+  }
+
+  @override
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
+    return 'Valor legado \"$rawValue\" fora da política. Selecione um estado válido para guardar.';
+  }
+
+  @override
+  String get managerSupportCancelNotAvailableInCurrentState =>
+      'Cancelamento indisponível no estado atual.';
+
+  @override
+  String get adminAuditSubjectTripLabel => 'Viagem';
+
+  @override
+  String get adminAuditSubjectClientLabel => 'Cliente';
+
+  @override
+  String get adminAuditSubjectTariffLabel => 'Tarifário';
+
+  @override
+  String get settingsChangePasswordAction => 'Mudar palavra-passe';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Confirme a palavra-passe atual e defina uma nova palavra-passe segura.';
+
+  @override
+  String get changePasswordCurrentPasswordLabel => 'Palavra-passe atual';
+
+  @override
+  String get changePasswordNewPasswordLabel => 'Nova palavra-passe';
+
+  @override
+  String get changePasswordConfirmPasswordLabel =>
+      'Confirmar nova palavra-passe';
+
+  @override
+  String get changePasswordSubmitAction => 'Guardar nova palavra-passe';
+
+  @override
+  String get changePasswordLoading => 'A guardar…';
+
+  @override
+  String get changePasswordSuccessMessage =>
+      'Palavra-passe atualizada com sucesso.';
+
+  @override
+  String get changePasswordMissingFieldsError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String changePasswordMinLengthError(int minLength) {
+    return 'A nova palavra-passe deve ter pelo menos $minLength caracteres.';
+  }
+
+  @override
+  String get changePasswordMismatchError =>
+      'A confirmação da palavra-passe não coincide.';
+
+  @override
+  String get changePasswordWrongCurrentPasswordError =>
+      'A palavra-passe atual está incorreta.';
+
+  @override
+  String get changePasswordWeakPasswordError =>
+      'A nova palavra-passe não cumpre a política de segurança.';
+
+  @override
+  String get changePasswordRequiresRecentLoginError =>
+      'Para continuar, confirme novamente a palavra-passe atual.';
+
+  @override
+  String get changePasswordProviderUnsupportedError =>
+      'Esta conta não suporta alteração de palavra-passe neste fluxo.';
+
+  @override
+  String get changePasswordGenericError =>
+      'Não foi possível alterar a palavra-passe. Tente novamente.';
+
+  @override
+  String get forgotPasswordConfirmTitle => 'Confirmar pedido de ajuda';
+
+  @override
+  String get forgotPasswordConfirmMessage =>
+      'Tem a certeza? Vamos notificar a equipa operacional.';
+
+  @override
+  String get forgotPasswordConfirmAction => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordSubmitHelp => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordLoadingHelp => 'A enviar pedido…';
+
+  @override
+  String get forgotPasswordRequestSentSupportNoticeWithoutPhone =>
+      'Pedido enviado. Dirija-se ao balcão para recuperar o acesso.';
+
+  @override
+  String forgotPasswordRequestSentSupportNoticeWithPhone(Object supportPhone) {
+    return 'Pedido enviado. Dirija-se ao balcão ou contacte o número $supportPhone.';
+  }
+
+  @override
+  String get adminSupportRequestsTitle => 'Pedidos de password';
+
+  @override
+  String get adminSupportRequestsDescription =>
+      'Acompanhar pedidos operacionais de recuperação de acesso.';
+
+  @override
+  String get adminSupportSettingsTitle => 'Contacto de suporte';
+
+  @override
+  String get adminSupportSettingsDescription =>
+      'Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.';
+
+  @override
+  String get adminSupportSettingsHeadline =>
+      'Configuração de contacto de suporte';
+
+  @override
+  String get adminSupportSettingsLoadError =>
+      'Não foi possível carregar a configuração de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneLabel => 'Número de suporte';
+
+  @override
+  String get adminSupportSettingsPhoneRequiredError =>
+      'Introduza o número de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneInvalidError =>
+      'Introduza um número de telefone válido.';
+
+  @override
+  String get adminSupportSettingsSaveAction => 'Guardar número';
+
+  @override
+  String get adminSupportSettingsSaving => 'A guardar…';
+
+  @override
+  String get adminSupportSettingsSaveSuccess =>
+      'Número de suporte atualizado com sucesso.';
+
+  @override
+  String get adminSupportSettingsSaveError =>
+      'Não foi possível guardar o número de suporte.';
+
+  @override
+  String get adminSupportSettingsMissingAdminError =>
+      'Não foi possível identificar o utilizador autenticado para guardar a configuração.';
+
+  @override
+  String get adminSupportSettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminSupportSettingsLastUpdated(Object updatedAt, Object updatedBy) {
+    return 'Última atualização: $updatedAt por $updatedBy.';
+  }
+
+  @override
+  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+
+  @override
+  String get supportRequestsEmptyState =>
+      'Sem pedidos de recuperação pendentes.';
+
+  @override
+  String get supportRequestsLoadError =>
+      'Não foi possível carregar os pedidos de recuperação.';
+
+  @override
+  String get supportRequestsResolveAction => 'Marcar como resolvido';
+
+  @override
+  String get supportRequestsResolving => 'A resolver…';
+
+  @override
+  String get supportRequestsResolveSuccess => 'Pedido marcado como resolvido.';
+
+  @override
+  String get supportRequestsResolveError =>
+      'Não foi possível resolver o pedido.';
+
+  @override
+  String get supportRequestsStatusOpen => 'Aberto';
+
+  @override
+  String get supportRequestsStatusResolved => 'Resolvido';
+
+  @override
+  String get supportRequestsStatusUnknown => 'Estado desconhecido';
+
+  @override
+  String get supportRequestsUnknownUser => 'Utilizador sem identificação';
+
+  @override
+  String get supportRequestsUnknownRole => 'Papel desconhecido';
+
+  @override
+  String get supportRequestsUnknownDate => 'Data indisponível';
+
+  @override
+  String supportRequestsReference(Object value) {
+    return 'Referência $value';
+  }
+
+  @override
+  String supportRequestsCardSubtitle(Object role, Object requestedAt) {
+    return '$role · pedido em $requestedAt';
+  }
+
+  @override
+  String get adminUsersPasswordHelpOpenLabel => 'Pedido de password';
+
+  @override
+  String get adminUsersPasswordHelpResolvedLabel => 'Pedido resolvido';
+
+  @override
+  String get adminStatusMissingConfigSupportPhone =>
+      'Número de suporte não configurado';
+
+  @override
+  String get adminStatusMissingConfigCtaSupportPhone =>
+      'Configurar contacto de suporte';
+
+  @override
+  String get managerNoPermissionTitle => 'Sem acesso ao módulo';
+
+  @override
+  String get managerNoPermissionDescription =>
+      'Não tem permissões para aceder a esta área. Atualize as permissões ou contacte um administrador.';
+
+  @override
+  String get managerPermissionsRefreshAction => 'Atualizar permissões';
+
+  @override
+  String get managerPermissionsUnconfiguredDescription =>
+      'As permissões deste manager ainda não foram configuradas. Peça ao administrador para aplicar um preset e volte a atualizar.';
+
+  @override
+  String get adminManagerPermissionsTitle => 'Permissões de managers';
+
+  @override
+  String get adminManagerPermissionsDescription =>
+      'Defina, por manager, os módulos e ações operacionais permitidos.';
+
+  @override
+  String get adminManagerPermissionsHeadline =>
+      'Configuração operacional de permissões';
+
+  @override
+  String get adminManagerPermissionsEmpty =>
+      'Sem managers disponíveis para configuração.';
+
+  @override
+  String get adminManagerPermissionsLoadError =>
+      'Não foi possível carregar os managers para configuração de permissões.';
+
+  @override
+  String get adminManagerPermissionsNeverUpdated => 'Nunca atualizado';
+
+  @override
+  String get adminManagerPermissionsUnknownActor => 'ator desconhecido';
+
+  @override
+  String adminManagerPermissionsUpdatedBy(Object updatedAt, Object updatedBy) {
+    return 'Atualizado em $updatedAt por $updatedBy';
+  }
+
+  @override
+  String get adminManagerPermissionsPresetReadOnly => 'Aplicar preset leitura';
+
+  @override
+  String get adminManagerPermissionsPresetOperational =>
+      'Aplicar preset operacional';
+
+  @override
+  String get adminManagerPermissionsSaveAction => 'Guardar permissões';
+
+  @override
+  String get adminManagerPermissionsSaveSuccess =>
+      'Permissões do manager atualizadas com sucesso.';
+
+  @override
+  String get adminManagerPermissionsSaveError =>
+      'Não foi possível guardar as permissões do manager.';
+
+  @override
+  String get adminManagerPermissionsBulkApplied =>
+      'Preset operacional aplicado aos managers não configurados.';
+
+  @override
+  String get adminManagerPermissionsConfigured => 'Configurado';
+
+  @override
+  String get adminManagerPermissionsUnconfigured => 'Não configurado';
+
+  @override
+  String adminManagerPermissionsUnconfiguredCount(Object count) {
+    return '$count manager(s) sem configuração de permissões.';
+  }
+
+  @override
+  String get adminManagerPermissionsApplyOperationalToPending =>
+      'Aplicar preset operacional aos não configurados';
+
+  @override
+  String get managerPermissionViewTrips => 'Ver viagens';
+
+  @override
+  String get managerPermissionViewReports => 'Ver relatórios';
+
+  @override
+  String get managerPermissionViewAudit => 'Ver auditoria';
+
+  @override
+  String get managerPermissionViewDrivers => 'Ver motoristas';
+
+  @override
+  String get managerPermissionViewClients => 'Ver clientes';
+
+  @override
+  String get managerPermissionViewSupportRequests => 'Ver pedidos de suporte';
+
+  @override
+  String get managerPermissionCancelTripBySupport =>
+      'Cancelar viagem por suporte';
+
+  @override
+  String get managerPermissionUpdateTripSupport =>
+      'Atualizar suporte da viagem';
+
+  @override
+  String get managerPermissionResolvePasswordHelpRequest =>
+      'Resolver pedidos de password';
+
+  @override
+  String get managerPermissionManageEvents => 'Gerir eventos';
+
+  @override
+  String get managerPermissionAssignVehicleToDriver => 'Atribuir viatura';
+
+  @override
+  String get managerPermissionEditDriverStatus => 'Editar estado do motorista';
 
   @override
   String get retryAction => 'Tentar novamente';
@@ -3303,6 +4186,139 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripTransportContinue => 'Continuar';
 
   @override
+  String get clientTripPreviewTitle => 'Pré-visualização da viagem';
+
+  @override
+  String get clientTripPreviewSummaryTitle => 'Resumo da viagem';
+
+  @override
+  String get clientTripPreviewCalculating => 'A calcular';
+
+  @override
+  String get clientTripPreviewPriceLabel => 'Preço estimado total';
+
+  @override
+  String get clientTripPreviewTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get clientTripPreviewDistanceLabel => 'Distância estimada';
+
+  @override
+  String get clientTripPreviewEtaLabel => 'Duração estimada';
+
+  @override
+  String get clientTripPreviewTransportTypeUnset => 'Tipo por definir';
+
+  @override
+  String get clientTripPreviewPickupUnset => 'Recolha por definir';
+
+  @override
+  String get clientTripPreviewDestinationUnset => 'Destino por definir';
+
+  @override
+  String get clientTripPreviewEstimationContext =>
+      'Estimativa baseada na rota sugerida.';
+
+  @override
+  String get clientTripPreviewRequestTimeLabel => 'Horário do pedido';
+
+  @override
+  String get clientTripPreviewRecalculate => 'Recalcular';
+
+  @override
+  String get clientTripPreviewConfirm => 'Confirmar pedido de viagem';
+
+  @override
+  String get clientTripPreviewMapLoading => 'A carregar rota…';
+
+  @override
+  String get clientTripPreviewMapMissingData =>
+      'Confirma a recolha e o destino para ver o mapa.';
+
+  @override
+  String get clientTripPreviewMapNoKey =>
+      'Mapa indisponível sem chave Google Maps.';
+
+  @override
+  String get clientTripPreviewMultiplierFallback => 'Multiplicador aplicado';
+
+  @override
+  String get clientTripPreviewMultiplierHoliday => 'Feriado';
+
+  @override
+  String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
+
+  @override
+  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
+
+  @override
+  String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
+
+  @override
+  String get clientTripPreviewPriceBase => 'Tarifa base';
+
+  @override
+  String get clientTripPreviewPriceSubtotal => 'Subtotal';
+
+  @override
+  String get clientTripPreviewPriceTotal => 'Total estimado';
+
+  @override
+  String get clientTripPreviewPriceWaitingHint =>
+      'Espera: 0 min (não incluído na estimativa).';
+
+  @override
+  String get clientTripPreviewPricePenaltiesHint =>
+      'Penalizações: 0 (aplicadas só em casos específicos).';
+
+  @override
+  String get clientTripPreviewPriceFooterDisclaimer =>
+      'O preço final pode variar consoante trânsito, percurso e tempo de espera.';
+
+  @override
+  String clientTripPreviewDistanceValue(Object distanceKm) {
+    return '$distanceKm km';
+  }
+
+  @override
+  String clientTripPreviewEtaValue(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeToday(Object time) {
+    return 'Hoje, $time';
+  }
+
+  @override
+  String clientTripPreviewRequestTimeDate(Object time) {
+    return '$time';
+  }
+
+  @override
+  String clientTripPreviewUpdatedAgo(int minutes) {
+    return 'Atualizado há $minutes min';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceWithKm(Object distanceKm) {
+    return 'Distância ($distanceKm km)';
+  }
+
+  @override
+  String clientTripPreviewPriceDistanceFormula(
+    Object distanceKm,
+    Object perKm,
+  ) {
+    return 'Distância ($distanceKm km × $perKm/km)';
+  }
+
+  @override
+  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
+    return 'Tempo ($minutes min × $perMinute/min)';
+  }
+
+  @override
   String get clientTripDetailTitle => 'Detalhe da viagem';
 
   @override
@@ -3502,6 +4518,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String adminDriverRatingsClient(Object clientName) {
     return 'Cliente: $clientName';
   }
+
+  @override
+  String get adminDriverRatingsClientUnknown => 'Cliente indisponível';
 
   @override
   String get adminDriverRatingsAction => 'Ver avaliações';
@@ -3939,7 +4958,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminStatusMissingConfigDefaultTariff => 'Tarifário base';
 
   @override
+  String get adminStatusMissingConfigCurrency => 'Configuração cambial (FX)';
+
+  @override
   String get adminStatusMissingConfigUnknown => 'Configuração por definir';
+
+  @override
+  String get adminStatusMissingConfigCtaCurrency => 'Abrir câmbio';
 
   @override
   String get adminUsersTitle => 'Utilizadores';
@@ -4054,6 +5079,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminUsersRoleDriver => 'Motorista';
+
+  @override
+  String get adminUsersRoleManager => 'Gestor';
 
   @override
   String get adminUsersRoleAdmin => 'Administrador';
@@ -4433,12 +5461,93 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminBalancesAdjustInvalidAmount => 'Introduza um valor válido.';
 
   @override
+  String get adminBalancesAdjustMissingFx =>
+      'Configuração cambial indisponível para converter para EUR.';
+
+  @override
   String get adminBalancesAdjustMissingAdmin =>
       'Sessão de administrador indisponível.';
 
   @override
   String get adminBalancesAdjustRequestFailed =>
       'Não foi possível registar o ajuste.';
+
+  @override
+  String get adminBalancesAdjustEurEquivalentUnknown => '≈ EUR indisponível';
+
+  @override
+  String adminBalancesAdjustEurEquivalentValue(Object equivalent) {
+    return '≈ $equivalent';
+  }
+
+  @override
+  String get adminCurrencySettingsTitle => 'Configuração cambial';
+
+  @override
+  String get adminCurrencySettingsDescription =>
+      'Defina as taxas FX usadas pela visualização em CVE e USD.';
+
+  @override
+  String get adminCurrencySettingsHeadline => 'Taxas de conversão';
+
+  @override
+  String get adminCurrencySettingsLoadError =>
+      'Não foi possível carregar a configuração cambial.';
+
+  @override
+  String get adminCurrencySettingsMissingConfigWarning =>
+      'Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.';
+
+  @override
+  String get adminCurrencySettingsInvalidConfigWarning =>
+      'Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.';
+
+  @override
+  String get adminCurrencySettingsCveToEurLabel => '1 CVE = X EUR';
+
+  @override
+  String get adminCurrencySettingsCveToUsdLabel => '1 CVE = Y USD';
+
+  @override
+  String get adminCurrencySettingsEurToCveHelperPrefix => '1 EUR ≈';
+
+  @override
+  String get adminCurrencySettingsUsdToCveHelperPrefix => '1 USD ≈';
+
+  @override
+  String get adminCurrencySettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminCurrencySettingsLastUpdated(Object dateLabel, Object updatedBy) {
+    return 'Última atualização: $dateLabel por $updatedBy';
+  }
+
+  @override
+  String get adminCurrencySettingsValidationInvalid =>
+      'Preencha valores numéricos válidos para as taxas.';
+
+  @override
+  String get adminCurrencySettingsValidationRange =>
+      'As taxas devem ser positivas e menores que 1.';
+
+  @override
+  String get adminCurrencySettingsValidationMissingAdmin =>
+      'Não foi possível identificar o administrador autenticado.';
+
+  @override
+  String get adminCurrencySettingsSaveAction => 'Guardar taxas';
+
+  @override
+  String get adminCurrencySettingsSaving => 'A guardar...';
+
+  @override
+  String get adminCurrencySettingsSaveSuccess =>
+      'Taxas cambiais guardadas com sucesso.';
+
+  @override
+  String get adminCurrencySettingsSaveError =>
+      'Não foi possível guardar as taxas cambiais.';
 
   @override
   String get adminReportsTitle => 'Relatórios';
@@ -4710,6 +5819,56 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get settingsDescription =>
       'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsCurrencySectionTitle => 'Moeda de visualização';
+
+  @override
+  String get settingsCurrencySectionDescription =>
+      'Escolha em que moeda pretende ver os valores na app.';
+
+  @override
+  String get settingsCurrencyCve => 'Escudo cabo-verdiano (CVE)';
+
+  @override
+  String get settingsCurrencyEur => 'Euro (€)';
+
+  @override
+  String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
+
+  @override
+  String get settingsLanguageSectionTitle => 'Idioma';
+
+  @override
+  String get settingsLanguageSectionDescription =>
+      'Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguagePortuguesePortugal => 'Português (Portugal)';
+
+  @override
+  String get settingsLanguageSpanish => 'Español';
+
+  @override
+  String settingsLanguageFollowingDevice(Object language) {
+    return 'A seguir o idioma do dispositivo: $language.';
+  }
+
+  @override
+  String settingsLanguageManualOverride(Object language) {
+    return 'Idioma definido manualmente: $language.';
+  }
+
+  @override
+  String get settingsLanguageResetToDeviceAction =>
+      'Repor para idioma do dispositivo';
+
+  @override
+  String get settingsLanguageResetToDeviceDone =>
+      'Idioma reposto para o do dispositivo.';
 
   @override
   String get settingsAccountSection => 'Conta';
@@ -5377,6 +6536,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverDailyEventsAction => 'Ver eventos do dia';
 
   @override
+  String get driverDailyEventsActionPendingSemantics =>
+      'Ver eventos do dia, com pendentes';
+
+  @override
   String get adminEventsTitle => 'Eventos e alertas';
 
   @override
@@ -5393,10 +6556,42 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminEventsTargetBroadcast => 'Todos os motoristas';
 
   @override
-  String get adminEventsTargetDriver => 'Motorista específico';
+  String get adminEventsTargetDriver => 'Motoristas específicos';
 
   @override
-  String get adminEventsDriverLabel => 'Selecionar motorista';
+  String get adminEventsDriverLabel => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerOpenAction => 'Escolher motoristas';
+
+  @override
+  String get adminEventsDriverPickerTitle => 'Selecionar motoristas';
+
+  @override
+  String get adminEventsDriverPickerSearchLabel => 'Pesquisar motorista';
+
+  @override
+  String adminEventsDriverPickerSelectedCount(Object selected, Object max) {
+    return 'Selecionados: $selected/$max';
+  }
+
+  @override
+  String get adminEventsDriverPickerNoResults => 'Sem motoristas encontrados.';
+
+  @override
+  String get adminEventsDriverPickerEmptyDrivers =>
+      'Sem motoristas disponíveis.';
+
+  @override
+  String get adminEventsDriverPickerClearAction => 'Limpar';
+
+  @override
+  String get adminEventsDriverPickerApplyAction => 'Aplicar';
+
+  @override
+  String adminEventsDriverPickerLimitExceeded(Object count) {
+    return 'Pode selecionar no máximo $count motoristas.';
+  }
 
   @override
   String get adminEventsTitleLabel => 'Título';
@@ -5941,6 +7136,577 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get driverPostChargeExtensionRefreshDriverStatusAction =>
       'Atualizar estado';
+
+  @override
+  String get placeSelectionRecentFilter => 'Recentes';
+
+  @override
+  String get placeSelectionFavoritesFilter => 'Favoritos';
+
+  @override
+  String get placeSelectionFavoritesEmptyMessage =>
+      'Sem favoritos. Marque destinos com a estrela.';
+
+  @override
+  String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
+
+  @override
+  String get placeSelectionFavoriteRemoveAction => 'Remover dos favoritos';
+
+  @override
+  String get listFiltersMoreAction => 'Mais filtros';
+
+  @override
+  String get listFiltersClearAction => 'Limpar';
+
+  @override
+  String get listFiltersApplyAction => 'Aplicar';
+
+  @override
+  String get listFiltersSortNewest => 'Mais recentes';
+
+  @override
+  String get listFiltersSortOldest => 'Mais antigas';
+
+  @override
+  String get listFiltersSortNearest => 'Mais próximas';
+
+  @override
+  String get listFiltersSortAlphabetical => 'A-Z';
+
+  @override
+  String get listFiltersSortReverseAlphabetical => 'Z-A';
+
+  @override
+  String get listFiltersSortHighestBalance => 'Maior saldo';
+
+  @override
+  String get listFiltersSortLowestBalance => 'Menor saldo';
+
+  @override
+  String get listFiltersDateRange => 'Intervalo de datas';
+
+  @override
+  String get listFiltersNoResultsTitle => 'Sem resultados';
+
+  @override
+  String get listFiltersNoResultsDescription =>
+      'Ajuste os filtros para encontrar resultados.';
+
+  @override
+  String get listFiltersNoAdvancedFilters => 'Sem filtros avançados ativos.';
+
+  @override
+  String get listFiltersLoadMoreAction => 'Carregar mais';
+
+  @override
+  String get listFiltersSearchClientTripsHint =>
+      'Pesquisar por viagem, destino ou motorista';
+
+  @override
+  String get listFiltersSearchDriverTripsHint =>
+      'Pesquisar por viagem, cliente ou percurso';
+
+  @override
+  String get listFiltersSearchManagerTripsHint =>
+      'Pesquisar por viagem, cliente, motorista ou percurso';
+
+  @override
+  String get listFiltersSearchReservationsHint =>
+      'Pesquisar por reserva, destino ou série';
+
+  @override
+  String get listFiltersSearchAdminUsersHint =>
+      'Pesquisar por nome, email, telefone ou ID';
+
+  @override
+  String get listFiltersSearchAdminFleetHint =>
+      'Pesquisar por matrícula, modelo ou motorista';
+
+  @override
+  String get listFiltersSearchAdminBalancesHint =>
+      'Pesquisar por cliente, telefone, email ou ID';
+
+  @override
+  String get listFiltersScopeAll => 'Todas';
+
+  @override
+  String get listFiltersScopeUpcoming => 'Próximas';
+
+  @override
+  String get listFiltersScopePast => 'Passadas';
+
+  @override
+  String get listFiltersClearDateRangeAction => 'Limpar intervalo';
+
+  @override
+  String get listFiltersStatusLabel => 'Estado';
+
+  @override
+  String get listFiltersAssignmentLabel => 'Atribuição';
+
+  @override
+  String get listFiltersAssignmentAssigned => 'Com atribuição';
+
+  @override
+  String get listFiltersAssignmentUnassigned => 'Sem atribuição';
+
+  @override
+  String get listFiltersDebtNegative => 'Saldo negativo';
+
+  @override
+  String get listFiltersDebtOverLimit => 'No limite';
+
+  @override
+  String get listFiltersWeekdayLabel => 'Dia da semana';
+
+  @override
+  String get adminReportsSortHighestCost => 'Maior custo';
+
+  @override
+  String get adminReportsSortMostTrips => 'Mais viagens';
+
+  @override
+  String get adminReportsSortLongestDuration => 'Maior duração';
+
+  @override
+  String get adminReportsSortAlphabetical => 'Ordem alfabética';
+
+  @override
+  String get identityReferenceLabel => 'Referência';
+
+  @override
+  String get tripParticipantsSectionTitle => 'Participantes';
+
+  @override
+  String get tripParticipantClientLabel => 'Cliente';
+
+  @override
+  String get tripParticipantDriverLabel => 'Motorista';
+
+  @override
+  String get tripParticipantVehicleLabel => 'Viatura';
+
+  @override
+  String get technicalDetailsTitle => 'Detalhes técnicos';
+
+  @override
+  String get technicalDetailsCopyTooltip => 'Copiar';
+
+  @override
+  String get technicalDetailsCopiedMessage => 'Valor copiado.';
+
+  @override
+  String get technicalDetailsTripIdLabel => 'Trip ID';
+
+  @override
+  String get technicalDetailsClientIdLabel => 'Client ID';
+
+  @override
+  String get technicalDetailsDriverIdLabel => 'Driver ID';
+
+  @override
+  String get technicalDetailsVehicleIdLabel => 'Vehicle ID';
+
+  @override
+  String get technicalDetailsUpdatedByLabel => 'Atualizado por';
+
+  @override
+  String get technicalDetailsAuditEntryIdLabel => 'Audit ID';
+
+  @override
+  String get technicalDetailsAdminIdLabel => 'Admin ID';
+
+  @override
+  String get technicalDetailsAuditSubjectRawLabel => 'Subject bruto';
+
+  @override
+  String get managerTripDetailTitle => 'Detalhe operacional';
+
+  @override
+  String get managerTripTitleFallback => 'Viagem';
+
+  @override
+  String get managerTripStatusUpdatedAtLabel => 'Estado atualizado';
+
+  @override
+  String get managerSupportStatusFieldLabel => 'Estado de suporte';
+
+  @override
+  String get managerSupportStatusFieldRequired =>
+      'Selecione um estado de suporte.';
+
+  @override
+  String get managerSupportStatusOpen => 'Aberto';
+
+  @override
+  String get managerSupportStatusInAnalysis => 'Em análise';
+
+  @override
+  String get managerSupportStatusWaitingClient => 'A aguardar cliente';
+
+  @override
+  String get managerSupportStatusResolved => 'Resolvido';
+
+  @override
+  String get managerSupportStatusEscalated => 'Escalado';
+
+  @override
+  String get managerSupportStatusNotDefined => 'Não definido';
+
+  @override
+  String managerSupportStatusLegacy(Object rawValue) {
+    return 'Legacy: $rawValue';
+  }
+
+  @override
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
+    return 'Valor legado \"$rawValue\" fora da política. Selecione um estado válido para guardar.';
+  }
+
+  @override
+  String get managerSupportCancelNotAvailableInCurrentState =>
+      'Cancelamento indisponível no estado atual.';
+
+  @override
+  String get adminAuditSubjectTripLabel => 'Viagem';
+
+  @override
+  String get adminAuditSubjectClientLabel => 'Cliente';
+
+  @override
+  String get adminAuditSubjectTariffLabel => 'Tarifário';
+
+  @override
+  String get settingsChangePasswordAction => 'Mudar palavra-passe';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Confirme a palavra-passe atual e defina uma nova palavra-passe segura.';
+
+  @override
+  String get changePasswordCurrentPasswordLabel => 'Palavra-passe atual';
+
+  @override
+  String get changePasswordNewPasswordLabel => 'Nova palavra-passe';
+
+  @override
+  String get changePasswordConfirmPasswordLabel =>
+      'Confirmar nova palavra-passe';
+
+  @override
+  String get changePasswordSubmitAction => 'Guardar nova palavra-passe';
+
+  @override
+  String get changePasswordLoading => 'A guardar…';
+
+  @override
+  String get changePasswordSuccessMessage =>
+      'Palavra-passe atualizada com sucesso.';
+
+  @override
+  String get changePasswordMissingFieldsError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String changePasswordMinLengthError(int minLength) {
+    return 'A nova palavra-passe deve ter pelo menos $minLength caracteres.';
+  }
+
+  @override
+  String get changePasswordMismatchError =>
+      'A confirmação da palavra-passe não coincide.';
+
+  @override
+  String get changePasswordWrongCurrentPasswordError =>
+      'A palavra-passe atual está incorreta.';
+
+  @override
+  String get changePasswordWeakPasswordError =>
+      'A nova palavra-passe não cumpre a política de segurança.';
+
+  @override
+  String get changePasswordRequiresRecentLoginError =>
+      'Para continuar, confirme novamente a palavra-passe atual.';
+
+  @override
+  String get changePasswordProviderUnsupportedError =>
+      'Esta conta não suporta alteração de palavra-passe neste fluxo.';
+
+  @override
+  String get changePasswordGenericError =>
+      'Não foi possível alterar a palavra-passe. Tente novamente.';
+
+  @override
+  String get forgotPasswordConfirmTitle => 'Confirmar pedido de ajuda';
+
+  @override
+  String get forgotPasswordConfirmMessage =>
+      'Tem a certeza? Vamos notificar a equipa operacional.';
+
+  @override
+  String get forgotPasswordConfirmAction => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordSubmitHelp => 'Pedir ajuda';
+
+  @override
+  String get forgotPasswordLoadingHelp => 'A enviar pedido…';
+
+  @override
+  String get forgotPasswordRequestSentSupportNoticeWithoutPhone =>
+      'Pedido enviado. Dirija-se ao balcão para recuperar o acesso.';
+
+  @override
+  String forgotPasswordRequestSentSupportNoticeWithPhone(Object supportPhone) {
+    return 'Pedido enviado. Dirija-se ao balcão ou contacte o número $supportPhone.';
+  }
+
+  @override
+  String get adminSupportRequestsTitle => 'Pedidos de password';
+
+  @override
+  String get adminSupportRequestsDescription =>
+      'Acompanhar pedidos operacionais de recuperação de acesso.';
+
+  @override
+  String get adminSupportSettingsTitle => 'Contacto de suporte';
+
+  @override
+  String get adminSupportSettingsDescription =>
+      'Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.';
+
+  @override
+  String get adminSupportSettingsHeadline =>
+      'Configuração de contacto de suporte';
+
+  @override
+  String get adminSupportSettingsLoadError =>
+      'Não foi possível carregar a configuração de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneLabel => 'Número de suporte';
+
+  @override
+  String get adminSupportSettingsPhoneRequiredError =>
+      'Introduza o número de suporte.';
+
+  @override
+  String get adminSupportSettingsPhoneInvalidError =>
+      'Introduza um número de telefone válido.';
+
+  @override
+  String get adminSupportSettingsSaveAction => 'Guardar número';
+
+  @override
+  String get adminSupportSettingsSaving => 'A guardar…';
+
+  @override
+  String get adminSupportSettingsSaveSuccess =>
+      'Número de suporte atualizado com sucesso.';
+
+  @override
+  String get adminSupportSettingsSaveError =>
+      'Não foi possível guardar o número de suporte.';
+
+  @override
+  String get adminSupportSettingsMissingAdminError =>
+      'Não foi possível identificar o utilizador autenticado para guardar a configuração.';
+
+  @override
+  String get adminSupportSettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminSupportSettingsLastUpdated(Object updatedAt, Object updatedBy) {
+    return 'Última atualização: $updatedAt por $updatedBy.';
+  }
+
+  @override
+  String get supportRequestsTitle => 'Pedidos de recuperação de password';
+
+  @override
+  String get supportRequestsEmptyState =>
+      'Sem pedidos de recuperação pendentes.';
+
+  @override
+  String get supportRequestsLoadError =>
+      'Não foi possível carregar os pedidos de recuperação.';
+
+  @override
+  String get supportRequestsResolveAction => 'Marcar como resolvido';
+
+  @override
+  String get supportRequestsResolving => 'A resolver…';
+
+  @override
+  String get supportRequestsResolveSuccess => 'Pedido marcado como resolvido.';
+
+  @override
+  String get supportRequestsResolveError =>
+      'Não foi possível resolver o pedido.';
+
+  @override
+  String get supportRequestsStatusOpen => 'Aberto';
+
+  @override
+  String get supportRequestsStatusResolved => 'Resolvido';
+
+  @override
+  String get supportRequestsStatusUnknown => 'Estado desconhecido';
+
+  @override
+  String get supportRequestsUnknownUser => 'Utilizador sem identificação';
+
+  @override
+  String get supportRequestsUnknownRole => 'Papel desconhecido';
+
+  @override
+  String get supportRequestsUnknownDate => 'Data indisponível';
+
+  @override
+  String supportRequestsReference(Object value) {
+    return 'Referência $value';
+  }
+
+  @override
+  String supportRequestsCardSubtitle(Object role, Object requestedAt) {
+    return '$role · pedido em $requestedAt';
+  }
+
+  @override
+  String get adminUsersPasswordHelpOpenLabel => 'Pedido de password';
+
+  @override
+  String get adminUsersPasswordHelpResolvedLabel => 'Pedido resolvido';
+
+  @override
+  String get adminStatusMissingConfigSupportPhone =>
+      'Número de suporte não configurado';
+
+  @override
+  String get adminStatusMissingConfigCtaSupportPhone =>
+      'Configurar contacto de suporte';
+
+  @override
+  String get managerNoPermissionTitle => 'Sem acesso ao módulo';
+
+  @override
+  String get managerNoPermissionDescription =>
+      'Não tem permissões para aceder a esta área. Atualize as permissões ou contacte um administrador.';
+
+  @override
+  String get managerPermissionsRefreshAction => 'Atualizar permissões';
+
+  @override
+  String get managerPermissionsUnconfiguredDescription =>
+      'As permissões deste manager ainda não foram configuradas. Peça ao administrador para aplicar um preset e volte a atualizar.';
+
+  @override
+  String get adminManagerPermissionsTitle => 'Permissões de managers';
+
+  @override
+  String get adminManagerPermissionsDescription =>
+      'Defina, por manager, os módulos e ações operacionais permitidos.';
+
+  @override
+  String get adminManagerPermissionsHeadline =>
+      'Configuração operacional de permissões';
+
+  @override
+  String get adminManagerPermissionsEmpty =>
+      'Sem managers disponíveis para configuração.';
+
+  @override
+  String get adminManagerPermissionsLoadError =>
+      'Não foi possível carregar os managers para configuração de permissões.';
+
+  @override
+  String get adminManagerPermissionsNeverUpdated => 'Nunca atualizado';
+
+  @override
+  String get adminManagerPermissionsUnknownActor => 'ator desconhecido';
+
+  @override
+  String adminManagerPermissionsUpdatedBy(Object updatedAt, Object updatedBy) {
+    return 'Atualizado em $updatedAt por $updatedBy';
+  }
+
+  @override
+  String get adminManagerPermissionsPresetReadOnly => 'Aplicar preset leitura';
+
+  @override
+  String get adminManagerPermissionsPresetOperational =>
+      'Aplicar preset operacional';
+
+  @override
+  String get adminManagerPermissionsSaveAction => 'Guardar permissões';
+
+  @override
+  String get adminManagerPermissionsSaveSuccess =>
+      'Permissões do manager atualizadas com sucesso.';
+
+  @override
+  String get adminManagerPermissionsSaveError =>
+      'Não foi possível guardar as permissões do manager.';
+
+  @override
+  String get adminManagerPermissionsBulkApplied =>
+      'Preset operacional aplicado aos managers não configurados.';
+
+  @override
+  String get adminManagerPermissionsConfigured => 'Configurado';
+
+  @override
+  String get adminManagerPermissionsUnconfigured => 'Não configurado';
+
+  @override
+  String adminManagerPermissionsUnconfiguredCount(Object count) {
+    return '$count manager(s) sem configuração de permissões.';
+  }
+
+  @override
+  String get adminManagerPermissionsApplyOperationalToPending =>
+      'Aplicar preset operacional aos não configurados';
+
+  @override
+  String get managerPermissionViewTrips => 'Ver viagens';
+
+  @override
+  String get managerPermissionViewReports => 'Ver relatórios';
+
+  @override
+  String get managerPermissionViewAudit => 'Ver auditoria';
+
+  @override
+  String get managerPermissionViewDrivers => 'Ver motoristas';
+
+  @override
+  String get managerPermissionViewClients => 'Ver clientes';
+
+  @override
+  String get managerPermissionViewSupportRequests => 'Ver pedidos de suporte';
+
+  @override
+  String get managerPermissionCancelTripBySupport =>
+      'Cancelar viagem por suporte';
+
+  @override
+  String get managerPermissionUpdateTripSupport =>
+      'Atualizar suporte da viagem';
+
+  @override
+  String get managerPermissionResolvePasswordHelpRequest =>
+      'Resolver pedidos de password';
+
+  @override
+  String get managerPermissionManageEvents => 'Gerir eventos';
+
+  @override
+  String get managerPermissionAssignVehicleToDriver => 'Atribuir viatura';
+
+  @override
+  String get managerPermissionEditDriverStatus => 'Editar estado do motorista';
 
   @override
   String get retryAction => 'Tentar novamente';

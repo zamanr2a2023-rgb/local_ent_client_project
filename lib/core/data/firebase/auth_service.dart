@@ -48,6 +48,45 @@ class AuthService {
     await _auth.sendPasswordResetEmail(email: email);
   }
 
+  Future<void> reauthenticateWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    developer.log(
+      'A reautenticar utilizador com credenciais email/password.',
+      name: 'AuthService',
+    );
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw FirebaseAuthException(
+        code: 'user-not-found',
+        message: 'Utilizador não autenticado.',
+      );
+    }
+    final credential = EmailAuthProvider.credential(
+      email: email,
+      password: password,
+    );
+    await user.reauthenticateWithCredential(credential);
+  }
+
+  Future<void> updatePassword({
+    required String newPassword,
+  }) async {
+    developer.log(
+      'A atualizar palavra-passe do utilizador autenticado.',
+      name: 'AuthService',
+    );
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw FirebaseAuthException(
+        code: 'user-not-found',
+        message: 'Utilizador não autenticado.',
+      );
+    }
+    await user.updatePassword(newPassword);
+  }
+
   User? currentUser() {
     developer.log(
       'A obter utilizador autenticado atual.',
@@ -56,11 +95,14 @@ class AuthService {
     return _auth.currentUser;
   }
 
-  Future<IdTokenResult> getIdTokenResult(User user) async {
+  Future<IdTokenResult> getIdTokenResult(
+    User user, {
+    bool forceRefresh = false,
+  }) async {
     developer.log(
-      'A carregar claims do token de autenticação.',
+      'A carregar claims do token de autenticação (forceRefresh=$forceRefresh).',
       name: 'AuthService',
     );
-    return user.getIdTokenResult();
+    return user.getIdTokenResult(forceRefresh);
   }
 }

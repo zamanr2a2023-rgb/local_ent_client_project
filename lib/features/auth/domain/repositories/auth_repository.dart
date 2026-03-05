@@ -1,4 +1,6 @@
 import '../entities/auth_status.dart';
+import '../entities/manager_permissions_snapshot.dart';
+import '../entities/password_help_request_result.dart';
 import '../entities/profile_role.dart';
 
 abstract class AuthRepository {
@@ -17,5 +19,16 @@ abstract class AuthRepository {
 
   Future<void> signOut();
 
-  Future<void> sendPasswordResetEmail({required String email});
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+
+  Future<ManagerPermissionsSnapshot> fetchManagerPermissions({
+    bool forceRefresh = false,
+  });
+
+  Future<PasswordHelpRequestResult> requestPasswordHelp({
+    required String emailOrLogin,
+  });
 }

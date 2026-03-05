@@ -1,0 +1,46 @@
+import 'dart:developer' as developer;
+
+import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/functions_service.dart';
+import '../../domain/entities/support_request.dart';
+import '../../domain/repositories/support_request_repository.dart';
+import '../mappers/support_request_firestore_mapper.dart';
+
+class SupportRequestRepositoryImpl implements SupportRequestRepository {
+  SupportRequestRepositoryImpl(
+    this._firestoreService,
+    this._functionsService,
+    this._mapper,
+  );
+
+  final FirestoreService _firestoreService;
+  final FunctionsService _functionsService;
+  final SupportRequestFirestoreMapper _mapper;
+
+  @override
+  Stream<List<SupportRequest>> watchRequests() {
+    developer.log(
+      'A subscrever pedidos de suporte de password.',
+      name: 'SupportRequestRepositoryImpl',
+    );
+    return _firestoreService.streamCollection(
+      path: 'supportRequests',
+      queryBuilder: (collection) =>
+          collection.orderBy('requestedAt', descending: true).limit(200),
+      fromFirestore: _mapper.fromJson,
+    );
+  }
+
+  @override
+  Future<void> resolveRequest({required String requestId}) async {
+    final normalizedId = requestId.trim();
+    developer.log(
+      'A resolver pedido de suporte $normalizedId.',
+      name: 'SupportRequestRepositoryImpl',
+    );
+    await _functionsService.call<void>(
+      name: 'resolvePasswordHelpRequest',
+      parameters: <String, dynamic>{'requestId': normalizedId},
+    );
+  }
+}

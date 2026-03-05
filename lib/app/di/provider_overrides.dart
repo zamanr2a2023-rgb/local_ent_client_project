@@ -6,12 +6,14 @@ import '../../features/admin/data/providers/admin_repository_provider.dart';
 import '../../features/admin/data/providers/admin_audit_repository_provider.dart';
 import '../../features/admin/data/providers/admin_balances_repository_provider.dart';
 import '../../features/admin/data/providers/admin_driver_vehicle_assignment_repository_provider.dart';
+import '../../features/admin/data/providers/admin_manager_permissions_repository_provider.dart';
 import '../../features/admin/data/providers/admin_transport_type_repository_provider.dart';
 import '../../features/admin/data/providers/admin_users_repository_provider.dart';
 import '../../features/admin/application/providers/admin_domain_providers.dart';
 import '../../features/admin/application/providers/admin_audit_domain_providers.dart';
 import '../../features/admin/application/providers/admin_balances_domain_providers.dart';
 import '../../features/admin/application/providers/admin_driver_vehicle_assignment_domain_providers.dart';
+import '../../features/admin/application/providers/admin_manager_permissions_domain_providers.dart';
 import '../../features/admin/application/providers/admin_transport_type_domain_providers.dart';
 import '../../features/admin/application/providers/admin_users_domain_providers.dart';
 import '../../features/auth/data/providers/auth_repository_provider.dart';
@@ -24,6 +26,8 @@ import '../../features/client/data/providers/location_repository_provider.dart';
 import '../../features/client/data/providers/places_repository_provider.dart';
 import '../../features/client/data/providers/transport_type_repository_provider.dart';
 import '../../features/client/application/providers/client_domain_providers.dart';
+import '../../features/currency/application/providers/currency_fx_domain_providers.dart';
+import '../../features/currency/data/providers/currency_fx_repository_provider.dart';
 import '../../features/driver/data/providers/driver_repository_provider.dart';
 import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_heartbeat_store_provider.dart';
@@ -51,6 +55,9 @@ import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/application/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/application/providers/reports_domain_providers.dart';
+import '../../features/support/application/providers/support_domain_providers.dart';
+import '../../features/support/data/providers/support_config_repository_provider.dart';
+import '../../features/support/data/providers/support_request_repository_provider.dart';
 import '../../features/trips/data/providers/trips_repository_provider.dart';
 import '../../features/trips/data/providers/trip_event_repository_provider.dart';
 import '../../features/trips/data/providers/trip_assignment_repository_provider.dart';
@@ -91,6 +98,11 @@ List<Override> buildProviderOverrides() {
         adminDriverVehicleAssignmentRepositoryImplementationProvider,
       );
     }),
+    adminManagerPermissionsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(
+        adminManagerPermissionsRepositoryImplementationProvider,
+      );
+    }),
     adminTransportTypeRepositoryProvider.overrideWith((ref) {
       return ref.watch(adminTransportTypeRepositoryImplementationProvider);
     }),
@@ -99,6 +111,9 @@ List<Override> buildProviderOverrides() {
     }),
     userProfileRepositoryProvider.overrideWith((ref) {
       return ref.watch(userProfileRepositoryImplementationProvider);
+    }),
+    currencyFxRepositoryProvider.overrideWith((ref) {
+      return ref.watch(currencyFxRepositoryImplementationProvider);
     }),
     clientRepositoryProvider.overrideWith((ref) {
       return ref.watch(clientRepositoryImplementationProvider);
@@ -185,6 +200,12 @@ List<Override> buildProviderOverrides() {
     }),
     reportsRepositoryProvider.overrideWith((ref) {
       return ref.watch(reportsRepositoryImplementationProvider);
+    }),
+    supportConfigRepositoryProvider.overrideWith((ref) {
+      return ref.watch(supportConfigRepositoryImplementationProvider);
+    }),
+    supportRequestRepositoryProvider.overrideWith((ref) {
+      return ref.watch(supportRequestRepositoryImplementationProvider);
     }),
     tripsRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripsRepositoryImplementationProvider);

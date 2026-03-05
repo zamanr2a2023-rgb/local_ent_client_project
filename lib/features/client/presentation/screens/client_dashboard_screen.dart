@@ -8,6 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../widgets/frosted_bottom_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -186,17 +190,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                 title: Text(l10n.clientDashboardGreeting(greetingClientName)),
                 actions: [
                   _ProfileAvatar(profileState: profileState),
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined),
-                    tooltip: l10n.settingsAction,
-                    onPressed: () {
-                      developer.log(
-                        'Navegar para configurações.',
-                        name: 'ClientDashboardScreen',
-                      );
-                      Navigator.of(context).pushNamed(AppRoutes.settings);
-                    },
-                  ),
+                  SettingsActionButton(tooltip: l10n.settingsAction),
                   const SizedBox(width: AppSpacing.s8),
                 ],
               ),
@@ -493,7 +487,7 @@ class _BalanceCard extends StatelessWidget {
               );
             }
 
-            final formatted = _formatCurrency(context, balance.balanceAmount);
+            final formatted = _formatCurrency(context, balance);
             return _BalanceContent(
               label: label,
               value: formatted,
@@ -506,9 +500,9 @@ class _BalanceCard extends StatelessWidget {
     );
   }
 
-  static String _formatCurrency(BuildContext context, double value) {
+  static String _formatCurrency(BuildContext context, Balance balance) {
     final locale = Localizations.localeOf(context).toString();
-    return euroCurrencyFormatter.formatAmount(value, locale: locale);
+    return euroCurrencyFormatter.formatMoney(balance.balance, locale: locale);
   }
 }
 
@@ -978,17 +972,22 @@ class _CustomExtensionMinutesDialog extends StatefulWidget {
 
 class _CustomExtensionMinutesDialogState
     extends State<_CustomExtensionMinutesDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _minutesFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _textController;
+  late final FocusNode _minutesFocusNode;
 
   @override
   void initState() {
     super.initState();
     _textController = TextEditingController();
+    _minutesFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _textController.dispose();
+    _minutesFocusNode.dispose();
     super.dispose();
   }
 
@@ -997,13 +996,30 @@ class _CustomExtensionMinutesDialogState
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(l10n.clientPostChargeExtensionCustomDialogTitle),
-      content: TextField(
-        controller: _textController,
-        keyboardType: TextInputType.number,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
-          hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
+      content: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: TextFormField(
+          key: _minutesFieldKey,
+          focusNode: _minutesFocusNode,
+          controller: _textController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [AppInputFormatters.integerOnly],
+          autofocus: true,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          decoration: InputDecoration(
+            labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
+            hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
+          ),
+          validator: AppValidators.intRange(
+            min: 5,
+            max: 60,
+            requiredMessage: l10n.clientPostChargeExtensionInvalidDurationRange,
+            invalidMessage: l10n.clientPostChargeExtensionInvalidDurationRange,
+            outOfRangeMessage:
+                l10n.clientPostChargeExtensionInvalidDurationRange,
+          ),
+          onChanged: (_) => setState(() {}),
         ),
       ),
       actions: [
@@ -1012,14 +1028,37 @@ class _CustomExtensionMinutesDialogState
           child: Text(l10n.clientPostChargeExtensionCustomDialogCancel),
         ),
         FilledButton(
-          onPressed: () {
-            final value = int.tryParse(_textController.text.trim());
-            Navigator.of(context).pop(value);
-          },
+          onPressed: _canSubmit() ? _handleSubmit : null,
           child: Text(l10n.clientPostChargeExtensionCustomDialogSubmit),
         ),
       ],
     );
+  }
+
+  Future<void> _handleSubmit() async {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _minutesFieldKey,
+          focusNode: _minutesFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+    final value = int.tryParse(_textController.text.trim());
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop(value);
+  }
+
+  bool _canSubmit() {
+    final value = int.tryParse(_textController.text.trim());
+    return value != null && value >= 5 && value <= 60;
   }
 }
 

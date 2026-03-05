@@ -9,6 +9,9 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
 import '../providers/admin_audit_entries_provider.dart';
@@ -77,16 +80,18 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
-              _AuditFiltersCard(
+              _AuditTopFiltersBar(
                 filter: filter,
-                adminController: _adminController,
                 onActionTypeChanged: (type) => ref
                     .read(adminAuditFilterProvider.notifier)
                     .updateActionType(type),
-                onDateRangeTap: () => _pickDateRange(context, filter),
-                onAdminChanged: (value) => ref
+                onSortOrderChanged: (sortOrder) => ref
                     .read(adminAuditFilterProvider.notifier)
-                    .updateAdminUser(value),
+                    .updateSortOrder(sortOrder),
+                onOpenAdvancedFilters: () => _openAdvancedFiltersSheet(
+                  context,
+                  filter,
+                ),
               ),
               const SizedBox(height: AppSpacing.s24),
               Text(
@@ -164,6 +169,32 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     }
   }
 
+  Future<void> _openAdvancedFiltersSheet(
+    BuildContext context,
+    AdminAuditFilterState filter,
+  ) {
+    return FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: _AuditFiltersCard(
+        filter: filter,
+        adminController: _adminController,
+        onActionTypeChanged: (type) =>
+            ref.read(adminAuditFilterProvider.notifier).updateActionType(type),
+        onDateRangeTap: () => _pickDateRange(context, filter),
+        onAdminChanged: (value) =>
+            ref.read(adminAuditFilterProvider.notifier).updateAdminUser(value),
+      ),
+      onClear: () {
+        ref.read(adminAuditFilterProvider.notifier).clearFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
   void _openDetail(BuildContext context, AuditEntry entry) {
     developer.log(
       'A abrir detalhe de auditoria ${entry.id}.',
@@ -173,6 +204,75 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
       MaterialPageRoute(
         builder: (_) => AdminAuditDetailScreen(entry: entry),
       ),
+    );
+  }
+}
+
+class _AuditTopFiltersBar extends StatelessWidget {
+  const _AuditTopFiltersBar({
+    required this.filter,
+    required this.onActionTypeChanged,
+    required this.onSortOrderChanged,
+    required this.onOpenAdvancedFilters,
+  });
+
+  final AdminAuditFilterState filter;
+  final ValueChanged<AuditActionType?> onActionTypeChanged;
+  final ValueChanged<SortOrder> onSortOrderChanged;
+  final VoidCallback onOpenAdvancedFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<SortOrder>(
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.listFiltersScopeAll,
+          isSelected: filter.actionType == null,
+        ),
+        FilterBarChipOption<Object>(
+          value: AuditActionType.balanceAdjustment.name,
+          label: l10n.adminAuditFiltersActionTypeBalance,
+          isSelected: filter.actionType == AuditActionType.balanceAdjustment,
+        ),
+        FilterBarChipOption<Object>(
+          value: AuditActionType.tariffEdit.name,
+          label: l10n.adminAuditFiltersActionTypeTariff,
+          isSelected: filter.actionType == AuditActionType.tariffEdit,
+        ),
+        FilterBarChipOption<Object>(
+          value: AuditActionType.tripSurcharge.name,
+          label: l10n.adminAuditFiltersActionTypeSurcharge,
+          isSelected: filter.actionType == AuditActionType.tripSurcharge,
+        ),
+      ],
+      selectedSort: filter.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      onChipSelected: (value) {
+        if (value == 'all') {
+          onActionTypeChanged(null);
+          return;
+        }
+        final actionType = AuditActionType.values
+            .cast<AuditActionType?>()
+            .firstWhere(
+              (item) => item?.name == value.toString(),
+              orElse: () => null,
+            );
+        onActionTypeChanged(actionType);
+      },
+      onSortSelected: onSortOrderChanged,
+      onMoreFiltersPressed: onOpenAdvancedFilters,
     );
   }
 }

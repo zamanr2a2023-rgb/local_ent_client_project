@@ -7,6 +7,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
+import '../formatters/admin_audit_subject_presenter.dart';
 
 class AdminAuditEntryCard extends StatelessWidget {
   const AdminAuditEntryCard({
@@ -21,11 +22,13 @@ class AdminAuditEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final subjectPresenter = AdminAuditSubjectPresenter(l10n: l10n);
     final locale = Localizations.localeOf(context).toString();
     final dateLabel = entry.createdAt == null
         ? l10n.adminAuditTimestampUnavailable
         : DateFormat.yMMMd(locale).add_Hm().format(entry.createdAt!);
     final actionLabel = _actionLabel(l10n, entry.actionType);
+    final subjectLabel = subjectPresenter.present(entry);
 
     return Material(
       color: AppColors.surface,
@@ -58,10 +61,10 @@ class AdminAuditEntryCard extends StatelessWidget {
                 '${l10n.adminAuditAdminLabel}: ${entry.adminName}',
                 style: AppTypography.bodySmall,
               ),
-              if (entry.subject != null && entry.subject!.isNotEmpty) ...[
+              if (subjectLabel != null && subjectLabel.trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s4),
                 Text(
-                  '${l10n.adminAuditSubjectLabel}: ${entry.subject}',
+                  '${l10n.adminAuditSubjectLabel}: $subjectLabel',
                   style: AppTypography.bodySmall,
                 ),
               ],

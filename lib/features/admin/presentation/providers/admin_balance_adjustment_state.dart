@@ -3,6 +3,7 @@ enum AdminBalanceAdjustmentStatus { idle, loading, success, error }
 enum AdminBalanceAdjustmentError {
   missingFields,
   invalidAmount,
+  missingFx,
   missingAdmin,
   requestFailed,
 }

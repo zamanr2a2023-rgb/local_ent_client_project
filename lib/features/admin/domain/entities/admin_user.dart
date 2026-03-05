@@ -1,4 +1,5 @@
 import '../../../auth/domain/entities/profile_role.dart';
+import 'admin_user_password_help_note.dart';
 
 class AdminUser {
   final String id;
@@ -9,6 +10,7 @@ class AdminUser {
   final ProfileRole role;
   final bool isActive;
   final bool? driverAvailability;
+  final AdminUserPasswordHelpNote? passwordHelpNote;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -21,6 +23,7 @@ class AdminUser {
     this.email,
     this.photoUrl,
     this.driverAvailability,
+    this.passwordHelpNote,
     this.createdAt,
     this.updatedAt,
   });

@@ -26,6 +26,24 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.people_outline,
       ),
       _AdminModuleItem(
+        title: l10n.adminManagerPermissionsTitle,
+        description: l10n.adminManagerPermissionsDescription,
+        routeName: AppRoutes.adminManagerPermissions,
+        icon: Icons.admin_panel_settings_outlined,
+      ),
+      _AdminModuleItem(
+        title: l10n.adminSupportRequestsTitle,
+        description: l10n.adminSupportRequestsDescription,
+        routeName: AppRoutes.supportRequests,
+        icon: Icons.support_agent_outlined,
+      ),
+      _AdminModuleItem(
+        title: l10n.adminSupportSettingsTitle,
+        description: l10n.adminSupportSettingsDescription,
+        routeName: AppRoutes.adminSupportSettings,
+        icon: Icons.phone_in_talk_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminEventsTitle,
         description: l10n.adminEventsDescription,
         routeName: AppRoutes.adminEvents,
@@ -54,6 +72,12 @@ class AdminHomeShell extends ConsumerWidget {
         description: l10n.adminBalancesDescription,
         routeName: AppRoutes.adminBalances,
         icon: Icons.account_balance_wallet_outlined,
+      ),
+      _AdminModuleItem(
+        title: l10n.adminCurrencySettingsTitle,
+        description: l10n.adminCurrencySettingsDescription,
+        routeName: AppRoutes.adminCurrencySettings,
+        icon: Icons.currency_exchange,
       ),
       _AdminModuleItem(
         title: l10n.adminReportsTitle,
@@ -288,12 +312,22 @@ class _AdminMissingConfigBanner extends StatelessWidget {
       case 'tariffs/admin_default':
       case 'tariffs/public_default':
         return l10n.adminStatusMissingConfigDefaultTariff;
+      case 'config/currency':
+        return l10n.adminStatusMissingConfigCurrency;
+      case 'config/support':
+        return l10n.adminStatusMissingConfigSupportPhone;
       default:
         return l10n.adminStatusMissingConfigUnknown;
     }
   }
 
   String? _missingConfigRoute(List<String> configs) {
+    if (configs.contains('config/support')) {
+      return AppRoutes.adminSupportSettings;
+    }
+    if (configs.contains('config/currency')) {
+      return AppRoutes.adminCurrencySettings;
+    }
     if (configs.contains('tariffs/admin_default') ||
         configs.contains('tariffs/public_default') ||
         configs.contains('config/cancellation_policy_admin')) {
@@ -305,6 +339,12 @@ class _AdminMissingConfigBanner extends StatelessWidget {
   String? _missingConfigCtaLabel(AppLocalizations l10n, String? route) {
     if (route == AppRoutes.adminTariffs) {
       return l10n.adminStatusMissingConfigCtaTariffs;
+    }
+    if (route == AppRoutes.adminCurrencySettings) {
+      return l10n.adminStatusMissingConfigCtaCurrency;
+    }
+    if (route == AppRoutes.adminSupportSettings) {
+      return l10n.adminStatusMissingConfigCtaSupportPhone;
     }
     return null;
   }

@@ -42,7 +42,7 @@ class ScheduledEventRepositoryImpl implements ScheduledEventRepository {
       path: 'events',
       queryBuilder: (collection) => collection
           .where('targetType', isEqualTo: 'driver')
-          .where('targetId', isEqualTo: driverId)
+          .where('targetIds', arrayContains: driverId)
           .where('status', isEqualTo: ScheduledEventStatus.scheduled.name)
           .where(
             'scheduledAt',

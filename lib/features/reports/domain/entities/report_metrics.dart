@@ -3,13 +3,13 @@ class ReportMetrics {
     required this.tripCount,
     required this.totalDuration,
     required this.totalDistanceKm,
-    required this.totalCost,
-    required this.totalDebt,
+    required this.totalCostMinor,
+    required this.totalDebtMinor,
   });
 
   final int tripCount;
   final Duration totalDuration;
   final double totalDistanceKm;
-  final double totalCost;
-  final double totalDebt;
+  final int totalCostMinor;
+  final int totalDebtMinor;
 }

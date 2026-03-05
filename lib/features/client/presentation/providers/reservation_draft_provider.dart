@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
 import '../../../trips/domain/entities/reservation.dart';
 import '../../../trips/domain/entities/reservation_draft.dart';
 import '../../../trips/domain/entities/reservation_recurring_series_draft.dart';
@@ -13,8 +14,10 @@ import '../../domain/entities/transport_type.dart';
 const _defaultRecurringSeriesName = 'Reserva recorrente';
 const _defaultRecurringTimeZone = 'Europe/Lisbon';
 const _defaultRecurringDurationDays = 90;
-const _defaultReminderOffsets = <int>[30];
-const _maxReminderOffsets = 5;
+const _defaultReminderOffsets = <int>[
+  ReminderOffsetPolicy.defaultRecurringReservationOffsetMinutes,
+];
+const _maxReminderOffsets = ReminderOffsetPolicy.maxOffsetsPerEntity;
 
 class ReservationDraftController extends StateNotifier<ReservationDraft?> {
   ReservationDraftController()
@@ -116,7 +119,7 @@ class ReservationDraftController extends StateNotifier<ReservationDraft?> {
   }
 
   void toggleRecurringReminderOffset(int offsetMinutes) {
-    if (offsetMinutes < 1 || offsetMinutes > 180) {
+    if (!ReminderOffsetPolicy.isWriteOffsetAllowed(offsetMinutes)) {
       return;
     }
     final current = state;
@@ -137,6 +140,31 @@ class ReservationDraftController extends StateNotifier<ReservationDraft?> {
     final capped = sorted.take(_maxReminderOffsets).toList();
     state = current.copyWith(
       recurringSeries: recurring.copyWith(reminderOffsetsMinutes: capped),
+    );
+  }
+
+  void removeRecurringReminderOffset(int offsetMinutes) {
+    final current = state;
+    final recurring = current?.recurringSeries;
+    if (current == null || recurring == null) {
+      return;
+    }
+    final offsets = <int>{...recurring.reminderOffsetsMinutes};
+    if (!offsets.contains(offsetMinutes)) {
+      return;
+    }
+    if (offsets.length == 1) {
+      state = current.copyWith(
+        recurringSeries: recurring.copyWith(
+          reminderOffsetsMinutes: _defaultReminderOffsets,
+        ),
+      );
+      return;
+    }
+    offsets.remove(offsetMinutes);
+    final sorted = offsets.toList()..sort((a, b) => b.compareTo(a));
+    state = current.copyWith(
+      recurringSeries: recurring.copyWith(reminderOffsetsMinutes: sorted),
     );
   }
 

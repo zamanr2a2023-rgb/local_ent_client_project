@@ -26,6 +26,9 @@ jobs:
       - name: Verify Dart format
         run: dart format --set-exit-if-changed .
 
+      - name: Validate l10n parity
+        run: dart run scripts/check_l10n_parity.dart
+
       - name: Analyze Flutter project
         run: flutter analyze
 

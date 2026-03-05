@@ -24,10 +24,16 @@ Este índice define a documentação **oficial** e canónica do MVP.
 ## ADRs
 - `docs/adr/README.md`
 
+### Última decisão arquitetural
+- `docs/adr/0028-manager-configurable-permissions-via-custom-claims.md`
+
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`
 - `docs/ops/firestore_query_explain_admin_reporting_2026-02-16.md`
 - `docs/ops/firestore_ttl_trigger_hardening_2026-02-16.md`
+- `docs/ops/list_filters_matrix.md`
+- `docs/ops/operational_trip_ui_identity_matrix.md`
+- `docs/ops/manager_permissions_query_safety_matrix.md`
 
 ## Deprecação e arquivo
 - Documentação legada está marcada como `DEPRECATED — do not use`.

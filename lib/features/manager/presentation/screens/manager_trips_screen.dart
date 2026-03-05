@@ -3,13 +3,23 @@ import '../../../../app/presentation/navigation/app_routes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../core/presentation/formatters/display_identity_formatter.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../trips/domain/entities/operational_trip_filter.dart';
 import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../mappers/manager_support_status_presenter.dart';
+import '../mappers/manager_trip_status_presenter.dart';
 import '../mappers/manager_unfulfilled_reason_presenter.dart';
 import '../providers/manager_operational_trips_provider.dart';
 
@@ -30,6 +40,7 @@ class ManagerTripsScreen extends ConsumerWidget {
         child: _buildBody(
           context: context,
           state: tripsState,
+          controller: controller,
           onRefresh: controller.load,
           onLoadMore: controller.loadMore,
         ),
@@ -40,6 +51,7 @@ class ManagerTripsScreen extends ConsumerWidget {
   Widget _buildBody({
     required BuildContext context,
     required ManagerOperationalTripsState state,
+    required ManagerOperationalTripsController controller,
     required Future<void> Function() onRefresh,
     required Future<void> Function() onLoadMore,
   }) {
@@ -56,19 +68,23 @@ class ManagerTripsScreen extends ConsumerWidget {
       onRefresh: onRefresh,
       child: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.s24),
-        itemCount: state.trips.length + 1,
-        separatorBuilder: (_, index) => index == state.trips.length - 1
-            ? const SizedBox.shrink()
-            : const SizedBox(height: AppSpacing.s12),
+        itemCount: state.trips.length + 2,
+        separatorBuilder: (_, index) => const SizedBox(height: AppSpacing.s12),
         itemBuilder: (context, index) {
-          if (index == state.trips.length) {
+          if (index == 0) {
+            return _ManagerFiltersSection(
+              state: state,
+              controller: controller,
+            );
+          }
+          if (index == state.trips.length + 1) {
             return _PaginationFooter(
               isLoadingMore: state.isLoadingMore,
               hasMore: state.hasMore,
               onLoadMore: onLoadMore,
             );
           }
-          final trip = state.trips[index];
+          final trip = state.trips[index - 1];
           return _TripCard(
             trip: trip,
             onTap: () {
@@ -84,6 +100,158 @@ class ManagerTripsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+class _ManagerFiltersSection extends StatelessWidget {
+  const _ManagerFiltersSection({
+    required this.state,
+    required this.controller,
+  });
+
+  final ManagerOperationalTripsState state;
+  final ManagerOperationalTripsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<SortOrder>(
+      searchValue: state.searchQuery,
+      searchHint: l10n.listFiltersSearchManagerTripsHint,
+      onSearchChanged: controller.updateSearchQuery,
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: 'Todas',
+          isSelected: state.status == OperationalTripStatusFilter.all,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'open',
+          label: 'Em curso',
+          isSelected: state.status == OperationalTripStatusFilter.open,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'finalized',
+          label: 'Finalizadas',
+          isSelected: state.status == OperationalTripStatusFilter.finalized,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'cancelled',
+          label: 'Canceladas',
+          isSelected: state.status == OperationalTripStatusFilter.cancelled,
+        ),
+      ],
+      selectedSort: state.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      onChipSelected: (chip) {
+        switch (chip) {
+          case 'open':
+            controller.updateStatus(OperationalTripStatusFilter.open);
+          case 'finalized':
+            controller.updateStatus(OperationalTripStatusFilter.finalized);
+          case 'cancelled':
+            controller.updateStatus(OperationalTripStatusFilter.cancelled);
+          default:
+            controller.updateStatus(OperationalTripStatusFilter.all);
+        }
+      },
+      onSortSelected: controller.updateSortOrder,
+      onMoreFiltersPressed: () => _openMoreFilters(context),
+    );
+  }
+
+  Future<void> _openMoreFilters(BuildContext context) async {
+    var selectedRange = state.dateRange;
+    await FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(now.year - 5),
+                    lastDate: DateTime(now.year + 5),
+                    initialDateRange:
+                        selectedRange?.start != null &&
+                            selectedRange?.end != null
+                        ? DateTimeRange(
+                            start: selectedRange!.start!,
+                            end: selectedRange!.end!,
+                          )
+                        : null,
+                    locale: Localizations.localeOf(context),
+                  );
+                  if (picked != null) {
+                    final range = TripDateRange(
+                      start: picked.start,
+                      end: DateTime(
+                        picked.end.year,
+                        picked.end.month,
+                        picked.end.day,
+                        23,
+                        59,
+                        59,
+                      ),
+                    );
+                    await controller.updateDateRange(
+                      range,
+                    );
+                    setState(() {
+                      selectedRange = range;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.date_range),
+                label: Text(_dateRangeLabel(context, selectedRange)),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              TextButton(
+                onPressed: () {
+                  controller.clearDateRange();
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  AppLocalizations.of(context).listFiltersClearDateRangeAction,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        controller.resetFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  String _dateRangeLabel(BuildContext context, TripDateRange? range) {
+    if (range?.start == null || range?.end == null) {
+      return AppLocalizations.of(context).listFiltersDateRange;
+    }
+    final format = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    );
+    return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
 
@@ -113,7 +281,7 @@ class _PaginationFooter extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.s8),
       child: OutlinedButton(
         onPressed: () => onLoadMore(),
-        child: const Text('Carregar mais'),
+        child: Text(AppLocalizations.of(context).listFiltersLoadMoreAction),
       ),
     );
   }
@@ -124,21 +292,61 @@ class _TripCard extends StatelessWidget {
 
   static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
       ManagerUnfulfilledReasonPresenter();
+  static const ManagerTripStatusPresenter _statusPresenter =
+      ManagerTripStatusPresenter();
+  static const ManagerSupportStatusPresenter _supportStatusPresenter =
+      ManagerSupportStatusPresenter();
+  static const DisplayIdentityFormatter _identityFormatter =
+      DisplayIdentityFormatter();
 
   final Trip trip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final clientSupport = trip.clientSupport;
+    final clientIdentity = _identityFormatter.person(
+      displayName: clientSupport?.displayName,
+      fullName: trip.participants.clientSummary?.displayName,
+      phone: clientSupport?.phone,
+      id: trip.participants.clientId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripsScreen',
+    );
+    final driverIdentity = _identityFormatter.person(
+      displayName: trip.participants.driverSummary?.displayName,
+      id: trip.participants.driverId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripsScreen',
+    );
+    final vehicleIdentity = _identityFormatter.vehicle(
+      plate: trip.participants.vehicleSummary?.plate,
+      id: trip.participants.vehicleId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripsScreen',
+    );
     final unfulfilledReason = trip.state == TripState.noDriversAvailable
         ? _reasonPresenter.present(trip.unfulfilledReason)
         : null;
-    final supportContact = [
-      if (clientSupport?.displayName.isNotEmpty ?? false)
-        clientSupport!.displayName,
-      if (clientSupport?.phone.isNotEmpty ?? false) clientSupport!.phone,
-    ].join(' • ');
+    final routeTitle = _identityFormatter.tripTitle(
+      pickupAddress: trip.pickup.address,
+      destinationAddress: trip.destination.address,
+      fallbackTitle: l10n.managerTripTitleFallback,
+    );
+    final statusPresentation = _statusPresenter.present(
+      l10n: l10n,
+      state: trip.state,
+    );
+    final supportStatusLabel = _supportStatusPresenter.labelForCode(
+      l10n,
+      trip.supportStatus,
+      legacyRawValue: trip.supportStatus,
+    );
+    final locale = Localizations.localeOf(context).toString();
+    final statusEnteredAt = trip.statusEnteredAt == null
+        ? null
+        : DateFormat.yMMMd(locale).add_Hm().format(trip.statusEnteredAt!);
 
     return Material(
       color: AppColors.surface,
@@ -155,30 +363,53 @@ class _TripCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Viagem ${trip.id}',
+                      routeTitle,
                       style: AppTypography.title,
                     ),
                   ),
-                  _StatusPill(label: _statusLabel(trip.state)),
+                  _StatusPill(presentation: statusPresentation),
                 ],
               ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                '${trip.pickup.address} → ${trip.destination.address}',
-                style: AppTypography.bodySmall,
-              ),
-              if (supportContact.isNotEmpty) ...[
+              if (clientIdentity.title.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Cliente: $supportContact',
+                  '${l10n.tripParticipantClientLabel}: ${clientIdentity.title}',
+                  style: AppTypography.bodySmall,
+                ),
+                if (clientIdentity.hasSubtitle) ...[
+                  const SizedBox(height: AppSpacing.s4),
+                  Text(
+                    clientIdentity.subtitle!,
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ],
+              if (trip.participants.driverId?.isNotEmpty ?? false) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${l10n.tripParticipantDriverLabel}: ${driverIdentity.title}',
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+              if (trip.participants.vehicleId?.isNotEmpty ?? false) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${l10n.tripParticipantVehicleLabel}: ${vehicleIdentity.title}',
                   style: AppTypography.bodySmall,
                 ),
               ],
               if ((trip.supportStatus ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Estado suporte: ${trip.supportStatus}',
+                  'Estado suporte: $supportStatusLabel',
                   style: AppTypography.bodySmall,
+                ),
+              ],
+              if (statusEnteredAt != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${l10n.managerTripStatusUpdatedAtLabel}: $statusEnteredAt',
+                  style: AppTypography.caption,
                 ),
               ],
               if ((trip.supportNote ?? '').trim().isNotEmpty) ...[
@@ -212,47 +443,12 @@ class _TripCard extends StatelessWidget {
       ),
     );
   }
-
-  String _statusLabel(TripState state) {
-    switch (state) {
-      case TripState.requested:
-        return 'Pedida';
-      case TripState.driverAssignedWaitingAcceptance:
-        return 'Aguarda aceitação';
-      case TripState.driverAccepted:
-        return 'Aceite';
-      case TripState.driverDeclined:
-        return 'Recusada';
-      case TripState.noDriversAvailable:
-        return 'Sem motoristas';
-      case TripState.driverEnRoute:
-        return 'A caminho';
-      case TripState.driverArrived:
-        return 'Chegada';
-      case TripState.inTrip:
-        return 'Em viagem';
-      case TripState.arrivedDestination:
-        return 'No destino';
-      case TripState.extensionWindow:
-        return 'Janela extensão';
-      case TripState.completed:
-        return 'Concluída';
-      case TripState.chargeApplied:
-        return 'Cobrada';
-      case TripState.cancelledByClient:
-        return 'Cancelada cliente';
-      case TripState.cancelledByDriver:
-        return 'Cancelada motorista';
-      case TripState.noShow:
-        return 'No-show';
-    }
-  }
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
+  const _StatusPill({required this.presentation});
 
-  final String label;
+  final ManagerTripStatusPresentation presentation;
 
   @override
   Widget build(BuildContext context) {
@@ -262,10 +458,27 @@ class _StatusPill extends StatelessWidget {
         vertical: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: presentation.backgroundColor,
         borderRadius: BorderRadius.circular(AppSpacing.s8),
       ),
-      child: Text(label, style: AppTypography.bodySmall),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            presentation.icon,
+            size: 14,
+            color: presentation.foregroundColor,
+          ),
+          const SizedBox(width: AppSpacing.s4),
+          Text(
+            presentation.label,
+            style: AppTypography.bodySmall.copyWith(
+              color: presentation.foregroundColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

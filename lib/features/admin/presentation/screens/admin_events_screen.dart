@@ -9,11 +9,14 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../events/domain/entities/scheduled_event_target_type.dart';
-import '../../domain/entities/admin_user.dart';
-import '../providers/admin_driver_users_provider.dart';
 import '../providers/admin_event_action_controller.dart';
+import '../widgets/admin_event_driver_target_picker_sheet.dart';
 
 class AdminEventsScreen extends ConsumerStatefulWidget {
   const AdminEventsScreen({super.key});
@@ -23,24 +26,36 @@ class AdminEventsScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
-  static const int _defaultReminderOffsetMinutes = 15;
-  static const int _minReminderOffsetMinutes = 1;
-  static const int _maxReminderOffsetMinutes = 180;
-  static const int _maxReminderOffsetsPerEvent = 5;
+  static const int _defaultReminderOffsetMinutes =
+      ReminderOffsetPolicy.defaultEventOffsetMinutes;
+  static const int _minReminderOffsetMinutes = ReminderOffsetPolicy.minMinutes;
+  static const int _maxReminderOffsetMinutes =
+      ReminderOffsetPolicy.maxWriteMinutes;
+  static const int _maxReminderOffsetsPerEvent =
+      ReminderOffsetPolicy.maxOffsetsPerEntity;
+  static const int _maxTargetDrivers = 200;
 
+  final _formKey = GlobalKey<FormState>();
+  final _titleFieldKey = GlobalKey<FormFieldState<String>>();
+  final _messageFieldKey = GlobalKey<FormFieldState<String>>();
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
   final _reminderOffsetController = TextEditingController();
+  final _titleFocusNode = FocusNode();
+  final _messageFocusNode = FocusNode();
   ScheduledEventTargetType _targetType = ScheduledEventTargetType.broadcast;
-  String? _selectedDriverId;
+  Set<String> _selectedDriverIds = <String>{};
   DateTime _scheduledAt = DateTime.now().add(const Duration(hours: 1));
   List<int> _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
+  bool _showTargetError = false;
 
   @override
   void dispose() {
     _titleController.dispose();
     _messageController.dispose();
     _reminderOffsetController.dispose();
+    _titleFocusNode.dispose();
+    _messageFocusNode.dispose();
     super.dispose();
   }
 
@@ -56,6 +71,8 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         _reminderOffsetController.clear();
         setState(() {
           _reminderOffsetsMinutes = const [_defaultReminderOffsetMinutes];
+          _selectedDriverIds = <String>{};
+          _showTargetError = false;
         });
       }
       if (next.errorMessage != null) {
@@ -75,79 +92,121 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.adminEventsHeadline,
-                style: AppTypography.headline,
-              ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.adminEventsDescription,
-                style: AppTypography.body,
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              _TargetTypeSelector(
-                selected: _targetType,
-                onChanged: (value) {
-                  setState(() {
-                    _targetType = value;
-                    if (_targetType == ScheduledEventTargetType.broadcast) {
-                      _selectedDriverId = null;
-                    }
-                  });
-                },
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              if (_targetType == ScheduledEventTargetType.driver)
-                _DriverSelector(
-                  selectedDriverId: _selectedDriverId,
-                  onChanged: (driverId) {
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.adminEventsHeadline,
+                  style: AppTypography.headline,
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  l10n.adminEventsDescription,
+                  style: AppTypography.body,
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                _TargetTypeSelector(
+                  selected: _targetType,
+                  onChanged: (value) {
                     setState(() {
-                      _selectedDriverId = driverId;
+                      _targetType = value;
+                      if (_targetType == ScheduledEventTargetType.broadcast) {
+                        _selectedDriverIds = <String>{};
+                      }
                     });
                   },
                 ),
-              const SizedBox(height: AppSpacing.s16),
-              TextField(
-                controller: _titleController,
-                decoration: InputDecoration(
-                  labelText: l10n.adminEventsTitleLabel,
-                  filled: true,
-                  fillColor: AppColors.surface,
+                const SizedBox(height: AppSpacing.s16),
+                if (_targetType == ScheduledEventTargetType.driver)
+                  AdminEventDriverTargetPicker(
+                    selectedDriverIds: _selectedDriverIds,
+                    maxSelectionCount: _maxTargetDrivers,
+                    onChanged: (driverIds) {
+                      setState(() {
+                        _selectedDriverIds = driverIds;
+                        if (_selectedDriverIds.isNotEmpty) {
+                          _showTargetError = false;
+                        }
+                      });
+                    },
+                  ),
+                if (_showTargetError) ...[
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    'Selecione pelo menos um motorista.',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  key: _titleFieldKey,
+                  focusNode: _titleFocusNode,
+                  controller: _titleController,
+                  decoration: InputDecoration(
+                    labelText: l10n.adminEventsTitleLabel,
+                    filled: true,
+                    fillColor: AppColors.surface,
+                  ),
+                  validator: AppValidators.compose([
+                    AppValidators.requiredTrimmed(
+                      message: 'Preencha o título do alerta.',
+                    ),
+                    AppValidators.maxLength(
+                      max: 120,
+                      message: 'Introduza no máximo 120 caracteres.',
+                    ),
+                  ]),
+                  onChanged: (_) => setState(() {}),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextField(
-                controller: _messageController,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: l10n.adminEventsMessageLabel,
-                  filled: true,
-                  fillColor: AppColors.surface,
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  key: _messageFieldKey,
+                  focusNode: _messageFocusNode,
+                  controller: _messageController,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    labelText: l10n.adminEventsMessageLabel,
+                    filled: true,
+                    fillColor: AppColors.surface,
+                  ),
+                  validator: AppValidators.compose([
+                    AppValidators.requiredTrimmed(
+                      message: 'Preencha a mensagem do alerta.',
+                    ),
+                    AppValidators.maxLength(
+                      max: 500,
+                      message: 'Introduza no máximo 500 caracteres.',
+                    ),
+                  ]),
+                  onChanged: (_) => setState(() {}),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              _SchedulePicker(
-                scheduledAt: _scheduledAt,
-                onChanged: (value) => setState(() => _scheduledAt = value),
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              _ReminderOffsetsEditor(
-                reminderOffsetController: _reminderOffsetController,
-                reminderOffsetsMinutes: _reminderOffsetsMinutes,
-                onAddOffset: () => _handleAddReminderOffset(context),
-                onRemoveOffset: (offset) => _handleRemoveReminderOffset(offset),
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              AppPrimaryButton(
-                label: l10n.adminEventsSubmitLabel,
-                onPressed: actionState.isLoading
-                    ? null
-                    : () => _handleSubmit(context),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.s16),
+                _SchedulePicker(
+                  scheduledAt: _scheduledAt,
+                  onChanged: (value) => setState(() => _scheduledAt = value),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                _ReminderOffsetsEditor(
+                  reminderOffsetController: _reminderOffsetController,
+                  reminderOffsetsMinutes: _reminderOffsetsMinutes,
+                  onAddOffset: () => _handleAddReminderOffset(context),
+                  onRemoveOffset: (offset) =>
+                      _handleRemoveReminderOffset(offset),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                AppPrimaryButton(
+                  label: l10n.adminEventsSubmitLabel,
+                  onPressed: actionState.isLoading || !_canSubmit()
+                      ? null
+                      : () => _handleSubmit(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -155,16 +214,44 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
   }
 
   Future<void> _handleSubmit(BuildContext context) async {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _titleFieldKey,
+          focusNode: _titleFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _messageFieldKey,
+          focusNode: _messageFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+    final targetInvalid =
+        _targetType == ScheduledEventTargetType.driver &&
+        _selectedDriverIds.isEmpty;
+    if (targetInvalid) {
+      setState(() {
+        _showTargetError = true;
+      });
+      return;
+    }
+
     developer.log(
-      'A enviar alerta para ${_targetType.name}.',
+      'A enviar alerta targetType=${_targetType.name} selectedCount=${_selectedDriverIds.length} scheduledAt=$_scheduledAt reminderOffsets=$_reminderOffsetsMinutes reminderOffsetsCount=${_reminderOffsetsMinutes.length}.',
       name: 'AdminEventsScreen',
     );
-    final focusScope = FocusScope.of(context);
     await ref
         .read(adminEventActionControllerProvider.notifier)
         .createEvent(
           targetType: _targetType,
-          targetId: _selectedDriverId,
+          targetIds: _targetType == ScheduledEventTargetType.broadcast
+              ? const <String>[]
+              : _selectedDriverIds.toList(growable: false),
           title: _titleController.text.trim(),
           message: _messageController.text.trim(),
           scheduledAt: _scheduledAt,
@@ -174,8 +261,23 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
       return;
     }
     if (ref.read(adminEventActionControllerProvider).errorMessage == null) {
-      focusScope.unfocus();
+      FocusScope.of(context).unfocus();
     }
+  }
+
+  bool _canSubmit() {
+    final title = _titleController.text.trim();
+    final message = _messageController.text.trim();
+    final hasTarget =
+        _targetType == ScheduledEventTargetType.broadcast ||
+        _selectedDriverIds.isNotEmpty;
+    final remindersValid = _reminderOffsetsMinutes.isNotEmpty;
+    return title.isNotEmpty &&
+        title.length <= 120 &&
+        message.isNotEmpty &&
+        message.length <= 500 &&
+        hasTarget &&
+        remindersValid;
   }
 
   void _handleAddReminderOffset(BuildContext context) {
@@ -216,7 +318,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
 
     setState(() {
       _reminderOffsetsMinutes = [..._reminderOffsetsMinutes, offset]
-        ..sort((a, b) => b.compareTo(a));
+        ..sort((a, b) => a.compareTo(b));
       _reminderOffsetController.clear();
     });
   }
@@ -229,7 +331,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         return;
       }
       _reminderOffsetsMinutes = next.toList(growable: false)
-        ..sort((a, b) => b.compareTo(a));
+        ..sort((a, b) => a.compareTo(b));
     });
   }
 
@@ -282,6 +384,7 @@ class _ReminderOffsetsEditor extends StatelessWidget {
               child: TextField(
                 controller: reminderOffsetController,
                 keyboardType: TextInputType.number,
+                inputFormatters: [AppInputFormatters.integerOnly],
                 decoration: InputDecoration(
                   labelText: l10n.adminEventsReminderInputLabel,
                   filled: true,
@@ -354,87 +457,6 @@ class _TargetTypeSelector extends StatelessWidget {
   }
 }
 
-class _DriverSelector extends ConsumerWidget {
-  const _DriverSelector({
-    required this.selectedDriverId,
-    required this.onChanged,
-  });
-
-  final String? selectedDriverId;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final driversState = ref.watch(adminDriverUsersProvider);
-    return driversState.when(
-      data: (drivers) => _DriverDropdown(
-        drivers: drivers,
-        selectedDriverId: selectedDriverId,
-        onChanged: onChanged,
-      ),
-      loading: () => Row(
-        children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          Text(l10n.adminEventsLoadingDrivers),
-        ],
-      ),
-      error: (error, stackTrace) {
-        developer.log(
-          'Falha ao carregar motoristas para alertas.',
-          name: 'AdminEventsScreen',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        return Text(
-          l10n.adminEventsDriversLoadError,
-          style: AppTypography.bodySmall.copyWith(color: AppColors.error),
-        );
-      },
-    );
-  }
-}
-
-class _DriverDropdown extends StatelessWidget {
-  const _DriverDropdown({
-    required this.drivers,
-    required this.selectedDriverId,
-    required this.onChanged,
-  });
-
-  final List<AdminUser> drivers;
-  final String? selectedDriverId;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<String>(
-      key: ValueKey(selectedDriverId),
-      initialValue: selectedDriverId,
-      items: drivers
-          .map(
-            (driver) => DropdownMenuItem<String>(
-              value: driver.id,
-              child: Text(driver.name),
-            ),
-          )
-          .toList(),
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: l10n.adminEventsDriverLabel,
-        filled: true,
-        fillColor: AppColors.surface,
-      ),
-    );
-  }
-}
-
 class _SchedulePicker extends StatelessWidget {
   const _SchedulePicker({
     required this.scheduledAt,
@@ -447,8 +469,9 @@ class _SchedulePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

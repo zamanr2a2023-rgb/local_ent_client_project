@@ -8,6 +8,10 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../driver/application/providers/driver_domain_providers.dart';
@@ -227,7 +231,10 @@ void _handleDriverCancelTrip(
     return;
   }
   final reasonController = TextEditingController();
-  var showError = false;
+  final reasonFocusNode = FocusNode();
+  final formKey = GlobalKey<FormState>();
+  final reasonFieldKey = GlobalKey<FormFieldState<String>>();
+  var canSubmit = false;
   showDialog<void>(
     context: context,
     builder: (context) {
@@ -235,24 +242,45 @@ void _handleDriverCancelTrip(
         builder: (context, setState) {
           return AlertDialog(
             title: Text(l10n.driverActiveTripCancelTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.driverActiveTripCancelHint),
-                const SizedBox(height: AppSpacing.s12),
-                TextField(
-                  controller: reasonController,
-                  decoration: InputDecoration(
-                    labelText: l10n.driverActiveTripCancelReasonLabel,
-                    errorText: showError
-                        ? l10n.driverActiveTripCancelReasonError
-                        : null,
+            content: Form(
+              key: formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.driverActiveTripCancelHint),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    key: reasonFieldKey,
+                    focusNode: reasonFocusNode,
+                    controller: reasonController,
+                    decoration: InputDecoration(
+                      labelText: l10n.driverActiveTripCancelReasonLabel,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    maxLines: 2,
+                    validator: AppValidators.compose([
+                      AppValidators.requiredTrimmed(
+                        message: l10n.driverActiveTripCancelReasonError,
+                      ),
+                      AppValidators.minLength(
+                        min: 3,
+                        message: l10n.driverActiveTripCancelReasonError,
+                      ),
+                      AppValidators.maxLength(
+                        max: 240,
+                        message: 'Introduza no máximo 240 caracteres.',
+                      ),
+                    ]),
+                    onChanged: (_) {
+                      setState(() {
+                        canSubmit = reasonController.text.trim().length >= 3;
+                      });
+                    },
                   ),
-                  textInputAction: TextInputAction.done,
-                  maxLines: 2,
-                ),
-              ],
+                ],
+              ),
             ),
             actions: [
               TextButton(
@@ -260,17 +288,33 @@ void _handleDriverCancelTrip(
                 child: Text(l10n.driverActiveTripCancelDismiss),
               ),
               TextButton(
-                onPressed: () {
-                  final reason = reasonController.text.trim();
-                  if (reason.isEmpty) {
-                    setState(() {
-                      showError = true;
-                    });
-                    return;
-                  }
-                  Navigator.of(context).pop();
-                  controller.cancelActiveTrip(reason: reason);
-                },
+                onPressed: !canSubmit
+                    ? null
+                    : () async {
+                        final isValid =
+                            await FormFocusHelper.focusFirstInvalidOnSubmit(
+                              context: context,
+                              formKey: formKey,
+                              orderedTargets: <FormFieldFocusTarget>[
+                                FormFieldFocusTarget(
+                                  fieldKey: reasonFieldKey,
+                                  focusNode: reasonFocusNode,
+                                ),
+                              ],
+                            );
+                        if (!isValid) {
+                          return;
+                        }
+                        final reason = reasonController.text.trim();
+                        if (reason.isEmpty) {
+                          return;
+                        }
+                        if (!context.mounted) {
+                          return;
+                        }
+                        Navigator.of(context).pop();
+                        await controller.cancelActiveTrip(reason: reason);
+                      },
                 child: Text(l10n.driverActiveTripCancelConfirm),
               ),
             ],
@@ -278,7 +322,10 @@ void _handleDriverCancelTrip(
         },
       );
     },
-  );
+  ).whenComplete(() {
+    reasonController.dispose();
+    reasonFocusNode.dispose();
+  });
 }
 
 void _handleDriverSurcharge(
@@ -305,8 +352,12 @@ void _handleDriverSurcharge(
   }
   final amountController = TextEditingController();
   final reasonController = TextEditingController();
-  var showAmountError = false;
-  var showReasonError = false;
+  final amountFocusNode = FocusNode();
+  final reasonFocusNode = FocusNode();
+  final formKey = GlobalKey<FormState>();
+  final amountFieldKey = GlobalKey<FormFieldState<String>>();
+  final reasonFieldKey = GlobalKey<FormFieldState<String>>();
+  var canSubmit = false;
   showDialog<void>(
     context: context,
     builder: (context) {
@@ -314,40 +365,93 @@ void _handleDriverSurcharge(
         builder: (context, setState) {
           return AlertDialog(
             title: Text(l10n.driverActiveTripSurchargeTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.driverActiveTripSurchargeHint),
-                const SizedBox(height: AppSpacing.s12),
-                TextField(
-                  controller: amountController,
-                  decoration: InputDecoration(
-                    labelText: l10n.driverActiveTripSurchargeAmountLabel(
-                      CurrencyFormatter.defaultCurrencySymbol,
+            content: Form(
+              key: formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.driverActiveTripSurchargeHint),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    key: amountFieldKey,
+                    focusNode: amountFocusNode,
+                    controller: amountController,
+                    decoration: InputDecoration(
+                      labelText: l10n.driverActiveTripSurchargeAmountLabel(
+                        CurrencyFormatter.defaultCurrencySymbol,
+                      ),
                     ),
-                    errorText: showAmountError
-                        ? l10n.driverActiveTripSurchargeAmountError
-                        : null,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      AppInputFormatters.decimalLocalized(maxDecimalDigits: 2),
+                    ],
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    textInputAction: TextInputAction.next,
+                    validator: AppValidators.moneyAmount(
+                      currency: CurrencyCode.eur,
+                      requiredMessage:
+                          l10n.driverActiveTripSurchargeAmountError,
+                      invalidMessage: l10n.driverActiveTripSurchargeAmountError,
+                      outOfRangeMessage:
+                          l10n.driverActiveTripSurchargeAmountError,
+                    ),
+                    onChanged: (_) {
+                      final amountMinor = AppValidators.parseMoneyToMinor(
+                        raw: amountController.text,
+                        currency: CurrencyCode.eur,
+                        requirePositive: true,
+                      );
+                      setState(() {
+                        canSubmit =
+                            amountMinor != null &&
+                            amountMinor > 0 &&
+                            reasonController.text.trim().length >= 3;
+                      });
+                    },
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    key: reasonFieldKey,
+                    focusNode: reasonFocusNode,
+                    controller: reasonController,
+                    decoration: InputDecoration(
+                      labelText: l10n.driverActiveTripSurchargeReasonLabel,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    maxLines: 2,
+                    validator: AppValidators.compose([
+                      AppValidators.requiredTrimmed(
+                        message: l10n.driverActiveTripSurchargeReasonError,
+                      ),
+                      AppValidators.minLength(
+                        min: 3,
+                        message: l10n.driverActiveTripSurchargeReasonError,
+                      ),
+                      AppValidators.maxLength(
+                        max: 240,
+                        message: 'Introduza no máximo 240 caracteres.',
+                      ),
+                    ]),
+                    onChanged: (_) {
+                      final amountMinor = AppValidators.parseMoneyToMinor(
+                        raw: amountController.text,
+                        currency: CurrencyCode.eur,
+                        requirePositive: true,
+                      );
+                      setState(() {
+                        canSubmit =
+                            amountMinor != null &&
+                            amountMinor > 0 &&
+                            reasonController.text.trim().length >= 3;
+                      });
+                    },
                   ),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextField(
-                  controller: reasonController,
-                  decoration: InputDecoration(
-                    labelText: l10n.driverActiveTripSurchargeReasonLabel,
-                    errorText: showReasonError
-                        ? l10n.driverActiveTripSurchargeReasonError
-                        : null,
-                  ),
-                  textInputAction: TextInputAction.done,
-                  maxLines: 2,
-                ),
-              ],
+                ],
+              ),
             ),
             actions: [
               TextButton(
@@ -355,24 +459,48 @@ void _handleDriverSurcharge(
                 child: Text(l10n.driverActiveTripSurchargeDismiss),
               ),
               TextButton(
-                onPressed: () {
-                  final rawAmount = amountController.text.trim();
-                  final normalized = rawAmount.replaceAll(',', '.');
-                  final amountValue = double.tryParse(normalized);
-                  final reason = reasonController.text.trim();
-                  setState(() {
-                    showAmountError = amountValue == null || amountValue <= 0;
-                    showReasonError = reason.isEmpty;
-                  });
-                  if (showAmountError || showReasonError) {
-                    return;
-                  }
-                  Navigator.of(context).pop();
-                  controller.proposeSurcharge(
-                    amountMinor: (amountValue! * 100).round(),
-                    reason: reason,
-                  );
-                },
+                onPressed: !canSubmit
+                    ? null
+                    : () async {
+                        final isValid =
+                            await FormFocusHelper.focusFirstInvalidOnSubmit(
+                              context: context,
+                              formKey: formKey,
+                              orderedTargets: <FormFieldFocusTarget>[
+                                FormFieldFocusTarget(
+                                  fieldKey: amountFieldKey,
+                                  focusNode: amountFocusNode,
+                                ),
+                                FormFieldFocusTarget(
+                                  fieldKey: reasonFieldKey,
+                                  focusNode: reasonFocusNode,
+                                ),
+                              ],
+                            );
+                        if (!isValid) {
+                          return;
+                        }
+                        final amountMinor = AppValidators.parseMoneyToMinor(
+                          raw: amountController.text.trim(),
+                          currency: CurrencyCode.eur,
+                          requirePositive: true,
+                        );
+                        final reason = reasonController.text.trim();
+                        if (amountMinor == null || amountMinor <= 0) {
+                          return;
+                        }
+                        if (reason.isEmpty) {
+                          return;
+                        }
+                        if (!context.mounted) {
+                          return;
+                        }
+                        Navigator.of(context).pop();
+                        await controller.proposeSurcharge(
+                          amountMinor: amountMinor,
+                          reason: reason,
+                        );
+                      },
                 child: Text(l10n.driverActiveTripSurchargeSubmit),
               ),
             ],
@@ -380,5 +508,10 @@ void _handleDriverSurcharge(
         },
       );
     },
-  );
+  ).whenComplete(() {
+    amountController.dispose();
+    reasonController.dispose();
+    amountFocusNode.dispose();
+    reasonFocusNode.dispose();
+  });
 }

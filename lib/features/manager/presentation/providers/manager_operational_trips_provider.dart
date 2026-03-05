@@ -2,8 +2,11 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../trips/domain/entities/trip.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/domain/entities/operational_trip_filter.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/usecases/get_operational_trips_page.dart';
 
 class ManagerOperationalTripsState {
@@ -12,6 +15,10 @@ class ManagerOperationalTripsState {
     required this.isLoadingMore,
     required this.hasMore,
     required this.trips,
+    required this.dateRange,
+    required this.status,
+    required this.sortOrder,
+    required this.searchQuery,
     required this.errorMessage,
   });
 
@@ -19,20 +26,40 @@ class ManagerOperationalTripsState {
   final bool isLoadingMore;
   final bool hasMore;
   final List<Trip> trips;
+  final TripDateRange? dateRange;
+  final OperationalTripStatusFilter status;
+  final SortOrder sortOrder;
+  final String searchQuery;
   final String? errorMessage;
+
+  bool get hasActiveFilters {
+    return dateRange != null ||
+        status != OperationalTripStatusFilter.all ||
+        sortOrder == SortOrder.ascending ||
+        searchQuery.trim().isNotEmpty;
+  }
 
   ManagerOperationalTripsState copyWith({
     bool? isLoading,
     bool? isLoadingMore,
     bool? hasMore,
     List<Trip>? trips,
+    TripDateRange? dateRange,
+    OperationalTripStatusFilter? status,
+    SortOrder? sortOrder,
+    String? searchQuery,
     String? errorMessage,
+    bool clearDateRange = false,
   }) {
     return ManagerOperationalTripsState(
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasMore: hasMore ?? this.hasMore,
       trips: trips ?? this.trips,
+      dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
+      status: status ?? this.status,
+      sortOrder: sortOrder ?? this.sortOrder,
+      searchQuery: searchQuery ?? this.searchQuery,
       errorMessage: errorMessage,
     );
   }
@@ -47,6 +74,10 @@ class ManagerOperationalTripsController
           isLoadingMore: false,
           hasMore: false,
           trips: <Trip>[],
+          dateRange: null,
+          status: OperationalTripStatusFilter.all,
+          sortOrder: SortOrder.descending,
+          searchQuery: '',
           errorMessage: null,
         ),
       );
@@ -69,18 +100,23 @@ class ManagerOperationalTripsController
     developer.log(
       'A carregar lista operacional para manager.',
       name: 'ManagerOperationalTripsProvider',
+      error: {
+        'status': state.status.name,
+        'sortOrder': state.sortOrder.name,
+      },
     );
     try {
       final page = await _getOperationalTripsPage(
+        filter: OperationalTripFilter(
+          dateRange: state.dateRange,
+          status: state.status,
+          sortOrder: state.sortOrder,
+        ),
         pageSize: _pageSize,
       );
       _loadedTrips.addAll(page.trips);
       _nextCursorTripId = page.nextCursorTripId;
-      state = state.copyWith(
-        isLoading: false,
-        hasMore: page.hasMore,
-        trips: _loadedTrips,
-      );
+      _applyClientSideSearch(hasMore: page.hasMore);
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao carregar viagens operacionais.',
@@ -108,16 +144,17 @@ class ManagerOperationalTripsController
     state = state.copyWith(isLoadingMore: true, errorMessage: null);
     try {
       final page = await _getOperationalTripsPage(
+        filter: OperationalTripFilter(
+          dateRange: state.dateRange,
+          status: state.status,
+          sortOrder: state.sortOrder,
+        ),
         cursorTripId: cursorTripId,
         pageSize: _pageSize,
       );
       _loadedTrips.addAll(page.trips);
       _nextCursorTripId = page.nextCursorTripId;
-      state = state.copyWith(
-        isLoadingMore: false,
-        hasMore: page.hasMore,
-        trips: _loadedTrips,
-      );
+      _applyClientSideSearch(hasMore: page.hasMore, isLoadingMore: false);
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao carregar mais viagens operacionais.',
@@ -129,6 +166,77 @@ class ManagerOperationalTripsController
         isLoadingMore: false,
       );
     }
+  }
+
+  Future<void> updateDateRange(TripDateRange? range) async {
+    state = state.copyWith(dateRange: range, errorMessage: null);
+    await load();
+  }
+
+  Future<void> clearDateRange() async {
+    state = state.copyWith(clearDateRange: true, errorMessage: null);
+    await load();
+  }
+
+  Future<void> updateStatus(OperationalTripStatusFilter status) async {
+    state = state.copyWith(status: status, errorMessage: null);
+    await load();
+  }
+
+  Future<void> updateSortOrder(SortOrder sortOrder) async {
+    if (sortOrder == state.sortOrder) {
+      return;
+    }
+    state = state.copyWith(sortOrder: sortOrder, errorMessage: null);
+    await load();
+  }
+
+  void updateSearchQuery(String query) {
+    state = state.copyWith(searchQuery: query, errorMessage: null);
+    _applyClientSideSearch();
+  }
+
+  Future<void> resetFilters() async {
+    state = state.copyWith(
+      clearDateRange: true,
+      status: OperationalTripStatusFilter.all,
+      sortOrder: SortOrder.descending,
+      searchQuery: '',
+      errorMessage: null,
+    );
+    await load();
+  }
+
+  void _applyClientSideSearch({bool? hasMore, bool? isLoadingMore}) {
+    final query = _normalize(state.searchQuery);
+    final filtered = query.isEmpty
+        ? _loadedTrips
+        : _loadedTrips.where((trip) => _tripMatchesQuery(trip, query)).toList();
+    state = state.copyWith(
+      isLoading: false,
+      isLoadingMore: isLoadingMore ?? false,
+      hasMore: hasMore ?? state.hasMore,
+      trips: filtered,
+      errorMessage: null,
+    );
+  }
+
+  bool _tripMatchesQuery(Trip trip, String query) {
+    final candidates = <String>[
+      trip.id,
+      trip.pickup.address,
+      trip.destination.address,
+      trip.participants.clientSummary?.displayName ?? '',
+      trip.participants.driverSummary?.displayName ?? '',
+    ];
+    return candidates.any((value) => _normalize(value).contains(query));
+  }
+
+  String _normalize(String? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.trim().toLowerCase();
   }
 }
 

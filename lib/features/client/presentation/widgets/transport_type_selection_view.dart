@@ -29,7 +29,9 @@ class TransportTypeSelectionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final numberFormat = NumberFormat.decimalPattern('pt_PT');
+    final numberFormat = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
       child: state.isLoading

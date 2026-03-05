@@ -77,6 +77,20 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
   }
 
   @override
+  Stream<List<AdminUser>> watchClientUsers() {
+    developer.log(
+      'A observar apenas clientes.',
+      name: 'AdminUsersRepositoryImpl',
+    );
+    return _firestoreService.streamCollection(
+      path: 'users',
+      queryBuilder: (collection) =>
+          collection.where('role', isEqualTo: 'client'),
+      fromFirestore: _mapper.fromJson,
+    );
+  }
+
+  @override
   Future<String> createUser(AdminUserDraft draft) async {
     developer.log(
       'A criar utilizador ${draft.email}.',
@@ -264,6 +278,7 @@ class AdminUsersRepositoryImpl implements AdminUsersRepository {
           driverAvailability: user.role == ProfileRole.driver
               ? status?.availabilityEnabled
               : null,
+          passwordHelpNote: user.passwordHelpNote,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         );

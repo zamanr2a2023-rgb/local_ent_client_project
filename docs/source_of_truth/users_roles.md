@@ -7,6 +7,9 @@
 - Papel de domínio: `ProfileRole` (`client`, `driver`, `manager`, `admin`).
 - Estado de autenticação usa `AuthStatus` com papel resolvido.
 - Papel é resolvido por custom claims com fallback para `users/{uid}.role`.
+- Perfil de utilizador inclui preferência opcional `uiCurrency` (`CVE`/`EUR`/`USD`), com default funcional em `CVE`.
+- Preferência de idioma da app é local (dispositivo), com suporte explícito a `en`, `pt_PT` e `es`.
+  Sem override local, a app segue o idioma preferido do dispositivo; se não suportado, fallback fixo `pt_PT`.
 
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
@@ -14,17 +17,49 @@
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
+  No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
+  Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
+  Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
+  (nome/contacto/matrícula), com IDs completos apenas em contexto técnico explícito.
 
 ## Regras de autenticação e autorização
 - Sessão via Firebase Auth.
-- Recuperação de palavra-passe no login usa confirmação genérica (`Se o email existir...`) para evitar enumeração de contas.
+- Utilizador autenticado pode alterar a palavra-passe em `Definições > Mudar palavra-passe`, com reautenticação obrigatória e tratamento explícito de `requires-recent-login`.
+- Fluxo `Esqueci-me da palavra-passe` é operacional (sem email reset): callable público `requestPasswordHelp` com App Check enforcement, resposta invariável `{ok: true}` e mensagem final com `config/support.supportPhone` quando disponível.
+- Pedidos de ajuda ficam visíveis para `admin|manager` em `supportRequests/{id}` e são espelhados em `users/{uid}.support.passwordHelp` quando o perfil existe.
 - Firestore Rules aplicam autorização por papel e ownership.
+- Self-update de `users/{uid}` é restrito por allowlist a `uiCurrency` e `updatedAt` (sem edição de outros campos por write direto do próprio utilizador).
+- Idioma não é persistido em `users/{uid}` nesta fase (apenas storage local), preservando a política de allowlist atual.
 - Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
 - Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.
 - Navegação no app é role-based com redireção por destino autenticado.
+- Shortcut de definições (ícone engrenagem) aparece apenas no landing autenticado por papel:
+  - `clientDashboard`, `driverHome`, `managerHome`, `adminHome`.
+- Em rotas internas (detalhe/listas/formulários), o ícone fica oculto.
+- Exceção explícita: `Welcome` mantém atalho de definições apenas em `kDebugMode`.
+
+## Permissões configuráveis de manager (claims `mp`)
+- Autoridade de segurança: custom claims Firebase Auth (`request.auth.token.mp`).
+- Espelho informativo em Firestore: `users/{uid}.managerPermissions` (UI/admin), sem autoridade de segurança.
+- Catálogo canónico:
+  - Leitura: `vt` (trips), `vr` (reports), `va` (audit), `vd` (drivers), `vc` (clients), `vs` (supportRequests).
+  - Ações: `cs` (cancelTripBySupport), `ts` (updateTripSupport), `rp` (resolvePasswordHelpRequest), `me` (manageEvents), `av` (assignVehicleToDriver), `ed` (editDriverStatus).
+- Dependências normalizadas no backend:
+  - `cs => vt`
+  - `ts => vt`
+  - `rp => vs`
+  - `av => vd`
+  - `me => vd`
+- Manager sem `mp` válido fica bloqueado por defeito:
+  - home operacional com estado “sem permissões configuradas”;
+  - ações disponíveis: `Atualizar permissões` (refresh manual) e `Terminar sessão`.
+- Refresh de claims:
+  - manual: força `getIdToken(true)`;
+  - foreground: refresh com debounce de 10 minutos;
+  - quando hash de permissões muda, providers operacionais são invalidados para reinício real dos listeners.
 
 ## Integrações e dependências
 - Firebase Auth para identidade.

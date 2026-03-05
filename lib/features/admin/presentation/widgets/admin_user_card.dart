@@ -1,39 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../../app/ui/components/identity/identity_avatar.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../auth/domain/entities/profile_role.dart';
-import '../../domain/entities/admin_user.dart';
+import '../models/admin_driver_card_presentation.dart';
 
 class AdminUserCard extends StatelessWidget {
   const AdminUserCard({
-    required this.user,
+    required this.presentation,
     required this.onTap,
     this.onAssignVehicle,
-    this.assignedVehicleId,
     this.onDelete,
     this.onViewRatings,
+    this.onViewTechnicalDetails,
     super.key,
   });
 
-  final AdminUser user;
+  final AdminDriverCardPresentation presentation;
   final VoidCallback onTap;
   final VoidCallback? onAssignVehicle;
-  final String? assignedVehicleId;
   final VoidCallback? onDelete;
   final VoidCallback? onViewRatings;
+  final VoidCallback? onViewTechnicalDetails;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final statusColor = user.isActive
-        ? AppColors.brand
+    final statusColor = presentation.isActive
+        ? AppColors.success
         : Theme.of(context).colorScheme.error;
-    final photoProvider = user.photoUrl == null
-        ? null
-        : NetworkImage(user.photoUrl!);
+    final availabilityColor = (presentation.driverAvailability ?? false)
+        ? AppColors.brand
+        : AppColors.warning;
+    final roleLabel = _roleLabel(l10n, presentation.role);
+    final availabilityLabel = (presentation.driverAvailability ?? false)
+        ? l10n.adminUsersDriverAvailableLabel
+        : l10n.adminUsersDriverUnavailableLabel;
 
     return Material(
       color: AppColors.surface,
@@ -47,48 +52,83 @@ class AdminUserCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s16),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _UserAvatar(photoProvider: photoProvider),
+              IdentityAvatar(
+                displayName: presentation.displayName,
+                photoUrl: presentation.photoUrl,
+                size: AppSpacing.s48,
+              ),
               const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_displayName(user), style: AppTypography.title),
+                    Text(
+                      presentation.displayName,
+                      style: AppTypography.title,
+                    ),
+                    if (presentation.contactLine?.trim().isNotEmpty ??
+                        false) ...[
+                      const SizedBox(height: AppSpacing.s4),
+                      Text(
+                        presentation.contactLine!,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.s4),
                     Wrap(
                       spacing: AppSpacing.s8,
                       runSpacing: AppSpacing.s4,
                       children: [
-                        _StatusChip(
-                          label: _roleLabel(l10n, user.role),
+                        _SemanticChip(
+                          label: roleLabel,
+                          icon: Icons.badge_outlined,
                           color: AppColors.background,
                           textColor: AppColors.textSecondary,
                         ),
-                        _StatusChip(
-                          label: user.isActive
+                        _SemanticChip(
+                          label: presentation.isActive
                               ? l10n.adminUsersActiveLabel
                               : l10n.adminUsersInactiveLabel,
+                          icon: presentation.isActive
+                              ? Icons.check_circle_outline
+                              : Icons.block_outlined,
                           color: statusColor.withValues(alpha: 0.12),
                           textColor: statusColor,
                         ),
-                        if (user.role == ProfileRole.driver)
-                          _StatusChip(
-                            label: (user.driverAvailability ?? false)
-                                ? l10n.adminUsersDriverAvailableLabel
-                                : l10n.adminUsersDriverUnavailableLabel,
-                            color: AppColors.background,
-                            textColor: AppColors.textSecondary,
+                        if (presentation.hasOpenPasswordHelp)
+                          _SemanticChip(
+                            label: l10n.adminUsersPasswordHelpOpenLabel,
+                            icon: Icons.lock_reset_outlined,
+                            color: AppColors.warning.withValues(alpha: 0.12),
+                            textColor: AppColors.warning,
                           ),
-                        if (user.role == ProfileRole.driver)
-                          _StatusChip(
-                            label:
-                                (assignedVehicleId != null &&
-                                    assignedVehicleId!.isNotEmpty)
-                                ? l10n.adminDriverVehicleAssignedVehicle(
-                                    assignedVehicleId!,
-                                  )
-                                : l10n.adminDriverVehicleAssignedVehicleEmpty,
+                        if (!presentation.hasOpenPasswordHelp &&
+                            presentation.hasResolvedPasswordHelp)
+                          _SemanticChip(
+                            label: l10n.adminUsersPasswordHelpResolvedLabel,
+                            icon: Icons.verified_outlined,
+                            color: AppColors.success.withValues(alpha: 0.12),
+                            textColor: AppColors.success,
+                          ),
+                        if (presentation.role == ProfileRole.driver)
+                          _SemanticChip(
+                            label: availabilityLabel,
+                            icon: (presentation.driverAvailability ?? false)
+                                ? Icons.flash_on_outlined
+                                : Icons.pause_circle_outline,
+                            color: availabilityColor.withValues(alpha: 0.12),
+                            textColor: availabilityColor,
+                          ),
+                        if (presentation.role == ProfileRole.driver)
+                          _SemanticChip(
+                            label: presentation.vehicleLabel,
+                            icon: presentation.hasAssignedVehicle
+                                ? Icons.directions_car_outlined
+                                : Icons.no_transfer_outlined,
                             color: AppColors.background,
                             textColor: AppColors.textSecondary,
                           ),
@@ -121,6 +161,13 @@ class AdminUserCard extends StatelessWidget {
                       tooltip: l10n.adminDriverRatingsAction,
                       onPressed: onViewRatings,
                     ),
+                  if (onViewTechnicalDetails != null)
+                    IconButton(
+                      icon: const Icon(Icons.info_outline),
+                      color: AppColors.icon,
+                      tooltip: l10n.technicalDetailsTitle,
+                      onPressed: onViewTechnicalDetails,
+                    ),
                   const Icon(Icons.edit_outlined, color: AppColors.icon),
                 ],
               ),
@@ -131,13 +178,6 @@ class AdminUserCard extends StatelessWidget {
     );
   }
 
-  String _displayName(AdminUser user) {
-    if (user.name.isNotEmpty) {
-      return user.name;
-    }
-    return user.email ?? '';
-  }
-
   String _roleLabel(AppLocalizations l10n, ProfileRole role) {
     switch (role) {
       case ProfileRole.client:
@@ -145,21 +185,23 @@ class AdminUserCard extends StatelessWidget {
       case ProfileRole.driver:
         return l10n.adminUsersRoleDriver;
       case ProfileRole.manager:
-        return 'Gestor';
+        return l10n.adminUsersRoleManager;
       case ProfileRole.admin:
         return l10n.adminUsersRoleAdmin;
     }
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({
+class _SemanticChip extends StatelessWidget {
+  const _SemanticChip({
     required this.label,
+    required this.icon,
     required this.color,
     required this.textColor,
   });
 
   final String label;
+  final IconData icon;
   final Color color;
   final Color textColor;
 
@@ -174,34 +216,21 @@ class _StatusChip extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(AppSpacing.s8),
       ),
-      child: Text(
-        label,
-        style: AppTypography.bodySmall.copyWith(color: textColor),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            icon,
+            size: 14,
+            color: textColor,
+          ),
+          const SizedBox(width: AppSpacing.s4),
+          Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(color: textColor),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _UserAvatar extends StatelessWidget {
-  const _UserAvatar({required this.photoProvider});
-
-  final ImageProvider? photoProvider;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSpacing.s40,
-      height: AppSpacing.s40,
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.border),
-      ),
-      child: photoProvider == null
-          ? const Icon(Icons.person_outline, color: AppColors.icon)
-          : ClipOval(
-              child: Image(image: photoProvider!, fit: BoxFit.cover),
-            ),
     );
   }
 }

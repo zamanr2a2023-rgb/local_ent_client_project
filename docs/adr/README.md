@@ -20,3 +20,11 @@
 - `docs/adr/0018-recurring-reservations-server-side-reminder-queue.md` - Recorrência semanal server-side com contrato temporal DST-safe, `BulkWriter` e reminder queue com claim transacional.
 - `docs/adr/0019-post-charge-trip-extension-subworkflow.md` - Extensão pós-cobrança modelada como sub-workflow separado em `Trip`.
 - `docs/adr/0020-dev-driver-location-simulation-via-device-source-decorator.md` - Simulação de demo no app do motorista via decorator da fonte de localização do dispositivo.
+- `docs/adr/0021-multi-driver-targeting-for-admin-events.md` - Eventos administrativos direcionados por `targetIds` com seleção multi-motorista e sem fallback legado.
+- `docs/adr/0022-multi-currency-ui-with-eur-ledger.md` - Multi-moeda de UI com FX administrado pelo backoffice e persistência financeira EUR-only.
+- `docs/adr/0023-centralized-input-validation-ux.md` - Validação de inputs centralizada com UX consistente (erro inline, submit bloqueado e foco no primeiro erro).
+- `docs/adr/0024-consistent-list-filtering-pattern.md` - Padrão único de filtros/pesquisa/ordenação em listas críticas com estratégia híbrida Firestore+local.
+- `docs/adr/0025-app-language-resolution-and-user-override.md` - Resolução de idioma por dispositivo com fallback `pt_PT`, override local em runtime e mapeamento BCP-47 para integrações externas.
+- `docs/adr/0026-human-friendly-operational-trip-identities.md` - Identidade operacional human-friendly com fallback de referência curta e IDs completos apenas em detalhes técnicos.
+- `docs/adr/0027-password-help-operational-flow-with-app-check.md` - Recuperação de password operacional com callable anti-enumeração, App Check enforcement e visibilidade `admin|manager` via `supportRequests`.
+- `docs/adr/0028-manager-configurable-permissions-via-custom-claims.md` - Permissões configuráveis por manager via custom claims com enforcement em UI, rules e callables.

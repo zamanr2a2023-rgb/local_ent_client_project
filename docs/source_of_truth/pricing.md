@@ -9,6 +9,22 @@
 - `currency` é obrigatória e não vazia.
 - Operações monetárias exigem same-currency.
 - Não existe compat mode em runtime ativo: campos legados não são aceites.
+- Ledger/persistência mantém-se EUR-only (`currency: "EUR"`) em fluxos críticos de pricing, saldos, dívida e relatórios.
+- Multi-moeda (`CVE`/`EUR`/`USD`) é exclusivamente de apresentação e input administrativo, com reconversão para EUR antes de persistir.
+
+## FX de apresentação (admin-managed)
+- Fonte canónica: `config/currency`.
+- Campos:
+  - `cveToEur` (string decimal) => `1 CVE = X EUR`;
+  - `cveToUsd` (string decimal) => `1 CVE = Y USD`.
+- Conversão usa fixed-point (`BigInt`/racional), sem `double`.
+- Fórmulas:
+  - `EUR -> CVE = EUR / cveToEur`
+  - `EUR -> USD = (EUR / cveToEur) * cveToUsd`
+  - `CVE -> EUR = CVE * cveToEur`
+  - `USD -> EUR = (USD / cveToUsd) * cveToEur`
+- Rounding canónico: half-up em minor units.
+- Fallback operacional: sem FX válido para `CVE`/`USD`, a renderização usa EUR.
 
 ## Entidades e snapshots
 - `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute` e `extensionPerMinute`.
@@ -28,6 +44,21 @@
 - Cálculo de distância usa metros inteiros (`totalMeters`) e arredondamento `half up`:
   - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
 - `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
+- Para o Trip Preview (pedido imediato), o breakdown canónico exposto à UI inclui:
+  - `baseMinor`
+  - `distanceMinor`
+  - `timeMinor`
+  - `subtotalMinor`
+  - `multiplier`
+  - `multiplierId`
+  - `multiplierChargeMinor`
+  - `totalMinor`
+  - `distanceKm`
+  - `durationMinutes`
+- Regra canónica de rounding no preview:
+  - `subtotal = base + distance + time`
+  - `total = ceil(subtotal * multiplier)`
+  - `multiplierCharge = total - subtotal`
 - Multiplicadores aplicáveis: agenda, dia especial e transporte.
 - Para `Tariff.multiplierRules` do tipo `time_range`:
   - suporta `1..5` períodos;

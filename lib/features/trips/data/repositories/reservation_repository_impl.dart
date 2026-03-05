@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../domain/entities/client_reservation_filter.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/entities/recurring_reservation_series_cancel_request.dart';
 import '../../domain/entities/recurring_reservation_series_request.dart';
@@ -41,7 +43,10 @@ class ReservationRepositoryImpl implements ReservationRepository {
   }
 
   @override
-  Future<List<Reservation>> fetchReservationsForClient(String clientId) async {
+  Future<List<Reservation>> fetchReservationsForClient(
+    String clientId, {
+    ClientReservationFilter? filter,
+  }) async {
     developer.log(
       'A obter reservas para cliente $clientId.',
       name: 'ReservationRepositoryImpl',
@@ -49,9 +54,29 @@ class ReservationRepositoryImpl implements ReservationRepository {
     try {
       return await _firestoreService.getCollectionQuery(
         path: 'reservations',
-        queryBuilder: (collection) => collection
-            .where('clientId', isEqualTo: clientId)
-            .orderBy('scheduledAt', descending: true),
+        queryBuilder: (collection) {
+          final isDescending = filter?.sortOrder != SortOrder.ascending;
+          var query = collection
+              .where('clientId', isEqualTo: clientId)
+              .orderBy('scheduledAt', descending: isDescending);
+          if (filter?.status != null) {
+            query = query.where('status', isEqualTo: filter!.status!.name);
+          }
+          final range = filter?.dateRange;
+          if (range?.start != null) {
+            query = query.where(
+              'scheduledAt',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(range!.start!),
+            );
+          }
+          if (range?.end != null) {
+            query = query.where(
+              'scheduledAt',
+              isLessThanOrEqualTo: Timestamp.fromDate(range!.end!),
+            );
+          }
+          return query;
+        },
         fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
       );
     } on FirebaseException catch (error, stackTrace) {

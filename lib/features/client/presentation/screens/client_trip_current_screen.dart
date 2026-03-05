@@ -219,8 +219,10 @@ class _ClientTripCurrentScreenState
     final l10n = AppLocalizations.of(context);
     final surcharge = trip.surchargeRequest;
     final locale = Localizations.localeOf(context).toString();
-    final formatter = euroCurrencyFormatter.forLocale(locale);
-    final amountLabel = formatter.format(surcharge.amountMinor / 100);
+    final amountLabel = euroCurrencyFormatter.formatMoney(
+      surcharge.amount,
+      locale: locale,
+    );
     final reason = surcharge.reason?.trim().isNotEmpty ?? false
         ? surcharge.reason!.trim()
         : l10n.clientTripSurchargeReasonUnavailable;
@@ -769,8 +771,10 @@ class _TripBody extends ConsumerWidget {
       return l10n.clientTripCurrentCancelFeeFree;
     }
     final locale = Localizations.localeOf(context).toString();
-    final formatter = euroCurrencyFormatter.forLocale(locale);
-    final formatted = formatter.format(quote.feeMinor / 100);
+    final formatted = euroCurrencyFormatter.formatMoney(
+      quote.fee,
+      locale: locale,
+    );
     if (quote.isNoShow) {
       return l10n.clientTripCurrentCancelNoShowFeeLabel(formatted);
     }

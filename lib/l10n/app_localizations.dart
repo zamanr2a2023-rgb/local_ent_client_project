@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
 import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
@@ -93,6 +95,8 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
     Locale('pt'),
     Locale('pt', 'PT'),
   ];
@@ -679,6 +683,222 @@ abstract class AppLocalizations {
   /// **'Continuar'**
   String get clientTripTransportContinue;
 
+  /// No description provided for @clientTripPreviewTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pré-visualização da viagem'**
+  String get clientTripPreviewTitle;
+
+  /// No description provided for @clientTripPreviewSummaryTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo da viagem'**
+  String get clientTripPreviewSummaryTitle;
+
+  /// No description provided for @clientTripPreviewCalculating.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A calcular'**
+  String get clientTripPreviewCalculating;
+
+  /// No description provided for @clientTripPreviewPriceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preço estimado total'**
+  String get clientTripPreviewPriceLabel;
+
+  /// No description provided for @clientTripPreviewTransportTypeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de transporte'**
+  String get clientTripPreviewTransportTypeLabel;
+
+  /// No description provided for @clientTripPreviewDistanceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância estimada'**
+  String get clientTripPreviewDistanceLabel;
+
+  /// No description provided for @clientTripPreviewEtaLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração estimada'**
+  String get clientTripPreviewEtaLabel;
+
+  /// No description provided for @clientTripPreviewTransportTypeUnset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo por definir'**
+  String get clientTripPreviewTransportTypeUnset;
+
+  /// No description provided for @clientTripPreviewPickupUnset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha por definir'**
+  String get clientTripPreviewPickupUnset;
+
+  /// No description provided for @clientTripPreviewDestinationUnset.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino por definir'**
+  String get clientTripPreviewDestinationUnset;
+
+  /// No description provided for @clientTripPreviewEstimationContext.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa baseada na rota sugerida.'**
+  String get clientTripPreviewEstimationContext;
+
+  /// No description provided for @clientTripPreviewRequestTimeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Horário do pedido'**
+  String get clientTripPreviewRequestTimeLabel;
+
+  /// No description provided for @clientTripPreviewRecalculate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recalcular'**
+  String get clientTripPreviewRecalculate;
+
+  /// No description provided for @clientTripPreviewConfirm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar pedido de viagem'**
+  String get clientTripPreviewConfirm;
+
+  /// No description provided for @clientTripPreviewMapLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A carregar rota…'**
+  String get clientTripPreviewMapLoading;
+
+  /// No description provided for @clientTripPreviewMapMissingData.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirma a recolha e o destino para ver o mapa.'**
+  String get clientTripPreviewMapMissingData;
+
+  /// No description provided for @clientTripPreviewMapNoKey.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mapa indisponível sem chave Google Maps.'**
+  String get clientTripPreviewMapNoKey;
+
+  /// No description provided for @clientTripPreviewMultiplierFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Multiplicador aplicado'**
+  String get clientTripPreviewMultiplierFallback;
+
+  /// No description provided for @clientTripPreviewMultiplierHoliday.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Feriado'**
+  String get clientTripPreviewMultiplierHoliday;
+
+  /// No description provided for @clientTripPreviewMultiplierTimeRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa horária'**
+  String get clientTripPreviewMultiplierTimeRange;
+
+  /// No description provided for @clientTripPreviewMultiplierDayOfWeek.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dia da semana'**
+  String get clientTripPreviewMultiplierDayOfWeek;
+
+  /// No description provided for @clientTripPreviewPriceDetailsToggle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver detalhe do preço'**
+  String get clientTripPreviewPriceDetailsToggle;
+
+  /// No description provided for @clientTripPreviewPriceBase.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifa base'**
+  String get clientTripPreviewPriceBase;
+
+  /// No description provided for @clientTripPreviewPriceSubtotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Subtotal'**
+  String get clientTripPreviewPriceSubtotal;
+
+  /// No description provided for @clientTripPreviewPriceTotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Total estimado'**
+  String get clientTripPreviewPriceTotal;
+
+  /// No description provided for @clientTripPreviewPriceWaitingHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera: 0 min (não incluído na estimativa).'**
+  String get clientTripPreviewPriceWaitingHint;
+
+  /// No description provided for @clientTripPreviewPricePenaltiesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Penalizações: 0 (aplicadas só em casos específicos).'**
+  String get clientTripPreviewPricePenaltiesHint;
+
+  /// No description provided for @clientTripPreviewPriceFooterDisclaimer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O preço final pode variar consoante trânsito, percurso e tempo de espera.'**
+  String get clientTripPreviewPriceFooterDisclaimer;
+
+  /// No description provided for @clientTripPreviewDistanceValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{distanceKm} km'**
+  String clientTripPreviewDistanceValue(Object distanceKm);
+
+  /// No description provided for @clientTripPreviewEtaValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String clientTripPreviewEtaValue(Object minutes);
+
+  /// No description provided for @clientTripPreviewRequestTimeToday.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Hoje, {time}'**
+  String clientTripPreviewRequestTimeToday(Object time);
+
+  /// No description provided for @clientTripPreviewRequestTimeDate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{time}'**
+  String clientTripPreviewRequestTimeDate(Object time);
+
+  /// No description provided for @clientTripPreviewUpdatedAgo.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado há {minutes} min'**
+  String clientTripPreviewUpdatedAgo(int minutes);
+
+  /// No description provided for @clientTripPreviewPriceDistanceWithKm.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância ({distanceKm} km)'**
+  String clientTripPreviewPriceDistanceWithKm(Object distanceKm);
+
+  /// No description provided for @clientTripPreviewPriceDistanceFormula.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Distância ({distanceKm} km × {perKm}/km)'**
+  String clientTripPreviewPriceDistanceFormula(Object distanceKm, Object perKm);
+
+  /// No description provided for @clientTripPreviewPriceTimeFormula.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tempo ({minutes} min × {perMinute}/min)'**
+  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute);
+
   /// No description provided for @clientTripDetailTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -1026,6 +1246,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Cliente: {clientName}'**
   String adminDriverRatingsClient(Object clientName);
+
+  /// No description provided for @adminDriverRatingsClientUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente indisponível'**
+  String get adminDriverRatingsClientUnknown;
 
   /// No description provided for @adminDriverRatingsAction.
   ///
@@ -1788,11 +2014,23 @@ abstract class AppLocalizations {
   /// **'Tarifário base'**
   String get adminStatusMissingConfigDefaultTariff;
 
+  /// No description provided for @adminStatusMissingConfigCurrency.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial (FX)'**
+  String get adminStatusMissingConfigCurrency;
+
   /// No description provided for @adminStatusMissingConfigUnknown.
   ///
   /// In pt_PT, this message translates to:
   /// **'Configuração por definir'**
   String get adminStatusMissingConfigUnknown;
+
+  /// No description provided for @adminStatusMissingConfigCtaCurrency.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir câmbio'**
+  String get adminStatusMissingConfigCtaCurrency;
 
   /// No description provided for @adminUsersTitle.
   ///
@@ -2003,6 +2241,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Motorista'**
   String get adminUsersRoleDriver;
+
+  /// No description provided for @adminUsersRoleManager.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gestor'**
+  String get adminUsersRoleManager;
 
   /// No description provided for @adminUsersRoleAdmin.
   ///
@@ -2688,6 +2932,12 @@ abstract class AppLocalizations {
   /// **'Introduza um valor válido.'**
   String get adminBalancesAdjustInvalidAmount;
 
+  /// No description provided for @adminBalancesAdjustMissingFx.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial indisponível para converter para EUR.'**
+  String get adminBalancesAdjustMissingFx;
+
   /// No description provided for @adminBalancesAdjustMissingAdmin.
   ///
   /// In pt_PT, this message translates to:
@@ -2699,6 +2949,132 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível registar o ajuste.'**
   String get adminBalancesAdjustRequestFailed;
+
+  /// No description provided for @adminBalancesAdjustEurEquivalentUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'≈ EUR indisponível'**
+  String get adminBalancesAdjustEurEquivalentUnknown;
+
+  /// No description provided for @adminBalancesAdjustEurEquivalentValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'≈ {equivalent}'**
+  String adminBalancesAdjustEurEquivalentValue(Object equivalent);
+
+  /// No description provided for @adminCurrencySettingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial'**
+  String get adminCurrencySettingsTitle;
+
+  /// No description provided for @adminCurrencySettingsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina as taxas FX usadas pela visualização em CVE e USD.'**
+  String get adminCurrencySettingsDescription;
+
+  /// No description provided for @adminCurrencySettingsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxas de conversão'**
+  String get adminCurrencySettingsHeadline;
+
+  /// No description provided for @adminCurrencySettingsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a configuração cambial.'**
+  String get adminCurrencySettingsLoadError;
+
+  /// No description provided for @adminCurrencySettingsMissingConfigWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.'**
+  String get adminCurrencySettingsMissingConfigWarning;
+
+  /// No description provided for @adminCurrencySettingsInvalidConfigWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.'**
+  String get adminCurrencySettingsInvalidConfigWarning;
+
+  /// No description provided for @adminCurrencySettingsCveToEurLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 CVE = X EUR'**
+  String get adminCurrencySettingsCveToEurLabel;
+
+  /// No description provided for @adminCurrencySettingsCveToUsdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 CVE = Y USD'**
+  String get adminCurrencySettingsCveToUsdLabel;
+
+  /// No description provided for @adminCurrencySettingsEurToCveHelperPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 EUR ≈'**
+  String get adminCurrencySettingsEurToCveHelperPrefix;
+
+  /// No description provided for @adminCurrencySettingsUsdToCveHelperPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 USD ≈'**
+  String get adminCurrencySettingsUsdToCveHelperPrefix;
+
+  /// No description provided for @adminCurrencySettingsLastUpdatedUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização indisponível.'**
+  String get adminCurrencySettingsLastUpdatedUnknown;
+
+  /// No description provided for @adminCurrencySettingsLastUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização: {dateLabel} por {updatedBy}'**
+  String adminCurrencySettingsLastUpdated(Object dateLabel, Object updatedBy);
+
+  /// No description provided for @adminCurrencySettingsValidationInvalid.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha valores numéricos válidos para as taxas.'**
+  String get adminCurrencySettingsValidationInvalid;
+
+  /// No description provided for @adminCurrencySettingsValidationRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As taxas devem ser positivas e menores que 1.'**
+  String get adminCurrencySettingsValidationRange;
+
+  /// No description provided for @adminCurrencySettingsValidationMissingAdmin.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível identificar o administrador autenticado.'**
+  String get adminCurrencySettingsValidationMissingAdmin;
+
+  /// No description provided for @adminCurrencySettingsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar taxas'**
+  String get adminCurrencySettingsSaveAction;
+
+  /// No description provided for @adminCurrencySettingsSaving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar...'**
+  String get adminCurrencySettingsSaving;
+
+  /// No description provided for @adminCurrencySettingsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxas cambiais guardadas com sucesso.'**
+  String get adminCurrencySettingsSaveSuccess;
+
+  /// No description provided for @adminCurrencySettingsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar as taxas cambiais.'**
+  String get adminCurrencySettingsSaveError;
 
   /// No description provided for @adminReportsTitle.
   ///
@@ -3215,6 +3591,90 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Ajuste preferências e mantenha a app pronta para si.'**
   String get settingsDescription;
+
+  /// No description provided for @settingsCurrencySectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Moeda de visualização'**
+  String get settingsCurrencySectionTitle;
+
+  /// No description provided for @settingsCurrencySectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha em que moeda pretende ver os valores na app.'**
+  String get settingsCurrencySectionDescription;
+
+  /// No description provided for @settingsCurrencyCve.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escudo cabo-verdiano (CVE)'**
+  String get settingsCurrencyCve;
+
+  /// No description provided for @settingsCurrencyEur.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Euro (€)'**
+  String get settingsCurrencyEur;
+
+  /// No description provided for @settingsCurrencyUsd.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dólar dos EUA (US\$)'**
+  String get settingsCurrencyUsd;
+
+  /// No description provided for @settingsLanguageSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Idioma'**
+  String get settingsLanguageSectionTitle;
+
+  /// No description provided for @settingsLanguageSectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.'**
+  String get settingsLanguageSectionDescription;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsLanguagePortuguesePortugal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Português (Portugal)'**
+  String get settingsLanguagePortuguesePortugal;
+
+  /// No description provided for @settingsLanguageSpanish.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Español'**
+  String get settingsLanguageSpanish;
+
+  /// No description provided for @settingsLanguageFollowingDevice.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A seguir o idioma do dispositivo: {language}.'**
+  String settingsLanguageFollowingDevice(Object language);
+
+  /// No description provided for @settingsLanguageManualOverride.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Idioma definido manualmente: {language}.'**
+  String settingsLanguageManualOverride(Object language);
+
+  /// No description provided for @settingsLanguageResetToDeviceAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Repor para idioma do dispositivo'**
+  String get settingsLanguageResetToDeviceAction;
+
+  /// No description provided for @settingsLanguageResetToDeviceDone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Idioma reposto para o do dispositivo.'**
+  String get settingsLanguageResetToDeviceDone;
 
   /// No description provided for @settingsAccountSection.
   ///
@@ -4401,6 +4861,12 @@ abstract class AppLocalizations {
   /// **'Ver eventos do dia'**
   String get driverDailyEventsAction;
 
+  /// No description provided for @driverDailyEventsActionPendingSemantics.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver eventos do dia, com pendentes'**
+  String get driverDailyEventsActionPendingSemantics;
+
   /// No description provided for @adminEventsTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -4434,14 +4900,68 @@ abstract class AppLocalizations {
   /// No description provided for @adminEventsTargetDriver.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Motorista específico'**
+  /// **'Motoristas específicos'**
   String get adminEventsTargetDriver;
 
   /// No description provided for @adminEventsDriverLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Selecionar motorista'**
+  /// **'Selecionar motoristas'**
   String get adminEventsDriverLabel;
+
+  /// No description provided for @adminEventsDriverPickerOpenAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher motoristas'**
+  String get adminEventsDriverPickerOpenAction;
+
+  /// No description provided for @adminEventsDriverPickerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar motoristas'**
+  String get adminEventsDriverPickerTitle;
+
+  /// No description provided for @adminEventsDriverPickerSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar motorista'**
+  String get adminEventsDriverPickerSearchLabel;
+
+  /// No description provided for @adminEventsDriverPickerSelectedCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionados: {selected}/{max}'**
+  String adminEventsDriverPickerSelectedCount(Object selected, Object max);
+
+  /// No description provided for @adminEventsDriverPickerNoResults.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas encontrados.'**
+  String get adminEventsDriverPickerNoResults;
+
+  /// No description provided for @adminEventsDriverPickerEmptyDrivers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motoristas disponíveis.'**
+  String get adminEventsDriverPickerEmptyDrivers;
+
+  /// No description provided for @adminEventsDriverPickerClearAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar'**
+  String get adminEventsDriverPickerClearAction;
+
+  /// No description provided for @adminEventsDriverPickerApplyAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar'**
+  String get adminEventsDriverPickerApplyAction;
+
+  /// No description provided for @adminEventsDriverPickerLimitExceeded.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pode selecionar no máximo {count} motoristas.'**
+  String adminEventsDriverPickerLimitExceeded(Object count);
 
   /// No description provided for @adminEventsTitleLabel.
   ///
@@ -5336,6 +5856,1008 @@ abstract class AppLocalizations {
   /// **'Atualizar estado'**
   String get driverPostChargeExtensionRefreshDriverStatusAction;
 
+  /// No description provided for @placeSelectionRecentFilter.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recentes'**
+  String get placeSelectionRecentFilter;
+
+  /// No description provided for @placeSelectionFavoritesFilter.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Favoritos'**
+  String get placeSelectionFavoritesFilter;
+
+  /// No description provided for @placeSelectionFavoritesEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem favoritos. Marque destinos com a estrela.'**
+  String get placeSelectionFavoritesEmptyMessage;
+
+  /// No description provided for @placeSelectionFavoriteAddAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar aos favoritos'**
+  String get placeSelectionFavoriteAddAction;
+
+  /// No description provided for @placeSelectionFavoriteRemoveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Remover dos favoritos'**
+  String get placeSelectionFavoriteRemoveAction;
+
+  /// No description provided for @listFiltersMoreAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais filtros'**
+  String get listFiltersMoreAction;
+
+  /// No description provided for @listFiltersClearAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar'**
+  String get listFiltersClearAction;
+
+  /// No description provided for @listFiltersApplyAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar'**
+  String get listFiltersApplyAction;
+
+  /// No description provided for @listFiltersSortNewest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais recentes'**
+  String get listFiltersSortNewest;
+
+  /// No description provided for @listFiltersSortOldest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais antigas'**
+  String get listFiltersSortOldest;
+
+  /// No description provided for @listFiltersSortNearest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais próximas'**
+  String get listFiltersSortNearest;
+
+  /// No description provided for @listFiltersSortAlphabetical.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A-Z'**
+  String get listFiltersSortAlphabetical;
+
+  /// No description provided for @listFiltersSortReverseAlphabetical.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Z-A'**
+  String get listFiltersSortReverseAlphabetical;
+
+  /// No description provided for @listFiltersSortHighestBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Maior saldo'**
+  String get listFiltersSortHighestBalance;
+
+  /// No description provided for @listFiltersSortLowestBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Menor saldo'**
+  String get listFiltersSortLowestBalance;
+
+  /// No description provided for @listFiltersDateRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Intervalo de datas'**
+  String get listFiltersDateRange;
+
+  /// No description provided for @listFiltersNoResultsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem resultados'**
+  String get listFiltersNoResultsTitle;
+
+  /// No description provided for @listFiltersNoResultsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste os filtros para encontrar resultados.'**
+  String get listFiltersNoResultsDescription;
+
+  /// No description provided for @listFiltersNoAdvancedFilters.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem filtros avançados ativos.'**
+  String get listFiltersNoAdvancedFilters;
+
+  /// No description provided for @listFiltersLoadMoreAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Carregar mais'**
+  String get listFiltersLoadMoreAction;
+
+  /// No description provided for @listFiltersSearchClientTripsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, destino ou motorista'**
+  String get listFiltersSearchClientTripsHint;
+
+  /// No description provided for @listFiltersSearchDriverTripsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, cliente ou percurso'**
+  String get listFiltersSearchDriverTripsHint;
+
+  /// No description provided for @listFiltersSearchManagerTripsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, cliente, motorista ou percurso'**
+  String get listFiltersSearchManagerTripsHint;
+
+  /// No description provided for @listFiltersSearchReservationsHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por reserva, destino ou série'**
+  String get listFiltersSearchReservationsHint;
+
+  /// No description provided for @listFiltersSearchAdminUsersHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por nome, email, telefone ou ID'**
+  String get listFiltersSearchAdminUsersHint;
+
+  /// No description provided for @listFiltersSearchAdminFleetHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por matrícula, modelo ou motorista'**
+  String get listFiltersSearchAdminFleetHint;
+
+  /// No description provided for @listFiltersSearchAdminBalancesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por cliente, telefone, email ou ID'**
+  String get listFiltersSearchAdminBalancesHint;
+
+  /// No description provided for @listFiltersScopeAll.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todas'**
+  String get listFiltersScopeAll;
+
+  /// No description provided for @listFiltersScopeUpcoming.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Próximas'**
+  String get listFiltersScopeUpcoming;
+
+  /// No description provided for @listFiltersScopePast.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Passadas'**
+  String get listFiltersScopePast;
+
+  /// No description provided for @listFiltersClearDateRangeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Limpar intervalo'**
+  String get listFiltersClearDateRangeAction;
+
+  /// No description provided for @listFiltersStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado'**
+  String get listFiltersStatusLabel;
+
+  /// No description provided for @listFiltersAssignmentLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuição'**
+  String get listFiltersAssignmentLabel;
+
+  /// No description provided for @listFiltersAssignmentAssigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Com atribuição'**
+  String get listFiltersAssignmentAssigned;
+
+  /// No description provided for @listFiltersAssignmentUnassigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem atribuição'**
+  String get listFiltersAssignmentUnassigned;
+
+  /// No description provided for @listFiltersDebtNegative.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo negativo'**
+  String get listFiltersDebtNegative;
+
+  /// No description provided for @listFiltersDebtOverLimit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'No limite'**
+  String get listFiltersDebtOverLimit;
+
+  /// No description provided for @listFiltersWeekdayLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dia da semana'**
+  String get listFiltersWeekdayLabel;
+
+  /// No description provided for @adminReportsSortHighestCost.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Maior custo'**
+  String get adminReportsSortHighestCost;
+
+  /// No description provided for @adminReportsSortMostTrips.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mais viagens'**
+  String get adminReportsSortMostTrips;
+
+  /// No description provided for @adminReportsSortLongestDuration.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Maior duração'**
+  String get adminReportsSortLongestDuration;
+
+  /// No description provided for @adminReportsSortAlphabetical.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ordem alfabética'**
+  String get adminReportsSortAlphabetical;
+
+  /// No description provided for @identityReferenceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência'**
+  String get identityReferenceLabel;
+
+  /// No description provided for @tripParticipantsSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Participantes'**
+  String get tripParticipantsSectionTitle;
+
+  /// No description provided for @tripParticipantClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get tripParticipantClientLabel;
+
+  /// No description provided for @tripParticipantDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get tripParticipantDriverLabel;
+
+  /// No description provided for @tripParticipantVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura'**
+  String get tripParticipantVehicleLabel;
+
+  /// No description provided for @technicalDetailsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes técnicos'**
+  String get technicalDetailsTitle;
+
+  /// No description provided for @technicalDetailsCopyTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Copiar'**
+  String get technicalDetailsCopyTooltip;
+
+  /// No description provided for @technicalDetailsCopiedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor copiado.'**
+  String get technicalDetailsCopiedMessage;
+
+  /// No description provided for @technicalDetailsTripIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Trip ID'**
+  String get technicalDetailsTripIdLabel;
+
+  /// No description provided for @technicalDetailsClientIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Client ID'**
+  String get technicalDetailsClientIdLabel;
+
+  /// No description provided for @technicalDetailsDriverIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Driver ID'**
+  String get technicalDetailsDriverIdLabel;
+
+  /// No description provided for @technicalDetailsVehicleIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vehicle ID'**
+  String get technicalDetailsVehicleIdLabel;
+
+  /// No description provided for @technicalDetailsUpdatedByLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado por'**
+  String get technicalDetailsUpdatedByLabel;
+
+  /// No description provided for @technicalDetailsAuditEntryIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Audit ID'**
+  String get technicalDetailsAuditEntryIdLabel;
+
+  /// No description provided for @technicalDetailsAdminIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Admin ID'**
+  String get technicalDetailsAdminIdLabel;
+
+  /// No description provided for @technicalDetailsAuditSubjectRawLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Subject bruto'**
+  String get technicalDetailsAuditSubjectRawLabel;
+
+  /// No description provided for @managerTripDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe operacional'**
+  String get managerTripDetailTitle;
+
+  /// No description provided for @managerTripTitleFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get managerTripTitleFallback;
+
+  /// No description provided for @managerTripStatusUpdatedAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado atualizado'**
+  String get managerTripStatusUpdatedAtLabel;
+
+  /// No description provided for @managerSupportStatusFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado de suporte'**
+  String get managerSupportStatusFieldLabel;
+
+  /// No description provided for @managerSupportStatusFieldRequired.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um estado de suporte.'**
+  String get managerSupportStatusFieldRequired;
+
+  /// No description provided for @managerSupportStatusOpen.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aberto'**
+  String get managerSupportStatusOpen;
+
+  /// No description provided for @managerSupportStatusInAnalysis.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em análise'**
+  String get managerSupportStatusInAnalysis;
+
+  /// No description provided for @managerSupportStatusWaitingClient.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A aguardar cliente'**
+  String get managerSupportStatusWaitingClient;
+
+  /// No description provided for @managerSupportStatusResolved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolvido'**
+  String get managerSupportStatusResolved;
+
+  /// No description provided for @managerSupportStatusEscalated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escalado'**
+  String get managerSupportStatusEscalated;
+
+  /// No description provided for @managerSupportStatusNotDefined.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não definido'**
+  String get managerSupportStatusNotDefined;
+
+  /// No description provided for @managerSupportStatusLegacy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Legacy: {rawValue}'**
+  String managerSupportStatusLegacy(Object rawValue);
+
+  /// No description provided for @managerSupportStatusLegacyNeedsSelection.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor legado \"{rawValue}\" fora da política. Selecione um estado válido para guardar.'**
+  String managerSupportStatusLegacyNeedsSelection(Object rawValue);
+
+  /// No description provided for @managerSupportCancelNotAvailableInCurrentState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelamento indisponível no estado atual.'**
+  String get managerSupportCancelNotAvailableInCurrentState;
+
+  /// No description provided for @adminAuditSubjectTripLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get adminAuditSubjectTripLabel;
+
+  /// No description provided for @adminAuditSubjectClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminAuditSubjectClientLabel;
+
+  /// No description provided for @adminAuditSubjectTariffLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifário'**
+  String get adminAuditSubjectTariffLabel;
+
+  /// No description provided for @settingsChangePasswordAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Mudar palavra-passe'**
+  String get settingsChangePasswordAction;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirme a palavra-passe atual e defina uma nova palavra-passe segura.'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @changePasswordCurrentPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe atual'**
+  String get changePasswordCurrentPasswordLabel;
+
+  /// No description provided for @changePasswordNewPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova palavra-passe'**
+  String get changePasswordNewPasswordLabel;
+
+  /// No description provided for @changePasswordConfirmPasswordLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar nova palavra-passe'**
+  String get changePasswordConfirmPasswordLabel;
+
+  /// No description provided for @changePasswordSubmitAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar nova palavra-passe'**
+  String get changePasswordSubmitAction;
+
+  /// No description provided for @changePasswordLoading.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar…'**
+  String get changePasswordLoading;
+
+  /// No description provided for @changePasswordSuccessMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Palavra-passe atualizada com sucesso.'**
+  String get changePasswordSuccessMessage;
+
+  /// No description provided for @changePasswordMissingFieldsError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha todos os campos obrigatórios.'**
+  String get changePasswordMissingFieldsError;
+
+  /// No description provided for @changePasswordMinLengthError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A nova palavra-passe deve ter pelo menos {minLength} caracteres.'**
+  String changePasswordMinLengthError(int minLength);
+
+  /// No description provided for @changePasswordMismatchError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A confirmação da palavra-passe não coincide.'**
+  String get changePasswordMismatchError;
+
+  /// No description provided for @changePasswordWrongCurrentPasswordError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A palavra-passe atual está incorreta.'**
+  String get changePasswordWrongCurrentPasswordError;
+
+  /// No description provided for @changePasswordWeakPasswordError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A nova palavra-passe não cumpre a política de segurança.'**
+  String get changePasswordWeakPasswordError;
+
+  /// No description provided for @changePasswordRequiresRecentLoginError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Para continuar, confirme novamente a palavra-passe atual.'**
+  String get changePasswordRequiresRecentLoginError;
+
+  /// No description provided for @changePasswordProviderUnsupportedError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Esta conta não suporta alteração de palavra-passe neste fluxo.'**
+  String get changePasswordProviderUnsupportedError;
+
+  /// No description provided for @changePasswordGenericError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível alterar a palavra-passe. Tente novamente.'**
+  String get changePasswordGenericError;
+
+  /// No description provided for @forgotPasswordConfirmTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar pedido de ajuda'**
+  String get forgotPasswordConfirmTitle;
+
+  /// No description provided for @forgotPasswordConfirmMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tem a certeza? Vamos notificar a equipa operacional.'**
+  String get forgotPasswordConfirmMessage;
+
+  /// No description provided for @forgotPasswordConfirmAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir ajuda'**
+  String get forgotPasswordConfirmAction;
+
+  /// No description provided for @forgotPasswordSubmitHelp.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedir ajuda'**
+  String get forgotPasswordSubmitHelp;
+
+  /// No description provided for @forgotPasswordLoadingHelp.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A enviar pedido…'**
+  String get forgotPasswordLoadingHelp;
+
+  /// No description provided for @forgotPasswordRequestSentSupportNoticeWithoutPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado. Dirija-se ao balcão para recuperar o acesso.'**
+  String get forgotPasswordRequestSentSupportNoticeWithoutPhone;
+
+  /// No description provided for @forgotPasswordRequestSentSupportNoticeWithPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido enviado. Dirija-se ao balcão ou contacte o número {supportPhone}.'**
+  String forgotPasswordRequestSentSupportNoticeWithPhone(Object supportPhone);
+
+  /// No description provided for @adminSupportRequestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos de password'**
+  String get adminSupportRequestsTitle;
+
+  /// No description provided for @adminSupportRequestsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Acompanhar pedidos operacionais de recuperação de acesso.'**
+  String get adminSupportRequestsDescription;
+
+  /// No description provided for @adminSupportSettingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contacto de suporte'**
+  String get adminSupportSettingsTitle;
+
+  /// No description provided for @adminSupportSettingsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.'**
+  String get adminSupportSettingsDescription;
+
+  /// No description provided for @adminSupportSettingsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração de contacto de suporte'**
+  String get adminSupportSettingsHeadline;
+
+  /// No description provided for @adminSupportSettingsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a configuração de suporte.'**
+  String get adminSupportSettingsLoadError;
+
+  /// No description provided for @adminSupportSettingsPhoneLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de suporte'**
+  String get adminSupportSettingsPhoneLabel;
+
+  /// No description provided for @adminSupportSettingsPhoneRequiredError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza o número de suporte.'**
+  String get adminSupportSettingsPhoneRequiredError;
+
+  /// No description provided for @adminSupportSettingsPhoneInvalidError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Introduza um número de telefone válido.'**
+  String get adminSupportSettingsPhoneInvalidError;
+
+  /// No description provided for @adminSupportSettingsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar número'**
+  String get adminSupportSettingsSaveAction;
+
+  /// No description provided for @adminSupportSettingsSaving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar…'**
+  String get adminSupportSettingsSaving;
+
+  /// No description provided for @adminSupportSettingsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de suporte atualizado com sucesso.'**
+  String get adminSupportSettingsSaveSuccess;
+
+  /// No description provided for @adminSupportSettingsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar o número de suporte.'**
+  String get adminSupportSettingsSaveError;
+
+  /// No description provided for @adminSupportSettingsMissingAdminError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível identificar o utilizador autenticado para guardar a configuração.'**
+  String get adminSupportSettingsMissingAdminError;
+
+  /// No description provided for @adminSupportSettingsLastUpdatedUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização indisponível.'**
+  String get adminSupportSettingsLastUpdatedUnknown;
+
+  /// No description provided for @adminSupportSettingsLastUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização: {updatedAt} por {updatedBy}.'**
+  String adminSupportSettingsLastUpdated(Object updatedAt, Object updatedBy);
+
+  /// No description provided for @supportRequestsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedidos de recuperação de password'**
+  String get supportRequestsTitle;
+
+  /// No description provided for @supportRequestsEmptyState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem pedidos de recuperação pendentes.'**
+  String get supportRequestsEmptyState;
+
+  /// No description provided for @supportRequestsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os pedidos de recuperação.'**
+  String get supportRequestsLoadError;
+
+  /// No description provided for @supportRequestsResolveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcar como resolvido'**
+  String get supportRequestsResolveAction;
+
+  /// No description provided for @supportRequestsResolving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A resolver…'**
+  String get supportRequestsResolving;
+
+  /// No description provided for @supportRequestsResolveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido marcado como resolvido.'**
+  String get supportRequestsResolveSuccess;
+
+  /// No description provided for @supportRequestsResolveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível resolver o pedido.'**
+  String get supportRequestsResolveError;
+
+  /// No description provided for @supportRequestsStatusOpen.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aberto'**
+  String get supportRequestsStatusOpen;
+
+  /// No description provided for @supportRequestsStatusResolved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolvido'**
+  String get supportRequestsStatusResolved;
+
+  /// No description provided for @supportRequestsStatusUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado desconhecido'**
+  String get supportRequestsStatusUnknown;
+
+  /// No description provided for @supportRequestsUnknownUser.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Utilizador sem identificação'**
+  String get supportRequestsUnknownUser;
+
+  /// No description provided for @supportRequestsUnknownRole.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Papel desconhecido'**
+  String get supportRequestsUnknownRole;
+
+  /// No description provided for @supportRequestsUnknownDate.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data indisponível'**
+  String get supportRequestsUnknownDate;
+
+  /// No description provided for @supportRequestsReference.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência {value}'**
+  String supportRequestsReference(Object value);
+
+  /// No description provided for @supportRequestsCardSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{role} · pedido em {requestedAt}'**
+  String supportRequestsCardSubtitle(Object role, Object requestedAt);
+
+  /// No description provided for @adminUsersPasswordHelpOpenLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido de password'**
+  String get adminUsersPasswordHelpOpenLabel;
+
+  /// No description provided for @adminUsersPasswordHelpResolvedLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pedido resolvido'**
+  String get adminUsersPasswordHelpResolvedLabel;
+
+  /// No description provided for @adminStatusMissingConfigSupportPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Número de suporte não configurado'**
+  String get adminStatusMissingConfigSupportPhone;
+
+  /// No description provided for @adminStatusMissingConfigCtaSupportPhone.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurar contacto de suporte'**
+  String get adminStatusMissingConfigCtaSupportPhone;
+
+  /// No description provided for @managerNoPermissionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem acesso ao módulo'**
+  String get managerNoPermissionTitle;
+
+  /// No description provided for @managerNoPermissionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não tem permissões para aceder a esta área. Atualize as permissões ou contacte um administrador.'**
+  String get managerNoPermissionDescription;
+
+  /// No description provided for @managerPermissionsRefreshAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizar permissões'**
+  String get managerPermissionsRefreshAction;
+
+  /// No description provided for @managerPermissionsUnconfiguredDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As permissões deste manager ainda não foram configuradas. Peça ao administrador para aplicar um preset e volte a atualizar.'**
+  String get managerPermissionsUnconfiguredDescription;
+
+  /// No description provided for @adminManagerPermissionsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permissões de managers'**
+  String get adminManagerPermissionsTitle;
+
+  /// No description provided for @adminManagerPermissionsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina, por manager, os módulos e ações operacionais permitidos.'**
+  String get adminManagerPermissionsDescription;
+
+  /// No description provided for @adminManagerPermissionsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração operacional de permissões'**
+  String get adminManagerPermissionsHeadline;
+
+  /// No description provided for @adminManagerPermissionsEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem managers disponíveis para configuração.'**
+  String get adminManagerPermissionsEmpty;
+
+  /// No description provided for @adminManagerPermissionsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os managers para configuração de permissões.'**
+  String get adminManagerPermissionsLoadError;
+
+  /// No description provided for @adminManagerPermissionsNeverUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nunca atualizado'**
+  String get adminManagerPermissionsNeverUpdated;
+
+  /// No description provided for @adminManagerPermissionsUnknownActor.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'ator desconhecido'**
+  String get adminManagerPermissionsUnknownActor;
+
+  /// No description provided for @adminManagerPermissionsUpdatedBy.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado em {updatedAt} por {updatedBy}'**
+  String adminManagerPermissionsUpdatedBy(Object updatedAt, Object updatedBy);
+
+  /// No description provided for @adminManagerPermissionsPresetReadOnly.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar preset leitura'**
+  String get adminManagerPermissionsPresetReadOnly;
+
+  /// No description provided for @adminManagerPermissionsPresetOperational.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar preset operacional'**
+  String get adminManagerPermissionsPresetOperational;
+
+  /// No description provided for @adminManagerPermissionsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar permissões'**
+  String get adminManagerPermissionsSaveAction;
+
+  /// No description provided for @adminManagerPermissionsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permissões do manager atualizadas com sucesso.'**
+  String get adminManagerPermissionsSaveSuccess;
+
+  /// No description provided for @adminManagerPermissionsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar as permissões do manager.'**
+  String get adminManagerPermissionsSaveError;
+
+  /// No description provided for @adminManagerPermissionsBulkApplied.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preset operacional aplicado aos managers não configurados.'**
+  String get adminManagerPermissionsBulkApplied;
+
+  /// No description provided for @adminManagerPermissionsConfigured.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configurado'**
+  String get adminManagerPermissionsConfigured;
+
+  /// No description provided for @adminManagerPermissionsUnconfigured.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não configurado'**
+  String get adminManagerPermissionsUnconfigured;
+
+  /// No description provided for @adminManagerPermissionsUnconfiguredCount.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{count} manager(s) sem configuração de permissões.'**
+  String adminManagerPermissionsUnconfiguredCount(Object count);
+
+  /// No description provided for @adminManagerPermissionsApplyOperationalToPending.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aplicar preset operacional aos não configurados'**
+  String get adminManagerPermissionsApplyOperationalToPending;
+
+  /// No description provided for @managerPermissionViewTrips.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver viagens'**
+  String get managerPermissionViewTrips;
+
+  /// No description provided for @managerPermissionViewReports.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver relatórios'**
+  String get managerPermissionViewReports;
+
+  /// No description provided for @managerPermissionViewAudit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver auditoria'**
+  String get managerPermissionViewAudit;
+
+  /// No description provided for @managerPermissionViewDrivers.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver motoristas'**
+  String get managerPermissionViewDrivers;
+
+  /// No description provided for @managerPermissionViewClients.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver clientes'**
+  String get managerPermissionViewClients;
+
+  /// No description provided for @managerPermissionViewSupportRequests.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver pedidos de suporte'**
+  String get managerPermissionViewSupportRequests;
+
+  /// No description provided for @managerPermissionCancelTripBySupport.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar viagem por suporte'**
+  String get managerPermissionCancelTripBySupport;
+
+  /// No description provided for @managerPermissionUpdateTripSupport.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizar suporte da viagem'**
+  String get managerPermissionUpdateTripSupport;
+
+  /// No description provided for @managerPermissionResolvePasswordHelpRequest.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolver pedidos de password'**
+  String get managerPermissionResolvePasswordHelpRequest;
+
+  /// No description provided for @managerPermissionManageEvents.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gerir eventos'**
+  String get managerPermissionManageEvents;
+
+  /// No description provided for @managerPermissionAssignVehicleToDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuir viatura'**
+  String get managerPermissionAssignVehicleToDriver;
+
+  /// No description provided for @managerPermissionEditDriverStatus.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar estado do motorista'**
+  String get managerPermissionEditDriverStatus;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:
@@ -5354,7 +6876,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['pt'].contains(locale.languageCode);
+      <String>['en', 'es', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -5375,6 +6897,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
     case 'pt':
       return AppLocalizationsPt();
   }

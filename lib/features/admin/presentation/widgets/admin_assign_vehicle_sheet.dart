@@ -110,6 +110,11 @@ class _VehicleOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final statusLabel = vehicle.isActive
+        ? l10n.adminFleetActiveLabel
+        : l10n.adminFleetInactiveLabel;
+    final statusColor = vehicle.isActive ? AppColors.success : AppColors.error;
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -124,7 +129,10 @@ class _VehicleOption extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _VehicleThumbnail(vehicle: vehicle),
+              const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,6 +146,37 @@ class _VehicleOption extends StatelessWidget {
                       vehicle.model,
                       style: AppTypography.bodySmall,
                     ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s8,
+                        vertical: AppSpacing.s4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppSpacing.s8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            vehicle.isActive
+                                ? Icons.check_circle_outline
+                                : Icons.block_outlined,
+                            size: 14,
+                            color: statusColor,
+                          ),
+                          const SizedBox(width: AppSpacing.s4),
+                          Text(
+                            statusLabel,
+                            style: AppTypography.caption.copyWith(
+                              color: statusColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -149,6 +188,46 @@ class _VehicleOption extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _VehicleThumbnail extends StatelessWidget {
+  const _VehicleThumbnail({required this.vehicle});
+
+  final Vehicle vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPhoto = vehicle.photoUrl?.trim().isNotEmpty ?? false;
+    if (hasPhoto) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        child: Image.network(
+          vehicle.photoUrl!.trim(),
+          width: AppSpacing.s48,
+          height: AppSpacing.s48,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _fallback(),
+        ),
+      );
+    }
+    return _fallback();
+  }
+
+  Widget _fallback() {
+    return Container(
+      width: AppSpacing.s48,
+      height: AppSpacing.s48,
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.s8),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: const Icon(
+        Icons.directions_car_outlined,
+        color: AppColors.icon,
       ),
     );
   }

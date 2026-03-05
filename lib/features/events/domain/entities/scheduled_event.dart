@@ -11,14 +11,14 @@ class ScheduledEvent {
     required this.reminderOffsetsMinutes,
     required this.createdByAdminId,
     required this.status,
-    this.targetId,
+    this.targetIds,
     this.createdAt,
     this.updatedAt,
   });
 
   final String id;
   final ScheduledEventTargetType targetType;
-  final String? targetId;
+  final List<String>? targetIds;
   final String title;
   final String message;
   final DateTime scheduledAt;

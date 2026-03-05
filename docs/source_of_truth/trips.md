@@ -30,6 +30,7 @@
 ## Regra de viagem ativa por papel
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- No `driverHome`, o atalho `Eventos do dia` mostra badge vermelha sem número quando existirem eventos/reservas pendentes de hoje (`scheduledAt >= now`).
 - Esta interpretação é de domínio e não altera transições do state machine backend.
 
 ## Política de minimização de writes em `trips/{tripId}`
@@ -44,14 +45,48 @@
 ## Política de paginação de listas de viagens
 - Queries de histórico (`cliente`, `motorista`, `operacional`) usam cursor sem offsets.
 - Page size canónico: `20`.
-- Ordenação preservada: `createdAt desc`.
+- Ordenação canónica suportada: `createdAt desc` (default) e `createdAt asc`.
 - Cursor de paginação é aplicado com `startAfterDocument(lastDoc)` no repositório de dados.
+
+## Filtros, pesquisa e ordenação (Fase 1)
+- Padrão UX único nas listas de viagens:
+  - barra superior com pesquisa textual, chips rápidos e menu de ordenação;
+  - filtros avançados em bottom sheet (`Mais filtros`) com ações `Limpar` e `Aplicar`.
+- Estratégia híbrida:
+  - Firestore aplica filtros indexáveis (`status`, `dateRange`, `orderBy(createdAt)`).
+  - Pesquisa textual (`tripId`, nomes e moradas) é local sobre o dataset carregado.
+- Persistência de estado de filtros:
+  - `clientTrips`: persistido localmente.
+  - `driverTrips`: persistido localmente.
+  - `managerTrips`: apenas sessão (sem persistência nesta fase).
+- Estados vazios:
+  - sem dados;
+  - sem resultados para filtros ativos.
 
 ## Sugestões de destino no pedido imediato
 - Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
+- O painel de seleção inclui filtro leve em sessão:
+  - `Recentes` (lista original);
+  - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).
+
+## Trip Preview do pedido imediato
+- O ecrã de pré-visualização mostra sempre, sem expansão:
+  - total estimado;
+  - distância estimada;
+  - duração estimada;
+  - horário de referência do cálculo (`Hoje, HH:mm` ou `dd/MM, HH:mm`);
+  - badge de multiplicador quando existe regra ativa.
+- O breakdown completo do preço é exibido numa secção expandível `Ver detalhe do preço`.
+- O objetivo é progressive disclosure: manter o ecrã limpo em mobile sem perder transparência de cálculo.
+- O cálculo do preview usa `referenceAt = now()` no momento de avaliação do tarifário/multiplicador.
+- Staleness:
+  - após `120s`, a estimativa é marcada como desatualizada;
+  - a UI mostra `Atualizado há X min` e ação manual `Recalcular`;
+  - não existe recálculo automático em background.
+- Escopo atual: apenas pedido imediato. No fluxo de reserva, o rótulo de referência deve evoluir para `Agendado para` usando o timestamp agendado.
 
 ## Repetição rápida de pedido
 - Quando o cliente decide cancelar no ecrã de viagem atual, a confirmação inclui a ação `Cancelar e pedir novamente`.
@@ -161,9 +196,47 @@
 - A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
 - Quando a viagem entra em `NO_DRIVERS_AVAILABLE`, a UI operacional de `manager` deve exibir `unfulfilledReason` em formato legível (pt-PT) com código técnico visível para diagnóstico.
 
+## Identidade operacional human-friendly
+- Ecrãs operacionais não devem expor IDs técnicos por defeito (`tripId`, `clientId`, `driverId`, `vehicleId`).
+- A UI deve priorizar identidade legível:
+  - pessoas: `displayName`/`name` -> `email` -> `phone`;
+  - viatura: `plate` -> `model`/tipo.
+- Quando dados legíveis faltarem, usar fallback determinístico `Referência ABCD...WXYZ`.
+- IDs completos ficam restritos à secção colapsável `Detalhes técnicos` com ação de copiar.
+- Nesta entrega a política é `snapshot-only`: identidade é resolvida apenas com dados já presentes no snapshot da viagem, sem lookups adicionais.
+
 ## Timeline do cliente
 - A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
 - Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
+
+## Validação de inputs operacionais (UI)
+- Cancelamento por motorista e sobretaxa manual usam validação inline com submit bloqueado até valores válidos.
+- Inputs monetários operacionais aceitam `,` e `.` no teclado e convertem para minor units sem `double`.
+- Ecrã operacional de manager valida `supportStatus`, `supportNote` e motivo de cancelamento com foco no primeiro erro no submit.
+- `supportStatus` está fechado em enum (persistido como código string):
+  - `open`
+  - `in_analysis`
+  - `waiting_client`
+  - `resolved`
+  - `escalated`
+- Valores legacy de `supportStatus` fora da política são legíveis, mas exigem seleção válida do enum antes de guardar.
+- Cancelamento por suporte (manager/admin com `actor=support`) é permitido apenas até `DRIVER_ARRIVED`:
+  - permitidos: `REQUESTED`, `DRIVER_ASSIGNED_WAITING_ACCEPTANCE`, `DRIVER_ACCEPTED`, `DRIVER_DECLINED`, `DRIVER_EN_ROUTE`, `DRIVER_ARRIVED`;
+  - bloqueados: `IN_TRIP`, `ARRIVED_DESTINATION`, `EXTENSION_WINDOW`, `COMPLETED`, `CHARGE_APPLIED`, `CANCELLED_BY_CLIENT`, `CANCELLED_BY_DRIVER`, `NO_SHOW`, `NO_DRIVERS_AVAILABLE`.
+- O bloqueio de cancelamento por suporte é aplicado em duas camadas:
+  - UI (botão indisponível e mensagem explícita);
+  - callable backend (`failed-precondition` com `reason=cannot_cancel_after_trip_started`).
+
+## Estado operacional no gestor (chips)
+- Lista e detalhe operacional do gestor usam chip com:
+  - label textual (obrigatório para acessibilidade);
+  - ícone semântico por categoria;
+  - cor de foreground/background com contraste.
+- Semântica de cor:
+  - sucesso (verde): `COMPLETED`, `CHARGE_APPLIED`;
+  - erro (vermelho): `CANCELLED_BY_CLIENT`, `CANCELLED_BY_DRIVER`, `NO_SHOW`;
+  - warning (laranja): `NO_DRIVERS_AVAILABLE`;
+  - ativo/info (azul): restantes estados operacionais ativos.
 
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`

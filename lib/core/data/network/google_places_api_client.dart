@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
+import '../../localization/app_locale_runtime.dart';
+
 class GooglePlacesApiClient {
   GooglePlacesApiClient(this._client, this._apiKey);
 
@@ -11,15 +13,16 @@ class GooglePlacesApiClient {
 
   Future<Map<String, dynamic>> fetchAutocomplete(
     String query, {
-    String language = 'pt-PT',
+    String? language,
   }) async {
+    final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/place/autocomplete/json',
       <String, String>{
         'input': query,
         'key': _apiKey,
-        'language': language,
+        'language': effectiveLanguage,
       },
     );
     developer.log(
@@ -48,8 +51,9 @@ class GooglePlacesApiClient {
 
   Future<Map<String, dynamic>> fetchPlaceDetails(
     String placeId, {
-    String language = 'pt-PT',
+    String? language,
   }) async {
+    final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/place/details/json',
@@ -57,7 +61,7 @@ class GooglePlacesApiClient {
         'place_id': placeId,
         'fields': 'geometry,formatted_address',
         'key': _apiKey,
-        'language': language,
+        'language': effectiveLanguage,
       },
     );
     developer.log(
@@ -87,15 +91,16 @@ class GooglePlacesApiClient {
   Future<Map<String, dynamic>> fetchReverseGeocode({
     required double latitude,
     required double longitude,
-    String language = 'pt-PT',
+    String? language,
   }) async {
+    final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/geocode/json',
       <String, String>{
         'latlng': '$latitude,$longitude',
         'key': _apiKey,
-        'language': language,
+        'language': effectiveLanguage,
       },
     );
     developer.log(

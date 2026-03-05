@@ -7,6 +7,7 @@ import '../entities/admin_user_update.dart';
 abstract class AdminUsersRepository {
   Stream<List<AdminUser>> watchUsers();
   Stream<List<AdminUser>> watchDriverUsers();
+  Stream<List<AdminUser>> watchClientUsers();
   Future<String> createUser(AdminUserDraft draft);
   Future<void> updateUser(AdminUserUpdate update);
   Future<void> deleteUser(String userId);

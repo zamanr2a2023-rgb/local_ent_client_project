@@ -50,6 +50,21 @@
 - Antes de escrever, o cliente vê até `3` destinos recentes provenientes de viagens `completed`.
 - A lista não repete destinos com a mesma morada normalizada.
 - Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
+- O painel de seleção permite alternar entre `Recentes` e `Favoritos` (favoritos locais marcados na sessão).
+
+## Validação de inputs (UI)
+- Formulário de reserva usa validação inline e submit bloqueado quando inválido.
+- Em recorrência ativa, `name` da série é obrigatório (`trim`) com limites práticos de comprimento.
+- No submit, o foco desloca para o primeiro campo inválido.
+
+## Lista de reservas do cliente (Fase 1)
+- Padrão UX de filtros:
+  - barra superior com pesquisa textual, chips rápidos (`Todas`, `Próximas`, `Passadas`) e ordenação;
+  - filtros avançados em bottom sheet (`status`, `dia da semana`, `intervalo de datas`).
+- Estratégia híbrida:
+  - Firestore aplica `clientId`, `status`, `scheduledAt range` e ordenação `scheduledAt asc|desc`.
+  - pesquisa textual e filtro por `weekday` são aplicados localmente.
+- Persistência local do estado de filtros ativa para `clientReservations`.
 
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
@@ -59,7 +74,8 @@
   - frequência inicial suportada: semanal;
   - limite máximo de horizonte: `90 dias`;
   - `daysOfWeek` dentro de `1..7`;
-  - offsets de reminder canónicos: `1..180`, únicos, descendentes, máximo `5`, fallback `[30]`.
+  - offsets de reminder canónicos em escrita: `1..60`, únicos, descendentes, máximo `5`, fallback `[30]`;
+  - dados legacy com offsets `>60` continuam legíveis para runtime, mas bloqueiam nova gravação até correção.
 
 ## Regras de autorização
 - Cliente gere as próprias reservas.

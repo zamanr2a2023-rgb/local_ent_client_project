@@ -31,6 +31,7 @@ const adminFunctions = buildAdminFunctions({
   firestore,
   realtimeDb,
   auth,
+  messaging,
 });
 
 const driversFunctions = buildDriversFunctions({
@@ -63,6 +64,10 @@ export const updateRecurringReservationSeries =
 export const cancelRecurringReservationSeries =
   tripsFunctions.cancelRecurringReservationSeries;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
+export const setManagerPermissions = adminFunctions.setManagerPermissions;
+export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
+export const resolvePasswordHelpRequest =
+  adminFunctions.resolvePasswordHelpRequest;
 export const syncPublicTariffFromAdmin = adminFunctions.syncPublicTariffFromAdmin;
 export const assignDriverOnTripCreation = tripsFunctions.assignDriverOnTripCreation;
 export const syncDriverVehicleAssignment = driversFunctions.syncDriverVehicleAssignment;

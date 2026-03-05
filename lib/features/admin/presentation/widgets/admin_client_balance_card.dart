@@ -21,9 +21,14 @@ class AdminClientBalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final currency = euroCurrencyFormatter.forLocale(locale);
-    final formattedBalance = currency.format(summary.balanceAmount);
-    final formattedLimit = currency.format(summary.debtLimitAmount);
+    final formattedBalance = euroCurrencyFormatter.formatMoney(
+      summary.balance,
+      locale: locale,
+    );
+    final formattedLimit = euroCurrencyFormatter.formatMoney(
+      summary.debtLimit,
+      locale: locale,
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),

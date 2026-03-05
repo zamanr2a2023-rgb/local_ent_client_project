@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/domain/services/short_reference_formatter.dart';
 import '../../domain/entities/report_trip_query.dart';
 import '../models/report_trip_page.dart';
 import '../models/report_trip_record.dart';
@@ -12,6 +13,8 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
   ReportsFirestoreDataSource(this._firestoreService);
 
   final FirestoreService _firestoreService;
+  static const ShortReferenceFormatter _shortReferenceFormatter =
+      ShortReferenceFormatter();
 
   static const List<String> _completedStatuses = [
     'COMPLETED',
@@ -20,23 +23,35 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
 
   @override
   Future<ReportTripPage> fetchTripRecords(ReportTripQuery query) async {
+    final fieldPath = _dateFieldPath(query.dateField);
+    final fromInclusive = query.dateRange.start;
+    final toExclusive = _toExclusiveRangeEnd(query.dateRange.end);
     developer.log(
-      'A carregar viagens concluídas para relatórios entre ${query.dateRange.start} e ${query.dateRange.end}.',
+      'A carregar viagens concluídas para relatórios com dateField=$fieldPath, fromInclusive=$fromInclusive e toExclusive=$toExclusive.',
       name: 'ReportsFirestoreDataSource',
     );
+    if (!toExclusive.isAfter(fromInclusive)) {
+      developer.log(
+        'CRITICAL: intervalo inválido na query de relatórios. fromInclusive=$fromInclusive, toExclusive=$toExclusive.',
+        name: 'ReportsFirestoreDataSource',
+      );
+      return const ReportTripPage(
+        records: <ReportTripRecord>[],
+        nextCursor: null,
+      );
+    }
     final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
-        final fieldPath = _dateFieldPath(query.dateField);
         var firestoreQuery = collection
             .where('status', whereIn: _completedStatuses)
             .where(
               fieldPath,
-              isGreaterThanOrEqualTo: query.dateRange.start,
+              isGreaterThanOrEqualTo: fromInclusive,
             )
             .where(
               fieldPath,
-              isLessThanOrEqualTo: query.dateRange.end,
+              isLessThan: toExclusive,
             )
             .orderBy(fieldPath)
             .orderBy(FieldPath.documentId)
@@ -58,7 +73,7 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
         .map((doc) => _TripReportSnapshot.fromJson(doc.data(), doc.id))
         .toList();
     developer.log(
-      'Viagens concluídas recebidas: ${trips.length}.',
+      'Viagens concluídas recebidas: ${trips.length}. dateField=$fieldPath.',
       name: 'ReportsFirestoreDataSource',
     );
     if (trips.isEmpty) {
@@ -68,31 +83,16 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
       );
     }
 
-    final clientIds = <String>{};
-    final driverIds = <String>{};
-    final vehicleIds = <String>{};
-    for (final trip in trips) {
-      if (trip.clientId.isNotEmpty) {
-        clientIds.add(trip.clientId);
-      }
-      if (trip.driverId != null && trip.driverId!.isNotEmpty) {
-        driverIds.add(trip.driverId!);
-      }
-      if (trip.vehicleId != null && trip.vehicleId!.isNotEmpty) {
-        vehicleIds.add(trip.vehicleId!);
-      }
-    }
+    var clientFallbackCount = 0;
+    var driverFallbackCount = 0;
+    var vehicleFallbackCount = 0;
 
-    final clientNames = await _fetchUserNames(clientIds);
-    final driverNames = await _fetchUserNames(driverIds);
-    final vehicleNames = await _fetchVehicleNames(vehicleIds);
-
-    final missingStartedAt = trips
-        .where((trip) => trip.startedAt == null)
+    final missingCompletedAt = trips
+        .where((trip) => trip.completedAt == null)
         .length;
-    if (missingStartedAt > 0) {
+    if (missingCompletedAt > 0) {
       developer.log(
-        'CRITICAL: $missingStartedAt viagens concluídas sem horário de início.',
+        'CRITICAL: $missingCompletedAt viagens concluídas sem completedAt durante geração de relatório.',
         name: 'ReportsFirestoreDataSource',
       );
     }
@@ -102,25 +102,38 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
           (trip) => ReportTripRecord(
             id: trip.id,
             clientName: _resolveName(
-              clientNames,
-              trip.clientId,
+              id: trip.clientId,
+              fallbackName: trip.clientNameHint,
+              onFallback: () => clientFallbackCount += 1,
             ),
             driverName: _resolveName(
-              driverNames,
-              trip.driverId,
+              id: trip.driverId,
+              fallbackName: trip.driverNameHint,
+              onFallback: () => driverFallbackCount += 1,
             ),
             vehicleName: _resolveName(
-              vehicleNames,
-              trip.vehicleId,
+              id: trip.vehicleId,
+              fallbackName: trip.vehicleNameHint,
+              onFallback: () => vehicleFallbackCount += 1,
             ),
             startedAt: _resolveStartedAt(trip),
             duration: _resolveDuration(trip),
             distanceKm: _resolveDistance(trip),
-            totalCost: _resolveTotalCost(trip),
-            totalDebt: _resolveTotalDebt(trip),
+            totalCostMinor: _resolveTotalCostMinor(trip),
+            totalDebtMinor: _resolveTotalDebtMinor(trip),
           ),
         )
         .toList();
+    if (clientFallbackCount > 0 ||
+        driverFallbackCount > 0 ||
+        vehicleFallbackCount > 0) {
+      developer.log(
+        'CRITICAL: fallback de identidade aplicado em relatórios '
+        '(client=$clientFallbackCount, driver=$driverFallbackCount, '
+        'vehicle=$vehicleFallbackCount).',
+        name: 'ReportsFirestoreDataSource',
+      );
+    }
     final nextCursor = _buildNextCursor(
       trips,
       query.dateField,
@@ -129,77 +142,24 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     return ReportTripPage(records: records, nextCursor: nextCursor);
   }
 
-  Future<Map<String, String>> _fetchUserNames(Set<String> ids) async {
-    if (ids.isEmpty) {
-      return <String, String>{};
+  String _resolveName({
+    required String? id,
+    String? fallbackName,
+    required void Function() onFallback,
+  }) {
+    final normalizedFallback = fallbackName?.trim() ?? '';
+    if (normalizedFallback.isNotEmpty) {
+      return normalizedFallback;
     }
-    developer.log(
-      'A carregar nomes de utilizadores: ${ids.length}.',
-      name: 'ReportsFirestoreDataSource',
-    );
-    final result = <String, String>{};
-    for (final chunk in _chunkIds(ids)) {
-      final snapshots = await _firestoreService
-          .getCollectionQuery<_IdNameSnapshot>(
-            path: 'users',
-            queryBuilder: (collection) =>
-                collection.where(FieldPath.documentId, whereIn: chunk),
-            fromFirestore: (json, id) => _IdNameSnapshot(
-              id: id,
-              name: json['name'] as String? ?? '',
-            ),
-          );
-      for (final snapshot in snapshots) {
-        if (snapshot.name.isNotEmpty) {
-          result[snapshot.id] = snapshot.name;
-        }
-      }
-    }
-    return result;
-  }
-
-  Future<Map<String, String>> _fetchVehicleNames(Set<String> ids) async {
-    if (ids.isEmpty) {
-      return <String, String>{};
-    }
-    developer.log(
-      'A carregar nomes de veículos: ${ids.length}.',
-      name: 'ReportsFirestoreDataSource',
-    );
-    final result = <String, String>{};
-    for (final chunk in _chunkIds(ids)) {
-      final snapshots = await _firestoreService
-          .getCollectionQuery<_IdNameSnapshot>(
-            path: 'vehicles',
-            queryBuilder: (collection) =>
-                collection.where(FieldPath.documentId, whereIn: chunk),
-            fromFirestore: (json, id) => _IdNameSnapshot(
-              id: id,
-              name: _vehicleLabelFromJson(json),
-            ),
-          );
-      for (final snapshot in snapshots) {
-        if (snapshot.name.isNotEmpty) {
-          result[snapshot.id] = snapshot.name;
-        }
-      }
-    }
-    return result;
-  }
-
-  Iterable<List<String>> _chunkIds(Set<String> ids, {int size = 10}) sync* {
-    final list = ids.toList();
-    for (var i = 0; i < list.length; i += size) {
-      final end = i + size > list.length ? list.length : i + size;
-      yield list.sublist(i, end);
-    }
-  }
-
-  String _resolveName(Map<String, String> names, String? id) {
     if (id == null || id.isEmpty) {
-      return 'Desconhecido';
+      return 'Unknown';
     }
-    return names[id] ?? id;
+    final shortReference = _shortReferenceFormatter.format(id);
+    if (shortReference.isEmpty) {
+      return 'Unknown';
+    }
+    onFallback();
+    return 'REF $shortReference';
   }
 
   DateTime _resolveStartedAt(_TripReportSnapshot trip) {
@@ -238,24 +198,24 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     return 0;
   }
 
-  double _resolveTotalCost(_TripReportSnapshot trip) {
+  int _resolveTotalCostMinor(_TripReportSnapshot trip) {
     final receipt = trip.receipt;
     if (receipt != null && receipt.totalMinor > 0) {
-      return receipt.totalMinor / 100;
+      return receipt.totalMinor;
     }
     if (trip.finalCost != null && trip.finalCost!.amountMinor > 0) {
-      return trip.finalCost!.amountMinor / 100;
+      return trip.finalCost!.amountMinor;
     }
     final metering = trip.meteringSnapshot;
     if (metering != null && metering.estimatedCostMinor > 0) {
-      return metering.estimatedCostMinor / 100;
+      return metering.estimatedCostMinor;
     }
     return 0;
   }
 
-  double _resolveTotalDebt(_TripReportSnapshot trip) {
-    final totalCost = _resolveTotalCost(trip);
-    if (totalCost == 0) {
+  int _resolveTotalDebtMinor(_TripReportSnapshot trip) {
+    final totalCostMinor = _resolveTotalCostMinor(trip);
+    if (totalCostMinor == 0) {
       return 0;
     }
     switch (trip.paymentStatus) {
@@ -264,27 +224,28 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
         return 0;
       case _ReportPaymentStatus.pending:
       case _ReportPaymentStatus.failed:
-        return totalCost;
+        return totalCostMinor;
     }
-  }
-
-  String _vehicleLabelFromJson(Map<String, dynamic> json) {
-    final plate = json['plate'] as String? ?? '';
-    final model = json['model'] as String? ?? '';
-    if (model.isNotEmpty && plate.isNotEmpty) {
-      return '$model ($plate)';
-    }
-    return model.isNotEmpty ? model : plate;
   }
 }
 
 String _dateFieldPath(ReportTripDateField field) {
   switch (field) {
     case ReportTripDateField.startedAt:
-      return 'timestamps.startedAt';
+      return 'startedAt';
     case ReportTripDateField.completedAt:
-      return 'timestamps.completedAt';
+      return 'completedAt';
   }
+}
+
+DateTime _toExclusiveRangeEnd(DateTime end) {
+  final isMidnight =
+      end.hour == 0 &&
+      end.minute == 0 &&
+      end.second == 0 &&
+      end.millisecond == 0 &&
+      end.microsecond == 0;
+  return isMidnight ? end.add(const Duration(days: 1)) : end;
 }
 
 ReportTripCursor? _buildNextCursor(
@@ -325,6 +286,9 @@ class _TripReportSnapshot {
     required this.clientId,
     required this.driverId,
     required this.vehicleId,
+    required this.clientNameHint,
+    required this.driverNameHint,
+    required this.vehicleNameHint,
     required this.startedAt,
     required this.completedAt,
     required this.createdAt,
@@ -338,6 +302,9 @@ class _TripReportSnapshot {
   final String clientId;
   final String? driverId;
   final String? vehicleId;
+  final String? clientNameHint;
+  final String? driverNameHint;
+  final String? vehicleNameHint;
   final DateTime? startedAt;
   final DateTime? completedAt;
   final DateTime? createdAt;
@@ -372,6 +339,9 @@ class _TripReportSnapshot {
       clientId: json['clientId'] as String? ?? '',
       driverId: json['assignedDriverId'] as String?,
       vehicleId: json['vehicleId'] as String?,
+      clientNameHint: _extractDisplayName(json['clientSummary']),
+      driverNameHint: _extractDisplayName(json['driverSummary']),
+      vehicleNameHint: _extractVehicleNameHint(json['vehicleSummary']),
       startedAt: startedAt,
       completedAt: completedAt,
       createdAt: createdAt,
@@ -457,13 +427,6 @@ class _TripMeteringSnapshot {
   }
 }
 
-class _IdNameSnapshot {
-  const _IdNameSnapshot({required this.id, required this.name});
-
-  final String id;
-  final String name;
-}
-
 enum _ReportPaymentStatus {
   none,
   pending,
@@ -514,4 +477,27 @@ DateTime? _mapDate(Object? value) {
     return value;
   }
   return null;
+}
+
+String? _extractDisplayName(Object? value) {
+  if (value is! Map) {
+    return null;
+  }
+  final displayName = (value['displayName'] as String?)?.trim() ?? '';
+  return displayName.isEmpty ? null : displayName;
+}
+
+String? _extractVehicleNameHint(Object? value) {
+  if (value is! Map) {
+    return null;
+  }
+  final plate = (value['plate'] as String?)?.trim() ?? '';
+  final model = (value['model'] as String?)?.trim() ?? '';
+  if (plate.isNotEmpty && model.isNotEmpty) {
+    return '$model ($plate)';
+  }
+  if (plate.isNotEmpty) {
+    return plate;
+  }
+  return model.isNotEmpty ? model : null;
 }

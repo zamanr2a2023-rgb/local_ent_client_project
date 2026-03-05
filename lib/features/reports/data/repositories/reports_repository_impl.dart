@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:isolate';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/report_debt_filter.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_result.dart';
@@ -57,6 +58,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
   Future<String> exportReportCsv(
     ReportQuery query, {
     required String locale,
+    required CurrencyCode displayCurrency,
+    required String? cveToEur,
+    required String? cveToUsd,
   }) async {
     developer.log(
       'A exportar relatório ${query.type} para CSV.',
@@ -77,6 +81,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
           type: query.type,
           locale: locale,
           rowsData: rowsData,
+          displayCurrency: displayCurrency,
+          cveToEur: cveToEur,
+          cveToUsd: cveToUsd,
         ),
       ),
     );
@@ -89,7 +96,17 @@ class ReportsRepositoryImpl implements ReportsRepository {
   }
 
   Future<List<ReportTripRecord>> _fetchRecords(ReportQuery query) async {
-    final tripQuery = ReportTripQuery(dateRange: query.dateRange);
+    const dateField = ReportTripDateField.completedAt;
+    final fromInclusive = query.dateRange.start;
+    final toExclusive = _toExclusiveRangeEnd(query.dateRange.end);
+    developer.log(
+      'A preparar leitura de relatórios com dateField=${dateField.name}, fromInclusive=$fromInclusive e toExclusive=$toExclusive.',
+      name: 'ReportsRepositoryImpl',
+    );
+    final tripQuery = ReportTripQuery(
+      dateRange: query.dateRange,
+      dateField: dateField,
+    );
     var remaining = tripQuery.maxRecords;
     var cursor = tripQuery.cursor;
     final records = <ReportTripRecord>[];
@@ -125,7 +142,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
     }
 
     developer.log(
-      'Registos carregados para relatório: ${records.length}.',
+      'Registos carregados para relatório: ${records.length}. dateField=${tripQuery.dateField.name}, fromInclusive=$fromInclusive, toExclusive=$toExclusive.',
       name: 'ReportsRepositoryImpl',
     );
     final filteredByDebt = _applyDebtFilter(records, query.debtFilter);
@@ -163,9 +180,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
       case ReportDebtFilter.all:
         return records;
       case ReportDebtFilter.withDebt:
-        return records.where((record) => record.totalDebt > 0).toList();
+        return records.where((record) => record.totalDebtMinor > 0).toList();
       case ReportDebtFilter.withoutDebt:
-        return records.where((record) => record.totalDebt <= 0).toList();
+        return records.where((record) => record.totalDebtMinor <= 0).toList();
     }
   }
 
@@ -189,5 +206,15 @@ class ReportsRepositoryImpl implements ReportsRepository {
       return '';
     }
     return value.trim().toLowerCase();
+  }
+
+  DateTime _toExclusiveRangeEnd(DateTime end) {
+    final isMidnight =
+        end.hour == 0 &&
+        end.minute == 0 &&
+        end.second == 0 &&
+        end.millisecond == 0 &&
+        end.microsecond == 0;
+    return isMidnight ? end.add(const Duration(days: 1)) : end;
   }
 }
