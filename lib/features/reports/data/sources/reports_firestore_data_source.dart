@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/domain/services/short_reference_formatter.dart';
 import '../../domain/entities/report_trip_query.dart';
 import '../models/report_trip_page.dart';
 import '../models/report_trip_record.dart';
@@ -12,6 +13,8 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
   ReportsFirestoreDataSource(this._firestoreService);
 
   final FirestoreService _firestoreService;
+  static const ShortReferenceFormatter _shortReferenceFormatter =
+      ShortReferenceFormatter();
 
   static const List<String> _completedStatuses = [
     'COMPLETED',
@@ -80,28 +83,9 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
       );
     }
 
-    final clientIds = <String>{};
-    final driverIds = <String>{};
-    final vehicleIds = <String>{};
-    for (final trip in trips) {
-      if (trip.clientId.isNotEmpty && trip.clientNameHint == null) {
-        clientIds.add(trip.clientId);
-      }
-      if (trip.driverId != null &&
-          trip.driverId!.isNotEmpty &&
-          trip.driverNameHint == null) {
-        driverIds.add(trip.driverId!);
-      }
-      if (trip.vehicleId != null &&
-          trip.vehicleId!.isNotEmpty &&
-          trip.vehicleNameHint == null) {
-        vehicleIds.add(trip.vehicleId!);
-      }
-    }
-
-    final clientNames = await _fetchUserNames(clientIds);
-    final driverNames = await _fetchUserNames(driverIds);
-    final vehicleNames = await _fetchVehicleNames(vehicleIds);
+    var clientFallbackCount = 0;
+    var driverFallbackCount = 0;
+    var vehicleFallbackCount = 0;
 
     final missingCompletedAt = trips
         .where((trip) => trip.completedAt == null)
@@ -118,19 +102,19 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
           (trip) => ReportTripRecord(
             id: trip.id,
             clientName: _resolveName(
-              clientNames,
-              trip.clientId,
+              id: trip.clientId,
               fallbackName: trip.clientNameHint,
+              onFallback: () => clientFallbackCount += 1,
             ),
             driverName: _resolveName(
-              driverNames,
-              trip.driverId,
+              id: trip.driverId,
               fallbackName: trip.driverNameHint,
+              onFallback: () => driverFallbackCount += 1,
             ),
             vehicleName: _resolveName(
-              vehicleNames,
-              trip.vehicleId,
+              id: trip.vehicleId,
               fallbackName: trip.vehicleNameHint,
+              onFallback: () => vehicleFallbackCount += 1,
             ),
             startedAt: _resolveStartedAt(trip),
             duration: _resolveDuration(trip),
@@ -140,6 +124,16 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
           ),
         )
         .toList();
+    if (clientFallbackCount > 0 ||
+        driverFallbackCount > 0 ||
+        vehicleFallbackCount > 0) {
+      developer.log(
+        'CRITICAL: fallback de identidade aplicado em relatórios '
+        '(client=$clientFallbackCount, driver=$driverFallbackCount, '
+        'vehicle=$vehicleFallbackCount).',
+        name: 'ReportsFirestoreDataSource',
+      );
+    }
     final nextCursor = _buildNextCursor(
       trips,
       query.dateField,
@@ -148,98 +142,24 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     return ReportTripPage(records: records, nextCursor: nextCursor);
   }
 
-  Future<Map<String, String>> _fetchUserNames(Set<String> ids) async {
-    if (ids.isEmpty) {
-      return <String, String>{};
-    }
-    developer.log(
-      'A carregar nomes de utilizadores: ${ids.length}.',
-      name: 'ReportsFirestoreDataSource',
-    );
-    final result = <String, String>{};
-    for (final chunk in _chunkIds(ids)) {
-      late final List<_IdNameSnapshot> snapshots;
-      try {
-        snapshots = await _firestoreService.getCollectionQuery<_IdNameSnapshot>(
-          path: 'users',
-          queryBuilder: (collection) =>
-              collection.where(FieldPath.documentId, whereIn: chunk),
-          fromFirestore: (json, id) => _IdNameSnapshot(
-            id: id,
-            name: json['name'] as String? ?? '',
-          ),
-        );
-      } on FirebaseException catch (error, stackTrace) {
-        if (error.code == 'permission-denied') {
-          developer.log(
-            'CRITICAL: leitura de utilizadores negada ao resolver nomes para relatórios. A aplicar fallback por ID.',
-            name: 'ReportsFirestoreDataSource',
-            error: error,
-            stackTrace: stackTrace,
-          );
-          return result;
-        }
-        rethrow;
-      }
-      for (final snapshot in snapshots) {
-        if (snapshot.name.isNotEmpty) {
-          result[snapshot.id] = snapshot.name;
-        }
-      }
-    }
-    return result;
-  }
-
-  Future<Map<String, String>> _fetchVehicleNames(Set<String> ids) async {
-    if (ids.isEmpty) {
-      return <String, String>{};
-    }
-    developer.log(
-      'A carregar nomes de veículos: ${ids.length}.',
-      name: 'ReportsFirestoreDataSource',
-    );
-    final result = <String, String>{};
-    for (final chunk in _chunkIds(ids)) {
-      final snapshots = await _firestoreService
-          .getCollectionQuery<_IdNameSnapshot>(
-            path: 'vehicles',
-            queryBuilder: (collection) =>
-                collection.where(FieldPath.documentId, whereIn: chunk),
-            fromFirestore: (json, id) => _IdNameSnapshot(
-              id: id,
-              name: _vehicleLabelFromJson(json),
-            ),
-          );
-      for (final snapshot in snapshots) {
-        if (snapshot.name.isNotEmpty) {
-          result[snapshot.id] = snapshot.name;
-        }
-      }
-    }
-    return result;
-  }
-
-  Iterable<List<String>> _chunkIds(Set<String> ids, {int size = 10}) sync* {
-    final list = ids.toList();
-    for (var i = 0; i < list.length; i += size) {
-      final end = i + size > list.length ? list.length : i + size;
-      yield list.sublist(i, end);
-    }
-  }
-
-  String _resolveName(
-    Map<String, String> names,
-    String? id, {
+  String _resolveName({
+    required String? id,
     String? fallbackName,
+    required void Function() onFallback,
   }) {
     final normalizedFallback = fallbackName?.trim() ?? '';
     if (normalizedFallback.isNotEmpty) {
       return normalizedFallback;
     }
     if (id == null || id.isEmpty) {
-      return 'Desconhecido';
+      return 'Unknown';
     }
-    return names[id] ?? id;
+    final shortReference = _shortReferenceFormatter.format(id);
+    if (shortReference.isEmpty) {
+      return 'Unknown';
+    }
+    onFallback();
+    return 'REF $shortReference';
   }
 
   DateTime _resolveStartedAt(_TripReportSnapshot trip) {
@@ -306,15 +226,6 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
       case _ReportPaymentStatus.failed:
         return totalCostMinor;
     }
-  }
-
-  String _vehicleLabelFromJson(Map<String, dynamic> json) {
-    final plate = json['plate'] as String? ?? '';
-    final model = json['model'] as String? ?? '';
-    if (model.isNotEmpty && plate.isNotEmpty) {
-      return '$model ($plate)';
-    }
-    return model.isNotEmpty ? model : plate;
   }
 }
 
@@ -514,13 +425,6 @@ class _TripMeteringSnapshot {
       estimatedCostMinor: value['estimatedCostMinor'] as int? ?? 0,
     );
   }
-}
-
-class _IdNameSnapshot {
-  const _IdNameSnapshot({required this.id, required this.name});
-
-  final String id;
-  final String name;
 }
 
 enum _ReportPaymentStatus {

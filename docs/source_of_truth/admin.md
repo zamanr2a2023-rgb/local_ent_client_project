@@ -28,7 +28,9 @@
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
-  - Para evitar falha de permissões em `manager`, os nomes são resolvidos primeiro a partir de `clientSummary`/`driverSummary`/`vehicleSummary` da viagem e só depois por lookup externo, com fallback final por ID.
+  - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
+  - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
+- Auditoria administrativa apresenta `subject` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
   - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado
@@ -63,6 +65,7 @@
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);
   - filtros avançados em bottom sheet (`dateRange`, `adminId`);
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
+  - `subject` com padrão human-friendly e fallback de referência curta em vez de ID cru.
 - Utilizadores (`admin_users_screen`):
   - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
   - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);

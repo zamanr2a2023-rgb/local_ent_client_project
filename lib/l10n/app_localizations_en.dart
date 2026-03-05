@@ -3411,5 +3411,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReportsSortAlphabetical => 'Ordem alfabética';
 
   @override
+  String get identityReferenceLabel => 'Reference';
+
+  @override
+  String get tripParticipantsSectionTitle => 'Participants';
+
+  @override
+  String get tripParticipantClientLabel => 'Client';
+
+  @override
+  String get tripParticipantDriverLabel => 'Driver';
+
+  @override
+  String get tripParticipantVehicleLabel => 'Vehicle';
+
+  @override
+  String get technicalDetailsTitle => 'Technical details';
+
+  @override
+  String get technicalDetailsCopyTooltip => 'Copy';
+
+  @override
+  String get technicalDetailsCopiedMessage => 'Value copied.';
+
+  @override
+  String get technicalDetailsTripIdLabel => 'Trip ID';
+
+  @override
+  String get technicalDetailsClientIdLabel => 'Client ID';
+
+  @override
+  String get technicalDetailsDriverIdLabel => 'Driver ID';
+
+  @override
+  String get technicalDetailsVehicleIdLabel => 'Vehicle ID';
+
+  @override
+  String get technicalDetailsUpdatedByLabel => 'Updated by';
+
+  @override
+  String get technicalDetailsAuditEntryIdLabel => 'Audit ID';
+
+  @override
+  String get technicalDetailsAdminIdLabel => 'Admin ID';
+
+  @override
+  String get technicalDetailsAuditSubjectRawLabel => 'Raw subject';
+
+  @override
+  String get managerTripDetailTitle => 'Operational trip details';
+
+  @override
+  String get managerTripTitleFallback => 'Trip';
+
+  @override
+  String get managerTripStatusUpdatedAtLabel => 'Status updated';
+
+  @override
+  String get adminAuditSubjectTripLabel => 'Trip';
+
+  @override
+  String get adminAuditSubjectClientLabel => 'Client';
+
+  @override
+  String get adminAuditSubjectTariffLabel => 'Tariff';
+
+  @override
   String get retryAction => 'Tentar novamente';
 }

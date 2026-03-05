@@ -11,8 +11,10 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/rating_stars.dart';
+import '../../../../app/ui/components/technical_details/technical_details_section.dart';
 import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/presentation/formatters/display_identity_formatter.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/profile_role.dart';
@@ -179,6 +181,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                       ),
               ),
               const SizedBox(height: AppSpacing.s16),
+              _TripParticipantsSection(trip: trip),
+              const SizedBox(height: AppSpacing.s16),
               _TripMapSection(
                 title: l10n.clientTripDetailMapTitle,
                 pickup: trip.pickup,
@@ -273,6 +277,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   balanceState: balanceState,
                 ),
               ],
+              const SizedBox(height: AppSpacing.s16),
+              _TripTechnicalDetailsSection(trip: trip),
               if (canShowRating) ...[
                 const SizedBox(height: AppSpacing.s16),
                 _TripRatingSection(
@@ -706,6 +712,130 @@ class _DetailCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _TripParticipantsSection extends StatelessWidget {
+  const _TripParticipantsSection({required this.trip});
+
+  static const DisplayIdentityFormatter _identityFormatter =
+      DisplayIdentityFormatter();
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final clientIdentity = _identityFormatter.person(
+      displayName: trip.participants.clientSummary?.displayName,
+      fullName: trip.clientSupport?.displayName,
+      phone: trip.clientSupport?.phone,
+      id: trip.participants.clientId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ClientTripDetailScreen',
+    );
+    final driverIdentity = _identityFormatter.person(
+      displayName: trip.participants.driverSummary?.displayName,
+      id: trip.participants.driverId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ClientTripDetailScreen',
+    );
+    final vehicleIdentity = _identityFormatter.vehicle(
+      plate: trip.participants.vehicleSummary?.plate,
+      id: trip.participants.vehicleId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ClientTripDetailScreen',
+    );
+    return _SectionCard(
+      title: l10n.tripParticipantsSectionTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _ParticipantLine(
+            label: l10n.tripParticipantClientLabel,
+            title: clientIdentity.title,
+            subtitle: clientIdentity.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantLine(
+            label: l10n.tripParticipantDriverLabel,
+            title: driverIdentity.title,
+            subtitle: driverIdentity.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantLine(
+            label: l10n.tripParticipantVehicleLabel,
+            title: vehicleIdentity.title,
+            subtitle: vehicleIdentity.subtitle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ParticipantLine extends StatelessWidget {
+  const _ParticipantLine({
+    required this.label,
+    required this.title,
+    this.subtitle,
+  });
+
+  final String label;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text('$label: $title', style: AppTypography.bodySmall),
+        if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            subtitle!,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TripTechnicalDetailsSection extends StatelessWidget {
+  const _TripTechnicalDetailsSection({required this.trip});
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TechnicalDetailsSection(
+      title: l10n.technicalDetailsTitle,
+      copyTooltip: l10n.technicalDetailsCopyTooltip,
+      copiedMessage: l10n.technicalDetailsCopiedMessage,
+      items: <TechnicalDetailItem>[
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsTripIdLabel,
+          value: trip.id,
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsClientIdLabel,
+          value: trip.participants.clientId,
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsDriverIdLabel,
+          value: trip.participants.driverId ?? '',
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsVehicleIdLabel,
+          value: trip.participants.vehicleId ?? '',
+        ),
+      ],
     );
   }
 }

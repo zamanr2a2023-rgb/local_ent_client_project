@@ -12,6 +12,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../core/presentation/formatters/display_identity_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/operational_trip_filter.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -289,21 +290,48 @@ class _TripCard extends StatelessWidget {
 
   static const ManagerUnfulfilledReasonPresenter _reasonPresenter =
       ManagerUnfulfilledReasonPresenter();
+  static const DisplayIdentityFormatter _identityFormatter =
+      DisplayIdentityFormatter();
 
   final Trip trip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final clientSupport = trip.clientSupport;
+    final clientIdentity = _identityFormatter.person(
+      displayName: clientSupport?.displayName,
+      fullName: trip.participants.clientSummary?.displayName,
+      phone: clientSupport?.phone,
+      id: trip.participants.clientId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripsScreen',
+    );
+    final driverIdentity = _identityFormatter.person(
+      displayName: trip.participants.driverSummary?.displayName,
+      id: trip.participants.driverId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripsScreen',
+    );
+    final vehicleIdentity = _identityFormatter.vehicle(
+      plate: trip.participants.vehicleSummary?.plate,
+      id: trip.participants.vehicleId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripsScreen',
+    );
     final unfulfilledReason = trip.state == TripState.noDriversAvailable
         ? _reasonPresenter.present(trip.unfulfilledReason)
         : null;
-    final supportContact = [
-      if (clientSupport?.displayName.isNotEmpty ?? false)
-        clientSupport!.displayName,
-      if (clientSupport?.phone.isNotEmpty ?? false) clientSupport!.phone,
-    ].join(' • ');
+    final routeTitle = _identityFormatter.tripTitle(
+      pickupAddress: trip.pickup.address,
+      destinationAddress: trip.destination.address,
+      fallbackTitle: l10n.managerTripTitleFallback,
+    );
+    final locale = Localizations.localeOf(context).toString();
+    final statusEnteredAt = trip.statusEnteredAt == null
+        ? null
+        : DateFormat.yMMMd(locale).add_Hm().format(trip.statusEnteredAt!);
 
     return Material(
       color: AppColors.surface,
@@ -320,22 +348,38 @@ class _TripCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Viagem ${trip.id}',
+                      routeTitle,
                       style: AppTypography.title,
                     ),
                   ),
                   _StatusPill(label: _statusLabel(trip.state)),
                 ],
               ),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                '${trip.pickup.address} → ${trip.destination.address}',
-                style: AppTypography.bodySmall,
-              ),
-              if (supportContact.isNotEmpty) ...[
+              if (clientIdentity.title.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Cliente: $supportContact',
+                  '${l10n.tripParticipantClientLabel}: ${clientIdentity.title}',
+                  style: AppTypography.bodySmall,
+                ),
+                if (clientIdentity.hasSubtitle) ...[
+                  const SizedBox(height: AppSpacing.s4),
+                  Text(
+                    clientIdentity.subtitle!,
+                    style: AppTypography.caption,
+                  ),
+                ],
+              ],
+              if (trip.participants.driverId?.isNotEmpty ?? false) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${l10n.tripParticipantDriverLabel}: ${driverIdentity.title}',
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+              if (trip.participants.vehicleId?.isNotEmpty ?? false) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${l10n.tripParticipantVehicleLabel}: ${vehicleIdentity.title}',
                   style: AppTypography.bodySmall,
                 ),
               ],
@@ -344,6 +388,13 @@ class _TripCard extends StatelessWidget {
                 Text(
                   'Estado suporte: ${trip.supportStatus}',
                   style: AppTypography.bodySmall,
+                ),
+              ],
+              if (statusEnteredAt != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  '${l10n.managerTripStatusUpdatedAtLabel}: $statusEnteredAt',
+                  style: AppTypography.caption,
                 ),
               ],
               if ((trip.supportNote ?? '').trim().isNotEmpty) ...[

@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app/ui/components/technical_details/technical_details_section.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/presentation/formatters/display_identity_formatter.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -60,13 +63,14 @@ class _ManagerTripDetailScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tripState = ref.watch(managerTripByIdProvider(widget.tripId));
     final driverDeclinesState = ref.watch(
       managerTripDriverDeclinesProvider(widget.tripId),
     );
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text('Viagem ${widget.tripId}')),
+      appBar: AppBar(title: Text(l10n.managerTripDetailTitle)),
       body: SafeArea(
         child: tripState.when(
           data: (trip) {
@@ -88,7 +92,7 @@ class _ManagerTripDetailScreenState
               padding: const EdgeInsets.all(AppSpacing.s24),
               children: [
                 Text(
-                  '${trip.pickup.address} → ${trip.destination.address}',
+                  '${trip.pickup.address} -> ${trip.destination.address}',
                   style: AppTypography.title,
                 ),
                 const SizedBox(height: AppSpacing.s8),
@@ -99,9 +103,16 @@ class _ManagerTripDetailScreenState
                     style: AppTypography.bodySmall,
                   ),
                 const SizedBox(height: AppSpacing.s24),
+                _ParticipantsSection(trip: trip),
+                const SizedBox(height: AppSpacing.s24),
                 _OperationalStatusSection(trip: trip),
                 const SizedBox(height: AppSpacing.s24),
-                _DriverDeclinesSection(state: driverDeclinesState),
+                _DriverDeclinesSection(state: driverDeclinesState, trip: trip),
+                const SizedBox(height: AppSpacing.s24),
+                _ManagerTechnicalDetailsSection(
+                  trip: trip,
+                  tripId: widget.tripId,
+                ),
                 const SizedBox(height: AppSpacing.s24),
                 const Text('Suporte', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s12),
@@ -495,13 +506,154 @@ class _OperationalStatusSection extends StatelessWidget {
   }
 }
 
-class _DriverDeclinesSection extends StatelessWidget {
-  const _DriverDeclinesSection({required this.state});
+class _ParticipantsSection extends StatelessWidget {
+  const _ParticipantsSection({required this.trip});
 
-  final AsyncValue<List<ManagerTripDriverDeclineEntry>> state;
+  static const DisplayIdentityFormatter _identityFormatter =
+      DisplayIdentityFormatter();
+
+  final Trip trip;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final client = _identityFormatter.person(
+      displayName: trip.clientSupport?.displayName,
+      fullName: trip.participants.clientSummary?.displayName,
+      phone: trip.clientSupport?.phone,
+      id: trip.participants.clientId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripDetailScreen',
+    );
+    final driver = _identityFormatter.person(
+      displayName: trip.participants.driverSummary?.displayName,
+      id: trip.participants.driverId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripDetailScreen',
+    );
+    final vehicle = _identityFormatter.vehicle(
+      plate: trip.participants.vehicleSummary?.plate,
+      id: trip.participants.vehicleId,
+      referenceLabel: l10n.identityReferenceLabel,
+      logContext: 'ManagerTripDetailScreen',
+    );
+    return _ManagerDetailSectionContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(l10n.tripParticipantsSectionTitle, style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s12),
+          _ParticipantRow(
+            label: l10n.tripParticipantClientLabel,
+            title: client.title,
+            subtitle: client.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantRow(
+            label: l10n.tripParticipantDriverLabel,
+            title: driver.title,
+            subtitle: driver.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantRow(
+            label: l10n.tripParticipantVehicleLabel,
+            title: vehicle.title,
+            subtitle: vehicle.subtitle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ParticipantRow extends StatelessWidget {
+  const _ParticipantRow({
+    required this.label,
+    required this.title,
+    this.subtitle,
+  });
+
+  final String label;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text('$label: $title', style: AppTypography.bodySmall),
+        if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            subtitle!,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ManagerTechnicalDetailsSection extends StatelessWidget {
+  const _ManagerTechnicalDetailsSection({
+    required this.trip,
+    required this.tripId,
+  });
+
+  final Trip trip;
+  final String tripId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TechnicalDetailsSection(
+      title: l10n.technicalDetailsTitle,
+      copyTooltip: l10n.technicalDetailsCopyTooltip,
+      copiedMessage: l10n.technicalDetailsCopiedMessage,
+      items: <TechnicalDetailItem>[
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsTripIdLabel,
+          value: tripId,
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsClientIdLabel,
+          value: trip.participants.clientId,
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsDriverIdLabel,
+          value: trip.participants.driverId ?? '',
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsVehicleIdLabel,
+          value: trip.participants.vehicleId ?? '',
+        ),
+        TechnicalDetailItem(
+          label: l10n.technicalDetailsUpdatedByLabel,
+          value: trip.supportUpdatedBy ?? '',
+        ),
+      ],
+    );
+  }
+}
+
+class _DriverDeclinesSection extends StatelessWidget {
+  const _DriverDeclinesSection({
+    required this.state,
+    required this.trip,
+  });
+
+  static const DisplayIdentityFormatter _identityFormatter =
+      DisplayIdentityFormatter();
+
+  final AsyncValue<List<ManagerTripDriverDeclineEntry>> state;
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return state.when(
       data: (entries) {
         if (entries.isEmpty) {
@@ -527,15 +679,27 @@ class _DriverDeclinesSection extends StatelessWidget {
                 final reason = entry.reason.isEmpty
                     ? 'Sem motivo indicado.'
                     : entry.reason;
+                final isCurrentDriver =
+                    trip.participants.driverId == entry.driverId;
+                final identity = _identityFormatter.person(
+                  displayName: isCurrentDriver
+                      ? trip.participants.driverSummary?.displayName
+                      : null,
+                  id: entry.driverId,
+                  referenceLabel: l10n.identityReferenceLabel,
+                  logContext: 'ManagerTripDetailScreen',
+                );
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Motorista: ${entry.driverId}',
+                        '${l10n.tripParticipantDriverLabel}: ${identity.title}',
                         style: AppTypography.bodySmall,
                       ),
+                      if (identity.hasSubtitle)
+                        Text(identity.subtitle!, style: AppTypography.caption),
                       Text(
                         'Data: $occurredAtLabel',
                         style: AppTypography.bodySmall,

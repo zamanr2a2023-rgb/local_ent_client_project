@@ -195,6 +195,15 @@
 - A timeline operacional deve exibir, no mínimo, `actorId` (motorista), `createdAt` e `metadata.reason` quando disponível.
 - Quando a viagem entra em `NO_DRIVERS_AVAILABLE`, a UI operacional de `manager` deve exibir `unfulfilledReason` em formato legível (pt-PT) com código técnico visível para diagnóstico.
 
+## Identidade operacional human-friendly
+- Ecrãs operacionais não devem expor IDs técnicos por defeito (`tripId`, `clientId`, `driverId`, `vehicleId`).
+- A UI deve priorizar identidade legível:
+  - pessoas: `displayName`/`name` -> `email` -> `phone`;
+  - viatura: `plate` -> `model`/tipo.
+- Quando dados legíveis faltarem, usar fallback determinístico `Referência ABCD...WXYZ`.
+- IDs completos ficam restritos à secção colapsável `Detalhes técnicos` com ação de copiar.
+- Nesta entrega a política é `snapshot-only`: identidade é resolvida apenas com dados já presentes no snapshot da viagem, sem lookups adicionais.
+
 ## Timeline do cliente
 - A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
 - Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.

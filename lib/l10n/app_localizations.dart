@@ -6096,6 +6096,138 @@ abstract class AppLocalizations {
   /// **'Ordem alfabética'**
   String get adminReportsSortAlphabetical;
 
+  /// No description provided for @identityReferenceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência'**
+  String get identityReferenceLabel;
+
+  /// No description provided for @tripParticipantsSectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Participantes'**
+  String get tripParticipantsSectionTitle;
+
+  /// No description provided for @tripParticipantClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get tripParticipantClientLabel;
+
+  /// No description provided for @tripParticipantDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get tripParticipantDriverLabel;
+
+  /// No description provided for @tripParticipantVehicleLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viatura'**
+  String get tripParticipantVehicleLabel;
+
+  /// No description provided for @technicalDetailsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhes técnicos'**
+  String get technicalDetailsTitle;
+
+  /// No description provided for @technicalDetailsCopyTooltip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Copiar'**
+  String get technicalDetailsCopyTooltip;
+
+  /// No description provided for @technicalDetailsCopiedMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Valor copiado.'**
+  String get technicalDetailsCopiedMessage;
+
+  /// No description provided for @technicalDetailsTripIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Trip ID'**
+  String get technicalDetailsTripIdLabel;
+
+  /// No description provided for @technicalDetailsClientIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Client ID'**
+  String get technicalDetailsClientIdLabel;
+
+  /// No description provided for @technicalDetailsDriverIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Driver ID'**
+  String get technicalDetailsDriverIdLabel;
+
+  /// No description provided for @technicalDetailsVehicleIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Vehicle ID'**
+  String get technicalDetailsVehicleIdLabel;
+
+  /// No description provided for @technicalDetailsUpdatedByLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atualizado por'**
+  String get technicalDetailsUpdatedByLabel;
+
+  /// No description provided for @technicalDetailsAuditEntryIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Audit ID'**
+  String get technicalDetailsAuditEntryIdLabel;
+
+  /// No description provided for @technicalDetailsAdminIdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Admin ID'**
+  String get technicalDetailsAdminIdLabel;
+
+  /// No description provided for @technicalDetailsAuditSubjectRawLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Subject bruto'**
+  String get technicalDetailsAuditSubjectRawLabel;
+
+  /// No description provided for @managerTripDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe operacional'**
+  String get managerTripDetailTitle;
+
+  /// No description provided for @managerTripTitleFallback.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get managerTripTitleFallback;
+
+  /// No description provided for @managerTripStatusUpdatedAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado atualizado'**
+  String get managerTripStatusUpdatedAtLabel;
+
+  /// No description provided for @adminAuditSubjectTripLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagem'**
+  String get adminAuditSubjectTripLabel;
+
+  /// No description provided for @adminAuditSubjectClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get adminAuditSubjectClientLabel;
+
+  /// No description provided for @adminAuditSubjectTariffLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tarifário'**
+  String get adminAuditSubjectTariffLabel;
+
   /// No description provided for @retryAction.
   ///
   /// In pt_PT, this message translates to:
