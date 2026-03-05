@@ -17,6 +17,8 @@ import '../../../pricing/domain/entities/tariff.dart';
 import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
+import '../../../../app/presentation/providers/display_currency_controller.dart';
+import '../../../../core/services/currency_formatter.dart';
 import '../formatters/admin_tariff_money_codec.dart';
 import '../formatters/admin_tariff_money_input_formatter.dart';
 import '../models/tariff_time_range_period_draft.dart';
@@ -137,10 +139,13 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     });
 
     if (!_initialized && state.tariff != null) {
-      _populateForm(state.tariff!);
+      _populateForm(state.tariff!, _resolveEditingCurrency(ref));
       _initialized = true;
     }
-    final editingCurrency = _tariffCurrency ?? state.tariff?.base.currency;
+    final editingCurrency = _resolveEditingCurrency(ref);
+    if (_tariffCurrency != editingCurrency) {
+      _tariffCurrency = editingCurrency;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -462,17 +467,31 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required CurrencyCode? currency,
   }) {
     final resolvedCurrency = currency ?? CurrencyCode.eur;
-    return TextField(
-      controller: controller,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: <TextInputFormatter>[
-        AdminTariffMoneyInputFormatter(
-          codec: _moneyCodec,
-          currency: resolvedCurrency,
-          locale: _moneyLocale,
+    final eurHint = _buildEurEquivalentHint(
+      raw: controller.text,
+      sourceCurrency: resolvedCurrency,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: <TextInputFormatter>[
+            AdminTariffMoneyInputFormatter(
+              codec: _moneyCodec,
+              currency: resolvedCurrency,
+              locale: _moneyLocale,
+            ),
+          ],
+          decoration: _inputDecoration(label),
+          onChanged: (_) => setState(() {}),
         ),
+        if (eurHint != null) ...[
+          const SizedBox(height: AppSpacing.s8),
+          Text(eurHint, style: AppTypography.caption),
+        ],
       ],
-      decoration: _inputDecoration(label),
     );
   }
 
@@ -508,22 +527,13 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     );
   }
 
-  void _populateForm(Tariff tariff) {
-    final resolvedCurrency = _resolveTariffCurrency(tariff);
-    _hasTariffCurrencyMismatch = resolvedCurrency == null;
-    _tariffCurrency = resolvedCurrency ?? tariff.base.currency;
-    if (_hasTariffCurrencyMismatch) {
-      developer.log(
-        'Tarifário ${tariff.id} com moedas divergentes. '
-        'Guardar ficará bloqueado sem FX.',
-        name: 'AdminTariffsScreen',
-      );
-    } else {
-      developer.log(
-        'Moeda efetiva de edição do tarifário: ${_tariffCurrency!.code}.',
-        name: 'AdminTariffsScreen',
-      );
-    }
+  void _populateForm(Tariff tariff, CurrencyCode editingCurrency) {
+    _hasTariffCurrencyMismatch = false;
+    _tariffCurrency = editingCurrency;
+    developer.log(
+      'Moeda efetiva de edição do tarifário: ${_tariffCurrency!.code}.',
+      name: 'AdminTariffsScreen',
+    );
 
     _dayMultiplierEnabled = false;
     _timeMultiplierEnabled = false;
@@ -535,33 +545,57 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     _holidayDates = <DateTime>[];
 
     _baseController.text = _moneyCodec.formatMinor(
-      amountMinor: tariff.baseMinor,
-      currency: tariff.base.currency,
+      amountMinor: _convertMinor(
+        amountMinor: tariff.baseMinor,
+        fromCurrency: tariff.base.currency,
+        toCurrency: editingCurrency,
+      ),
+      currency: editingCurrency,
       locale: _moneyLocale,
     );
     _perMinController.text = _moneyCodec.formatMinor(
-      amountMinor: tariff.perMinuteMinor,
-      currency: tariff.perMinute.currency,
+      amountMinor: _convertMinor(
+        amountMinor: tariff.perMinuteMinor,
+        fromCurrency: tariff.perMinute.currency,
+        toCurrency: editingCurrency,
+      ),
+      currency: editingCurrency,
       locale: _moneyLocale,
     );
     _perWaitMinController.text = _moneyCodec.formatMinor(
-      amountMinor: tariff.perWaitMinuteMinor,
-      currency: tariff.perWaitMinute.currency,
+      amountMinor: _convertMinor(
+        amountMinor: tariff.perWaitMinuteMinor,
+        fromCurrency: tariff.perWaitMinute.currency,
+        toCurrency: editingCurrency,
+      ),
+      currency: editingCurrency,
       locale: _moneyLocale,
     );
     _extensionPerMinController.text = _moneyCodec.formatMinor(
-      amountMinor: tariff.extensionPerMinuteMinor,
-      currency: tariff.extensionPerMinute.currency,
+      amountMinor: _convertMinor(
+        amountMinor: tariff.extensionPerMinuteMinor,
+        fromCurrency: tariff.extensionPerMinute.currency,
+        toCurrency: editingCurrency,
+      ),
+      currency: editingCurrency,
       locale: _moneyLocale,
     );
     _lateCancellationController.text = _moneyCodec.formatMinor(
-      amountMinor: tariff.penaltyFees.lateCancellationMinor,
-      currency: tariff.penaltyFees.lateCancellation.currency,
+      amountMinor: _convertMinor(
+        amountMinor: tariff.penaltyFees.lateCancellationMinor,
+        fromCurrency: tariff.penaltyFees.lateCancellation.currency,
+        toCurrency: editingCurrency,
+      ),
+      currency: editingCurrency,
       locale: _moneyLocale,
     );
     _noShowController.text = _moneyCodec.formatMinor(
-      amountMinor: tariff.penaltyFees.noShowMinor,
-      currency: tariff.penaltyFees.noShow.currency,
+      amountMinor: _convertMinor(
+        amountMinor: tariff.penaltyFees.noShowMinor,
+        fromCurrency: tariff.penaltyFees.noShow.currency,
+        toCurrency: editingCurrency,
+      ),
+      currency: editingCurrency,
       locale: _moneyLocale,
     );
     for (final controller in _distanceTierEndControllers) {
@@ -575,8 +609,12 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     for (var index = 0; index < _distanceTierCount; index++) {
       final tier = tiers[index];
       _distanceTierPerKmControllers[index].text = _moneyCodec.formatMinor(
-        amountMinor: tier.perKm.amountMinor,
-        currency: tier.perKm.currency,
+        amountMinor: _convertMinor(
+          amountMinor: tier.perKm.amountMinor,
+          fromCurrency: tier.perKm.currency,
+          toCurrency: editingCurrency,
+        ),
+        currency: editingCurrency,
         locale: _moneyLocale,
       );
       if (index < _distanceTierCount - 1 && tier.endMetersExclusive != null) {
@@ -770,20 +808,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
   void _handleSave(Tariff? currentTariff) {
     final l10n = AppLocalizations.of(context);
-    final resolvedCurrency = currentTariff == null
-        ? _tariffCurrency
-        : _resolveTariffCurrency(currentTariff);
-    if (resolvedCurrency == null) {
-      _hasTariffCurrencyMismatch = true;
-      developer.log(
-        'Guardar bloqueado por drift de moeda no tarifário.',
-        name: 'AdminTariffsScreen',
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.adminTariffsCurrencyMismatchError)),
-      );
-      return;
-    }
+    final resolvedCurrency = _tariffCurrency ?? CurrencyCode.eur;
     _tariffCurrency = resolvedCurrency;
     _hasTariffCurrencyMismatch = false;
 
@@ -880,21 +905,79 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
     final tariff = Tariff(
       id: currentTariff?.id ?? 'admin_default',
-      base: Money(amountMinor: base, currency: resolvedCurrency),
-      perKm: distanceTiers.first.perKm,
-      perMinute: Money(amountMinor: perMin, currency: resolvedCurrency),
-      perWaitMinute: Money(amountMinor: perWait, currency: resolvedCurrency),
-      extensionPerMinute: Money(
-        amountMinor: extensionPerMinute,
-        currency: resolvedCurrency,
+      base: Money(
+        amountMinor: _convertMinor(
+          amountMinor: base,
+          fromCurrency: resolvedCurrency,
+          toCurrency: CurrencyCode.eur,
+        ),
+        currency: CurrencyCode.eur,
       ),
-      distanceTiers: distanceTiers,
+      perKm: Money(
+        amountMinor: _convertMinor(
+          amountMinor: distanceTiers.first.perKm.amountMinor,
+          fromCurrency: resolvedCurrency,
+          toCurrency: CurrencyCode.eur,
+        ),
+        currency: CurrencyCode.eur,
+      ),
+      perMinute: Money(
+        amountMinor: _convertMinor(
+          amountMinor: perMin,
+          fromCurrency: resolvedCurrency,
+          toCurrency: CurrencyCode.eur,
+        ),
+        currency: CurrencyCode.eur,
+      ),
+      perWaitMinute: Money(
+        amountMinor: _convertMinor(
+          amountMinor: perWait,
+          fromCurrency: resolvedCurrency,
+          toCurrency: CurrencyCode.eur,
+        ),
+        currency: CurrencyCode.eur,
+      ),
+      extensionPerMinute: Money(
+        amountMinor: _convertMinor(
+          amountMinor: extensionPerMinute,
+          fromCurrency: resolvedCurrency,
+          toCurrency: CurrencyCode.eur,
+        ),
+        currency: CurrencyCode.eur,
+      ),
+      distanceTiers: distanceTiers
+          .map(
+            (tier) => TariffDistanceTier(
+              startMetersInclusive: tier.startMetersInclusive,
+              endMetersExclusive: tier.endMetersExclusive,
+              perKm: Money(
+                amountMinor: _convertMinor(
+                  amountMinor: tier.perKm.amountMinor,
+                  fromCurrency: resolvedCurrency,
+                  toCurrency: CurrencyCode.eur,
+                ),
+                currency: CurrencyCode.eur,
+              ),
+            ),
+          )
+          .toList(growable: false),
       penaltyFees: TariffPenaltyFees(
         lateCancellation: Money(
-          amountMinor: lateCancellation,
-          currency: resolvedCurrency,
+          amountMinor: _convertMinor(
+            amountMinor: lateCancellation,
+            fromCurrency: resolvedCurrency,
+            toCurrency: CurrencyCode.eur,
+          ),
+          currency: CurrencyCode.eur,
         ),
-        noShow: Money(amountMinor: noShow, currency: resolvedCurrency),
+        noShow: Money(
+          amountMinor: _convertMinor(
+            amountMinor: noShow,
+            fromCurrency: resolvedCurrency,
+            toCurrency: CurrencyCode.eur,
+          ),
+          currency: CurrencyCode.eur,
+        ),
       ),
       multiplierRules: rules,
       createdAt: currentTariff?.createdAt,
@@ -1157,21 +1240,54 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     return l10n.adminTariffsDistanceTierStartHint(startKm);
   }
 
-  CurrencyCode? _resolveTariffCurrency(Tariff tariff) {
-    final currencies = <CurrencyCode>{
-      tariff.base.currency,
-      tariff.perKm.currency,
-      tariff.perMinute.currency,
-      tariff.perWaitMinute.currency,
-      tariff.extensionPerMinute.currency,
-      tariff.penaltyFees.lateCancellation.currency,
-      tariff.penaltyFees.noShow.currency,
-      ...tariff.resolvedDistanceTiers.map((tier) => tier.perKm.currency),
-    };
-    if (currencies.length != 1) {
+  CurrencyCode _resolveEditingCurrency(WidgetRef ref) {
+    final selectedCurrency =
+        ref.watch(displayCurrencyControllerProvider).valueOrNull ??
+        CurrencyCode.cve;
+    return euroCurrencyFormatter.resolveEffectiveDisplayCurrency(
+      selectedCurrency,
+    );
+  }
+
+  int _convertMinor({
+    required int amountMinor,
+    required CurrencyCode fromCurrency,
+    required CurrencyCode toCurrency,
+  }) {
+    return euroCurrencyFormatter.convertMinor(
+      amountMinor: amountMinor,
+      fromCurrency: fromCurrency,
+      toCurrency: toCurrency,
+    );
+  }
+
+  String? _buildEurEquivalentHint({
+    required String raw,
+    required CurrencyCode sourceCurrency,
+  }) {
+    if (sourceCurrency == CurrencyCode.eur) {
       return null;
     }
-    return currencies.first;
+    final parsedMinor = _moneyCodec.parseToMinor(
+      raw: raw,
+      currency: sourceCurrency,
+      locale: _moneyLocale,
+    );
+    if (parsedMinor == null) {
+      return null;
+    }
+    final eurMinor = _convertMinor(
+      amountMinor: parsedMinor,
+      fromCurrency: sourceCurrency,
+      toCurrency: CurrencyCode.eur,
+    );
+    final formattedEur = euroCurrencyFormatter.formatMinor(
+      eurMinor,
+      locale: _moneyLocale,
+      sourceCurrency: CurrencyCode.eur,
+      currency: CurrencyCode.eur,
+    );
+    return '≈ $formattedEur';
   }
 
   int? _parseMoneyMinor({

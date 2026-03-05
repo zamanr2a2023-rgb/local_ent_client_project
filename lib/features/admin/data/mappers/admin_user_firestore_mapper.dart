@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
@@ -29,6 +30,7 @@ class AdminUserFirestoreMapper {
       'email': draft.email,
       'role': _roleToValue(draft.role),
       'isActive': draft.isActive,
+      'uiCurrency': CurrencyCode.cve.code,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };

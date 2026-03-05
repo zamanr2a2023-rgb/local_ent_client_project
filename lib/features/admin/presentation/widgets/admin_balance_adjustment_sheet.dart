@@ -6,12 +6,15 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class AdminBalanceAdjustmentSheet extends StatefulWidget {
   const AdminBalanceAdjustmentSheet({
     required this.clientName,
     required this.clientId,
+    required this.selectedCurrency,
+    required this.buildEurEquivalent,
     required this.onSubmit,
     required this.isSubmitting,
     required this.errorMessage,
@@ -20,6 +23,8 @@ class AdminBalanceAdjustmentSheet extends StatefulWidget {
 
   final String clientName;
   final String clientId;
+  final CurrencyCode selectedCurrency;
+  final String? Function(String amountText) buildEurEquivalent;
   final bool isSubmitting;
   final String? errorMessage;
   final Future<bool> Function({
@@ -85,9 +90,19 @@ class _AdminBalanceAdjustmentSheetState
                 ),
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: l10n.adminBalancesAdjustAmountLabel,
+                  labelText:
+                      '${l10n.adminBalancesAdjustAmountLabel} (${widget.selectedCurrency.code})',
                   hintText: l10n.adminBalancesAdjustAmountHint,
                 ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+              Text(
+                _eurEquivalentLabel(
+                  l10n,
+                  widget.buildEurEquivalent(_amountController.text),
+                ),
+                style: AppTypography.caption,
               ),
               const SizedBox(height: AppSpacing.s16),
               TextField(
@@ -136,6 +151,13 @@ class _AdminBalanceAdjustmentSheetState
       return;
     }
     Navigator.of(context).pop();
+  }
+
+  String _eurEquivalentLabel(AppLocalizations l10n, String? equivalent) {
+    if (equivalent == null || equivalent.isEmpty) {
+      return l10n.adminBalancesAdjustEurEquivalentUnknown;
+    }
+    return l10n.adminBalancesAdjustEurEquivalentValue(equivalent);
   }
 }
 

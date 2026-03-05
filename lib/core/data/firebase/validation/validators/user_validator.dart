@@ -8,6 +8,7 @@ class UserValidator implements FirestoreCollectionValidator {
   String get collectionKey => 'users';
 
   static const _allowedRoles = <String>{'client', 'driver', 'manager', 'admin'};
+  static const _allowedUiCurrencies = <String>{'CVE', 'EUR', 'USD'};
 
   @override
   FirestoreValidationResult validateRead(
@@ -35,6 +36,8 @@ class UserValidator implements FirestoreCollectionValidator {
     builder.optionalNum(data, 'discountPercentByTime');
     builder.optionalNum(data, 'discountPercentByDistance');
     _validateMoney(builder, data, 'discountFixed');
+    builder.optionalNonEmptyString(data, 'uiCurrency');
+    _validateUiCurrency(builder, data);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
@@ -69,6 +72,8 @@ class UserValidator implements FirestoreCollectionValidator {
     builder.optionalNum(data, 'discountPercentByTime');
     builder.optionalNum(data, 'discountPercentByDistance');
     _validateMoney(builder, data, 'discountFixed');
+    builder.optionalNonEmptyString(data, 'uiCurrency');
+    _validateUiCurrency(builder, data);
     builder.optionalTimestamp(data, 'createdAt');
     builder.optionalTimestamp(data, 'updatedAt');
     return builder.build();
@@ -113,6 +118,24 @@ class UserValidator implements FirestoreCollectionValidator {
       } else {
         builder.warn('role inválido: $role.');
       }
+    }
+  }
+
+  void _validateUiCurrency(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+  ) {
+    final uiCurrency = data['uiCurrency'];
+    if (uiCurrency == null) {
+      return;
+    }
+    if (uiCurrency is! String) {
+      builder.critical('uiCurrency deve ser string.');
+      return;
+    }
+    final normalized = uiCurrency.trim().toUpperCase();
+    if (!_allowedUiCurrencies.contains(normalized)) {
+      builder.critical('uiCurrency inválida: $uiCurrency.');
     }
   }
 }

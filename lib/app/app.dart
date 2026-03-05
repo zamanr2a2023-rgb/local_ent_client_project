@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
@@ -32,6 +33,7 @@ import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
 import '../features/driver/presentation/screens/driver_trips_screen.dart';
 import '../features/admin/presentation/screens/admin_audit_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
+import '../features/admin/presentation/screens/admin_currency_settings_screen.dart';
 import '../features/admin/presentation/screens/admin_events_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
@@ -46,6 +48,7 @@ import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
+import 'presentation/providers/display_currency_controller.dart';
 import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
 import 'presentation/widgets/role_route_guard.dart';
@@ -54,11 +57,13 @@ import 'presentation/screens/settings_screen.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
-class LocalTransportApp extends StatelessWidget {
+class LocalTransportApp extends ConsumerWidget {
   const LocalTransportApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(displayCurrencyControllerProvider);
+    ref.watch(currencyFormatterRuntimeBinderProvider);
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -135,6 +140,10 @@ class LocalTransportApp extends StatelessWidget {
         AppRoutes.adminBalances: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminBalancesScreen(),
+        ),
+        AppRoutes.adminCurrencySettings: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminCurrencySettingsScreen(),
         ),
         AppRoutes.adminEvents: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},

@@ -1788,11 +1788,23 @@ abstract class AppLocalizations {
   /// **'Tarifário base'**
   String get adminStatusMissingConfigDefaultTariff;
 
+  /// No description provided for @adminStatusMissingConfigCurrency.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial (FX)'**
+  String get adminStatusMissingConfigCurrency;
+
   /// No description provided for @adminStatusMissingConfigUnknown.
   ///
   /// In pt_PT, this message translates to:
   /// **'Configuração por definir'**
   String get adminStatusMissingConfigUnknown;
+
+  /// No description provided for @adminStatusMissingConfigCtaCurrency.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir câmbio'**
+  String get adminStatusMissingConfigCtaCurrency;
 
   /// No description provided for @adminUsersTitle.
   ///
@@ -2688,6 +2700,12 @@ abstract class AppLocalizations {
   /// **'Introduza um valor válido.'**
   String get adminBalancesAdjustInvalidAmount;
 
+  /// No description provided for @adminBalancesAdjustMissingFx.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial indisponível para converter para EUR.'**
+  String get adminBalancesAdjustMissingFx;
+
   /// No description provided for @adminBalancesAdjustMissingAdmin.
   ///
   /// In pt_PT, this message translates to:
@@ -2699,6 +2717,132 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Não foi possível registar o ajuste.'**
   String get adminBalancesAdjustRequestFailed;
+
+  /// No description provided for @adminBalancesAdjustEurEquivalentUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'≈ EUR indisponível'**
+  String get adminBalancesAdjustEurEquivalentUnknown;
+
+  /// No description provided for @adminBalancesAdjustEurEquivalentValue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'≈ {equivalent}'**
+  String adminBalancesAdjustEurEquivalentValue(Object equivalent);
+
+  /// No description provided for @adminCurrencySettingsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial'**
+  String get adminCurrencySettingsTitle;
+
+  /// No description provided for @adminCurrencySettingsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Defina as taxas FX usadas pela visualização em CVE e USD.'**
+  String get adminCurrencySettingsDescription;
+
+  /// No description provided for @adminCurrencySettingsHeadline.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxas de conversão'**
+  String get adminCurrencySettingsHeadline;
+
+  /// No description provided for @adminCurrencySettingsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar a configuração cambial.'**
+  String get adminCurrencySettingsLoadError;
+
+  /// No description provided for @adminCurrencySettingsMissingConfigWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.'**
+  String get adminCurrencySettingsMissingConfigWarning;
+
+  /// No description provided for @adminCurrencySettingsInvalidConfigWarning.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.'**
+  String get adminCurrencySettingsInvalidConfigWarning;
+
+  /// No description provided for @adminCurrencySettingsCveToEurLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 CVE = X EUR'**
+  String get adminCurrencySettingsCveToEurLabel;
+
+  /// No description provided for @adminCurrencySettingsCveToUsdLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 CVE = Y USD'**
+  String get adminCurrencySettingsCveToUsdLabel;
+
+  /// No description provided for @adminCurrencySettingsEurToCveHelperPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 EUR ≈'**
+  String get adminCurrencySettingsEurToCveHelperPrefix;
+
+  /// No description provided for @adminCurrencySettingsUsdToCveHelperPrefix.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 USD ≈'**
+  String get adminCurrencySettingsUsdToCveHelperPrefix;
+
+  /// No description provided for @adminCurrencySettingsLastUpdatedUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização indisponível.'**
+  String get adminCurrencySettingsLastUpdatedUnknown;
+
+  /// No description provided for @adminCurrencySettingsLastUpdated.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última atualização: {dateLabel} por {updatedBy}'**
+  String adminCurrencySettingsLastUpdated(Object dateLabel, Object updatedBy);
+
+  /// No description provided for @adminCurrencySettingsValidationInvalid.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha valores numéricos válidos para as taxas.'**
+  String get adminCurrencySettingsValidationInvalid;
+
+  /// No description provided for @adminCurrencySettingsValidationRange.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As taxas devem ser positivas e menores que 1.'**
+  String get adminCurrencySettingsValidationRange;
+
+  /// No description provided for @adminCurrencySettingsValidationMissingAdmin.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível identificar o administrador autenticado.'**
+  String get adminCurrencySettingsValidationMissingAdmin;
+
+  /// No description provided for @adminCurrencySettingsSaveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar taxas'**
+  String get adminCurrencySettingsSaveAction;
+
+  /// No description provided for @adminCurrencySettingsSaving.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A guardar...'**
+  String get adminCurrencySettingsSaving;
+
+  /// No description provided for @adminCurrencySettingsSaveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Taxas cambiais guardadas com sucesso.'**
+  String get adminCurrencySettingsSaveSuccess;
+
+  /// No description provided for @adminCurrencySettingsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar as taxas cambiais.'**
+  String get adminCurrencySettingsSaveError;
 
   /// No description provided for @adminReportsTitle.
   ///
@@ -3215,6 +3359,36 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Ajuste preferências e mantenha a app pronta para si.'**
   String get settingsDescription;
+
+  /// No description provided for @settingsCurrencySectionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Moeda de visualização'**
+  String get settingsCurrencySectionTitle;
+
+  /// No description provided for @settingsCurrencySectionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha em que moeda pretende ver os valores na app.'**
+  String get settingsCurrencySectionDescription;
+
+  /// No description provided for @settingsCurrencyCve.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escudo cabo-verdiano (CVE)'**
+  String get settingsCurrencyCve;
+
+  /// No description provided for @settingsCurrencyEur.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Euro (€)'**
+  String get settingsCurrencyEur;
+
+  /// No description provided for @settingsCurrencyUsd.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dólar dos EUA (US\$)'**
+  String get settingsCurrencyUsd;
 
   /// No description provided for @settingsAccountSection.
   ///

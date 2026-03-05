@@ -968,7 +968,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminStatusMissingConfigDefaultTariff => 'Tarifário base';
 
   @override
+  String get adminStatusMissingConfigCurrency => 'Configuração cambial (FX)';
+
+  @override
   String get adminStatusMissingConfigUnknown => 'Configuração por definir';
+
+  @override
+  String get adminStatusMissingConfigCtaCurrency => 'Abrir câmbio';
 
   @override
   String get adminUsersTitle => 'Utilizadores';
@@ -1462,12 +1468,93 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminBalancesAdjustInvalidAmount => 'Introduza um valor válido.';
 
   @override
+  String get adminBalancesAdjustMissingFx =>
+      'Configuração cambial indisponível para converter para EUR.';
+
+  @override
   String get adminBalancesAdjustMissingAdmin =>
       'Sessão de administrador indisponível.';
 
   @override
   String get adminBalancesAdjustRequestFailed =>
       'Não foi possível registar o ajuste.';
+
+  @override
+  String get adminBalancesAdjustEurEquivalentUnknown => '≈ EUR indisponível';
+
+  @override
+  String adminBalancesAdjustEurEquivalentValue(Object equivalent) {
+    return '≈ $equivalent';
+  }
+
+  @override
+  String get adminCurrencySettingsTitle => 'Configuração cambial';
+
+  @override
+  String get adminCurrencySettingsDescription =>
+      'Defina as taxas FX usadas pela visualização em CVE e USD.';
+
+  @override
+  String get adminCurrencySettingsHeadline => 'Taxas de conversão';
+
+  @override
+  String get adminCurrencySettingsLoadError =>
+      'Não foi possível carregar a configuração cambial.';
+
+  @override
+  String get adminCurrencySettingsMissingConfigWarning =>
+      'Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.';
+
+  @override
+  String get adminCurrencySettingsInvalidConfigWarning =>
+      'Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.';
+
+  @override
+  String get adminCurrencySettingsCveToEurLabel => '1 CVE = X EUR';
+
+  @override
+  String get adminCurrencySettingsCveToUsdLabel => '1 CVE = Y USD';
+
+  @override
+  String get adminCurrencySettingsEurToCveHelperPrefix => '1 EUR ≈';
+
+  @override
+  String get adminCurrencySettingsUsdToCveHelperPrefix => '1 USD ≈';
+
+  @override
+  String get adminCurrencySettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminCurrencySettingsLastUpdated(Object dateLabel, Object updatedBy) {
+    return 'Última atualização: $dateLabel por $updatedBy';
+  }
+
+  @override
+  String get adminCurrencySettingsValidationInvalid =>
+      'Preencha valores numéricos válidos para as taxas.';
+
+  @override
+  String get adminCurrencySettingsValidationRange =>
+      'As taxas devem ser positivas e menores que 1.';
+
+  @override
+  String get adminCurrencySettingsValidationMissingAdmin =>
+      'Não foi possível identificar o administrador autenticado.';
+
+  @override
+  String get adminCurrencySettingsSaveAction => 'Guardar taxas';
+
+  @override
+  String get adminCurrencySettingsSaving => 'A guardar...';
+
+  @override
+  String get adminCurrencySettingsSaveSuccess =>
+      'Taxas cambiais guardadas com sucesso.';
+
+  @override
+  String get adminCurrencySettingsSaveError =>
+      'Não foi possível guardar as taxas cambiais.';
 
   @override
   String get adminReportsTitle => 'Relatórios';
@@ -1739,6 +1826,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsDescription =>
       'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsCurrencySectionTitle => 'Moeda de visualização';
+
+  @override
+  String get settingsCurrencySectionDescription =>
+      'Escolha em que moeda pretende ver os valores na app.';
+
+  @override
+  String get settingsCurrencyCve => 'Escudo cabo-verdiano (CVE)';
+
+  @override
+  String get settingsCurrencyEur => 'Euro (€)';
+
+  @override
+  String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
 
   @override
   String get settingsAccountSection => 'Conta';
@@ -3971,7 +4074,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminStatusMissingConfigDefaultTariff => 'Tarifário base';
 
   @override
+  String get adminStatusMissingConfigCurrency => 'Configuração cambial (FX)';
+
+  @override
   String get adminStatusMissingConfigUnknown => 'Configuração por definir';
+
+  @override
+  String get adminStatusMissingConfigCtaCurrency => 'Abrir câmbio';
 
   @override
   String get adminUsersTitle => 'Utilizadores';
@@ -4465,12 +4574,93 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminBalancesAdjustInvalidAmount => 'Introduza um valor válido.';
 
   @override
+  String get adminBalancesAdjustMissingFx =>
+      'Configuração cambial indisponível para converter para EUR.';
+
+  @override
   String get adminBalancesAdjustMissingAdmin =>
       'Sessão de administrador indisponível.';
 
   @override
   String get adminBalancesAdjustRequestFailed =>
       'Não foi possível registar o ajuste.';
+
+  @override
+  String get adminBalancesAdjustEurEquivalentUnknown => '≈ EUR indisponível';
+
+  @override
+  String adminBalancesAdjustEurEquivalentValue(Object equivalent) {
+    return '≈ $equivalent';
+  }
+
+  @override
+  String get adminCurrencySettingsTitle => 'Configuração cambial';
+
+  @override
+  String get adminCurrencySettingsDescription =>
+      'Defina as taxas FX usadas pela visualização em CVE e USD.';
+
+  @override
+  String get adminCurrencySettingsHeadline => 'Taxas de conversão';
+
+  @override
+  String get adminCurrencySettingsLoadError =>
+      'Não foi possível carregar a configuração cambial.';
+
+  @override
+  String get adminCurrencySettingsMissingConfigWarning =>
+      'Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.';
+
+  @override
+  String get adminCurrencySettingsInvalidConfigWarning =>
+      'Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.';
+
+  @override
+  String get adminCurrencySettingsCveToEurLabel => '1 CVE = X EUR';
+
+  @override
+  String get adminCurrencySettingsCveToUsdLabel => '1 CVE = Y USD';
+
+  @override
+  String get adminCurrencySettingsEurToCveHelperPrefix => '1 EUR ≈';
+
+  @override
+  String get adminCurrencySettingsUsdToCveHelperPrefix => '1 USD ≈';
+
+  @override
+  String get adminCurrencySettingsLastUpdatedUnknown =>
+      'Última atualização indisponível.';
+
+  @override
+  String adminCurrencySettingsLastUpdated(Object dateLabel, Object updatedBy) {
+    return 'Última atualização: $dateLabel por $updatedBy';
+  }
+
+  @override
+  String get adminCurrencySettingsValidationInvalid =>
+      'Preencha valores numéricos válidos para as taxas.';
+
+  @override
+  String get adminCurrencySettingsValidationRange =>
+      'As taxas devem ser positivas e menores que 1.';
+
+  @override
+  String get adminCurrencySettingsValidationMissingAdmin =>
+      'Não foi possível identificar o administrador autenticado.';
+
+  @override
+  String get adminCurrencySettingsSaveAction => 'Guardar taxas';
+
+  @override
+  String get adminCurrencySettingsSaving => 'A guardar...';
+
+  @override
+  String get adminCurrencySettingsSaveSuccess =>
+      'Taxas cambiais guardadas com sucesso.';
+
+  @override
+  String get adminCurrencySettingsSaveError =>
+      'Não foi possível guardar as taxas cambiais.';
 
   @override
   String get adminReportsTitle => 'Relatórios';
@@ -4742,6 +4932,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get settingsDescription =>
       'Ajuste preferências e mantenha a app pronta para si.';
+
+  @override
+  String get settingsCurrencySectionTitle => 'Moeda de visualização';
+
+  @override
+  String get settingsCurrencySectionDescription =>
+      'Escolha em que moeda pretende ver os valores na app.';
+
+  @override
+  String get settingsCurrencyCve => 'Escudo cabo-verdiano (CVE)';
+
+  @override
+  String get settingsCurrencyEur => 'Euro (€)';
+
+  @override
+  String get settingsCurrencyUsd => 'Dólar dos EUA (US\$)';
 
   @override
   String get settingsAccountSection => 'Conta';

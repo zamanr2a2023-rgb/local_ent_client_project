@@ -116,8 +116,8 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
             startedAt: _resolveStartedAt(trip),
             duration: _resolveDuration(trip),
             distanceKm: _resolveDistance(trip),
-            totalCost: _resolveTotalCost(trip),
-            totalDebt: _resolveTotalDebt(trip),
+            totalCostMinor: _resolveTotalCostMinor(trip),
+            totalDebtMinor: _resolveTotalDebtMinor(trip),
           ),
         )
         .toList();
@@ -238,24 +238,24 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
     return 0;
   }
 
-  double _resolveTotalCost(_TripReportSnapshot trip) {
+  int _resolveTotalCostMinor(_TripReportSnapshot trip) {
     final receipt = trip.receipt;
     if (receipt != null && receipt.totalMinor > 0) {
-      return receipt.totalMinor / 100;
+      return receipt.totalMinor;
     }
     if (trip.finalCost != null && trip.finalCost!.amountMinor > 0) {
-      return trip.finalCost!.amountMinor / 100;
+      return trip.finalCost!.amountMinor;
     }
     final metering = trip.meteringSnapshot;
     if (metering != null && metering.estimatedCostMinor > 0) {
-      return metering.estimatedCostMinor / 100;
+      return metering.estimatedCostMinor;
     }
     return 0;
   }
 
-  double _resolveTotalDebt(_TripReportSnapshot trip) {
-    final totalCost = _resolveTotalCost(trip);
-    if (totalCost == 0) {
+  int _resolveTotalDebtMinor(_TripReportSnapshot trip) {
+    final totalCostMinor = _resolveTotalCostMinor(trip);
+    if (totalCostMinor == 0) {
       return 0;
     }
     switch (trip.paymentStatus) {
@@ -264,7 +264,7 @@ class ReportsFirestoreDataSource implements ReportsDataSource {
         return 0;
       case _ReportPaymentStatus.pending:
       case _ReportPaymentStatus.failed:
-        return totalCost;
+        return totalCostMinor;
     }
   }
 

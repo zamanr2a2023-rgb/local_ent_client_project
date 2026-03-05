@@ -24,6 +24,8 @@ import '../../features/client/data/providers/location_repository_provider.dart';
 import '../../features/client/data/providers/places_repository_provider.dart';
 import '../../features/client/data/providers/transport_type_repository_provider.dart';
 import '../../features/client/application/providers/client_domain_providers.dart';
+import '../../features/currency/application/providers/currency_fx_domain_providers.dart';
+import '../../features/currency/data/providers/currency_fx_repository_provider.dart';
 import '../../features/driver/data/providers/driver_repository_provider.dart';
 import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_heartbeat_store_provider.dart';
@@ -99,6 +101,9 @@ List<Override> buildProviderOverrides() {
     }),
     userProfileRepositoryProvider.overrideWith((ref) {
       return ref.watch(userProfileRepositoryImplementationProvider);
+    }),
+    currencyFxRepositoryProvider.overrideWith((ref) {
+      return ref.watch(currencyFxRepositoryImplementationProvider);
     }),
     clientRepositoryProvider.overrideWith((ref) {
       return ref.watch(clientRepositoryImplementationProvider);

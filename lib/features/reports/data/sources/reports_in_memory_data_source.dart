@@ -74,6 +74,10 @@ DateTime _recordDate(ReportTripRecord record, ReportTripDateField dateField) {
   }
 }
 
+int _eurMajorToMinor(num amount) {
+  return (amount * 100).round();
+}
+
 final List<ReportTripRecord> _records = [
   ReportTripRecord(
     id: 'T-1001',
@@ -83,8 +87,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 2, 8, 15),
     duration: Duration(minutes: 42),
     distanceKm: 18.6,
-    totalCost: 32.5,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(32.5),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1002',
@@ -94,8 +98,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 3, 9, 10),
     duration: Duration(minutes: 35),
     distanceKm: 15.1,
-    totalCost: 28,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(28),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1003',
@@ -105,8 +109,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 3, 14, 40),
     duration: Duration(minutes: 55),
     distanceKm: 24.9,
-    totalCost: 41.2,
-    totalDebt: 12.5,
+    totalCostMinor: _eurMajorToMinor(41.2),
+    totalDebtMinor: _eurMajorToMinor(12.5),
   ),
   ReportTripRecord(
     id: 'T-1004',
@@ -116,8 +120,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 4, 11, 5),
     duration: Duration(minutes: 28),
     distanceKm: 12.4,
-    totalCost: 22.8,
-    totalDebt: 4.6,
+    totalCostMinor: _eurMajorToMinor(22.8),
+    totalDebtMinor: _eurMajorToMinor(4.6),
   ),
   ReportTripRecord(
     id: 'T-1005',
@@ -127,8 +131,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 5, 10, 0),
     duration: Duration(minutes: 47),
     distanceKm: 19.3,
-    totalCost: 34.7,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(34.7),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1006',
@@ -138,8 +142,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 5, 16, 20),
     duration: Duration(minutes: 32),
     distanceKm: 13.2,
-    totalCost: 25.6,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(25.6),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1007',
@@ -149,8 +153,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 6, 9, 30),
     duration: Duration(minutes: 50),
     distanceKm: 22.1,
-    totalCost: 38.4,
-    totalDebt: 10,
+    totalCostMinor: _eurMajorToMinor(38.4),
+    totalDebtMinor: _eurMajorToMinor(10),
   ),
   ReportTripRecord(
     id: 'T-1008',
@@ -160,8 +164,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 6, 13, 45),
     duration: Duration(minutes: 40),
     distanceKm: 17.9,
-    totalCost: 31.9,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(31.9),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1009',
@@ -171,8 +175,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 7, 8, 0),
     duration: Duration(minutes: 26),
     distanceKm: 10.4,
-    totalCost: 20.2,
-    totalDebt: 5,
+    totalCostMinor: _eurMajorToMinor(20.2),
+    totalDebtMinor: _eurMajorToMinor(5),
   ),
   ReportTripRecord(
     id: 'T-1010',
@@ -182,8 +186,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 7, 18, 10),
     duration: Duration(minutes: 45),
     distanceKm: 19.8,
-    totalCost: 33.1,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(33.1),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1011',
@@ -193,8 +197,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 8, 7, 50),
     duration: Duration(minutes: 37),
     distanceKm: 16.7,
-    totalCost: 29.4,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(29.4),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1012',
@@ -204,8 +208,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 8, 12, 15),
     duration: Duration(minutes: 30),
     distanceKm: 12.9,
-    totalCost: 24.8,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(24.8),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1013',
@@ -215,8 +219,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 9, 9, 5),
     duration: Duration(minutes: 41),
     distanceKm: 18.3,
-    totalCost: 32,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(32),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1014',
@@ -226,8 +230,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 9, 15, 25),
     duration: Duration(minutes: 48),
     distanceKm: 21.5,
-    totalCost: 37.7,
-    totalDebt: 8.2,
+    totalCostMinor: _eurMajorToMinor(37.7),
+    totalDebtMinor: _eurMajorToMinor(8.2),
   ),
   ReportTripRecord(
     id: 'T-1015',
@@ -237,8 +241,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 10, 8, 10),
     duration: Duration(minutes: 29),
     distanceKm: 12.1,
-    totalCost: 23.4,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(23.4),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1016',
@@ -248,8 +252,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 10, 17, 0),
     duration: Duration(minutes: 46),
     distanceKm: 20.4,
-    totalCost: 34.2,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(34.2),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1017',
@@ -259,8 +263,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 11, 10, 50),
     duration: Duration(minutes: 33),
     distanceKm: 14.8,
-    totalCost: 27.6,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(27.6),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1018',
@@ -270,8 +274,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 11, 16, 40),
     duration: Duration(minutes: 53),
     distanceKm: 23.8,
-    totalCost: 40.1,
-    totalDebt: 11.7,
+    totalCostMinor: _eurMajorToMinor(40.1),
+    totalDebtMinor: _eurMajorToMinor(11.7),
   ),
   ReportTripRecord(
     id: 'T-1019',
@@ -281,8 +285,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 12, 9, 35),
     duration: Duration(minutes: 39),
     distanceKm: 17.2,
-    totalCost: 30.9,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(30.9),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1020',
@@ -292,8 +296,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 12, 14, 10),
     duration: Duration(minutes: 31),
     distanceKm: 13.5,
-    totalCost: 25.2,
-    totalDebt: 6.3,
+    totalCostMinor: _eurMajorToMinor(25.2),
+    totalDebtMinor: _eurMajorToMinor(6.3),
   ),
   ReportTripRecord(
     id: 'T-1021',
@@ -303,8 +307,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 13, 11, 45),
     duration: Duration(minutes: 49),
     distanceKm: 22.7,
-    totalCost: 39.3,
-    totalDebt: 9.4,
+    totalCostMinor: _eurMajorToMinor(39.3),
+    totalDebtMinor: _eurMajorToMinor(9.4),
   ),
   ReportTripRecord(
     id: 'T-1022',
@@ -314,8 +318,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 13, 17, 30),
     duration: Duration(minutes: 44),
     distanceKm: 19.6,
-    totalCost: 33.6,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(33.6),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1023',
@@ -325,8 +329,8 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 14, 8, 20),
     duration: Duration(minutes: 36),
     distanceKm: 15.9,
-    totalCost: 28.8,
-    totalDebt: 0,
+    totalCostMinor: _eurMajorToMinor(28.8),
+    totalDebtMinor: _eurMajorToMinor(0),
   ),
   ReportTripRecord(
     id: 'T-1024',
@@ -336,7 +340,7 @@ final List<ReportTripRecord> _records = [
     startedAt: DateTime(2024, 9, 14, 13, 55),
     duration: Duration(minutes: 52),
     distanceKm: 23.4,
-    totalCost: 39.8,
-    totalDebt: 10.9,
+    totalCostMinor: _eurMajorToMinor(39.8),
+    totalDebtMinor: _eurMajorToMinor(10.9),
   ),
 ];

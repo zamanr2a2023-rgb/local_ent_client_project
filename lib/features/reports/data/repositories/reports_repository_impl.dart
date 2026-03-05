@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:isolate';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/report_debt_filter.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_result.dart';
@@ -57,6 +58,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
   Future<String> exportReportCsv(
     ReportQuery query, {
     required String locale,
+    required CurrencyCode displayCurrency,
+    required String? cveToEur,
+    required String? cveToUsd,
   }) async {
     developer.log(
       'A exportar relatório ${query.type} para CSV.',
@@ -77,6 +81,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
           type: query.type,
           locale: locale,
           rowsData: rowsData,
+          displayCurrency: displayCurrency,
+          cveToEur: cveToEur,
+          cveToUsd: cveToUsd,
         ),
       ),
     );
@@ -163,9 +170,9 @@ class ReportsRepositoryImpl implements ReportsRepository {
       case ReportDebtFilter.all:
         return records;
       case ReportDebtFilter.withDebt:
-        return records.where((record) => record.totalDebt > 0).toList();
+        return records.where((record) => record.totalDebtMinor > 0).toList();
       case ReportDebtFilter.withoutDebt:
-        return records.where((record) => record.totalDebt <= 0).toList();
+        return records.where((record) => record.totalDebtMinor <= 0).toList();
     }
   }
 

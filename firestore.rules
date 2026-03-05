@@ -45,6 +45,10 @@ service cloud.firestore {
       return role() == 'driver';
     }
 
+    function isAllowedUiCurrency(value) {
+      return value in ['CVE', 'EUR', 'USD'];
+    }
+
     function tripClientId(data) {
       return data.clientId;
     }
@@ -140,11 +144,11 @@ service cloud.firestore {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return request.resource.data.role == resource.data.role
         && changed.hasOnly([
-          'name',
-          'phone',
-          'photoUrl',
+          'uiCurrency',
           'updatedAt'
         ])
+        && request.resource.data.uiCurrency is string
+        && isAllowedUiCurrency(request.resource.data.uiCurrency)
         && request.resource.data.updatedAt == request.time;
     }
 
@@ -292,6 +296,14 @@ service cloud.firestore {
       return isAdmin() || isClient() || isDriver();
     }
 
+    function canReadCurrencyConfig(docId) {
+      return (isAdmin() || isClient() || isDriver()) && docId == 'currency';
+    }
+
+    function canWriteCurrencyConfig(docId) {
+      return isAdmin() && docId == 'currency';
+    }
+
     function isClientReservationCreateAllowed() {
       return request.resource.data.clientId == request.auth.uid
         && request.resource.data.keys().hasOnly([
@@ -383,9 +395,15 @@ service cloud.firestore {
             'email',
             'photoUrl',
             'isActive',
+            'uiCurrency',
             'createdAt',
             'updatedAt'
-          ]))
+          ])
+          && (
+            !request.resource.data.keys().hasAny(['uiCurrency'])
+            || (request.resource.data.uiCurrency is string
+              && isAllowedUiCurrency(request.resource.data.uiCurrency))
+          ))
         || isAdmin();
       allow update: if isAdmin()
         || (isSignedIn()
@@ -549,8 +567,10 @@ service cloud.firestore {
     }
 
     match /config/{docId} {
-      allow read: if canReadCancellationPolicy(docId);
-      allow write: if canWriteCancellationPolicy(docId);
+      allow read: if canReadCancellationPolicy(docId)
+        || canReadCurrencyConfig(docId);
+      allow write: if canWriteCancellationPolicy(docId)
+        || canWriteCurrencyConfig(docId);
     }
 
     match /{document=**} {

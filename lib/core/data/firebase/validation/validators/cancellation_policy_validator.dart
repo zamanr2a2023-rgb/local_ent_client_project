@@ -10,7 +10,12 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
   bool _supportsPath(String path) {
     return path.endsWith('config/cancellation_policy_public') ||
         path.endsWith('config/cancellation_policy_admin') ||
-        path.endsWith('config/cancellation_policy');
+        path.endsWith('config/cancellation_policy') ||
+        path.endsWith('config/currency');
+  }
+
+  bool _supportsCurrencyPath(String path) {
+    return path.endsWith('config/currency');
   }
 
   @override
@@ -26,6 +31,10 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.read,
     );
+    if (_supportsCurrencyPath(path)) {
+      _validateCurrencyConfig(builder, data, isCreate: false);
+      return builder.build();
+    }
     _validateMoney(builder, data, 'preArrivalFee');
     _validateMoney(builder, data, 'postArrivalFee');
     _validateMoney(builder, data, 'noShowFee');
@@ -47,6 +56,14 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.write,
     );
+    if (_supportsCurrencyPath(path)) {
+      _validateCurrencyConfig(
+        builder,
+        data,
+        isCreate: action == FirestoreWriteAction.create,
+      );
+      return builder.build();
+    }
     if (action == FirestoreWriteAction.create) {
       _validateMoney(builder, data, 'preArrivalFee', requireFields: true);
       _validateMoney(builder, data, 'postArrivalFee', requireFields: true);
@@ -79,5 +96,23 @@ class CancellationPolicyValidator implements FirestoreCollectionValidator {
     }
     builder.optionalInt(money, 'amountMinor');
     builder.optionalNonEmptyString(money, 'currency');
+  }
+
+  void _validateCurrencyConfig(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isCreate,
+  }) {
+    if (isCreate) {
+      builder.requireNonEmptyString(data, 'cveToEur');
+      builder.requireNonEmptyString(data, 'cveToUsd');
+      builder.requireTimestamp(data, 'updatedAt');
+      builder.requireNonEmptyString(data, 'updatedBy');
+    }
+    builder.optionalNonEmptyString(data, 'cveToEur');
+    builder.optionalNonEmptyString(data, 'cveToUsd');
+    builder.optionalTimestamp(data, 'updatedAt');
+    builder.optionalNonEmptyString(data, 'updatedBy');
+    builder.optionalInt(data, 'version');
   }
 }

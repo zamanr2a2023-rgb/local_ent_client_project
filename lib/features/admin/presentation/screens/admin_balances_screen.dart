@@ -8,6 +8,10 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/presentation/providers/display_currency_controller.dart';
+import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/services/currency_formatter.dart';
+import '../../../currency/application/providers/currency_fx_domain_providers.dart';
 import '../../domain/entities/client_balance_summary.dart';
 import '../providers/admin_balance_adjustment_controller.dart';
 import '../providers/admin_balance_adjustment_state.dart';
@@ -153,11 +157,37 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
         return Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(adminBalanceAdjustmentControllerProvider);
+            final selectedCurrency =
+                ref.watch(displayCurrencyControllerProvider).valueOrNull ??
+                CurrencyCode.cve;
+            final fxSnapshot = ref
+                .watch(currencyFxSnapshotProvider)
+                .valueOrNull;
+            final locale = Localizations.localeOf(context).toString();
             return AdminBalanceAdjustmentSheet(
               clientName: summary.profile.name.isNotEmpty
                   ? summary.profile.name
                   : AppLocalizations.of(context).adminBalancesAnonymousClient,
               clientId: summary.profile.id,
+              selectedCurrency: selectedCurrency,
+              buildEurEquivalent: (amountText) {
+                final eurMinor = ref
+                    .read(adminBalanceAdjustmentControllerProvider.notifier)
+                    .previewEurMinor(
+                      amountText: amountText,
+                      inputCurrency: selectedCurrency,
+                      snapshot: fxSnapshot,
+                    );
+                if (eurMinor == null) {
+                  return null;
+                }
+                return euroCurrencyFormatter.formatMinor(
+                  eurMinor,
+                  locale: locale,
+                  sourceCurrency: CurrencyCode.eur,
+                  currency: CurrencyCode.eur,
+                );
+              },
               isSubmitting: state.isLoading,
               errorMessage: _adjustmentErrorMessage(
                 AppLocalizations.of(context),
@@ -178,6 +208,7 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                           amountText: amountText,
                           reason: reason,
                           isCredit: isCredit,
+                          inputCurrency: selectedCurrency,
                         );
                   },
             );
@@ -212,6 +243,8 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
         return l10n.adminBalancesAdjustMissingFields;
       case AdminBalanceAdjustmentError.invalidAmount:
         return l10n.adminBalancesAdjustInvalidAmount;
+      case AdminBalanceAdjustmentError.missingFx:
+        return l10n.adminBalancesAdjustMissingFx;
       case AdminBalanceAdjustmentError.missingAdmin:
         return l10n.adminBalancesAdjustMissingAdmin;
       case AdminBalanceAdjustmentError.requestFailed:

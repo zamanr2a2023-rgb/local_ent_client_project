@@ -126,42 +126,48 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  String _currencyLabel(CurrencyCode currency) {
+  String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) {
     switch (currency) {
+      case CurrencyCode.cve:
+        return l10n.settingsCurrencyCve;
       case CurrencyCode.eur:
-        return 'Euro (€)';
+        return l10n.settingsCurrencyEur;
       case CurrencyCode.usd:
-        return 'Dólar dos EUA (US\$)';
+        return l10n.settingsCurrencyUsd;
       case CurrencyCode.gbp:
-        return 'Libra esterlina (£)';
       case CurrencyCode.jpy:
-        return 'Iene japonês (¥)';
       case CurrencyCode.bhd:
-        return 'Dinar baremita (BD)';
+        return currency.code;
     }
   }
 
   Widget _buildCurrencySelector(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(displayCurrencyControllerProvider);
-    final current = state.valueOrNull ?? CurrencyCode.eur;
+    final current = state.valueOrNull ?? CurrencyCode.cve;
+    const selectableCurrencies = <CurrencyCode>[
+      CurrencyCode.cve,
+      CurrencyCode.eur,
+      CurrencyCode.usd,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Moeda de visualização', style: AppTypography.title),
+        Text(l10n.settingsCurrencySectionTitle, style: AppTypography.title),
         const SizedBox(height: AppSpacing.s8),
         Text(
-          'Escolha em que moeda pretende ver os valores na app.',
+          l10n.settingsCurrencySectionDescription,
           style: AppTypography.body,
         ),
         const SizedBox(height: AppSpacing.s12),
         DropdownButtonFormField<CurrencyCode>(
           initialValue: current,
           decoration: const InputDecoration(border: OutlineInputBorder()),
-          items: CurrencyCode.values
+          items: selectableCurrencies
               .map(
                 (currency) => DropdownMenuItem<CurrencyCode>(
                   value: currency,
-                  child: Text(_currencyLabel(currency)),
+                  child: Text(_currencyLabel(l10n, currency)),
                 ),
               )
               .toList(),

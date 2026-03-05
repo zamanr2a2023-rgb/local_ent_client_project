@@ -9,6 +9,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
@@ -322,7 +323,6 @@ class _TripCard extends StatelessWidget {
     final dateLabel = _tripDateLabel(item.date, l10n);
     final statusLabel = _tripStatusLabel(l10n, trip.state);
     final locale = Localizations.localeOf(context).toString();
-    final currencyFormat = euroCurrencyFormatter.forLocale(locale);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.s16),
@@ -364,7 +364,11 @@ class _TripCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s12),
                 Text(
                   '${l10n.clientTripsFinalCostLabel}: '
-                  '${currencyFormat.format(item.finalCostMinor! / 100)}',
+                  '${euroCurrencyFormatter.formatMinor(
+                    item.finalCostMinor!,
+                    locale: locale,
+                    sourceCurrency: CurrencyCode.eur,
+                  )}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],

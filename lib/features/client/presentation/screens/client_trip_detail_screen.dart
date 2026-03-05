@@ -10,6 +10,8 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/rating_stars.dart';
+import '../../../../app/presentation/providers/display_currency_controller.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/profile_role.dart';
@@ -21,6 +23,7 @@ import '../../../client/presentation/providers/client_balance_provider.dart';
 import '../../../admin/presentation/providers/admin_balance_adjustment_controller.dart';
 import '../../../admin/presentation/providers/admin_balance_adjustment_state.dart';
 import '../../../admin/presentation/widgets/admin_balance_adjustment_sheet.dart';
+import '../../../currency/application/providers/currency_fx_domain_providers.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_event.dart';
@@ -157,7 +160,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final dateLabel = _tripDateLabel(summary?.date, l10n);
           final statusLabel = _tripStatusLabel(l10n, trip.state);
           final locale = Localizations.localeOf(context).toString();
-          final currencyFormat = euroCurrencyFormatter.forLocale(locale);
+          final moneyFormatter = euroCurrencyFormatter;
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.s24),
             children: <Widget>[
@@ -168,7 +171,11 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 destination: trip.destination.address,
                 finalCost: summary?.finalCostMinor == null
                     ? null
-                    : currencyFormat.format(summary!.finalCostMinor! / 100),
+                    : moneyFormatter.formatMinor(
+                        summary!.finalCostMinor!,
+                        locale: locale,
+                        sourceCurrency: CurrencyCode.eur,
+                      ),
               ),
               const SizedBox(height: AppSpacing.s16),
               _TripMapSection(
@@ -233,7 +240,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 _TripReceiptSection(
                   title: l10n.clientTripDetailReceiptTitle,
                   receipt: receipt,
-                  currencyFormat: currencyFormat,
+                  moneyFormatter: moneyFormatter,
+                  locale: locale,
                   distanceFormat: NumberFormat('#0.0', locale),
                   minuteFormat: NumberFormat.decimalPattern(locale),
                   labels: _ReceiptLabels(
@@ -257,7 +265,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   balanceLabel: l10n.clientTripDetailBalanceUpdatedLabel,
                   balanceLoading: l10n.clientTripDetailBalanceLoading,
                   balanceUnavailable: l10n.clientTripDetailBalanceUnavailable,
-                  currencyFormat: currencyFormat,
+                  moneyFormatter: moneyFormatter,
+                  locale: locale,
                   receiptTotalMinor: receipt.totalMinor,
                   balanceImpact: balanceImpact,
                   balanceState: balanceState,
@@ -370,9 +379,35 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(adminBalanceAdjustmentControllerProvider);
+            final selectedCurrency =
+                ref.watch(displayCurrencyControllerProvider).valueOrNull ??
+                CurrencyCode.cve;
+            final fxSnapshot = ref
+                .watch(currencyFxSnapshotProvider)
+                .valueOrNull;
+            final locale = Localizations.localeOf(context).toString();
             return AdminBalanceAdjustmentSheet(
               clientName: clientName,
               clientId: clientId,
+              selectedCurrency: selectedCurrency,
+              buildEurEquivalent: (amountText) {
+                final eurMinor = ref
+                    .read(adminBalanceAdjustmentControllerProvider.notifier)
+                    .previewEurMinor(
+                      amountText: amountText,
+                      inputCurrency: selectedCurrency,
+                      snapshot: fxSnapshot,
+                    );
+                if (eurMinor == null) {
+                  return null;
+                }
+                return euroCurrencyFormatter.formatMinor(
+                  eurMinor,
+                  locale: locale,
+                  sourceCurrency: CurrencyCode.eur,
+                  currency: CurrencyCode.eur,
+                );
+              },
               isSubmitting: state.isLoading,
               errorMessage: _adjustmentErrorMessage(
                 AppLocalizations.of(context),
@@ -391,6 +426,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
                           amountText: amountText,
                           reason: reason,
                           isCredit: isCredit,
+                          inputCurrency: selectedCurrency,
                         );
                   },
             );
@@ -422,6 +458,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return l10n.adminBalancesAdjustMissingFields;
       case AdminBalanceAdjustmentError.invalidAmount:
         return l10n.adminBalancesAdjustInvalidAmount;
+      case AdminBalanceAdjustmentError.missingFx:
+        return l10n.adminBalancesAdjustMissingFx;
       case AdminBalanceAdjustmentError.missingAdmin:
         return l10n.adminBalancesAdjustMissingAdmin;
       case AdminBalanceAdjustmentError.requestFailed:
@@ -920,7 +958,8 @@ class _TripReceiptSection extends StatelessWidget {
   const _TripReceiptSection({
     required this.title,
     required this.receipt,
-    required this.currencyFormat,
+    required this.moneyFormatter,
+    required this.locale,
     required this.distanceFormat,
     required this.minuteFormat,
     required this.labels,
@@ -928,7 +967,8 @@ class _TripReceiptSection extends StatelessWidget {
 
   final String title;
   final TripReceipt receipt;
-  final NumberFormat currencyFormat;
+  final CurrencyFormatter moneyFormatter;
+  final String locale;
   final NumberFormat distanceFormat;
   final NumberFormat minuteFormat;
   final _ReceiptLabels labels;
@@ -944,9 +984,14 @@ class _TripReceiptSection extends StatelessWidget {
     final multiplierLabel =
         '${labels.multiplier} (x${receipt.multiplier.toStringAsFixed(2)})';
     final totalLabel = labels.total;
+    final discountFormatted = moneyFormatter.formatMinor(
+      receipt.discountMinor.abs(),
+      locale: locale,
+      sourceCurrency: CurrencyCode.eur,
+    );
     final discountValue = receipt.discountMinor > 0
-        ? '-${currencyFormat.format(receipt.discountMinor / 100)}'
-        : currencyFormat.format(receipt.discountMinor / 100);
+        ? '-$discountFormatted'
+        : discountFormatted;
 
     return _SectionCard(
       title: title,
@@ -959,57 +1004,65 @@ class _TripReceiptSection extends StatelessWidget {
           ],
           _ReceiptLineItem(
             label: labels.base,
-            value: currencyFormat.format(receipt.baseMinor / 100),
+            value: _formatMinor(receipt.baseMinor),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: distanceLabel,
-            value: currencyFormat.format(receipt.distanceChargeMinor / 100),
+            value: _formatMinor(receipt.distanceChargeMinor),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: timeLabel,
-            value: currencyFormat.format(receipt.timeChargeMinor / 100),
+            value: _formatMinor(receipt.timeChargeMinor),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: waitLabel,
-            value: currencyFormat.format(receipt.waitChargeMinor / 100),
+            value: _formatMinor(receipt.waitChargeMinor),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: labels.penalties,
-            value: currencyFormat.format(receipt.penaltiesMinor / 100),
+            value: _formatMinor(receipt.penaltiesMinor),
           ),
           if (receipt.surchargeMinor > 0) ...[
             const SizedBox(height: AppSpacing.s8),
             _ReceiptLineItem(
               label: labels.surcharge,
-              value: currencyFormat.format(receipt.surchargeMinor / 100),
+              value: _formatMinor(receipt.surchargeMinor),
             ),
           ],
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(
             label: multiplierLabel,
-            value: currencyFormat.format(receipt.multiplierChargeMinor / 100),
+            value: _formatMinor(receipt.multiplierChargeMinor),
           ),
           const Divider(height: AppSpacing.s24),
           _ReceiptLineItem(
             label: labels.subtotal,
-            value: currencyFormat.format(receipt.subtotalMinor / 100),
+            value: _formatMinor(receipt.subtotalMinor),
           ),
           const SizedBox(height: AppSpacing.s8),
           _ReceiptLineItem(label: labels.discount, value: discountValue),
           const Divider(height: AppSpacing.s24),
           _ReceiptLineItem(
             label: totalLabel,
-            value: currencyFormat.format(receipt.totalMinor / 100),
+            value: _formatMinor(receipt.totalMinor),
             valueStyle: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
           ),
         ],
       ),
+    );
+  }
+
+  String _formatMinor(int amountMinor) {
+    return moneyFormatter.formatMinor(
+      amountMinor,
+      locale: locale,
+      sourceCurrency: CurrencyCode.eur,
     );
   }
 }
@@ -1021,7 +1074,8 @@ class _TripChargeImpactSection extends StatelessWidget {
     required this.balanceLabel,
     required this.balanceLoading,
     required this.balanceUnavailable,
-    required this.currencyFormat,
+    required this.moneyFormatter,
+    required this.locale,
     required this.receiptTotalMinor,
     required this.balanceImpact,
     required this.balanceState,
@@ -1032,7 +1086,8 @@ class _TripChargeImpactSection extends StatelessWidget {
   final String balanceLabel;
   final String balanceLoading;
   final String balanceUnavailable;
-  final NumberFormat currencyFormat;
+  final CurrencyFormatter moneyFormatter;
+  final String locale;
   final int receiptTotalMinor;
   final BalanceImpact? balanceImpact;
   final AsyncValue<Balance?> balanceState;
@@ -1046,7 +1101,7 @@ class _TripChargeImpactSection extends StatelessWidget {
         children: <Widget>[
           _ReceiptLineItem(
             label: chargedLabel,
-            value: currencyFormat.format(receiptTotalMinor / 100),
+            value: _formatMinor(receiptTotalMinor),
           ),
           const SizedBox(height: AppSpacing.s8),
           _buildBalanceRow(),
@@ -1066,15 +1121,21 @@ class _TripChargeImpactSection extends StatelessWidget {
         }
         return _ReceiptLineItem(
           label: balanceLabel,
-          value: currencyFormat.format(
-            balanceImpact!.updatedBalanceMinor / 100,
-          ),
+          value: _formatMinor(balanceImpact!.updatedBalanceMinor),
         );
       },
       loading: () =>
           _ReceiptLineItem(label: balanceLabel, value: balanceLoading),
       error: (error, stackTrace) =>
           _ReceiptLineItem(label: balanceLabel, value: balanceUnavailable),
+    );
+  }
+
+  String _formatMinor(int amountMinor) {
+    return moneyFormatter.formatMinor(
+      amountMinor,
+      locale: locale,
+      sourceCurrency: CurrencyCode.eur,
     );
   }
 }

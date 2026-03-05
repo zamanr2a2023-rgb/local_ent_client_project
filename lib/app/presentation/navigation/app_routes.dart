@@ -3,6 +3,7 @@ class AppRoutes {
 
   static const String adminAudit = '/admin/audit';
   static const String adminBalances = '/admin/balances';
+  static const String adminCurrencySettings = '/admin/currency-settings';
   static const String adminEvents = '/admin/events';
   static const String adminFleet = '/admin/fleet';
   static const String adminHome = '/admin/home';

@@ -56,6 +56,12 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.account_balance_wallet_outlined,
       ),
       _AdminModuleItem(
+        title: l10n.adminCurrencySettingsTitle,
+        description: l10n.adminCurrencySettingsDescription,
+        routeName: AppRoutes.adminCurrencySettings,
+        icon: Icons.currency_exchange,
+      ),
+      _AdminModuleItem(
         title: l10n.adminReportsTitle,
         description: l10n.adminReportsDescription,
         routeName: AppRoutes.adminReports,
@@ -288,12 +294,17 @@ class _AdminMissingConfigBanner extends StatelessWidget {
       case 'tariffs/admin_default':
       case 'tariffs/public_default':
         return l10n.adminStatusMissingConfigDefaultTariff;
+      case 'config/currency':
+        return l10n.adminStatusMissingConfigCurrency;
       default:
         return l10n.adminStatusMissingConfigUnknown;
     }
   }
 
   String? _missingConfigRoute(List<String> configs) {
+    if (configs.contains('config/currency')) {
+      return AppRoutes.adminCurrencySettings;
+    }
     if (configs.contains('tariffs/admin_default') ||
         configs.contains('tariffs/public_default') ||
         configs.contains('config/cancellation_policy_admin')) {
@@ -305,6 +316,9 @@ class _AdminMissingConfigBanner extends StatelessWidget {
   String? _missingConfigCtaLabel(AppLocalizations l10n, String? route) {
     if (route == AppRoutes.adminTariffs) {
       return l10n.adminStatusMissingConfigCtaTariffs;
+    }
+    if (route == AppRoutes.adminCurrencySettings) {
+      return l10n.adminStatusMissingConfigCtaCurrency;
     }
     return null;
   }

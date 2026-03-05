@@ -21,3 +21,4 @@
 - `docs/adr/0019-post-charge-trip-extension-subworkflow.md` - Extensão pós-cobrança modelada como sub-workflow separado em `Trip`.
 - `docs/adr/0020-dev-driver-location-simulation-via-device-source-decorator.md` - Simulação de demo no app do motorista via decorator da fonte de localização do dispositivo.
 - `docs/adr/0021-multi-driver-targeting-for-admin-events.md` - Eventos administrativos direcionados por `targetIds` com seleção multi-motorista e sem fallback legado.
+- `docs/adr/0022-multi-currency-ui-with-eur-ledger.md` - Multi-moeda de UI com FX administrado pelo backoffice e persistência financeira EUR-only.

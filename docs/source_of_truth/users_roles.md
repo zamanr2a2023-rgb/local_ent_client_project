@@ -7,6 +7,7 @@
 - Papel de domínio: `ProfileRole` (`client`, `driver`, `manager`, `admin`).
 - Estado de autenticação usa `AuthStatus` com papel resolvido.
 - Papel é resolvido por custom claims com fallback para `users/{uid}.role`.
+- Perfil de utilizador inclui preferência opcional `uiCurrency` (`CVE`/`EUR`/`USD`), com default funcional em `CVE`.
 
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
@@ -21,6 +22,7 @@
 - Sessão via Firebase Auth.
 - Recuperação de palavra-passe no login usa confirmação genérica (`Se o email existir...`) para evitar enumeração de contas.
 - Firestore Rules aplicam autorização por papel e ownership.
+- Self-update de `users/{uid}` é restrito por allowlist a `uiCurrency` e `updatedAt` (sem edição de outros campos por write direto do próprio utilizador).
 - Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
 - Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.

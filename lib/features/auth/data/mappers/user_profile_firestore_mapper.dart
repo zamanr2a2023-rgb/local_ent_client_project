@@ -32,6 +32,7 @@ class UserProfileFirestoreMapper {
               json['discountFixed'],
               fieldName: 'discountFixed',
             ),
+      uiCurrency: _mapUiCurrency(json['uiCurrency']),
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -51,6 +52,7 @@ class UserProfileFirestoreMapper {
         'discountPercentByDistance': profile.discountPercentByDistance,
       if (profile.discountFixed != null)
         'discountFixed': profile.discountFixed!.toJson(),
+      'uiCurrency': (profile.uiCurrency ?? CurrencyCode.cve).code,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -70,6 +72,7 @@ class UserProfileFirestoreMapper {
         'discountPercentByDistance': profile.discountPercentByDistance,
       if (profile.discountFixed != null)
         'discountFixed': profile.discountFixed!.toJson(),
+      if (profile.uiCurrency != null) 'uiCurrency': profile.uiCurrency!.code,
       if (profile.createdAt != null)
         'createdAt': Timestamp.fromDate(profile.createdAt!),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -112,6 +115,17 @@ class UserProfileFirestoreMapper {
         return 'manager';
       case ProfileRole.admin:
         return 'admin';
+    }
+  }
+
+  CurrencyCode? _mapUiCurrency(Object? value) {
+    if (value is! String || value.trim().isEmpty) {
+      return null;
+    }
+    try {
+      return CurrencyCode.fromCode(value);
+    } catch (_) {
+      return null;
     }
   }
 }

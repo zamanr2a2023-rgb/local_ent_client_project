@@ -493,7 +493,7 @@ class _BalanceCard extends StatelessWidget {
               );
             }
 
-            final formatted = _formatCurrency(context, balance.balanceAmount);
+            final formatted = _formatCurrency(context, balance);
             return _BalanceContent(
               label: label,
               value: formatted,
@@ -506,9 +506,9 @@ class _BalanceCard extends StatelessWidget {
     );
   }
 
-  static String _formatCurrency(BuildContext context, double value) {
+  static String _formatCurrency(BuildContext context, Balance balance) {
     final locale = Localizations.localeOf(context).toString();
-    return euroCurrencyFormatter.formatAmount(value, locale: locale);
+    return euroCurrencyFormatter.formatMoney(balance.balance, locale: locale);
   }
 }
 

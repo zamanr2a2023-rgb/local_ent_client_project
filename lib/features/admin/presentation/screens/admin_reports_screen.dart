@@ -11,6 +11,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../reports/domain/entities/report_debt_filter.dart';
 import '../../../reports/domain/entities/report_query.dart';
@@ -417,7 +418,7 @@ class _ReportsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final currency = euroCurrencyFormatter.forLocale(locale);
+    final moneyFormatter = euroCurrencyFormatter;
     final distanceFormat = NumberFormat('#0.0', locale);
     final intFormat = NumberFormat.decimalPattern(locale);
     final dateFormat = DateFormat.yMMMd(locale);
@@ -462,8 +463,24 @@ class _ReportsTable extends StatelessWidget {
                           distanceFormat.format(row.metrics.totalDistanceKm),
                         ),
                       ),
-                      DataCell(Text(currency.format(row.metrics.totalCost))),
-                      DataCell(Text(currency.format(row.metrics.totalDebt))),
+                      DataCell(
+                        Text(
+                          _formatEurMinor(
+                            moneyFormatter: moneyFormatter,
+                            locale: locale,
+                            value: row.metrics.totalCostMinor,
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          _formatEurMinor(
+                            moneyFormatter: moneyFormatter,
+                            locale: locale,
+                            value: row.metrics.totalDebtMinor,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 )
@@ -501,6 +518,18 @@ class _ReportsTable extends StatelessWidget {
       return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
     }
     return '${minutes}m';
+  }
+
+  String _formatEurMinor({
+    required CurrencyFormatter moneyFormatter,
+    required String locale,
+    required int value,
+  }) {
+    return moneyFormatter.formatMinor(
+      value,
+      locale: locale,
+      sourceCurrency: CurrencyCode.eur,
+    );
   }
 }
 

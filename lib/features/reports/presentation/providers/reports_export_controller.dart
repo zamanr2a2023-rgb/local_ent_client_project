@@ -2,6 +2,9 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/presentation/providers/display_currency_controller.dart';
+import '../../../../core/domain/value_objects/money.dart';
+import '../../../currency/application/providers/currency_fx_domain_providers.dart';
 import '../../domain/entities/report_query.dart';
 import '../../application/providers/reports_domain_providers.dart';
 
@@ -49,9 +52,16 @@ class ReportsExportController extends StateNotifier<ReportsExportState> {
     );
     state = state.copyWith(isLoading: true, hasError: false, csv: null);
     try {
+      final displayCurrency =
+          _ref.read(displayCurrencyControllerProvider).valueOrNull ??
+          CurrencyCode.cve;
+      final fxSnapshot = _ref.read(currencyFxSnapshotProvider).valueOrNull;
       final csv = await _ref.read(exportReportsCsvProvider)(
         query,
         locale: locale,
+        displayCurrency: displayCurrency,
+        cveToEur: fxSnapshot?.config?.cveToEur,
+        cveToUsd: fxSnapshot?.config?.cveToUsd,
       );
       state = state.copyWith(isLoading: false, csv: csv, hasError: false);
     } catch (error, stackTrace) {

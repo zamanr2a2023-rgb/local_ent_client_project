@@ -3,7 +3,10 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/services/currency_conversion_engine.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
+import '../../../currency/application/providers/currency_fx_domain_providers.dart';
+import '../../../currency/domain/entities/currency_fx_snapshot.dart';
 import '../../domain/entities/balance_adjustment_draft.dart';
 import '../../application/providers/admin_balances_domain_providers.dart';
 import '../../domain/usecases/apply_balance_adjustment.dart';
@@ -17,6 +20,7 @@ final adminBalanceAdjustmentControllerProvider =
       return AdminBalanceAdjustmentController(
         ref.watch(applyBalanceAdjustmentProvider),
         ref.watch(getCurrentUserIdProvider).call,
+        () => ref.read(currencyFxSnapshotProvider).valueOrNull,
       );
     });
 
@@ -25,16 +29,22 @@ class AdminBalanceAdjustmentController
   AdminBalanceAdjustmentController(
     this._applyAdjustment,
     this._getCurrentUserId,
+    this._getCurrencyFxSnapshot,
   ) : super(const AdminBalanceAdjustmentState.idle());
+
+  static const CurrencyConversionEngine _conversionEngine =
+      CurrencyConversionEngine();
 
   final ApplyBalanceAdjustment _applyAdjustment;
   final String? Function() _getCurrentUserId;
+  final CurrencyFxSnapshot? Function() _getCurrencyFxSnapshot;
 
   Future<bool> submitAdjustment({
     required String clientId,
     required String amountText,
     required String reason,
     required bool isCredit,
+    required CurrencyCode inputCurrency,
   }) async {
     developer.log(
       'Pedido de ajuste de saldo para $clientId.',
@@ -53,15 +63,26 @@ class AdminBalanceAdjustmentController
       return false;
     }
 
-    final deltaMinor = _parseAmountToMinor(amountText);
+    final deltaMinor = previewEurMinor(
+      amountText: amountText,
+      inputCurrency: inputCurrency,
+      snapshot: _getCurrencyFxSnapshot(),
+    );
     if (deltaMinor == null || deltaMinor <= 0) {
+      final snapshot = _getCurrencyFxSnapshot();
+      final missingFx =
+          (inputCurrency == CurrencyCode.cve ||
+              inputCurrency == CurrencyCode.usd) &&
+          (snapshot == null || !snapshot.isValid || snapshot.rates == null);
       developer.log(
         'Valor inválido para ajuste de saldo.',
         name: 'AdminBalanceAdjustmentController',
       );
       state = state.copyWith(
         status: AdminBalanceAdjustmentStatus.error,
-        error: AdminBalanceAdjustmentError.invalidAmount,
+        error: missingFx
+            ? AdminBalanceAdjustmentError.missingFx
+            : AdminBalanceAdjustmentError.invalidAmount,
       );
       return false;
     }
@@ -129,16 +150,55 @@ class AdminBalanceAdjustmentController
     state = const AdminBalanceAdjustmentState.idle();
   }
 
-  int? _parseAmountToMinor(String raw) {
+  int? previewEurMinor({
+    required String amountText,
+    required CurrencyCode inputCurrency,
+    required CurrencyFxSnapshot? snapshot,
+  }) {
+    final sourceMinor = _parseAmountToMinor(
+      raw: amountText,
+      currency: inputCurrency,
+    );
+    if (sourceMinor == null || sourceMinor <= 0) {
+      return null;
+    }
+    if (inputCurrency == CurrencyCode.eur) {
+      return sourceMinor;
+    }
+    if (inputCurrency != CurrencyCode.cve &&
+        inputCurrency != CurrencyCode.usd) {
+      return null;
+    }
+    final rates = snapshot?.rates;
+    if (snapshot == null || !snapshot.isValid || rates == null) {
+      return null;
+    }
+    return _conversionEngine.convertMinor(
+      amountMinor: sourceMinor,
+      fromCurrency: inputCurrency,
+      toCurrency: CurrencyCode.eur,
+      rates: rates,
+    );
+  }
+
+  int? _parseAmountToMinor({
+    required String raw,
+    required CurrencyCode currency,
+  }) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
       return null;
     }
-    final normalized = trimmed.replaceAll(' ', '').replaceAll(',', '.');
-    final value = double.tryParse(normalized);
-    if (value == null) {
+    final ratio = DecimalRatio.parse(trimmed, requirePositive: true);
+    if (ratio == null) {
       return null;
     }
-    return (value * 100).round();
+    final numerator = ratio.numerator * BigInt.from(currency.minorUnitFactor);
+    final denominator = ratio.denominator;
+    final isNegative = numerator.isNegative;
+    final rounded =
+        (numerator.abs() + (denominator ~/ BigInt.from(2))) ~/ denominator;
+    final signed = isNegative ? -rounded : rounded;
+    return signed.toInt();
   }
 }

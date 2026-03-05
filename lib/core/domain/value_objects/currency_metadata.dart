@@ -21,6 +21,12 @@ class CurrencyMetadata {
 class CurrencyMetadataCatalog {
   const CurrencyMetadataCatalog._();
 
+  static const CurrencyMetadata cve = CurrencyMetadata(
+    code: 'CVE',
+    symbol: 'CVE',
+    minorUnitExponent: 2,
+  );
+
   static const CurrencyMetadata eur = CurrencyMetadata(
     code: 'EUR',
     symbol: '€',

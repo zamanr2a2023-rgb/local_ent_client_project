@@ -1,6 +1,7 @@
 import 'currency_metadata.dart';
 
 enum CurrencyCode {
+  cve,
   eur,
   usd,
   gbp,
@@ -10,6 +11,8 @@ enum CurrencyCode {
 
   CurrencyMetadata get metadata {
     switch (this) {
+      case CurrencyCode.cve:
+        return CurrencyMetadataCatalog.cve;
       case CurrencyCode.eur:
         return CurrencyMetadataCatalog.eur;
       case CurrencyCode.usd:
@@ -33,6 +36,8 @@ enum CurrencyCode {
 
   static CurrencyCode fromCode(String raw) {
     switch (raw.toUpperCase()) {
+      case 'CVE':
+        return CurrencyCode.cve;
       case 'EUR':
         return CurrencyCode.eur;
       case 'USD':

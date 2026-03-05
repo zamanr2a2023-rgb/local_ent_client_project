@@ -9,6 +9,7 @@ import '../../../../app/config/environment_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../domain/entities/trip_draft.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
@@ -40,7 +41,6 @@ class _ClientTripPreviewScreenState
     final locale = Localizations.localeOf(context).toString();
     final distanceFormat = NumberFormat('#0.0', locale);
     final minuteFormat = NumberFormat.decimalPattern(locale);
-    final currencyFormat = euroCurrencyFormatter.forLocale(locale);
     final distanceText = previewState.route == null
         ? 'A calcular'
         : '${distanceFormat.format(previewState.route!.distanceKm)} km';
@@ -49,7 +49,11 @@ class _ClientTripPreviewScreenState
         : '${minuteFormat.format(previewState.route!.durationMinutes)} min';
     final priceText = previewState.estimatedTotalMinor == null
         ? 'A calcular'
-        : currencyFormat.format(previewState.estimatedTotalMinor! / 100);
+        : euroCurrencyFormatter.formatMinor(
+            previewState.estimatedTotalMinor!,
+            locale: locale,
+            sourceCurrency: CurrencyCode.eur,
+          );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pré-visualização da viagem')),

@@ -11,6 +11,13 @@
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
 - Gestão de frota e associação motorista-viatura.
 - Gestão de pricing/tarifário e dias especiais.
+- Gestão de câmbio de apresentação (`config/currency`) com taxas definidas manualmente pelo admin:
+  - `1 CVE = X EUR` (`cveToEur`, string decimal);
+  - `1 CVE = Y USD` (`cveToUsd`, string decimal);
+  - metadados `updatedAt`, `updatedBy` e `version` opcional.
+- Ecrã administrativo de FX com guardrails:
+  - helpers inversos somente leitura (`1 EUR ≈ ... CVE`, `1 USD ≈ ... CVE`);
+  - aviso não bloqueante quando configuração está em falta/inválida (renderização da app cai para EUR).
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
@@ -26,7 +33,7 @@
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
   - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;
-  - sem conversão cambial (FX): a moeda de edição é a moeda única do próprio tarifário; drift de moedas bloqueia gravação;
+  - com multi-moeda de UI: edição pode ser feita em `CVE`/`EUR`/`USD`, com helper em tempo real `≈ €X.XX` e persistência sempre em EUR (`amountMinor`);
   - admin configura `1..5` períodos de multiplicador `time_range` com regras:
     - sem sobreposição;
     - overnight permitido (ex.: `22:00-02:00`);
