@@ -282,6 +282,7 @@
       "clientName": {}
     }
   },
+  "adminDriverRatingsClientUnknown": "Cliente no disponible",
   "adminDriverRatingsAction": "Ver avaliações",
   "tripPaymentPendingTitle": "Pagamento pendente",
   "tripPaymentPendingMessage": "Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.",

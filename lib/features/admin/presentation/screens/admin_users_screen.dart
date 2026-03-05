@@ -16,15 +16,19 @@ import '../../../fleet/domain/entities/vehicle.dart';
 import '../../domain/entities/admin_user.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
+import '../formatters/admin_driver_list_identity_presenter.dart';
+import '../models/admin_driver_card_presentation.dart';
 import '../providers/admin_user_action_controller.dart';
 import '../providers/admin_user_action_state.dart';
 import '../providers/admin_driver_vehicle_assignment_controller.dart';
 import '../providers/admin_driver_vehicle_assignment_state.dart';
 import '../providers/admin_driver_vehicle_assignments_provider.dart';
 import '../providers/admin_driver_users_provider.dart';
+import '../providers/admin_vehicle_lookup_provider.dart';
 import '../providers/admin_vehicle_list_provider.dart';
 import '../providers/admin_users_list_provider.dart';
 import '../providers/admin_users_filters_provider.dart';
+import '../widgets/admin_driver_technical_details_sheet.dart';
 import '../widgets/admin_user_card.dart';
 import '../widgets/admin_assign_vehicle_sheet.dart';
 import '../widgets/admin_user_form_sheet.dart';
@@ -45,6 +49,9 @@ class AdminUsersScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
+  static const AdminDriverListIdentityPresenter _identityPresenter =
+      AdminDriverListIdentityPresenter();
+
   bool get _isRestrictedMode =>
       widget.mode == AdminUsersScreenMode.managerRestricted;
 
@@ -173,14 +180,31 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         ? ref.watch(adminDriverUsersProvider)
         : ref.watch(adminUsersListProvider);
     final assignments = ref.watch(driverToVehicleAssignmentMapProvider);
+    final vehicleLookup = ref.watch(adminVehicleLookupProvider);
 
     return usersAsync.when(
       data: (users) {
         final filteredUsers = _applyFilters(
           users,
           filters,
+          assignments: assignments,
+          vehicleLookup: vehicleLookup,
           isRestrictedMode: isRestrictedMode,
         );
+        final driversWithoutVehicle = filteredUsers.where((user) {
+          if (user.role != ProfileRole.driver) {
+            return false;
+          }
+          final assignedVehicleId = assignments[user.id]?.trim();
+          return assignedVehicleId == null || assignedVehicleId.isEmpty;
+        }).length;
+        if (driversWithoutVehicle > 0) {
+          developer.log(
+            'CRITICAL: listagem atual contém $driversWithoutVehicle motoristas sem viatura atribuída.',
+            name: 'AdminUsersScreen',
+            level: 1000,
+          );
+        }
         if (filteredUsers.isEmpty) {
           return _EmptyState(
             title: filters.hasActiveFilters
@@ -198,10 +222,21 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           itemBuilder: (context, index) {
             final user = filteredUsers[index];
             final assignedVehicleId = assignments[user.id];
-            return AdminUserCard(
+            final assignedVehicle = assignedVehicleId == null
+                ? null
+                : vehicleLookup[assignedVehicleId];
+            final cardPresentation = _identityPresenter.present(
               user: user,
-              onTap: () => _openEditSheet(context, user),
               assignedVehicleId: assignedVehicleId,
+              assignedVehicle: assignedVehicle,
+              referenceLabel: l10n.identityReferenceLabel,
+              unassignedVehicleLabel:
+                  l10n.adminDriverVehicleAssignedVehicleEmpty,
+              logContext: 'AdminUsersScreen',
+            );
+            return AdminUserCard(
+              presentation: cardPresentation,
+              onTap: () => _openEditSheet(context, user),
               onAssignVehicle: user.role == ProfileRole.driver
                   ? () => _openAssignVehicleSheet(
                       context,
@@ -215,6 +250,10 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               onDelete: isRestrictedMode
                   ? null
                   : () => _confirmDelete(context, user),
+              onViewTechnicalDetails: () => _openTechnicalDetails(
+                context,
+                cardPresentation,
+              ),
             );
           },
         );
@@ -252,6 +291,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   List<AdminUser> _applyFilters(
     List<AdminUser> users,
     AdminUsersFiltersState filters, {
+    required Map<String, String> assignments,
+    required Map<String, Vehicle> vehicleLookup,
     required bool isRestrictedMode,
   }) {
     final query = _normalize(filters.searchQuery);
@@ -278,7 +319,15 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               if (query.isEmpty) {
                 return true;
               }
-              return _matchesSearch(user, query);
+              final assignedVehicleId = assignments[user.id];
+              return _matchesSearch(
+                user,
+                query,
+                assignedVehicleId: assignedVehicleId,
+                assignedVehicle: assignedVehicleId == null
+                    ? null
+                    : vehicleLookup[assignedVehicleId],
+              );
             })
             .toList(growable: false)
           ..sort((left, right) => _compareUsers(left, right, filters.sort));
@@ -328,12 +377,20 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     return !isAvailable;
   }
 
-  bool _matchesSearch(AdminUser user, String query) {
+  bool _matchesSearch(
+    AdminUser user,
+    String query, {
+    required String? assignedVehicleId,
+    required Vehicle? assignedVehicle,
+  }) {
     final values = <String>[
       user.id,
       user.name,
       user.phone,
       user.email ?? '',
+      assignedVehicleId ?? '',
+      assignedVehicle?.plate ?? '',
+      assignedVehicle?.model ?? '',
     ];
     return values.any((value) => _normalize(value).contains(query));
   }
@@ -576,6 +633,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         child: DriverRatingsSheet(
           driverId: user.id,
           driverName: user.name.isEmpty ? (user.email ?? user.id) : user.name,
+          driverPhotoUrl: user.photoUrl,
         ),
       ),
     );
@@ -713,6 +771,20 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           },
         );
       },
+    );
+  }
+
+  void _openTechnicalDetails(
+    BuildContext context,
+    AdminDriverCardPresentation presentation,
+  ) {
+    developer.log(
+      'A abrir detalhes técnicos do motorista ${presentation.userId}.',
+      name: 'AdminUsersScreen',
+    );
+    AdminDriverTechnicalDetailsSheet.show(
+      context,
+      presentation: presentation,
     );
   }
 

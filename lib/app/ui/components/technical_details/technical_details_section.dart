@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -98,12 +100,22 @@ class TechnicalDetailsSection extends StatelessWidget {
     if (value.trim().isEmpty) {
       return;
     }
-    await Clipboard.setData(ClipboardData(text: value));
-    if (!context.mounted) {
-      return;
+    try {
+      await Clipboard.setData(ClipboardData(text: value));
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(copiedMessage)));
+    } catch (error, stackTrace) {
+      developer.log(
+        'CRITICAL: falha ao copiar detalhe técnico para clipboard.',
+        name: 'TechnicalDetailsSection',
+        error: error,
+        stackTrace: stackTrace,
+        level: 1000,
+      );
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(copiedMessage)));
   }
 }

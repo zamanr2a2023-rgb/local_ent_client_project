@@ -1247,6 +1247,12 @@ abstract class AppLocalizations {
   /// **'Cliente: {clientName}'**
   String adminDriverRatingsClient(Object clientName);
 
+  /// No description provided for @adminDriverRatingsClientUnknown.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente indisponível'**
+  String get adminDriverRatingsClientUnknown;
+
   /// No description provided for @adminDriverRatingsAction.
   ///
   /// In pt_PT, this message translates to:

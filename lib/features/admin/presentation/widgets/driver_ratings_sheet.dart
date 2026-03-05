@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app/ui/components/identity/identity_avatar.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/rating_stars.dart';
+import '../../../../core/domain/services/short_reference_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/driver_ratings_summary.dart';
 import '../providers/driver_ratings_provider.dart';
@@ -15,10 +17,12 @@ class DriverRatingsSheet extends ConsumerWidget {
     super.key,
     required this.driverId,
     required this.driverName,
+    this.driverPhotoUrl,
   });
 
   final String driverId;
   final String driverName;
+  final String? driverPhotoUrl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,14 +35,31 @@ class DriverRatingsSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.adminDriverRatingsTitle,
-            style: AppTypography.headline,
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          Text(
-            l10n.adminDriverRatingsSubtitle(driverName),
-            style: AppTypography.bodySmall,
+          Row(
+            children: <Widget>[
+              IdentityAvatar(
+                displayName: driverName,
+                photoUrl: driverPhotoUrl,
+                size: AppSpacing.s48,
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.adminDriverRatingsTitle,
+                      style: AppTypography.headline,
+                    ),
+                    const SizedBox(height: AppSpacing.s4),
+                    Text(
+                      l10n.adminDriverRatingsSubtitle(driverName),
+                      style: AppTypography.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.s16),
           summaryAsync.when(
@@ -70,6 +91,9 @@ class DriverRatingsSheet extends ConsumerWidget {
 
 class _RatingsContent extends StatelessWidget {
   const _RatingsContent({required this.summary});
+
+  static const ShortReferenceFormatter _shortReferenceFormatter =
+      ShortReferenceFormatter();
 
   final DriverRatingsSummary summary;
 
@@ -110,6 +134,11 @@ class _RatingsContent extends StatelessWidget {
           final dateLabel = date == null
               ? l10n.adminDriverRatingsDateUnavailable
               : DateFormat.yMMMMd(locale).format(date);
+          final tripReference = _shortReferenceFormatter.format(rating.tripId);
+          final clientName = rating.clientName?.trim();
+          final resolvedClientName = (clientName?.isNotEmpty ?? false)
+              ? clientName!
+              : l10n.adminDriverRatingsClientUnknown;
           return Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: AppSpacing.s12),
@@ -132,12 +161,16 @@ class _RatingsContent extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (rating.clientName != null &&
-                    rating.clientName!.trim().isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.s8),
+                const SizedBox(height: AppSpacing.s8),
+                Text(
+                  l10n.adminDriverRatingsClient(resolvedClientName),
+                  style: AppTypography.bodySmall,
+                ),
+                if (tripReference.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.s4),
                   Text(
-                    l10n.adminDriverRatingsClient(rating.clientName!.trim()),
-                    style: AppTypography.bodySmall,
+                    '${l10n.identityReferenceLabel} $tripReference',
+                    style: AppTypography.caption,
                   ),
                 ],
                 if (rating.rating.feedback != null &&

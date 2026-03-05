@@ -10,6 +10,7 @@
 ## Capacidades administrativas
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
 - Gestão de frota e associação motorista-viatura.
+  - picker de atribuição apresenta thumbnail da viatura (ou placeholder), matrícula, modelo e estado.
 - Gestão de pricing/tarifário e dias especiais.
 - Gestão de câmbio de apresentação (`config/currency`) com taxas definidas manualmente pelo admin:
   - `1 CVE = X EUR` (`cveToEur`, string decimal);
@@ -24,6 +25,9 @@
   - fallback para `pt_PT` quando idioma do dispositivo não é suportado.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
+- Consulta de avaliações de motorista com contexto operacional:
+  - header com avatar/foto do motorista;
+  - linhas com cliente legível e referência curta da viagem.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
@@ -70,6 +74,15 @@
   - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
   - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);
   - filtragem aplicada localmente sobre o stream combinado de utilizadores.
+  - cards de motorista em formato operacional human-friendly:
+    - primário: nome legível;
+    - secundário: contacto (`telefone` e/ou `email`);
+    - metadata: estado da conta, disponibilidade e viatura atribuída;
+    - IDs completos ocultos por defeito.
+  - fallback de identidade:
+    - pessoa: `displayName -> name -> email -> phone -> Referência ABCD...WXYZ`;
+    - viatura: `plate -> model -> Referência ABCD...WXYZ`.
+  - detalhes técnicos em bottom sheet dedicado com ação de copiar e dismiss explícito.
 - Frota (`admin_fleet_screen`):
   - barra superior com pesquisa, chips rápidos por estado da viatura e ordenação;
   - filtros avançados em bottom sheet (`atribuição`, `tipo de transporte`);

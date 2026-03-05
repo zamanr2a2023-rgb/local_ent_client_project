@@ -78,7 +78,7 @@ Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação na
   - `trips(status, createdAt ASC|DESC)`
 
 ## Admin — Utilizadores (`admin_users_screen.dart`)
-- Pesquisa local: `userId`, `name`, `email`, `phone`
+- Pesquisa local: `userId`, `name`, `email`, `phone`, `assignedVehicleId`, `vehicle.plate`, `vehicle.model`
 - Chips rápidos:
   - modo admin: `Todas`, `Cliente`, `Motorista`, `Gestor`, `Administrador`
   - modo manager: `Todas`, `Disponível`, `Indisponível`
@@ -87,8 +87,12 @@ Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação na
 - Persistência: `SharedPreferences` (`scope=adminUsers`)
 - Query Firestore:
   - mantém stream base atual de utilizadores (`users`) com merge de `driverStatus`
+  - enriquece localmente com mapa `driverVehicleAssignments` + lookup local de `vehicles` (sem query adicional por item)
   - filtragem/pesquisa aplicada localmente no ecrã
 - Índices necessários: sem novos índices nesta fase (filtragem local)
+- UX operacional:
+  - card com `nome + contacto + viatura` por defeito;
+  - IDs completos apenas em `Detalhes técnicos` com copiar.
 
 ## Admin — Frota (`admin_fleet_screen.dart`)
 - Pesquisa local: `vehicleId`, `plate`, `model`, `defaultTransportType.name`, dados do motorista atribuído

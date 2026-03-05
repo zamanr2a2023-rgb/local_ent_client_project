@@ -19,6 +19,8 @@
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
+  Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
+  (nome/contacto/matrícula), com IDs completos apenas em contexto técnico explícito.
 
 ## Regras de autenticação e autorização
 - Sessão via Firebase Auth.
