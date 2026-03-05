@@ -145,7 +145,7 @@ class AdminUserCard extends StatelessWidget {
       case ProfileRole.driver:
         return l10n.adminUsersRoleDriver;
       case ProfileRole.manager:
-        return 'Gestor';
+        return l10n.adminUsersRoleManager;
       case ProfileRole.admin:
         return l10n.adminUsersRoleAdmin;
     }

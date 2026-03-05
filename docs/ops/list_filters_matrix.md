@@ -1,7 +1,7 @@
-# List Filters Matrix (Fase 1)
+# List Filters Matrix (Fases 1 e 2)
 
 ## Objetivo
-Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação nas listas críticas da Fase 1.
+Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação nas listas críticas das Fases 1 e 2.
 
 ## Cliente — Viagens (`client_trips_screen.dart`)
 - Pesquisa local: `tripId`, `pickup.address`, `destination.address`, `driverSummary.displayName`
@@ -74,6 +74,52 @@ Matriz operacional para QA e troubleshooting dos filtros/pesquisa/ordenação na
   - opcional: `where(status in ... )`, `createdAt >= start`, `createdAt <= end`
 - Índices necessários:
   - `trips(status, createdAt ASC|DESC)`
+
+## Admin — Utilizadores (`admin_users_screen.dart`)
+- Pesquisa local: `userId`, `name`, `email`, `phone`
+- Chips rápidos:
+  - modo admin: `Todas`, `Cliente`, `Motorista`, `Gestor`, `Administrador`
+  - modo manager: `Todas`, `Disponível`, `Indisponível`
+- Filtros avançados: `status (ativo/inativo)`, `driverAvailability`
+- Ordenação: `name asc` (default), `name desc`, `createdAt desc`, `createdAt asc`
+- Persistência: `SharedPreferences` (`scope=adminUsers`)
+- Query Firestore:
+  - mantém stream base atual de utilizadores (`users`) com merge de `driverStatus`
+  - filtragem/pesquisa aplicada localmente no ecrã
+- Índices necessários: sem novos índices nesta fase (filtragem local)
+
+## Admin — Frota (`admin_fleet_screen.dart`)
+- Pesquisa local: `vehicleId`, `plate`, `model`, `defaultTransportType.name`, dados do motorista atribuído
+- Chips rápidos: `Todas`, `Ativas`, `Inativas`
+- Filtros avançados: `assignment (com/sem atribuição)`, `transportType`
+- Ordenação: `plate asc` (default), `plate desc`, `createdAt desc`, `createdAt asc`
+- Persistência: `SharedPreferences` (`scope=adminFleet`)
+- Query Firestore:
+  - mantém stream base atual de viaturas (`vehicles`) + mapa de atribuições
+  - filtragem/pesquisa aplicada localmente no ecrã
+- Índices necessários: sem novos índices nesta fase
+
+## Admin — Saldos (`admin_balances_screen.dart`)
+- Pesquisa local: `clientId`, `name`, `email`, `phone`
+- Chips rápidos: `Todas`, `Saldo negativo`, `No limite`
+- Filtros avançados: `status do cliente (ativo/inativo)`
+- Ordenação: `name asc` (default), `name desc`, `balance desc`, `balance asc`
+- Persistência: `SharedPreferences` (`scope=adminBalances`)
+- Query Firestore:
+  - mantém stream combinado atual (`users role=client` + `balances`)
+  - filtragem/pesquisa aplicada localmente no ecrã
+- Índices necessários: sem novos índices nesta fase
+
+## Cliente — Seleção de local (`place_selection_view.dart`)
+- Pesquisa local: não aplicável (autocomplete continua remoto via Places)
+- Chips rápidos: `Recentes`, `Favoritos` (favoritos marcados na sessão)
+- Filtros avançados: não aplicável nesta fase
+- Ordenação: ordem de recentes preservada da origem
+- Persistência: sessão apenas (sem persistência local)
+- Query Firestore:
+  - lista de recentes vinda do fluxo existente de destinos recentes
+  - filtro `favoritos` aplicado localmente no widget
+- Índices necessários: sem novos índices nesta fase
 
 ## Estados UX obrigatórios (todos os ecrãs)
 - `loading`

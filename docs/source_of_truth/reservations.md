@@ -50,6 +50,7 @@
 - Antes de escrever, o cliente vê até `3` destinos recentes provenientes de viagens `completed`.
 - A lista não repete destinos com a mesma morada normalizada.
 - Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
+- O painel de seleção permite alternar entre `Recentes` e `Favoritos` (favoritos locais marcados na sessão).
 
 ## Validação de inputs (UI)
 - Formulário de reserva usa validação inline e submit bloqueado quando inválido.

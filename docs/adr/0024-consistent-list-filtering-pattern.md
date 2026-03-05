@@ -1,4 +1,4 @@
-# ADR 0024: Consistent List Filtering Pattern (Fase 1)
+# ADR 0024: Consistent List Filtering Pattern
 
 ## Estado
 Aceite
@@ -15,7 +15,7 @@ As listas críticas (cliente, motorista, manager, relatórios e auditoria) tinha
 A aplicação ainda está em pré-release, permitindo simplificar e padronizar sem carga de compatibilidade legado em UI.
 
 ## Decisão
-Adotar um padrão único de filtros em listas na Fase 1:
+Adotar um padrão único de filtros em listas:
 - barra superior com:
   - pesquisa textual (quando aplicável);
   - chips rápidos;
@@ -27,8 +27,10 @@ Estratégia de dados híbrida:
 - Pesquisa textual `contains` aplicada localmente sobre os resultados carregados.
 
 Persistência de filtros por ecrã (SharedPreferences):
-- ativa para `clientTrips`, `driverTrips`, `clientReservations`, `adminReports`, `adminAudit`.
-- `managerTrips` fica sessão-only nesta fase.
+- ativa para:
+  - `clientTrips`, `driverTrips`, `clientReservations`, `adminReports`, `adminAudit` (Fase 1);
+  - `adminUsers`, `adminFleet`, `adminBalances` (Fase 2).
+- `managerTrips` e `placeSelection` ficam sessão-only.
 
 ## Consequências
 ### Positivas
@@ -48,9 +50,13 @@ Persistência de filtros por ecrã (SharedPreferences):
   - `lib/app/ui/components/list_filters/filters_bottom_sheet.dart`
 - Persistência local:
   - `lib/core/services/preferences/list_filters_preferences_service.dart`
+- Fase 2 (extensão do padrão):
+  - `lib/features/admin/presentation/providers/admin_users_filters_provider.dart`
+  - `lib/features/admin/presentation/providers/admin_fleet_filters_provider.dart`
+  - `lib/features/admin/presentation/providers/admin_balances_filters_provider.dart`
+  - `lib/features/client/presentation/widgets/place_selection_view.dart` (filtro leve `Recentes/Favoritos`)
 - Matriz operacional/QA:
   - `docs/ops/list_filters_matrix.md`
 
 ## Fora de escopo
-- Fase 2: `admin_users`, `admin_fleet`, `admin_balances`, `place_selection`.
 - Full-text search server-side (Algolia/Elastic ou equivalente).

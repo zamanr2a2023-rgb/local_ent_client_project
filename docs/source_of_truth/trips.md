@@ -67,6 +67,9 @@
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
+- O painel de seleção inclui filtro leve em sessão:
+  - `Recentes` (lista original);
+  - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).
 
 ## Trip Preview do pedido imediato
 - O ecrã de pré-visualização mostra sempre, sem expansão:

@@ -8,6 +8,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
@@ -16,6 +18,7 @@ import '../../domain/entities/client_balance_summary.dart';
 import '../providers/admin_balance_adjustment_controller.dart';
 import '../providers/admin_balance_adjustment_state.dart';
 import '../providers/admin_client_balances_provider.dart';
+import '../providers/admin_balances_filters_provider.dart';
 import '../widgets/admin_balance_adjustment_sheet.dart';
 import '../widgets/admin_client_balance_card.dart';
 
@@ -31,6 +34,7 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final filters = ref.watch(adminBalancesFiltersProvider);
     ref.listen(adminBalanceAdjustmentControllerProvider, (previous, next) {
       if (next.status == AdminBalanceAdjustmentStatus.success) {
         _showSnackBar(context, l10n.adminBalancesAdjustSuccess, isError: false);
@@ -71,13 +75,26 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                 l10n.adminBalancesDescription,
                 style: AppTypography.body,
               ),
+              const SizedBox(height: AppSpacing.s16),
+              _BalancesTopFiltersBar(
+                filters: filters,
+                onSearchChanged: ref
+                    .read(adminBalancesFiltersProvider.notifier)
+                    .updateSearchQuery,
+                onRiskChipSelected: _handleRiskChipSelection,
+                onSortChanged: ref
+                    .read(adminBalancesFiltersProvider.notifier)
+                    .updateSort,
+                onOpenAdvancedFilters: () =>
+                    _openAdvancedFiltersSheet(context, filters),
+              ),
               const SizedBox(height: AppSpacing.s24),
               Text(
                 l10n.adminBalancesListTitle,
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(child: _buildBalancesList(l10n)),
+              Expanded(child: _buildBalancesList(l10n, filters: filters)),
             ],
           ),
         ),
@@ -85,23 +102,31 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
     );
   }
 
-  Widget _buildBalancesList(AppLocalizations l10n) {
+  Widget _buildBalancesList(
+    AppLocalizations l10n, {
+    required AdminBalancesFiltersState filters,
+  }) {
     final balancesAsync = ref.watch(adminClientBalancesProvider);
 
     return balancesAsync.when(
       data: (balances) {
-        if (balances.isEmpty) {
+        final filteredBalances = _applyFilters(balances, filters);
+        if (filteredBalances.isEmpty) {
           return _EmptyState(
-            title: l10n.adminBalancesEmptyTitle,
-            description: l10n.adminBalancesEmptyDescription,
+            title: filters.hasActiveFilters
+                ? l10n.listFiltersNoResultsTitle
+                : l10n.adminBalancesEmptyTitle,
+            description: filters.hasActiveFilters
+                ? l10n.listFiltersNoResultsDescription
+                : l10n.adminBalancesEmptyDescription,
           );
         }
         return ListView.separated(
-          itemCount: balances.length,
+          itemCount: filteredBalances.length,
           separatorBuilder: (context, index) =>
               const SizedBox(height: AppSpacing.s12),
           itemBuilder: (context, index) {
-            final summary = balances[index];
+            final summary = filteredBalances[index];
             return AdminClientBalanceCard(
               summary: summary,
               onAdjust: () => _openAdjustmentSheet(context, summary),
@@ -134,6 +159,168 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
           actionLabel: l10n.adminBalancesLoadErrorAction,
           onRetry: () => ref.invalidate(adminClientBalancesProvider),
         );
+      },
+    );
+  }
+
+  List<ClientBalanceSummary> _applyFilters(
+    List<ClientBalanceSummary> balances,
+    AdminBalancesFiltersState filters,
+  ) {
+    final query = _normalize(filters.searchQuery);
+    final filtered =
+        balances
+            .where((summary) {
+              if (!_matchesRisk(summary, filters.risk)) {
+                return false;
+              }
+              if (!_matchesClientStatus(summary, filters.clientStatus)) {
+                return false;
+              }
+              if (query.isEmpty) {
+                return true;
+              }
+              return _matchesSearch(summary, query);
+            })
+            .toList(growable: false)
+          ..sort((left, right) => _compareSummaries(left, right, filters.sort));
+    return filtered;
+  }
+
+  bool _matchesRisk(
+    ClientBalanceSummary summary,
+    AdminBalancesRiskFilter risk,
+  ) {
+    switch (risk) {
+      case AdminBalancesRiskFilter.all:
+        return true;
+      case AdminBalancesRiskFilter.negative:
+        return summary.balanceMinor < 0;
+      case AdminBalancesRiskFilter.overLimit:
+        return summary.isOverDebtLimit;
+    }
+  }
+
+  bool _matchesClientStatus(
+    ClientBalanceSummary summary,
+    AdminBalancesClientStatusFilter status,
+  ) {
+    switch (status) {
+      case AdminBalancesClientStatusFilter.all:
+        return true;
+      case AdminBalancesClientStatusFilter.active:
+        return summary.profile.isActive;
+      case AdminBalancesClientStatusFilter.inactive:
+        return !summary.profile.isActive;
+    }
+  }
+
+  bool _matchesSearch(ClientBalanceSummary summary, String query) {
+    final values = <String>[
+      summary.profile.id,
+      summary.profile.name,
+      summary.profile.phone,
+      summary.profile.email,
+    ];
+    return values.any((value) => _normalize(value).contains(query));
+  }
+
+  int _compareSummaries(
+    ClientBalanceSummary left,
+    ClientBalanceSummary right,
+    AdminBalancesSortOption sort,
+  ) {
+    switch (sort) {
+      case AdminBalancesSortOption.nameAscending:
+        return _displayName(left).compareTo(_displayName(right));
+      case AdminBalancesSortOption.nameDescending:
+        return _displayName(right).compareTo(_displayName(left));
+      case AdminBalancesSortOption.balanceAscending:
+        return left.balanceMinor.compareTo(right.balanceMinor);
+      case AdminBalancesSortOption.balanceDescending:
+        return right.balanceMinor.compareTo(left.balanceMinor);
+    }
+  }
+
+  String _displayName(ClientBalanceSummary summary) {
+    final name = summary.profile.name.trim();
+    if (name.isNotEmpty) {
+      return name.toLowerCase();
+    }
+    return summary.profile.email.trim().toLowerCase();
+  }
+
+  String _normalize(String? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.trim().toLowerCase();
+  }
+
+  void _handleRiskChipSelection(Object value) {
+    final notifier = ref.read(adminBalancesFiltersProvider.notifier);
+    switch (value) {
+      case 'negative':
+        notifier.updateRisk(AdminBalancesRiskFilter.negative);
+        return;
+      case 'overLimit':
+        notifier.updateRisk(AdminBalancesRiskFilter.overLimit);
+        return;
+      default:
+        notifier.updateRisk(AdminBalancesRiskFilter.all);
+        return;
+    }
+  }
+
+  Future<void> _openAdvancedFiltersSheet(
+    BuildContext context,
+    AdminBalancesFiltersState filters,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    var selectedStatus = filters.clientStatus;
+    return FiltersBottomSheet.show(
+      context: context,
+      title: l10n.listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return DropdownButtonFormField<AdminBalancesClientStatusFilter>(
+            initialValue: selectedStatus,
+            decoration: InputDecoration(
+              labelText: l10n.listFiltersStatusLabel,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              DropdownMenuItem(
+                value: AdminBalancesClientStatusFilter.all,
+                child: Text(l10n.listFiltersScopeAll),
+              ),
+              DropdownMenuItem(
+                value: AdminBalancesClientStatusFilter.active,
+                child: Text(l10n.adminUsersActiveLabel),
+              ),
+              DropdownMenuItem(
+                value: AdminBalancesClientStatusFilter.inactive,
+                child: Text(l10n.adminUsersInactiveLabel),
+              ),
+            ],
+            onChanged: (value) {
+              if (value == null) {
+                return;
+              }
+              setState(() => selectedStatus = value);
+            },
+          );
+        },
+      ),
+      onClear: () {
+        ref.read(adminBalancesFiltersProvider.notifier).reset();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        ref
+            .read(adminBalancesFiltersProvider.notifier)
+            .updateClientStatus(selectedStatus);
+        Navigator.of(context).pop();
       },
     );
   }
@@ -252,6 +439,71 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
       case null:
         return null;
     }
+  }
+}
+
+class _BalancesTopFiltersBar extends StatelessWidget {
+  const _BalancesTopFiltersBar({
+    required this.filters,
+    required this.onSearchChanged,
+    required this.onRiskChipSelected,
+    required this.onSortChanged,
+    required this.onOpenAdvancedFilters,
+  });
+
+  final AdminBalancesFiltersState filters;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<Object> onRiskChipSelected;
+  final ValueChanged<AdminBalancesSortOption> onSortChanged;
+  final VoidCallback onOpenAdvancedFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<AdminBalancesSortOption>(
+      searchValue: filters.searchQuery,
+      searchHint: l10n.listFiltersSearchAdminBalancesHint,
+      onSearchChanged: onSearchChanged,
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.listFiltersScopeAll,
+          isSelected: filters.risk == AdminBalancesRiskFilter.all,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'negative',
+          label: l10n.listFiltersDebtNegative,
+          isSelected: filters.risk == AdminBalancesRiskFilter.negative,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'overLimit',
+          label: l10n.listFiltersDebtOverLimit,
+          isSelected: filters.risk == AdminBalancesRiskFilter.overLimit,
+        ),
+      ],
+      selectedSort: filters.sort,
+      sortOptions: <FilterBarSortOption<AdminBalancesSortOption>>[
+        FilterBarSortOption<AdminBalancesSortOption>(
+          value: AdminBalancesSortOption.nameAscending,
+          label: l10n.listFiltersSortAlphabetical,
+        ),
+        FilterBarSortOption<AdminBalancesSortOption>(
+          value: AdminBalancesSortOption.nameDescending,
+          label: l10n.listFiltersSortReverseAlphabetical,
+        ),
+        FilterBarSortOption<AdminBalancesSortOption>(
+          value: AdminBalancesSortOption.balanceDescending,
+          label: l10n.listFiltersSortHighestBalance,
+        ),
+        FilterBarSortOption<AdminBalancesSortOption>(
+          value: AdminBalancesSortOption.balanceAscending,
+          label: l10n.listFiltersSortLowestBalance,
+        ),
+      ],
+      onChipSelected: onRiskChipSelected,
+      onSortSelected: onSortChanged,
+      onMoreFiltersPressed: onOpenAdvancedFilters,
+    );
   }
 }
 

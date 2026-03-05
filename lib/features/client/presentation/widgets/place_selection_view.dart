@@ -10,6 +10,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 
+enum _PlaceDestinationListMode { recent, favorites }
+
 class PlaceSearchPanel extends StatefulWidget {
   const PlaceSearchPanel({
     required this.controller,
@@ -59,6 +61,10 @@ class PlaceSearchPanel extends StatefulWidget {
 }
 
 class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
+  final Set<String> _favoriteDestinationKeys = <String>{};
+  _PlaceDestinationListMode _destinationListMode =
+      _PlaceDestinationListMode.recent;
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +80,13 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
     if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode.removeListener(_handleFocusChange);
       widget.focusNode.addListener(_handleFocusChange);
+    }
+    if (oldWidget.recentDestinations != widget.recentDestinations) {
+      _syncFavoriteDestinationKeys();
+    }
+    if (!widget.showRecentDestinations &&
+        _destinationListMode != _PlaceDestinationListMode.recent) {
+      _destinationListMode = _PlaceDestinationListMode.recent;
     }
     _ensureFocus();
   }
@@ -102,6 +115,45 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
       );
       widget.focusNode.requestFocus();
     }
+  }
+
+  void _syncFavoriteDestinationKeys() {
+    final validKeys = widget.recentDestinations.map(_destinationKey).toSet();
+    _favoriteDestinationKeys.removeWhere((key) => !validKeys.contains(key));
+    if (_favoriteDestinationKeys.isEmpty &&
+        _destinationListMode == _PlaceDestinationListMode.favorites) {
+      _destinationListMode = _PlaceDestinationListMode.recent;
+    }
+  }
+
+  void _handleDestinationModeChanged(_PlaceDestinationListMode mode) {
+    if (_destinationListMode == mode) {
+      return;
+    }
+    setState(() {
+      _destinationListMode = mode;
+    });
+  }
+
+  void _toggleFavoriteDestination(PlaceDetails destination) {
+    final key = _destinationKey(destination);
+    setState(() {
+      if (_favoriteDestinationKeys.contains(key)) {
+        _favoriteDestinationKeys.remove(key);
+      } else {
+        _favoriteDestinationKeys.add(key);
+      }
+    });
+    developer.log(
+      'Favorito atualizado para ${destination.formattedAddress}.',
+      name: 'PlaceSearchPanel',
+    );
+  }
+
+  String _destinationKey(PlaceDetails destination) {
+    return '${destination.latitude.toStringAsFixed(5)}|'
+        '${destination.longitude.toStringAsFixed(5)}|'
+        '${destination.formattedAddress.trim().toLowerCase()}';
   }
 
   @override
@@ -193,6 +245,10 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
                       recentDestinationsLabel: widget.recentDestinationsLabel,
                       onRecentDestinationSelected:
                           widget.onRecentDestinationSelected,
+                      selectedMode: _destinationListMode,
+                      favoriteDestinationKeys: _favoriteDestinationKeys,
+                      onDestinationModeChanged: _handleDestinationModeChanged,
+                      onToggleFavoriteDestination: _toggleFavoriteDestination,
                     )
                   : (widget.suggestions.isEmpty
                         ? Center(
@@ -230,6 +286,10 @@ class _RecentDestinationsList extends StatelessWidget {
     required this.recentDestinations,
     required this.recentDestinationsLabel,
     required this.onRecentDestinationSelected,
+    required this.selectedMode,
+    required this.favoriteDestinationKeys,
+    required this.onDestinationModeChanged,
+    required this.onToggleFavoriteDestination,
   });
 
   final String emptyMessage;
@@ -237,9 +297,14 @@ class _RecentDestinationsList extends StatelessWidget {
   final List<PlaceDetails> recentDestinations;
   final String? recentDestinationsLabel;
   final ValueChanged<PlaceDetails>? onRecentDestinationSelected;
+  final _PlaceDestinationListMode selectedMode;
+  final Set<String> favoriteDestinationKeys;
+  final ValueChanged<_PlaceDestinationListMode> onDestinationModeChanged;
+  final ValueChanged<PlaceDetails> onToggleFavoriteDestination;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final hasHeader =
         recentDestinationsLabel != null &&
         recentDestinationsLabel!.trim().isNotEmpty;
@@ -252,6 +317,15 @@ class _RecentDestinationsList extends StatelessWidget {
         ),
       );
     }
+    final filteredDestinations =
+        selectedMode == _PlaceDestinationListMode.favorites
+        ? recentDestinations
+              .where((destination) {
+                final key = _destinationKey(destination);
+                return favoriteDestinationKeys.contains(key);
+              })
+              .toList(growable: false)
+        : recentDestinations;
     if (recentDestinations.isEmpty) {
       return Center(
         child: Text(
@@ -261,27 +335,86 @@ class _RecentDestinationsList extends StatelessWidget {
         ),
       );
     }
-    return ListView.separated(
-      itemCount: recentDestinations.length + (hasHeader ? 1 : 0),
-      separatorBuilder: (context, index) => const Divider(),
-      itemBuilder: (context, index) {
-        if (hasHeader && index == 0) {
-          return ListTile(
-            dense: true,
-            title: Text(
-              recentDestinationsLabel!,
-              style: Theme.of(context).textTheme.titleSmall,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppSpacing.s8,
+          runSpacing: AppSpacing.s8,
+          children: [
+            ChoiceChip(
+              label: Text(l10n.placeSelectionRecentFilter),
+              selected: selectedMode == _PlaceDestinationListMode.recent,
+              onSelected: (_) =>
+                  onDestinationModeChanged(_PlaceDestinationListMode.recent),
             ),
-          );
-        }
-        final destination = recentDestinations[hasHeader ? index - 1 : index];
-        return ListTile(
-          leading: const Icon(Icons.history),
-          title: Text(destination.formattedAddress),
-          onTap: () => onRecentDestinationSelected?.call(destination),
-        );
-      },
+            ChoiceChip(
+              label: Text(l10n.placeSelectionFavoritesFilter),
+              selected: selectedMode == _PlaceDestinationListMode.favorites,
+              onSelected: (_) =>
+                  onDestinationModeChanged(_PlaceDestinationListMode.favorites),
+            ),
+          ],
+        ),
+        if (hasHeader) ...[
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            recentDestinationsLabel!,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ],
+        const SizedBox(height: AppSpacing.s8),
+        Expanded(
+          child: filteredDestinations.isEmpty
+              ? Center(
+                  child: Text(
+                    selectedMode == _PlaceDestinationListMode.favorites
+                        ? l10n.placeSelectionFavoritesEmptyMessage
+                        : emptyMessage,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : ListView.separated(
+                  itemCount: filteredDestinations.length,
+                  separatorBuilder: (context, index) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final destination = filteredDestinations[index];
+                    final destinationKey = _destinationKey(destination);
+                    final isFavorite = favoriteDestinationKeys.contains(
+                      destinationKey,
+                    );
+                    return ListTile(
+                      leading: Icon(
+                        selectedMode == _PlaceDestinationListMode.favorites
+                            ? Icons.star
+                            : Icons.history,
+                      ),
+                      title: Text(destination.formattedAddress),
+                      trailing: IconButton(
+                        onPressed: () =>
+                            onToggleFavoriteDestination(destination),
+                        icon: Icon(
+                          isFavorite ? Icons.star : Icons.star_outline,
+                        ),
+                        tooltip: isFavorite
+                            ? l10n.placeSelectionFavoriteRemoveAction
+                            : l10n.placeSelectionFavoriteAddAction,
+                      ),
+                      onTap: () =>
+                          onRecentDestinationSelected?.call(destination),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
+  }
+
+  String _destinationKey(PlaceDetails destination) {
+    return '${destination.latitude.toStringAsFixed(5)}|'
+        '${destination.longitude.toStringAsFixed(5)}|'
+        '${destination.formattedAddress.trim().toLowerCase()}';
   }
 }
 

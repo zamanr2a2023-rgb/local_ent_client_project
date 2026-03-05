@@ -2232,6 +2232,12 @@ abstract class AppLocalizations {
   /// **'Motorista'**
   String get adminUsersRoleDriver;
 
+  /// No description provided for @adminUsersRoleManager.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Gestor'**
+  String get adminUsersRoleManager;
+
   /// No description provided for @adminUsersRoleAdmin.
   ///
   /// In pt_PT, this message translates to:
@@ -5780,6 +5786,36 @@ abstract class AppLocalizations {
   /// **'Atualizar estado'**
   String get driverPostChargeExtensionRefreshDriverStatusAction;
 
+  /// No description provided for @placeSelectionRecentFilter.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recentes'**
+  String get placeSelectionRecentFilter;
+
+  /// No description provided for @placeSelectionFavoritesFilter.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Favoritos'**
+  String get placeSelectionFavoritesFilter;
+
+  /// No description provided for @placeSelectionFavoritesEmptyMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem favoritos. Marque destinos com a estrela.'**
+  String get placeSelectionFavoritesEmptyMessage;
+
+  /// No description provided for @placeSelectionFavoriteAddAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Adicionar aos favoritos'**
+  String get placeSelectionFavoriteAddAction;
+
+  /// No description provided for @placeSelectionFavoriteRemoveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Remover dos favoritos'**
+  String get placeSelectionFavoriteRemoveAction;
+
   /// No description provided for @listFiltersMoreAction.
   ///
   /// In pt_PT, this message translates to:
@@ -5815,6 +5851,30 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Mais próximas'**
   String get listFiltersSortNearest;
+
+  /// No description provided for @listFiltersSortAlphabetical.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A-Z'**
+  String get listFiltersSortAlphabetical;
+
+  /// No description provided for @listFiltersSortReverseAlphabetical.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Z-A'**
+  String get listFiltersSortReverseAlphabetical;
+
+  /// No description provided for @listFiltersSortHighestBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Maior saldo'**
+  String get listFiltersSortHighestBalance;
+
+  /// No description provided for @listFiltersSortLowestBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Menor saldo'**
+  String get listFiltersSortLowestBalance;
 
   /// No description provided for @listFiltersDateRange.
   ///
@@ -5870,6 +5930,24 @@ abstract class AppLocalizations {
   /// **'Pesquisar por reserva, destino ou série'**
   String get listFiltersSearchReservationsHint;
 
+  /// No description provided for @listFiltersSearchAdminUsersHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por nome, email, telefone ou ID'**
+  String get listFiltersSearchAdminUsersHint;
+
+  /// No description provided for @listFiltersSearchAdminFleetHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por matrícula, modelo ou motorista'**
+  String get listFiltersSearchAdminFleetHint;
+
+  /// No description provided for @listFiltersSearchAdminBalancesHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por cliente, telefone, email ou ID'**
+  String get listFiltersSearchAdminBalancesHint;
+
   /// No description provided for @listFiltersScopeAll.
   ///
   /// In pt_PT, this message translates to:
@@ -5899,6 +5977,36 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Estado'**
   String get listFiltersStatusLabel;
+
+  /// No description provided for @listFiltersAssignmentLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Atribuição'**
+  String get listFiltersAssignmentLabel;
+
+  /// No description provided for @listFiltersAssignmentAssigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Com atribuição'**
+  String get listFiltersAssignmentAssigned;
+
+  /// No description provided for @listFiltersAssignmentUnassigned.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem atribuição'**
+  String get listFiltersAssignmentUnassigned;
+
+  /// No description provided for @listFiltersDebtNegative.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo negativo'**
+  String get listFiltersDebtNegative;
+
+  /// No description provided for @listFiltersDebtOverLimit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'No limite'**
+  String get listFiltersDebtOverLimit;
 
   /// No description provided for @listFiltersWeekdayLabel.
   ///

@@ -48,7 +48,7 @@
   - foco/scroll para o primeiro erro apenas no submit;
   - parsing numérico locale-aware (`pt-PT`) com aceitação de `,` e `.` no input.
 
-## Filtros e ordenação em listas administrativas (Fase 1)
+## Filtros e ordenação em listas administrativas (Fases 1 e 2)
 - Relatórios (`admin_reports_screen`):
   - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`) e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
   - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
@@ -57,7 +57,19 @@
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);
   - filtros avançados em bottom sheet (`dateRange`, `adminId`);
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
-- Persistência local de filtros ativa para `adminReports` e `adminAudit`.
+- Utilizadores (`admin_users_screen`):
+  - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
+  - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);
+  - filtragem aplicada localmente sobre o stream combinado de utilizadores.
+- Frota (`admin_fleet_screen`):
+  - barra superior com pesquisa, chips rápidos por estado da viatura e ordenação;
+  - filtros avançados em bottom sheet (`atribuição`, `tipo de transporte`);
+  - filtragem aplicada localmente sobre o stream de viaturas e mapa de atribuições.
+- Saldos (`admin_balances_screen`):
+  - barra superior com pesquisa, chips rápidos de risco de saldo e ordenação;
+  - filtros avançados em bottom sheet (`estado do cliente`);
+  - filtragem aplicada localmente sobre o stream combinado de perfis/saldos.
+- Persistência local de filtros ativa para `adminReports`, `adminAudit`, `adminUsers`, `adminFleet` e `adminBalances`.
 
 ## Regras de autorização
 - `admin`: permissões totais de administração.

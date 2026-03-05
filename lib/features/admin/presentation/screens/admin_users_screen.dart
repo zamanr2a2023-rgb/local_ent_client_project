@@ -8,6 +8,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
@@ -22,6 +24,7 @@ import '../providers/admin_driver_vehicle_assignments_provider.dart';
 import '../providers/admin_driver_users_provider.dart';
 import '../providers/admin_vehicle_list_provider.dart';
 import '../providers/admin_users_list_provider.dart';
+import '../providers/admin_users_filters_provider.dart';
 import '../widgets/admin_user_card.dart';
 import '../widgets/admin_assign_vehicle_sheet.dart';
 import '../widgets/admin_user_form_sheet.dart';
@@ -48,6 +51,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final filters = ref.watch(adminUsersFiltersProvider);
     ref.listen(adminUserActionControllerProvider, (previous, next) {
       if (next.status == AdminUserActionStatus.success) {
         final message = next.action == AdminUserActionType.update
@@ -117,9 +121,26 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                   label: l10n.adminUsersPrimaryAction,
                   onPressed: () => _openCreateSheet(context),
                 ),
-                const SizedBox(height: AppSpacing.s24),
+                const SizedBox(height: AppSpacing.s16),
               ] else
-                const SizedBox(height: AppSpacing.s24),
+                const SizedBox(height: AppSpacing.s16),
+              _UsersTopFiltersBar(
+                isRestrictedMode: _isRestrictedMode,
+                filters: filters,
+                onSearchChanged: ref
+                    .read(adminUsersFiltersProvider.notifier)
+                    .updateSearchQuery,
+                onQuickChipSelected: (value) => _handleQuickChipSelection(
+                  value,
+                  isRestrictedMode: _isRestrictedMode,
+                ),
+                onSortChanged: ref
+                    .read(adminUsersFiltersProvider.notifier)
+                    .updateSort,
+                onOpenAdvancedFilters: () =>
+                    _openAdvancedFiltersSheet(context, filters),
+              ),
+              const SizedBox(height: AppSpacing.s24),
               Text(
                 _isRestrictedMode
                     ? 'Lista de motoristas'
@@ -131,6 +152,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                 child: _buildUsersList(
                   context,
                   l10n,
+                  filters: filters,
                   isRestrictedMode: _isRestrictedMode,
                 ),
               ),
@@ -144,6 +166,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   Widget _buildUsersList(
     BuildContext context,
     AppLocalizations l10n, {
+    required AdminUsersFiltersState filters,
     required bool isRestrictedMode,
   }) {
     final usersAsync = isRestrictedMode
@@ -153,11 +176,19 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
 
     return usersAsync.when(
       data: (users) {
-        final filteredUsers = users;
+        final filteredUsers = _applyFilters(
+          users,
+          filters,
+          isRestrictedMode: isRestrictedMode,
+        );
         if (filteredUsers.isEmpty) {
           return _EmptyState(
-            title: l10n.adminUsersEmptyTitle,
-            description: l10n.adminUsersEmptyDescription,
+            title: filters.hasActiveFilters
+                ? l10n.listFiltersNoResultsTitle
+                : l10n.adminUsersEmptyTitle,
+            description: filters.hasActiveFilters
+                ? l10n.listFiltersNoResultsDescription
+                : l10n.adminUsersEmptyDescription,
           );
         }
         return ListView.separated(
@@ -208,8 +239,270 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         return _ErrorState(
           title: l10n.adminUsersLoadErrorTitle,
           actionLabel: l10n.adminUsersLoadErrorAction,
-          onRetry: () => ref.invalidate(adminUsersListProvider),
+          onRetry: () => ref.invalidate(
+            isRestrictedMode
+                ? adminDriverUsersProvider
+                : adminUsersListProvider,
+          ),
         );
+      },
+    );
+  }
+
+  List<AdminUser> _applyFilters(
+    List<AdminUser> users,
+    AdminUsersFiltersState filters, {
+    required bool isRestrictedMode,
+  }) {
+    final query = _normalize(filters.searchQuery);
+    final filtered =
+        users
+            .where((user) {
+              if (!isRestrictedMode && !_matchesRole(user, filters.role)) {
+                return false;
+              }
+              if (!_matchesStatus(user, filters.status)) {
+                return false;
+              }
+              final shouldApplyDriverAvailability =
+                  isRestrictedMode ||
+                  filters.role == AdminUsersRoleFilter.all ||
+                  filters.role == AdminUsersRoleFilter.driver;
+              if (shouldApplyDriverAvailability &&
+                  !_matchesDriverAvailability(
+                    user,
+                    filters.driverAvailability,
+                  )) {
+                return false;
+              }
+              if (query.isEmpty) {
+                return true;
+              }
+              return _matchesSearch(user, query);
+            })
+            .toList(growable: false)
+          ..sort((left, right) => _compareUsers(left, right, filters.sort));
+    return filtered;
+  }
+
+  bool _matchesRole(AdminUser user, AdminUsersRoleFilter role) {
+    switch (role) {
+      case AdminUsersRoleFilter.all:
+        return true;
+      case AdminUsersRoleFilter.client:
+        return user.role == ProfileRole.client;
+      case AdminUsersRoleFilter.driver:
+        return user.role == ProfileRole.driver;
+      case AdminUsersRoleFilter.manager:
+        return user.role == ProfileRole.manager;
+      case AdminUsersRoleFilter.admin:
+        return user.role == ProfileRole.admin;
+    }
+  }
+
+  bool _matchesStatus(AdminUser user, AdminUsersStatusFilter status) {
+    switch (status) {
+      case AdminUsersStatusFilter.all:
+        return true;
+      case AdminUsersStatusFilter.active:
+        return user.isActive;
+      case AdminUsersStatusFilter.inactive:
+        return !user.isActive;
+    }
+  }
+
+  bool _matchesDriverAvailability(
+    AdminUser user,
+    AdminUsersDriverAvailabilityFilter availability,
+  ) {
+    if (availability == AdminUsersDriverAvailabilityFilter.all) {
+      return true;
+    }
+    if (user.role != ProfileRole.driver) {
+      return false;
+    }
+    final isAvailable = user.driverAvailability ?? false;
+    if (availability == AdminUsersDriverAvailabilityFilter.available) {
+      return isAvailable;
+    }
+    return !isAvailable;
+  }
+
+  bool _matchesSearch(AdminUser user, String query) {
+    final values = <String>[
+      user.id,
+      user.name,
+      user.phone,
+      user.email ?? '',
+    ];
+    return values.any((value) => _normalize(value).contains(query));
+  }
+
+  int _compareUsers(
+    AdminUser left,
+    AdminUser right,
+    AdminUsersSortOption sort,
+  ) {
+    switch (sort) {
+      case AdminUsersSortOption.nameAscending:
+        return _displayName(left).compareTo(_displayName(right));
+      case AdminUsersSortOption.nameDescending:
+        return _displayName(right).compareTo(_displayName(left));
+      case AdminUsersSortOption.newest:
+        final leftCreatedAt =
+            left.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final rightCreatedAt =
+            right.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return rightCreatedAt.compareTo(leftCreatedAt);
+      case AdminUsersSortOption.oldest:
+        final leftCreatedAt =
+            left.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final rightCreatedAt =
+            right.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return leftCreatedAt.compareTo(rightCreatedAt);
+    }
+  }
+
+  String _displayName(AdminUser user) {
+    final fallback = user.email ?? user.id;
+    final source = user.name.trim().isEmpty ? fallback : user.name;
+    return source.trim().toLowerCase();
+  }
+
+  String _normalize(String? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.trim().toLowerCase();
+  }
+
+  void _handleQuickChipSelection(
+    Object value, {
+    required bool isRestrictedMode,
+  }) {
+    final filtersNotifier = ref.read(adminUsersFiltersProvider.notifier);
+    if (isRestrictedMode) {
+      switch (value) {
+        case 'available':
+          filtersNotifier.updateDriverAvailability(
+            AdminUsersDriverAvailabilityFilter.available,
+          );
+          return;
+        case 'unavailable':
+          filtersNotifier.updateDriverAvailability(
+            AdminUsersDriverAvailabilityFilter.unavailable,
+          );
+          return;
+        default:
+          filtersNotifier.updateDriverAvailability(
+            AdminUsersDriverAvailabilityFilter.all,
+          );
+          return;
+      }
+    }
+    switch (value) {
+      case 'client':
+        filtersNotifier.updateRole(AdminUsersRoleFilter.client);
+        return;
+      case 'driver':
+        filtersNotifier.updateRole(AdminUsersRoleFilter.driver);
+        return;
+      case 'manager':
+        filtersNotifier.updateRole(AdminUsersRoleFilter.manager);
+        return;
+      case 'admin':
+        filtersNotifier.updateRole(AdminUsersRoleFilter.admin);
+        return;
+      default:
+        filtersNotifier.updateRole(AdminUsersRoleFilter.all);
+        return;
+    }
+  }
+
+  Future<void> _openAdvancedFiltersSheet(
+    BuildContext context,
+    AdminUsersFiltersState filters,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    var selectedStatus = filters.status;
+    var selectedAvailability = filters.driverAvailability;
+    return FiltersBottomSheet.show(
+      context: context,
+      title: l10n.listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<AdminUsersStatusFilter>(
+                initialValue: selectedStatus,
+                decoration: InputDecoration(
+                  labelText: l10n.listFiltersStatusLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: AdminUsersStatusFilter.all,
+                    child: Text(l10n.listFiltersScopeAll),
+                  ),
+                  DropdownMenuItem(
+                    value: AdminUsersStatusFilter.active,
+                    child: Text(l10n.adminUsersActiveLabel),
+                  ),
+                  DropdownMenuItem(
+                    value: AdminUsersStatusFilter.inactive,
+                    child: Text(l10n.adminUsersInactiveLabel),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == null) {
+                    return;
+                  }
+                  setState(() => selectedStatus = value);
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              DropdownButtonFormField<AdminUsersDriverAvailabilityFilter>(
+                initialValue: selectedAvailability,
+                decoration: InputDecoration(
+                  labelText: l10n.adminUsersDriverAvailabilityToggle,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: AdminUsersDriverAvailabilityFilter.all,
+                    child: Text(l10n.listFiltersScopeAll),
+                  ),
+                  DropdownMenuItem(
+                    value: AdminUsersDriverAvailabilityFilter.available,
+                    child: Text(l10n.adminUsersDriverAvailableLabel),
+                  ),
+                  DropdownMenuItem(
+                    value: AdminUsersDriverAvailabilityFilter.unavailable,
+                    child: Text(l10n.adminUsersDriverUnavailableLabel),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == null) {
+                    return;
+                  }
+                  setState(() => selectedAvailability = value);
+                },
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        ref.read(adminUsersFiltersProvider.notifier).reset();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        final notifier = ref.read(adminUsersFiltersProvider.notifier);
+        notifier.updateStatus(selectedStatus);
+        notifier.updateDriverAvailability(selectedAvailability);
+        Navigator.of(context).pop();
       },
     );
   }
@@ -464,6 +757,107 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
+  }
+}
+
+class _UsersTopFiltersBar extends StatelessWidget {
+  const _UsersTopFiltersBar({
+    required this.isRestrictedMode,
+    required this.filters,
+    required this.onSearchChanged,
+    required this.onQuickChipSelected,
+    required this.onSortChanged,
+    required this.onOpenAdvancedFilters,
+  });
+
+  final bool isRestrictedMode;
+  final AdminUsersFiltersState filters;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<Object> onQuickChipSelected;
+  final ValueChanged<AdminUsersSortOption> onSortChanged;
+  final VoidCallback onOpenAdvancedFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<AdminUsersSortOption>(
+      searchValue: filters.searchQuery,
+      searchHint: l10n.listFiltersSearchAdminUsersHint,
+      onSearchChanged: onSearchChanged,
+      quickChips: isRestrictedMode
+          ? <FilterBarChipOption<Object>>[
+              FilterBarChipOption<Object>(
+                value: 'all',
+                label: l10n.listFiltersScopeAll,
+                isSelected:
+                    filters.driverAvailability ==
+                    AdminUsersDriverAvailabilityFilter.all,
+              ),
+              FilterBarChipOption<Object>(
+                value: 'available',
+                label: l10n.adminUsersDriverAvailableLabel,
+                isSelected:
+                    filters.driverAvailability ==
+                    AdminUsersDriverAvailabilityFilter.available,
+              ),
+              FilterBarChipOption<Object>(
+                value: 'unavailable',
+                label: l10n.adminUsersDriverUnavailableLabel,
+                isSelected:
+                    filters.driverAvailability ==
+                    AdminUsersDriverAvailabilityFilter.unavailable,
+              ),
+            ]
+          : <FilterBarChipOption<Object>>[
+              FilterBarChipOption<Object>(
+                value: 'all',
+                label: l10n.listFiltersScopeAll,
+                isSelected: filters.role == AdminUsersRoleFilter.all,
+              ),
+              FilterBarChipOption<Object>(
+                value: 'client',
+                label: l10n.adminUsersRoleClient,
+                isSelected: filters.role == AdminUsersRoleFilter.client,
+              ),
+              FilterBarChipOption<Object>(
+                value: 'driver',
+                label: l10n.adminUsersRoleDriver,
+                isSelected: filters.role == AdminUsersRoleFilter.driver,
+              ),
+              FilterBarChipOption<Object>(
+                value: 'manager',
+                label: l10n.adminUsersRoleManager,
+                isSelected: filters.role == AdminUsersRoleFilter.manager,
+              ),
+              FilterBarChipOption<Object>(
+                value: 'admin',
+                label: l10n.adminUsersRoleAdmin,
+                isSelected: filters.role == AdminUsersRoleFilter.admin,
+              ),
+            ],
+      selectedSort: filters.sort,
+      sortOptions: <FilterBarSortOption<AdminUsersSortOption>>[
+        FilterBarSortOption<AdminUsersSortOption>(
+          value: AdminUsersSortOption.nameAscending,
+          label: l10n.listFiltersSortAlphabetical,
+        ),
+        FilterBarSortOption<AdminUsersSortOption>(
+          value: AdminUsersSortOption.nameDescending,
+          label: l10n.listFiltersSortReverseAlphabetical,
+        ),
+        FilterBarSortOption<AdminUsersSortOption>(
+          value: AdminUsersSortOption.newest,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<AdminUsersSortOption>(
+          value: AdminUsersSortOption.oldest,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      onChipSelected: onQuickChipSelected,
+      onSortSelected: onSortChanged,
+      onMoreFiltersPressed: onOpenAdvancedFilters,
+    );
   }
 }
 

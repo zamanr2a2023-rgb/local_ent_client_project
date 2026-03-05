@@ -1224,6 +1224,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminUsersRoleDriver => 'Motorista';
 
   @override
+  String get adminUsersRoleManager => 'Gestor';
+
+  @override
   String get adminUsersRoleAdmin => 'Administrador';
 
   @override
@@ -3240,6 +3243,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Atualizar estado';
 
   @override
+  String get placeSelectionRecentFilter => 'Recentes';
+
+  @override
+  String get placeSelectionFavoritesFilter => 'Favoritos';
+
+  @override
+  String get placeSelectionFavoritesEmptyMessage =>
+      'Sem favoritos. Marque destinos com a estrela.';
+
+  @override
+  String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
+
+  @override
+  String get placeSelectionFavoriteRemoveAction => 'Remover dos favoritos';
+
+  @override
   String get listFiltersMoreAction => 'Mais filtros';
 
   @override
@@ -3256,6 +3275,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get listFiltersSortNearest => 'Mais próximas';
+
+  @override
+  String get listFiltersSortAlphabetical => 'A-Z';
+
+  @override
+  String get listFiltersSortReverseAlphabetical => 'Z-A';
+
+  @override
+  String get listFiltersSortHighestBalance => 'Maior saldo';
+
+  @override
+  String get listFiltersSortLowestBalance => 'Menor saldo';
 
   @override
   String get listFiltersDateRange => 'Intervalo de datas';
@@ -3290,6 +3321,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pesquisar por reserva, destino ou série';
 
   @override
+  String get listFiltersSearchAdminUsersHint =>
+      'Pesquisar por nome, email, telefone ou ID';
+
+  @override
+  String get listFiltersSearchAdminFleetHint =>
+      'Pesquisar por matrícula, modelo ou motorista';
+
+  @override
+  String get listFiltersSearchAdminBalancesHint =>
+      'Pesquisar por cliente, telefone, email ou ID';
+
+  @override
   String get listFiltersScopeAll => 'Todas';
 
   @override
@@ -3303,6 +3346,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get listFiltersStatusLabel => 'Estado';
+
+  @override
+  String get listFiltersAssignmentLabel => 'Atribuição';
+
+  @override
+  String get listFiltersAssignmentAssigned => 'Com atribuição';
+
+  @override
+  String get listFiltersAssignmentUnassigned => 'Sem atribuição';
+
+  @override
+  String get listFiltersDebtNegative => 'Saldo negativo';
+
+  @override
+  String get listFiltersDebtOverLimit => 'No limite';
 
   @override
   String get listFiltersWeekdayLabel => 'Dia da semana';
@@ -4543,6 +4601,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminUsersRoleDriver => 'Motorista';
 
   @override
+  String get adminUsersRoleManager => 'Gestor';
+
+  @override
   String get adminUsersRoleAdmin => 'Administrador';
 
   @override
@@ -6559,6 +6620,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Atualizar estado';
 
   @override
+  String get placeSelectionRecentFilter => 'Recentes';
+
+  @override
+  String get placeSelectionFavoritesFilter => 'Favoritos';
+
+  @override
+  String get placeSelectionFavoritesEmptyMessage =>
+      'Sem favoritos. Marque destinos com a estrela.';
+
+  @override
+  String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
+
+  @override
+  String get placeSelectionFavoriteRemoveAction => 'Remover dos favoritos';
+
+  @override
   String get listFiltersMoreAction => 'Mais filtros';
 
   @override
@@ -6575,6 +6652,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get listFiltersSortNearest => 'Mais próximas';
+
+  @override
+  String get listFiltersSortAlphabetical => 'A-Z';
+
+  @override
+  String get listFiltersSortReverseAlphabetical => 'Z-A';
+
+  @override
+  String get listFiltersSortHighestBalance => 'Maior saldo';
+
+  @override
+  String get listFiltersSortLowestBalance => 'Menor saldo';
 
   @override
   String get listFiltersDateRange => 'Intervalo de datas';
@@ -6609,6 +6698,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Pesquisar por reserva, destino ou série';
 
   @override
+  String get listFiltersSearchAdminUsersHint =>
+      'Pesquisar por nome, email, telefone ou ID';
+
+  @override
+  String get listFiltersSearchAdminFleetHint =>
+      'Pesquisar por matrícula, modelo ou motorista';
+
+  @override
+  String get listFiltersSearchAdminBalancesHint =>
+      'Pesquisar por cliente, telefone, email ou ID';
+
+  @override
   String get listFiltersScopeAll => 'Todas';
 
   @override
@@ -6622,6 +6723,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get listFiltersStatusLabel => 'Estado';
+
+  @override
+  String get listFiltersAssignmentLabel => 'Atribuição';
+
+  @override
+  String get listFiltersAssignmentAssigned => 'Com atribuição';
+
+  @override
+  String get listFiltersAssignmentUnassigned => 'Sem atribuição';
+
+  @override
+  String get listFiltersDebtNegative => 'Saldo negativo';
+
+  @override
+  String get listFiltersDebtOverLimit => 'No limite';
 
   @override
   String get listFiltersWeekdayLabel => 'Dia da semana';
