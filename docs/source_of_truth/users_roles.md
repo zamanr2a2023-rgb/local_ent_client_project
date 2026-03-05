@@ -30,6 +30,10 @@
 - Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.
 - Navegação no app é role-based com redireção por destino autenticado.
+- Shortcut de definições (ícone engrenagem) aparece apenas no landing autenticado por papel:
+  - `clientDashboard`, `driverHome`, `managerHome`, `adminHome`.
+- Em rotas internas (detalhe/listas/formulários), o ícone fica oculto.
+- Exceção explícita: `Welcome` mantém atalho de definições apenas em `kDebugMode`.
 
 ## Integrações e dependências
 - Firebase Auth para identidade.

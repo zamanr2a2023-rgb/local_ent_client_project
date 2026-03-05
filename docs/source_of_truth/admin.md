@@ -85,6 +85,9 @@
 - `manager`: subconjunto operacional (suporte e operações de terreno).
 - `client`/`driver`: sem permissões de administração global.
 - Firestore Rules e callables aplicam fronteiras de acesso.
+- O atalho de definições por ícone segue a política global de navegação:
+  - visível apenas no landing por role;
+  - oculto nos ecrãs internos administrativos/operacionais.
 
 ## Operação de suporte (manager)
 - `supportStatus` no detalhe operacional é enum fechado com os códigos:

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
@@ -189,17 +190,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                 title: Text(l10n.clientDashboardGreeting(greetingClientName)),
                 actions: [
                   _ProfileAvatar(profileState: profileState),
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined),
-                    tooltip: l10n.settingsAction,
-                    onPressed: () {
-                      developer.log(
-                        'Navegar para configurações.',
-                        name: 'ClientDashboardScreen',
-                      );
-                      Navigator.of(context).pushNamed(AppRoutes.settings);
-                    },
-                  ),
+                  SettingsActionButton(tooltip: l10n.settingsAction),
                   const SizedBox(width: AppSpacing.s8),
                 ],
               ),
