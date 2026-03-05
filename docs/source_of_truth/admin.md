@@ -46,9 +46,11 @@
   - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
   - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado
   - `1..5` tempos por evento
+  - UI do formulário apresenta offsets em ordem crescente (`1 -> 60`) para melhor leitura
   - cada tempo entre `1..60` minutos antes do horário agendado em novas gravações
   - eventos legacy com offset `>60` continuam legíveis, mas não podem ser regravados sem correção
   - fallback `[15]` quando a lista chega vazia/inválida ao backend
+  - normalização interna de persistência/dispatch mantém ordem canónica existente (descendente)
   - contrato `targetId` (singular) removido do runtime
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;

@@ -242,7 +242,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
     }
 
     developer.log(
-      'A enviar alerta targetType=${_targetType.name} selectedCount=${_selectedDriverIds.length} scheduledAt=$_scheduledAt reminderOffsetsCount=${_reminderOffsetsMinutes.length}.',
+      'A enviar alerta targetType=${_targetType.name} selectedCount=${_selectedDriverIds.length} scheduledAt=$_scheduledAt reminderOffsets=$_reminderOffsetsMinutes reminderOffsetsCount=${_reminderOffsetsMinutes.length}.',
       name: 'AdminEventsScreen',
     );
     await ref
@@ -318,7 +318,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
 
     setState(() {
       _reminderOffsetsMinutes = [..._reminderOffsetsMinutes, offset]
-        ..sort((a, b) => b.compareTo(a));
+        ..sort((a, b) => a.compareTo(b));
       _reminderOffsetController.clear();
     });
   }
@@ -331,7 +331,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
         return;
       }
       _reminderOffsetsMinutes = next.toList(growable: false)
-        ..sort((a, b) => b.compareTo(a));
+        ..sort((a, b) => a.compareTo(b));
     });
   }
 

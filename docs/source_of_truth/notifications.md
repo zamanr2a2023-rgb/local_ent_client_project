@@ -55,6 +55,7 @@
   - faixa válida em escrita: `1..60` minutos
   - máximo: `5` offsets por evento
   - ordenação descendente e valores únicos
+  - UI do Admin Events mostra offsets em ordem crescente apenas para apresentação
   - fallback: `[15]` quando ausente/inválido
   - leitura runtime tolera offsets legacy até `180` para não quebrar reminders existentes
 - Cálculo por bandas:
