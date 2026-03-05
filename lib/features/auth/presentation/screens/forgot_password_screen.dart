@@ -8,6 +8,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../models/forgot_password_navigation_args.dart';
 import '../providers/auth_form_state.dart';
 import '../providers/forgot_password_form_controller.dart';
@@ -21,19 +23,24 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _emailController;
+  late final FocusNode _emailFocusNode;
   bool _didApplyPrefill = false;
 
   @override
   void initState() {
     super.initState();
     _emailController = TextEditingController();
+    _emailFocusNode = FocusNode();
     ref.read(forgotPasswordFormControllerProvider.notifier).reset();
   }
 
   @override
   void dispose() {
     _emailController.dispose();
+    _emailFocusNode.dispose();
     super.dispose();
   }
 
@@ -77,6 +84,34 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
+  Future<void> _handleSubmit(
+    ForgotPasswordFormController formController,
+  ) async {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _emailFieldKey,
+          focusNode: _emailFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+    developer.log(
+      'Submeter formulário de recuperação de palavra-passe.',
+      name: 'ForgotPasswordScreen',
+    );
+    await formController.submit(email: _emailController.text);
+  }
+
+  bool _canSubmit() {
+    final email = _emailController.text.trim();
+    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -115,48 +150,63 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.forgotPasswordSubtitle,
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: AppSpacing.s24),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: _inputDecoration(l10n.forgotPasswordEmailLabel),
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => formController.resetError(),
-                ),
-                if (formState.status == AuthFormStatus.error)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.s16),
-                    child: Text(
-                      _errorMessage(l10n, formState.error),
-                      style: AppTypography.bodySmall.copyWith(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.forgotPasswordSubtitle,
+                    style: AppTypography.body,
                   ),
-                const SizedBox(height: AppSpacing.s24),
-                AbsorbPointer(
-                  absorbing: isLoading,
-                  child: AppPrimaryButton(
-                    label: isLoading
-                        ? l10n.forgotPasswordLoading
-                        : l10n.forgotPasswordSubmit,
-                    onPressed: () {
-                      developer.log(
-                        'Submeter formulário de recuperação de palavra-passe.',
-                        name: 'ForgotPasswordScreen',
-                      );
-                      formController.submit(email: _emailController.text);
+                  const SizedBox(height: AppSpacing.s24),
+                  TextFormField(
+                    key: _emailFieldKey,
+                    controller: _emailController,
+                    focusNode: _emailFocusNode,
+                    decoration: _inputDecoration(l10n.forgotPasswordEmailLabel),
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.done,
+                    validator: AppValidators.email(
+                      requiredMessage: l10n.forgotPasswordErrorMissingEmail,
+                      invalidMessage: l10n.adminUsersInvalidEmailError,
+                    ),
+                    onChanged: (_) {
+                      formController.resetError();
+                      setState(() {});
+                    },
+                    onFieldSubmitted: (_) async {
+                      if (isLoading || !_canSubmit()) {
+                        return;
+                      }
+                      await _handleSubmit(formController);
                     },
                   ),
-                ),
-              ],
+                  if (formState.status == AuthFormStatus.error)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.s16),
+                      child: Text(
+                        _errorMessage(l10n, formState.error),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.s24),
+                  AbsorbPointer(
+                    absorbing: isLoading,
+                    child: AppPrimaryButton(
+                      label: isLoading
+                          ? l10n.forgotPasswordLoading
+                          : l10n.forgotPasswordSubmit,
+                      onPressed: isLoading || !_canSubmit()
+                          ? null
+                          : () => _handleSubmit(formController),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

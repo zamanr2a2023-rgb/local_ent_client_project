@@ -9,6 +9,9 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
 import 'admin_photo_picker.dart';
@@ -60,10 +63,19 @@ class AdminVehicleFormSheet extends StatefulWidget {
 }
 
 class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _plateFieldKey = GlobalKey<FormFieldState<String>>();
+  final _modelFieldKey = GlobalKey<FormFieldState<String>>();
+  final _capacityFieldKey = GlobalKey<FormFieldState<String>>();
+  final _notesFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _plateController;
   late final TextEditingController _modelController;
   late final TextEditingController _capacityController;
   late final TextEditingController _notesController;
+  late final FocusNode _plateFocusNode;
+  late final FocusNode _modelFocusNode;
+  late final FocusNode _capacityFocusNode;
+  late final FocusNode _notesFocusNode;
   late bool _isActive;
   String? _selectedTransportTypeId;
   Uint8List? _photoBytes;
@@ -79,6 +91,10 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       text: vehicle == null ? '' : vehicle.capacity.toString(),
     );
     _notesController = TextEditingController(text: vehicle?.notes ?? '');
+    _plateFocusNode = FocusNode();
+    _modelFocusNode = FocusNode();
+    _capacityFocusNode = FocusNode();
+    _notesFocusNode = FocusNode();
     _isActive = vehicle?.isActive ?? true;
     _selectedTransportTypeId = vehicle?.defaultTransportType?.id;
   }
@@ -89,6 +105,10 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
     _modelController.dispose();
     _capacityController.dispose();
     _notesController.dispose();
+    _plateFocusNode.dispose();
+    _modelFocusNode.dispose();
+    _capacityFocusNode.dispose();
+    _notesFocusNode.dispose();
     super.dispose();
   }
 
@@ -143,130 +163,178 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
           bottom: safeBottomInset + AppSpacing.s24,
         ),
         child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      isCreate
-                          ? l10n.adminFleetCreateTitle
-                          : l10n.adminFleetEditTitle,
-                      style: AppTypography.headline,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        isCreate
+                            ? l10n.adminFleetCreateTitle
+                            : l10n.adminFleetEditTitle,
+                        style: AppTypography.headline,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    color: AppColors.icon,
-                    tooltip: l10n.closeActionLabel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              if (!isCreate && widget.vehicle != null) ...[
-                Text(
-                  widget.vehicle!.plate,
-                  style: AppTypography.title,
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                Text(
-                  widget.vehicle!.model,
-                  style: AppTypography.bodySmall,
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      color: AppColors.icon,
+                      tooltip: l10n.closeActionLabel,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.s16),
-              ],
-              AdminPhotoPicker(
-                title: l10n.adminFleetPhotoLabel,
-                helperText: l10n.adminFleetPhotoHelper,
-                actionLabel: photoActionLabel,
-                previewSize: AppSpacing.s72,
-                imageProvider: photoProvider,
-                onTap: _handlePhotoSelection,
-              ),
-              const SizedBox(height: AppSpacing.s16),
-              TextFormField(
-                controller: _plateController,
-                decoration: _inputDecoration(l10n.adminFleetPlateLabel),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              TextFormField(
-                controller: _modelController,
-                decoration: _inputDecoration(l10n.adminFleetModelLabel),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              TextFormField(
-                controller: _capacityController,
-                decoration: _inputDecoration(l10n.adminFleetCapacityLabel),
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              DropdownButtonFormField<String?>(
-                initialValue: selectedTransportTypeId,
-                decoration: _inputDecoration(
-                  l10n.adminFleetDefaultTransportLabel,
-                ),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(l10n.adminFleetDefaultTransportPlaceholder),
+                if (!isCreate && widget.vehicle != null) ...[
+                  Text(
+                    widget.vehicle!.plate,
+                    style: AppTypography.title,
                   ),
-                  ...transportTypes.map(
-                    (type) => DropdownMenuItem(
-                      value: type.id,
-                      child: Text(type.name),
+                  const SizedBox(height: AppSpacing.s4),
+                  Text(
+                    widget.vehicle!.model,
+                    style: AppTypography.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                ],
+                AdminPhotoPicker(
+                  title: l10n.adminFleetPhotoLabel,
+                  helperText: l10n.adminFleetPhotoHelper,
+                  actionLabel: photoActionLabel,
+                  previewSize: AppSpacing.s72,
+                  imageProvider: photoProvider,
+                  onTap: _handlePhotoSelection,
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                TextFormField(
+                  key: _plateFieldKey,
+                  focusNode: _plateFocusNode,
+                  controller: _plateController,
+                  decoration: _inputDecoration(l10n.adminFleetPlateLabel),
+                  textInputAction: TextInputAction.next,
+                  validator: AppValidators.plateBasic(
+                    requiredMessage: l10n.adminFleetMissingFieldsError,
+                    invalidMessage: 'Introduza uma matrícula válida.',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
+                  key: _modelFieldKey,
+                  focusNode: _modelFocusNode,
+                  controller: _modelController,
+                  decoration: _inputDecoration(l10n.adminFleetModelLabel),
+                  textInputAction: TextInputAction.next,
+                  validator: AppValidators.compose([
+                    AppValidators.requiredTrimmed(
+                      message: l10n.adminFleetMissingFieldsError,
+                    ),
+                    AppValidators.minLength(
+                      min: 2,
+                      message: 'Introduza pelo menos 2 caracteres.',
+                    ),
+                    AppValidators.maxLength(
+                      max: 120,
+                      message: 'Introduza no máximo 120 caracteres.',
+                    ),
+                  ]),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
+                  key: _capacityFieldKey,
+                  focusNode: _capacityFocusNode,
+                  controller: _capacityController,
+                  decoration: _inputDecoration(l10n.adminFleetCapacityLabel),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [AppInputFormatters.integerOnly],
+                  textInputAction: TextInputAction.next,
+                  validator: AppValidators.intRange(
+                    min: 1,
+                    max: 100,
+                    requiredMessage: l10n.adminFleetMissingFieldsError,
+                    invalidMessage: 'Introduza um número inteiro válido.',
+                    outOfRangeMessage:
+                        'Introduza uma capacidade entre 1 e 100.',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                DropdownButtonFormField<String?>(
+                  initialValue: selectedTransportTypeId,
+                  decoration: _inputDecoration(
+                    l10n.adminFleetDefaultTransportLabel,
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text(l10n.adminFleetDefaultTransportPlaceholder),
+                    ),
+                    ...transportTypes.map(
+                      (type) => DropdownMenuItem(
+                        value: type.id,
+                        child: Text(type.name),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedTransportTypeId = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                TextFormField(
+                  key: _notesFieldKey,
+                  focusNode: _notesFocusNode,
+                  controller: _notesController,
+                  decoration: _inputDecoration(l10n.adminFleetNotesLabel),
+                  textInputAction: TextInputAction.newline,
+                  maxLines: 3,
+                  validator: AppValidators.maxLength(
+                    max: 500,
+                    message: 'Introduza no máximo 500 caracteres.',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.s12),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: _isActive,
+                  onChanged: (value) {
+                    setState(() {
+                      _isActive = value;
+                    });
+                  },
+                  title: Text(
+                    l10n.adminFleetActiveToggle,
+                    style: AppTypography.body,
+                  ),
+                ),
+                if (widget.errorMessage != null) ...[
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    widget.errorMessage!,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ],
-                onChanged: (value) {
-                  setState(() {
-                    _selectedTransportTypeId = value;
-                  });
-                },
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              TextFormField(
-                controller: _notesController,
-                decoration: _inputDecoration(l10n.adminFleetNotesLabel),
-                textInputAction: TextInputAction.newline,
-                maxLines: 3,
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: _isActive,
-                onChanged: (value) {
-                  setState(() {
-                    _isActive = value;
-                  });
-                },
-                title: Text(
-                  l10n.adminFleetActiveToggle,
-                  style: AppTypography.body,
-                ),
-              ),
-              if (widget.errorMessage != null) ...[
-                const SizedBox(height: AppSpacing.s8),
-                Text(
-                  widget.errorMessage!,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                const SizedBox(height: AppSpacing.s16),
+                AppPrimaryButton(
+                  label: isCreate
+                      ? l10n.adminFleetCreateAction
+                      : l10n.adminFleetSaveAction,
+                  onPressed: widget.isSubmitting || !_canSubmit()
+                      ? null
+                      : _handleSubmit,
                 ),
               ],
-              const SizedBox(height: AppSpacing.s16),
-              AppPrimaryButton(
-                label: isCreate
-                    ? l10n.adminFleetCreateAction
-                    : l10n.adminFleetSaveAction,
-                onPressed: widget.isSubmitting ? null : _handleSubmit,
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -278,6 +346,32 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       'Submeter formulário de viatura.',
       name: 'AdminVehicleFormSheet',
     );
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _plateFieldKey,
+          focusNode: _plateFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _modelFieldKey,
+          focusNode: _modelFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _capacityFieldKey,
+          focusNode: _capacityFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _notesFieldKey,
+          focusNode: _notesFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+
     final payload = AdminVehicleFormPayload(
       plate: _plateController.text,
       model: _modelController.text,
@@ -296,6 +390,25 @@ class _AdminVehicleFormSheetState extends State<AdminVehicleFormSheet> {
       return;
     }
     Navigator.of(context).pop();
+  }
+
+  bool _canSubmit() {
+    final plate = _plateController.text.trim();
+    final model = _modelController.text.trim();
+    final capacity = int.tryParse(_capacityController.text.trim());
+    final notes = _notesController.text;
+    final plateValid = RegExp(r'^[A-Z0-9][A-Z0-9 -]*$').hasMatch(
+      plate.toUpperCase(),
+    );
+    return plateValid &&
+        plate.length >= 2 &&
+        plate.length <= 16 &&
+        model.length >= 2 &&
+        model.length <= 120 &&
+        capacity != null &&
+        capacity >= 1 &&
+        capacity <= 100 &&
+        notes.length <= 500;
   }
 
   Future<void> _handlePhotoSelection() async {

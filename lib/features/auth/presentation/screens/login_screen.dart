@@ -9,6 +9,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../models/forgot_password_navigation_args.dart';
 import '../providers/auth_form_state.dart';
 import '../providers/auth_status_provider.dart';
@@ -22,8 +24,13 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailFieldKey = GlobalKey<FormFieldState<String>>();
+  final _passwordFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
+  late final FocusNode _emailFocusNode;
+  late final FocusNode _passwordFocusNode;
   bool _awaitingAuthRedirect = false;
 
   @override
@@ -31,12 +38,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.initState();
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
+    _emailFocusNode = FocusNode();
+    _passwordFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -101,6 +112,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  Future<void> _handleSubmit(LoginFormController formController) async {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _emailFieldKey,
+          focusNode: _emailFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _passwordFieldKey,
+          focusNode: _passwordFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+    developer.log(
+      'Submeter formulário de login.',
+      name: 'LoginScreen',
+    );
+    await formController.submit(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+  }
+
+  bool _canSubmit() {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email) &&
+        password.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -146,64 +192,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s24),
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.loginSubtitle, style: AppTypography.body),
-                const SizedBox(height: AppSpacing.s24),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: _inputDecoration(l10n.loginEmailLabel),
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => formController.resetError(),
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                TextFormField(
-                  controller: _passwordController,
-                  decoration: _inputDecoration(l10n.loginPasswordLabel),
-                  obscureText: true,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => formController.resetError(),
-                ),
-                if (formState.status == AuthFormStatus.error)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.s16),
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.loginSubtitle, style: AppTypography.body),
+                  const SizedBox(height: AppSpacing.s24),
+                  TextFormField(
+                    key: _emailFieldKey,
+                    controller: _emailController,
+                    focusNode: _emailFocusNode,
+                    decoration: _inputDecoration(l10n.loginEmailLabel),
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: AppValidators.email(
+                      requiredMessage: l10n.loginErrorMissingFields,
+                      invalidMessage: l10n.adminUsersInvalidEmailError,
+                    ),
+                    onChanged: (_) {
+                      formController.resetError();
+                      setState(() {});
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  TextFormField(
+                    key: _passwordFieldKey,
+                    controller: _passwordController,
+                    focusNode: _passwordFocusNode,
+                    decoration: _inputDecoration(l10n.loginPasswordLabel),
+                    obscureText: true,
+                    textInputAction: TextInputAction.done,
+                    validator: AppValidators.requiredTrimmed(
+                      message: l10n.loginErrorMissingFields,
+                    ),
+                    onChanged: (_) {
+                      formController.resetError();
+                      setState(() {});
+                    },
+                    onFieldSubmitted: (_) async {
+                      if (isLoading || !_canSubmit()) {
+                        return;
+                      }
+                      await _handleSubmit(formController);
+                    },
+                  ),
+                  if (formState.status == AuthFormStatus.error)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.s16),
+                      child: Text(
+                        _errorMessage(l10n, formState.error),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.s24),
+                  AbsorbPointer(
+                    absorbing: isLoading,
+                    child: AppPrimaryButton(
+                      label: isLoading ? l10n.loginLoading : l10n.loginSubmit,
+                      onPressed: isLoading || !_canSubmit()
+                          ? null
+                          : () => _handleSubmit(formController),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  TextButton(
+                    onPressed: _navigateToForgotPassword,
                     child: Text(
-                      _errorMessage(l10n, formState.error),
+                      l10n.loginForgotPassword,
                       style: AppTypography.bodySmall.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                        color: AppColors.brand,
                       ),
                     ),
                   ),
-                const SizedBox(height: AppSpacing.s24),
-                AbsorbPointer(
-                  absorbing: isLoading,
-                  child: AppPrimaryButton(
-                    label: isLoading ? l10n.loginLoading : l10n.loginSubmit,
-                    onPressed: () {
-                      developer.log(
-                        'Submeter formulário de login.',
-                        name: 'LoginScreen',
-                      );
-                      formController.submit(
-                        email: _emailController.text,
-                        password: _passwordController.text,
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                TextButton(
-                  onPressed: _navigateToForgotPassword,
-                  child: Text(
-                    l10n.loginForgotPassword,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.brand,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

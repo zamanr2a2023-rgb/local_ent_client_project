@@ -7,6 +7,9 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../../core/services/currency_conversion_engine.dart';
 import '../../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../../features/currency/application/providers/currency_fx_domain_providers.dart';
@@ -23,8 +26,13 @@ class AdminCurrencySettingsScreen extends ConsumerStatefulWidget {
 
 class _AdminCurrencySettingsScreenState
     extends ConsumerState<AdminCurrencySettingsScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _cveToEurFieldKey = GlobalKey<FormFieldState<String>>();
+  final _cveToUsdFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _cveToEurController;
   late final TextEditingController _cveToUsdController;
+  late final FocusNode _cveToEurFocusNode;
+  late final FocusNode _cveToUsdFocusNode;
   bool _initialized = false;
   bool _isSaving = false;
   String? _errorMessage;
@@ -34,12 +42,16 @@ class _AdminCurrencySettingsScreenState
     super.initState();
     _cveToEurController = TextEditingController();
     _cveToUsdController = TextEditingController();
+    _cveToEurFocusNode = FocusNode();
+    _cveToUsdFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _cveToEurController.dispose();
     _cveToUsdController.dispose();
+    _cveToEurFocusNode.dispose();
+    _cveToUsdFocusNode.dispose();
     super.dispose();
   }
 
@@ -100,91 +112,144 @@ class _AdminCurrencySettingsScreenState
     final updatedAt = config?.updatedAt;
     final updatedBy = config?.updatedBy;
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.s24),
-      children: [
-        Text(l10n.adminCurrencySettingsHeadline, style: AppTypography.headline),
-        const SizedBox(height: AppSpacing.s8),
-        Text(
-          l10n.adminCurrencySettingsDescription,
-          style: AppTypography.body,
-        ),
-        if (hasMissingConfig || hasInvalidLoadedConfig) ...[
-          const SizedBox(height: AppSpacing.s12),
+    return Form(
+      key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.s24),
+        children: [
           Text(
-            hasInvalidLoadedConfig
-                ? l10n.adminCurrencySettingsInvalidConfigWarning
-                : l10n.adminCurrencySettingsMissingConfigWarning,
-            style: AppTypography.bodySmall.copyWith(
-              color: Theme.of(context).colorScheme.error,
+            l10n.adminCurrencySettingsHeadline,
+            style: AppTypography.headline,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            l10n.adminCurrencySettingsDescription,
+            style: AppTypography.body,
+          ),
+          if (hasMissingConfig || hasInvalidLoadedConfig) ...[
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              hasInvalidLoadedConfig
+                  ? l10n.adminCurrencySettingsInvalidConfigWarning
+                  : l10n.adminCurrencySettingsMissingConfigWarning,
+              style: AppTypography.bodySmall.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
+          ],
+          const SizedBox(height: AppSpacing.s24),
+          TextFormField(
+            key: _cveToEurFieldKey,
+            focusNode: _cveToEurFocusNode,
+            controller: _cveToEurController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              AppInputFormatters.decimalLocalized(maxDecimalDigits: 8),
+            ],
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            decoration: InputDecoration(
+              labelText: l10n.adminCurrencySettingsCveToEurLabel,
+              hintText: '0.00907',
+            ),
+            validator: AppValidators.decimalRange(
+              minValue: '0.00000001',
+              maxValue: '0.99999999',
+              requiredMessage: l10n.adminCurrencySettingsValidationInvalid,
+              invalidMessage: l10n.adminCurrencySettingsValidationInvalid,
+              outOfRangeMessage: l10n.adminCurrencySettingsValidationRange,
+            ),
+            onChanged: (_) => setState(() {
+              _errorMessage = null;
+            }),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            '${l10n.adminCurrencySettingsEurToCveHelperPrefix} $eurToCveText CVE',
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          TextFormField(
+            key: _cveToUsdFieldKey,
+            focusNode: _cveToUsdFocusNode,
+            controller: _cveToUsdController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              AppInputFormatters.decimalLocalized(maxDecimalDigits: 8),
+            ],
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            decoration: InputDecoration(
+              labelText: l10n.adminCurrencySettingsCveToUsdLabel,
+              hintText: '0.0101',
+            ),
+            validator: AppValidators.decimalRange(
+              minValue: '0.00000001',
+              maxValue: '0.99999999',
+              requiredMessage: l10n.adminCurrencySettingsValidationInvalid,
+              invalidMessage: l10n.adminCurrencySettingsValidationInvalid,
+              outOfRangeMessage: l10n.adminCurrencySettingsValidationRange,
+            ),
+            onChanged: (_) => setState(() {
+              _errorMessage = null;
+            }),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            '${l10n.adminCurrencySettingsUsdToCveHelperPrefix} $usdToCveText CVE',
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          Text(
+            _buildLastUpdatedText(
+              l10n: l10n,
+              updatedAt: updatedAt,
+              updatedBy: updatedBy,
+            ),
+            style: AppTypography.caption,
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              _errorMessage!,
+              style: AppTypography.bodySmall.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s24),
+          AppPrimaryButton(
+            label: _isSaving
+                ? l10n.adminCurrencySettingsSaving
+                : l10n.adminCurrencySettingsSaveAction,
+            onPressed: _isSaving || !_canSubmit()
+                ? null
+                : () => _handleSave(config),
           ),
         ],
-        const SizedBox(height: AppSpacing.s24),
-        TextField(
-          controller: _cveToEurController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: l10n.adminCurrencySettingsCveToEurLabel,
-            hintText: '0.00907',
-          ),
-          onChanged: (_) => setState(() {
-            _errorMessage = null;
-          }),
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        Text(
-          '${l10n.adminCurrencySettingsEurToCveHelperPrefix} $eurToCveText CVE',
-          style: AppTypography.bodySmall,
-        ),
-        const SizedBox(height: AppSpacing.s16),
-        TextField(
-          controller: _cveToUsdController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: l10n.adminCurrencySettingsCveToUsdLabel,
-            hintText: '0.0101',
-          ),
-          onChanged: (_) => setState(() {
-            _errorMessage = null;
-          }),
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        Text(
-          '${l10n.adminCurrencySettingsUsdToCveHelperPrefix} $usdToCveText CVE',
-          style: AppTypography.bodySmall,
-        ),
-        const SizedBox(height: AppSpacing.s16),
-        Text(
-          _buildLastUpdatedText(
-            l10n: l10n,
-            updatedAt: updatedAt,
-            updatedBy: updatedBy,
-          ),
-          style: AppTypography.caption,
-        ),
-        if (_errorMessage != null) ...[
-          const SizedBox(height: AppSpacing.s12),
-          Text(
-            _errorMessage!,
-            style: AppTypography.bodySmall.copyWith(
-              color: Theme.of(context).colorScheme.error,
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.s24),
-        AppPrimaryButton(
-          label: _isSaving
-              ? l10n.adminCurrencySettingsSaving
-              : l10n.adminCurrencySettingsSaveAction,
-          onPressed: _isSaving ? null : () => _handleSave(config),
-        ),
-      ],
+      ),
     );
   }
 
   Future<void> _handleSave(CurrencyFxConfig? currentConfig) async {
     final l10n = AppLocalizations.of(context);
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _cveToEurFieldKey,
+          focusNode: _cveToEurFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _cveToUsdFieldKey,
+          focusNode: _cveToUsdFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+
     final cveToEur = DecimalRatio.parse(_cveToEurController.text);
     final cveToUsd = DecimalRatio.parse(_cveToUsdController.text);
     if (cveToEur == null || cveToUsd == null) {
@@ -248,6 +313,21 @@ class _AdminCurrencySettingsScreenState
         });
       }
     }
+  }
+
+  bool _canSubmit() {
+    final cveToEur = DecimalRatio.parse(_cveToEurController.text);
+    final cveToUsd = DecimalRatio.parse(_cveToUsdController.text);
+    if (cveToEur == null || cveToUsd == null) {
+      return false;
+    }
+    final eurValid =
+        cveToEur.numerator > BigInt.zero &&
+        cveToEur.numerator < cveToEur.denominator;
+    final usdValid =
+        cveToUsd.numerator > BigInt.zero &&
+        cveToUsd.numerator < cveToUsd.denominator;
+    return eurValid && usdValid;
   }
 
   String _formatInverse(DecimalRatio? ratio) {

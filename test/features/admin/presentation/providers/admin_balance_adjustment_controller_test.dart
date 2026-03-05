@@ -59,6 +59,28 @@ void main() {
       expect(capture.lastDraft!.delta.amountMinor, -500);
     });
 
+    test('accepts localized decimal input with comma', () async {
+      final capture = _FakeAdminBalancesRepository();
+      final snapshot = _validSnapshot(cveToEur: '0.01', cveToUsd: '0.02');
+      final controller = AdminBalanceAdjustmentController(
+        ApplyBalanceAdjustment(capture),
+        () => 'admin_1',
+        () => snapshot,
+      );
+
+      final success = await controller.submitAdjustment(
+        clientId: 'client_1',
+        amountText: '10,50',
+        reason: 'Correção',
+        isCredit: true,
+        inputCurrency: CurrencyCode.eur,
+      );
+
+      expect(success, isTrue);
+      expect(capture.lastDraft, isNotNull);
+      expect(capture.lastDraft!.delta.amountMinor, 1050);
+    });
+
     test('returns missingFx when CVE input is used without valid FX', () async {
       final capture = _FakeAdminBalancesRepository();
       final controller = AdminBalanceAdjustmentController(

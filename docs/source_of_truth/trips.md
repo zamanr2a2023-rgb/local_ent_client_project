@@ -165,6 +165,11 @@
 - A linha temporal do detalhe da viagem usa apenas eventos `eventType=state_transition`.
 - Eventos de transição adjacentes com o mesmo par `fromState -> toState` são deduplicados no consumo para evitar repetição visual causada por writes redundantes.
 
+## Validação de inputs operacionais (UI)
+- Cancelamento por motorista e sobretaxa manual usam validação inline com submit bloqueado até valores válidos.
+- Inputs monetários operacionais aceitam `,` e `.` no teclado e convertem para minor units sem `double`.
+- Ecrã operacional de manager valida `supportStatus`, `supportNote` e motivo de cancelamento com foco no primeiro erro no submit.
+
 ## Referências de implementação
 - `contracts/trip_state_machine/transitions.json`
 - `scripts/check_trip_state_parity.dart`

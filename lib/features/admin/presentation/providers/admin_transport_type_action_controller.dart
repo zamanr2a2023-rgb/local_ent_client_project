@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
 
 import '../../domain/entities/admin_transport_type_draft.dart';
 import '../../application/providers/admin_transport_type_domain_providers.dart';
@@ -38,8 +39,16 @@ class AdminTransportTypeActionController
     );
     final normalizedId = id.trim();
     final normalizedName = name.trim();
-    final multiplier = double.tryParse(multiplierText.trim()) ?? 0;
-    if (normalizedId.isEmpty || normalizedName.isEmpty || multiplier <= 0) {
+    final normalizedMultiplier = AppValidators.normalizeDecimalInput(
+      multiplierText.trim(),
+    );
+    final multiplier = normalizedMultiplier == null
+        ? null
+        : double.tryParse(normalizedMultiplier);
+    if (normalizedId.isEmpty ||
+        normalizedName.isEmpty ||
+        multiplier == null ||
+        multiplier <= 0) {
       state = state.copyWith(
         status: AdminTransportTypeActionStatus.error,
         error: AdminTransportTypeActionError.missingFields,

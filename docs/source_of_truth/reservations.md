@@ -51,6 +51,11 @@
 - A lista não repete destinos com a mesma morada normalizada.
 - Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
 
+## Validação de inputs (UI)
+- Formulário de reserva usa validação inline e submit bloqueado quando inválido.
+- Em recorrência ativa, `name` da série é obrigatório (`trim`) com limites práticos de comprimento.
+- No submit, o foco desloca para o primeiro campo inválido.
+
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.

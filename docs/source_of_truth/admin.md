@@ -41,6 +41,11 @@
     - multiplicador entre `0.50` e `3.00` (2 casas decimais);
   - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
   - `public_default` não é editável diretamente por write de cliente/app.
+- Padrão de validação de inputs administrativos:
+  - formulários operacionais com `Form` + erro inline;
+  - submit bloqueado quando inválido;
+  - foco/scroll para o primeiro erro apenas no submit;
+  - parsing numérico locale-aware (`pt-PT`) com aceitação de `,` e `.` no input.
 
 ## Regras de autorização
 - `admin`: permissões totais de administração.

@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -1440,6 +1441,8 @@ class _TripRatingSection extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s12),
                 TextField(
                   maxLines: 4,
+                  maxLength: 500,
+                  maxLengthEnforcement: MaxLengthEnforcement.enforced,
                   onChanged: onFeedbackChanged,
                   decoration: InputDecoration(
                     labelText: l10n.clientTripRatingFeedbackLabel,

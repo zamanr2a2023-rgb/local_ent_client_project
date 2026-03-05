@@ -11,6 +11,8 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../core/domain/services/day_minute_overlap_detector.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff.dart';
@@ -503,6 +505,9 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     return TextField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [
+        AppInputFormatters.decimalLocalized(maxDecimalDigits: 2),
+      ],
       decoration: _inputDecoration(label),
       enabled: enabled,
     );
@@ -1311,7 +1316,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   }
 
   double? _parseDouble(String value) {
-    final sanitized = value.replaceAll(',', '.');
+    final sanitized = AppValidators.normalizeDecimalInput(value);
+    if (sanitized == null) {
+      return null;
+    }
     return double.tryParse(sanitized);
   }
 
@@ -1578,6 +1586,11 @@ class _TimeRangePeriodList extends StatelessWidget {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                      inputFormatters: [
+                        AppInputFormatters.decimalLocalized(
+                          maxDecimalDigits: 2,
+                        ),
+                      ],
                       decoration: InputDecoration(
                         labelText: labels.multiplierLabel,
                         labelStyle: AppTypography.bodySmall,

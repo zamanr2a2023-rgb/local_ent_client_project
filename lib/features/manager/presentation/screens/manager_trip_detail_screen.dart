@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -27,8 +29,13 @@ class ManagerTripDetailScreen extends ConsumerStatefulWidget {
 
 class _ManagerTripDetailScreenState
     extends ConsumerState<ManagerTripDetailScreen> {
+  final _supportFormKey = GlobalKey<FormState>();
+  final _supportStatusFieldKey = GlobalKey<FormFieldState<String>>();
+  final _supportNoteFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _supportNoteController;
   late final TextEditingController _supportStatusController;
+  late final FocusNode _supportStatusFocusNode;
+  late final FocusNode _supportNoteFocusNode;
   bool _didSeedInitialSupportFields = false;
   bool _isSavingSupport = false;
   bool _isCancelling = false;
@@ -38,12 +45,16 @@ class _ManagerTripDetailScreenState
     super.initState();
     _supportNoteController = TextEditingController();
     _supportStatusController = TextEditingController();
+    _supportStatusFocusNode = FocusNode();
+    _supportNoteFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _supportNoteController.dispose();
     _supportStatusController.dispose();
+    _supportStatusFocusNode.dispose();
+    _supportNoteFocusNode.dispose();
     super.dispose();
   }
 
@@ -94,20 +105,47 @@ class _ManagerTripDetailScreenState
                 const SizedBox(height: AppSpacing.s24),
                 const Text('Suporte', style: AppTypography.title),
                 const SizedBox(height: AppSpacing.s12),
-                TextField(
-                  controller: _supportStatusController,
-                  decoration: const InputDecoration(
-                    labelText: 'Estado de suporte',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                TextField(
-                  controller: _supportNoteController,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'Nota interna',
-                    border: OutlineInputBorder(),
+                Form(
+                  key: _supportFormKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        key: _supportStatusFieldKey,
+                        focusNode: _supportStatusFocusNode,
+                        controller: _supportStatusController,
+                        decoration: const InputDecoration(
+                          labelText: 'Estado de suporte',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: AppValidators.compose([
+                          AppValidators.requiredTrimmed(
+                            message: 'Introduza o estado de suporte.',
+                          ),
+                          AppValidators.maxLength(
+                            max: 120,
+                            message: 'Introduza no máximo 120 caracteres.',
+                          ),
+                        ]),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: AppSpacing.s12),
+                      TextFormField(
+                        key: _supportNoteFieldKey,
+                        focusNode: _supportNoteFocusNode,
+                        controller: _supportNoteController,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Nota interna',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: AppValidators.maxLength(
+                          max: 500,
+                          message: 'Introduza no máximo 500 caracteres.',
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s12),
@@ -123,7 +161,7 @@ class _ManagerTripDetailScreenState
                   ),
                 const SizedBox(height: AppSpacing.s16),
                 FilledButton(
-                  onPressed: _isSavingSupport
+                  onPressed: _isSavingSupport || !_canSaveSupport()
                       ? null
                       : () => _saveSupportUpdate(context),
                   child: _isSavingSupport
@@ -172,6 +210,24 @@ class _ManagerTripDetailScreenState
   }
 
   Future<void> _saveSupportUpdate(BuildContext context) async {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _supportFormKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _supportStatusFieldKey,
+          focusNode: _supportStatusFocusNode,
+        ),
+        FormFieldFocusTarget(
+          fieldKey: _supportNoteFieldKey,
+          focusNode: _supportNoteFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+
     final getCurrentUserId = ref.read(getCurrentUserIdProvider);
     final managerId = getCurrentUserId();
     if (managerId == null || managerId.trim().isEmpty) {
@@ -209,32 +265,96 @@ class _ManagerTripDetailScreenState
     }
   }
 
+  bool _canSaveSupport() {
+    final status = _supportStatusController.text.trim();
+    final note = _supportNoteController.text;
+    return status.isNotEmpty && status.length <= 120 && note.length <= 500;
+  }
+
   Future<void> _openCancelDialog(BuildContext context) async {
     final reasonController = TextEditingController();
+    final reasonFocusNode = FocusNode();
+    final formKey = GlobalKey<FormState>();
+    final reasonFieldKey = GlobalKey<FormFieldState<String>>();
+    var canSubmit = false;
     final reason = await showDialog<String>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Cancelar viagem'),
-          content: TextField(
-            controller: reasonController,
-            maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Motivo obrigatório'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Fechar'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(reasonController.text),
-              child: const Text('Confirmar'),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('Cancelar viagem'),
+              content: Form(
+                key: formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                child: TextFormField(
+                  key: reasonFieldKey,
+                  focusNode: reasonFocusNode,
+                  controller: reasonController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Motivo obrigatório',
+                  ),
+                  validator: AppValidators.compose([
+                    AppValidators.requiredTrimmed(
+                      message: 'Introduza o motivo do cancelamento.',
+                    ),
+                    AppValidators.minLength(
+                      min: 3,
+                      message: 'Introduza pelo menos 3 caracteres.',
+                    ),
+                    AppValidators.maxLength(
+                      max: 240,
+                      message: 'Introduza no máximo 240 caracteres.',
+                    ),
+                  ]),
+                  onChanged: (_) {
+                    setState(() {
+                      canSubmit = reasonController.text.trim().length >= 3;
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Fechar'),
+                ),
+                TextButton(
+                  onPressed: !canSubmit
+                      ? null
+                      : () async {
+                          final isValid =
+                              await FormFocusHelper.focusFirstInvalidOnSubmit(
+                                context: context,
+                                formKey: formKey,
+                                orderedTargets: <FormFieldFocusTarget>[
+                                  FormFieldFocusTarget(
+                                    fieldKey: reasonFieldKey,
+                                    focusNode: reasonFocusNode,
+                                  ),
+                                ],
+                              );
+                          if (!isValid) {
+                            return;
+                          }
+                          if (!context.mounted) {
+                            return;
+                          }
+                          Navigator.of(
+                            context,
+                          ).pop(reasonController.text.trim());
+                        },
+                  child: const Text('Confirmar'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
     reasonController.dispose();
+    reasonFocusNode.dispose();
     final trimmedReason = reason?.trim() ?? '';
     if (trimmedReason.isEmpty) {
       return;
