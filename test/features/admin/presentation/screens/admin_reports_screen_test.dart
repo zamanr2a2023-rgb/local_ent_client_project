@@ -189,17 +189,17 @@ void main() {
     (
       tester,
     ) async {
-    await _pumpReportsScreen(
-      tester,
-      viewport: const Size(390, 1000),
-      reportsRepository: _FakeReportsRepository(csv: 'a;b\r\n1;2'),
-      shareService: _FakeReportCsvShareService(
-        outcome: ReportCsvShareOutcome.sharedUnknown,
-      ),
-    );
+      await _pumpReportsScreen(
+        tester,
+        viewport: const Size(390, 1000),
+        reportsRepository: _FakeReportsRepository(csv: 'a;b\r\n1;2'),
+        shareService: _FakeReportCsvShareService(
+          outcome: ReportCsvShareOutcome.sharedUnknown,
+        ),
+      );
 
-    await tester.tap(_findExportButton());
-    await tester.pumpAndSettle();
+      await tester.tap(_findExportButton());
+      await tester.pumpAndSettle();
 
       expect(find.text('Exportação CSV'), findsNothing);
       expect(tester.takeException(), isNull);

@@ -110,7 +110,9 @@ class _ClientReservationFormScreenState
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.s24),
                   children: <Widget>[
-                    _SectionTitle(label: l10n.clientReservationFormDetailsSection),
+                    _SectionTitle(
+                      label: l10n.clientReservationFormDetailsSection,
+                    ),
                     const SizedBox(height: AppSpacing.s8),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -181,11 +183,12 @@ class _ClientReservationFormScreenState
                     const SizedBox(height: AppSpacing.s8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.clientReservationFormRecurringToggleTitle),
+                      title: Text(
+                        l10n.clientReservationFormRecurringToggleTitle,
+                      ),
                       subtitle: Text(
                         isEditingRecurring
-                            ? l10n
-                                  .clientReservationFormRecurringEditingDescription
+                            ? l10n.clientReservationFormRecurringEditingDescription
                             : l10n.clientReservationFormRecurringDescription,
                       ),
                       value: recurringSeries != null,
@@ -211,8 +214,8 @@ class _ClientReservationFormScreenState
                         textInputAction: TextInputAction.next,
                         validator: AppValidators.compose([
                           AppValidators.requiredTrimmed(
-                            message:
-                                l10n.clientReservationFormSeriesNameRequiredError,
+                            message: l10n
+                                .clientReservationFormSeriesNameRequiredError,
                           ),
                           AppValidators.minLength(
                             min: 2,
@@ -333,10 +336,9 @@ class _ClientReservationFormScreenState
                               .map(
                                 (offset) => InputChip(
                                   label: Text(
-                                    l10n
-                                        .clientReservationFormReminderLegacyChipLabel(
-                                          offset,
-                                        ),
+                                    l10n.clientReservationFormReminderLegacyChipLabel(
+                                      offset,
+                                    ),
                                   ),
                                   onDeleted: actionState.isSubmitting
                                       ? null
@@ -534,7 +536,9 @@ class _ClientReservationFormScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).clientReservationFormCreateFallbackError,
+              AppLocalizations.of(
+                context,
+              ).clientReservationFormCreateFallbackError,
             ),
           ),
         );
@@ -550,8 +554,7 @@ class _ClientReservationFormScreenState
     final message = switch (failure) {
       ReservationActionFailure.missingData =>
         l10n.clientReservationFormMissingDataError,
-      ReservationActionFailure.failed =>
-        l10n.clientReservationFormSubmitFailed,
+      ReservationActionFailure.failed => l10n.clientReservationFormSubmitFailed,
     };
     developer.log(
       'Falha ao submeter reserva: $failure.',

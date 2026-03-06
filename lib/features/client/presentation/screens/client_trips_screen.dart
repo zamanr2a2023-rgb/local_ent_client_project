@@ -105,7 +105,7 @@ class ClientTripsScreen extends ConsumerWidget {
             ),
           if (state.sections.isNotEmpty)
             SliverToBoxAdapter(
-            child: _PaginationFooter(
+              child: _PaginationFooter(
                 loadingMessage: l10n.clientTripsLoadingMoreMessage,
                 isLoadingMore: state.isLoadingMore,
                 hasMore: state.hasMore,

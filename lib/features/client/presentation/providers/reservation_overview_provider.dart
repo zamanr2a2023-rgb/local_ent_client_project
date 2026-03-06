@@ -163,7 +163,8 @@ class ReservationOverviewController
       final failure = switch (error) {
         ReservationAccessDeniedException() =>
           ReservationOverviewFailure.accessDenied,
-        ReservationFetchFailedException() => ReservationOverviewFailure.loadFailed,
+        ReservationFetchFailedException() =>
+          ReservationOverviewFailure.loadFailed,
         _ => ReservationOverviewFailure.loadFailed,
       };
       state = state.copyWith(

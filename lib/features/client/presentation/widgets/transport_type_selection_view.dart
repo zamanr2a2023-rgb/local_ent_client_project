@@ -79,7 +79,10 @@ class TransportTypeSelectionView extends StatelessWidget {
                             );
                             return _TransportTypeCard(
                               type: type,
-                              description: _copyPresenter.description(l10n, type),
+                              description: _copyPresenter.description(
+                                l10n,
+                                type,
+                              ),
                               multiplierText: multiplierText,
                               isSelected: state.selectedType?.id == type.id,
                               onTap: () => onSelect(type),

@@ -337,7 +337,9 @@ class _FiltersSection extends ConsumerWidget {
                 items: <DropdownMenuItem<ReservationStatus?>>[
                   DropdownMenuItem<ReservationStatus?>(
                     value: null,
-                    child: Text(AppLocalizations.of(context).listFiltersScopeAll),
+                    child: Text(
+                      AppLocalizations.of(context).listFiltersScopeAll,
+                    ),
                   ),
                   DropdownMenuItem<ReservationStatus?>(
                     value: ReservationStatus.scheduled,
@@ -403,7 +405,9 @@ class _FiltersSection extends ConsumerWidget {
                 items: <DropdownMenuItem<int?>>[
                   DropdownMenuItem<int?>(
                     value: null,
-                    child: Text(AppLocalizations.of(context).listFiltersScopeAll),
+                    child: Text(
+                      AppLocalizations.of(context).listFiltersScopeAll,
+                    ),
                   ),
                   ...List<DropdownMenuItem<int?>>.generate(7, (index) {
                     final weekday = index + 1;
