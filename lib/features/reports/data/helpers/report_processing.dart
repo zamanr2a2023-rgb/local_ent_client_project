@@ -1,3 +1,4 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/domain/entities/sort_order.dart';
@@ -178,7 +179,7 @@ Map<String, Object?> buildReportCsvInput({
   };
 }
 
-String buildReportCsvInIsolate(Map<String, Object?> input) {
+Future<String> buildReportCsvInIsolate(Map<String, Object?> input) async {
   final type = _reportTypeFromName(input[_csvTypeKey]! as String);
   final locale = input[_csvLocaleKey]! as String;
   final rows = (input[_csvRowsKey]! as List).cast<Map<String, Object?>>();
@@ -220,7 +221,11 @@ String buildReportCsvInIsolate(Map<String, Object?> input) {
   };
   final distanceFormat = NumberFormat('#0.0', locale);
   final intFormat = NumberFormat.decimalPattern(locale);
-  final dateFormat = DateFormat.yMd(locale);
+  DateFormat? dateFormat;
+  if (type == ReportType.period) {
+    await initializeDateFormatting(locale);
+    dateFormat = DateFormat.yMd(locale);
+  }
 
   buffer.writeln(_csvHeader(type));
 
@@ -277,10 +282,10 @@ String _csvHeader(ReportType type) {
 String _rowLabelFromRowData(
   ReportType type,
   Map<String, Object?> row,
-  DateFormat dateFormat,
+  DateFormat? dateFormat,
 ) {
   if (type == ReportType.period && row[_rowPeriodStartMsKey] != null) {
-    return dateFormat.format(
+    return dateFormat!.format(
       DateTime.fromMillisecondsSinceEpoch(
         row[_rowPeriodStartMsKey]! as int,
       ),

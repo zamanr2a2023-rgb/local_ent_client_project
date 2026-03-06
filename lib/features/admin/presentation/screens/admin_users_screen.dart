@@ -11,6 +11,8 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/ui/components/scrollable_page_body.dart';
+import '../../../../app/ui/components/separated_sliver_list.dart';
 import '../../../auth/domain/entities/manager_permission.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../../auth/presentation/providers/manager_permissions_controller.dart';
@@ -106,9 +108,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
+        child: ScrollablePageBody(
+          header: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -157,22 +158,20 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(
-                child: _buildUsersList(
-                  context,
-                  l10n,
-                  filters: filters,
-                  isRestrictedMode: _isRestrictedMode,
-                ),
-              ),
             ],
+          ),
+          contentSlivers: _buildUsersSlivers(
+            context,
+            l10n,
+            filters: filters,
+            isRestrictedMode: _isRestrictedMode,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildUsersList(
+  List<Widget> _buildUsersSlivers(
     BuildContext context,
     AppLocalizations l10n, {
     required AdminUsersFiltersState filters,
@@ -214,84 +213,101 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           );
         }
         if (filteredUsers.isEmpty) {
-          return _EmptyState(
-            title: filters.hasActiveFilters
-                ? l10n.listFiltersNoResultsTitle
-                : l10n.adminUsersEmptyTitle,
-            description: filters.hasActiveFilters
-                ? l10n.listFiltersNoResultsDescription
-                : l10n.adminUsersEmptyDescription,
-          );
-        }
-        return ListView.separated(
-          itemCount: filteredUsers.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(height: AppSpacing.s12),
-          itemBuilder: (context, index) {
-            final user = filteredUsers[index];
-            final assignedVehicleId = assignments[user.id];
-            final assignedVehicle = assignedVehicleId == null
-                ? null
-                : vehicleLookup[assignedVehicleId];
-            final cardPresentation = _identityPresenter.present(
-              user: user,
-              assignedVehicleId: assignedVehicleId,
-              assignedVehicle: assignedVehicle,
-              referenceLabel: l10n.identityReferenceLabel,
-              unassignedVehicleLabel:
-                  l10n.adminDriverVehicleAssignedVehicleEmpty,
-              logContext: 'AdminUsersScreen',
-            );
-            return AdminUserCard(
-              presentation: cardPresentation,
-              onTap: () {
-                if (isRestrictedMode) {
-                  final canEditThisUser =
-                      canEditDriverStatus && user.role == ProfileRole.driver;
-                  if (!canEditThisUser) {
-                    _showSnackBar(
-                      context,
-                      l10n.managerNoPermissionDescription,
-                      isError: true,
-                    );
-                    return;
-                  }
-                }
-                _openEditSheet(context, user);
-              },
-              onAssignVehicle:
-                  user.role == ProfileRole.driver &&
-                      (!isRestrictedMode || canAssignVehicle)
-                  ? () => _openAssignVehicleSheet(
-                      context,
-                      user,
-                      assignedVehicleId,
-                    )
-                  : null,
-              onViewRatings: user.role == ProfileRole.driver
-                  ? () => _openDriverRatingsSheet(context, user)
-                  : null,
-              onDelete: isRestrictedMode
-                  ? null
-                  : () => _confirmDelete(context, user),
-              onViewTechnicalDetails: () => _openTechnicalDetails(
-                context,
-                cardPresentation,
+          return <Widget>[
+            _buildStateSliver(
+              _EmptyState(
+                title: filters.hasActiveFilters
+                    ? l10n.listFiltersNoResultsTitle
+                    : l10n.adminUsersEmptyTitle,
+                description: filters.hasActiveFilters
+                    ? l10n.listFiltersNoResultsDescription
+                    : l10n.adminUsersEmptyDescription,
               ),
-            );
-          },
-        );
+            ),
+          ];
+        }
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            sliver: SeparatedSliverList(
+              itemCount: filteredUsers.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.s12),
+              itemBuilder: (context, index) {
+                final user = filteredUsers[index];
+                final assignedVehicleId = assignments[user.id];
+                final assignedVehicle = assignedVehicleId == null
+                    ? null
+                    : vehicleLookup[assignedVehicleId];
+                final cardPresentation = _identityPresenter.present(
+                  user: user,
+                  assignedVehicleId: assignedVehicleId,
+                  assignedVehicle: assignedVehicle,
+                  referenceLabel: l10n.identityReferenceLabel,
+                  unassignedVehicleLabel:
+                      l10n.adminDriverVehicleAssignedVehicleEmpty,
+                  logContext: 'AdminUsersScreen',
+                );
+                return AdminUserCard(
+                  presentation: cardPresentation,
+                  onTap: () {
+                    if (isRestrictedMode) {
+                      final canEditThisUser =
+                          canEditDriverStatus &&
+                          user.role == ProfileRole.driver;
+                      if (!canEditThisUser) {
+                        _showSnackBar(
+                          context,
+                          l10n.managerNoPermissionDescription,
+                          isError: true,
+                        );
+                        return;
+                      }
+                    }
+                    _openEditSheet(context, user);
+                  },
+                  onAssignVehicle:
+                      user.role == ProfileRole.driver &&
+                          (!isRestrictedMode || canAssignVehicle)
+                      ? () => _openAssignVehicleSheet(
+                          context,
+                          user,
+                          assignedVehicleId,
+                        )
+                      : null,
+                  onViewRatings: user.role == ProfileRole.driver
+                      ? () => _openDriverRatingsSheet(context, user)
+                      : null,
+                  onDelete: isRestrictedMode
+                      ? null
+                      : () => _confirmDelete(context, user),
+                  onViewTechnicalDetails: () => _openTechnicalDetails(
+                    context,
+                    cardPresentation,
+                  ),
+                );
+              },
+            ),
+          ),
+        ];
       },
-      loading: () => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.s12),
-            Text(l10n.adminUsersLoadingMessage, style: AppTypography.bodySmall),
-          ],
+      loading: () => <Widget>[
+        _buildStateSliver(
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.s12),
+                Text(
+                  l10n.adminUsersLoadingMessage,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
       error: (error, stackTrace) {
         developer.log(
           'Falha ao carregar utilizadores.',
@@ -299,16 +315,30 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           error: error,
           stackTrace: stackTrace,
         );
-        return _ErrorState(
-          title: l10n.adminUsersLoadErrorTitle,
-          actionLabel: l10n.adminUsersLoadErrorAction,
-          onRetry: () => ref.invalidate(
-            isRestrictedMode
-                ? managerVisibleUsersProvider
-                : adminUsersListProvider,
+        return <Widget>[
+          _buildStateSliver(
+            _ErrorState(
+              title: l10n.adminUsersLoadErrorTitle,
+              actionLabel: l10n.adminUsersLoadErrorAction,
+              onRetry: () => ref.invalidate(
+                isRestrictedMode
+                    ? managerVisibleUsersProvider
+                    : adminUsersListProvider,
+              ),
+            ),
           ),
-        );
+        ];
       },
+    );
+  }
+
+  Widget _buildStateSliver(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: child,
+      ),
     );
   }
 

@@ -63,13 +63,13 @@ class ReportsRepositoryImpl implements ReportsRepository {
     required String? cveToUsd,
   }) async {
     developer.log(
-      'A exportar relatório ${query.type} para CSV.',
+      'A exportar relatório ${query.type} para CSV. locale=$locale, moeda=${displayCurrency.code}.',
       name: 'ReportsRepositoryImpl',
     );
     final stopwatch = Stopwatch()..start();
     final records = await _fetchRecords(query);
     developer.log(
-      'Início da exportação do relatório ${query.type} para CSV. Registos: ${records.length}.',
+      'Início da exportação do relatório ${query.type} para CSV. Registos: ${records.length}. locale=$locale, moeda=${displayCurrency.code}.',
       name: 'ReportsRepositoryImpl',
     );
     final rowsData = await Isolate.run(

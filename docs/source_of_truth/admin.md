@@ -78,15 +78,19 @@
 - Relatórios (`admin_reports_screen`):
   - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`) e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
   - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
+  - cabeçalho, filtros e resultados participam no mesmo scroll vertical do ecrã;
+  - tabelas mantêm apenas scroll horizontal local quando necessário;
   - período mantém-se obrigatório para consulta.
 - Auditoria (`admin_audit_screen`):
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);
   - filtros avançados em bottom sheet (`dateRange`, `adminId`);
+  - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
   - `subject` com padrão human-friendly e fallback de referência curta em vez de ID cru.
 - Utilizadores (`admin_users_screen`):
   - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
   - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);
+  - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - filtragem aplicada localmente sobre o stream combinado de utilizadores.
   - cards de motorista em formato operacional human-friendly:
     - primário: nome legível;
@@ -100,11 +104,15 @@
 - Frota (`admin_fleet_screen`):
   - barra superior com pesquisa, chips rápidos por estado da viatura e ordenação;
   - filtros avançados em bottom sheet (`atribuição`, `tipo de transporte`);
+  - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - filtragem aplicada localmente sobre o stream de viaturas e mapa de atribuições.
 - Saldos (`admin_balances_screen`):
   - barra superior com pesquisa, chips rápidos de risco de saldo e ordenação;
   - filtros avançados em bottom sheet (`estado do cliente`);
+  - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - filtragem aplicada localmente sobre o stream combinado de perfis/saldos.
+- Tipos de transporte (`admin_transport_types_screen`):
+  - cabeçalho, ação principal e lista participam no mesmo scroll vertical do ecrã.
 - Persistência local de filtros ativa para `adminReports`, `adminAudit`, `adminUsers`, `adminFleet` e `adminBalances`.
 
 ## Regras de autorização

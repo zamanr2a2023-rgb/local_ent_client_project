@@ -13,11 +13,13 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../reports/domain/entities/report_debt_filter.dart';
 import '../../../reports/domain/entities/report_query.dart';
+import '../../../reports/domain/entities/report_result.dart';
 import '../../../reports/domain/entities/report_row.dart';
 import '../../../reports/domain/entities/report_sort.dart';
 import '../../../reports/domain/entities/report_type.dart';
@@ -63,9 +65,8 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
+        child: ScrollablePageBody(
+          header: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -100,14 +101,9 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                 },
               ),
               const SizedBox(height: AppSpacing.s24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.adminReportsResultsTitle,
-                    style: AppTypography.title,
-                  ),
-                  TextButton.icon(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final exportButton = TextButton.icon(
                     onPressed: exportState.isLoading
                         ? null
                         : () => _exportCsv(context, filter),
@@ -119,45 +115,111 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                           )
                         : const Icon(Icons.download),
                     label: Text(l10n.adminReportsExportAction),
-                  ),
-                ],
+                  );
+
+                  if (constraints.maxWidth < 360) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.adminReportsResultsTitle,
+                          style: AppTypography.title,
+                        ),
+                        const SizedBox(height: AppSpacing.s8),
+                        exportButton,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        l10n.adminReportsResultsTitle,
+                        style: AppTypography.title,
+                      ),
+                      exportButton,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(
-                child: reportAsync.when(
-                  data: (report) {
-                    if (report.rows.isEmpty) {
-                      return _EmptyState(
-                        title: l10n.adminReportsEmptyTitle,
-                        description: l10n.adminReportsEmptyDescription,
-                      );
-                    }
-                    return _ReportsTable(
-                      rows: report.rows,
-                      reportType: filter.type,
-                    );
-                  },
-                  loading: () => _LoadingState(
-                    message: l10n.adminReportsLoadingMessage,
-                  ),
-                  error: (error, stackTrace) {
-                    developer.log(
-                      'Falha ao carregar relatório.',
-                      name: 'AdminReportsScreen',
-                      error: error,
-                      stackTrace: stackTrace,
-                    );
-                    return _ErrorState(
-                      title: l10n.adminReportsErrorTitle,
-                      actionLabel: l10n.adminReportsErrorAction,
-                      onRetry: () => ref.invalidate(reportsResultsProvider),
-                    );
-                  },
-                ),
-              ),
             ],
           ),
+          contentSlivers: _buildReportSlivers(
+            context,
+            l10n,
+            reportAsync,
+            filter,
+          ),
         ),
+      ),
+    );
+  }
+
+  List<Widget> _buildReportSlivers(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<ReportResult> reportAsync,
+    ReportsFilterState filter,
+  ) {
+    return reportAsync.when(
+      data: (report) {
+        if (report.rows.isEmpty) {
+          return <Widget>[
+            _buildStateSliver(
+              _EmptyState(
+                title: l10n.adminReportsEmptyTitle,
+                description: l10n.adminReportsEmptyDescription,
+              ),
+            ),
+          ];
+        }
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            sliver: SliverToBoxAdapter(
+              child: _ReportsTable(
+                rows: report.rows,
+                reportType: filter.type,
+              ),
+            ),
+          ),
+        ];
+      },
+      loading: () => <Widget>[
+        _buildStateSliver(
+          _LoadingState(
+            message: l10n.adminReportsLoadingMessage,
+          ),
+        ),
+      ],
+      error: (error, stackTrace) {
+        developer.log(
+          'Falha ao carregar relatório.',
+          name: 'AdminReportsScreen',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return <Widget>[
+          _buildStateSliver(
+            _ErrorState(
+              title: l10n.adminReportsErrorTitle,
+              actionLabel: l10n.adminReportsErrorAction,
+              onRetry: () => ref.invalidate(reportsResultsProvider),
+            ),
+          ),
+        ];
+      },
+    );
+  }
+
+  Widget _buildStateSliver(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: child,
       ),
     );
   }
@@ -624,7 +686,7 @@ class _ReportsTable extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.s16),
       ),
-      child: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s12),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,

@@ -9,6 +9,8 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/scrollable_page_body.dart';
+import '../../../../app/ui/components/separated_sliver_list.dart';
 import '../providers/admin_transport_type_action_controller.dart';
 import '../providers/admin_transport_type_action_state.dart';
 import '../providers/admin_transport_type_list_provider.dart';
@@ -55,9 +57,8 @@ class _AdminTransportTypesScreenState
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
+        child: ScrollablePageBody(
+          header: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -80,47 +81,60 @@ class _AdminTransportTypesScreenState
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(child: _buildTypesList(context, l10n)),
             ],
           ),
+          contentSlivers: _buildTypesSlivers(context, l10n),
         ),
       ),
     );
   }
 
-  Widget _buildTypesList(BuildContext context, AppLocalizations l10n) {
+  List<Widget> _buildTypesSlivers(BuildContext context, AppLocalizations l10n) {
     final typesAsync = ref.watch(adminTransportTypeListProvider);
 
     return typesAsync.when(
       data: (types) {
         if (types.isEmpty) {
-          return _EmptyState(
-            title: l10n.adminTransportTypesEmptyTitle,
-            description: l10n.adminTransportTypesEmptyDescription,
-          );
-        }
-        return ListView.separated(
-          itemCount: types.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(height: AppSpacing.s12),
-          itemBuilder: (context, index) {
-            return AdminTransportTypeCard(type: types[index]);
-          },
-        );
-      },
-      loading: () => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.s12),
-            Text(
-              l10n.adminTransportTypesLoadingMessage,
-              style: AppTypography.bodySmall,
+          return <Widget>[
+            _buildStateSliver(
+              _EmptyState(
+                title: l10n.adminTransportTypesEmptyTitle,
+                description: l10n.adminTransportTypesEmptyDescription,
+              ),
             ),
-          ],
+          ];
+        }
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            sliver: SeparatedSliverList(
+              itemCount: types.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.s12),
+              itemBuilder: (context, index) {
+                return AdminTransportTypeCard(type: types[index]);
+              },
+            ),
+          ),
+        ];
+      },
+      loading: () => <Widget>[
+        _buildStateSliver(
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.s12),
+                Text(
+                  l10n.adminTransportTypesLoadingMessage,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
       error: (error, stackTrace) {
         developer.log(
           'Falha ao carregar tipos de transporte.',
@@ -128,12 +142,26 @@ class _AdminTransportTypesScreenState
           error: error,
           stackTrace: stackTrace,
         );
-        return _ErrorState(
-          title: l10n.adminTransportTypesLoadErrorTitle,
-          actionLabel: l10n.adminTransportTypesLoadErrorAction,
-          onRetry: () => ref.invalidate(adminTransportTypeListProvider),
-        );
+        return <Widget>[
+          _buildStateSliver(
+            _ErrorState(
+              title: l10n.adminTransportTypesLoadErrorTitle,
+              actionLabel: l10n.adminTransportTypesLoadErrorAction,
+              onRetry: () => ref.invalidate(adminTransportTypeListProvider),
+            ),
+          ),
+        ];
       },
+    );
+  }
+
+  Widget _buildStateSliver(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: child,
+      ),
     );
   }
 
