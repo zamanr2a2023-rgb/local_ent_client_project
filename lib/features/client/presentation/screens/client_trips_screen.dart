@@ -42,17 +42,17 @@ class ClientTripsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     if (state.isLoading) {
       return ContextualStateView(
-        title: 'A carregar histórico',
-        message: 'A preparar as suas viagens mais recentes.',
+        title: l10n.clientTripsLoadingTitle,
+        message: l10n.clientTripsLoadingMessage,
         showLoader: true,
         primaryActionLabel: l10n.retryAction,
         onPrimaryAction: () =>
             ref.read(clientTripsOverviewProvider.notifier).load(),
       );
     }
-    if (state.errorMessage != null) {
+    if (state.failure != null) {
       return _ErrorState(
-        message: state.errorMessage!,
+        message: _failureMessage(l10n, state.failure!),
         onRetry: () => ref.read(clientTripsOverviewProvider.notifier).load(),
       );
     }
@@ -93,7 +93,7 @@ class ClientTripsScreen extends ConsumerWidget {
                   description: state.hasActiveFilters
                       ? l10n.listFiltersNoResultsDescription
                       : l10n.clientTripsEmptyBody,
-                  actionLabel: 'Pedir viagem',
+                  actionLabel: l10n.clientTripsEmptyAction,
                   onAction: () =>
                       Navigator.of(context).pushNamed('/client/dashboard'),
                 ),
@@ -105,7 +105,8 @@ class ClientTripsScreen extends ConsumerWidget {
             ),
           if (state.sections.isNotEmpty)
             SliverToBoxAdapter(
-              child: _PaginationFooter(
+            child: _PaginationFooter(
+                loadingMessage: l10n.clientTripsLoadingMoreMessage,
                 isLoadingMore: state.isLoadingMore,
                 hasMore: state.hasMore,
                 onLoadMore: () =>
@@ -159,15 +160,29 @@ class ClientTripsScreen extends ConsumerWidget {
         return l10n.clientTripsSectionCompleted;
     }
   }
+
+  String _failureMessage(
+    AppLocalizations l10n,
+    ClientTripsOverviewFailure failure,
+  ) {
+    switch (failure) {
+      case ClientTripsOverviewFailure.missingClient:
+        return l10n.clientTripsMissingClientError;
+      case ClientTripsOverviewFailure.loadFailed:
+        return l10n.clientTripsLoadError;
+    }
+  }
 }
 
 class _PaginationFooter extends StatelessWidget {
   const _PaginationFooter({
+    required this.loadingMessage,
     required this.isLoadingMore,
     required this.hasMore,
     required this.onLoadMore,
   });
 
+  final String loadingMessage;
   final bool isLoadingMore;
   final bool hasMore;
   final VoidCallback onLoadMore;
@@ -183,17 +198,14 @@ class _PaginationFooter extends StatelessWidget {
           AppSpacing.s24,
         ),
         child: Column(
-          children: const [
+          children: [
             SizedBox(
               width: AppSpacing.s24,
               height: AppSpacing.s24,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(height: AppSpacing.s8),
-            Text(
-              'A carregar mais viagens...',
-              textAlign: TextAlign.center,
-            ),
+            Text(loadingMessage, textAlign: TextAlign.center),
           ],
         ),
       );
@@ -210,7 +222,7 @@ class _PaginationFooter extends StatelessWidget {
       ),
       child: OutlinedButton(
         onPressed: onLoadMore,
-        child: const Text('Carregar mais'),
+        child: Text(AppLocalizations.of(context).listFiltersLoadMoreAction),
       ),
     );
   }
@@ -580,7 +592,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             ElevatedButton(
               onPressed: onRetry,
-              child: Text(AppLocalizations.of(context).authErrorRetry),
+              child: Text(AppLocalizations.of(context).retryAction),
             ),
           ],
         ),

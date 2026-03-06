@@ -16,6 +16,11 @@ import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/usecases/build_client_trip_overview.dart';
 import '../../../trips/domain/usecases/get_client_trips_page.dart';
 
+enum ClientTripsOverviewFailure {
+  missingClient,
+  loadFailed,
+}
+
 class ClientTripsOverviewState {
   const ClientTripsOverviewState({
     required this.isLoading,
@@ -26,7 +31,7 @@ class ClientTripsOverviewState {
     required this.dateRange,
     required this.sortOrder,
     required this.searchQuery,
-    required this.errorMessage,
+    required this.failure,
   });
 
   final bool isLoading;
@@ -37,7 +42,7 @@ class ClientTripsOverviewState {
   final TripDateRange? dateRange;
   final SortOrder sortOrder;
   final String searchQuery;
-  final String? errorMessage;
+  final ClientTripsOverviewFailure? failure;
 
   bool get hasActiveFilters {
     return statusFilter != null ||
@@ -55,7 +60,7 @@ class ClientTripsOverviewState {
     TripDateRange? dateRange,
     SortOrder? sortOrder,
     String? searchQuery,
-    String? errorMessage,
+    ClientTripsOverviewFailure? failure,
     bool clearStatusFilter = false,
     bool clearDateRange = false,
   }) {
@@ -70,7 +75,7 @@ class ClientTripsOverviewState {
       dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
       sortOrder: sortOrder ?? this.sortOrder,
       searchQuery: searchQuery ?? this.searchQuery,
-      errorMessage: errorMessage,
+      failure: failure,
     );
   }
 }
@@ -92,7 +97,7 @@ class ClientTripsOverviewController
           dateRange: null,
           sortOrder: SortOrder.descending,
           searchQuery: '',
-          errorMessage: null,
+          failure: null,
         ),
       );
 
@@ -119,16 +124,14 @@ class ClientTripsOverviewController
         'Cliente autenticado indisponível para viagens.',
         name: 'ClientTripsOverviewController',
       );
-      state = state.copyWith(
-        errorMessage: 'Não foi possível obter o cliente autenticado.',
-      );
+      state = state.copyWith(failure: ClientTripsOverviewFailure.missingClient);
       return;
     }
     state = state.copyWith(
       isLoading: true,
       isLoadingMore: false,
       hasMore: false,
-      errorMessage: null,
+      failure: null,
       sections: const <ClientTripSection>[],
     );
     _loadedTrips.clear();
@@ -165,7 +168,7 @@ class ClientTripsOverviewController
         isLoading: false,
         isLoadingMore: false,
         hasMore: false,
-        errorMessage: 'Não foi possível carregar as viagens.',
+        failure: ClientTripsOverviewFailure.loadFailed,
       );
     }
   }
@@ -183,7 +186,7 @@ class ClientTripsOverviewController
       state = state.copyWith(hasMore: false);
       return;
     }
-    state = state.copyWith(isLoadingMore: true, errorMessage: null);
+    state = state.copyWith(isLoadingMore: true, failure: null);
     try {
       final page = await _getClientTripsPage(
         clientId: clientId,
@@ -218,7 +221,7 @@ class ClientTripsOverviewController
     state = state.copyWith(
       statusFilter: status,
       clearStatusFilter: status == null,
-      errorMessage: null,
+      failure: null,
     );
     await _persistFilters();
     await load();
@@ -229,7 +232,7 @@ class ClientTripsOverviewController
       'A atualizar intervalo de datas para ${range?.start} - ${range?.end}.',
       name: 'ClientTripsOverviewController',
     );
-    state = state.copyWith(dateRange: range, errorMessage: null);
+    state = state.copyWith(dateRange: range, failure: null);
     await _persistFilters();
     await load();
   }
@@ -239,7 +242,7 @@ class ClientTripsOverviewController
       'A limpar intervalo de datas.',
       name: 'ClientTripsOverviewController',
     );
-    state = state.copyWith(clearDateRange: true, errorMessage: null);
+    state = state.copyWith(clearDateRange: true, failure: null);
     await _persistFilters();
     await load();
   }
@@ -248,13 +251,13 @@ class ClientTripsOverviewController
     if (sortOrder == state.sortOrder) {
       return;
     }
-    state = state.copyWith(sortOrder: sortOrder, errorMessage: null);
+    state = state.copyWith(sortOrder: sortOrder, failure: null);
     await _persistFilters();
     await load();
   }
 
   Future<void> updateSearchQuery(String query) async {
-    state = state.copyWith(searchQuery: query, errorMessage: null);
+    state = state.copyWith(searchQuery: query, failure: null);
     _applyClientSideFilters();
     await _persistFilters();
   }
@@ -265,7 +268,7 @@ class ClientTripsOverviewController
       clearDateRange: true,
       sortOrder: SortOrder.descending,
       searchQuery: '',
-      errorMessage: null,
+      failure: null,
     );
     await _preferencesService.clear(_prefsScope);
     await load();
@@ -298,7 +301,7 @@ class ClientTripsOverviewController
       isLoadingMore: isLoadingMore ?? false,
       hasMore: hasMore ?? state.hasMore,
       sections: overview,
-      errorMessage: null,
+      failure: null,
     );
   }
 
@@ -353,7 +356,7 @@ class ClientTripsOverviewController
       dateRange: dateRange,
       sortOrder: sortOrder,
       searchQuery: searchQuery,
-      errorMessage: null,
+      failure: null,
     );
   }
 

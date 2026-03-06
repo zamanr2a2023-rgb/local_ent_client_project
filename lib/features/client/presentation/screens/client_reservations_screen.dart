@@ -12,6 +12,7 @@ import '../../../../app/ui/components/list_filters/filter_bar.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../mappers/reservation_copy_presenter.dart';
 import '../../../trips/domain/entities/reservation.dart';
 import '../../../trips/domain/entities/client_reservation_filter.dart';
 import '../../../trips/domain/entities/reservation_overview.dart';
@@ -25,13 +26,15 @@ class ClientReservationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(reservationOverviewProvider);
     final actionState = ref.watch(reservationActionProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reservas'),
+        title: Text(l10n.clientReservationsTitle),
         actions: <Widget>[
           IconButton(
+            tooltip: l10n.clientReservationsCreateAction,
             icon: const Icon(Icons.add),
             onPressed: () {
               developer.log(
@@ -57,9 +60,9 @@ class ClientReservationsScreen extends ConsumerWidget {
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (state.errorMessage != null) {
+    if (state.failure != null) {
       return _ErrorState(
-        message: state.errorMessage!,
+        message: _failureMessage(l10n, state.failure!),
         onRetry: () => ref.read(reservationOverviewProvider.notifier).load(),
       );
     }
@@ -93,7 +96,7 @@ class ClientReservationsScreen extends ConsumerWidget {
           if (state.upcoming.isNotEmpty)
             ..._buildReservationSectionSlivers(
               context: context,
-              title: 'Próximas',
+              title: l10n.listFiltersScopeUpcoming,
               reservations: state.upcoming,
               onEdit: (reservation) => _handleEdit(context, reservation),
               onCancel: actionState.isSubmitting
@@ -106,7 +109,7 @@ class ClientReservationsScreen extends ConsumerWidget {
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
             ..._buildReservationSectionSlivers(
               context: context,
-              title: 'Passadas',
+              title: l10n.listFiltersScopePast,
               reservations: state.past,
               onEdit: null,
               onCancel: null,
@@ -117,6 +120,20 @@ class ClientReservationsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _failureMessage(
+    AppLocalizations l10n,
+    ReservationOverviewFailure failure,
+  ) {
+    switch (failure) {
+      case ReservationOverviewFailure.missingClient:
+        return l10n.clientReservationsMissingClientError;
+      case ReservationOverviewFailure.accessDenied:
+        return l10n.clientReservationsAccessDeniedError;
+      case ReservationOverviewFailure.loadFailed:
+        return l10n.clientReservationsLoadError;
+    }
   }
 
   List<Widget> _buildReservationSectionSlivers({
@@ -174,31 +191,34 @@ class ClientReservationsScreen extends ConsumerWidget {
     WidgetRef ref,
     Reservation reservation,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final isRecurringSeries = reservation.recurrence != null;
     final shouldCancel = await showDialog<bool>(
       context: context,
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return AlertDialog(
           title: Text(
             isRecurringSeries
-                ? 'Cancelar série recorrente?'
-                : 'Cancelar reserva?',
+                ? l10n.clientReservationsCancelSeriesTitle
+                : l10n.clientReservationsCancelSingleTitle,
           ),
           content: Text(
             isRecurringSeries
-                ? 'As próximas ocorrências desta série serão canceladas. '
-                      'As reservas passadas mantêm-se no histórico.'
-                : 'A reserva será cancelada e ficará no histórico.',
+                ? l10n.clientReservationsCancelSeriesDescription
+                : l10n.clientReservationsCancelSingleDescription,
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Manter'),
+              child: Text(l10n.clientReservationsKeepAction),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(
-                isRecurringSeries ? 'Cancelar série' : 'Cancelar reserva',
+                isRecurringSeries
+                    ? l10n.clientReservationsCancelSeriesAction
+                    : l10n.clientReservationsCancelReservationAction,
               ),
             ),
           ],
@@ -222,8 +242,8 @@ class ClientReservationsScreen extends ConsumerWidget {
         SnackBar(
           content: Text(
             isRecurringSeries
-                ? 'Série recorrente cancelada.'
-                : 'Reserva cancelada.',
+                ? l10n.clientReservationsSeriesCancelled
+                : l10n.clientReservationsCancelled,
           ),
         ),
       );
@@ -236,6 +256,8 @@ class _FiltersSection extends ConsumerWidget {
   const _FiltersSection({required this.state});
 
   final ReservationOverviewState state;
+  static const ReservationCopyPresenter _copyPresenter =
+      ReservationCopyPresenter();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -312,30 +334,55 @@ class _FiltersSection extends ConsumerWidget {
                   ).listFiltersStatusLabel,
                   border: OutlineInputBorder(),
                 ),
-                items: const <DropdownMenuItem<ReservationStatus?>>[
+                items: <DropdownMenuItem<ReservationStatus?>>[
                   DropdownMenuItem<ReservationStatus?>(
                     value: null,
-                    child: Text('Todos'),
+                    child: Text(AppLocalizations.of(context).listFiltersScopeAll),
                   ),
                   DropdownMenuItem<ReservationStatus?>(
                     value: ReservationStatus.scheduled,
-                    child: Text('Agendada'),
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.scheduled,
+                      ),
+                    ),
                   ),
                   DropdownMenuItem<ReservationStatus?>(
                     value: ReservationStatus.pending,
-                    child: Text('Pendente'),
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.pending,
+                      ),
+                    ),
                   ),
                   DropdownMenuItem<ReservationStatus?>(
                     value: ReservationStatus.confirmed,
-                    child: Text('Confirmada'),
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.confirmed,
+                      ),
+                    ),
                   ),
                   DropdownMenuItem<ReservationStatus?>(
                     value: ReservationStatus.cancelled,
-                    child: Text('Cancelada'),
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.cancelled,
+                      ),
+                    ),
                   ),
                   DropdownMenuItem<ReservationStatus?>(
                     value: ReservationStatus.completed,
-                    child: Text('Concluída'),
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.completed,
+                      ),
+                    ),
                   ),
                 ],
                 onChanged: (value) {
@@ -353,15 +400,23 @@ class _FiltersSection extends ConsumerWidget {
                   ).listFiltersWeekdayLabel,
                   border: OutlineInputBorder(),
                 ),
-                items: const <DropdownMenuItem<int?>>[
-                  DropdownMenuItem<int?>(value: null, child: Text('Todos')),
-                  DropdownMenuItem<int?>(value: 1, child: Text('Segunda')),
-                  DropdownMenuItem<int?>(value: 2, child: Text('Terça')),
-                  DropdownMenuItem<int?>(value: 3, child: Text('Quarta')),
-                  DropdownMenuItem<int?>(value: 4, child: Text('Quinta')),
-                  DropdownMenuItem<int?>(value: 5, child: Text('Sexta')),
-                  DropdownMenuItem<int?>(value: 6, child: Text('Sábado')),
-                  DropdownMenuItem<int?>(value: 7, child: Text('Domingo')),
+                items: <DropdownMenuItem<int?>>[
+                  DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text(AppLocalizations.of(context).listFiltersScopeAll),
+                  ),
+                  ...List<DropdownMenuItem<int?>>.generate(7, (index) {
+                    final weekday = index + 1;
+                    return DropdownMenuItem<int?>(
+                      value: weekday,
+                      child: Text(
+                        _copyPresenter.weekdayLongLabel(
+                          AppLocalizations.of(context),
+                          weekday,
+                        ),
+                      ),
+                    );
+                  }),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -444,6 +499,8 @@ class _ReservationCard extends StatelessWidget {
   final ReservationOverview overview;
   final ValueChanged<Reservation>? onEdit;
   final ValueChanged<Reservation>? onCancel;
+  static const ReservationCopyPresenter _copyPresenter =
+      ReservationCopyPresenter();
 
   @override
   Widget build(BuildContext context) {
@@ -451,7 +508,10 @@ class _ReservationCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat.yMMMMd(locale);
     final timeFormat = DateFormat.Hm(locale);
-    final statusLabel = _statusLabel(reservation.status);
+    final statusLabel = _copyPresenter.statusLabel(
+      AppLocalizations.of(context),
+      reservation.status,
+    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
@@ -475,21 +535,26 @@ class _ReservationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.s12),
-          _LocationRow(label: 'Recolha', address: reservation.pickup.address),
+          _LocationRow(
+            label: AppLocalizations.of(context).clientTripsPickupLabel,
+            address: reservation.pickup.address,
+          ),
           const SizedBox(height: AppSpacing.s8),
           _LocationRow(
-            label: 'Destino',
+            label: AppLocalizations.of(context).clientTripsDestinationLabel,
             address: reservation.destination.address,
           ),
           const SizedBox(height: AppSpacing.s12),
           Text(
-            'Transporte: ${reservation.transportType.name}',
+            '${AppLocalizations.of(context).clientReservationsTransportLabel}: '
+            '${reservation.transportType.name}',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (reservation.recurrence != null) ...<Widget>[
             const SizedBox(height: AppSpacing.s8),
             Text(
-              'Série: ${reservation.recurrence!.seriesName}',
+              '${AppLocalizations.of(context).clientReservationsSeriesLabel}: '
+              '${reservation.recurrence!.seriesName}',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
@@ -503,12 +568,14 @@ class _ReservationCard extends StatelessWidget {
                 if (onEdit != null)
                   OutlinedButton(
                     onPressed: () => onEdit?.call(reservation),
-                    child: const Text('Editar'),
+                    child: Text(AppLocalizations.of(context).commonEditAction),
                   ),
                 if (onCancel != null)
                   TextButton(
                     onPressed: () => onCancel?.call(reservation),
-                    child: const Text('Cancelar'),
+                    child: Text(
+                      AppLocalizations.of(context).commonCancelAction,
+                    ),
                   ),
               ],
             ),
@@ -516,23 +583,6 @@ class _ReservationCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _statusLabel(ReservationStatus status) {
-    switch (status) {
-      case ReservationStatus.scheduled:
-        return 'Agendada';
-      case ReservationStatus.pending:
-        return 'Pendente';
-      case ReservationStatus.confirmed:
-        return 'Confirmada';
-      case ReservationStatus.cancelled:
-        return 'Cancelada';
-      case ReservationStatus.failed:
-        return 'Falhada';
-      case ReservationStatus.completed:
-        return 'Concluída';
-    }
   }
 }
 
@@ -611,18 +661,22 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s16),
           Text(
-            title ?? 'Ainda não há reservas.',
+            title ?? AppLocalizations.of(context).clientReservationsEmptyTitle,
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
-            description ?? 'Agenda uma viagem para planear o teu dia.',
+            description ??
+                AppLocalizations.of(context).clientReservationsEmptyDescription,
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s24),
-          AppPrimaryButton(label: 'Criar reserva', onPressed: onCreate),
+          AppPrimaryButton(
+            label: AppLocalizations.of(context).clientReservationsCreateAction,
+            onPressed: onCreate,
+          ),
         ],
       ),
     );
@@ -654,7 +708,10 @@ class _ErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s16),
-          AppPrimaryButton(label: 'Tentar novamente', onPressed: onRetry),
+          AppPrimaryButton(
+            label: AppLocalizations.of(context).retryAction,
+            onPressed: onRetry,
+          ),
         ],
       ),
     );

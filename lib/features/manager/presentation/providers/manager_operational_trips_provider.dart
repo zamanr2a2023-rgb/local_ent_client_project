@@ -9,6 +9,10 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
 import '../../../trips/domain/usecases/get_operational_trips_page.dart';
 
+enum ManagerOperationalTripsFailure {
+  loadFailed,
+}
+
 class ManagerOperationalTripsState {
   const ManagerOperationalTripsState({
     required this.isLoading,
@@ -19,7 +23,7 @@ class ManagerOperationalTripsState {
     required this.status,
     required this.sortOrder,
     required this.searchQuery,
-    required this.errorMessage,
+    required this.failure,
   });
 
   final bool isLoading;
@@ -30,7 +34,7 @@ class ManagerOperationalTripsState {
   final OperationalTripStatusFilter status;
   final SortOrder sortOrder;
   final String searchQuery;
-  final String? errorMessage;
+  final ManagerOperationalTripsFailure? failure;
 
   bool get hasActiveFilters {
     return dateRange != null ||
@@ -48,7 +52,7 @@ class ManagerOperationalTripsState {
     OperationalTripStatusFilter? status,
     SortOrder? sortOrder,
     String? searchQuery,
-    String? errorMessage,
+    ManagerOperationalTripsFailure? failure,
     bool clearDateRange = false,
   }) {
     return ManagerOperationalTripsState(
@@ -60,7 +64,7 @@ class ManagerOperationalTripsState {
       status: status ?? this.status,
       sortOrder: sortOrder ?? this.sortOrder,
       searchQuery: searchQuery ?? this.searchQuery,
-      errorMessage: errorMessage,
+      failure: failure,
     );
   }
 }
@@ -78,7 +82,7 @@ class ManagerOperationalTripsController
           status: OperationalTripStatusFilter.all,
           sortOrder: SortOrder.descending,
           searchQuery: '',
-          errorMessage: null,
+          failure: null,
         ),
       );
 
@@ -93,7 +97,7 @@ class ManagerOperationalTripsController
       isLoadingMore: false,
       hasMore: false,
       trips: const <Trip>[],
-      errorMessage: null,
+      failure: null,
     );
     _loadedTrips.clear();
     _nextCursorTripId = null;
@@ -127,7 +131,7 @@ class ManagerOperationalTripsController
       state = state.copyWith(
         isLoading: false,
         hasMore: false,
-        errorMessage: 'Não foi possível carregar as viagens operacionais.',
+        failure: ManagerOperationalTripsFailure.loadFailed,
       );
     }
   }
@@ -141,7 +145,7 @@ class ManagerOperationalTripsController
       state = state.copyWith(hasMore: false);
       return;
     }
-    state = state.copyWith(isLoadingMore: true, errorMessage: null);
+    state = state.copyWith(isLoadingMore: true, failure: null);
     try {
       final page = await _getOperationalTripsPage(
         filter: OperationalTripFilter(
@@ -169,17 +173,17 @@ class ManagerOperationalTripsController
   }
 
   Future<void> updateDateRange(TripDateRange? range) async {
-    state = state.copyWith(dateRange: range, errorMessage: null);
+    state = state.copyWith(dateRange: range, failure: null);
     await load();
   }
 
   Future<void> clearDateRange() async {
-    state = state.copyWith(clearDateRange: true, errorMessage: null);
+    state = state.copyWith(clearDateRange: true, failure: null);
     await load();
   }
 
   Future<void> updateStatus(OperationalTripStatusFilter status) async {
-    state = state.copyWith(status: status, errorMessage: null);
+    state = state.copyWith(status: status, failure: null);
     await load();
   }
 
@@ -187,12 +191,12 @@ class ManagerOperationalTripsController
     if (sortOrder == state.sortOrder) {
       return;
     }
-    state = state.copyWith(sortOrder: sortOrder, errorMessage: null);
+    state = state.copyWith(sortOrder: sortOrder, failure: null);
     await load();
   }
 
   void updateSearchQuery(String query) {
-    state = state.copyWith(searchQuery: query, errorMessage: null);
+    state = state.copyWith(searchQuery: query, failure: null);
     _applyClientSideSearch();
   }
 
@@ -202,7 +206,7 @@ class ManagerOperationalTripsController
       status: OperationalTripStatusFilter.all,
       sortOrder: SortOrder.descending,
       searchQuery: '',
-      errorMessage: null,
+      failure: null,
     );
     await load();
   }
@@ -217,7 +221,7 @@ class ManagerOperationalTripsController
       isLoadingMore: isLoadingMore ?? false,
       hasMore: hasMore ?? state.hasMore,
       trips: filtered,
-      errorMessage: null,
+      failure: null,
     );
   }
 

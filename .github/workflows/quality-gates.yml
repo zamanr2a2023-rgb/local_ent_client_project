@@ -29,6 +29,12 @@ jobs:
       - name: Validate l10n parity
         run: dart run scripts/check_l10n_parity.dart
 
+      - name: Validate audited presentation copy guard
+        run: dart run scripts/check_presentation_copy_guard.dart
+
+      - name: Validate untranslated audited l10n values
+        run: dart run scripts/check_untranslated_l10n_values.dart
+
       - name: Analyze Flutter project
         run: flutter analyze
 

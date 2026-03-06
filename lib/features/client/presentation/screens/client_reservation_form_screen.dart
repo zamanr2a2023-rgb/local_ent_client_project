@@ -10,6 +10,8 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/domain/value_objects/reminder_offset_policy.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../mappers/reservation_copy_presenter.dart';
 import '../../../trips/domain/entities/reservation.dart';
 import '../../../trips/domain/entities/reservation_draft.dart';
 import '../../../trips/domain/entities/reservation_recurring_series_draft.dart';
@@ -19,15 +21,6 @@ import '../providers/reservation_overview_provider.dart';
 
 const _maxRecurringDurationDays = 90;
 const _reminderOptionsMinutes = <int>[10, 15, 30, 45, 60];
-const _weekdayLabels = <int, String>{
-  DateTime.monday: 'Seg',
-  DateTime.tuesday: 'Ter',
-  DateTime.wednesday: 'Qua',
-  DateTime.thursday: 'Qui',
-  DateTime.friday: 'Sex',
-  DateTime.saturday: 'Sáb',
-  DateTime.sunday: 'Dom',
-};
 
 class ClientReservationFormScreen extends ConsumerStatefulWidget {
   const ClientReservationFormScreen({super.key});
@@ -40,6 +33,8 @@ class ClientReservationFormScreen extends ConsumerStatefulWidget {
 
 class _ClientReservationFormScreenState
     extends ConsumerState<ClientReservationFormScreen> {
+  static const ReservationCopyPresenter _copyPresenter =
+      ReservationCopyPresenter();
   final _formKey = GlobalKey<FormState>();
   final _seriesNameFieldKey = GlobalKey<FormFieldState<String>>();
   final _seriesNameFocusNode = FocusNode();
@@ -83,11 +78,11 @@ class _ClientReservationFormScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final draft = ref.watch(reservationDraftProvider);
     final actionState = ref.watch(reservationActionProvider);
-    final locale = Localizations.localeOf(context).toString();
-    final dateFormat = DateFormat.yMMMMd(locale);
-    final timeFormat = DateFormat.Hm(locale);
+    final dateFormat = DateFormat.yMMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     final scheduledAt = draft?.scheduledAt ?? DateTime.now();
     final recurringSeries = draft?.recurringSeries;
     final legacyReminderOffsets = recurringSeries == null
@@ -99,7 +94,11 @@ class _ClientReservationFormScreenState
     final canSubmit = _canSubmit(draft);
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar reserva' : 'Nova reserva'),
+        title: Text(
+          isEditing
+              ? l10n.clientReservationFormEditTitle
+              : l10n.clientReservationFormCreateTitle,
+        ),
       ),
       body: SafeArea(
         child: Form(
@@ -111,12 +110,12 @@ class _ClientReservationFormScreenState
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.s24),
                   children: <Widget>[
-                    _SectionTitle(label: 'Detalhes'),
+                    _SectionTitle(label: l10n.clientReservationFormDetailsSection),
                     const SizedBox(height: AppSpacing.s8),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.calendar_today_outlined),
-                      title: const Text('Data e hora'),
+                      title: Text(l10n.clientReservationFormDateTimeLabel),
                       subtitle: Text(
                         '${dateFormat.format(scheduledAt)} · '
                         '${timeFormat.format(scheduledAt)}',
@@ -128,9 +127,10 @@ class _ClientReservationFormScreenState
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.my_location_outlined),
-                      title: const Text('Recolha'),
+                      title: Text(l10n.clientTripsPickupLabel),
                       subtitle: Text(
-                        draft?.pickup?.address ?? 'Selecionar recolha',
+                        draft?.pickup?.address ??
+                            l10n.clientReservationFormPickupPlaceholder,
                       ),
                       onTap: actionState.isSubmitting
                           ? null
@@ -143,9 +143,10 @@ class _ClientReservationFormScreenState
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.place_outlined),
-                      title: const Text('Destino'),
+                      title: Text(l10n.clientTripsDestinationLabel),
                       subtitle: Text(
-                        draft?.destination?.address ?? 'Selecionar destino',
+                        draft?.destination?.address ??
+                            l10n.clientReservationFormDestinationPlaceholder,
                       ),
                       onTap: actionState.isSubmitting
                           ? null
@@ -158,9 +159,10 @@ class _ClientReservationFormScreenState
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.directions_car_outlined),
-                      title: const Text('Tipo de transporte'),
+                      title: Text(l10n.clientTripTransportTitle),
                       subtitle: Text(
-                        draft?.transportType?.name ?? 'Selecionar tipo',
+                        draft?.transportType?.name ??
+                            l10n.clientReservationFormTransportPlaceholder,
                       ),
                       onTap: actionState.isSubmitting
                           ? null
@@ -173,15 +175,18 @@ class _ClientReservationFormScreenState
                             },
                     ),
                     const SizedBox(height: AppSpacing.s16),
-                    _SectionTitle(label: 'Recorrência'),
+                    _SectionTitle(
+                      label: l10n.clientReservationFormRecurrenceSection,
+                    ),
                     const SizedBox(height: AppSpacing.s8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Repetir semanalmente'),
+                      title: Text(l10n.clientReservationFormRecurringToggleTitle),
                       subtitle: Text(
                         isEditingRecurring
-                            ? 'Série ativa. Para remover, usa a ação de cancelar série.'
-                            : 'Cria uma série de reservas para os próximos dias.',
+                            ? l10n
+                                  .clientReservationFormRecurringEditingDescription
+                            : l10n.clientReservationFormRecurringDescription,
                       ),
                       value: recurringSeries != null,
                       onChanged: actionState.isSubmitting || isEditingRecurring
@@ -199,22 +204,25 @@ class _ClientReservationFormScreenState
                         focusNode: _seriesNameFocusNode,
                         initialValue: recurringSeries.name,
                         enabled: !actionState.isSubmitting,
-                        decoration: const InputDecoration(
-                          labelText: 'Nome da série',
-                          hintText: 'Ex.: Fisioterapia',
+                        decoration: InputDecoration(
+                          labelText: l10n.clientReservationFormSeriesNameLabel,
+                          hintText: l10n.clientReservationFormSeriesNameHint,
                         ),
                         textInputAction: TextInputAction.next,
                         validator: AppValidators.compose([
                           AppValidators.requiredTrimmed(
-                            message: 'Introduza o nome da série.',
+                            message:
+                                l10n.clientReservationFormSeriesNameRequiredError,
                           ),
                           AppValidators.minLength(
                             min: 2,
-                            message: 'Introduza pelo menos 2 caracteres.',
+                            message:
+                                l10n.clientReservationFormSeriesNameMinError,
                           ),
                           AppValidators.maxLength(
                             max: 80,
-                            message: 'Introduza no máximo 80 caracteres.',
+                            message:
+                                l10n.clientReservationFormSeriesNameMaxError,
                           ),
                         ]),
                         onChanged: (value) {
@@ -228,17 +236,20 @@ class _ClientReservationFormScreenState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.event_repeat_outlined),
-                        title: const Text('Dias da semana'),
+                        title: Text(l10n.clientReservationFormWeekdaysLabel),
                         subtitle: Wrap(
                           spacing: AppSpacing.s8,
                           runSpacing: AppSpacing.s8,
-                          children: _weekdayLabels.entries.map((entry) {
+                          children: List<Widget>.generate(7, (index) {
+                            final weekday = index + 1;
                             final selected = recurringSeries.daysOfWeek
                                 .contains(
-                                  entry.key,
+                                  weekday,
                                 );
                             return FilterChip(
-                              label: Text(entry.value),
+                              label: Text(
+                                _copyPresenter.weekdayShortLabel(l10n, weekday),
+                              ),
                               selected: selected,
                               onSelected: actionState.isSubmitting
                                   ? null
@@ -247,7 +258,7 @@ class _ClientReservationFormScreenState
                                           .read(
                                             reservationDraftProvider.notifier,
                                           )
-                                          .toggleRecurringDayOfWeek(entry.key);
+                                          .toggleRecurringDayOfWeek(weekday);
                                     },
                             );
                           }).toList(),
@@ -256,7 +267,9 @@ class _ClientReservationFormScreenState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.event_outlined),
-                        title: const Text('Data de fim da série'),
+                        title: Text(
+                          l10n.clientReservationFormSeriesEndDateLabel,
+                        ),
                         subtitle: Text(
                           dateFormat.format(recurringSeries.endDate),
                         ),
@@ -271,7 +284,9 @@ class _ClientReservationFormScreenState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.notifications_outlined),
-                        title: const Text('Lembretes antes da reserva'),
+                        title: Text(
+                          l10n.clientReservationFormReminderOffsetsLabel,
+                        ),
                         subtitle: Wrap(
                           spacing: AppSpacing.s8,
                           runSpacing: AppSpacing.s8,
@@ -280,7 +295,11 @@ class _ClientReservationFormScreenState
                                 .reminderOffsetsMinutes
                                 .contains(offset);
                             return FilterChip(
-                              label: Text('$offset min'),
+                              label: Text(
+                                l10n.clientReservationFormReminderOffsetLabel(
+                                  offset,
+                                ),
+                              ),
                               selected: selected,
                               onSelected: actionState.isSubmitting
                                   ? null
@@ -300,7 +319,7 @@ class _ClientReservationFormScreenState
                       if (legacyReminderOffsets.isNotEmpty) ...<Widget>[
                         const SizedBox(height: AppSpacing.s8),
                         Text(
-                          'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.',
+                          l10n.clientReservationFormReminderLegacyWarning,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.error,
@@ -313,7 +332,12 @@ class _ClientReservationFormScreenState
                           children: legacyReminderOffsets
                               .map(
                                 (offset) => InputChip(
-                                  label: Text('$offset min (fora da política)'),
+                                  label: Text(
+                                    l10n
+                                        .clientReservationFormReminderLegacyChipLabel(
+                                          offset,
+                                        ),
+                                  ),
                                   onDeleted: actionState.isSubmitting
                                       ? null
                                       : () {
@@ -333,9 +357,11 @@ class _ClientReservationFormScreenState
                       ],
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Notificar no início'),
-                        subtitle: const Text(
-                          'Envia também um lembrete no momento da reserva.',
+                        title: Text(
+                          l10n.clientReservationFormNotifyAtStartTitle,
+                        ),
+                        subtitle: Text(
+                          l10n.clientReservationFormNotifyAtStartDescription,
                         ),
                         value: recurringSeries.notifyAtStart,
                         onChanged: actionState.isSubmitting
@@ -348,7 +374,9 @@ class _ClientReservationFormScreenState
                       ),
                       const SizedBox(height: AppSpacing.s8),
                       Text(
-                        'Timezone: ${recurringSeries.timeZone}',
+                        l10n.clientReservationFormTimeZoneLabel(
+                          recurringSeries.timeZone,
+                        ),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -370,7 +398,7 @@ class _ClientReservationFormScreenState
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.s12),
                         child: Text(
-                          'Preenche todos os campos para continuar.',
+                          l10n.clientReservationFormMissingDataError,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.error,
@@ -379,8 +407,8 @@ class _ClientReservationFormScreenState
                       ),
                     AppPrimaryButton(
                       label: isEditing
-                          ? 'Guardar alterações'
-                          : 'Agendar reserva',
+                          ? l10n.clientReservationFormSaveAction
+                          : l10n.clientReservationFormCreateAction,
                       onPressed: actionState.isSubmitting || !canSubmit
                           ? null
                           : () => _handleSubmit(context, draft, isEditing),
@@ -460,6 +488,7 @@ class _ClientReservationFormScreenState
       if (!context.mounted) {
         return;
       }
+      final l10n = AppLocalizations.of(context);
       final failure = ref.read(reservationActionProvider).failure;
       if (failure == null) {
         await ref.read(reservationOverviewProvider.notifier).load();
@@ -469,7 +498,7 @@ class _ClientReservationFormScreenState
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
         messenger.showSnackBar(
-          const SnackBar(content: Text('Reserva atualizada.')),
+          SnackBar(content: Text(l10n.clientReservationFormUpdateSuccess)),
         );
       } else {
         _showActionFailure(context, failure);
@@ -487,9 +516,12 @@ class _ClientReservationFormScreenState
       if (!context.mounted) {
         return;
       }
+      final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Reserva criada.')));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.clientReservationFormCreateSuccess)),
+      );
     } else {
       final failure = ref.read(reservationActionProvider).failure;
       if (failure != null) {
@@ -500,7 +532,11 @@ class _ClientReservationFormScreenState
           name: 'ClientReservationFormScreen',
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível criar a reserva.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).clientReservationFormCreateFallbackError,
+            ),
+          ),
         );
       }
     }
@@ -510,10 +546,12 @@ class _ClientReservationFormScreenState
     BuildContext context,
     ReservationActionFailure failure,
   ) {
+    final l10n = AppLocalizations.of(context);
     final message = switch (failure) {
       ReservationActionFailure.missingData =>
-        'Preenche todos os campos para continuar.',
-      ReservationActionFailure.failed => 'Não foi possível concluir a reserva.',
+        l10n.clientReservationFormMissingDataError,
+      ReservationActionFailure.failed =>
+        l10n.clientReservationFormSubmitFailed,
     };
     developer.log(
       'Falha ao submeter reserva: $failure.',

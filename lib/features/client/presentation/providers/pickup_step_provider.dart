@@ -12,6 +12,14 @@ import '../../domain/usecases/get_place_details.dart';
 import '../../domain/usecases/get_place_details_from_coordinates.dart';
 import '../../domain/usecases/get_place_suggestions.dart';
 
+enum PickupStepFailure {
+  locationPermissionDenied,
+  currentLocationFailed,
+  suggestionsFailed,
+  selectionFailed,
+  reverseGeocodeFailed,
+}
+
 class PickupStepState {
   const PickupStepState({
     required this.query,
@@ -21,7 +29,7 @@ class PickupStepState {
     required this.isLoadingReverseGeocode,
     required this.suggestions,
     required this.selectedPlace,
-    required this.errorMessage,
+    required this.failure,
     required this.isPermissionDenied,
     required this.isManualEntry,
   });
@@ -33,7 +41,7 @@ class PickupStepState {
   final bool isLoadingReverseGeocode;
   final List<PlaceSuggestion> suggestions;
   final PlaceDetails? selectedPlace;
-  final String? errorMessage;
+  final PickupStepFailure? failure;
   final bool isPermissionDenied;
   final bool isManualEntry;
 
@@ -46,7 +54,7 @@ class PickupStepState {
     List<PlaceSuggestion>? suggestions,
     PlaceDetails? selectedPlace,
     bool clearSelectedPlace = false,
-    String? errorMessage,
+    PickupStepFailure? failure,
     bool? isPermissionDenied,
     bool? isManualEntry,
   }) {
@@ -62,7 +70,7 @@ class PickupStepState {
       selectedPlace: clearSelectedPlace
           ? null
           : selectedPlace ?? this.selectedPlace,
-      errorMessage: errorMessage,
+      failure: failure,
       isPermissionDenied: isPermissionDenied ?? this.isPermissionDenied,
       isManualEntry: isManualEntry ?? this.isManualEntry,
     );
@@ -84,7 +92,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
           isLoadingReverseGeocode: false,
           suggestions: <PlaceSuggestion>[],
           selectedPlace: null,
-          errorMessage: null,
+          failure: null,
           isPermissionDenied: false,
           isManualEntry: false,
         ),
@@ -103,7 +111,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     }
     state = state.copyWith(
       isLoadingCurrentLocation: true,
-      errorMessage: null,
+      failure: null,
     );
     developer.log(
       'A iniciar localização atual para recolha.',
@@ -134,9 +142,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
         isLoadingCurrentLocation: false,
         isPermissionDenied: true,
         isManualEntry: true,
-        errorMessage:
-            'Precisamos da localização para sugerir a recolha. '
-            'Escreve a morada manualmente.',
+        failure: PickupStepFailure.locationPermissionDenied,
       );
     } catch (error) {
       developer.log(
@@ -145,7 +151,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       state = state.copyWith(
         isLoadingCurrentLocation: false,
-        errorMessage: 'Não foi possível obter a localização atual.',
+        failure: PickupStepFailure.currentLocationFailed,
       );
     }
   }
@@ -153,7 +159,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   Future<void> updateQuery(String query) async {
     state = state.copyWith(
       query: query,
-      errorMessage: null,
+      failure: null,
     );
     final trimmed = query.trim();
     _suggestionsDebounce?.cancel();
@@ -202,7 +208,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       state = state.copyWith(
         isLoadingSuggestions: false,
-        errorMessage: 'Não foi possível obter sugestões de recolha.',
+        failure: PickupStepFailure.suggestionsFailed,
       );
     }
   }
@@ -210,7 +216,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   Future<void> selectSuggestion(PlaceSuggestion suggestion) async {
     state = state.copyWith(
       isLoadingDetails: true,
-      errorMessage: null,
+      failure: null,
       suggestions: <PlaceSuggestion>[],
     );
     developer.log(
@@ -232,7 +238,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       state = state.copyWith(
         isLoadingDetails: false,
-        errorMessage: 'Não foi possível obter a recolha selecionada.',
+        failure: PickupStepFailure.selectionFailed,
       );
     }
   }
@@ -252,7 +258,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     final requestId = ++_reverseGeocodeRequestId;
     state = state.copyWith(
       isLoadingReverseGeocode: true,
-      errorMessage: null,
+      failure: null,
     );
     developer.log(
       'A atualizar morada da recolha para ($latitude, $longitude).',
@@ -285,7 +291,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
       );
       state = state.copyWith(
         isLoadingReverseGeocode: false,
-        errorMessage: 'Não foi possível atualizar a recolha no mapa.',
+        failure: PickupStepFailure.reverseGeocodeFailed,
       );
     }
   }
@@ -294,7 +300,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     state = state.copyWith(
       clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
-      errorMessage: null,
+      failure: null,
       isManualEntry: true,
     );
     developer.log(
@@ -309,7 +315,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     }
     state = state.copyWith(
       suggestions: <PlaceSuggestion>[],
-      errorMessage: null,
+      failure: null,
       isManualEntry: false,
     );
     developer.log(
@@ -322,7 +328,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     state = state.copyWith(
       clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
-      errorMessage: null,
+      failure: null,
       isManualEntry: false,
     );
     developer.log(

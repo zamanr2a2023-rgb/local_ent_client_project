@@ -3856,6 +3856,491 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get retryAction => 'Tentar novamente';
+
+  @override
+  String get clientTripsLoadingTitle => 'A carregar histórico';
+
+  @override
+  String get clientTripsLoadingMessage =>
+      'A preparar as suas viagens mais recentes.';
+
+  @override
+  String get clientTripsEmptyAction => 'Pedir viagem';
+
+  @override
+  String get clientTripsLoadingMoreMessage => 'A carregar mais viagens...';
+
+  @override
+  String get clientTripsMissingClientError =>
+      'Não foi possível obter o cliente autenticado.';
+
+  @override
+  String get clientTripsLoadError => 'Não foi possível carregar as viagens.';
+
+  @override
+  String get commonEditAction => 'Editar';
+
+  @override
+  String get commonCancelAction => 'Cancelar';
+
+  @override
+  String get reservationStatusScheduled => 'Agendada';
+
+  @override
+  String get reservationStatusPending => 'Pendente';
+
+  @override
+  String get reservationStatusConfirmed => 'Confirmada';
+
+  @override
+  String get reservationStatusCancelled => 'Cancelada';
+
+  @override
+  String get reservationStatusFailed => 'Falhada';
+
+  @override
+  String get reservationStatusCompleted => 'Concluída';
+
+  @override
+  String get weekdayMondayShort => 'Seg';
+
+  @override
+  String get weekdayTuesdayShort => 'Ter';
+
+  @override
+  String get weekdayWednesdayShort => 'Qua';
+
+  @override
+  String get weekdayThursdayShort => 'Qui';
+
+  @override
+  String get weekdayFridayShort => 'Sex';
+
+  @override
+  String get weekdaySaturdayShort => 'Sáb';
+
+  @override
+  String get weekdaySundayShort => 'Dom';
+
+  @override
+  String get weekdayMondayLong => 'Segunda';
+
+  @override
+  String get weekdayTuesdayLong => 'Terça';
+
+  @override
+  String get weekdayWednesdayLong => 'Quarta';
+
+  @override
+  String get weekdayThursdayLong => 'Quinta';
+
+  @override
+  String get weekdayFridayLong => 'Sexta';
+
+  @override
+  String get weekdaySaturdayLong => 'Sábado';
+
+  @override
+  String get weekdaySundayLong => 'Domingo';
+
+  @override
+  String get clientReservationsTitle => 'Reservas';
+
+  @override
+  String get clientReservationsCreateAction => 'Criar reserva';
+
+  @override
+  String get clientReservationsMissingClientError =>
+      'Não foi possível obter o cliente autenticado.';
+
+  @override
+  String get clientReservationsAccessDeniedError =>
+      'Não tem permissões para ver as reservas. Contacte o suporte.';
+
+  @override
+  String get clientReservationsLoadError =>
+      'Não foi possível carregar as reservas.';
+
+  @override
+  String get clientReservationsCancelSeriesTitle =>
+      'Cancelar série recorrente?';
+
+  @override
+  String get clientReservationsCancelSingleTitle => 'Cancelar reserva?';
+
+  @override
+  String get clientReservationsCancelSeriesDescription =>
+      'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.';
+
+  @override
+  String get clientReservationsCancelSingleDescription =>
+      'A reserva será cancelada e ficará no histórico.';
+
+  @override
+  String get clientReservationsKeepAction => 'Manter';
+
+  @override
+  String get clientReservationsCancelSeriesAction => 'Cancelar série';
+
+  @override
+  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
+
+  @override
+  String get clientReservationsSeriesCancelled => 'Série recorrente cancelada.';
+
+  @override
+  String get clientReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get clientReservationsTransportLabel => 'Transporte';
+
+  @override
+  String get clientReservationsSeriesLabel => 'Série';
+
+  @override
+  String get clientReservationsEmptyTitle => 'Ainda não há reservas.';
+
+  @override
+  String get clientReservationsEmptyDescription =>
+      'Agenda uma viagem para planear o teu dia.';
+
+  @override
+  String get clientReservationFormEditTitle => 'Editar reserva';
+
+  @override
+  String get clientReservationFormCreateTitle => 'Nova reserva';
+
+  @override
+  String get clientReservationFormDetailsSection => 'Detalhes';
+
+  @override
+  String get clientReservationFormDateTimeLabel => 'Data e hora';
+
+  @override
+  String get clientReservationFormPickupPlaceholder => 'Selecionar recolha';
+
+  @override
+  String get clientReservationFormDestinationPlaceholder =>
+      'Selecionar destino';
+
+  @override
+  String get clientReservationFormTransportPlaceholder => 'Selecionar tipo';
+
+  @override
+  String get clientReservationFormRecurrenceSection => 'Recorrência';
+
+  @override
+  String get clientReservationFormRecurringToggleTitle =>
+      'Repetir semanalmente';
+
+  @override
+  String get clientReservationFormRecurringEditingDescription =>
+      'Série ativa. Para remover, usa a ação de cancelar série.';
+
+  @override
+  String get clientReservationFormRecurringDescription =>
+      'Cria uma série de reservas para os próximos dias.';
+
+  @override
+  String get clientReservationFormSeriesNameLabel => 'Nome da série';
+
+  @override
+  String get clientReservationFormSeriesNameHint => 'Ex.: Fisioterapia';
+
+  @override
+  String get clientReservationFormSeriesNameRequiredError =>
+      'Introduza o nome da série.';
+
+  @override
+  String get clientReservationFormSeriesNameMinError =>
+      'Introduza pelo menos 2 caracteres.';
+
+  @override
+  String get clientReservationFormSeriesNameMaxError =>
+      'Introduza no máximo 80 caracteres.';
+
+  @override
+  String get clientReservationFormWeekdaysLabel => 'Dias da semana';
+
+  @override
+  String get clientReservationFormSeriesEndDateLabel => 'Data de fim da série';
+
+  @override
+  String get clientReservationFormReminderOffsetsLabel =>
+      'Lembretes antes da reserva';
+
+  @override
+  String clientReservationFormReminderOffsetLabel(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get clientReservationFormReminderLegacyWarning =>
+      'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.';
+
+  @override
+  String clientReservationFormReminderLegacyChipLabel(int minutes) {
+    return '$minutes min (fora da política)';
+  }
+
+  @override
+  String get clientReservationFormNotifyAtStartTitle => 'Notificar no início';
+
+  @override
+  String get clientReservationFormNotifyAtStartDescription =>
+      'Envia também um lembrete no momento da reserva.';
+
+  @override
+  String clientReservationFormTimeZoneLabel(Object timeZone) {
+    return 'Timezone: $timeZone';
+  }
+
+  @override
+  String get clientReservationFormMissingDataError =>
+      'Preenche todos os campos para continuar.';
+
+  @override
+  String get clientReservationFormSaveAction => 'Guardar alterações';
+
+  @override
+  String get clientReservationFormCreateAction => 'Agendar reserva';
+
+  @override
+  String get clientReservationFormUpdateSuccess => 'Reserva atualizada.';
+
+  @override
+  String get clientReservationFormCreateSuccess => 'Reserva criada.';
+
+  @override
+  String get clientReservationFormCreateFallbackError =>
+      'Não foi possível criar a reserva.';
+
+  @override
+  String get clientReservationFormSubmitFailed =>
+      'Não foi possível concluir a reserva.';
+
+  @override
+  String get placeSelectionLoadingDetails => 'A obter detalhes do local...';
+
+  @override
+  String get placeSelectionPickupPermissionRationale =>
+      'Precisamos da localização para sugerir a recolha. Escreve a morada manualmente.';
+
+  @override
+  String get placeSelectionCurrentLocationError =>
+      'Não foi possível obter a localização atual.';
+
+  @override
+  String get placeSelectionPickupSuggestionsError =>
+      'Não foi possível obter sugestões de recolha.';
+
+  @override
+  String get placeSelectionPickupSelectedPlaceError =>
+      'Não foi possível obter a recolha selecionada.';
+
+  @override
+  String get placeSelectionPickupMapUpdateError =>
+      'Não foi possível atualizar a recolha no mapa.';
+
+  @override
+  String get placeSelectionDestinationSuggestionsError =>
+      'Não foi possível obter sugestões de destino.';
+
+  @override
+  String get placeSelectionDestinationSelectedPlaceError =>
+      'Não foi possível obter o destino selecionado.';
+
+  @override
+  String get placeSelectionDestinationMapUpdateError =>
+      'Não foi possível atualizar o destino no mapa.';
+
+  @override
+  String get clientReservationTransportSelectionTitle =>
+      'Escolhe o tipo de transporte';
+
+  @override
+  String get clientReservationTransportSelectionDescription =>
+      'Seleciona o tipo para a reserva agendada.';
+
+  @override
+  String get clientReservationTransportContinue => 'Confirmar';
+
+  @override
+  String get transportTypeLoadFailed =>
+      'Não foi possível carregar tipos de transporte.';
+
+  @override
+  String get transportTypeStandardDescription =>
+      'Viagens do dia a dia com conforto.';
+
+  @override
+  String get transportTypeXlVanDescription =>
+      'Mais espaço para grupos ou bagagem.';
+
+  @override
+  String get transportTypePremiumDescription =>
+      'Conforto extra e prioridade no serviço.';
+
+  @override
+  String transportTypeFallbackDescription(Object typeName) {
+    return '$typeName disponível para esta viagem.';
+  }
+
+  @override
+  String get transportTypeEmptyTitle => 'Ainda não há tipos disponíveis.';
+
+  @override
+  String get transportTypeEmptyDescription =>
+      'Vamos continuar com o modo standard.';
+
+  @override
+  String transportTypeFallbackContinueWith(Object typeName) {
+    return 'Vamos continuar com $typeName.';
+  }
+
+  @override
+  String get managerHomeTitle => 'Operações';
+
+  @override
+  String get managerHomeHeadline => 'Centro Operacional';
+
+  @override
+  String get managerHomeDescription =>
+      'Acesso rápido a suporte de viagens e gestão operacional de motoristas.';
+
+  @override
+  String get managerHomeModulesTitle => 'Módulos';
+
+  @override
+  String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
+
+  @override
+  String get managerHomeModuleTripsDescription =>
+      'Acompanhe viagens e execute ações de suporte.';
+
+  @override
+  String get managerHomeModuleSupportRequestsTitle => 'Pedidos de password';
+
+  @override
+  String get managerHomeModuleSupportRequestsDescription =>
+      'Resolva pedidos operacionais de recuperação de acesso.';
+
+  @override
+  String get managerHomeModuleDriversTitle => 'Motoristas';
+
+  @override
+  String get managerHomeModuleDriversDescription =>
+      'Gerir estado operacional e atribuições de viaturas.';
+
+  @override
+  String get managerHomeModuleReportsTitle => 'Relatórios';
+
+  @override
+  String get managerHomeModuleReportsDescription =>
+      'Consultar indicadores operacionais com filtros.';
+
+  @override
+  String get managerHomeModuleAuditTitle => 'Auditoria';
+
+  @override
+  String get managerHomeModuleAuditDescription =>
+      'Consultar ações administrativas auditáveis.';
+
+  @override
+  String get managerHomeModuleEventsTitle => 'Eventos';
+
+  @override
+  String get managerHomeModuleEventsDescription =>
+      'Gerir alertas e eventos operacionais.';
+
+  @override
+  String get managerTripsTitle => 'Viagens Operacionais';
+
+  @override
+  String get managerTripsFilterOpen => 'Em curso';
+
+  @override
+  String get managerTripsFilterFinalized => 'Finalizadas';
+
+  @override
+  String get managerTripsFilterCancelled => 'Canceladas';
+
+  @override
+  String get managerTripsEmptyState =>
+      'Sem viagens operacionais para apresentar.';
+
+  @override
+  String get managerTripsLoadError =>
+      'Não foi possível carregar as viagens operacionais.';
+
+  @override
+  String get managerTripSupportStatusLabel => 'Estado suporte';
+
+  @override
+  String get managerTripNoteLabel => 'Nota';
+
+  @override
+  String get managerTripReasonLabel => 'Motivo';
+
+  @override
+  String get managerTripTechnicalCodeLabel => 'Código técnico';
+
+  @override
+  String get managerTripUnfulfilledReasonUnavailable => 'Indisponível.';
+
+  @override
+  String managerTripUnfulfilledNoLocationsWithinKm(Object km) {
+    return 'Sem localizações de motoristas num raio de $km km.';
+  }
+
+  @override
+  String managerTripUnfulfilledNoAvailableNearPickupWithinKm(Object km) {
+    return 'Sem motoristas disponíveis perto da recolha num raio de $km km.';
+  }
+
+  @override
+  String get managerTripUnfulfilledPickupMissing =>
+      'Ponto de recolha inválido ou em falta.';
+
+  @override
+  String get managerTripUnfulfilledDestinationMissing =>
+      'Destino inválido ou em falta.';
+
+  @override
+  String get managerTripUnfulfilledNoAvailableDriversStatus =>
+      'Não existem motoristas disponíveis neste momento.';
+
+  @override
+  String get managerTripUnfulfilledNoVehicleAssignmentForNearbyDrivers =>
+      'Os motoristas próximos não têm viatura atribuída.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversBusy =>
+      'Os motoristas próximos estão ocupados.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversReservationConflict =>
+      'Os motoristas próximos têm conflito com reservas.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversReservedInBatch =>
+      'Os motoristas próximos ficaram reservados noutra atribuição.';
+
+  @override
+  String get managerTripUnfulfilledNoAssignableCandidate =>
+      'Não foi possível atribuir motorista e viatura elegíveis.';
+
+  @override
+  String get managerTripUnfulfilledNoEligibleCandidates =>
+      'Não foram encontrados candidatos elegíveis para atribuição.';
+
+  @override
+  String get managerTripUnfulfilledDriverTimeout =>
+      'O motorista atribuído não aceitou dentro do tempo limite.';
+
+  @override
+  String get managerTripUnfulfilledReasonUnknown =>
+      'Sem motorista disponível (motivo operacional não mapeado).';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -7710,4 +8195,489 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get retryAction => 'Tentar novamente';
+
+  @override
+  String get clientTripsLoadingTitle => 'A carregar histórico';
+
+  @override
+  String get clientTripsLoadingMessage =>
+      'A preparar as suas viagens mais recentes.';
+
+  @override
+  String get clientTripsEmptyAction => 'Pedir viagem';
+
+  @override
+  String get clientTripsLoadingMoreMessage => 'A carregar mais viagens...';
+
+  @override
+  String get clientTripsMissingClientError =>
+      'Não foi possível obter o cliente autenticado.';
+
+  @override
+  String get clientTripsLoadError => 'Não foi possível carregar as viagens.';
+
+  @override
+  String get commonEditAction => 'Editar';
+
+  @override
+  String get commonCancelAction => 'Cancelar';
+
+  @override
+  String get reservationStatusScheduled => 'Agendada';
+
+  @override
+  String get reservationStatusPending => 'Pendente';
+
+  @override
+  String get reservationStatusConfirmed => 'Confirmada';
+
+  @override
+  String get reservationStatusCancelled => 'Cancelada';
+
+  @override
+  String get reservationStatusFailed => 'Falhada';
+
+  @override
+  String get reservationStatusCompleted => 'Concluída';
+
+  @override
+  String get weekdayMondayShort => 'Seg';
+
+  @override
+  String get weekdayTuesdayShort => 'Ter';
+
+  @override
+  String get weekdayWednesdayShort => 'Qua';
+
+  @override
+  String get weekdayThursdayShort => 'Qui';
+
+  @override
+  String get weekdayFridayShort => 'Sex';
+
+  @override
+  String get weekdaySaturdayShort => 'Sáb';
+
+  @override
+  String get weekdaySundayShort => 'Dom';
+
+  @override
+  String get weekdayMondayLong => 'Segunda';
+
+  @override
+  String get weekdayTuesdayLong => 'Terça';
+
+  @override
+  String get weekdayWednesdayLong => 'Quarta';
+
+  @override
+  String get weekdayThursdayLong => 'Quinta';
+
+  @override
+  String get weekdayFridayLong => 'Sexta';
+
+  @override
+  String get weekdaySaturdayLong => 'Sábado';
+
+  @override
+  String get weekdaySundayLong => 'Domingo';
+
+  @override
+  String get clientReservationsTitle => 'Reservas';
+
+  @override
+  String get clientReservationsCreateAction => 'Criar reserva';
+
+  @override
+  String get clientReservationsMissingClientError =>
+      'Não foi possível obter o cliente autenticado.';
+
+  @override
+  String get clientReservationsAccessDeniedError =>
+      'Não tem permissões para ver as reservas. Contacte o suporte.';
+
+  @override
+  String get clientReservationsLoadError =>
+      'Não foi possível carregar as reservas.';
+
+  @override
+  String get clientReservationsCancelSeriesTitle =>
+      'Cancelar série recorrente?';
+
+  @override
+  String get clientReservationsCancelSingleTitle => 'Cancelar reserva?';
+
+  @override
+  String get clientReservationsCancelSeriesDescription =>
+      'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.';
+
+  @override
+  String get clientReservationsCancelSingleDescription =>
+      'A reserva será cancelada e ficará no histórico.';
+
+  @override
+  String get clientReservationsKeepAction => 'Manter';
+
+  @override
+  String get clientReservationsCancelSeriesAction => 'Cancelar série';
+
+  @override
+  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
+
+  @override
+  String get clientReservationsSeriesCancelled => 'Série recorrente cancelada.';
+
+  @override
+  String get clientReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get clientReservationsTransportLabel => 'Transporte';
+
+  @override
+  String get clientReservationsSeriesLabel => 'Série';
+
+  @override
+  String get clientReservationsEmptyTitle => 'Ainda não há reservas.';
+
+  @override
+  String get clientReservationsEmptyDescription =>
+      'Agenda uma viagem para planear o teu dia.';
+
+  @override
+  String get clientReservationFormEditTitle => 'Editar reserva';
+
+  @override
+  String get clientReservationFormCreateTitle => 'Nova reserva';
+
+  @override
+  String get clientReservationFormDetailsSection => 'Detalhes';
+
+  @override
+  String get clientReservationFormDateTimeLabel => 'Data e hora';
+
+  @override
+  String get clientReservationFormPickupPlaceholder => 'Selecionar recolha';
+
+  @override
+  String get clientReservationFormDestinationPlaceholder =>
+      'Selecionar destino';
+
+  @override
+  String get clientReservationFormTransportPlaceholder => 'Selecionar tipo';
+
+  @override
+  String get clientReservationFormRecurrenceSection => 'Recorrência';
+
+  @override
+  String get clientReservationFormRecurringToggleTitle =>
+      'Repetir semanalmente';
+
+  @override
+  String get clientReservationFormRecurringEditingDescription =>
+      'Série ativa. Para remover, usa a ação de cancelar série.';
+
+  @override
+  String get clientReservationFormRecurringDescription =>
+      'Cria uma série de reservas para os próximos dias.';
+
+  @override
+  String get clientReservationFormSeriesNameLabel => 'Nome da série';
+
+  @override
+  String get clientReservationFormSeriesNameHint => 'Ex.: Fisioterapia';
+
+  @override
+  String get clientReservationFormSeriesNameRequiredError =>
+      'Introduza o nome da série.';
+
+  @override
+  String get clientReservationFormSeriesNameMinError =>
+      'Introduza pelo menos 2 caracteres.';
+
+  @override
+  String get clientReservationFormSeriesNameMaxError =>
+      'Introduza no máximo 80 caracteres.';
+
+  @override
+  String get clientReservationFormWeekdaysLabel => 'Dias da semana';
+
+  @override
+  String get clientReservationFormSeriesEndDateLabel => 'Data de fim da série';
+
+  @override
+  String get clientReservationFormReminderOffsetsLabel =>
+      'Lembretes antes da reserva';
+
+  @override
+  String clientReservationFormReminderOffsetLabel(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get clientReservationFormReminderLegacyWarning =>
+      'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.';
+
+  @override
+  String clientReservationFormReminderLegacyChipLabel(int minutes) {
+    return '$minutes min (fora da política)';
+  }
+
+  @override
+  String get clientReservationFormNotifyAtStartTitle => 'Notificar no início';
+
+  @override
+  String get clientReservationFormNotifyAtStartDescription =>
+      'Envia também um lembrete no momento da reserva.';
+
+  @override
+  String clientReservationFormTimeZoneLabel(Object timeZone) {
+    return 'Timezone: $timeZone';
+  }
+
+  @override
+  String get clientReservationFormMissingDataError =>
+      'Preenche todos os campos para continuar.';
+
+  @override
+  String get clientReservationFormSaveAction => 'Guardar alterações';
+
+  @override
+  String get clientReservationFormCreateAction => 'Agendar reserva';
+
+  @override
+  String get clientReservationFormUpdateSuccess => 'Reserva atualizada.';
+
+  @override
+  String get clientReservationFormCreateSuccess => 'Reserva criada.';
+
+  @override
+  String get clientReservationFormCreateFallbackError =>
+      'Não foi possível criar a reserva.';
+
+  @override
+  String get clientReservationFormSubmitFailed =>
+      'Não foi possível concluir a reserva.';
+
+  @override
+  String get placeSelectionLoadingDetails => 'A obter detalhes do local...';
+
+  @override
+  String get placeSelectionPickupPermissionRationale =>
+      'Precisamos da localização para sugerir a recolha. Escreve a morada manualmente.';
+
+  @override
+  String get placeSelectionCurrentLocationError =>
+      'Não foi possível obter a localização atual.';
+
+  @override
+  String get placeSelectionPickupSuggestionsError =>
+      'Não foi possível obter sugestões de recolha.';
+
+  @override
+  String get placeSelectionPickupSelectedPlaceError =>
+      'Não foi possível obter a recolha selecionada.';
+
+  @override
+  String get placeSelectionPickupMapUpdateError =>
+      'Não foi possível atualizar a recolha no mapa.';
+
+  @override
+  String get placeSelectionDestinationSuggestionsError =>
+      'Não foi possível obter sugestões de destino.';
+
+  @override
+  String get placeSelectionDestinationSelectedPlaceError =>
+      'Não foi possível obter o destino selecionado.';
+
+  @override
+  String get placeSelectionDestinationMapUpdateError =>
+      'Não foi possível atualizar o destino no mapa.';
+
+  @override
+  String get clientReservationTransportSelectionTitle =>
+      'Escolhe o tipo de transporte';
+
+  @override
+  String get clientReservationTransportSelectionDescription =>
+      'Seleciona o tipo para a reserva agendada.';
+
+  @override
+  String get clientReservationTransportContinue => 'Confirmar';
+
+  @override
+  String get transportTypeLoadFailed =>
+      'Não foi possível carregar tipos de transporte.';
+
+  @override
+  String get transportTypeStandardDescription =>
+      'Viagens do dia a dia com conforto.';
+
+  @override
+  String get transportTypeXlVanDescription =>
+      'Mais espaço para grupos ou bagagem.';
+
+  @override
+  String get transportTypePremiumDescription =>
+      'Conforto extra e prioridade no serviço.';
+
+  @override
+  String transportTypeFallbackDescription(Object typeName) {
+    return '$typeName disponível para esta viagem.';
+  }
+
+  @override
+  String get transportTypeEmptyTitle => 'Ainda não há tipos disponíveis.';
+
+  @override
+  String get transportTypeEmptyDescription =>
+      'Vamos continuar com o modo standard.';
+
+  @override
+  String transportTypeFallbackContinueWith(Object typeName) {
+    return 'Vamos continuar com $typeName.';
+  }
+
+  @override
+  String get managerHomeTitle => 'Operações';
+
+  @override
+  String get managerHomeHeadline => 'Centro Operacional';
+
+  @override
+  String get managerHomeDescription =>
+      'Acesso rápido a suporte de viagens e gestão operacional de motoristas.';
+
+  @override
+  String get managerHomeModulesTitle => 'Módulos';
+
+  @override
+  String get managerHomeModuleTripsTitle => 'Viagens Operacionais';
+
+  @override
+  String get managerHomeModuleTripsDescription =>
+      'Acompanhe viagens e execute ações de suporte.';
+
+  @override
+  String get managerHomeModuleSupportRequestsTitle => 'Pedidos de password';
+
+  @override
+  String get managerHomeModuleSupportRequestsDescription =>
+      'Resolva pedidos operacionais de recuperação de acesso.';
+
+  @override
+  String get managerHomeModuleDriversTitle => 'Motoristas';
+
+  @override
+  String get managerHomeModuleDriversDescription =>
+      'Gerir estado operacional e atribuições de viaturas.';
+
+  @override
+  String get managerHomeModuleReportsTitle => 'Relatórios';
+
+  @override
+  String get managerHomeModuleReportsDescription =>
+      'Consultar indicadores operacionais com filtros.';
+
+  @override
+  String get managerHomeModuleAuditTitle => 'Auditoria';
+
+  @override
+  String get managerHomeModuleAuditDescription =>
+      'Consultar ações administrativas auditáveis.';
+
+  @override
+  String get managerHomeModuleEventsTitle => 'Eventos';
+
+  @override
+  String get managerHomeModuleEventsDescription =>
+      'Gerir alertas e eventos operacionais.';
+
+  @override
+  String get managerTripsTitle => 'Viagens Operacionais';
+
+  @override
+  String get managerTripsFilterOpen => 'Em curso';
+
+  @override
+  String get managerTripsFilterFinalized => 'Finalizadas';
+
+  @override
+  String get managerTripsFilterCancelled => 'Canceladas';
+
+  @override
+  String get managerTripsEmptyState =>
+      'Sem viagens operacionais para apresentar.';
+
+  @override
+  String get managerTripsLoadError =>
+      'Não foi possível carregar as viagens operacionais.';
+
+  @override
+  String get managerTripSupportStatusLabel => 'Estado suporte';
+
+  @override
+  String get managerTripNoteLabel => 'Nota';
+
+  @override
+  String get managerTripReasonLabel => 'Motivo';
+
+  @override
+  String get managerTripTechnicalCodeLabel => 'Código técnico';
+
+  @override
+  String get managerTripUnfulfilledReasonUnavailable => 'Indisponível.';
+
+  @override
+  String managerTripUnfulfilledNoLocationsWithinKm(Object km) {
+    return 'Sem localizações de motoristas num raio de $km km.';
+  }
+
+  @override
+  String managerTripUnfulfilledNoAvailableNearPickupWithinKm(Object km) {
+    return 'Sem motoristas disponíveis perto da recolha num raio de $km km.';
+  }
+
+  @override
+  String get managerTripUnfulfilledPickupMissing =>
+      'Ponto de recolha inválido ou em falta.';
+
+  @override
+  String get managerTripUnfulfilledDestinationMissing =>
+      'Destino inválido ou em falta.';
+
+  @override
+  String get managerTripUnfulfilledNoAvailableDriversStatus =>
+      'Não existem motoristas disponíveis neste momento.';
+
+  @override
+  String get managerTripUnfulfilledNoVehicleAssignmentForNearbyDrivers =>
+      'Os motoristas próximos não têm viatura atribuída.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversBusy =>
+      'Os motoristas próximos estão ocupados.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversReservationConflict =>
+      'Os motoristas próximos têm conflito com reservas.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversReservedInBatch =>
+      'Os motoristas próximos ficaram reservados noutra atribuição.';
+
+  @override
+  String get managerTripUnfulfilledNoAssignableCandidate =>
+      'Não foi possível atribuir motorista e viatura elegíveis.';
+
+  @override
+  String get managerTripUnfulfilledNoEligibleCandidates =>
+      'Não foram encontrados candidatos elegíveis para atribuição.';
+
+  @override
+  String get managerTripUnfulfilledDriverTimeout =>
+      'O motorista atribuído não aceitou dentro do tempo limite.';
+
+  @override
+  String get managerTripUnfulfilledReasonUnknown =>
+      'Sem motorista disponível (motivo operacional não mapeado).';
 }

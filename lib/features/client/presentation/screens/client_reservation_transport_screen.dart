@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transport_type.dart';
 import '../providers/reservation_draft_provider.dart';
 import '../providers/transport_step_provider.dart';
@@ -63,12 +64,13 @@ class _ClientReservationTransportScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(transportStepProvider);
     final draft = ref.watch(reservationDraftProvider);
     final canProceed = (state.selectedType ?? draft?.transportType) != null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tipo de transporte'),
+        title: Text(l10n.clientTripTransportTitle),
       ),
       body: TransportTypeSelectionView(
         state: state,
@@ -77,9 +79,9 @@ class _ClientReservationTransportScreenState
           ref.read(transportStepProvider.notifier).selectType(type);
         },
         onContinue: canProceed ? () => Navigator.of(context).pop() : null,
-        title: 'Escolhe o tipo de transporte',
-        description: 'Seleciona o tipo para a reserva agendada.',
-        continueLabel: 'Confirmar',
+        title: l10n.clientReservationTransportSelectionTitle,
+        description: l10n.clientReservationTransportSelectionDescription,
+        continueLabel: l10n.clientReservationTransportContinue,
       ),
     );
   }

@@ -10,6 +10,8 @@
 - Perfil de utilizador inclui preferência opcional `uiCurrency` (`CVE`/`EUR`/`USD`), com default funcional em `CVE`.
 - Preferência de idioma da app é local (dispositivo), com suporte explícito a `en`, `pt_PT` e `es`.
   Sem override local, a app segue o idioma preferido do dispositivo; se não suportado, fallback fixo `pt_PT`.
+- Mudança de idioma aplica-se a copy owned pela app (UI, estados vazios/loading/error, tooltips e labels operacionais).
+  Conteúdo criado por utilizadores, administradores ou vindo já persistido no backend é apresentado como foi guardado e não é traduzido automaticamente.
 
 ## Matriz de papéis e permissões
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
@@ -32,6 +34,7 @@
 - Firestore Rules aplicam autorização por papel e ownership.
 - Self-update de `users/{uid}` é restrito por allowlist a `uiCurrency` e `updatedAt` (sem edição de outros campos por write direto do próprio utilizador).
 - Idioma não é persistido em `users/{uid}` nesta fase (apenas storage local), preservando a política de allowlist atual.
+- Presentation state não deve persistir strings localizadas; providers/controllers expõem códigos/estados tipados e a tradução final acontece nos widgets.
 - Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
 - Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.

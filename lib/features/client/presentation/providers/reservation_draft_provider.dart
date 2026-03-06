@@ -11,7 +11,7 @@ import '../../../trips/domain/entities/trip_transport_type.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/transport_type.dart';
 
-const _defaultRecurringSeriesName = 'Reserva recorrente';
+const _defaultRecurringSeriesName = '';
 const _defaultRecurringTimeZone = 'Europe/Lisbon';
 const _defaultRecurringDurationDays = 90;
 const _defaultReminderOffsets = <int>[

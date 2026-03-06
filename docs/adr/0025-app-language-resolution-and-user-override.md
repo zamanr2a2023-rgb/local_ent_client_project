@@ -31,6 +31,11 @@ Preferência do utilizador:
 - ação explícita para repor “idioma do dispositivo” (limpa override);
 - sem persistência em `users/{uid}` nesta fase.
 
+Contratos de apresentação:
+- copy owned pela app é resolvida em `AppLocalizations` dentro de widgets/presenters de Presentation;
+- providers/controllers não guardam mensagens localizadas em estado, apenas códigos/estados tipados;
+- conteúdo authored e persistido (por utilizador/admin/backend) é mostrado como foi guardado e não é traduzido pela troca de idioma.
+
 Integrações externas:
 - centralizar mapeamento BCP-47 para APIs com output estrito:
   - `en`
@@ -43,11 +48,15 @@ Integrações externas:
 - Fallback determinístico e previsível para `pt_PT`.
 - Alinhamento entre UI locale e idioma enviado para serviços de mapas.
 - Redução de drift por remoção de hardcodes de locale.
+- Locale reativo em erro/loading/empty states sem precisar de reload de providers.
 
 ### Custos / trade-offs
 - Preferência de idioma não sincroniza entre dispositivos (decisão intencional desta release).
 - `app_pt.arb` é mantido como alias temporário para segurança de transição.
 - Introduz gate adicional de CI para garantir paridade de chaves/placeholders nos ARBs.
+- Introduz guard rails adicionais para superfícies auditadas:
+  - deteção de copy hardcoded em Presentation;
+  - deteção de valores `en`/`es` ainda iguais ao `pt_PT` nas keys auditadas.
 
 ## Implementação
 - Controller e persistência local:
@@ -63,6 +72,8 @@ Integrações externas:
   - `lib/app/presentation/screens/settings_screen.dart`
 - Gate de paridade l10n:
   - `scripts/check_l10n_parity.dart`
+  - `scripts/check_presentation_copy_guard.dart`
+  - `scripts/check_untranslated_l10n_values.dart`
   - `.github/workflows/quality-gates.yml`
 
 ## Fora de escopo

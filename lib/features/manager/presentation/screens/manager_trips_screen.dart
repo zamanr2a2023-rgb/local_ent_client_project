@@ -28,13 +28,14 @@ class ManagerTripsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final tripsState = ref.watch(managerOperationalTripsProvider);
     final controller = ref.read(managerOperationalTripsProvider.notifier);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Viagens Operacionais'),
-        actions: const [SettingsActionButton(tooltip: 'Definições')],
+        title: Text(l10n.managerTripsTitle),
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
         child: _buildBody(
@@ -58,8 +59,11 @@ class ManagerTripsScreen extends ConsumerWidget {
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (state.errorMessage != null) {
-      return _ErrorTripsState(onRetry: () => onRefresh());
+    if (state.failure != null) {
+      return _ErrorTripsState(
+        failure: state.failure!,
+        onRetry: () => onRefresh(),
+      );
     }
     if (state.trips.isEmpty) {
       return const _EmptyTripsState();
@@ -122,22 +126,22 @@ class _ManagerFiltersSection extends StatelessWidget {
       quickChips: <FilterBarChipOption<Object>>[
         FilterBarChipOption<Object>(
           value: 'all',
-          label: 'Todas',
+          label: l10n.listFiltersScopeAll,
           isSelected: state.status == OperationalTripStatusFilter.all,
         ),
         FilterBarChipOption<Object>(
           value: 'open',
-          label: 'Em curso',
+          label: l10n.managerTripsFilterOpen,
           isSelected: state.status == OperationalTripStatusFilter.open,
         ),
         FilterBarChipOption<Object>(
           value: 'finalized',
-          label: 'Finalizadas',
+          label: l10n.managerTripsFilterFinalized,
           isSelected: state.status == OperationalTripStatusFilter.finalized,
         ),
         FilterBarChipOption<Object>(
           value: 'cancelled',
-          label: 'Canceladas',
+          label: l10n.managerTripsFilterCancelled,
           isSelected: state.status == OperationalTripStatusFilter.cancelled,
         ),
       ],
@@ -327,7 +331,7 @@ class _TripCard extends StatelessWidget {
       logContext: 'ManagerTripsScreen',
     );
     final unfulfilledReason = trip.state == TripState.noDriversAvailable
-        ? _reasonPresenter.present(trip.unfulfilledReason)
+        ? _reasonPresenter.present(l10n, trip.unfulfilledReason)
         : null;
     final routeTitle = _identityFormatter.tripTitle(
       pickupAddress: trip.pickup.address,
@@ -401,7 +405,7 @@ class _TripCard extends StatelessWidget {
               if ((trip.supportStatus ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Estado suporte: $supportStatusLabel',
+                  '${l10n.managerTripSupportStatusLabel}: $supportStatusLabel',
                   style: AppTypography.bodySmall,
                 ),
               ],
@@ -415,7 +419,7 @@ class _TripCard extends StatelessWidget {
               if ((trip.supportNote ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.s4),
                 Text(
-                  'Nota: ${trip.supportNote}',
+                  '${l10n.managerTripNoteLabel}: ${trip.supportNote}',
                   style: AppTypography.bodySmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -424,13 +428,14 @@ class _TripCard extends StatelessWidget {
               if (unfulfilledReason != null) ...[
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  'Motivo: ${unfulfilledReason.label}',
+                  '${l10n.managerTripReasonLabel}: ${unfulfilledReason.label}',
                   style: AppTypography.bodySmall,
                 ),
                 if (unfulfilledReason.hasTechnicalCode) ...[
                   const SizedBox(height: AppSpacing.s4),
                   Text(
-                    'Código técnico: ${unfulfilledReason.technicalCode}',
+                    '${l10n.managerTripTechnicalCodeLabel}: '
+                    '${unfulfilledReason.technicalCode}',
                     style: AppTypography.bodySmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -488,11 +493,11 @@ class _EmptyTripsState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.s24),
+        padding: const EdgeInsets.all(AppSpacing.s24),
         child: Text(
-          'Sem viagens operacionais para apresentar.',
+          AppLocalizations.of(context).managerTripsEmptyState,
           style: AppTypography.body,
           textAlign: TextAlign.center,
         ),
@@ -502,27 +507,35 @@ class _EmptyTripsState extends StatelessWidget {
 }
 
 class _ErrorTripsState extends StatelessWidget {
-  const _ErrorTripsState({required this.onRetry});
+  const _ErrorTripsState({
+    required this.failure,
+    required this.onRetry,
+  });
 
+  final ManagerOperationalTripsFailure failure;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final message = switch (failure) {
+      ManagerOperationalTripsFailure.loadFailed => l10n.managerTripsLoadError,
+    };
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Não foi possível carregar as viagens operacionais.',
+            Text(
+              message,
               style: AppTypography.body,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.s16),
             FilledButton(
               onPressed: onRetry,
-              child: const Text('Tentar novamente'),
+              child: Text(l10n.retryAction),
             ),
           ],
         ),

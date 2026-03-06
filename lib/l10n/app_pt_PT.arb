@@ -1472,5 +1472,182 @@
   "managerPermissionManageEvents": "Gerir eventos",
   "managerPermissionAssignVehicleToDriver": "Atribuir viatura",
   "managerPermissionEditDriverStatus": "Editar estado do motorista",
-  "retryAction": "Tentar novamente"
+  "retryAction": "Tentar novamente",
+  "clientTripsLoadingTitle": "A carregar histórico",
+  "clientTripsLoadingMessage": "A preparar as suas viagens mais recentes.",
+  "clientTripsEmptyAction": "Pedir viagem",
+  "clientTripsLoadingMoreMessage": "A carregar mais viagens...",
+  "clientTripsMissingClientError": "Não foi possível obter o cliente autenticado.",
+  "clientTripsLoadError": "Não foi possível carregar as viagens.",
+  "commonEditAction": "Editar",
+  "commonCancelAction": "Cancelar",
+  "reservationStatusScheduled": "Agendada",
+  "reservationStatusPending": "Pendente",
+  "reservationStatusConfirmed": "Confirmada",
+  "reservationStatusCancelled": "Cancelada",
+  "reservationStatusFailed": "Falhada",
+  "reservationStatusCompleted": "Concluída",
+  "weekdayMondayShort": "Seg",
+  "weekdayTuesdayShort": "Ter",
+  "weekdayWednesdayShort": "Qua",
+  "weekdayThursdayShort": "Qui",
+  "weekdayFridayShort": "Sex",
+  "weekdaySaturdayShort": "Sáb",
+  "weekdaySundayShort": "Dom",
+  "weekdayMondayLong": "Segunda",
+  "weekdayTuesdayLong": "Terça",
+  "weekdayWednesdayLong": "Quarta",
+  "weekdayThursdayLong": "Quinta",
+  "weekdayFridayLong": "Sexta",
+  "weekdaySaturdayLong": "Sábado",
+  "weekdaySundayLong": "Domingo",
+  "clientReservationsTitle": "Reservas",
+  "clientReservationsCreateAction": "Criar reserva",
+  "clientReservationsMissingClientError": "Não foi possível obter o cliente autenticado.",
+  "clientReservationsAccessDeniedError": "Não tem permissões para ver as reservas. Contacte o suporte.",
+  "clientReservationsLoadError": "Não foi possível carregar as reservas.",
+  "clientReservationsCancelSeriesTitle": "Cancelar série recorrente?",
+  "clientReservationsCancelSingleTitle": "Cancelar reserva?",
+  "clientReservationsCancelSeriesDescription": "As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.",
+  "clientReservationsCancelSingleDescription": "A reserva será cancelada e ficará no histórico.",
+  "clientReservationsKeepAction": "Manter",
+  "clientReservationsCancelSeriesAction": "Cancelar série",
+  "clientReservationsCancelReservationAction": "Cancelar reserva",
+  "clientReservationsSeriesCancelled": "Série recorrente cancelada.",
+  "clientReservationsCancelled": "Reserva cancelada.",
+  "clientReservationsTransportLabel": "Transporte",
+  "clientReservationsSeriesLabel": "Série",
+  "clientReservationsEmptyTitle": "Ainda não há reservas.",
+  "clientReservationsEmptyDescription": "Agenda uma viagem para planear o teu dia.",
+  "clientReservationFormEditTitle": "Editar reserva",
+  "clientReservationFormCreateTitle": "Nova reserva",
+  "clientReservationFormDetailsSection": "Detalhes",
+  "clientReservationFormDateTimeLabel": "Data e hora",
+  "clientReservationFormPickupPlaceholder": "Selecionar recolha",
+  "clientReservationFormDestinationPlaceholder": "Selecionar destino",
+  "clientReservationFormTransportPlaceholder": "Selecionar tipo",
+  "clientReservationFormRecurrenceSection": "Recorrência",
+  "clientReservationFormRecurringToggleTitle": "Repetir semanalmente",
+  "clientReservationFormRecurringEditingDescription": "Série ativa. Para remover, usa a ação de cancelar série.",
+  "clientReservationFormRecurringDescription": "Cria uma série de reservas para os próximos dias.",
+  "clientReservationFormSeriesNameLabel": "Nome da série",
+  "clientReservationFormSeriesNameHint": "Ex.: Fisioterapia",
+  "clientReservationFormSeriesNameRequiredError": "Introduza o nome da série.",
+  "clientReservationFormSeriesNameMinError": "Introduza pelo menos 2 caracteres.",
+  "clientReservationFormSeriesNameMaxError": "Introduza no máximo 80 caracteres.",
+  "clientReservationFormWeekdaysLabel": "Dias da semana",
+  "clientReservationFormSeriesEndDateLabel": "Data de fim da série",
+  "clientReservationFormReminderOffsetsLabel": "Lembretes antes da reserva",
+  "clientReservationFormReminderOffsetLabel": "{minutes} min",
+  "clientReservationFormReminderLegacyWarning": "Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.",
+  "clientReservationFormReminderLegacyChipLabel": "{minutes} min (fora da política)",
+  "clientReservationFormNotifyAtStartTitle": "Notificar no início",
+  "clientReservationFormNotifyAtStartDescription": "Envia também um lembrete no momento da reserva.",
+  "clientReservationFormTimeZoneLabel": "Timezone: {timeZone}",
+  "clientReservationFormMissingDataError": "Preenche todos os campos para continuar.",
+  "clientReservationFormSaveAction": "Guardar alterações",
+  "clientReservationFormCreateAction": "Agendar reserva",
+  "clientReservationFormUpdateSuccess": "Reserva atualizada.",
+  "clientReservationFormCreateSuccess": "Reserva criada.",
+  "clientReservationFormCreateFallbackError": "Não foi possível criar a reserva.",
+  "clientReservationFormSubmitFailed": "Não foi possível concluir a reserva.",
+  "placeSelectionLoadingDetails": "A obter detalhes do local...",
+  "placeSelectionPickupPermissionRationale": "Precisamos da localização para sugerir a recolha. Escreve a morada manualmente.",
+  "placeSelectionCurrentLocationError": "Não foi possível obter a localização atual.",
+  "placeSelectionPickupSuggestionsError": "Não foi possível obter sugestões de recolha.",
+  "placeSelectionPickupSelectedPlaceError": "Não foi possível obter a recolha selecionada.",
+  "placeSelectionPickupMapUpdateError": "Não foi possível atualizar a recolha no mapa.",
+  "placeSelectionDestinationSuggestionsError": "Não foi possível obter sugestões de destino.",
+  "placeSelectionDestinationSelectedPlaceError": "Não foi possível obter o destino selecionado.",
+  "placeSelectionDestinationMapUpdateError": "Não foi possível atualizar o destino no mapa.",
+  "clientReservationTransportSelectionTitle": "Escolhe o tipo de transporte",
+  "clientReservationTransportSelectionDescription": "Seleciona o tipo para a reserva agendada.",
+  "clientReservationTransportContinue": "Confirmar",
+  "transportTypeLoadFailed": "Não foi possível carregar tipos de transporte.",
+  "transportTypeStandardDescription": "Viagens do dia a dia com conforto.",
+  "transportTypeXlVanDescription": "Mais espaço para grupos ou bagagem.",
+  "transportTypePremiumDescription": "Conforto extra e prioridade no serviço.",
+  "transportTypeFallbackDescription": "{typeName} disponível para esta viagem.",
+  "transportTypeEmptyTitle": "Ainda não há tipos disponíveis.",
+  "transportTypeEmptyDescription": "Vamos continuar com o modo standard.",
+  "transportTypeFallbackContinueWith": "Vamos continuar com {typeName}.",
+  "managerHomeTitle": "Operações",
+  "managerHomeHeadline": "Centro Operacional",
+  "managerHomeDescription": "Acesso rápido a suporte de viagens e gestão operacional de motoristas.",
+  "managerHomeModulesTitle": "Módulos",
+  "managerHomeModuleTripsTitle": "Viagens Operacionais",
+  "managerHomeModuleTripsDescription": "Acompanhe viagens e execute ações de suporte.",
+  "managerHomeModuleSupportRequestsTitle": "Pedidos de password",
+  "managerHomeModuleSupportRequestsDescription": "Resolva pedidos operacionais de recuperação de acesso.",
+  "managerHomeModuleDriversTitle": "Motoristas",
+  "managerHomeModuleDriversDescription": "Gerir estado operacional e atribuições de viaturas.",
+  "managerHomeModuleReportsTitle": "Relatórios",
+  "managerHomeModuleReportsDescription": "Consultar indicadores operacionais com filtros.",
+  "managerHomeModuleAuditTitle": "Auditoria",
+  "managerHomeModuleAuditDescription": "Consultar ações administrativas auditáveis.",
+  "managerHomeModuleEventsTitle": "Eventos",
+  "managerHomeModuleEventsDescription": "Gerir alertas e eventos operacionais.",
+  "managerTripsTitle": "Viagens Operacionais",
+  "managerTripsFilterOpen": "Em curso",
+  "managerTripsFilterFinalized": "Finalizadas",
+  "managerTripsFilterCancelled": "Canceladas",
+  "managerTripsEmptyState": "Sem viagens operacionais para apresentar.",
+  "managerTripsLoadError": "Não foi possível carregar as viagens operacionais.",
+  "managerTripSupportStatusLabel": "Estado suporte",
+  "managerTripNoteLabel": "Nota",
+  "managerTripReasonLabel": "Motivo",
+  "managerTripTechnicalCodeLabel": "Código técnico",
+  "managerTripUnfulfilledReasonUnavailable": "Indisponível.",
+  "managerTripUnfulfilledNoLocationsWithinKm": "Sem localizações de motoristas num raio de {km} km.",
+  "managerTripUnfulfilledNoAvailableNearPickupWithinKm": "Sem motoristas disponíveis perto da recolha num raio de {km} km.",
+  "managerTripUnfulfilledPickupMissing": "Ponto de recolha inválido ou em falta.",
+  "managerTripUnfulfilledDestinationMissing": "Destino inválido ou em falta.",
+  "managerTripUnfulfilledNoAvailableDriversStatus": "Não existem motoristas disponíveis neste momento.",
+  "managerTripUnfulfilledNoVehicleAssignmentForNearbyDrivers": "Os motoristas próximos não têm viatura atribuída.",
+  "managerTripUnfulfilledNearbyDriversBusy": "Os motoristas próximos estão ocupados.",
+  "managerTripUnfulfilledNearbyDriversReservationConflict": "Os motoristas próximos têm conflito com reservas.",
+  "managerTripUnfulfilledNearbyDriversReservedInBatch": "Os motoristas próximos ficaram reservados noutra atribuição.",
+  "managerTripUnfulfilledNoAssignableCandidate": "Não foi possível atribuir motorista e viatura elegíveis.",
+  "managerTripUnfulfilledNoEligibleCandidates": "Não foram encontrados candidatos elegíveis para atribuição.",
+  "managerTripUnfulfilledDriverTimeout": "O motorista atribuído não aceitou dentro do tempo limite.",
+  "managerTripUnfulfilledReasonUnknown": "Sem motorista disponível (motivo operacional não mapeado).",
+  "@managerTripUnfulfilledNoLocationsWithinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "@managerTripUnfulfilledNoAvailableNearPickupWithinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "@clientReservationFormReminderOffsetLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@clientReservationFormReminderLegacyChipLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@clientReservationFormTimeZoneLabel": {
+    "placeholders": {
+      "timeZone": {}
+    }
+  },
+  "@transportTypeFallbackDescription": {
+    "placeholders": {
+      "typeName": {}
+    }
+  },
+  "@transportTypeFallbackContinueWith": {
+    "placeholders": {
+      "typeName": {}
+    }
+  }
 }

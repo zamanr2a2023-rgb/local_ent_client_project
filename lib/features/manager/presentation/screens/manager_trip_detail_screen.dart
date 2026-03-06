@@ -552,7 +552,7 @@ class _OperationalStatusSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final formatter = DateFormat.yMMMd(locale).add_Hm();
     final unfulfilledReason = trip.state == TripState.noDriversAvailable
-        ? _reasonPresenter.present(trip.unfulfilledReason)
+        ? _reasonPresenter.present(l10n, trip.unfulfilledReason)
         : null;
     final statusPresentation = _statusPresenter.present(
       l10n: l10n,

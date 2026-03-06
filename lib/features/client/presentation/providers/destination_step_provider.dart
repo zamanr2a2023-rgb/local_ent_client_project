@@ -14,6 +14,12 @@ import '../../domain/usecases/get_place_details.dart';
 import '../../domain/usecases/get_place_details_from_coordinates.dart';
 import '../../domain/usecases/get_place_suggestions.dart';
 
+enum DestinationStepFailure {
+  suggestionsFailed,
+  selectionFailed,
+  reverseGeocodeFailed,
+}
+
 class DestinationStepState {
   const DestinationStepState({
     required this.query,
@@ -24,7 +30,7 @@ class DestinationStepState {
     required this.suggestions,
     required this.recentDestinations,
     required this.selectedPlace,
-    required this.errorMessage,
+    required this.failure,
   });
 
   final String query;
@@ -35,7 +41,7 @@ class DestinationStepState {
   final List<PlaceSuggestion> suggestions;
   final List<PlaceDetails> recentDestinations;
   final PlaceDetails? selectedPlace;
-  final String? errorMessage;
+  final DestinationStepFailure? failure;
 
   bool get shouldShowRecentDestinations => query.trim().isEmpty;
 
@@ -49,7 +55,7 @@ class DestinationStepState {
     List<PlaceDetails>? recentDestinations,
     PlaceDetails? selectedPlace,
     bool clearSelectedPlace = false,
-    String? errorMessage,
+    DestinationStepFailure? failure,
   }) {
     return DestinationStepState(
       query: query ?? this.query,
@@ -64,7 +70,7 @@ class DestinationStepState {
       selectedPlace: clearSelectedPlace
           ? null
           : selectedPlace ?? this.selectedPlace,
-      errorMessage: errorMessage,
+      failure: failure,
     );
   }
 }
@@ -86,7 +92,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
           suggestions: <PlaceSuggestion>[],
           recentDestinations: <PlaceDetails>[],
           selectedPlace: null,
-          errorMessage: null,
+          failure: null,
         ),
       );
 
@@ -117,7 +123,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     );
     state = state.copyWith(
       isLoadingRecentDestinations: true,
-      errorMessage: null,
+      failure: null,
     );
     try {
       final recentDestinations = await _getRecentDestinations(
@@ -156,7 +162,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   Future<void> updateQuery(String query) async {
     state = state.copyWith(
       query: query,
-      errorMessage: null,
+      failure: null,
     );
     final trimmed = query.trim();
     _suggestionsDebounce?.cancel();
@@ -205,7 +211,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       );
       state = state.copyWith(
         isLoadingSuggestions: false,
-        errorMessage: 'Não foi possível obter sugestões de destino.',
+        failure: DestinationStepFailure.suggestionsFailed,
       );
     }
   }
@@ -213,7 +219,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   Future<void> selectSuggestion(PlaceSuggestion suggestion) async {
     state = state.copyWith(
       isLoadingDetails: true,
-      errorMessage: null,
+      failure: null,
       suggestions: <PlaceSuggestion>[],
     );
     developer.log(
@@ -234,7 +240,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       );
       state = state.copyWith(
         isLoadingDetails: false,
-        errorMessage: 'Não foi possível obter o destino selecionado.',
+        failure: DestinationStepFailure.selectionFailed,
       );
     }
   }
@@ -254,7 +260,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     final requestId = ++_reverseGeocodeRequestId;
     state = state.copyWith(
       isLoadingReverseGeocode: true,
-      errorMessage: null,
+      failure: null,
     );
     developer.log(
       'A atualizar morada do destino para ($latitude, $longitude).',
@@ -287,7 +293,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       );
       state = state.copyWith(
         isLoadingReverseGeocode: false,
-        errorMessage: 'Não foi possível atualizar o destino no mapa.',
+        failure: DestinationStepFailure.reverseGeocodeFailed,
       );
     }
   }
@@ -297,7 +303,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       selectedPlace: destination,
       query: destination.formattedAddress,
       suggestions: <PlaceSuggestion>[],
-      errorMessage: null,
+      failure: null,
     );
     developer.log(
       'Destino recente selecionado: ${destination.formattedAddress}.',
@@ -309,7 +315,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     state = state.copyWith(
       clearSelectedPlace: true,
       suggestions: <PlaceSuggestion>[],
-      errorMessage: null,
+      failure: null,
     );
     developer.log(
       'Seleção de destino reiniciada.',

@@ -28,8 +28,8 @@ class ManagerHomeShell extends ConsumerWidget {
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: const Text('Operações'),
-          actions: const [SettingsActionButton(tooltip: 'Definições')],
+          title: Text(l10n.managerHomeTitle),
+          actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
         ),
         body: SafeArea(
           child: Padding(
@@ -73,9 +73,9 @@ class ManagerHomeShell extends ConsumerWidget {
 
     final modules = <_ManagerModuleItem>[
       if (_hasPermission(permissionsState, ManagerPermission.viewTrips))
-        const _ManagerModuleItem(
-          title: 'Viagens Operacionais',
-          description: 'Acompanhe viagens e execute ações de suporte.',
+        _ManagerModuleItem(
+          title: l10n.managerHomeModuleTripsTitle,
+          description: l10n.managerHomeModuleTripsDescription,
           routeName: AppRoutes.managerTrips,
           icon: Icons.alt_route_outlined,
         ),
@@ -83,37 +83,37 @@ class ManagerHomeShell extends ConsumerWidget {
         permissionsState,
         ManagerPermission.viewSupportRequests,
       ))
-        const _ManagerModuleItem(
-          title: 'Pedidos de password',
-          description: 'Resolva pedidos operacionais de recuperação de acesso.',
+        _ManagerModuleItem(
+          title: l10n.managerHomeModuleSupportRequestsTitle,
+          description: l10n.managerHomeModuleSupportRequestsDescription,
           routeName: AppRoutes.supportRequests,
           icon: Icons.support_agent_outlined,
         ),
       if (_hasPermission(permissionsState, ManagerPermission.viewDrivers))
-        const _ManagerModuleItem(
-          title: 'Motoristas',
-          description: 'Gerir estado operacional e atribuições de viaturas.',
+        _ManagerModuleItem(
+          title: l10n.managerHomeModuleDriversTitle,
+          description: l10n.managerHomeModuleDriversDescription,
           routeName: AppRoutes.managerDrivers,
           icon: Icons.drive_eta_outlined,
         ),
       if (_hasPermission(permissionsState, ManagerPermission.viewReports))
-        const _ManagerModuleItem(
-          title: 'Relatórios',
-          description: 'Consultar indicadores operacionais com filtros.',
+        _ManagerModuleItem(
+          title: l10n.managerHomeModuleReportsTitle,
+          description: l10n.managerHomeModuleReportsDescription,
           routeName: AppRoutes.managerReports,
           icon: Icons.analytics_outlined,
         ),
       if (_hasPermission(permissionsState, ManagerPermission.viewAudit))
-        const _ManagerModuleItem(
-          title: 'Auditoria',
-          description: 'Consultar ações administrativas auditáveis.',
+        _ManagerModuleItem(
+          title: l10n.managerHomeModuleAuditTitle,
+          description: l10n.managerHomeModuleAuditDescription,
           routeName: AppRoutes.managerAudit,
           icon: Icons.receipt_long_outlined,
         ),
       if (_hasPermission(permissionsState, ManagerPermission.manageEvents))
-        const _ManagerModuleItem(
-          title: 'Eventos',
-          description: 'Gerir alertas e eventos operacionais.',
+        _ManagerModuleItem(
+          title: l10n.managerHomeModuleEventsTitle,
+          description: l10n.managerHomeModuleEventsDescription,
           routeName: AppRoutes.managerEvents,
           icon: Icons.campaign_outlined,
         ),
@@ -122,8 +122,8 @@ class ManagerHomeShell extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Operações'),
-        actions: const [SettingsActionButton(tooltip: 'Definições')],
+        title: Text(l10n.managerHomeTitle),
+        actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
         child: Padding(
@@ -131,14 +131,14 @@ class ManagerHomeShell extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Centro Operacional', style: AppTypography.headline),
+              Text(l10n.managerHomeHeadline, style: AppTypography.headline),
               const SizedBox(height: AppSpacing.s8),
-              const Text(
-                'Acesso rápido a suporte de viagens e gestão operacional de motoristas.',
+              Text(
+                l10n.managerHomeDescription,
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
-              const Text('Módulos', style: AppTypography.title),
+              Text(l10n.managerHomeModulesTitle, style: AppTypography.title),
               const SizedBox(height: AppSpacing.s16),
               if (modules.isEmpty)
                 Text(

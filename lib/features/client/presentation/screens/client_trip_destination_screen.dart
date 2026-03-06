@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/place_details.dart';
+import '../mappers/place_step_failure_presenter.dart';
 import '../providers/destination_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../widgets/place_selection_view.dart';
@@ -22,6 +23,8 @@ class ClientTripDestinationScreen extends ConsumerStatefulWidget {
 
 class _ClientTripDestinationScreenState
     extends ConsumerState<ClientTripDestinationScreen> {
+  static const PlaceStepFailurePresenter _failurePresenter =
+      PlaceStepFailurePresenter();
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
   GoogleMapController? _mapController;
@@ -92,7 +95,10 @@ class _ClientTripDestinationScreenState
                     .read(destinationStepProvider.notifier)
                     .selectRecentDestination(destination);
               },
-              errorMessage: state.errorMessage,
+              errorMessage: _failurePresenter.destinationErrorMessage(
+                l10n,
+                state.failure,
+              ),
             )
           : PlaceMapPanel(
               placeDetails: state.selectedPlace!,

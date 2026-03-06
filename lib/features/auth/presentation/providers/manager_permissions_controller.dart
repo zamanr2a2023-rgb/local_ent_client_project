@@ -7,13 +7,17 @@ import '../../domain/entities/manager_permission.dart';
 import '../../domain/entities/manager_permissions_snapshot.dart';
 import '../../domain/usecases/get_manager_permissions.dart';
 
+enum ManagerPermissionsFailure {
+  refreshFailed,
+}
+
 class ManagerPermissionsState {
   const ManagerPermissionsState({
     required this.snapshot,
     required this.isLoading,
     required this.revision,
     required this.lastRefreshAt,
-    required this.errorMessage,
+    required this.failure,
   });
 
   factory ManagerPermissionsState.initial() {
@@ -22,7 +26,7 @@ class ManagerPermissionsState {
       isLoading: false,
       revision: 0,
       lastRefreshAt: null,
-      errorMessage: null,
+      failure: null,
     );
   }
 
@@ -30,21 +34,21 @@ class ManagerPermissionsState {
   final bool isLoading;
   final int revision;
   final DateTime? lastRefreshAt;
-  final String? errorMessage;
+  final ManagerPermissionsFailure? failure;
 
   ManagerPermissionsState copyWith({
     ManagerPermissionsSnapshot? snapshot,
     bool? isLoading,
     int? revision,
     DateTime? lastRefreshAt,
-    String? errorMessage,
+    ManagerPermissionsFailure? failure,
   }) {
     return ManagerPermissionsState(
       snapshot: snapshot ?? this.snapshot,
       isLoading: isLoading ?? this.isLoading,
       revision: revision ?? this.revision,
       lastRefreshAt: lastRefreshAt ?? this.lastRefreshAt,
-      errorMessage: errorMessage,
+      failure: failure,
     );
   }
 }
@@ -105,7 +109,7 @@ class ManagerPermissionsController
 
     state = state.copyWith(
       isLoading: true,
-      errorMessage: null,
+      failure: null,
     );
 
     final previousHash = _snapshotHash(state.snapshot);
@@ -118,7 +122,7 @@ class ManagerPermissionsController
         isLoading: false,
         lastRefreshAt: DateTime.now(),
         revision: changed ? state.revision + 1 : state.revision,
-        errorMessage: null,
+        failure: null,
       );
       developer.log(
         'Permissões de manager atualizadas (changed=$changed, reason=$reason).',
@@ -134,7 +138,7 @@ class ManagerPermissionsController
       state = state.copyWith(
         isLoading: false,
         lastRefreshAt: DateTime.now(),
-        errorMessage: 'Falha ao atualizar permissões.',
+        failure: ManagerPermissionsFailure.refreshFailed,
       );
     }
   }
