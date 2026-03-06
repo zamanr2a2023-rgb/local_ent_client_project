@@ -32,6 +32,8 @@
   - fallback para `pt_PT` quando idioma do dispositivo não é suportado.
 - Ajustes de saldo e consulta operacional.
 - Consulta de auditoria e exportação de relatórios.
+  - Em Android/iOS, `Exportar CSV` abre a share sheet nativa do sistema.
+  - Em plataformas sem partilha nativa de ficheiros, o fallback é preview/cópia manual do CSV.
 - Configuração de permissões por manager:
   - ecrã dedicado `Permissões de managers` no home admin;
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
@@ -80,6 +82,7 @@
   - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
   - cabeçalho, filtros e resultados participam no mesmo scroll vertical do ecrã;
   - tabelas mantêm apenas scroll horizontal local quando necessário;
+  - exportação CSV usa share sheet nativa em mobile e diálogo de fallback em web/desktop;
   - período mantém-se obrigatório para consulta.
 - Auditoria (`admin_audit_screen`):
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);

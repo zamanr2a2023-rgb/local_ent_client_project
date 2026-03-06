@@ -5,36 +5,43 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../currency/application/providers/currency_fx_domain_providers.dart';
-import '../../domain/entities/report_query.dart';
 import '../../application/providers/reports_domain_providers.dart';
+import '../../domain/entities/report_query.dart';
+import '../../domain/entities/report_type.dart';
+import '../../domain/entities/share_anchor_bounds.dart';
+import '../../domain/entities/report_csv_share_outcome.dart';
+
+enum ReportsExportStatus {
+  idle,
+  loading,
+  fallbackReady,
+  error,
+}
 
 class ReportsExportState {
-  const ReportsExportState({
-    required this.isLoading,
-    this.csv,
-    required this.hasError,
+  const ReportsExportState._({
+    required this.status,
+    this.fallbackCsv,
   });
 
-  const ReportsExportState.idle()
-    : isLoading = false,
-      csv = null,
-      hasError = false;
+  const ReportsExportState.idle() : this._(status: ReportsExportStatus.idle);
 
-  final bool isLoading;
-  final String? csv;
-  final bool hasError;
+  const ReportsExportState.loading()
+    : this._(status: ReportsExportStatus.loading);
 
-  ReportsExportState copyWith({
-    bool? isLoading,
-    String? csv,
-    bool? hasError,
-  }) {
-    return ReportsExportState(
-      isLoading: isLoading ?? this.isLoading,
-      csv: csv,
-      hasError: hasError ?? this.hasError,
-    );
-  }
+  const ReportsExportState.fallbackReady(String csv)
+    : this._(
+        status: ReportsExportStatus.fallbackReady,
+        fallbackCsv: csv,
+      );
+
+  const ReportsExportState.error() : this._(status: ReportsExportStatus.error);
+
+  final ReportsExportStatus status;
+  final String? fallbackCsv;
+
+  bool get isLoading => status == ReportsExportStatus.loading;
+  bool get hasError => status == ReportsExportStatus.error;
 }
 
 class ReportsExportController extends StateNotifier<ReportsExportState> {
@@ -42,7 +49,13 @@ class ReportsExportController extends StateNotifier<ReportsExportState> {
 
   final Ref _ref;
 
-  Future<void> export(ReportQuery query, {required String locale}) async {
+  Future<void> export(
+    ReportQuery query, {
+    required String locale,
+    ShareAnchorBounds? shareAnchorBounds,
+    String? shareSubject,
+    String? shareText,
+  }) async {
     if (state.isLoading) {
       return;
     }
@@ -50,7 +63,7 @@ class ReportsExportController extends StateNotifier<ReportsExportState> {
       'A iniciar exportação CSV.',
       name: 'ReportsExportController',
     );
-    state = state.copyWith(isLoading: true, hasError: false, csv: null);
+    state = const ReportsExportState.loading();
     try {
       final displayCurrency =
           _ref.read(displayCurrencyControllerProvider).valueOrNull ??
@@ -63,7 +76,32 @@ class ReportsExportController extends StateNotifier<ReportsExportState> {
         cveToEur: fxSnapshot?.config?.cveToEur,
         cveToUsd: fxSnapshot?.config?.cveToUsd,
       );
-      state = state.copyWith(isLoading: false, csv: csv, hasError: false);
+      final shareOutcome = await _ref
+          .read(reportCsvShareServiceProvider)
+          .shareCsv(
+            csvContent: csv,
+            baseFileName: _buildBaseFileName(query.type),
+            subject: shareSubject,
+            text: shareText,
+            shareAnchorBounds: shareAnchorBounds,
+          );
+      developer.log(
+        'Exportação CSV concluída com outcome ${shareOutcome.name}.',
+        name: 'ReportsExportController',
+      );
+      switch (shareOutcome) {
+        case ReportCsvShareOutcome.fallbackRequired:
+          state = ReportsExportState.fallbackReady(csv);
+          return;
+        case ReportCsvShareOutcome.failed:
+          state = const ReportsExportState.error();
+          return;
+        case ReportCsvShareOutcome.shared:
+        case ReportCsvShareOutcome.sharedUnknown:
+        case ReportCsvShareOutcome.dismissed:
+          state = const ReportsExportState.idle();
+          return;
+      }
     } catch (error, stackTrace) {
       developer.log(
         'Falha ao exportar CSV.',
@@ -71,10 +109,7 @@ class ReportsExportController extends StateNotifier<ReportsExportState> {
         error: error,
         stackTrace: stackTrace,
       );
-      state = state.copyWith(
-        isLoading: false,
-        hasError: true,
-      );
+      state = const ReportsExportState.error();
     }
   }
 
@@ -87,3 +122,16 @@ final reportsExportControllerProvider =
     StateNotifierProvider<ReportsExportController, ReportsExportState>((ref) {
       return ReportsExportController(ref);
     });
+
+String _buildBaseFileName(ReportType reportType) {
+  switch (reportType) {
+    case ReportType.client:
+      return 'relatorios-cliente';
+    case ReportType.driver:
+      return 'relatorios-motorista';
+    case ReportType.vehicle:
+      return 'relatorios-viatura';
+    case ReportType.period:
+      return 'relatorios-periodo';
+  }
+}

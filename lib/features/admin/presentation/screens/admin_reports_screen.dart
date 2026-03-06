@@ -23,6 +23,7 @@ import '../../../reports/domain/entities/report_result.dart';
 import '../../../reports/domain/entities/report_row.dart';
 import '../../../reports/domain/entities/report_sort.dart';
 import '../../../reports/domain/entities/report_type.dart';
+import '../../../reports/domain/entities/share_anchor_bounds.dart';
 import '../../../reports/presentation/providers/reports_export_controller.dart';
 import '../../../reports/presentation/providers/reports_filter_controller.dart';
 import '../../../reports/presentation/providers/reports_filter_query_mapper.dart';
@@ -43,10 +44,12 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
     final filter = ref.watch(reportsFilterProvider);
     final reportAsync = ref.watch(reportsResultsProvider);
     final exportState = ref.watch(reportsExportControllerProvider);
+    final hasRows = reportAsync.valueOrNull?.rows.isNotEmpty ?? false;
 
     ref.listen(reportsExportControllerProvider, (previous, next) {
-      if (previous?.csv != next.csv && next.csv != null) {
-        _showExportDialog(context, next.csv!);
+      if (previous?.fallbackCsv != next.fallbackCsv &&
+          next.fallbackCsv != null) {
+        unawaited(_showExportDialog(context, next.fallbackCsv!));
       }
       if (previous?.hasError != next.hasError && next.hasError == true) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -103,18 +106,11 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
               const SizedBox(height: AppSpacing.s24),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final exportButton = TextButton.icon(
-                    onPressed: exportState.isLoading
-                        ? null
-                        : () => _exportCsv(context, filter),
-                    icon: exportState.isLoading
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.download),
-                    label: Text(l10n.adminReportsExportAction),
+                  final exportButton = _buildExportButton(
+                    context,
+                    filter,
+                    exportState,
+                    hasRows: hasRows,
                   );
 
                   if (constraints.maxWidth < 360) {
@@ -294,10 +290,16 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
       name: 'AdminReportsScreen',
     );
     final locale = Localizations.localeOf(context).toString();
+    final l10n = AppLocalizations.of(context);
     unawaited(
       ref
           .read(reportsExportControllerProvider.notifier)
-          .export(_buildQuery(filter), locale: locale),
+          .export(
+            _buildQuery(filter),
+            locale: locale,
+            shareAnchorBounds: _buildShareAnchorBounds(context),
+            shareSubject: l10n.adminReportsTitle,
+          ),
     );
   }
 
@@ -307,7 +309,8 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
 
   Future<void> _showExportDialog(BuildContext context, String csv) async {
     final l10n = AppLocalizations.of(context);
-    await showDialog<void>(
+    final messenger = ScaffoldMessenger.of(context);
+    final didCopy = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -320,7 +323,7 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).pop(false),
               child: Text(l10n.adminReportsExportDismissAction),
             ),
             TextButton(
@@ -329,17 +332,62 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                 if (!context.mounted) {
                   return;
                 }
-                Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.adminReportsExportCopiedMessage)),
-                );
-                ref.read(reportsExportControllerProvider.notifier).clear();
+                Navigator.of(context).pop(true);
               },
               child: Text(l10n.adminReportsExportCopyAction),
             ),
           ],
         );
       },
+    );
+    if (!mounted) {
+      return;
+    }
+    ref.read(reportsExportControllerProvider.notifier).clear();
+    if (didCopy ?? false) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.adminReportsExportCopiedMessage)),
+      );
+    }
+  }
+
+  Widget _buildExportButton(
+    BuildContext context,
+    ReportsFilterState filter,
+    ReportsExportState exportState, {
+    required bool hasRows,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    return Builder(
+      builder: (buttonContext) {
+        return TextButton.icon(
+          onPressed: exportState.isLoading || !hasRows
+              ? null
+              : () => _exportCsv(buttonContext, filter),
+          icon: exportState.isLoading
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.download),
+          label: Text(l10n.adminReportsExportAction),
+        );
+      },
+    );
+  }
+
+  ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) {
+      return null;
+    }
+    final topLeft = renderObject.localToGlobal(Offset.zero);
+    return ShareAnchorBounds(
+      left: topLeft.dx,
+      top: topLeft.dy,
+      width: renderObject.size.width,
+      height: renderObject.size.height,
     );
   }
 }
