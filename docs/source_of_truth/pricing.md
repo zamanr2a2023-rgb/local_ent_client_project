@@ -76,7 +76,8 @@
 - Edição administrativa de tarifário usa valores formatados em unidades major, mas persiste sempre `amountMinor`.
 - No módulo de tarifários não existe FX: a edição exige moeda única e consistente em todo o `Tariff`.
 - Payload monetário inválido em paths críticos falha sem fallback legado.
-- Leitura com schema inválido falha de forma explícita (sem fallback de normalização).
+- Leitura com schema inválido falha de forma explícita (sem fallback de normalização) na camada base de repositório/validação.
+- Exceção operacional: a resolução do tarifário corrente para Trip Preview/pedido imediato usa fallback estático de emergência quando `tariffs/public_default` está ausente ou ilegível, sempre com log crítico para correção dos dados.
 - Timestamps de Firestore em leitura são estritos (`Timestamp`/`DateTime`), sem parsing de string.
 - Formatação monetária é feita no edge (`CurrencyFormatter`), não no value object.
 

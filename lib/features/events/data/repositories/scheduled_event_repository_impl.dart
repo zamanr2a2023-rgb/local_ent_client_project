@@ -33,58 +33,160 @@ class ScheduledEventRepositoryImpl implements ScheduledEventRepository {
     required String driverId,
     required DateTime start,
     required DateTime end,
-  }) {
+  }) async {
     developer.log(
       'A obter eventos do motorista $driverId.',
       name: 'ScheduledEventRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
-      path: 'events',
-      queryBuilder: (collection) => collection
-          .where('targetType', isEqualTo: 'driver')
-          .where('targetIds', arrayContains: driverId)
-          .where('status', isEqualTo: ScheduledEventStatus.scheduled.name)
+    try {
+      return await _firestoreService.getCollectionQuery(
+        path: 'events',
+        queryBuilder: (collection) => collection
+            .where('targetType', isEqualTo: 'driver')
+            .where('targetIds', arrayContains: driverId)
+            .where('status', isEqualTo: ScheduledEventStatus.scheduled.name)
+            .where(
+              'scheduledAt',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+            )
+            .where(
+              'scheduledAt',
+              isLessThanOrEqualTo: Timestamp.fromDate(end),
+            )
+            .orderBy('scheduledAt'),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      if (!_isMissingIndexError(error)) {
+        rethrow;
+      }
+      developer.log(
+        'Índice Firestore ausente para eventos do motorista; a usar fallback local.',
+        name: 'ScheduledEventRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      final candidateEvents = await _firestoreService.getCollectionQuery(
+        path: 'events',
+        queryBuilder: (collection) =>
+            collection.where('targetIds', arrayContains: driverId),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+      final filteredEvents = candidateEvents
           .where(
-            'scheduledAt',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+            (event) => _matchesDriverEventWindow(
+              event: event,
+              driverId: driverId,
+              start: start,
+              end: end,
+            ),
           )
-          .where(
-            'scheduledAt',
-            isLessThanOrEqualTo: Timestamp.fromDate(end),
-          )
-          .orderBy('scheduledAt'),
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-    );
+          .toList(growable: false);
+      developer.log(
+        'Fallback local de eventos do motorista aplicado '
+        '(candidatos=${candidateEvents.length}, filtrados=${filteredEvents.length}).',
+        name: 'ScheduledEventRepositoryImpl',
+      );
+      return filteredEvents;
+    }
   }
 
   @override
   Future<List<ScheduledEvent>> fetchBroadcastEvents({
     required DateTime start,
     required DateTime end,
-  }) {
+  }) async {
     developer.log(
       'A obter eventos broadcast.',
       name: 'ScheduledEventRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
-      path: 'events',
-      queryBuilder: (collection) => collection
-          .where('targetType', isEqualTo: 'broadcast')
-          .where('status', isEqualTo: ScheduledEventStatus.scheduled.name)
+    try {
+      return await _firestoreService.getCollectionQuery(
+        path: 'events',
+        queryBuilder: (collection) => collection
+            .where('targetType', isEqualTo: 'broadcast')
+            .where('status', isEqualTo: ScheduledEventStatus.scheduled.name)
+            .where(
+              'scheduledAt',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+            )
+            .where(
+              'scheduledAt',
+              isLessThanOrEqualTo: Timestamp.fromDate(end),
+            )
+            .orderBy('scheduledAt'),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      if (!_isMissingIndexError(error)) {
+        rethrow;
+      }
+      developer.log(
+        'Índice Firestore ausente para eventos broadcast; a usar fallback local.',
+        name: 'ScheduledEventRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      final candidateEvents = await _firestoreService.getCollectionQuery(
+        path: 'events',
+        queryBuilder: (collection) =>
+            collection.where('targetType', isEqualTo: 'broadcast'),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+      final filteredEvents = candidateEvents
           .where(
-            'scheduledAt',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+            (event) => _matchesBroadcastEventWindow(
+              event: event,
+              start: start,
+              end: end,
+            ),
           )
-          .where(
-            'scheduledAt',
-            isLessThanOrEqualTo: Timestamp.fromDate(end),
-          )
-          .orderBy('scheduledAt'),
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-    );
+          .toList(growable: false);
+      developer.log(
+        'Fallback local de eventos broadcast aplicado '
+        '(candidatos=${candidateEvents.length}, filtrados=${filteredEvents.length}).',
+        name: 'ScheduledEventRepositoryImpl',
+      );
+      return filteredEvents;
+    }
   }
 
   String _eventPath(String eventId) {
     return 'events/$eventId';
+  }
+
+  bool _isMissingIndexError(FirebaseException error) {
+    return error.code == 'failed-precondition';
+  }
+
+  bool _matchesDriverEventWindow({
+    required ScheduledEvent event,
+    required String driverId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    final targetIds = event.targetIds ?? const <String>[];
+    return event.targetType.name == 'driver' &&
+        targetIds.contains(driverId) &&
+        _matchesScheduledWindow(event: event, start: start, end: end);
+  }
+
+  bool _matchesBroadcastEventWindow({
+    required ScheduledEvent event,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    return event.targetType.name == 'broadcast' &&
+        _matchesScheduledWindow(event: event, start: start, end: end);
+  }
+
+  bool _matchesScheduledWindow({
+    required ScheduledEvent event,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    return event.status == ScheduledEventStatus.scheduled &&
+        !event.scheduledAt.isBefore(start) &&
+        !event.scheduledAt.isAfter(end);
   }
 }

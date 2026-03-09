@@ -32,39 +32,41 @@ class ManagerHomeShell extends ConsumerWidget {
           actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
         ),
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.managerNoPermissionTitle,
-                  style: AppTypography.headline,
-                ),
-                const SizedBox(height: AppSpacing.s8),
-                Text(
-                  l10n.managerPermissionsUnconfiguredDescription,
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                FilledButton(
-                  onPressed: permissionsState.isLoading
-                      ? null
-                      : permissionsController.refreshManual,
-                  child: permissionsState.isLoading
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l10n.managerPermissionsRefreshAction),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                OutlinedButton(
-                  onPressed: () => ref.read(logoutUserProvider)(),
-                  child: Text(l10n.settingsSignOutAction),
-                ),
-              ],
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.s24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.managerNoPermissionTitle,
+                    style: AppTypography.headline,
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    l10n.managerPermissionsUnconfiguredDescription,
+                    style: AppTypography.body,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  FilledButton(
+                    onPressed: permissionsState.isLoading
+                        ? null
+                        : permissionsController.refreshManual,
+                    child: permissionsState.isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.managerPermissionsRefreshAction),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  OutlinedButton(
+                    onPressed: () => ref.read(logoutUserProvider)(),
+                    child: Text(l10n.settingsSignOutAction),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -126,41 +128,43 @@ class ManagerHomeShell extends ConsumerWidget {
         actions: [SettingsActionButton(tooltip: l10n.settingsAction)],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.managerHomeHeadline, style: AppTypography.headline),
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                l10n.managerHomeDescription,
-                style: AppTypography.body,
-              ),
-              const SizedBox(height: AppSpacing.s24),
-              Text(l10n.managerHomeModulesTitle, style: AppTypography.title),
-              const SizedBox(height: AppSpacing.s16),
-              if (modules.isEmpty)
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.managerHomeHeadline, style: AppTypography.headline),
+                const SizedBox(height: AppSpacing.s8),
                 Text(
-                  l10n.managerNoPermissionDescription,
+                  l10n.managerHomeDescription,
                   style: AppTypography.body,
                 ),
-              ...modules.map(
-                (module) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.s12),
-                  child: _ManagerModuleCard(
-                    item: module,
-                    onTap: () {
-                      developer.log(
-                        'A abrir módulo ${module.title}.',
-                        name: 'ManagerHomeShell',
-                      );
-                      Navigator.of(context).pushNamed(module.routeName);
-                    },
+                const SizedBox(height: AppSpacing.s24),
+                Text(l10n.managerHomeModulesTitle, style: AppTypography.title),
+                const SizedBox(height: AppSpacing.s16),
+                if (modules.isEmpty)
+                  Text(
+                    l10n.managerNoPermissionDescription,
+                    style: AppTypography.body,
+                  ),
+                ...modules.map(
+                  (module) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                    child: _ManagerModuleCard(
+                      item: module,
+                      onTap: () {
+                        developer.log(
+                          'A abrir módulo ${module.title}.',
+                          name: 'ManagerHomeShell',
+                        );
+                        Navigator.of(context).pushNamed(module.routeName);
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
