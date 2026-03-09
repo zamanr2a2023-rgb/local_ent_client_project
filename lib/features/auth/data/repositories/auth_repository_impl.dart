@@ -209,21 +209,26 @@ class AuthRepositoryImpl implements AuthRepository {
         supportPhone: supportPhone,
       );
     } on FirebaseFunctionsException catch (error, stackTrace) {
+      if (error.code == 'failed-precondition' ||
+          error.code == 'unauthenticated') {
+        developer.log(
+          'Pedido de ajuda para palavra-passe bloqueado por App Check '
+          '(code=${error.code}). Em debug, confirma o debug provider ativo '
+          'e regista o debug token no Firebase Console antes de repetir.',
+          name: 'AuthRepositoryImpl',
+          level: 1000,
+          error: error,
+          stackTrace: stackTrace,
+        );
+        throw const AuthPasswordHelpRequestException();
+      }
       developer.log(
-        'Falha ao submeter pedido de ajuda para palavra-passe.',
+        'Falha ao submeter pedido de ajuda para palavra-passe '
+        '(code=${error.code}).',
         name: 'AuthRepositoryImpl',
         error: error,
         stackTrace: stackTrace,
       );
-      if (error.code == 'failed-precondition' ||
-          error.code == 'unauthenticated') {
-        developer.log(
-          'CRITICAL: fallback aplicado para pedido de ajuda sem App Check válido.',
-          name: 'AuthRepositoryImpl',
-          level: 1000,
-        );
-        return const PasswordHelpRequestResult(ok: true);
-      }
       throw const AuthPasswordHelpRequestException();
     } catch (error, stackTrace) {
       developer.log(

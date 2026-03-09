@@ -24,6 +24,21 @@ You can also use a define file (Flutter 3.7+):
 
 - `flutter run --dart-define-from-file=path/to/defines.json`
 
+### App Check debug setup (forgot password / callables publicas)
+
+- O fluxo `Esqueci-me da palavra-passe` continua protegido por App Check em todos os ambientes.
+- Em builds debug, a app usa o debug provider automaticamente.
+- Android:
+  - inicia a app em debug;
+  - lê o token App Check nos logs (`adb logcat` / output do `flutter run`);
+  - regista o token em `Firebase Console > App Check > Manage debug tokens`;
+  - volta a testar o fluxo.
+- iOS:
+  - corre a app com um esquema debug (`Runner`, `dev` ou `prod`);
+  - o esquema passa `-FIRDebugEnabled`, para o token App Check aparecer na consola do Xcode;
+  - copia o token, regista-o em `Firebase Console > App Check > Manage debug tokens` e repete o teste.
+- Sem token debug registado, callables protegidos por App Check devem falhar com erro genérico na UI; a app não faz fallback de sucesso.
+
 A few resources to get you started if this is your first Flutter project:
 
 - [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)

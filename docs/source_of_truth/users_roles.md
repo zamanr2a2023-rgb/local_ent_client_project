@@ -30,6 +30,7 @@
 - Sessão via Firebase Auth.
 - Utilizador autenticado pode alterar a palavra-passe em `Definições > Mudar palavra-passe`, com reautenticação obrigatória e tratamento explícito de `requires-recent-login`.
 - Fluxo `Esqueci-me da palavra-passe` é operacional (sem email reset): callable público `requestPasswordHelp` com App Check enforcement, resposta invariável `{ok: true}` e mensagem final com `config/support.supportPhone` quando disponível.
+  Em builds debug, o teste mantém o mesmo enforcement e usa App Check debug provider com token registado na Firebase Console; não existe bypass backend no projeto partilhado.
 - Pedidos de ajuda ficam visíveis para `admin|manager` em `supportRequests/{id}` e são espelhados em `users/{uid}.support.passwordHelp` quando o perfil existe.
 - Firestore Rules aplicam autorização por papel e ownership.
 - Self-update de `users/{uid}` é restrito por allowlist a `uiCurrency` e `updatedAt` (sem edição de outros campos por write direto do próprio utilizador).
