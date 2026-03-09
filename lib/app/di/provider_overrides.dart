@@ -74,13 +74,18 @@ import '../../features/trips/data/providers/reservation_repository_provider.dart
 import '../../features/trips/application/providers/reservation_domain_providers.dart';
 import '../../features/trips/application/providers/trips_domain_providers.dart';
 import '../../core/services/providers/connectivity_service_provider.dart';
+import '../../core/services/providers/screen_awake_service_provider.dart';
 import '../../core/services/providers/driver_location_simulation_preferences_service_provider.dart';
+import '../../core/data/device/providers/screen_awake_service_provider.dart';
 import '../../core/data/network/providers/connectivity_service_provider.dart';
 
 List<Override> buildProviderOverrides() {
   return <Override>[
     connectivityServiceProvider.overrideWith((ref) {
       return ref.watch(connectivityServiceImplementationProvider);
+    }),
+    screenAwakeServiceProvider.overrideWith((ref) {
+      return ref.watch(screenAwakeServiceImplementationProvider);
     }),
     adminRepositoryProvider.overrideWith((ref) {
       return ref.watch(adminRepositoryImplementationProvider);

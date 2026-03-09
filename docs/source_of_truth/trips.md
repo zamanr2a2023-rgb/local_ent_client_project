@@ -30,6 +30,7 @@
 ## Regra de viagem ativa por papel
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- No ecrã dedicado do motorista (`/driver/trip/current`), o dispositivo mantém-se acordado enquanto a fase for `inProgress` ou `postTripPendingPayment`; ao sair do ecrã ou ao entrar em estado finalizado, o wakelock é removido.
 - No `driverHome`, o atalho `Eventos do dia` mostra badge vermelha sem número quando existirem eventos/reservas pendentes de hoje (`scheduledAt >= now`).
 - Esta interpretação é de domínio e não altera transições do state machine backend.
 
