@@ -58,8 +58,15 @@
   - `av => vd`
   - `me => vd`
 - Manager sem `mp` válido fica bloqueado por defeito:
-  - home operacional com estado “sem permissões configuradas”;
-  - ações disponíveis: `Atualizar permissões` (refresh manual) e `Terminar sessão`.
+  - o home operacional continua a mostrar o catálogo completo de módulos, todos em estado bloqueado;
+  - surge um banner de recuperação “Permissões por configurar” com ações `Atualizar permissões` (refresh manual) e `Terminar sessão`.
+- Manager com `mp` configurado mas permissões parciais:
+  - continua a ver todos os módulos do catálogo;
+  - módulos sem permissão aparecem desativados com a nota `Bloqueado pelo administrador`;
+  - toque em módulo bloqueado abre apenas feedback informativo, sem navegação.
+- Manager com `mp` configurado mas zero permissões ativas:
+  - vê o catálogo completo bloqueado;
+  - surge um banner leve `Sem acesso a módulos` com ação `Atualizar permissões`.
 - Refresh de claims:
   - manual: força `getIdToken(true)`;
   - foreground: refresh com debounce de 10 minutos;

@@ -4232,6 +4232,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manage operational alerts and events.';
 
   @override
+  String get managerHomeModuleLockedNote => 'Locked by admin';
+
+  @override
+  String get managerHomeLockedModuleDialogTitle => 'Module locked';
+
+  @override
+  String get managerHomeLockedModuleDialogMessage =>
+      'Locked by admin. Contact an administrator to unlock this module.';
+
+  @override
+  String get managerHomePermissionsPendingTitle => 'Permissions pending setup';
+
+  @override
+  String get managerHomeNoModulesTitle => 'No module access';
+
+  @override
+  String get managerHomeNoModulesDescription =>
+      'All operational modules are locked by admin.';
+
+  @override
   String get managerTripsTitle => 'Operational trips';
 
   @override

@@ -7548,6 +7548,42 @@ abstract class AppLocalizations {
   /// **'Gerir alertas e eventos operacionais.'**
   String get managerHomeModuleEventsDescription;
 
+  /// No description provided for @managerHomeModuleLockedNote.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bloqueado pelo administrador'**
+  String get managerHomeModuleLockedNote;
+
+  /// No description provided for @managerHomeLockedModuleDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Módulo bloqueado'**
+  String get managerHomeLockedModuleDialogTitle;
+
+  /// No description provided for @managerHomeLockedModuleDialogMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Bloqueado pelo administrador. Contacte o administrador para desbloquear este módulo.'**
+  String get managerHomeLockedModuleDialogMessage;
+
+  /// No description provided for @managerHomePermissionsPendingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permissões por configurar'**
+  String get managerHomePermissionsPendingTitle;
+
+  /// No description provided for @managerHomeNoModulesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem acesso a módulos'**
+  String get managerHomeNoModulesTitle;
+
+  /// No description provided for @managerHomeNoModulesDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Todos os módulos operacionais estão bloqueados pelo administrador.'**
+  String get managerHomeNoModulesDescription;
+
   /// No description provided for @managerTripsTitle.
   ///
   /// In pt_PT, this message translates to:

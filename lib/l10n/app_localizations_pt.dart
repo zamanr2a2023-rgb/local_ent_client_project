@@ -4254,6 +4254,26 @@ class AppLocalizationsPt extends AppLocalizations {
       'Gerir alertas e eventos operacionais.';
 
   @override
+  String get managerHomeModuleLockedNote => 'Bloqueado pelo administrador';
+
+  @override
+  String get managerHomeLockedModuleDialogTitle => 'Módulo bloqueado';
+
+  @override
+  String get managerHomeLockedModuleDialogMessage =>
+      'Bloqueado pelo administrador. Contacte o administrador para desbloquear este módulo.';
+
+  @override
+  String get managerHomePermissionsPendingTitle => 'Permissões por configurar';
+
+  @override
+  String get managerHomeNoModulesTitle => 'Sem acesso a módulos';
+
+  @override
+  String get managerHomeNoModulesDescription =>
+      'Todos os módulos operacionais estão bloqueados pelo administrador.';
+
+  @override
   String get managerTripsTitle => 'Viagens Operacionais';
 
   @override
@@ -8591,6 +8611,26 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get managerHomeModuleEventsDescription =>
       'Gerir alertas e eventos operacionais.';
+
+  @override
+  String get managerHomeModuleLockedNote => 'Bloqueado pelo administrador';
+
+  @override
+  String get managerHomeLockedModuleDialogTitle => 'Módulo bloqueado';
+
+  @override
+  String get managerHomeLockedModuleDialogMessage =>
+      'Bloqueado pelo administrador. Contacte o administrador para desbloquear este módulo.';
+
+  @override
+  String get managerHomePermissionsPendingTitle => 'Permissões por configurar';
+
+  @override
+  String get managerHomeNoModulesTitle => 'Sem acesso a módulos';
+
+  @override
+  String get managerHomeNoModulesDescription =>
+      'Todos os módulos operacionais estão bloqueados pelo administrador.';
 
   @override
   String get managerTripsTitle => 'Viagens Operacionais';

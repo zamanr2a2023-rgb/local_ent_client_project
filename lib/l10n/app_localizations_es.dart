@@ -4259,6 +4259,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Gestiona alertas y eventos operativos.';
 
   @override
+  String get managerHomeModuleLockedNote => 'Bloqueado por el administrador';
+
+  @override
+  String get managerHomeLockedModuleDialogTitle => 'Módulo bloqueado';
+
+  @override
+  String get managerHomeLockedModuleDialogMessage =>
+      'Bloqueado por el administrador. Contacta con el administrador para desbloquear este módulo.';
+
+  @override
+  String get managerHomePermissionsPendingTitle => 'Permisos por configurar';
+
+  @override
+  String get managerHomeNoModulesTitle => 'Sin acceso a módulos';
+
+  @override
+  String get managerHomeNoModulesDescription =>
+      'Todos los módulos operativos están bloqueados por el administrador.';
+
+  @override
   String get managerTripsTitle => 'Viajes operativos';
 
   @override
