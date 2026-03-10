@@ -5,6 +5,7 @@ import '../../domain/repositories/client_repository.dart';
 import '../../domain/repositories/location_repository.dart';
 import '../../domain/repositories/places_repository.dart';
 import '../../domain/repositories/transport_type_repository.dart';
+import '../../domain/usecases/get_current_location_if_authorized.dart';
 import '../../domain/usecases/get_current_location_place.dart';
 import '../../domain/usecases/get_default_transport_type.dart';
 import '../../domain/usecases/get_place_details.dart';
@@ -86,6 +87,13 @@ final getCurrentLocationPlaceProvider = Provider<GetCurrentLocationPlace>((
     ref.watch(placesRepositoryProvider),
   );
 });
+
+final getCurrentLocationIfAuthorizedProvider =
+    Provider<GetCurrentLocationIfAuthorized>((ref) {
+      return GetCurrentLocationIfAuthorized(
+        ref.watch(locationRepositoryProvider),
+      );
+    });
 
 final getTransportTypesProvider = Provider<GetTransportTypes>((ref) {
   return GetTransportTypes(ref.watch(transportTypeRepositoryProvider));

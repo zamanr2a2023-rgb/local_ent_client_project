@@ -51,7 +51,7 @@ class AdminEventActionController extends StateNotifier<AdminEventActionState> {
 
   Future<void> createEvent({
     required ScheduledEventTargetType targetType,
-    required String? targetId,
+    required List<String> targetIds,
     required String title,
     required String message,
     required DateTime scheduledAt,
@@ -75,14 +75,14 @@ class AdminEventActionController extends StateNotifier<AdminEventActionState> {
       errorMessage: null,
     );
     developer.log(
-      'A criar evento administrativo para ${targetType.name}.',
+      'A criar evento administrativo para ${targetType.name} com ${targetIds.length} motoristas.',
       name: 'AdminEventActionController',
     );
     try {
       await _createScheduledEvent(
         ScheduledEventDraft(
           targetType: targetType,
-          targetId: targetId,
+          targetIds: targetIds,
           title: title,
           message: message,
           scheduledAt: scheduledAt,

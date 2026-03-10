@@ -15,19 +15,19 @@ const TransportTypeCatalog transportTypeCatalog = TransportTypeCatalog(
     TransportType(
       id: 'standard',
       name: 'Standard',
-      description: 'Viagens do dia a dia com conforto.',
+      description: '',
       multiplier: 1,
     ),
     TransportType(
       id: 'xl_van',
       name: 'XL/Van',
-      description: 'Mais espaço para grupos ou bagagem.',
+      description: '',
       multiplier: 1.35,
     ),
     TransportType(
       id: 'premium',
       name: 'Premium',
-      description: 'Conforto extra e prioridade no serviço.',
+      description: '',
       multiplier: 1.6,
     ),
   ],

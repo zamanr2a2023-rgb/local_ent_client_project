@@ -2,16 +2,24 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../core/services/preferences/list_filters_preferences_service.dart';
+import '../../../../core/services/providers/list_filters_preferences_service_provider.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
+import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/client_trip_filter.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
 import '../../../trips/domain/entities/client_trip_status.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_date_range.dart';
-import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/build_client_trip_overview.dart';
 import '../../../trips/domain/usecases/get_client_trips_page.dart';
+
+enum ClientTripsOverviewFailure {
+  missingClient,
+  loadFailed,
+}
 
 class ClientTripsOverviewState {
   const ClientTripsOverviewState({
@@ -21,7 +29,9 @@ class ClientTripsOverviewState {
     required this.sections,
     required this.statusFilter,
     required this.dateRange,
-    required this.errorMessage,
+    required this.sortOrder,
+    required this.searchQuery,
+    required this.failure,
   });
 
   final bool isLoading;
@@ -30,7 +40,16 @@ class ClientTripsOverviewState {
   final List<ClientTripSection> sections;
   final ClientTripStatus? statusFilter;
   final TripDateRange? dateRange;
-  final String? errorMessage;
+  final SortOrder sortOrder;
+  final String searchQuery;
+  final ClientTripsOverviewFailure? failure;
+
+  bool get hasActiveFilters {
+    return statusFilter != null ||
+        dateRange != null ||
+        searchQuery.trim().isNotEmpty ||
+        sortOrder == SortOrder.ascending;
+  }
 
   ClientTripsOverviewState copyWith({
     bool? isLoading,
@@ -39,7 +58,9 @@ class ClientTripsOverviewState {
     List<ClientTripSection>? sections,
     ClientTripStatus? statusFilter,
     TripDateRange? dateRange,
-    String? errorMessage,
+    SortOrder? sortOrder,
+    String? searchQuery,
+    ClientTripsOverviewFailure? failure,
     bool clearStatusFilter = false,
     bool clearDateRange = false,
   }) {
@@ -52,7 +73,9 @@ class ClientTripsOverviewState {
           ? null
           : statusFilter ?? this.statusFilter,
       dateRange: clearDateRange ? null : dateRange ?? this.dateRange,
-      errorMessage: errorMessage,
+      sortOrder: sortOrder ?? this.sortOrder,
+      searchQuery: searchQuery ?? this.searchQuery,
+      failure: failure,
     );
   }
 }
@@ -63,6 +86,7 @@ class ClientTripsOverviewController
     this._getClientTripsPage,
     this._buildOverview,
     this._getCurrentUserId,
+    this._preferencesService,
   ) : super(
         const ClientTripsOverviewState(
           isLoading: false,
@@ -71,16 +95,27 @@ class ClientTripsOverviewController
           sections: <ClientTripSection>[],
           statusFilter: null,
           dateRange: null,
-          errorMessage: null,
+          sortOrder: SortOrder.descending,
+          searchQuery: '',
+          failure: null,
         ),
       );
 
   final GetClientTripsPage _getClientTripsPage;
   final BuildClientTripOverview _buildOverview;
   final GetCurrentUserId _getCurrentUserId;
+  final ListFiltersPreferencesService _preferencesService;
+
   static const int _pageSize = 20;
+  static const String _prefsScope = 'clientTrips';
+
   String? _nextCursorTripId;
   final List<Trip> _loadedTrips = <Trip>[];
+
+  Future<void> initialize() async {
+    await _restoreFilters();
+    await load();
+  }
 
   Future<void> load() async {
     final clientId = _getCurrentUserId();
@@ -89,23 +124,26 @@ class ClientTripsOverviewController
         'Cliente autenticado indisponível para viagens.',
         name: 'ClientTripsOverviewController',
       );
-      state = state.copyWith(
-        errorMessage: 'Não foi possível obter o cliente autenticado.',
-      );
+      state = state.copyWith(failure: ClientTripsOverviewFailure.missingClient);
       return;
     }
     state = state.copyWith(
       isLoading: true,
       isLoadingMore: false,
       hasMore: false,
-      errorMessage: null,
+      failure: null,
       sections: const <ClientTripSection>[],
     );
     _loadedTrips.clear();
     _nextCursorTripId = null;
     developer.log(
-      'A carregar viagens do cliente.',
+      'A carregar viagens do cliente com filtros.',
       name: 'ClientTripsOverviewController',
+      error: {
+        'status': state.statusFilter?.name,
+        'sortOrder': state.sortOrder.name,
+        'searchQueryLength': state.searchQuery.length,
+      },
     );
     try {
       final page = await _getClientTripsPage(
@@ -113,25 +151,13 @@ class ClientTripsOverviewController
         filter: ClientTripFilter(
           status: state.statusFilter,
           dateRange: state.dateRange,
+          sortOrder: state.sortOrder,
         ),
         pageSize: _pageSize,
       );
       _loadedTrips.addAll(page.trips);
       _nextCursorTripId = page.nextCursorTripId;
-      final overview = _buildOverview(_loadedTrips);
-      final sectionSummary = overview
-          .map((section) => '${section.status.name}:${section.trips.length}')
-          .join(', ');
-      developer.log(
-        'Viagens carregadas por secção: $sectionSummary.',
-        name: 'ClientTripsOverviewController',
-      );
-      state = state.copyWith(
-        isLoading: false,
-        isLoadingMore: false,
-        hasMore: page.hasMore,
-        sections: overview,
-      );
+      _applyClientSideFilters(hasMore: page.hasMore);
     } catch (error, stackTrace) {
       developer.log(
         'Erro ao carregar viagens: $error',
@@ -142,7 +168,7 @@ class ClientTripsOverviewController
         isLoading: false,
         isLoadingMore: false,
         hasMore: false,
-        errorMessage: 'Não foi possível carregar as viagens.',
+        failure: ClientTripsOverviewFailure.loadFailed,
       );
     }
   }
@@ -160,25 +186,21 @@ class ClientTripsOverviewController
       state = state.copyWith(hasMore: false);
       return;
     }
-    state = state.copyWith(isLoadingMore: true, errorMessage: null);
+    state = state.copyWith(isLoadingMore: true, failure: null);
     try {
       final page = await _getClientTripsPage(
         clientId: clientId,
         filter: ClientTripFilter(
           status: state.statusFilter,
           dateRange: state.dateRange,
+          sortOrder: state.sortOrder,
         ),
         cursorTripId: cursorTripId,
         pageSize: _pageSize,
       );
       _loadedTrips.addAll(page.trips);
       _nextCursorTripId = page.nextCursorTripId;
-      final overview = _buildOverview(_loadedTrips);
-      state = state.copyWith(
-        isLoadingMore: false,
-        hasMore: page.hasMore,
-        sections: overview,
-      );
+      _applyClientSideFilters(hasMore: page.hasMore, isLoadingMore: false);
     } catch (error, stackTrace) {
       developer.log(
         'Erro ao carregar mais viagens: $error',
@@ -199,8 +221,9 @@ class ClientTripsOverviewController
     state = state.copyWith(
       statusFilter: status,
       clearStatusFilter: status == null,
-      errorMessage: null,
+      failure: null,
     );
+    await _persistFilters();
     await load();
   }
 
@@ -209,7 +232,8 @@ class ClientTripsOverviewController
       'A atualizar intervalo de datas para ${range?.start} - ${range?.end}.',
       name: 'ClientTripsOverviewController',
     );
-    state = state.copyWith(dateRange: range, errorMessage: null);
+    state = state.copyWith(dateRange: range, failure: null);
+    await _persistFilters();
     await load();
   }
 
@@ -218,8 +242,132 @@ class ClientTripsOverviewController
       'A limpar intervalo de datas.',
       name: 'ClientTripsOverviewController',
     );
-    state = state.copyWith(clearDateRange: true, errorMessage: null);
+    state = state.copyWith(clearDateRange: true, failure: null);
+    await _persistFilters();
     await load();
+  }
+
+  Future<void> updateSortOrder(SortOrder sortOrder) async {
+    if (sortOrder == state.sortOrder) {
+      return;
+    }
+    state = state.copyWith(sortOrder: sortOrder, failure: null);
+    await _persistFilters();
+    await load();
+  }
+
+  Future<void> updateSearchQuery(String query) async {
+    state = state.copyWith(searchQuery: query, failure: null);
+    _applyClientSideFilters();
+    await _persistFilters();
+  }
+
+  Future<void> resetFilters() async {
+    state = state.copyWith(
+      clearStatusFilter: true,
+      clearDateRange: true,
+      sortOrder: SortOrder.descending,
+      searchQuery: '',
+      failure: null,
+    );
+    await _preferencesService.clear(_prefsScope);
+    await load();
+  }
+
+  void _applyClientSideFilters({bool? hasMore, bool? isLoadingMore}) {
+    final query = _normalize(state.searchQuery);
+    final filteredTrips = query.isEmpty
+        ? _loadedTrips
+        : _loadedTrips.where((trip) => _tripMatchesQuery(trip, query)).toList();
+
+    final overview = _buildOverview(
+      filteredTrips,
+      sortOrder: state.sortOrder,
+    );
+    final sectionSummary = overview
+        .map((section) => '${section.status.name}:${section.trips.length}')
+        .join(', ');
+    developer.log(
+      'Viagens filtradas localmente: $sectionSummary.',
+      name: 'ClientTripsOverviewController',
+      error: {
+        'queryLength': query.length,
+        'resultCount': filteredTrips.length,
+      },
+    );
+
+    state = state.copyWith(
+      isLoading: false,
+      isLoadingMore: isLoadingMore ?? false,
+      hasMore: hasMore ?? state.hasMore,
+      sections: overview,
+      failure: null,
+    );
+  }
+
+  bool _tripMatchesQuery(Trip trip, String query) {
+    final candidates = <String>[
+      trip.id,
+      trip.pickup.address,
+      trip.destination.address,
+      trip.participants.driverSummary?.displayName ?? '',
+    ];
+    return candidates.any((value) => _normalize(value).contains(query));
+  }
+
+  String _normalize(String? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.trim().toLowerCase();
+  }
+
+  Future<void> _restoreFilters() async {
+    final persisted = await _preferencesService.read(_prefsScope);
+    if (persisted == null) {
+      return;
+    }
+    final statusName = persisted['status'] as String?;
+    final sortOrderName = persisted['sortOrder'] as String?;
+    final searchQuery = persisted['searchQuery'] as String? ?? '';
+    final startMs = persisted['dateStartMs'] as int?;
+    final endMs = persisted['dateEndMs'] as int?;
+
+    ClientTripStatus? status;
+    if (statusName != null && statusName.trim().isNotEmpty) {
+      status = ClientTripStatus.values.cast<ClientTripStatus?>().firstWhere(
+        (value) => value?.name == statusName,
+        orElse: () => null,
+      );
+    }
+    final sortOrder = SortOrder.values.cast<SortOrder?>().firstWhere(
+      (value) => value?.name == sortOrderName,
+      orElse: () => SortOrder.descending,
+    );
+    final dateRange = (startMs != null && endMs != null)
+        ? TripDateRange(
+            start: DateTime.fromMillisecondsSinceEpoch(startMs),
+            end: DateTime.fromMillisecondsSinceEpoch(endMs),
+          )
+        : null;
+
+    state = state.copyWith(
+      statusFilter: status,
+      dateRange: dateRange,
+      sortOrder: sortOrder,
+      searchQuery: searchQuery,
+      failure: null,
+    );
+  }
+
+  Future<void> _persistFilters() {
+    return _preferencesService.write(_prefsScope, <String, dynamic>{
+      'status': state.statusFilter?.name,
+      'sortOrder': state.sortOrder.name,
+      'searchQuery': state.searchQuery,
+      'dateStartMs': state.dateRange?.start?.millisecondsSinceEpoch,
+      'dateEndMs': state.dateRange?.end?.millisecondsSinceEpoch,
+    });
   }
 }
 
@@ -232,5 +380,6 @@ final clientTripsOverviewProvider =
         ref.watch(getClientTripsPageProvider),
         ref.watch(buildClientTripOverviewProvider),
         ref.watch(getCurrentUserIdProvider),
-      )..load();
+        ref.watch(listFiltersPreferencesServiceProvider),
+      )..initialize();
     });

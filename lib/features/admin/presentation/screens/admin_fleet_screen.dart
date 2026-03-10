@@ -8,6 +8,11 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../app/ui/components/scrollable_page_body.dart';
+import '../../../../app/ui/components/separated_sliver_list.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../fleet/domain/entities/vehicle.dart';
 import '../../../fleet/domain/entities/vehicle_transport_type.dart';
@@ -20,6 +25,7 @@ import '../providers/admin_driver_vehicle_assignment_controller.dart';
 import '../providers/admin_driver_vehicle_assignment_state.dart';
 import '../providers/admin_driver_vehicle_assignments_provider.dart';
 import '../providers/admin_driver_users_provider.dart';
+import '../providers/admin_fleet_filters_provider.dart';
 import '../providers/vehicle_transport_types_provider.dart';
 import '../widgets/admin_assign_driver_sheet.dart';
 import '../widgets/admin_vehicle_card.dart';
@@ -36,6 +42,9 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final filters = ref.watch(adminFleetFiltersProvider);
+    final vehicles =
+        ref.watch(adminVehicleListProvider).valueOrNull ?? const [];
     ref.listen(adminVehicleActionControllerProvider, (previous, next) {
       if (next.status == AdminVehicleActionStatus.success) {
         final message = next.action == AdminVehicleActionType.create
@@ -85,9 +94,8 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
+        child: ScrollablePageBody(
+          header: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -104,28 +112,64 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
                 label: l10n.adminFleetPrimaryAction,
                 onPressed: () => _openCreateSheet(context),
               ),
+              const SizedBox(height: AppSpacing.s16),
+              _FleetTopFiltersBar(
+                filters: filters,
+                onSearchChanged: ref
+                    .read(adminFleetFiltersProvider.notifier)
+                    .updateSearchQuery,
+                onStatusChipSelected: _handleStatusChipSelection,
+                onSortChanged: ref
+                    .read(adminFleetFiltersProvider.notifier)
+                    .updateSort,
+                onResetFilters: () =>
+                    ref.read(adminFleetFiltersProvider.notifier).reset(),
+                onOpenAdvancedFilters: () => _openAdvancedFiltersSheet(
+                  context,
+                  filters,
+                  vehicles,
+                ),
+              ),
               const SizedBox(height: AppSpacing.s24),
               Text(
                 l10n.adminFleetListTitle,
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(child: _buildFleetList(context, l10n)),
             ],
+          ),
+          contentSlivers: _buildFleetSlivers(
+            context,
+            l10n,
+            filters: filters,
+            onResetFilters: () =>
+                ref.read(adminFleetFiltersProvider.notifier).reset(),
+            onAdjustFilters: () =>
+                _openAdvancedFiltersSheet(context, filters, vehicles),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildFleetList(BuildContext context, AppLocalizations l10n) {
+  List<Widget> _buildFleetSlivers(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required AdminFleetFiltersState filters,
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
+  }) {
     final authStatus = ref.watch(authStatusProvider).asData?.value;
     if (authStatus == null || !authStatus.isAvailable) {
-      return _ErrorState(
-        title: l10n.authErrorTitle,
-        actionLabel: l10n.authErrorRetry,
-        onRetry: () => ref.invalidate(authStatusProvider),
-      );
+      return <Widget>[
+        _buildStateSliver(
+          _ErrorState(
+            title: l10n.authErrorTitle,
+            actionLabel: l10n.authErrorRetry,
+            onRetry: () => ref.invalidate(authStatusProvider),
+          ),
+        ),
+      ];
     }
     final vehiclesAsync = ref.watch(adminVehicleListProvider);
     final vehicleAssignments = ref.watch(vehicleToDriverAssignmentMapProvider);
@@ -137,58 +181,82 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
 
     return vehiclesAsync.when(
       data: (vehicles) {
-        if (vehicles.isEmpty) {
-          return _EmptyState(
-            title: l10n.adminFleetEmptyTitle,
-            description: l10n.adminFleetEmptyDescription,
-          );
-        }
-        return ListView.separated(
-          itemCount: vehicles.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(height: AppSpacing.s12),
-          itemBuilder: (context, index) {
-            final vehicle = vehicles[index];
-            final assignedDriverId = vehicleAssignments[vehicle.id];
-            final assignedDriver = assignedDriverId == null
-                ? null
-                : driverMap[assignedDriverId];
-            final assignedDriverLabel = assignedDriverId == null
-                ? l10n.adminDriverVehicleAssignedDriverEmpty
-                : l10n.adminDriverVehicleAssignedDriver(
-                    assignedDriver?.name.isNotEmpty ?? false
-                        ? assignedDriver!.name
-                        : (assignedDriver?.email ?? assignedDriverId),
-                  );
-            return AdminVehicleCard(
-              vehicle: vehicle,
-              onTap: () => _openEditSheet(context, vehicle),
-              onDelete: () => _confirmDelete(context, vehicle),
-              assignedDriverLabel: assignedDriverLabel,
-              onAssignDriver: vehicle.isActive
-                  ? () => _openAssignDriverSheet(
-                      context,
-                      vehicle,
-                      assignedDriverId,
-                    )
-                  : null,
-            );
-          },
+        final filteredVehicles = _applyFilters(
+          vehicles,
+          filters,
+          vehicleAssignments: vehicleAssignments,
+          driverMap: driverMap,
         );
-      },
-      loading: () => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.s12),
-            Text(
-              l10n.adminFleetLoadingMessage,
-              style: AppTypography.bodySmall,
+        if (filteredVehicles.isEmpty) {
+          return <Widget>[
+            _buildStateSliver(
+              filters.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminFleetEmptyTitle,
+                      description: l10n.adminFleetEmptyDescription,
+                    ),
             ),
-          ],
+          ];
+        }
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            sliver: SeparatedSliverList(
+              itemCount: filteredVehicles.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.s12),
+              itemBuilder: (context, index) {
+                final vehicle = filteredVehicles[index];
+                final assignedDriverId = vehicleAssignments[vehicle.id];
+                final assignedDriver = assignedDriverId == null
+                    ? null
+                    : driverMap[assignedDriverId];
+                final assignedDriverLabel = assignedDriverId == null
+                    ? l10n.adminDriverVehicleAssignedDriverEmpty
+                    : l10n.adminDriverVehicleAssignedDriver(
+                        assignedDriver?.name.isNotEmpty ?? false
+                            ? assignedDriver!.name
+                            : (assignedDriver?.email ?? assignedDriverId),
+                      );
+                return AdminVehicleCard(
+                  vehicle: vehicle,
+                  onTap: () => _openEditSheet(context, vehicle),
+                  onDelete: () => _confirmDelete(context, vehicle),
+                  assignedDriverLabel: assignedDriverLabel,
+                  onAssignDriver: vehicle.isActive
+                      ? () => _openAssignDriverSheet(
+                          context,
+                          vehicle,
+                          assignedDriverId,
+                        )
+                      : null,
+                );
+              },
+            ),
+          ),
+        ];
+      },
+      loading: () => <Widget>[
+        _buildStateSliver(
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.s12),
+                Text(
+                  l10n.adminFleetLoadingMessage,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
       error: (error, stackTrace) {
         developer.log(
           'Falha ao carregar viaturas.',
@@ -196,11 +264,263 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
           error: error,
           stackTrace: stackTrace,
         );
-        return _ErrorState(
-          title: l10n.adminFleetLoadErrorTitle,
-          actionLabel: l10n.adminFleetLoadErrorAction,
-          onRetry: () => ref.invalidate(adminVehicleListProvider),
-        );
+        return <Widget>[
+          _buildStateSliver(
+            _ErrorState(
+              title: l10n.adminFleetLoadErrorTitle,
+              actionLabel: l10n.adminFleetLoadErrorAction,
+              onRetry: () => ref.invalidate(adminVehicleListProvider),
+            ),
+          ),
+        ];
+      },
+    );
+  }
+
+  Widget _buildStateSliver(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: child,
+      ),
+    );
+  }
+
+  List<Vehicle> _applyFilters(
+    List<Vehicle> vehicles,
+    AdminFleetFiltersState filters, {
+    required Map<String, String> vehicleAssignments,
+    required Map<String, AdminUser> driverMap,
+  }) {
+    final query = _normalize(filters.searchQuery);
+    final filtered =
+        vehicles
+            .where((vehicle) {
+              if (!_matchesStatus(vehicle, filters.status)) {
+                return false;
+              }
+              if (!_matchesAssignment(
+                vehicle,
+                filters.assignment,
+                vehicleAssignments,
+              )) {
+                return false;
+              }
+              if (!_matchesTransportType(vehicle, filters.transportTypeId)) {
+                return false;
+              }
+              if (query.isEmpty) {
+                return true;
+              }
+              return _matchesSearch(
+                vehicle,
+                query,
+                vehicleAssignments,
+                driverMap,
+              );
+            })
+            .toList(growable: false)
+          ..sort((left, right) => _compareVehicles(left, right, filters.sort));
+    return filtered;
+  }
+
+  bool _matchesStatus(Vehicle vehicle, AdminFleetStatusFilter status) {
+    switch (status) {
+      case AdminFleetStatusFilter.all:
+        return true;
+      case AdminFleetStatusFilter.active:
+        return vehicle.isActive;
+      case AdminFleetStatusFilter.inactive:
+        return !vehicle.isActive;
+    }
+  }
+
+  bool _matchesAssignment(
+    Vehicle vehicle,
+    AdminFleetAssignmentFilter assignment,
+    Map<String, String> vehicleAssignments,
+  ) {
+    if (assignment == AdminFleetAssignmentFilter.all) {
+      return true;
+    }
+    final hasAssignedDriver =
+        vehicleAssignments[vehicle.id]?.trim().isNotEmpty ?? false;
+    if (assignment == AdminFleetAssignmentFilter.assigned) {
+      return hasAssignedDriver;
+    }
+    return !hasAssignedDriver;
+  }
+
+  bool _matchesTransportType(Vehicle vehicle, String? transportTypeId) {
+    if (transportTypeId == null || transportTypeId.trim().isEmpty) {
+      return true;
+    }
+    return vehicle.defaultTransportType?.id == transportTypeId;
+  }
+
+  bool _matchesSearch(
+    Vehicle vehicle,
+    String query,
+    Map<String, String> vehicleAssignments,
+    Map<String, AdminUser> driverMap,
+  ) {
+    final assignedDriverId = vehicleAssignments[vehicle.id];
+    final assignedDriver = assignedDriverId == null
+        ? null
+        : driverMap[assignedDriverId];
+    final values = <String>[
+      vehicle.id,
+      vehicle.plate,
+      vehicle.model,
+      vehicle.notes,
+      vehicle.defaultTransportType?.name ?? '',
+      assignedDriver?.name ?? '',
+      assignedDriver?.email ?? '',
+      assignedDriver?.phone ?? '',
+    ];
+    return values.any((value) => _normalize(value).contains(query));
+  }
+
+  int _compareVehicles(
+    Vehicle left,
+    Vehicle right,
+    AdminFleetSortOption sort,
+  ) {
+    switch (sort) {
+      case AdminFleetSortOption.plateAscending:
+        return _normalize(left.plate).compareTo(_normalize(right.plate));
+      case AdminFleetSortOption.plateDescending:
+        return _normalize(right.plate).compareTo(_normalize(left.plate));
+      case AdminFleetSortOption.newest:
+        final leftCreatedAt =
+            left.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final rightCreatedAt =
+            right.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return rightCreatedAt.compareTo(leftCreatedAt);
+      case AdminFleetSortOption.oldest:
+        final leftCreatedAt =
+            left.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final rightCreatedAt =
+            right.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return leftCreatedAt.compareTo(rightCreatedAt);
+    }
+  }
+
+  String _normalize(String? value) {
+    if (value == null) {
+      return '';
+    }
+    return value.trim().toLowerCase();
+  }
+
+  void _handleStatusChipSelection(Object value) {
+    final notifier = ref.read(adminFleetFiltersProvider.notifier);
+    switch (value) {
+      case 'active':
+        notifier.updateStatus(AdminFleetStatusFilter.active);
+        return;
+      case 'inactive':
+        notifier.updateStatus(AdminFleetStatusFilter.inactive);
+        return;
+      default:
+        notifier.updateStatus(AdminFleetStatusFilter.all);
+        return;
+    }
+  }
+
+  Future<void> _openAdvancedFiltersSheet(
+    BuildContext context,
+    AdminFleetFiltersState filters,
+    List<Vehicle> vehicles,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    var selectedAssignment = filters.assignment;
+    var selectedTransportTypeId = filters.transportTypeId;
+    final transportTypes = <VehicleTransportType>[
+      for (final vehicle in vehicles)
+        if (vehicle.defaultTransportType != null) vehicle.defaultTransportType!,
+    ];
+    final uniqueTransportTypes = <String, VehicleTransportType>{};
+    for (final item in transportTypes) {
+      uniqueTransportTypes[item.id] = item;
+    }
+    final orderedTransportTypes = uniqueTransportTypes.values.toList(
+      growable: false,
+    )..sort((left, right) => left.name.compareTo(right.name));
+
+    return FiltersBottomSheet.show(
+      context: context,
+      title: l10n.listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<AdminFleetAssignmentFilter>(
+                initialValue: selectedAssignment,
+                decoration: InputDecoration(
+                  labelText: l10n.listFiltersAssignmentLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: AdminFleetAssignmentFilter.all,
+                    child: Text(l10n.listFiltersScopeAll),
+                  ),
+                  DropdownMenuItem(
+                    value: AdminFleetAssignmentFilter.assigned,
+                    child: Text(l10n.listFiltersAssignmentAssigned),
+                  ),
+                  DropdownMenuItem(
+                    value: AdminFleetAssignmentFilter.unassigned,
+                    child: Text(l10n.listFiltersAssignmentUnassigned),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == null) {
+                    return;
+                  }
+                  setState(() => selectedAssignment = value);
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              DropdownButtonFormField<String?>(
+                initialValue: selectedTransportTypeId,
+                decoration: InputDecoration(
+                  labelText: l10n.adminFleetDefaultTransportLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(l10n.listFiltersScopeAll),
+                  ),
+                  ...orderedTransportTypes.map(
+                    (item) => DropdownMenuItem<String?>(
+                      value: item.id,
+                      child: Text(item.name),
+                    ),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() => selectedTransportTypeId = value);
+                },
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        ref.read(adminFleetFiltersProvider.notifier).reset();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        final notifier = ref.read(adminFleetFiltersProvider.notifier);
+        notifier.updateAssignment(selectedAssignment);
+        notifier.updateTransportTypeId(selectedTransportTypeId);
+        Navigator.of(context).pop();
       },
     );
   }
@@ -412,6 +732,75 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
         content: Text(message),
         backgroundColor: color,
       ),
+    );
+  }
+}
+
+class _FleetTopFiltersBar extends StatelessWidget {
+  const _FleetTopFiltersBar({
+    required this.filters,
+    required this.onSearchChanged,
+    required this.onStatusChipSelected,
+    required this.onSortChanged,
+    required this.onResetFilters,
+    required this.onOpenAdvancedFilters,
+  });
+
+  final AdminFleetFiltersState filters;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<Object> onStatusChipSelected;
+  final ValueChanged<AdminFleetSortOption> onSortChanged;
+  final VoidCallback onResetFilters;
+  final VoidCallback onOpenAdvancedFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<AdminFleetSortOption>(
+      searchValue: filters.searchQuery,
+      searchHint: l10n.listFiltersSearchAdminFleetHint,
+      onSearchChanged: onSearchChanged,
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.listFiltersScopeAll,
+          isSelected: filters.status == AdminFleetStatusFilter.all,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'active',
+          label: l10n.adminFleetActiveLabel,
+          isSelected: filters.status == AdminFleetStatusFilter.active,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'inactive',
+          label: l10n.adminFleetInactiveLabel,
+          isSelected: filters.status == AdminFleetStatusFilter.inactive,
+        ),
+      ],
+      selectedSort: filters.sort,
+      sortOptions: <FilterBarSortOption<AdminFleetSortOption>>[
+        FilterBarSortOption<AdminFleetSortOption>(
+          value: AdminFleetSortOption.plateAscending,
+          label: l10n.listFiltersSortAlphabetical,
+        ),
+        FilterBarSortOption<AdminFleetSortOption>(
+          value: AdminFleetSortOption.plateDescending,
+          label: l10n.listFiltersSortReverseAlphabetical,
+        ),
+        FilterBarSortOption<AdminFleetSortOption>(
+          value: AdminFleetSortOption.newest,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<AdminFleetSortOption>(
+          value: AdminFleetSortOption.oldest,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      hasActiveFilters: filters.hasActiveFilters,
+      onResetFilters: onResetFilters,
+      onChipSelected: onStatusChipSelected,
+      onSortSelected: onSortChanged,
+      onMoreFiltersPressed: onOpenAdvancedFilters,
     );
   }
 }

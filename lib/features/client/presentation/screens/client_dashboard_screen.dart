@@ -8,6 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../core/presentation/validators/app_input_formatters.dart';
+import '../../../../core/presentation/validators/app_validators.dart';
+import '../../../../core/presentation/validators/form_focus_helper.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../widgets/frosted_bottom_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -186,17 +190,7 @@ class ClientDashboardScreen extends ConsumerWidget {
                 title: Text(l10n.clientDashboardGreeting(greetingClientName)),
                 actions: [
                   _ProfileAvatar(profileState: profileState),
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined),
-                    tooltip: l10n.settingsAction,
-                    onPressed: () {
-                      developer.log(
-                        'Navegar para configurações.',
-                        name: 'ClientDashboardScreen',
-                      );
-                      Navigator.of(context).pushNamed(AppRoutes.settings);
-                    },
-                  ),
+                  SettingsActionButton(tooltip: l10n.settingsAction),
                   const SizedBox(width: AppSpacing.s8),
                 ],
               ),
@@ -274,7 +268,7 @@ class ClientDashboardScreen extends ConsumerWidget {
 
                     _QuickActions(
                       tripsLabel: l10n.clientDashboardTripsCta,
-                      reservationsLabel: l10n.clientDashboardReservationsCta,
+                      reservationsLabel: l10n.clientDashboardScheduleTitle,
                       onTrips: () {
                         developer.log(
                           'Aceder às viagens do cliente.',
@@ -284,45 +278,13 @@ class ClientDashboardScreen extends ConsumerWidget {
                       },
                       onReservations: () {
                         developer.log(
-                          'Aceder às reservas do cliente.',
+                          'Aceder ao formulário de nova reserva.',
                           name: 'ClientDashboardScreen',
                         );
                         Navigator.of(
                           context,
-                        ).pushNamed(AppRoutes.clientReservations);
+                        ).pushNamed(AppRoutes.clientReservationsNew);
                       },
-                    ),
-
-                    const SizedBox(height: AppSpacing.s16),
-
-                    _QuickAccessSection(
-                      favoritesTitle: l10n.clientDashboardFavoritesTitle,
-                      scheduleTitle: l10n.clientDashboardScheduleTitle,
-                      scheduleDescription:
-                          l10n.clientDashboardScheduleDescription,
-                      onFavoriteTap: (label) {
-                        developer.log(
-                          'Atalho selecionado: $label.',
-                          name: 'ClientDashboardScreen',
-                        );
-                        Navigator.of(
-                          context,
-                        ).pushNamed(AppRoutes.clientTripDestination);
-                      },
-                      onSchedule: () {
-                        developer.log(
-                          'Agendar para amanhã selecionado.',
-                          name: 'ClientDashboardScreen',
-                        );
-                        Navigator.of(
-                          context,
-                        ).pushNamed(AppRoutes.clientReservations);
-                      },
-                      favorites: [
-                        l10n.clientDashboardFavoriteHome,
-                        l10n.clientDashboardFavoriteWork,
-                        l10n.clientDashboardFavoriteAirport,
-                      ],
                     ),
 
                     // Add extra bottom padding so the scroll content doesn’t hide behind the pinned CTA bar.
@@ -493,7 +455,7 @@ class _BalanceCard extends StatelessWidget {
               );
             }
 
-            final formatted = _formatCurrency(context, balance.balanceAmount);
+            final formatted = _formatCurrency(context, balance);
             return _BalanceContent(
               label: label,
               value: formatted,
@@ -506,9 +468,9 @@ class _BalanceCard extends StatelessWidget {
     );
   }
 
-  static String _formatCurrency(BuildContext context, double value) {
+  static String _formatCurrency(BuildContext context, Balance balance) {
     final locale = Localizations.localeOf(context).toString();
-    return euroCurrencyFormatter.formatAmount(value, locale: locale);
+    return euroCurrencyFormatter.formatMoney(balance.balance, locale: locale);
   }
 }
 
@@ -978,17 +940,22 @@ class _CustomExtensionMinutesDialog extends StatefulWidget {
 
 class _CustomExtensionMinutesDialogState
     extends State<_CustomExtensionMinutesDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _minutesFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _textController;
+  late final FocusNode _minutesFocusNode;
 
   @override
   void initState() {
     super.initState();
     _textController = TextEditingController();
+    _minutesFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     _textController.dispose();
+    _minutesFocusNode.dispose();
     super.dispose();
   }
 
@@ -997,13 +964,30 @@ class _CustomExtensionMinutesDialogState
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(l10n.clientPostChargeExtensionCustomDialogTitle),
-      content: TextField(
-        controller: _textController,
-        keyboardType: TextInputType.number,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
-          hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
+      content: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: TextFormField(
+          key: _minutesFieldKey,
+          focusNode: _minutesFocusNode,
+          controller: _textController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [AppInputFormatters.integerOnly],
+          autofocus: true,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          decoration: InputDecoration(
+            labelText: l10n.clientPostChargeExtensionCustomDialogFieldLabel,
+            hintText: l10n.clientPostChargeExtensionCustomDialogFieldHint,
+          ),
+          validator: AppValidators.intRange(
+            min: 5,
+            max: 60,
+            requiredMessage: l10n.clientPostChargeExtensionInvalidDurationRange,
+            invalidMessage: l10n.clientPostChargeExtensionInvalidDurationRange,
+            outOfRangeMessage:
+                l10n.clientPostChargeExtensionInvalidDurationRange,
+          ),
+          onChanged: (_) => setState(() {}),
         ),
       ),
       actions: [
@@ -1012,14 +996,37 @@ class _CustomExtensionMinutesDialogState
           child: Text(l10n.clientPostChargeExtensionCustomDialogCancel),
         ),
         FilledButton(
-          onPressed: () {
-            final value = int.tryParse(_textController.text.trim());
-            Navigator.of(context).pop(value);
-          },
+          onPressed: _canSubmit() ? _handleSubmit : null,
           child: Text(l10n.clientPostChargeExtensionCustomDialogSubmit),
         ),
       ],
     );
+  }
+
+  Future<void> _handleSubmit() async {
+    final isValid = await FormFocusHelper.focusFirstInvalidOnSubmit(
+      context: context,
+      formKey: _formKey,
+      orderedTargets: <FormFieldFocusTarget>[
+        FormFieldFocusTarget(
+          fieldKey: _minutesFieldKey,
+          focusNode: _minutesFocusNode,
+        ),
+      ],
+    );
+    if (!isValid) {
+      return;
+    }
+    final value = int.tryParse(_textController.text.trim());
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop(value);
+  }
+
+  bool _canSubmit() {
+    final value = int.tryParse(_textController.text.trim());
+    return value != null && value >= 5 && value <= 60;
   }
 }
 
@@ -1340,22 +1347,18 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: _ActionCard(
-            icon: Icons.history,
-            title: tripsLabel,
-            onTap: onTrips,
-          ),
+        _ActionCard(
+          icon: Icons.history,
+          title: tripsLabel,
+          onTap: onTrips,
         ),
-        const SizedBox(width: AppSpacing.s12),
-        Expanded(
-          child: _ActionCard(
-            icon: Icons.event_outlined,
-            title: reservationsLabel,
-            onTap: onReservations,
-          ),
+        const SizedBox(height: AppSpacing.s12),
+        _ActionCard(
+          icon: Icons.event_outlined,
+          title: reservationsLabel,
+          onTap: onReservations,
         ),
       ],
     );
@@ -1407,125 +1410,4 @@ class _ActionCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _QuickAccessSection extends StatelessWidget {
-  const _QuickAccessSection({
-    required this.favoritesTitle,
-    required this.scheduleTitle,
-    required this.scheduleDescription,
-    required this.favorites,
-    required this.onFavoriteTap,
-    required this.onSchedule,
-  });
-
-  final String favoritesTitle;
-  final String scheduleTitle;
-  final String scheduleDescription;
-  final List<String> favorites;
-  final ValueChanged<String> onFavoriteTap;
-  final VoidCallback onSchedule;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final destinations = [
-      for (final label in favorites)
-        _QuickDestination(label: label, icon: _iconForDestination(label, l10n)),
-      _QuickDestination(
-        label: l10n.clientDashboardFavoriteAdd,
-        icon: Icons.add,
-      ),
-    ];
-
-    return Column(
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(favoritesTitle, style: AppTypography.title),
-                const SizedBox(height: AppSpacing.s12),
-                SizedBox(
-                  height: 48,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: destinations.length,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s4,
-                    ),
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: AppSpacing.s8),
-                    itemBuilder: (context, index) {
-                      final destination = destinations[index];
-                      return ActionChip(
-                        label: Text(destination.label),
-                        avatar: destination.icon == null
-                            ? null
-                            : Icon(destination.icon, size: 18),
-                        onPressed: () => onFavoriteTap(destination.label),
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s16),
-        Card(
-          child: ListTile(
-            onTap: onSchedule,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.s16,
-              vertical: AppSpacing.s8,
-            ),
-            leading: Container(
-              height: 44,
-              width: 44,
-              decoration: BoxDecoration(
-                color: AppColors.brandContainer,
-                borderRadius: BorderRadius.circular(AppSpacing.s12),
-              ),
-              child: const Icon(
-                Icons.event_available_outlined,
-                color: AppColors.brand,
-              ),
-            ),
-            title: Text(scheduleTitle, style: AppTypography.title),
-            subtitle: Text(
-              scheduleDescription,
-              style: AppTypography.body,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _QuickDestination {
-  const _QuickDestination({required this.label, required this.icon});
-
-  final String label;
-  final IconData? icon;
-}
-
-IconData? _iconForDestination(String label, AppLocalizations l10n) {
-  if (label == l10n.clientDashboardFavoriteHome) {
-    return Icons.home_outlined;
-  }
-  if (label == l10n.clientDashboardFavoriteWork) {
-    return Icons.work_outline;
-  }
-  if (label == l10n.clientDashboardFavoriteAirport) {
-    return Icons.flight_outlined;
-  }
-  return null;
 }

@@ -6,12 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../core/localization/supported_app_locales.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../ui/components/app_button.dart';
 import '../navigation/app_navigator_key.dart';
+import '../navigation/app_routes.dart';
 import '../providers/driver_location_simulation_controller.dart';
+import '../providers/language_controller.dart';
 import '../../../core/domain/value_objects/money.dart';
 import '../providers/display_currency_controller.dart';
 import '../../../features/auth/application/providers/auth_domain_providers.dart';
@@ -126,42 +129,151 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  String _currencyLabel(CurrencyCode currency) {
+  Future<void> _openChangePassword(BuildContext context) async {
+    developer.log(
+      'A navegar para alteração de palavra-passe.',
+      name: 'SettingsScreen',
+    );
+    await Navigator.of(context).pushNamed(AppRoutes.changePassword);
+  }
+
+  String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) {
     switch (currency) {
+      case CurrencyCode.cve:
+        return l10n.settingsCurrencyCve;
       case CurrencyCode.eur:
-        return 'Euro (€)';
+        return l10n.settingsCurrencyEur;
       case CurrencyCode.usd:
-        return 'Dólar dos EUA (US\$)';
+        return l10n.settingsCurrencyUsd;
       case CurrencyCode.gbp:
-        return 'Libra esterlina (£)';
       case CurrencyCode.jpy:
-        return 'Iene japonês (¥)';
       case CurrencyCode.bhd:
-        return 'Dinar baremita (BD)';
+        return currency.code;
     }
   }
 
-  Widget _buildCurrencySelector(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(displayCurrencyControllerProvider);
-    final current = state.valueOrNull ?? CurrencyCode.eur;
+  String _languageLabel(AppLocalizations l10n, Locale locale) {
+    final languageCode = locale.languageCode.toLowerCase();
+    if (languageCode == 'en') {
+      return l10n.settingsLanguageEnglish;
+    }
+    if (languageCode == 'es') {
+      return l10n.settingsLanguageSpanish;
+    }
+    return l10n.settingsLanguagePortuguesePortugal;
+  }
+
+  Widget _buildLanguageSelector(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final languageState = ref.watch(languageControllerProvider);
+    final overrideLocale = languageState.valueOrNull;
+    final effectiveLocale = ref.watch(effectiveAppLocaleProvider);
+    final selectedLocale = overrideLocale ?? effectiveLocale;
+    const selectableLocales = <Locale>[
+      SupportedAppLocales.english,
+      SupportedAppLocales.portuguesePortugal,
+      SupportedAppLocales.spanish,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Moeda de visualização', style: AppTypography.title),
+        Text(l10n.settingsLanguageSectionTitle, style: AppTypography.title),
         const SizedBox(height: AppSpacing.s8),
         Text(
-          'Escolha em que moeda pretende ver os valores na app.',
+          l10n.settingsLanguageSectionDescription,
+          style: AppTypography.body,
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        DropdownButtonFormField<Locale>(
+          initialValue: selectedLocale,
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+          items: selectableLocales
+              .map(
+                (locale) => DropdownMenuItem<Locale>(
+                  value: locale,
+                  child: Text(_languageLabel(l10n, locale)),
+                ),
+              )
+              .toList(),
+          onChanged: languageState.isLoading
+              ? null
+              : (locale) {
+                  if (locale == null) {
+                    return;
+                  }
+                  developer.log(
+                    'Seleção de idioma: $locale.',
+                    name: 'SettingsScreen',
+                  );
+                  ref
+                      .read(languageControllerProvider.notifier)
+                      .setLanguage(locale);
+                },
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          overrideLocale == null
+              ? l10n.settingsLanguageFollowingDevice(
+                  _languageLabel(l10n, effectiveLocale),
+                )
+              : l10n.settingsLanguageManualOverride(
+                  _languageLabel(l10n, overrideLocale),
+                ),
+          style: AppTypography.caption,
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: overrideLocale == null || languageState.isLoading
+                ? null
+                : () async {
+                    await ref
+                        .read(languageControllerProvider.notifier)
+                        .resetToDeviceLanguage();
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.settingsLanguageResetToDeviceDone),
+                      ),
+                    );
+                  },
+            child: Text(l10n.settingsLanguageResetToDeviceAction),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCurrencySelector(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(displayCurrencyControllerProvider);
+    final current = state.valueOrNull ?? CurrencyCode.cve;
+    const selectableCurrencies = <CurrencyCode>[
+      CurrencyCode.cve,
+      CurrencyCode.eur,
+      CurrencyCode.usd,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.settingsCurrencySectionTitle, style: AppTypography.title),
+        const SizedBox(height: AppSpacing.s8),
+        Text(
+          l10n.settingsCurrencySectionDescription,
           style: AppTypography.body,
         ),
         const SizedBox(height: AppSpacing.s12),
         DropdownButtonFormField<CurrencyCode>(
           initialValue: current,
           decoration: const InputDecoration(border: OutlineInputBorder()),
-          items: CurrencyCode.values
+          items: selectableCurrencies
               .map(
                 (currency) => DropdownMenuItem<CurrencyCode>(
                   value: currency,
-                  child: Text(_currencyLabel(currency)),
+                  child: Text(_currencyLabel(l10n, currency)),
                 ),
               )
               .toList(),
@@ -237,9 +349,16 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             Text(l10n.settingsDescription, style: AppTypography.body),
             const SizedBox(height: AppSpacing.s24),
+            _buildLanguageSelector(context, ref),
+            const SizedBox(height: AppSpacing.s24),
             _buildCurrencySelector(context, ref),
             const SizedBox(height: AppSpacing.s24),
             Text(l10n.settingsAccountSection, style: AppTypography.title),
+            const SizedBox(height: AppSpacing.s12),
+            AppPrimaryButton(
+              label: l10n.settingsChangePasswordAction,
+              onPressed: () => _openChangePassword(context),
+            ),
             const SizedBox(height: AppSpacing.s12),
             AppPrimaryButton(
               label: l10n.settingsSignOutAction,

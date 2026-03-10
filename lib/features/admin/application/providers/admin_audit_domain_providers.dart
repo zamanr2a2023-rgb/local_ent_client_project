@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/admin_audit_repository.dart';
+import '../../domain/usecases/resolve_audit_admin_emails.dart';
 import '../../domain/usecases/watch_audit_entries.dart';
 
 final adminAuditRepositoryProvider = Provider<AdminAuditRepository>((ref) {
@@ -9,4 +10,10 @@ final adminAuditRepositoryProvider = Provider<AdminAuditRepository>((ref) {
 
 final watchAuditEntriesProvider = Provider<WatchAuditEntries>((ref) {
   return WatchAuditEntries(ref.watch(adminAuditRepositoryProvider));
+});
+
+final resolveAuditAdminEmailsProvider = Provider<ResolveAuditAdminEmails>((
+  ref,
+) {
+  return ResolveAuditAdminEmails(ref.watch(adminAuditRepositoryProvider));
 });

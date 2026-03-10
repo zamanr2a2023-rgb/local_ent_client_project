@@ -1,6 +1,9 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/repositories/user_profile_repository.dart';
 import '../mappers/user_profile_firestore_mapper.dart';
@@ -35,6 +38,25 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       path: path,
       value: profile,
       toFirestore: _mapper.toCreateJson,
+    );
+  }
+
+  @override
+  Future<void> updateUiCurrency({
+    required String uid,
+    required CurrencyCode uiCurrency,
+  }) {
+    final path = _profilePath(uid);
+    developer.log(
+      'A atualizar uiCurrency em $path para ${uiCurrency.code}.',
+      name: 'UserProfileRepositoryImpl',
+    );
+    return _firestoreService.updateDocument(
+      path: path,
+      data: {
+        'uiCurrency': uiCurrency.code,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
     );
   }
 

@@ -9,6 +9,11 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/client_trip_overview.dart';
@@ -35,25 +40,26 @@ class ClientTripsScreen extends ConsumerWidget {
     WidgetRef ref,
     ClientTripsOverviewState state,
   ) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(clientTripsOverviewProvider.notifier);
     if (state.isLoading) {
       return ContextualStateView(
-        title: 'A carregar histórico',
-        message: 'A preparar as suas viagens mais recentes.',
+        title: l10n.clientTripsLoadingTitle,
+        message: l10n.clientTripsLoadingMessage,
         showLoader: true,
-        primaryActionLabel: AppLocalizations.of(context).retryAction,
-        onPrimaryAction: () =>
-            ref.read(clientTripsOverviewProvider.notifier).load(),
+        primaryActionLabel: l10n.retryAction,
+        onPrimaryAction: controller.load,
       );
     }
-    if (state.errorMessage != null) {
+    if (state.failure != null) {
       return _ErrorState(
-        message: state.errorMessage!,
-        onRetry: () => ref.read(clientTripsOverviewProvider.notifier).load(),
+        message: _failureMessage(l10n, state.failure!),
+        onRetry: controller.load,
       );
     }
     final isEmpty = state.sections.isEmpty;
     return RefreshIndicator(
-      onRefresh: () => ref.read(clientTripsOverviewProvider.notifier).load(),
+      onRefresh: controller.load,
       child: CustomScrollView(
         slivers: <Widget>[
           SliverPadding(
@@ -81,15 +87,24 @@ class ClientTripsScreen extends ConsumerWidget {
                 AppSpacing.s24,
               ),
               sliver: SliverToBoxAdapter(
-                child: _EmptyState(
-                  title: AppLocalizations.of(context).clientTripsEmptyTitle,
-                  description: AppLocalizations.of(
-                    context,
-                  ).clientTripsEmptyBody,
-                  actionLabel: 'Pedir viagem',
-                  onAction: () =>
-                      Navigator.of(context).pushNamed('/client/dashboard'),
-                ),
+                child: state.hasActiveFilters
+                    ? FilterResultsEmptyState(
+                        onResetFilters: controller.resetFilters,
+                        onAdjustFilters: () => _FiltersSection.openMoreFilters(
+                          context,
+                          controller: controller,
+                          currentRange: state.dateRange,
+                          hasActiveFilters: state.hasActiveFilters,
+                        ),
+                      )
+                    : _EmptyState(
+                        title: l10n.clientTripsEmptyTitle,
+                        description: l10n.clientTripsEmptyBody,
+                        actionLabel: l10n.clientTripsEmptyAction,
+                        onAction: () => Navigator.of(
+                          context,
+                        ).pushNamed('/client/dashboard'),
+                      ),
               ),
             )
           else
@@ -99,10 +114,10 @@ class ClientTripsScreen extends ConsumerWidget {
           if (state.sections.isNotEmpty)
             SliverToBoxAdapter(
               child: _PaginationFooter(
+                loadingMessage: l10n.clientTripsLoadingMoreMessage,
                 isLoadingMore: state.isLoadingMore,
                 hasMore: state.hasMore,
-                onLoadMore: () =>
-                    ref.read(clientTripsOverviewProvider.notifier).loadMore(),
+                onLoadMore: controller.loadMore,
               ),
             ),
         ],
@@ -152,15 +167,29 @@ class ClientTripsScreen extends ConsumerWidget {
         return l10n.clientTripsSectionCompleted;
     }
   }
+
+  String _failureMessage(
+    AppLocalizations l10n,
+    ClientTripsOverviewFailure failure,
+  ) {
+    switch (failure) {
+      case ClientTripsOverviewFailure.missingClient:
+        return l10n.clientTripsMissingClientError;
+      case ClientTripsOverviewFailure.loadFailed:
+        return l10n.clientTripsLoadError;
+    }
+  }
 }
 
 class _PaginationFooter extends StatelessWidget {
   const _PaginationFooter({
+    required this.loadingMessage,
     required this.isLoadingMore,
     required this.hasMore,
     required this.onLoadMore,
   });
 
+  final String loadingMessage;
   final bool isLoadingMore;
   final bool hasMore;
   final VoidCallback onLoadMore;
@@ -176,17 +205,14 @@ class _PaginationFooter extends StatelessWidget {
           AppSpacing.s24,
         ),
         child: Column(
-          children: const [
+          children: [
             SizedBox(
               width: AppSpacing.s24,
               height: AppSpacing.s24,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(height: AppSpacing.s8),
-            Text(
-              'A carregar mais viagens...',
-              textAlign: TextAlign.center,
-            ),
+            Text(loadingMessage, textAlign: TextAlign.center),
           ],
         ),
       );
@@ -203,7 +229,7 @@ class _PaginationFooter extends StatelessWidget {
       ),
       child: OutlinedButton(
         onPressed: onLoadMore,
-        child: const Text('Carregar mais'),
+        child: Text(AppLocalizations.of(context).listFiltersLoadMoreAction),
       ),
     );
   }
@@ -218,76 +244,82 @@ class _FiltersSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(clientTripsOverviewProvider.notifier);
-    final dateRangeLabel = _dateRangeLabel(l10n, state.dateRange);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          l10n.clientTripsFiltersTitle,
-          style: Theme.of(context).textTheme.titleMedium,
+    return FilterBar<SortOrder>(
+      searchValue: state.searchQuery,
+      searchHint: l10n.listFiltersSearchClientTripsHint,
+      onSearchChanged: (value) {
+        controller.updateSearchQuery(value);
+      },
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.clientTripsFilterAll,
+          isSelected: state.statusFilter == null,
         ),
-        const SizedBox(height: AppSpacing.s12),
-        Wrap(
-          spacing: AppSpacing.s8,
-          runSpacing: AppSpacing.s8,
-          children: <Widget>[
-            ChoiceChip(
-              label: Text(l10n.clientTripsFilterAll),
-              selected: state.statusFilter == null,
-              onSelected: (_) => controller.updateStatus(null),
-            ),
-            ChoiceChip(
-              label: Text(l10n.clientTripsFilterUpcoming),
-              selected: state.statusFilter == ClientTripStatus.upcoming,
-              onSelected: (_) =>
-                  controller.updateStatus(ClientTripStatus.upcoming),
-            ),
-            ChoiceChip(
-              label: Text(l10n.clientTripsFilterCurrent),
-              selected: state.statusFilter == ClientTripStatus.current,
-              onSelected: (_) =>
-                  controller.updateStatus(ClientTripStatus.current),
-            ),
-            ChoiceChip(
-              label: Text(l10n.clientTripsFilterCompleted),
-              selected: state.statusFilter == ClientTripStatus.completed,
-              onSelected: (_) =>
-                  controller.updateStatus(ClientTripStatus.completed),
-            ),
-          ],
+        FilterBarChipOption<Object>(
+          value: 'upcoming',
+          label: l10n.clientTripsFilterUpcoming,
+          isSelected: state.statusFilter == ClientTripStatus.upcoming,
         ),
-        const SizedBox(height: AppSpacing.s16),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _pickDateRange(context, controller),
-                icon: const Icon(Icons.date_range),
-                label: Text(dateRangeLabel),
-              ),
-            ),
-            if (state.dateRange != null) ...<Widget>[
-              const SizedBox(width: AppSpacing.s8),
-              TextButton(
-                onPressed: controller.clearDateRange,
-                child: Text(l10n.clientTripsFilterClearDates),
-              ),
-            ],
-          ],
+        FilterBarChipOption<Object>(
+          value: 'current',
+          label: l10n.clientTripsFilterCurrent,
+          isSelected: state.statusFilter == ClientTripStatus.current,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'completed',
+          label: l10n.clientTripsFilterCompleted,
+          isSelected: state.statusFilter == ClientTripStatus.completed,
         ),
       ],
+      selectedSort: state.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      hasActiveFilters: state.hasActiveFilters,
+      onResetFilters: controller.resetFilters,
+      onChipSelected: (chip) {
+        switch (chip) {
+          case 'upcoming':
+            controller.updateStatus(ClientTripStatus.upcoming);
+          case 'current':
+            controller.updateStatus(ClientTripStatus.current);
+          case 'completed':
+            controller.updateStatus(ClientTripStatus.completed);
+          default:
+            controller.updateStatus(null);
+        }
+      },
+      onSortSelected: controller.updateSortOrder,
+      onMoreFiltersPressed: () => openMoreFilters(
+        context,
+        controller: controller,
+        currentRange: state.dateRange,
+        hasActiveFilters: state.hasActiveFilters,
+      ),
     );
   }
 
-  Future<void> _pickDateRange(
+  static Future<TripDateRange?> _pickDateRange(
     BuildContext context,
     ClientTripsOverviewController controller,
+    TripDateRange? initialRange,
   ) async {
     final now = DateTime.now();
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 5),
+      initialDateRange: initialRange?.start != null && initialRange?.end != null
+          ? DateTimeRange(start: initialRange!.start!, end: initialRange.end!)
+          : null,
       locale: Localizations.localeOf(context),
     );
     if (picked != null) {
@@ -295,17 +327,77 @@ class _FiltersSection extends ConsumerWidget {
         'Intervalo de datas selecionado: ${picked.start} - ${picked.end}.',
         name: 'ClientTripsScreen',
       );
-      await controller.updateDateRange(
-        TripDateRange(start: picked.start, end: picked.end),
-      );
+      final range = TripDateRange(start: picked.start, end: picked.end);
+      await controller.updateDateRange(range);
+      return range;
     }
+    return null;
   }
 
-  String _dateRangeLabel(AppLocalizations l10n, TripDateRange? range) {
+  static Future<void> openMoreFilters(
+    BuildContext context, {
+    required ClientTripsOverviewController controller,
+    required TripDateRange? currentRange,
+    required bool hasActiveFilters,
+  }) async {
+    var selectedRange = currentRange;
+    await FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final pickedRange = await _pickDateRange(
+                    context,
+                    controller,
+                    selectedRange,
+                  );
+                  if (pickedRange != null) {
+                    setState(() {
+                      selectedRange = pickedRange;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.date_range),
+                label: Text(
+                  _dateRangeLabel(
+                    AppLocalizations.of(context),
+                    selectedRange,
+                  ),
+                ),
+              ),
+              if (!hasActiveFilters)
+                Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.s8),
+                  child: Text(
+                    AppLocalizations.of(context).listFiltersNoAdvancedFilters,
+                    style: AppTypography.bodySmall,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        controller.resetFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  static String _dateRangeLabel(AppLocalizations l10n, TripDateRange? range) {
     if (range?.start == null || range?.end == null) {
-      return l10n.clientTripsFilterDateRange;
+      return l10n.listFiltersDateRange;
     }
-    final format = DateFormat.yMMMMd('pt_PT');
+    final format = DateFormat.yMMMMd(l10n.localeName);
     return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
@@ -322,7 +414,6 @@ class _TripCard extends StatelessWidget {
     final dateLabel = _tripDateLabel(item.date, l10n);
     final statusLabel = _tripStatusLabel(l10n, trip.state);
     final locale = Localizations.localeOf(context).toString();
-    final currencyFormat = euroCurrencyFormatter.forLocale(locale);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.s16),
@@ -364,7 +455,11 @@ class _TripCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s12),
                 Text(
                   '${l10n.clientTripsFinalCostLabel}: '
-                  '${currencyFormat.format(item.finalCostMinor! / 100)}',
+                  '${euroCurrencyFormatter.formatMinor(
+                    item.finalCostMinor!,
+                    locale: locale,
+                    sourceCurrency: CurrencyCode.eur,
+                  )}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
@@ -379,8 +474,8 @@ class _TripCard extends StatelessWidget {
     if (date == null) {
       return l10n.clientTripsDateUnknown;
     }
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final dateFormat = DateFormat.yMMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
   }
 
@@ -506,7 +601,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             ElevatedButton(
               onPressed: onRetry,
-              child: Text(AppLocalizations.of(context).authErrorRetry),
+              child: Text(AppLocalizations.of(context).retryAction),
             ),
           ],
         ),

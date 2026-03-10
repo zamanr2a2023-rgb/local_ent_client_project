@@ -3,9 +3,11 @@ class AppRoutes {
 
   static const String adminAudit = '/admin/audit';
   static const String adminBalances = '/admin/balances';
+  static const String adminCurrencySettings = '/admin/currency-settings';
   static const String adminEvents = '/admin/events';
   static const String adminFleet = '/admin/fleet';
   static const String adminHome = '/admin/home';
+  static const String adminManagerPermissions = '/admin/manager-permissions';
   static const String adminReports = '/admin/reports';
   static const String adminTariffs = '/admin/tariffs';
   static const String adminTransportTypes = '/admin/transport-types';
@@ -36,15 +38,20 @@ class AppRoutes {
   static const String driverTrips = '/driver/trips';
 
   static const String managerHome = '/manager/home';
+  static const String managerAudit = '/manager/audit';
   static const String managerTrips = '/manager/trips';
   static const String managerDrivers = '/manager/drivers';
+  static const String managerEvents = '/manager/events';
   static const String managerReports = '/manager/reports';
 
   static const String onboarding = '/onboarding';
   static const String welcome = '/welcome';
   static const String login = '/login';
   static const String forgotPassword = '/forgot-password';
+  static const String changePassword = '/change-password';
   static const String settings = '/settings';
+  static const String adminSupportSettings = '/admin/support-settings';
+  static const String supportRequests = '/ops/support-requests';
   static const String roleRouter = '/role-router';
 
   static const String _clientTripDetailPrefix = '/client/trips/';

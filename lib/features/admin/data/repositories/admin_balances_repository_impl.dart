@@ -138,7 +138,7 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
     final auditEntry = AuditEntryDraft(
       actionType: AuditActionType.balanceAdjustment,
       adminId: draft.adminId,
-      adminName: draft.adminId,
+      adminEmail: draft.adminEmail,
       reason: draft.reason,
       subject: draft.clientId,
       beforeValues: {

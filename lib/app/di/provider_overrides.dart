@@ -6,12 +6,14 @@ import '../../features/admin/data/providers/admin_repository_provider.dart';
 import '../../features/admin/data/providers/admin_audit_repository_provider.dart';
 import '../../features/admin/data/providers/admin_balances_repository_provider.dart';
 import '../../features/admin/data/providers/admin_driver_vehicle_assignment_repository_provider.dart';
+import '../../features/admin/data/providers/admin_manager_permissions_repository_provider.dart';
 import '../../features/admin/data/providers/admin_transport_type_repository_provider.dart';
 import '../../features/admin/data/providers/admin_users_repository_provider.dart';
 import '../../features/admin/application/providers/admin_domain_providers.dart';
 import '../../features/admin/application/providers/admin_audit_domain_providers.dart';
 import '../../features/admin/application/providers/admin_balances_domain_providers.dart';
 import '../../features/admin/application/providers/admin_driver_vehicle_assignment_domain_providers.dart';
+import '../../features/admin/application/providers/admin_manager_permissions_domain_providers.dart';
 import '../../features/admin/application/providers/admin_transport_type_domain_providers.dart';
 import '../../features/admin/application/providers/admin_users_domain_providers.dart';
 import '../../features/auth/data/providers/auth_repository_provider.dart';
@@ -24,12 +26,15 @@ import '../../features/client/data/providers/location_repository_provider.dart';
 import '../../features/client/data/providers/places_repository_provider.dart';
 import '../../features/client/data/providers/transport_type_repository_provider.dart';
 import '../../features/client/application/providers/client_domain_providers.dart';
+import '../../features/currency/application/providers/currency_fx_domain_providers.dart';
+import '../../features/currency/data/providers/currency_fx_repository_provider.dart';
 import '../../features/driver/data/providers/driver_repository_provider.dart';
 import '../../features/driver/data/providers/driver_device_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_heartbeat_store_provider.dart';
 import '../../features/driver/data/providers/driver_location_repository_provider.dart';
 import '../../features/driver/data/providers/driver_presence_store_provider.dart';
 import '../../features/driver/data/providers/driver_status_store_provider.dart';
+import '../../features/driver/data/providers/driver_tracking_permission_service_provider.dart';
 import '../../features/driver/data/repositories/dev_driver_device_location_repository_decorator.dart';
 import '../../features/driver/application/providers/driver_domain_providers.dart';
 import '../../features/events/data/providers/scheduled_event_id_generator_provider.dart';
@@ -50,13 +55,18 @@ import '../../features/pricing/data/providers/special_day_repository_provider.da
 import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/application/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
+import '../../features/reports/data/providers/report_csv_share_service_provider.dart';
 import '../../features/reports/application/providers/reports_domain_providers.dart';
+import '../../features/support/application/providers/support_domain_providers.dart';
+import '../../features/support/data/providers/support_config_repository_provider.dart';
+import '../../features/support/data/providers/support_request_repository_provider.dart';
 import '../../features/trips/data/providers/trips_repository_provider.dart';
 import '../../features/trips/data/providers/trip_event_repository_provider.dart';
 import '../../features/trips/data/providers/trip_assignment_repository_provider.dart';
 import '../../features/trips/data/providers/trip_id_generator_provider.dart';
 import '../../features/trips/data/providers/trip_route_repository_provider.dart';
 import '../../features/trips/data/providers/trip_repository_provider.dart';
+import '../../features/trips/data/providers/trip_receipt_pdf_share_service_provider.dart';
 import '../../features/trips/data/providers/trip_cancellation_settings_repository_provider.dart';
 import '../../features/trips/data/providers/trip_path_repository_provider.dart';
 import '../../features/trips/data/providers/trip_navigation_repository_provider.dart';
@@ -66,13 +76,18 @@ import '../../features/trips/data/providers/reservation_repository_provider.dart
 import '../../features/trips/application/providers/reservation_domain_providers.dart';
 import '../../features/trips/application/providers/trips_domain_providers.dart';
 import '../../core/services/providers/connectivity_service_provider.dart';
+import '../../core/services/providers/screen_awake_service_provider.dart';
 import '../../core/services/providers/driver_location_simulation_preferences_service_provider.dart';
+import '../../core/data/device/providers/screen_awake_service_provider.dart';
 import '../../core/data/network/providers/connectivity_service_provider.dart';
 
 List<Override> buildProviderOverrides() {
   return <Override>[
     connectivityServiceProvider.overrideWith((ref) {
       return ref.watch(connectivityServiceImplementationProvider);
+    }),
+    screenAwakeServiceProvider.overrideWith((ref) {
+      return ref.watch(screenAwakeServiceImplementationProvider);
     }),
     adminRepositoryProvider.overrideWith((ref) {
       return ref.watch(adminRepositoryImplementationProvider);
@@ -91,6 +106,11 @@ List<Override> buildProviderOverrides() {
         adminDriverVehicleAssignmentRepositoryImplementationProvider,
       );
     }),
+    adminManagerPermissionsRepositoryProvider.overrideWith((ref) {
+      return ref.watch(
+        adminManagerPermissionsRepositoryImplementationProvider,
+      );
+    }),
     adminTransportTypeRepositoryProvider.overrideWith((ref) {
       return ref.watch(adminTransportTypeRepositoryImplementationProvider);
     }),
@@ -99,6 +119,9 @@ List<Override> buildProviderOverrides() {
     }),
     userProfileRepositoryProvider.overrideWith((ref) {
       return ref.watch(userProfileRepositoryImplementationProvider);
+    }),
+    currencyFxRepositoryProvider.overrideWith((ref) {
+      return ref.watch(currencyFxRepositoryImplementationProvider);
     }),
     clientRepositoryProvider.overrideWith((ref) {
       return ref.watch(clientRepositoryImplementationProvider);
@@ -147,6 +170,9 @@ List<Override> buildProviderOverrides() {
     driverPresenceStoreProvider.overrideWith((ref) {
       return ref.watch(driverPresenceStoreImplementationProvider);
     }),
+    driverTrackingPermissionServiceProvider.overrideWith((ref) {
+      return ref.watch(driverTrackingPermissionServiceImplementationProvider);
+    }),
     scheduledEventRepositoryProvider.overrideWith((ref) {
       return ref.watch(scheduledEventRepositoryImplementationProvider);
     }),
@@ -186,6 +212,15 @@ List<Override> buildProviderOverrides() {
     reportsRepositoryProvider.overrideWith((ref) {
       return ref.watch(reportsRepositoryImplementationProvider);
     }),
+    reportCsvShareServiceProvider.overrideWith((ref) {
+      return ref.watch(reportCsvShareServiceImplementationProvider);
+    }),
+    supportConfigRepositoryProvider.overrideWith((ref) {
+      return ref.watch(supportConfigRepositoryImplementationProvider);
+    }),
+    supportRequestRepositoryProvider.overrideWith((ref) {
+      return ref.watch(supportRequestRepositoryImplementationProvider);
+    }),
     tripsRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripsRepositoryImplementationProvider);
     }),
@@ -194,6 +229,9 @@ List<Override> buildProviderOverrides() {
     }),
     tripRouteRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripRouteRepositoryImplementationProvider);
+    }),
+    tripReceiptPdfShareServiceProvider.overrideWith((ref) {
+      return ref.watch(tripReceiptPdfShareServiceImplementationProvider);
     }),
     tripPathRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripPathRepositoryImplementationProvider);

@@ -48,4 +48,60 @@ class LocationRepositoryImpl implements LocationRepository {
       longitude: position.longitude,
     );
   }
+
+  @override
+  Future<GeoCoordinates?> fetchCurrentLocationIfAuthorized() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      developer.log(
+        'Bias de localização ignorado: serviço de localização desativado.',
+        name: 'LocationRepository',
+      );
+      return null;
+    }
+
+    final permission = await Geolocator.checkPermission();
+    if (permission != LocationPermission.always &&
+        permission != LocationPermission.whileInUse) {
+      developer.log(
+        'Bias de localização ignorado: permissão não autorizada.',
+        name: 'LocationRepository',
+      );
+      return null;
+    }
+
+    final lastKnown = await Geolocator.getLastKnownPosition();
+    if (lastKnown != null) {
+      developer.log(
+        'A usar última localização conhecida para bias de Places.',
+        name: 'LocationRepository',
+      );
+      return GeoCoordinates(
+        latitude: lastKnown.latitude,
+        longitude: lastKnown.longitude,
+      );
+    }
+
+    try {
+      developer.log(
+        'Última localização indisponível; a obter localização atual autorizada para bias de Places.',
+        name: 'LocationRepository',
+      );
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.low,
+      );
+      return GeoCoordinates(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+    } catch (error, stackTrace) {
+      developer.log(
+        'Falha ao obter localização autorizada para bias de Places.',
+        name: 'LocationRepository',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
 }

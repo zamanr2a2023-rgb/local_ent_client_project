@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -10,17 +11,17 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/rating_stars.dart';
+import '../../../../app/presentation/providers/display_currency_controller.dart';
+import '../../../../core/domain/entities/share_anchor_bounds.dart';
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../../auth/presentation/providers/current_user_profile_provider.dart';
-import '../../../client/domain/entities/balance.dart';
-import '../../../client/domain/entities/balance_impact.dart';
-import '../../../client/application/providers/client_domain_providers.dart';
-import '../../../client/presentation/providers/client_balance_provider.dart';
 import '../../../admin/presentation/providers/admin_balance_adjustment_controller.dart';
 import '../../../admin/presentation/providers/admin_balance_adjustment_state.dart';
 import '../../../admin/presentation/widgets/admin_balance_adjustment_sheet.dart';
+import '../../../currency/application/providers/currency_fx_domain_providers.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_event.dart';
@@ -30,7 +31,11 @@ import '../../../trips/domain/entities/trip_receipt.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
+import '../../../trips/presentation/formatters/trip_detail_participant_identity_formatter.dart';
 import '../../../trips/presentation/providers/critical_trip_action_availability_provider.dart';
+import '../formatters/trip_receipt_content_builder.dart';
+import '../models/trip_receipt_content.dart';
+import '../providers/client_trip_receipt_export_controller.dart';
 import '../providers/trip_rating_controller.dart';
 import '../providers/client_trip_events_provider.dart';
 import '../providers/client_trip_detail_provider.dart';
@@ -75,6 +80,21 @@ class ClientTripDetailScreen extends ConsumerWidget {
         }
       });
     }
+    ref.listen<ClientTripReceiptExportState>(
+      clientTripReceiptExportControllerProvider(tripId),
+      (previous, next) {
+        if (next.hasError && next.status != previous?.status) {
+          _showSnackBar(
+            context,
+            l10n.clientTripDetailReceiptExportError,
+            isError: true,
+          );
+          ref
+              .read(clientTripReceiptExportControllerProvider(tripId).notifier)
+              .clear();
+        }
+      },
+    );
     final tripState = ref.watch(clientTripDetailProvider(tripId));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.clientTripDetailTitle)),
@@ -130,6 +150,9 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final ratingState = canShowRating
               ? ref.watch(tripRatingControllerProvider(trip.id))
               : const TripRatingState();
+          final exportState = ref.watch(
+            clientTripReceiptExportControllerProvider(tripId),
+          );
           final TripReceipt? receipt = shouldShowReceipt
               ? ref.watch(buildTripReceiptProvider)(trip)
               : null;
@@ -141,23 +164,31 @@ class ClientTripDetailScreen extends ConsumerWidget {
               : null;
           final routeState = ref.watch(clientTripRouteProvider(tripId));
           final eventsState = ref.watch(clientTripEventsProvider(tripId));
-          final balanceState = ref.watch(clientBalanceProvider);
-          final chargeAppliedAt =
-              payment.paidAt ??
-              trip.timestamps.completedAt ??
-              trip.timestamps.updatedAt;
-          final balanceImpact = shouldShowReceipt && receipt != null
-              ? _resolveBalanceImpact(
-                  ref,
-                  balanceState,
-                  receipt.totalMinor,
-                  chargeAppliedAt,
-                )
-              : null;
           final dateLabel = _tripDateLabel(summary?.date, l10n);
           final statusLabel = _tripStatusLabel(l10n, trip.state);
           final locale = Localizations.localeOf(context).toString();
-          final currencyFormat = euroCurrencyFormatter.forLocale(locale);
+          final moneyFormatter = euroCurrencyFormatter;
+          final receiptLabels = TripReceiptLabels(
+            base: l10n.clientTripDetailReceiptBase,
+            distance: l10n.clientTripDetailReceiptDistance,
+            time: l10n.clientTripDetailReceiptTime,
+            waiting: l10n.clientTripDetailReceiptWaiting,
+            penalties: l10n.clientTripDetailReceiptPenalties,
+            surcharge: l10n.clientTripDetailReceiptSurcharge,
+            multiplier: l10n.clientTripDetailReceiptMultiplier,
+            subtotal: l10n.clientTripDetailReceiptSubtotal,
+            discount: l10n.clientTripDetailReceiptDiscount,
+            total: l10n.clientTripDetailReceiptTotal,
+            noMetering: l10n.clientTripDetailReceiptNoMetering,
+          );
+          final receiptContent = shouldShowReceipt && receipt != null
+              ? const TripReceiptContentBuilder().build(
+                  receipt: receipt,
+                  moneyFormatter: moneyFormatter,
+                  locale: locale,
+                  labels: receiptLabels,
+                )
+              : null;
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.s24),
             children: <Widget>[
@@ -168,8 +199,14 @@ class ClientTripDetailScreen extends ConsumerWidget {
                 destination: trip.destination.address,
                 finalCost: summary?.finalCostMinor == null
                     ? null
-                    : currencyFormat.format(summary!.finalCostMinor! / 100),
+                    : moneyFormatter.formatMinor(
+                        summary!.finalCostMinor!,
+                        locale: locale,
+                        sourceCurrency: CurrencyCode.eur,
+                      ),
               ),
+              const SizedBox(height: AppSpacing.s16),
+              _TripParticipantsSection(trip: trip),
               const SizedBox(height: AppSpacing.s16),
               _TripMapSection(
                 title: l10n.clientTripDetailMapTitle,
@@ -232,35 +269,30 @@ class ClientTripDetailScreen extends ConsumerWidget {
               if (shouldShowReceipt && receipt != null) ...[
                 _TripReceiptSection(
                   title: l10n.clientTripDetailReceiptTitle,
-                  receipt: receipt,
-                  currencyFormat: currencyFormat,
-                  distanceFormat: NumberFormat('#0.0', locale),
-                  minuteFormat: NumberFormat.decimalPattern(locale),
-                  labels: _ReceiptLabels(
-                    base: l10n.clientTripDetailReceiptBase,
-                    distance: l10n.clientTripDetailReceiptDistance,
-                    time: l10n.clientTripDetailReceiptTime,
-                    waiting: l10n.clientTripDetailReceiptWaiting,
-                    penalties: l10n.clientTripDetailReceiptPenalties,
-                    surcharge: l10n.clientTripDetailReceiptSurcharge,
-                    multiplier: l10n.clientTripDetailReceiptMultiplier,
-                    subtotal: l10n.clientTripDetailReceiptSubtotal,
-                    discount: l10n.clientTripDetailReceiptDiscount,
-                    total: l10n.clientTripDetailReceiptTotal,
-                    noMetering: l10n.clientTripDetailReceiptNoMetering,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s16),
-                _TripChargeImpactSection(
-                  title: l10n.clientTripDetailChargedTitle,
-                  chargedLabel: l10n.clientTripDetailChargedAmountLabel,
-                  balanceLabel: l10n.clientTripDetailBalanceUpdatedLabel,
-                  balanceLoading: l10n.clientTripDetailBalanceLoading,
-                  balanceUnavailable: l10n.clientTripDetailBalanceUnavailable,
-                  currencyFormat: currencyFormat,
-                  receiptTotalMinor: receipt.totalMinor,
-                  balanceImpact: balanceImpact,
-                  balanceState: balanceState,
+                  content: receiptContent!,
+                  exportLabel: l10n.clientTripDetailReceiptExportAction,
+                  isExporting: exportState.isLoading,
+                  onExportPressed: (buttonContext) {
+                    ref
+                        .read(
+                          clientTripReceiptExportControllerProvider(
+                            tripId,
+                          ).notifier,
+                        )
+                        .export(
+                          trip: trip,
+                          receiptContent: receiptContent,
+                          title: l10n.clientTripDetailReceiptTitle,
+                          referenceLabel:
+                              l10n.clientTripDetailReceiptReferenceLabel,
+                          dateLabel: dateLabel,
+                          pickupLabel: l10n.clientTripsPickupLabel,
+                          destinationLabel: l10n.clientTripsDestinationLabel,
+                          shareAnchorBounds: _buildShareAnchorBounds(
+                            buttonContext,
+                          ),
+                        );
+                  },
                 ),
               ],
               if (canShowRating) ...[
@@ -370,9 +402,35 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(adminBalanceAdjustmentControllerProvider);
+            final selectedCurrency =
+                ref.watch(displayCurrencyControllerProvider).valueOrNull ??
+                CurrencyCode.cve;
+            final fxSnapshot = ref
+                .watch(currencyFxSnapshotProvider)
+                .valueOrNull;
+            final locale = Localizations.localeOf(context).toString();
             return AdminBalanceAdjustmentSheet(
               clientName: clientName,
               clientId: clientId,
+              selectedCurrency: selectedCurrency,
+              buildEurEquivalent: (amountText) {
+                final eurMinor = ref
+                    .read(adminBalanceAdjustmentControllerProvider.notifier)
+                    .previewEurMinor(
+                      amountText: amountText,
+                      inputCurrency: selectedCurrency,
+                      snapshot: fxSnapshot,
+                    );
+                if (eurMinor == null) {
+                  return null;
+                }
+                return euroCurrencyFormatter.formatMinor(
+                  eurMinor,
+                  locale: locale,
+                  sourceCurrency: CurrencyCode.eur,
+                  currency: CurrencyCode.eur,
+                );
+              },
               isSubmitting: state.isLoading,
               errorMessage: _adjustmentErrorMessage(
                 AppLocalizations.of(context),
@@ -391,6 +449,7 @@ class ClientTripDetailScreen extends ConsumerWidget {
                           amountText: amountText,
                           reason: reason,
                           isCredit: isCredit,
+                          inputCurrency: selectedCurrency,
                         );
                   },
             );
@@ -422,6 +481,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
         return l10n.adminBalancesAdjustMissingFields;
       case AdminBalanceAdjustmentError.invalidAmount:
         return l10n.adminBalancesAdjustInvalidAmount;
+      case AdminBalanceAdjustmentError.missingFx:
+        return l10n.adminBalancesAdjustMissingFx;
       case AdminBalanceAdjustmentError.missingAdmin:
         return l10n.adminBalancesAdjustMissingAdmin;
       case AdminBalanceAdjustmentError.requestFailed:
@@ -431,25 +492,18 @@ class ClientTripDetailScreen extends ConsumerWidget {
     }
   }
 
-  BalanceImpact? _resolveBalanceImpact(
-    WidgetRef ref,
-    AsyncValue<Balance?> balanceState,
-    int chargedMinor,
-    DateTime? chargeAppliedAt,
-  ) {
-    return balanceState.maybeWhen(
-      data: (balance) {
-        if (balance == null) {
-          return null;
-        }
-        return ref.watch(computeBalanceImpactProvider)(
-          balance: balance,
-          chargedMinor: chargedMinor,
-          chargeAppliedAt: chargeAppliedAt,
-          balanceUpdatedAt: balance.updatedAt,
-        );
-      },
-      orElse: () => null,
+  ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) {
+      return null;
+    }
+    final origin = renderObject.localToGlobal(Offset.zero);
+    final size = renderObject.size;
+    return ShareAnchorBounds(
+      left: origin.dx,
+      top: origin.dy,
+      width: size.width,
+      height: size.height,
     );
   }
 
@@ -457,8 +511,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
     if (date == null) {
       return l10n.clientTripsDateUnknown;
     }
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final dateFormat = DateFormat.yMMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
   }
 
@@ -466,8 +520,8 @@ class ClientTripDetailScreen extends ConsumerWidget {
     if (date == null) {
       return l10n.clientTripsDateUnknown;
     }
-    final dateFormat = DateFormat.yMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
+    final dateFormat = DateFormat.yMMMd(l10n.localeName);
+    final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
   }
 
@@ -667,6 +721,93 @@ class _DetailCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _TripParticipantsSection extends StatelessWidget {
+  const _TripParticipantsSection({required this.trip});
+
+  static const TripDetailParticipantIdentityFormatter _identityFormatter =
+      TripDetailParticipantIdentityFormatter();
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final clientIdentity = _identityFormatter.person(
+      displayName: trip.participants.clientSummary?.displayName,
+      fullName: trip.clientSupport?.displayName,
+      phone: trip.clientSupport?.phone,
+      unavailableLabel: l10n.tripParticipantUnavailable,
+      logContext: 'ClientTripDetailScreen',
+    );
+    final driverIdentity = _identityFormatter.person(
+      displayName: trip.participants.driverSummary?.displayName,
+      unavailableLabel: l10n.tripParticipantUnavailable,
+      logContext: 'ClientTripDetailScreen',
+    );
+    final vehicleIdentity = _identityFormatter.vehicle(
+      plate: trip.participants.vehicleSummary?.plate,
+      unavailableLabel: l10n.tripParticipantUnavailable,
+      logContext: 'ClientTripDetailScreen',
+    );
+    return _SectionCard(
+      title: l10n.tripParticipantsSectionTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _ParticipantLine(
+            label: l10n.tripParticipantClientLabel,
+            title: clientIdentity.title,
+            subtitle: clientIdentity.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantLine(
+            label: l10n.tripParticipantDriverLabel,
+            title: driverIdentity.title,
+            subtitle: driverIdentity.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantLine(
+            label: l10n.tripParticipantVehicleLabel,
+            title: vehicleIdentity.title,
+            subtitle: vehicleIdentity.subtitle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ParticipantLine extends StatelessWidget {
+  const _ParticipantLine({
+    required this.label,
+    required this.title,
+    this.subtitle,
+  });
+
+  final String label;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text('$label: $title', style: AppTypography.bodySmall),
+        if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            subtitle!,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -919,192 +1060,72 @@ class _TripTimelineSection extends StatelessWidget {
 class _TripReceiptSection extends StatelessWidget {
   const _TripReceiptSection({
     required this.title,
-    required this.receipt,
-    required this.currencyFormat,
-    required this.distanceFormat,
-    required this.minuteFormat,
-    required this.labels,
+    required this.content,
+    required this.exportLabel,
+    required this.isExporting,
+    required this.onExportPressed,
   });
 
   final String title;
-  final TripReceipt receipt;
-  final NumberFormat currencyFormat;
-  final NumberFormat distanceFormat;
-  final NumberFormat minuteFormat;
-  final _ReceiptLabels labels;
+  final TripReceiptContent content;
+  final String exportLabel;
+  final bool isExporting;
+  final ValueChanged<BuildContext> onExportPressed;
 
   @override
   Widget build(BuildContext context) {
-    final distanceLabel =
-        '${labels.distance} (${distanceFormat.format(receipt.totalDistanceKm)} km)';
-    final timeLabel =
-        '${labels.time} (${minuteFormat.format(receipt.totalMinutes)} min)';
-    final waitLabel =
-        '${labels.waiting} (${minuteFormat.format(receipt.totalWaitMinutes)} min)';
-    final multiplierLabel =
-        '${labels.multiplier} (x${receipt.multiplier.toStringAsFixed(2)})';
-    final totalLabel = labels.total;
-    final discountValue = receipt.discountMinor > 0
-        ? '-${currencyFormat.format(receipt.discountMinor / 100)}'
-        : currencyFormat.format(receipt.discountMinor / 100);
-
     return _SectionCard(
       title: title,
+      headerAction: Builder(
+        builder: (buttonContext) {
+          return TextButton.icon(
+            onPressed: isExporting
+                ? null
+                : () => onExportPressed(buttonContext),
+            icon: isExporting
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf_outlined),
+            label: Text(exportLabel),
+          );
+        },
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (!receipt.hasMeteringData) ...<Widget>[
-            Text(labels.noMetering, style: AppTypography.body),
+          if (content.note != null &&
+              content.note!.trim().isNotEmpty) ...<Widget>[
+            Text(content.note!, style: AppTypography.body),
             const SizedBox(height: AppSpacing.s12),
           ],
-          _ReceiptLineItem(
-            label: labels.base,
-            value: currencyFormat.format(receipt.baseMinor / 100),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(
-            label: distanceLabel,
-            value: currencyFormat.format(receipt.distanceChargeMinor / 100),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(
-            label: timeLabel,
-            value: currencyFormat.format(receipt.timeChargeMinor / 100),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(
-            label: waitLabel,
-            value: currencyFormat.format(receipt.waitChargeMinor / 100),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(
-            label: labels.penalties,
-            value: currencyFormat.format(receipt.penaltiesMinor / 100),
-          ),
-          if (receipt.surchargeMinor > 0) ...[
-            const SizedBox(height: AppSpacing.s8),
+          for (var index = 0; index < content.lines.length; index++) ...[
+            if (index > 0)
+              SizedBox(
+                height: content.lines[index].isHighlighted
+                    ? AppSpacing.s16
+                    : AppSpacing.s8,
+              ),
+            if (index > 0 &&
+                (content.lines[index].isHighlighted ||
+                    content.lines[index - 1].isHighlighted))
+              const Divider(height: AppSpacing.s8),
             _ReceiptLineItem(
-              label: labels.surcharge,
-              value: currencyFormat.format(receipt.surchargeMinor / 100),
+              label: content.lines[index].label,
+              value: content.lines[index].value,
+              valueStyle: content.lines[index].isHighlighted
+                  ? Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: AppColors.brand)
+                  : null,
             ),
           ],
-          const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(
-            label: multiplierLabel,
-            value: currencyFormat.format(receipt.multiplierChargeMinor / 100),
-          ),
-          const Divider(height: AppSpacing.s24),
-          _ReceiptLineItem(
-            label: labels.subtotal,
-            value: currencyFormat.format(receipt.subtotalMinor / 100),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          _ReceiptLineItem(label: labels.discount, value: discountValue),
-          const Divider(height: AppSpacing.s24),
-          _ReceiptLineItem(
-            label: totalLabel,
-            value: currencyFormat.format(receipt.totalMinor / 100),
-            valueStyle: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(color: AppColors.brand),
-          ),
         ],
       ),
     );
   }
-}
-
-class _TripChargeImpactSection extends StatelessWidget {
-  const _TripChargeImpactSection({
-    required this.title,
-    required this.chargedLabel,
-    required this.balanceLabel,
-    required this.balanceLoading,
-    required this.balanceUnavailable,
-    required this.currencyFormat,
-    required this.receiptTotalMinor,
-    required this.balanceImpact,
-    required this.balanceState,
-  });
-
-  final String title;
-  final String chargedLabel;
-  final String balanceLabel;
-  final String balanceLoading;
-  final String balanceUnavailable;
-  final NumberFormat currencyFormat;
-  final int receiptTotalMinor;
-  final BalanceImpact? balanceImpact;
-  final AsyncValue<Balance?> balanceState;
-
-  @override
-  Widget build(BuildContext context) {
-    return _SectionCard(
-      title: title,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          _ReceiptLineItem(
-            label: chargedLabel,
-            value: currencyFormat.format(receiptTotalMinor / 100),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          _buildBalanceRow(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBalanceRow() {
-    return balanceState.when(
-      data: (_) {
-        if (balanceImpact == null) {
-          return _ReceiptLineItem(
-            label: balanceLabel,
-            value: balanceUnavailable,
-          );
-        }
-        return _ReceiptLineItem(
-          label: balanceLabel,
-          value: currencyFormat.format(
-            balanceImpact!.updatedBalanceMinor / 100,
-          ),
-        );
-      },
-      loading: () =>
-          _ReceiptLineItem(label: balanceLabel, value: balanceLoading),
-      error: (error, stackTrace) =>
-          _ReceiptLineItem(label: balanceLabel, value: balanceUnavailable),
-    );
-  }
-}
-
-class _ReceiptLabels {
-  const _ReceiptLabels({
-    required this.base,
-    required this.distance,
-    required this.time,
-    required this.waiting,
-    required this.penalties,
-    required this.surcharge,
-    required this.multiplier,
-    required this.subtotal,
-    required this.discount,
-    required this.total,
-    required this.noMetering,
-  });
-
-  final String base;
-  final String distance;
-  final String time;
-  final String waiting;
-  final String penalties;
-  final String surcharge;
-  final String multiplier;
-  final String subtotal;
-  final String discount;
-  final String total;
-  final String noMetering;
 }
 
 class _ReceiptLineItem extends StatelessWidget {
@@ -1144,10 +1165,15 @@ class _ReceiptLineItem extends StatelessWidget {
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
+  const _SectionCard({
+    required this.title,
+    required this.child,
+    this.headerAction,
+  });
 
   final String title;
   final Widget child;
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
@@ -1161,7 +1187,21 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              if (headerAction != null) ...[
+                const SizedBox(width: AppSpacing.s12),
+                headerAction!,
+              ],
+            ],
+          ),
           const SizedBox(height: AppSpacing.s16),
           child,
         ],
@@ -1379,6 +1419,8 @@ class _TripRatingSection extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s12),
                 TextField(
                   maxLines: 4,
+                  maxLength: 500,
+                  maxLengthEnforcement: MaxLengthEnforcement.enforced,
                   onChanged: onFeedbackChanged,
                   decoration: InputDecoration(
                     labelText: l10n.clientTripRatingFeedbackLabel,

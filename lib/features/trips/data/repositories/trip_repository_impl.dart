@@ -7,9 +7,12 @@ import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
 import '../../../../core/data/network/queued_write_executor.dart';
 import '../../../../core/data/network/queued_write_criticality.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../domain/entities/client_trip_filter.dart';
 import '../../domain/entities/client_trip_status.dart';
+import '../../domain/entities/driver_trip_filter.dart';
+import '../../domain/entities/operational_trip_filter.dart';
 import '../../domain/entities/post_charge_extension_action_result.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/trip_date_range.dart';
@@ -514,9 +517,10 @@ class TripRepositoryImpl implements TripRepository {
     final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
+        final isDescending = _isDescending(filter?.sortOrder);
         Query<Map<String, dynamic>> query = collection
             .where('clientId', isEqualTo: clientId)
-            .orderBy('createdAt', descending: true);
+            .orderBy('createdAt', descending: isDescending);
         final statuses = _statusFilter(filter?.status);
         if (statuses != null && statuses.isNotEmpty) {
           query = query.where('status', whereIn: statuses);
@@ -552,13 +556,15 @@ class TripRepositoryImpl implements TripRepository {
   Future<List<Trip>> fetchTripsForDriver({
     required String driverId,
     TripDateRange? dateRange,
+    DriverTripFilter? filter,
   }) async {
     final trips = <Trip>[];
     String? cursorTripId;
+    final effectiveFilter = filter ?? DriverTripFilter(dateRange: dateRange);
     while (true) {
       final page = await fetchTripsForDriverPage(
         driverId: driverId,
-        dateRange: dateRange,
+        filter: effectiveFilter,
         cursorTripId: cursorTripId,
         pageSize: 20,
       );
@@ -575,6 +581,7 @@ class TripRepositoryImpl implements TripRepository {
   Future<TripListPage> fetchTripsForDriverPage({
     required String driverId,
     TripDateRange? dateRange,
+    DriverTripFilter? filter,
     String? cursorTripId,
     int pageSize = 20,
   }) async {
@@ -586,17 +593,25 @@ class TripRepositoryImpl implements TripRepository {
     final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
+        final effectiveFilter =
+            filter ?? DriverTripFilter(dateRange: dateRange);
+        final isDescending = _isDescending(effectiveFilter.sortOrder);
         Query<Map<String, dynamic>> query = collection
             .where('assignedDriverId', isEqualTo: driverId)
-            .orderBy('createdAt', descending: true);
-        if (dateRange?.start != null) {
+            .orderBy('createdAt', descending: isDescending);
+        final statuses = _driverStatusFilter(effectiveFilter.status);
+        if (statuses != null && statuses.isNotEmpty) {
+          query = query.where('status', whereIn: statuses);
+        }
+        final range = effectiveFilter.dateRange;
+        if (range?.start != null) {
           query = query.where(
             'createdAt',
-            isGreaterThanOrEqualTo: dateRange!.start,
+            isGreaterThanOrEqualTo: range!.start,
           );
         }
-        if (dateRange?.end != null) {
-          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
+        if (range?.end != null) {
+          query = query.where('createdAt', isLessThanOrEqualTo: range!.end);
         }
         if (cursorSnapshot != null) {
           query = query.startAfterDocument(cursorSnapshot);
@@ -616,12 +631,17 @@ class TripRepositoryImpl implements TripRepository {
   }
 
   @override
-  Future<List<Trip>> fetchOperationalTrips({TripDateRange? dateRange}) async {
+  Future<List<Trip>> fetchOperationalTrips({
+    TripDateRange? dateRange,
+    OperationalTripFilter? filter,
+  }) async {
     final trips = <Trip>[];
     String? cursorTripId;
+    final effectiveFilter =
+        filter ?? OperationalTripFilter(dateRange: dateRange);
     while (true) {
       final page = await fetchOperationalTripsPage(
-        dateRange: dateRange,
+        filter: effectiveFilter,
         cursorTripId: cursorTripId,
         pageSize: 20,
       );
@@ -637,6 +657,7 @@ class TripRepositoryImpl implements TripRepository {
   @override
   Future<TripListPage> fetchOperationalTripsPage({
     TripDateRange? dateRange,
+    OperationalTripFilter? filter,
     String? cursorTripId,
     int pageSize = 20,
   }) async {
@@ -648,18 +669,26 @@ class TripRepositoryImpl implements TripRepository {
     final snapshot = await _firestoreService.getCollectionQuerySnapshot(
       path: 'trips',
       queryBuilder: (collection) {
+        final effectiveFilter =
+            filter ?? OperationalTripFilter(dateRange: dateRange);
+        final isDescending = _isDescending(effectiveFilter.sortOrder);
         Query<Map<String, dynamic>> query = collection.orderBy(
           'createdAt',
-          descending: true,
+          descending: isDescending,
         );
-        if (dateRange?.start != null) {
+        final statuses = _operationalStatusFilter(effectiveFilter.status);
+        if (statuses != null && statuses.isNotEmpty) {
+          query = query.where('status', whereIn: statuses);
+        }
+        final range = effectiveFilter.dateRange;
+        if (range?.start != null) {
           query = query.where(
             'createdAt',
-            isGreaterThanOrEqualTo: dateRange!.start,
+            isGreaterThanOrEqualTo: range!.start,
           );
         }
-        if (dateRange?.end != null) {
-          query = query.where('createdAt', isLessThanOrEqualTo: dateRange!.end);
+        if (range?.end != null) {
+          query = query.where('createdAt', isLessThanOrEqualTo: range!.end);
         }
         if (cursorSnapshot != null) {
           query = query.startAfterDocument(cursorSnapshot);
@@ -799,6 +828,69 @@ class TripRepositoryImpl implements TripRepository {
         ]);
     }
     return states.map(_mapper.stateToValue).toList();
+  }
+
+  List<String>? _driverStatusFilter(DriverTripStatusFilter status) {
+    final states = <TripState>[];
+    switch (status) {
+      case DriverTripStatusFilter.all:
+        return null;
+      case DriverTripStatusFilter.completed:
+        states.addAll(<TripState>[
+          TripState.completed,
+          TripState.chargeApplied,
+        ]);
+      case DriverTripStatusFilter.cancelled:
+        states.addAll(<TripState>[
+          TripState.cancelledByClient,
+          TripState.cancelledByDriver,
+          TripState.noShow,
+          TripState.noDriversAvailable,
+        ]);
+    }
+    return states.map(_mapper.stateToValue).toList(growable: false);
+  }
+
+  List<String>? _operationalStatusFilter(OperationalTripStatusFilter status) {
+    final states = <TripState>[];
+    switch (status) {
+      case OperationalTripStatusFilter.all:
+        return null;
+      case OperationalTripStatusFilter.open:
+        states.addAll(<TripState>[
+          TripState.requested,
+          TripState.driverAssignedWaitingAcceptance,
+          TripState.driverAccepted,
+          TripState.driverDeclined,
+          TripState.driverEnRoute,
+          TripState.driverArrived,
+          TripState.inTrip,
+          TripState.arrivedDestination,
+          TripState.extensionWindow,
+        ]);
+      case OperationalTripStatusFilter.finalized:
+        states.addAll(<TripState>[
+          TripState.completed,
+          TripState.chargeApplied,
+          TripState.noDriversAvailable,
+          TripState.cancelledByClient,
+          TripState.cancelledByDriver,
+          TripState.noShow,
+        ]);
+      case OperationalTripStatusFilter.cancelled:
+        states.addAll(<TripState>[
+          TripState.cancelledByClient,
+          TripState.cancelledByDriver,
+          TripState.noShow,
+        ]);
+      case OperationalTripStatusFilter.noDriversAvailable:
+        states.add(TripState.noDriversAvailable);
+    }
+    return states.map(_mapper.stateToValue).toList(growable: false);
+  }
+
+  bool _isDescending(SortOrder? sortOrder) {
+    return sortOrder != SortOrder.ascending;
   }
 
   Future<DocumentSnapshot<Map<String, dynamic>>?> _resolveCursorSnapshot(

@@ -13,10 +13,11 @@ Este modelo não permitia ao admin ajustar reminders por evento e criava rigidez
 1. Substituir lembretes fixos por `reminderOffsetsMinutes` (`number[]`) em `events/{eventId}`.
 2. Persistir deduplicação de envio por offset em `reminderSentAtByOffsetMinutes` (`map<string, timestamp>`).
 3. Normalizar offsets com regra canónica:
-   - faixa `1..180`
+   - faixa de escrita `1..60`
    - máximo `5` offsets por evento
    - únicos e ordenados descendentemente
    - fallback `[15]` quando ausentes/inválidos
+   - leitura runtime tolera dados legacy até `180` para evitar quebra operacional
 4. Avaliar envio por bandas de offsets, enviando no máximo um reminder por execução para cada evento.
 
 ## Consequências
@@ -30,7 +31,7 @@ Este modelo não permitia ao admin ajustar reminders por evento e criava rigidez
 ### Trade-offs
 
 - Lógica de avaliação torna-se mais genérica e exige normalização consistente app/backend.
-- Janela da query do job passa a considerar o offset máximo (`180` minutos), aumentando superfície de varrimento.
+- Janela da query do job mantém tolerância legacy até `180` minutos para não perder lembretes antigos.
 
 ## Implementação inicial
 

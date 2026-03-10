@@ -7,8 +7,8 @@ class ReportTripRecord {
     required this.startedAt,
     required this.duration,
     required this.distanceKm,
-    required this.totalCost,
-    required this.totalDebt,
+    required this.totalCostMinor,
+    required this.totalDebtMinor,
   });
 
   final String id;
@@ -18,6 +18,6 @@ class ReportTripRecord {
   final DateTime startedAt;
   final Duration duration;
   final double distanceKm;
-  final double totalCost;
-  final double totalDebt;
+  final int totalCostMinor;
+  final int totalDebtMinor;
 }

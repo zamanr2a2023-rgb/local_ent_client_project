@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../auth/domain/entities/profile_role.dart';
 import '../../domain/entities/admin_user.dart';
+import '../../domain/entities/admin_user_password_help_note.dart';
 import '../../domain/entities/admin_user_draft.dart';
 import '../../domain/entities/admin_user_update.dart';
 
@@ -17,6 +19,7 @@ class AdminUserFirestoreMapper {
       photoUrl: json['photoUrl'] as String?,
       role: _mapRole(json['role']),
       isActive: json['isActive'] as bool,
+      passwordHelpNote: _mapPasswordHelpNote(json['support']),
       createdAt: _mapTimestamp(json['createdAt']),
       updatedAt: _mapTimestamp(json['updatedAt']),
     );
@@ -29,6 +32,7 @@ class AdminUserFirestoreMapper {
       'email': draft.email,
       'role': _roleToValue(draft.role),
       'isActive': draft.isActive,
+      'uiCurrency': CurrencyCode.cve.code,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };
@@ -72,6 +76,38 @@ class AdminUserFirestoreMapper {
       return value;
     }
     return null;
+  }
+
+  AdminUserPasswordHelpNote? _mapPasswordHelpNote(Object? supportRaw) {
+    if (supportRaw is! Map) {
+      return null;
+    }
+    final support = Map<String, dynamic>.from(supportRaw);
+    final passwordHelpRaw = support['passwordHelp'];
+    if (passwordHelpRaw is! Map) {
+      return null;
+    }
+    final passwordHelp = Map<String, dynamic>.from(passwordHelpRaw);
+    final statusRaw = passwordHelp['status'];
+    final status = _mapPasswordHelpStatus(statusRaw);
+    return AdminUserPasswordHelpNote(
+      status: status,
+      requestedAt: _mapTimestamp(passwordHelp['requestedAt']),
+      resolvedAt: _mapTimestamp(passwordHelp['resolvedAt']),
+      updatedAt: _mapTimestamp(passwordHelp['updatedAt']),
+    );
+  }
+
+  AdminUserPasswordHelpStatus _mapPasswordHelpStatus(Object? value) {
+    final normalized = value?.toString().trim().toLowerCase();
+    switch (normalized) {
+      case 'open':
+        return AdminUserPasswordHelpStatus.open;
+      case 'resolved':
+        return AdminUserPasswordHelpStatus.resolved;
+      default:
+        return AdminUserPasswordHelpStatus.unknown;
+    }
   }
 
   String _roleToValue(ProfileRole role) {

@@ -11,6 +11,7 @@ import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_payment_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_timeline_entry.dart';
+import '../../../trips/presentation/formatters/trip_detail_participant_identity_formatter.dart';
 import '../providers/driver_trip_detail_provider.dart';
 
 class DriverTripDetailScreen extends ConsumerWidget {
@@ -49,6 +50,8 @@ class DriverTripDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.s24),
             children: <Widget>[
               _TripSummaryCard(trip: data.trip),
+              const SizedBox(height: AppSpacing.s16),
+              _TripParticipantsCard(trip: data.trip),
               if ((data.trip.state == TripState.completed ||
                       data.trip.state == TripState.chargeApplied) &&
                   data.trip.payment.status != TripPaymentStatus.paid &&
@@ -152,6 +155,97 @@ class _TripSummaryCard extends StatelessWidget {
   }
 }
 
+class _TripParticipantsCard extends StatelessWidget {
+  const _TripParticipantsCard({required this.trip});
+
+  static const TripDetailParticipantIdentityFormatter _identityFormatter =
+      TripDetailParticipantIdentityFormatter();
+
+  final Trip trip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final clientIdentity = _identityFormatter.person(
+      displayName: trip.clientSupport?.displayName,
+      fullName: trip.participants.clientSummary?.displayName,
+      phone: trip.clientSupport?.phone,
+      unavailableLabel: l10n.tripParticipantUnavailable,
+      logContext: 'DriverTripDetailScreen',
+    );
+    final driverIdentity = _identityFormatter.person(
+      displayName: trip.participants.driverSummary?.displayName,
+      unavailableLabel: l10n.tripParticipantUnavailable,
+      logContext: 'DriverTripDetailScreen',
+    );
+    final vehicleIdentity = _identityFormatter.vehicle(
+      plate: trip.participants.vehicleSummary?.plate,
+      unavailableLabel: l10n.tripParticipantUnavailable,
+      logContext: 'DriverTripDetailScreen',
+    );
+    return _CardContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            l10n.tripParticipantsSectionTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          _ParticipantInfoRow(
+            label: l10n.tripParticipantClientLabel,
+            title: clientIdentity.title,
+            subtitle: clientIdentity.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantInfoRow(
+            label: l10n.tripParticipantDriverLabel,
+            title: driverIdentity.title,
+            subtitle: driverIdentity.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          _ParticipantInfoRow(
+            label: l10n.tripParticipantVehicleLabel,
+            title: vehicleIdentity.title,
+            subtitle: vehicleIdentity.subtitle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ParticipantInfoRow extends StatelessWidget {
+  const _ParticipantInfoRow({
+    required this.label,
+    required this.title,
+    this.subtitle,
+  });
+
+  final String label;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text('$label: $title', style: AppTypography.bodySmall),
+        if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            subtitle!,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _TotalsCard extends StatelessWidget {
   const _TotalsCard({
     required this.totalMinutes,
@@ -166,7 +260,8 @@ class _TotalsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final distanceFormat = NumberFormat.decimalPattern('pt_PT');
+    final locale = Localizations.localeOf(context).toString();
+    final distanceFormat = NumberFormat.decimalPattern(locale);
     return _CardContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,7 +366,9 @@ class _TimelineCard extends StatelessWidget {
         ),
       );
     }
-    final dateFormat = DateFormat.yMMMMd('pt_PT').add_Hm();
+    final dateFormat = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    ).add_Hm();
     return _CardContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -24,6 +24,7 @@ const auth = getAuth();
 const tripsFunctions = buildTripsFunctions({
   firestore,
   realtimeDb,
+  auth,
   messaging,
 });
 
@@ -31,6 +32,7 @@ const adminFunctions = buildAdminFunctions({
   firestore,
   realtimeDb,
   auth,
+  messaging,
 });
 
 const driversFunctions = buildDriversFunctions({
@@ -47,12 +49,16 @@ const reservationsJobs = buildReservationsJobs({
 
 const schedules = buildSchedules({
   activateReservationsForDayJob: reservationsJobs.activateReservationsForDayJob,
-  sendScheduledEventNotificationsJob: notificationsFunctions.sendScheduledEventNotificationsJob,
-  sendRecurringReservationRemindersJob: tripsFunctions.sendRecurringReservationRemindersJob,
+  sendScheduledEventNotificationsJob:
+    notificationsFunctions.sendScheduledEventNotificationsJob,
+  sendRecurringReservationRemindersJob:
+    tripsFunctions.sendRecurringReservationRemindersJob,
   monitorDriverHeartbeatJob: driversFunctions.monitorDriverHeartbeatJob,
   pruneStaleFcmTokensJob: notificationsFunctions.pruneStaleFcmTokensJob,
-  sweepDriverAcceptanceTimeoutsJob: tripsFunctions.sweepDriverAcceptanceTimeoutsJob,
-  sweepPostChargeTripExtensionsJob: tripsFunctions.sweepPostChargeTripExtensionsJob,
+  sweepDriverAcceptanceTimeoutsJob:
+    tripsFunctions.sweepDriverAcceptanceTimeoutsJob,
+  sweepPostChargeTripExtensionsJob:
+    tripsFunctions.sweepPostChargeTripExtensionsJob,
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
@@ -63,9 +69,18 @@ export const updateRecurringReservationSeries =
 export const cancelRecurringReservationSeries =
   tripsFunctions.cancelRecurringReservationSeries;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
-export const syncPublicTariffFromAdmin = adminFunctions.syncPublicTariffFromAdmin;
-export const assignDriverOnTripCreation = tripsFunctions.assignDriverOnTripCreation;
-export const syncDriverVehicleAssignment = driversFunctions.syncDriverVehicleAssignment;
+export const setManagerPermissions = adminFunctions.setManagerPermissions;
+export const updateTransportType = adminFunctions.updateTransportType;
+export const resolveAuditAdminEmails = adminFunctions.resolveAuditAdminEmails;
+export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
+export const resolvePasswordHelpRequest =
+  adminFunctions.resolvePasswordHelpRequest;
+export const syncPublicTariffFromAdmin =
+  adminFunctions.syncPublicTariffFromAdmin;
+export const assignDriverOnTripCreation =
+  tripsFunctions.assignDriverOnTripCreation;
+export const syncDriverVehicleAssignment =
+  driversFunctions.syncDriverVehicleAssignment;
 export const handleTripStatusUpdates = tripsFunctions.handleTripStatusUpdates;
 export const finalizeTripOnCompletion = tripsFunctions.finalizeTripOnCompletion;
 export const retryTripPayment = tripsFunctions.retryTripPayment;
@@ -75,17 +90,24 @@ export const requestTripExtension = tripsFunctions.requestTripExtension;
 export const respondTripExtension = tripsFunctions.respondTripExtension;
 export const closeTripExtensionFlow = tripsFunctions.closeTripExtensionFlow;
 export const endTripExtensionEarly = tripsFunctions.endTripExtensionEarly;
-export const handleTripFinancialAction = tripsFunctions.handleTripFinancialAction;
-export const autoCompleteTripExtensionWindow = tripsFunctions.autoCompleteTripExtensionWindow;
+export const handleTripFinancialAction =
+  tripsFunctions.handleTripFinancialAction;
+export const autoCompleteTripExtensionWindow =
+  tripsFunctions.autoCompleteTripExtensionWindow;
 export const activateReservationsForDay = schedules.activateReservationsForDay;
 export const notifyDriverOnAdminEventCreation =
   notificationsFunctions.notifyDriverOnAdminEventCreation;
-export const sendScheduledEventNotifications = schedules.sendScheduledEventNotifications;
+export const sendScheduledEventNotifications =
+  schedules.sendScheduledEventNotifications;
 export const sendRecurringReservationReminders =
   schedules.sendRecurringReservationReminders;
 export const monitorDriverHeartbeat = schedules.monitorDriverHeartbeat;
 export const pruneStaleFcmTokens = schedules.pruneStaleFcmTokens;
-export const syncDriversPublicProfile = driversFunctions.syncDriversPublicProfile;
-export const syncDriversPublicVehicle = driversFunctions.syncDriversPublicVehicle;
-export const sweepDriverAcceptanceTimeouts = schedules.sweepDriverAcceptanceTimeouts;
-export const sweepPostChargeTripExtensions = schedules.sweepPostChargeTripExtensions;
+export const syncDriversPublicProfile =
+  driversFunctions.syncDriversPublicProfile;
+export const syncDriversPublicVehicle =
+  driversFunctions.syncDriversPublicVehicle;
+export const sweepDriverAcceptanceTimeouts =
+  schedules.sweepDriverAcceptanceTimeouts;
+export const sweepPostChargeTripExtensions =
+  schedules.sweepPostChargeTripExtensions;

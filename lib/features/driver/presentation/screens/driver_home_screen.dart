@@ -38,11 +38,14 @@ import '../../../trips/presentation/models/post_charge_extension_feedback_ui_mod
 import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
+import '../providers/driver_background_tracking_runtime_controller.dart';
+import '../providers/driver_daily_events_badge_provider.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
 import '../providers/driver_post_charge_extension_action_controller.dart';
 import '../providers/driver_post_charge_extension_trip_provider.dart';
 import '../providers/driver_status_provider.dart';
+import '../widgets/driver_background_tracking_permission_banner.dart';
 
 final _driverPostChargeFeedbackDedupKeyProvider = StateProvider<String?>(
   (ref) => null,
@@ -89,6 +92,9 @@ class DriverHomeScreen extends ConsumerWidget {
       tripId: postChargeExtensionTrip?.id,
     );
     final activeTrip = activeTripState.trip;
+    final backgroundTrackingRuntimeState = ref.watch(
+      driverBackgroundTrackingRuntimeControllerProvider,
+    );
     final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final canShowActiveTrip = activeTrip != null
         ? _canShowDriverActiveTrip(deriveTripPhase(activeTrip))
@@ -246,12 +252,7 @@ class DriverHomeScreen extends ConsumerWidget {
             onPressed: () =>
                 Navigator.of(context).pushNamed(AppRoutes.driverTrips),
           ),
-          IconButton(
-            tooltip: l10n.driverDailyEventsAction,
-            icon: const Icon(Icons.event_note),
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.driverDailyEvents),
-          ),
+          const _DriverDailyEventsActionButton(),
           SettingsActionButton(tooltip: l10n.settingsAction),
         ],
       ),
@@ -285,6 +286,11 @@ class DriverHomeScreen extends ConsumerWidget {
                     ).pushReplacementNamed(AppRoutes.driverTripCurrent);
                   },
                 ),
+                if (backgroundTrackingRuntimeState
+                    .shouldShowPermissionGate) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  const DriverBackgroundTrackingPermissionBanner(),
+                ],
               ],
               if (incomingRequestState.trip != null) ...[
                 const SizedBox(height: AppSpacing.s16),
@@ -452,6 +458,46 @@ class _ProfileAvatar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.s8),
       child: _AvatarBadge(photoUrl: photoUrl),
+    );
+  }
+}
+
+class _DriverDailyEventsActionButton extends ConsumerWidget {
+  const _DriverDailyEventsActionButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final badgeState = ref.watch(driverDailyEventsBadgeProvider);
+    final hasPendingItems =
+        badgeState.errorMessage == null && badgeState.hasPendingItems;
+    final semanticsLabel = hasPendingItems
+        ? l10n.driverDailyEventsActionPendingSemantics
+        : l10n.driverDailyEventsAction;
+    final icon = hasPendingItems
+        ? Badge(
+            backgroundColor: AppColors.error,
+            child: const Icon(Icons.event_note),
+          )
+        : const Icon(Icons.event_note);
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: IconButton(
+          tooltip: l10n.driverDailyEventsAction,
+          icon: icon,
+          onPressed: () async {
+            await Navigator.of(context).pushNamed(AppRoutes.driverDailyEvents);
+            if (!context.mounted) {
+              return;
+            }
+            unawaited(
+              ref.read(driverDailyEventsBadgeProvider.notifier).refresh(),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -1335,6 +1381,7 @@ class ActiveTripBody extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final distanceFormat = NumberFormat('#0.0', locale);
     final minuteFormat = NumberFormat.decimalPattern(locale);
+    final routeTitle = _driverActiveTripRouteLabel(l10n, trip.state);
     final routeLabel = tripState.isLoading || route == null
         ? l10n.driverActiveTripRouteLoading
         : l10n.driverActiveTripRouteEstimate(
@@ -1412,6 +1459,7 @@ class ActiveTripBody extends StatelessWidget {
                         context: context,
                         l10n: l10n,
                         pickupAddress: trip.pickup.address,
+                        routeTitle: routeTitle,
                         routeLabel: routeLabel,
                         canOpenNavigation: canOpenNavigation,
                         isNavigationLaunching: isNavigationLaunching,
@@ -1456,6 +1504,7 @@ class ActiveTripBody extends StatelessWidget {
     required BuildContext context,
     required AppLocalizations l10n,
     required String pickupAddress,
+    required String routeTitle,
     required String routeLabel,
     required bool canOpenNavigation,
     required bool isNavigationLaunching,
@@ -1491,7 +1540,7 @@ class ActiveTripBody extends StatelessWidget {
               Text(pickupAddress, style: AppTypography.body),
               const SizedBox(height: AppSpacing.s12),
               Text(
-                l10n.driverActiveTripRouteLabel,
+                routeTitle,
                 style: AppTypography.caption,
               ),
               const SizedBox(height: AppSpacing.s4),
@@ -1550,6 +1599,31 @@ class ActiveTripBody extends StatelessWidget {
   }
 }
 
+String _driverActiveTripRouteLabel(
+  AppLocalizations l10n,
+  TripState tripState,
+) {
+  switch (tripState) {
+    case TripState.inTrip:
+    case TripState.arrivedDestination:
+    case TripState.extensionWindow:
+      return l10n.driverActiveTripRouteToDestinationLabel;
+    case TripState.requested:
+    case TripState.driverAssignedWaitingAcceptance:
+    case TripState.driverAccepted:
+    case TripState.driverEnRoute:
+    case TripState.driverArrived:
+    case TripState.driverDeclined:
+    case TripState.completed:
+    case TripState.chargeApplied:
+    case TripState.noDriversAvailable:
+    case TripState.cancelledByClient:
+    case TripState.cancelledByDriver:
+    case TripState.noShow:
+      return l10n.driverActiveTripRouteLabel;
+  }
+}
+
 class _ActiveTripMapView extends StatefulWidget {
   const _ActiveTripMapView({
     required this.trip,
@@ -1573,13 +1647,23 @@ class _ActiveTripMapView extends StatefulWidget {
   State<_ActiveTripMapView> createState() => _ActiveTripMapViewState();
 }
 
+enum _ActiveTripMapCameraMode { automatic, manual }
+
+enum _ActiveTripMapFocusStage { pickupRoute, destinationRoute }
+
 class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   GoogleMapController? _mapController;
   Set<Marker> _markers = const {};
   Set<Polyline> _polylines = const {};
   String? _routeSignature;
-  String? _lastFittedRouteSignature;
-  bool _hasPendingRouteFit = false;
+  _ActiveTripMapCameraMode _cameraMode = _ActiveTripMapCameraMode.automatic;
+  bool _programmaticCameraMoveInFlight = false;
+  _ActiveTripMapCameraMode? _cameraModeAfterProgrammaticMove;
+  String? _lastObservedFocusContextSignature;
+  _ActiveTripMapFocusStage? _lastObservedFocusStage;
+  String? _pendingAutoFitFocusContextSignature;
+  String? _pendingForcedFitFocusContextSignature;
+  String? _lastAutoFittedFocusContextSignature;
   LatLng? _pickup;
   LatLng? _destination;
   LatLng? _driver;
@@ -1595,6 +1679,14 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
   void dispose() {
     _mapController?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ActiveTripMapView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trip.id != widget.trip.id) {
+      _resetCameraStateForNewTrip();
+    }
   }
 
   @override
@@ -1647,29 +1739,55 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         driverLocation: widget.driverLocation,
       );
     }
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
-      myLocationButtonEnabled: false,
-      zoomControlsEnabled: false,
-      markers: _markers,
-      polylines: _polylines,
-      onMapCreated: _handleMapCreated,
+    return Stack(
+      children: [
+        GoogleMap(
+          initialCameraPosition: CameraPosition(target: pickup, zoom: 13),
+          myLocationButtonEnabled: false,
+          zoomControlsEnabled: false,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.s16,
+            AppSpacing.s16,
+            AppSpacing.s72 + AppSpacing.s32,
+            AppSpacing.s72 + AppSpacing.s48,
+          ),
+          markers: _markers,
+          polylines: _polylines,
+          onMapCreated: _handleMapCreated,
+          onCameraMoveStarted: _handleCameraMoveStarted,
+          onCameraIdle: _handleCameraIdle,
+        ),
+        if (_cameraMode == _ActiveTripMapCameraMode.manual)
+          Positioned(
+            left: AppSpacing.s16,
+            bottom: AppSpacing.s16,
+            child: FloatingActionButton.small(
+              heroTag: 'driver-map-center',
+              onPressed: _handleRecenterMap,
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.brand,
+              tooltip: l10n.driverActiveTripCenterMap,
+              child: const Icon(Icons.my_location),
+            ),
+          ),
+      ],
     );
   }
 
   void _handleMapCreated(GoogleMapController controller) {
     _mapController?.dispose();
     _mapController = controller;
-    if (widget.route == null) {
-      return;
-    }
-    _fitRouteBoundsIfNeeded(
+    developer.log(
+      'Mapa da viagem ativa pronto para ${widget.trip.id}. Sincronizar contexto inicial.',
+      name: '_ActiveTripMapView',
+    );
+    _syncCameraForCurrentContext(
       pickup: LatLng(widget.trip.pickup.latitude, widget.trip.pickup.longitude),
       destination: LatLng(
         widget.trip.destination.latitude,
         widget.trip.destination.longitude,
       ),
-      route: widget.route!,
+      route: widget.route,
       driverLocation: widget.driverLocation,
     );
   }
@@ -1694,7 +1812,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         _shouldRefreshDriverIcon ||
         _shouldRefreshDestinationIcon;
     if (!shouldUpdate) {
-      _fitRouteBoundsIfNeeded(
+      _syncCameraForCurrentContext(
         pickup: pickup,
         destination: destination,
         route: route,
@@ -1756,7 +1874,7 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         name: '_ActiveTripMapView',
       );
     }
-    _fitRouteBoundsIfNeeded(
+    _syncCameraForCurrentContext(
       pickup: pickup,
       destination: destination,
       route: route,
@@ -1782,11 +1900,15 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         _shouldRefreshDriverIcon ||
         _shouldRefreshDestinationIcon;
     if (!shouldUpdate) {
+      _syncCameraForCurrentContext(
+        pickup: pickup,
+        destination: destination,
+        route: null,
+        driverLocation: driverLocation,
+      );
       return;
     }
     _routeSignature = null;
-    _lastFittedRouteSignature = null;
-    _hasPendingRouteFit = false;
     _pickup = pickup;
     _destination = destination;
     _driver = driver;
@@ -1821,46 +1943,340 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
         ),
     };
     _polylines = const <Polyline>{};
+    _syncCameraForCurrentContext(
+      pickup: pickup,
+      destination: destination,
+      route: null,
+      driverLocation: driverLocation,
+    );
   }
 
-  void _fitRouteBoundsIfNeeded({
+  void _syncCameraForCurrentContext({
+    required LatLng pickup,
+    required LatLng destination,
+    required TripRouteEstimate? route,
+    required DriverLocation? driverLocation,
+  }) {
+    final focusStage = _focusStageFor(widget.trip.state);
+    final focusContextSignature = _buildFocusContextSignature(focusStage);
+    _registerFocusContextIfNeeded(
+      focusStage: focusStage,
+      focusContextSignature: focusContextSignature,
+    );
+    final hasForcedFitPending =
+        _pendingForcedFitFocusContextSignature == focusContextSignature;
+    final hasAutoFitPending =
+        _pendingAutoFitFocusContextSignature == focusContextSignature;
+    if (hasForcedFitPending) {
+      final shouldRestoreManualAfterFit =
+          _cameraMode == _ActiveTripMapCameraMode.manual;
+      if (route != null) {
+        _fitRouteBounds(
+          pickup: pickup,
+          destination: destination,
+          route: route,
+          driverLocation: driverLocation,
+          focusContextSignature: focusContextSignature,
+          reason: 'Transição canónica para ${focusStage.name}.',
+          cameraModeAfterMove: shouldRestoreManualAfterFit
+              ? _ActiveTripMapCameraMode.manual
+              : _ActiveTripMapCameraMode.automatic,
+        );
+      } else {
+        _fitStaticContextBounds(
+          pickup: pickup,
+          destination: destination,
+          driverLocation: driverLocation,
+          focusContextSignature: focusContextSignature,
+          reason: 'Transição canónica para ${focusStage.name} sem rota.',
+          cameraModeAfterMove: shouldRestoreManualAfterFit
+              ? _ActiveTripMapCameraMode.manual
+              : _ActiveTripMapCameraMode.automatic,
+        );
+      }
+      return;
+    }
+    if (_cameraMode != _ActiveTripMapCameraMode.automatic) {
+      return;
+    }
+    if (!hasAutoFitPending &&
+        focusContextSignature == _lastAutoFittedFocusContextSignature) {
+      return;
+    }
+    if (route == null) {
+      return;
+    }
+    _fitRouteBounds(
+      pickup: pickup,
+      destination: destination,
+      route: route,
+      driverLocation: driverLocation,
+      focusContextSignature: focusContextSignature,
+      reason: hasAutoFitPending
+          ? 'Primeiro enquadramento do contexto ${focusStage.name}.'
+          : 'Reaplicar contexto automático ${focusStage.name}.',
+      cameraModeAfterMove: _ActiveTripMapCameraMode.automatic,
+    );
+  }
+
+  void _fitRouteBounds({
     required LatLng pickup,
     required LatLng destination,
     required TripRouteEstimate route,
     required DriverLocation? driverLocation,
+    required String focusContextSignature,
+    required String reason,
+    required _ActiveTripMapCameraMode cameraModeAfterMove,
   }) {
-    final routeSignature = _buildRouteSignature(route);
-    if (routeSignature == _lastFittedRouteSignature && !_hasPendingRouteFit) {
-      return;
-    }
-    if (_mapController == null) {
-      _hasPendingRouteFit = true;
-      developer.log(
-        'Fit da câmara adiado até o mapa estar pronto (assinatura: $routeSignature).',
-        name: '_ActiveTripMapView',
-      );
-      return;
-    }
     final bounds = _buildRouteBounds(
       pickup: pickup,
       destination: destination,
       route: route,
       driverLocation: driverLocation,
     );
-    _lastFittedRouteSignature = routeSignature;
-    _hasPendingRouteFit = false;
+    _fitBounds(
+      bounds,
+      focusContextSignature: focusContextSignature,
+      reason: reason,
+      cameraModeAfterMove: cameraModeAfterMove,
+    );
+  }
+
+  void _fitStaticContextBounds({
+    required LatLng pickup,
+    required LatLng destination,
+    required DriverLocation? driverLocation,
+    required String focusContextSignature,
+    required String reason,
+    required _ActiveTripMapCameraMode cameraModeAfterMove,
+  }) {
+    final bounds = _buildStaticContextBounds(
+      pickup: pickup,
+      destination: destination,
+      driverLocation: driverLocation,
+    );
+    _fitBounds(
+      bounds,
+      focusContextSignature: focusContextSignature,
+      reason: reason,
+      cameraModeAfterMove: cameraModeAfterMove,
+    );
+  }
+
+  void _fitBounds(
+    LatLngBounds bounds, {
+    required String focusContextSignature,
+    required String reason,
+    required _ActiveTripMapCameraMode cameraModeAfterMove,
+  }) {
+    if (_mapController == null) {
+      developer.log(
+        'Fit da câmara adiado porque o mapa ainda não está pronto ($reason).',
+        name: '_ActiveTripMapView',
+      );
+      return;
+    }
+    _pendingAutoFitFocusContextSignature = null;
+    _pendingForcedFitFocusContextSignature = null;
+    _lastAutoFittedFocusContextSignature = focusContextSignature;
     developer.log(
-      'Ajustar câmara da viagem ativa para contexto completo da rota (assinatura: $routeSignature).',
+      'Ajustar câmara da viagem ativa ($reason, contexto: $focusContextSignature, modo final: ${cameraModeAfterMove.name}).',
       name: '_ActiveTripMapView',
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _animateCameraToBounds(
+      bounds,
+      reason: reason,
+      cameraModeAfterMove: cameraModeAfterMove,
+    );
+  }
+
+  void _animateCameraToBounds(
+    LatLngBounds bounds, {
+    required String reason,
+    required _ActiveTripMapCameraMode cameraModeAfterMove,
+  }) {
+    _programmaticCameraMoveInFlight = true;
+    _cameraModeAfterProgrammaticMove = cameraModeAfterMove;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) {
+        _programmaticCameraMoveInFlight = false;
+        _cameraModeAfterProgrammaticMove = null;
         return;
       }
-      _mapController?.animateCamera(
-        CameraUpdate.newLatLngBounds(bounds, AppSpacing.s48),
-      );
+      final controller = _mapController;
+      if (controller == null) {
+        _programmaticCameraMoveInFlight = false;
+        _cameraModeAfterProgrammaticMove = null;
+        return;
+      }
+      try {
+        await controller.animateCamera(
+          CameraUpdate.newLatLngBounds(bounds, AppSpacing.s32),
+        );
+      } catch (error, stackTrace) {
+        _programmaticCameraMoveInFlight = false;
+        _cameraModeAfterProgrammaticMove = null;
+        developer.log(
+          'Falha ao animar a câmara da viagem ativa ($reason).',
+          name: '_ActiveTripMapView',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
     });
+  }
+
+  void _handleCameraMoveStarted() {
+    if (_programmaticCameraMoveInFlight) {
+      developer.log(
+        'Movimento programático da câmara iniciado.',
+        name: '_ActiveTripMapView',
+      );
+      return;
+    }
+    if (_cameraMode == _ActiveTripMapCameraMode.manual) {
+      return;
+    }
+    developer.log(
+      'Utilizador assumiu controlo manual do mapa da viagem ativa.',
+      name: '_ActiveTripMapView',
+      level: 1000,
+    );
+    setState(() {
+      _cameraMode = _ActiveTripMapCameraMode.manual;
+    });
+  }
+
+  void _handleCameraIdle() {
+    final nextCameraMode = _cameraModeAfterProgrammaticMove;
+    final hadProgrammaticMove = _programmaticCameraMoveInFlight;
+    _programmaticCameraMoveInFlight = false;
+    _cameraModeAfterProgrammaticMove = null;
+    if (!hadProgrammaticMove || nextCameraMode == null) {
+      return;
+    }
+    if (_cameraMode == nextCameraMode) {
+      return;
+    }
+    developer.log(
+      'Movimento programático concluído. Modo final da câmara: ${nextCameraMode.name}.',
+      name: '_ActiveTripMapView',
+    );
+    setState(() {
+      _cameraMode = nextCameraMode;
+    });
+  }
+
+  void _handleRecenterMap() {
+    final pickup = LatLng(
+      widget.trip.pickup.latitude,
+      widget.trip.pickup.longitude,
+    );
+    final destination = LatLng(
+      widget.trip.destination.latitude,
+      widget.trip.destination.longitude,
+    );
+    final focusContextSignature = _buildFocusContextSignature(
+      _focusStageFor(widget.trip.state),
+    );
+    developer.log(
+      'Utilizador pediu recentrar mapa para ${widget.trip.id} (contexto: $focusContextSignature).',
+      name: '_ActiveTripMapView',
+      level: 1000,
+    );
+    setState(() {
+      _cameraMode = _ActiveTripMapCameraMode.automatic;
+    });
+    if (widget.route != null) {
+      _fitRouteBounds(
+        pickup: pickup,
+        destination: destination,
+        route: widget.route!,
+        driverLocation: widget.driverLocation,
+        focusContextSignature: focusContextSignature,
+        reason: 'Recentrar mapa por pedido do utilizador.',
+        cameraModeAfterMove: _ActiveTripMapCameraMode.automatic,
+      );
+      return;
+    }
+    _fitStaticContextBounds(
+      pickup: pickup,
+      destination: destination,
+      driverLocation: widget.driverLocation,
+      focusContextSignature: focusContextSignature,
+      reason: 'Recentrar mapa por pedido do utilizador sem rota.',
+      cameraModeAfterMove: _ActiveTripMapCameraMode.automatic,
+    );
+  }
+
+  void _registerFocusContextIfNeeded({
+    required _ActiveTripMapFocusStage focusStage,
+    required String focusContextSignature,
+  }) {
+    if (_lastObservedFocusContextSignature == focusContextSignature) {
+      return;
+    }
+    final previousFocusStage = _lastObservedFocusStage;
+    _lastObservedFocusContextSignature = focusContextSignature;
+    _lastObservedFocusStage = focusStage;
+    if (previousFocusStage == _ActiveTripMapFocusStage.pickupRoute &&
+        focusStage == _ActiveTripMapFocusStage.destinationRoute) {
+      _pendingForcedFitFocusContextSignature = focusContextSignature;
+      _pendingAutoFitFocusContextSignature = null;
+      developer.log(
+        'Transição pickup -> destino detetada para ${widget.trip.id}. Armar fit único obrigatório.',
+        name: '_ActiveTripMapView',
+        level: 1000,
+      );
+      return;
+    }
+    _pendingAutoFitFocusContextSignature = focusContextSignature;
+    developer.log(
+      'Novo contexto automático do mapa para ${widget.trip.id}: ${focusStage.name}.',
+      name: '_ActiveTripMapView',
+    );
+  }
+
+  void _resetCameraStateForNewTrip() {
+    _cameraMode = _ActiveTripMapCameraMode.automatic;
+    _programmaticCameraMoveInFlight = false;
+    _cameraModeAfterProgrammaticMove = null;
+    _lastObservedFocusContextSignature = null;
+    _lastObservedFocusStage = null;
+    _pendingAutoFitFocusContextSignature = null;
+    _pendingForcedFitFocusContextSignature = null;
+    _lastAutoFittedFocusContextSignature = null;
+    developer.log(
+      'Nova viagem ativa detetada. Estado da câmara reiniciado para ${widget.trip.id}.',
+      name: '_ActiveTripMapView',
+      level: 1000,
+    );
+  }
+
+  _ActiveTripMapFocusStage _focusStageFor(TripState state) {
+    switch (state) {
+      case TripState.inTrip:
+      case TripState.arrivedDestination:
+      case TripState.extensionWindow:
+        return _ActiveTripMapFocusStage.destinationRoute;
+      case TripState.requested:
+      case TripState.driverAssignedWaitingAcceptance:
+      case TripState.driverAccepted:
+      case TripState.driverEnRoute:
+      case TripState.driverArrived:
+      case TripState.driverDeclined:
+      case TripState.completed:
+      case TripState.chargeApplied:
+      case TripState.noDriversAvailable:
+      case TripState.cancelledByClient:
+      case TripState.cancelledByDriver:
+      case TripState.noShow:
+        return _ActiveTripMapFocusStage.pickupRoute;
+    }
+  }
+
+  String _buildFocusContextSignature(_ActiveTripMapFocusStage focusStage) {
+    return '${widget.trip.id}:${focusStage.name}';
   }
 
   LatLngBounds _buildRouteBounds({
@@ -1877,6 +2293,24 @@ class _ActiveTripMapViewState extends State<_ActiveTripMapView> {
       if (driverLocation != null)
         LatLng(driverLocation.latitude, driverLocation.longitude),
     ];
+    return _buildBoundsForPoints(points);
+  }
+
+  LatLngBounds _buildStaticContextBounds({
+    required LatLng pickup,
+    required LatLng destination,
+    required DriverLocation? driverLocation,
+  }) {
+    final points = <LatLng>[
+      pickup,
+      destination,
+      if (driverLocation != null)
+        LatLng(driverLocation.latitude, driverLocation.longitude),
+    ];
+    return _buildBoundsForPoints(points);
+  }
+
+  LatLngBounds _buildBoundsForPoints(List<LatLng> points) {
     var minLat = points.first.latitude;
     var maxLat = points.first.latitude;
     var minLng = points.first.longitude;

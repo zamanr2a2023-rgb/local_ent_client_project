@@ -1,5 +1,4 @@
-import 'package:intl/intl.dart';
-
+import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/audit_action_type.dart';
@@ -9,10 +8,10 @@ class AdminAuditValueFormatter {
   AdminAuditValueFormatter({
     required this.l10n,
     required String locale,
-  }) : _currency = euroCurrencyFormatter.forLocale(locale);
+  }) : _locale = locale;
 
   final AppLocalizations l10n;
-  final NumberFormat _currency;
+  final String _locale;
 
   List<AuditValueChange> buildChanges(AuditEntry entry) {
     final definitions = _definitionsFor(entry.actionType);
@@ -116,11 +115,15 @@ class AdminAuditValueFormatter {
   }
 
   String _formatCurrency(Object? value) {
-    final amount = _toDouble(value);
-    if (amount == null) {
+    final amountMinor = _toInt(value);
+    if (amountMinor == null) {
       return '';
     }
-    return _currency.format(amount / 100);
+    return euroCurrencyFormatter.formatMinor(
+      amountMinor,
+      locale: _locale,
+      sourceCurrency: CurrencyCode.eur,
+    );
   }
 
   String _formatMoneyPayload(Object? value) {
@@ -180,15 +183,15 @@ class AdminAuditValueFormatter {
     return _formatValue(value);
   }
 
-  double? _toDouble(Object? value) {
+  int? _toInt(Object? value) {
     if (value is int) {
-      return value.toDouble();
-    }
-    if (value is double) {
       return value;
     }
+    if (value is num && value.isFinite) {
+      return value.round();
+    }
     if (value is String) {
-      return double.tryParse(value);
+      return int.tryParse(value);
     }
     return null;
   }

@@ -3,21 +3,25 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/providers/auth_domain_providers.dart';
-import '../../domain/usecases/send_password_reset_email.dart';
+import '../../domain/entities/password_help_request_result.dart';
+import '../../domain/usecases/request_password_help.dart';
 import 'auth_form_state.dart';
 
 final forgotPasswordFormControllerProvider =
     StateNotifierProvider<ForgotPasswordFormController, AuthFormState>((ref) {
       return ForgotPasswordFormController(
-        ref.watch(sendPasswordResetEmailProvider),
+        ref.watch(requestPasswordHelpProvider),
       );
     });
 
 class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
-  ForgotPasswordFormController(this._sendPasswordResetEmail)
+  ForgotPasswordFormController(this._requestPasswordHelp)
     : super(const AuthFormState.idle());
 
-  final SendPasswordResetEmail _sendPasswordResetEmail;
+  final RequestPasswordHelp _requestPasswordHelp;
+  PasswordHelpRequestResult? _lastResult;
+
+  PasswordHelpRequestResult? get lastResult => _lastResult;
 
   Future<void> submit({required String email}) async {
     developer.log(
@@ -39,12 +43,13 @@ class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
     }
 
     state = state.copyWith(status: AuthFormStatus.loading, error: null);
+    _lastResult = null;
     developer.log(
       'A enviar pedido de recuperação para a camada de domínio.',
       name: 'ForgotPasswordFormController',
     );
     try {
-      await _sendPasswordResetEmail(email: trimmedEmail);
+      _lastResult = await _requestPasswordHelp(emailOrLogin: trimmedEmail);
       developer.log(
         'Pedido de recuperação concluído com sucesso.',
         name: 'ForgotPasswordFormController',
@@ -84,5 +89,6 @@ class ForgotPasswordFormController extends StateNotifier<AuthFormState> {
       name: 'ForgotPasswordFormController',
     );
     state = const AuthFormState.idle();
+    _lastResult = null;
   }
 }

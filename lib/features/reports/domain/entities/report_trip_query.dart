@@ -18,7 +18,7 @@ class ReportTripCursor {
 class ReportTripQuery {
   factory ReportTripQuery({
     required ReportDateRange dateRange,
-    ReportTripDateField dateField = ReportTripDateField.startedAt,
+    ReportTripDateField dateField = ReportTripDateField.completedAt,
     ReportTripCursor? cursor,
     int pageSize = defaultPageSize,
     int maxRecords = defaultMaxRecords,

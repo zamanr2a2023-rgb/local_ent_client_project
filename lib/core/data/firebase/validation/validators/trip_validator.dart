@@ -45,6 +45,13 @@ class TripValidator implements FirestoreCollectionValidator {
     'approved',
     'rejected',
   };
+  static const _allowedSupportStatuses = <String>{
+    'open',
+    'in_analysis',
+    'waiting_client',
+    'resolved',
+    'escalated',
+  };
   static const _allowedPostChargeExtensionStatuses = <String>{
     'clientPrompt',
     'driverPending',
@@ -111,7 +118,7 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'reservationId');
     _validateMoney(builder, data, 'finalCost');
     builder.optionalString(data, 'supportNote');
-    builder.optionalString(data, 'supportStatus');
+    _validateSupportStatus(builder, data, isWrite: false);
     builder.optionalString(data, 'supportUpdatedBy');
     builder.optionalTimestamp(data, 'supportUpdatedAt');
     _validateLocation(builder, data, 'pickup', requireFields: true);
@@ -174,7 +181,7 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'reservationId');
     _validateMoney(builder, data, 'finalCost');
     builder.optionalString(data, 'supportNote');
-    builder.optionalString(data, 'supportStatus');
+    _validateSupportStatus(builder, data, isWrite: true);
     builder.optionalString(data, 'supportUpdatedBy');
     builder.optionalTimestamp(data, 'supportUpdatedAt');
     final requireCoreFields = action == FirestoreWriteAction.create;
@@ -288,6 +295,40 @@ class TripValidator implements FirestoreCollectionValidator {
     }
     builder.optionalString(transportType, 'id');
     builder.optionalString(transportType, 'name');
+  }
+
+  void _validateSupportStatus(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data, {
+    required bool isWrite,
+  }) {
+    if (!data.containsKey('supportStatus')) {
+      return;
+    }
+    final supportStatus = data['supportStatus'];
+    if (supportStatus == null) {
+      return;
+    }
+    if (supportStatus is! String) {
+      if (isWrite) {
+        builder.critical('supportStatus deve ser string.');
+      } else {
+        builder.warn('supportStatus deve ser string.');
+      }
+      return;
+    }
+    final normalized = supportStatus.trim().toLowerCase();
+    if (normalized.isEmpty) {
+      return;
+    }
+    if (_allowedSupportStatuses.contains(normalized)) {
+      return;
+    }
+    if (isWrite) {
+      builder.critical('supportStatus inválido: $supportStatus.');
+    } else {
+      builder.warn('supportStatus legacy fora da política: $supportStatus.');
+    }
   }
 
   void _validateSummary(

@@ -176,7 +176,9 @@ class _DayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final format = DateFormat.yMMMMd('pt_PT');
+    final format = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    );
     final label = format.format(DateTime.now());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +264,8 @@ class _EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeLabel = DateFormat.Hm('pt_PT').format(event.scheduledAt);
+    final locale = Localizations.localeOf(context).toString();
+    final timeLabel = DateFormat.Hm(locale).format(event.scheduledAt);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.s16),
@@ -310,7 +313,8 @@ class _ReservationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeLabel = DateFormat.Hm('pt_PT').format(reservation.scheduledAt);
+    final locale = Localizations.localeOf(context).toString();
+    final timeLabel = DateFormat.Hm(locale).format(reservation.scheduledAt);
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.s16),

@@ -10,7 +10,6 @@ import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../domain/entities/driver_location.dart';
 import '../../application/providers/driver_domain_providers.dart';
 import '../../domain/services/driver_location_sharing_coordinator.dart';
-import '../../domain/usecases/get_driver_status_for_driver.dart';
 import '../../domain/usecases/save_driver_status_for_driver.dart';
 import '../../domain/entities/driver_status.dart';
 import '../../../trips/domain/entities/trip.dart';
@@ -141,7 +140,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
     required this.openTripPickupNavigation,
     required this.openTripDestinationNavigation,
     required this.deriveTripPhase,
-    required this.getDriverStatusForDriver,
     required this.saveDriverStatusForDriver,
     required this.locationSharingCoordinator,
     CanOpenExternalNavigation? canOpenExternalNavigation,
@@ -169,7 +167,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   final OpenTripDestinationNavigation openTripDestinationNavigation;
   final CanOpenExternalNavigation canOpenExternalNavigation;
   final DeriveTripPhase deriveTripPhase;
-  final GetDriverStatusForDriver getDriverStatusForDriver;
   final SaveDriverStatusForDriver saveDriverStatusForDriver;
   final DriverLocationSharingCoordinator locationSharingCoordinator;
 
@@ -179,7 +176,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
   TripRoutePoint? _lastRouteOrigin;
   String? _lastRouteTripId;
   DateTime? _lastRoutedAt;
-  TripState? _lastSharedTripState;
 
   static const Duration _minRouteInterval = Duration(seconds: 20);
   static const double _minRouteDistanceMeters = 40;
@@ -202,15 +198,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
       'A observar viagem ativa do motorista $driverId.',
       name: 'DriverActiveTripController',
     );
-    locationSharingCoordinator.setDriverContext(driverId).catchError((error) {
-      developer.log(
-        'Erro ao iniciar coordenação de localização: $error',
-        name: 'DriverActiveTripController',
-      );
-      state = state.copyWith(
-        errorType: DriverActiveTripErrorType.locationFailed,
-      );
-    });
     _tripSubscription?.cancel();
     _tripSubscription = watchActiveTripForDriver(driverId).listen(
       _handleTrip,
@@ -262,8 +249,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
       _lastRouteTripId = null;
       _lastRouteOrigin = null;
       _lastRoutedAt = null;
-      _lastSharedTripState = null;
-      _syncLocationSharing(null);
       tripMeteringTracker.handleTripUpdate(trip: null, actorId: _driverId);
       tripPathRecorder.handleTripUpdate(trip: null);
       state = state.copyWith(
@@ -288,10 +273,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
       canOpenExternalNavigation: canOpenExternalNavigation(resolvedTrip.state),
       clearError: true,
     );
-    if (_lastSharedTripState != resolvedTrip.state) {
-      _lastSharedTripState = resolvedTrip.state;
-      _syncLocationSharing(resolvedTrip);
-    }
     tripMeteringTracker.handleTripUpdate(
       trip: resolvedTrip,
       actorId: _driverId,
@@ -326,32 +307,6 @@ class DriverActiveTripController extends StateNotifier<DriverActiveTripState>
         );
       }
       _refreshRoute(trip, location);
-    }
-  }
-
-  Future<void> _syncLocationSharing(Trip? trip) async {
-    final driverId = _driverId;
-    if (driverId == null) {
-      return;
-    }
-    try {
-      if (trip == null) {
-        final status = await getDriverStatusForDriver(driverId);
-        await locationSharingCoordinator.updateAvailability(
-          status?.isAvailable ?? false,
-        );
-        await locationSharingCoordinator.updateTripState(null);
-        return;
-      }
-      await locationSharingCoordinator.updateTripState(trip.state);
-    } catch (error) {
-      developer.log(
-        'Erro ao sincronizar partilha de localização: $error',
-        name: 'DriverActiveTripController',
-      );
-      state = state.copyWith(
-        errorType: DriverActiveTripErrorType.locationFailed,
-      );
     }
   }
 
@@ -771,7 +726,6 @@ final driverActiveTripControllerProvider =
           openTripDestinationNavigationProvider,
         ),
         canOpenExternalNavigation: ref.watch(canOpenExternalNavigationProvider),
-        getDriverStatusForDriver: ref.watch(getDriverStatusForDriverProvider),
         saveDriverStatusForDriver: ref.watch(saveDriverStatusForDriverProvider),
         locationSharingCoordinator: ref.watch(
           driverLocationSharingCoordinatorProvider,

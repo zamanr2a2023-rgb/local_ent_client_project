@@ -1,14 +1,20 @@
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
+import {
+  DEFAULT_EVENT_REMINDER_OFFSET_MINUTES,
+  MAX_REMINDER_OFFSET_LEGACY_READ_MINUTES,
+  MAX_REMINDER_OFFSET_WRITE_MINUTES,
+  MAX_REMINDER_OFFSETS_PER_ENTITY,
+  MIN_REMINDER_OFFSET_MINUTES,
+} from "../shared/constants";
 
-export const DEFAULT_EVENT_REMINDER_OFFSET_MINUTES = 15;
-export const MIN_EVENT_REMINDER_OFFSET_MINUTES = 1;
-export const EVENT_REMINDER_WINDOW_MINUTES = 180;
-export const MAX_EVENT_REMINDER_OFFSETS_PER_EVENT = 5;
+export const EVENT_REMINDER_WINDOW_MINUTES =
+  MAX_REMINDER_OFFSET_LEGACY_READ_MINUTES;
+export const EVENT_REMINDER_MAX_WRITE_MINUTES = MAX_REMINDER_OFFSET_WRITE_MINUTES;
 
 export type ScheduledEventSnapshot = {
   targetType?: string;
-  targetId?: string;
+  targetIds?: string[];
   title?: string;
   message?: string;
   scheduledAt?: admin.firestore.Timestamp;
@@ -130,14 +136,14 @@ function normalizeReminderOffsets(rawOffsets: unknown[] | undefined): number[] {
       .filter(
         (value): value is number =>
           value !== null &&
-          value >= MIN_EVENT_REMINDER_OFFSET_MINUTES &&
+          value >= MIN_REMINDER_OFFSET_MINUTES &&
           value <= EVENT_REMINDER_WINDOW_MINUTES,
       ),
   )].sort((a, b) => b - a);
 
   const limitedOffsets = normalizedOffsets.slice(
     0,
-    MAX_EVENT_REMINDER_OFFSETS_PER_EVENT,
+    MAX_REMINDER_OFFSETS_PER_ENTITY,
   );
 
   if (limitedOffsets.length === 0) {

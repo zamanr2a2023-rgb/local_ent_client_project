@@ -12,6 +12,7 @@ class UserProfile {
   final double? discountPercentByTime;
   final double? discountPercentByDistance;
   final Money? discountFixed;
+  final CurrencyCode? uiCurrency;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -26,6 +27,7 @@ class UserProfile {
     this.discountPercentByTime,
     this.discountPercentByDistance,
     this.discountFixed,
+    this.uiCurrency,
     this.createdAt,
     this.updatedAt,
   });

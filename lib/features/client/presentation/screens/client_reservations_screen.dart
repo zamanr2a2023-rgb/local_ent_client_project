@@ -8,9 +8,17 @@ import 'package:intl/intl.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../mappers/reservation_copy_presenter.dart';
 import '../../../trips/domain/entities/reservation.dart';
+import '../../../trips/domain/entities/client_reservation_filter.dart';
 import '../../../trips/domain/entities/reservation_overview.dart';
 import '../../../trips/domain/entities/reservation_status.dart';
+import '../../../trips/domain/entities/trip_date_range.dart';
 import '../providers/reservation_action_provider.dart';
 import '../providers/reservation_overview_provider.dart';
 
@@ -19,13 +27,15 @@ class ClientReservationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(reservationOverviewProvider);
     final actionState = ref.watch(reservationActionProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reservas'),
+        title: Text(l10n.clientReservationsTitle),
         actions: <Widget>[
           IconButton(
+            tooltip: l10n.clientReservationsCreateAction,
             icon: const Icon(Icons.add),
             onPressed: () {
               developer.log(
@@ -47,30 +57,59 @@ class ClientReservationsScreen extends ConsumerWidget {
     ReservationOverviewState state,
     ReservationActionState actionState,
   ) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(reservationOverviewProvider.notifier);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (state.errorMessage != null) {
+    if (state.failure != null) {
       return _ErrorState(
-        message: state.errorMessage!,
-        onRetry: () => ref.read(reservationOverviewProvider.notifier).load(),
-      );
-    }
-    if (state.upcoming.isEmpty && state.past.isEmpty) {
-      return _EmptyState(
-        onCreate: () {
-          Navigator.of(context).pushNamed(AppRoutes.clientReservationsNew);
-        },
+        message: _failureMessage(l10n, state.failure!),
+        onRetry: controller.load,
       );
     }
     return RefreshIndicator(
-      onRefresh: () => ref.read(reservationOverviewProvider.notifier).load(),
+      onRefresh: controller.load,
       child: CustomScrollView(
         slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s24,
+              AppSpacing.s24,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _FiltersSection(state: state),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
+          if (state.upcoming.isEmpty && state.past.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+              sliver: SliverToBoxAdapter(
+                child: state.hasActiveFilters
+                    ? FilterResultsEmptyState(
+                        onResetFilters: controller.resetFilters,
+                        onAdjustFilters: () => _FiltersSection.openMoreFilters(
+                          context,
+                          state: state,
+                          controller: controller,
+                        ),
+                      )
+                    : _EmptyState(
+                        onCreate: () {
+                          Navigator.of(
+                            context,
+                          ).pushNamed(AppRoutes.clientReservationsNew);
+                        },
+                      ),
+              ),
+            ),
           if (state.upcoming.isNotEmpty)
             ..._buildReservationSectionSlivers(
               context: context,
-              title: 'Próximas',
+              title: l10n.listFiltersScopeUpcoming,
               reservations: state.upcoming,
               onEdit: (reservation) => _handleEdit(context, reservation),
               onCancel: actionState.isSubmitting
@@ -83,17 +122,31 @@ class ClientReservationsScreen extends ConsumerWidget {
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
             ..._buildReservationSectionSlivers(
               context: context,
-              title: 'Passadas',
+              title: l10n.listFiltersScopePast,
               reservations: state.past,
               onEdit: null,
               onCancel: null,
-              includeTopPadding: state.upcoming.isEmpty,
+              includeTopPadding: false,
             ),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
         ],
       ),
     );
+  }
+
+  String _failureMessage(
+    AppLocalizations l10n,
+    ReservationOverviewFailure failure,
+  ) {
+    switch (failure) {
+      case ReservationOverviewFailure.missingClient:
+        return l10n.clientReservationsMissingClientError;
+      case ReservationOverviewFailure.accessDenied:
+        return l10n.clientReservationsAccessDeniedError;
+      case ReservationOverviewFailure.loadFailed:
+        return l10n.clientReservationsLoadError;
+    }
   }
 
   List<Widget> _buildReservationSectionSlivers({
@@ -151,31 +204,34 @@ class ClientReservationsScreen extends ConsumerWidget {
     WidgetRef ref,
     Reservation reservation,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final isRecurringSeries = reservation.recurrence != null;
     final shouldCancel = await showDialog<bool>(
       context: context,
       builder: (context) {
+        final l10n = AppLocalizations.of(context);
         return AlertDialog(
           title: Text(
             isRecurringSeries
-                ? 'Cancelar série recorrente?'
-                : 'Cancelar reserva?',
+                ? l10n.clientReservationsCancelSeriesTitle
+                : l10n.clientReservationsCancelSingleTitle,
           ),
           content: Text(
             isRecurringSeries
-                ? 'As próximas ocorrências desta série serão canceladas. '
-                      'As reservas passadas mantêm-se no histórico.'
-                : 'A reserva será cancelada e ficará no histórico.',
+                ? l10n.clientReservationsCancelSeriesDescription
+                : l10n.clientReservationsCancelSingleDescription,
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Manter'),
+              child: Text(l10n.clientReservationsKeepAction),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(
-                isRecurringSeries ? 'Cancelar série' : 'Cancelar reserva',
+                isRecurringSeries
+                    ? l10n.clientReservationsCancelSeriesAction
+                    : l10n.clientReservationsCancelReservationAction,
               ),
             ),
           ],
@@ -199,13 +255,261 @@ class ClientReservationsScreen extends ConsumerWidget {
         SnackBar(
           content: Text(
             isRecurringSeries
-                ? 'Série recorrente cancelada.'
-                : 'Reserva cancelada.',
+                ? l10n.clientReservationsSeriesCancelled
+                : l10n.clientReservationsCancelled,
           ),
         ),
       );
       await ref.read(reservationOverviewProvider.notifier).load();
     }
+  }
+}
+
+class _FiltersSection extends ConsumerWidget {
+  const _FiltersSection({required this.state});
+
+  final ReservationOverviewState state;
+  static const ReservationCopyPresenter _copyPresenter =
+      ReservationCopyPresenter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(reservationOverviewProvider.notifier);
+    return FilterBar<SortOrder>(
+      searchValue: state.searchQuery,
+      searchHint: l10n.listFiltersSearchReservationsHint,
+      onSearchChanged: controller.updateSearchQuery,
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.listFiltersScopeAll,
+          isSelected: state.scope == ClientReservationScopeFilter.all,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'upcoming',
+          label: l10n.listFiltersScopeUpcoming,
+          isSelected: state.scope == ClientReservationScopeFilter.upcoming,
+        ),
+        FilterBarChipOption<Object>(
+          value: 'past',
+          label: l10n.listFiltersScopePast,
+          isSelected: state.scope == ClientReservationScopeFilter.past,
+        ),
+      ],
+      selectedSort: state.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortNearest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+      ],
+      hasActiveFilters: state.hasActiveFilters,
+      onResetFilters: controller.resetFilters,
+      onChipSelected: (chip) {
+        switch (chip) {
+          case 'upcoming':
+            controller.updateScope(ClientReservationScopeFilter.upcoming);
+          case 'past':
+            controller.updateScope(ClientReservationScopeFilter.past);
+          default:
+            controller.updateScope(ClientReservationScopeFilter.all);
+        }
+      },
+      onSortSelected: controller.updateSortOrder,
+      onMoreFiltersPressed: () => openMoreFilters(
+        context,
+        state: state,
+        controller: controller,
+      ),
+    );
+  }
+
+  static Future<void> openMoreFilters(
+    BuildContext context, {
+    required ReservationOverviewState state,
+    required ReservationOverviewController controller,
+  }) async {
+    var status = state.status;
+    var weekday = state.weekday;
+    var range = state.dateRange;
+    await FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: StatefulBuilder(
+        builder: (context, setState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              DropdownButtonFormField<ReservationStatus?>(
+                initialValue: status,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(
+                    context,
+                  ).listFiltersStatusLabel,
+                  border: OutlineInputBorder(),
+                ),
+                items: <DropdownMenuItem<ReservationStatus?>>[
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: null,
+                    child: Text(
+                      AppLocalizations.of(context).listFiltersScopeAll,
+                    ),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.scheduled,
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.scheduled,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.pending,
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.pending,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.confirmed,
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.confirmed,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.cancelled,
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.cancelled,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem<ReservationStatus?>(
+                    value: ReservationStatus.completed,
+                    child: Text(
+                      _copyPresenter.statusLabel(
+                        AppLocalizations.of(context),
+                        ReservationStatus.completed,
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    status = value;
+                  });
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              DropdownButtonFormField<int?>(
+                initialValue: weekday,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(
+                    context,
+                  ).listFiltersWeekdayLabel,
+                  border: OutlineInputBorder(),
+                ),
+                items: <DropdownMenuItem<int?>>[
+                  DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text(
+                      AppLocalizations.of(context).listFiltersScopeAll,
+                    ),
+                  ),
+                  ...List<DropdownMenuItem<int?>>.generate(7, (index) {
+                    final weekday = index + 1;
+                    return DropdownMenuItem<int?>(
+                      value: weekday,
+                      child: Text(
+                        _copyPresenter.weekdayLongLabel(
+                          AppLocalizations.of(context),
+                          weekday,
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    weekday = value;
+                  });
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(now.year - 5),
+                    lastDate: DateTime(now.year + 5),
+                    initialDateRange: range?.start != null && range?.end != null
+                        ? DateTimeRange(
+                            start: range!.start!,
+                            end: range!.end!,
+                          )
+                        : null,
+                    locale: Localizations.localeOf(context),
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      range = TripDateRange(
+                        start: picked.start,
+                        end: DateTime(
+                          picked.end.year,
+                          picked.end.month,
+                          picked.end.day,
+                          23,
+                          59,
+                          59,
+                        ),
+                      );
+                    });
+                  }
+                },
+                icon: const Icon(Icons.date_range),
+                label: Text(_dateRangeLabel(context, range)),
+              ),
+            ],
+          );
+        },
+      ),
+      onClear: () {
+        controller.resetFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        controller.applyAdvancedFilters(
+          status: status,
+          dateRange: range,
+          weekday: weekday,
+        );
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
+  static String _dateRangeLabel(BuildContext context, TripDateRange? range) {
+    if (range?.start == null || range?.end == null) {
+      return AppLocalizations.of(context).listFiltersDateRange;
+    }
+    final format = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    );
+    return '${format.format(range!.start!)} - ${format.format(range.end!)}';
   }
 }
 
@@ -219,13 +523,19 @@ class _ReservationCard extends StatelessWidget {
   final ReservationOverview overview;
   final ValueChanged<Reservation>? onEdit;
   final ValueChanged<Reservation>? onCancel;
+  static const ReservationCopyPresenter _copyPresenter =
+      ReservationCopyPresenter();
 
   @override
   Widget build(BuildContext context) {
     final reservation = overview.reservation;
-    final dateFormat = DateFormat.yMMMMd('pt_PT');
-    final timeFormat = DateFormat.Hm('pt_PT');
-    final statusLabel = _statusLabel(reservation.status);
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMMd(locale);
+    final timeFormat = DateFormat.Hm(locale);
+    final statusLabel = _copyPresenter.statusLabel(
+      AppLocalizations.of(context),
+      reservation.status,
+    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
@@ -249,21 +559,26 @@ class _ReservationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.s12),
-          _LocationRow(label: 'Recolha', address: reservation.pickup.address),
+          _LocationRow(
+            label: AppLocalizations.of(context).clientTripsPickupLabel,
+            address: reservation.pickup.address,
+          ),
           const SizedBox(height: AppSpacing.s8),
           _LocationRow(
-            label: 'Destino',
+            label: AppLocalizations.of(context).clientTripsDestinationLabel,
             address: reservation.destination.address,
           ),
           const SizedBox(height: AppSpacing.s12),
           Text(
-            'Transporte: ${reservation.transportType.name}',
+            '${AppLocalizations.of(context).clientReservationsTransportLabel}: '
+            '${reservation.transportType.name}',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (reservation.recurrence != null) ...<Widget>[
             const SizedBox(height: AppSpacing.s8),
             Text(
-              'Série: ${reservation.recurrence!.seriesName}',
+              '${AppLocalizations.of(context).clientReservationsSeriesLabel}: '
+              '${reservation.recurrence!.seriesName}',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
@@ -277,12 +592,14 @@ class _ReservationCard extends StatelessWidget {
                 if (onEdit != null)
                   OutlinedButton(
                     onPressed: () => onEdit?.call(reservation),
-                    child: const Text('Editar'),
+                    child: Text(AppLocalizations.of(context).commonEditAction),
                   ),
                 if (onCancel != null)
                   TextButton(
                     onPressed: () => onCancel?.call(reservation),
-                    child: const Text('Cancelar'),
+                    child: Text(
+                      AppLocalizations.of(context).commonCancelAction,
+                    ),
                   ),
               ],
             ),
@@ -290,23 +607,6 @@ class _ReservationCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _statusLabel(ReservationStatus status) {
-    switch (status) {
-      case ReservationStatus.scheduled:
-        return 'Agendada';
-      case ReservationStatus.pending:
-        return 'Pendente';
-      case ReservationStatus.confirmed:
-        return 'Confirmada';
-      case ReservationStatus.cancelled:
-        return 'Cancelada';
-      case ReservationStatus.failed:
-        return 'Falhada';
-      case ReservationStatus.completed:
-        return 'Concluída';
-    }
   }
 }
 
@@ -379,18 +679,21 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s16),
           Text(
-            'Ainda não há reservas.',
+            AppLocalizations.of(context).clientReservationsEmptyTitle,
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
-            'Agenda uma viagem para planear o teu dia.',
+            AppLocalizations.of(context).clientReservationsEmptyDescription,
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s24),
-          AppPrimaryButton(label: 'Criar reserva', onPressed: onCreate),
+          AppPrimaryButton(
+            label: AppLocalizations.of(context).clientReservationsCreateAction,
+            onPressed: onCreate,
+          ),
         ],
       ),
     );
@@ -422,7 +725,10 @@ class _ErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s16),
-          AppPrimaryButton(label: 'Tentar novamente', onPressed: onRetry),
+          AppPrimaryButton(
+            label: AppLocalizations.of(context).retryAction,
+            onPressed: onRetry,
+          ),
         ],
       ),
     );

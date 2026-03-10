@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/data/firebase/firestore_service.dart';
 import '../../../../core/data/firebase/functions_service.dart';
+import '../../../../core/domain/entities/sort_order.dart';
+import '../../domain/entities/client_reservation_filter.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/entities/recurring_reservation_series_cancel_request.dart';
 import '../../domain/entities/recurring_reservation_series_request.dart';
@@ -41,7 +43,10 @@ class ReservationRepositoryImpl implements ReservationRepository {
   }
 
   @override
-  Future<List<Reservation>> fetchReservationsForClient(String clientId) async {
+  Future<List<Reservation>> fetchReservationsForClient(
+    String clientId, {
+    ClientReservationFilter? filter,
+  }) async {
     developer.log(
       'A obter reservas para cliente $clientId.',
       name: 'ReservationRepositoryImpl',
@@ -49,9 +54,29 @@ class ReservationRepositoryImpl implements ReservationRepository {
     try {
       return await _firestoreService.getCollectionQuery(
         path: 'reservations',
-        queryBuilder: (collection) => collection
-            .where('clientId', isEqualTo: clientId)
-            .orderBy('scheduledAt', descending: true),
+        queryBuilder: (collection) {
+          final isDescending = filter?.sortOrder != SortOrder.ascending;
+          var query = collection
+              .where('clientId', isEqualTo: clientId)
+              .orderBy('scheduledAt', descending: isDescending);
+          if (filter?.status != null) {
+            query = query.where('status', isEqualTo: filter!.status!.name);
+          }
+          final range = filter?.dateRange;
+          if (range?.start != null) {
+            query = query.where(
+              'scheduledAt',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(range!.start!),
+            );
+          }
+          if (range?.end != null) {
+            query = query.where(
+              'scheduledAt',
+              isLessThanOrEqualTo: Timestamp.fromDate(range!.end!),
+            );
+          }
+          return query;
+        },
         fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
       );
     } on FirebaseException catch (error, stackTrace) {
@@ -85,26 +110,57 @@ class ReservationRepositoryImpl implements ReservationRepository {
     required String driverId,
     required DateTime start,
     required DateTime end,
-  }) {
+  }) async {
     developer.log(
       'A obter reservas para motorista $driverId.',
       name: 'ReservationRepositoryImpl',
     );
-    return _firestoreService.getCollectionQuery(
-      path: 'reservations',
-      queryBuilder: (collection) => collection
-          .where('assignedDriverId', isEqualTo: driverId)
+    try {
+      return await _firestoreService.getCollectionQuery(
+        path: 'reservations',
+        queryBuilder: (collection) => collection
+            .where('assignedDriverId', isEqualTo: driverId)
+            .where(
+              'scheduledAt',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+            )
+            .where(
+              'scheduledAt',
+              isLessThanOrEqualTo: Timestamp.fromDate(end),
+            )
+            .orderBy('scheduledAt', descending: false),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+    } on FirebaseException catch (error, stackTrace) {
+      if (!_isMissingIndexError(error)) {
+        rethrow;
+      }
+      developer.log(
+        'Índice Firestore ausente para reservas do motorista; a usar fallback local.',
+        name: 'ReservationRepositoryImpl',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      final candidateReservations = await _firestoreService.getCollectionQuery(
+        path: 'reservations',
+        queryBuilder: (collection) =>
+            collection.where('assignedDriverId', isEqualTo: driverId),
+        fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
+      );
+      final filteredReservations = candidateReservations
           .where(
-            'scheduledAt',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(start),
+            (reservation) =>
+                !reservation.scheduledAt.isBefore(start) &&
+                !reservation.scheduledAt.isAfter(end),
           )
-          .where(
-            'scheduledAt',
-            isLessThanOrEqualTo: Timestamp.fromDate(end),
-          )
-          .orderBy('scheduledAt', descending: false),
-      fromFirestore: (json, id) => _mapper.fromJson(json, id: id),
-    );
+          .toList(growable: false);
+      developer.log(
+        'Fallback local de reservas do motorista aplicado '
+        '(candidatos=${candidateReservations.length}, filtrados=${filteredReservations.length}).',
+        name: 'ReservationRepositoryImpl',
+      );
+      return filteredReservations;
+    }
   }
 
   @override
@@ -178,5 +234,9 @@ class ReservationRepositoryImpl implements ReservationRepository {
 
   String _reservationPath(String reservationId) {
     return 'reservations/$reservationId';
+  }
+
+  bool _isMissingIndexError(FirebaseException error) {
+    return error.code == 'failed-precondition';
   }
 }

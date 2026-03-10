@@ -1,17 +1,20 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { CRITICAL_CALLABLE_RUNTIME_OPTIONS } from "../shared/constants";
+import {
+  CRITICAL_CALLABLE_RUNTIME_OPTIONS,
+  DEFAULT_RESERVATION_REMINDER_OFFSET_MINUTES,
+  MAX_REMINDER_OFFSET_LEGACY_READ_MINUTES,
+  MAX_REMINDER_OFFSET_WRITE_MINUTES,
+  MAX_REMINDER_OFFSETS_PER_ENTITY,
+  MIN_REMINDER_OFFSET_MINUTES,
+} from "../shared/constants";
 import {
   requireAuthenticatedUid,
   resolveCallerRole,
 } from "../shared/auth/rbacRoleResolver";
 
 const DEFAULT_TIMEZONE = "Europe/Lisbon";
-const DEFAULT_REMINDER_OFFSET_MINUTES = 30;
-const MAX_REMINDER_OFFSETS = 5;
-const MIN_REMINDER_OFFSET_MINUTES = 1;
-const MAX_REMINDER_OFFSET_MINUTES = 180;
 const MAX_SERIES_HORIZON_DAYS = 90;
 const REMINDER_JOB_WINDOW_PAST_MINUTES = 2;
 const REMINDER_JOB_WINDOW_FUTURE_MINUTES = 1;
@@ -780,7 +783,7 @@ function parseSeriesPayload(rawData: unknown): ParsedSeriesPayload {
   const pickup = parseTripLocation(data.pickup, "pickup");
   const destination = parseTripLocation(data.destination, "destination");
   const transportType = parseTransportType(data.transportType, "transportType");
-  const reminderOffsetsMinutes = normalizeReminderOffsets(
+  const reminderOffsetsMinutes = normalizeReminderOffsetsForWrite(
     data.reminderOffsetsMinutes,
   );
   const notifyAtStart = parseOptionalBool(data, "notifyAtStart") ?? true;
@@ -865,9 +868,74 @@ function parseDaysOfWeek(value: unknown): number[] {
   return normalized;
 }
 
-function normalizeReminderOffsets(value: unknown): number[] {
+export function normalizeReminderOffsetsForWrite(value: unknown): number[] {
   if (!Array.isArray(value)) {
-    return [DEFAULT_REMINDER_OFFSET_MINUTES];
+    return [DEFAULT_RESERVATION_REMINDER_OFFSET_MINUTES];
+  }
+
+  const parsedOffsets = value.map((item) => {
+    if (typeof item === "number") {
+      return Math.trunc(item);
+    }
+    if (typeof item === "string") {
+      const parsed = Number.parseInt(item, 10);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+    return null;
+  });
+
+  const hasInvalidItem = parsedOffsets.some((item) => item === null);
+  if (hasInvalidItem) {
+    throw new HttpsError(
+      "invalid-argument",
+      "reminderOffsetsMinutes deve conter apenas inteiros.",
+    );
+  }
+
+  const hasOutOfPolicyOffset = parsedOffsets.some((item) =>
+    item !== null &&
+    (
+      item < MIN_REMINDER_OFFSET_MINUTES ||
+      item > MAX_REMINDER_OFFSET_WRITE_MINUTES
+    ),
+  );
+  if (hasOutOfPolicyOffset) {
+    throw new HttpsError(
+      "invalid-argument",
+      "reminderOffsetsMinutes deve estar entre " +
+        `${MIN_REMINDER_OFFSET_MINUTES} e ${MAX_REMINDER_OFFSET_WRITE_MINUTES}.`,
+    );
+  }
+
+  const normalizedOffsets = parsedOffsets.filter(
+    (item): item is number => item !== null,
+  );
+  const normalized = [...new Set(normalizedOffsets)].sort((a, b) => b - a);
+  if (normalized.length > MAX_REMINDER_OFFSETS_PER_ENTITY) {
+    throw new HttpsError(
+      "invalid-argument",
+      `reminderOffsetsMinutes excede o máximo de ${MAX_REMINDER_OFFSETS_PER_ENTITY}.`,
+    );
+  }
+  if (normalized.length === 0) {
+    return [DEFAULT_RESERVATION_REMINDER_OFFSET_MINUTES];
+  }
+  return normalized;
+}
+
+function normalizeReminderOffsetsForRuntime(value: unknown): number[] {
+  return normalizeReminderOffsetsWithMax(
+    value,
+    MAX_REMINDER_OFFSET_LEGACY_READ_MINUTES,
+  );
+}
+
+function normalizeReminderOffsetsWithMax(
+  value: unknown,
+  maxOffsetMinutes: number,
+): number[] {
+  if (!Array.isArray(value)) {
+    return [DEFAULT_RESERVATION_REMINDER_OFFSET_MINUTES];
   }
   const offsets = value
     .map((item) => {
@@ -884,14 +952,14 @@ function normalizeReminderOffsets(value: unknown): number[] {
     .filter(
       (item) =>
         item >= MIN_REMINDER_OFFSET_MINUTES &&
-        item <= MAX_REMINDER_OFFSET_MINUTES,
+        item <= maxOffsetMinutes,
     );
 
   const normalized = [...new Set(offsets)]
     .sort((a, b) => b - a)
-    .slice(0, MAX_REMINDER_OFFSETS);
+    .slice(0, MAX_REMINDER_OFFSETS_PER_ENTITY);
   if (normalized.length === 0) {
-    return [DEFAULT_REMINDER_OFFSET_MINUTES];
+    return [DEFAULT_RESERVATION_REMINDER_OFFSET_MINUTES];
   }
   return normalized;
 }
@@ -1349,7 +1417,9 @@ async function finalizeReservationReminderSuccess(params: {
       return;
     }
 
-    const reminderOffsets = normalizeReminderOffsets(data.reminderOffsetsMinutes);
+    const reminderOffsets = normalizeReminderOffsetsForRuntime(
+      data.reminderOffsetsMinutes,
+    );
     const scheduledAt = toTimestamp(data.scheduledAt)?.toDate();
     if (!scheduledAt) {
       transaction.update(reservationRef, {

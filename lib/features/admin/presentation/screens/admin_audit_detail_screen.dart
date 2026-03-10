@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../../app/ui/components/technical_details/technical_details_section.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
+import '../formatters/admin_audit_subject_presenter.dart';
 import '../formatters/admin_audit_value_formatter.dart';
 
 class AdminAuditDetailScreen extends StatelessWidget {
@@ -22,7 +24,9 @@ class AdminAuditDetailScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final formatter = AdminAuditValueFormatter(l10n: l10n, locale: locale);
+    final subjectPresenter = AdminAuditSubjectPresenter(l10n: l10n);
     final changes = formatter.buildChanges(entry);
+    final subjectLabel = subjectPresenter.present(entry);
     final dateLabel = entry.createdAt == null
         ? l10n.adminAuditTimestampUnavailable
         : DateFormat.yMMMd(locale).add_Hm().format(entry.createdAt!);
@@ -50,18 +54,19 @@ class AdminAuditDetailScreen extends StatelessWidget {
                   children: [
                     _DetailRow(
                       label: l10n.adminAuditDetailAdminLabel,
-                      value: entry.adminName,
+                      value: entry.adminIdentity,
                     ),
                     const SizedBox(height: AppSpacing.s8),
                     _DetailRow(
                       label: l10n.adminAuditDetailDateLabel,
                       value: dateLabel,
                     ),
-                    if (entry.subject != null && entry.subject!.isNotEmpty) ...[
+                    if (subjectLabel != null &&
+                        subjectLabel.trim().isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.s8),
                       _DetailRow(
                         label: l10n.adminAuditDetailSubjectLabel,
-                        value: entry.subject!,
+                        value: subjectLabel,
                       ),
                     ],
                   ],
@@ -88,6 +93,26 @@ class AdminAuditDetailScreen extends StatelessWidget {
                     : _AuditValuesTable(
                         changes: changes,
                       ),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              TechnicalDetailsSection(
+                title: l10n.technicalDetailsTitle,
+                copyTooltip: l10n.technicalDetailsCopyTooltip,
+                copiedMessage: l10n.technicalDetailsCopiedMessage,
+                items: <TechnicalDetailItem>[
+                  TechnicalDetailItem(
+                    label: l10n.technicalDetailsAuditEntryIdLabel,
+                    value: entry.id,
+                  ),
+                  TechnicalDetailItem(
+                    label: l10n.technicalDetailsAdminIdLabel,
+                    value: entry.adminId,
+                  ),
+                  TechnicalDetailItem(
+                    label: l10n.technicalDetailsAuditSubjectRawLabel,
+                    value: entry.subject ?? '',
+                  ),
+                ],
               ),
             ],
           ),

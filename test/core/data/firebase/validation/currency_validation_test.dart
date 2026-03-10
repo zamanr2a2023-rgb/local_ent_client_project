@@ -1,0 +1,161 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_transport/core/data/firebase/validation/firestore_write_action.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/cancellation_policy_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/reservation_series_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
+
+void main() {
+  group('UserValidator uiCurrency', () {
+    final validator = UserValidator();
+
+    test('accepts allowed uiCurrency values on update', () {
+      final result = validator.validateWrite(
+        'users/user_1',
+        {
+          'role': 'client',
+          'uiCurrency': 'USD',
+          'updatedAt': DateTime(2026, 3, 5),
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isTrue);
+    });
+
+    test('rejects unsupported uiCurrency', () {
+      final result = validator.validateWrite(
+        'users/user_1',
+        {
+          'role': 'client',
+          'uiCurrency': 'BRL',
+          'updatedAt': DateTime(2026, 3, 5),
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any((issue) => issue.contains('uiCurrency')),
+        isTrue,
+      );
+    });
+  });
+
+  group('CancellationPolicyValidator currency config', () {
+    final validator = CancellationPolicyValidator();
+
+    test('accepts valid config/currency create payload', () {
+      final result = validator.validateWrite(
+        'config/currency',
+        {
+          'cveToEur': '0.00907',
+          'cveToUsd': '0.0101',
+          'updatedAt': DateTime(2026, 3, 5),
+          'updatedBy': 'admin_1',
+          'version': 1,
+        },
+        FirestoreWriteAction.create,
+      );
+
+      expect(result.isValid, isTrue);
+    });
+
+    test('rejects config/currency create payload missing required fields', () {
+      final result = validator.validateWrite(
+        'config/currency',
+        {
+          'cveToEur': '0.00907',
+          'updatedAt': DateTime(2026, 3, 5),
+          'updatedBy': 'admin_1',
+        },
+        FirestoreWriteAction.create,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(result.criticalIssues.isNotEmpty, isTrue);
+    });
+  });
+
+  group('Reminder offset validators', () {
+    test('EventValidator write rejects offsets above 60', () {
+      final validator = EventValidator();
+      final result = validator.validateWrite(
+        'events/event_1',
+        {
+          'reminderOffsetsMinutes': <int>[61],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('EventValidator read keeps legacy offsets >60 as warning', () {
+      final validator = EventValidator();
+      final result = validator.validateRead(
+        'events/event_legacy',
+        {
+          'targetType': 'driver',
+          'title': 'Alerta',
+          'message': 'Mensagem',
+          'scheduledAt': DateTime(2026, 3, 5, 12, 0),
+          'createdByAdminId': 'admin_1',
+          'status': 'scheduled',
+          'createdAt': DateTime(2026, 3, 5, 10, 0),
+          'updatedAt': DateTime(2026, 3, 5, 10, 0),
+          'targetIds': const ['driver_1'],
+          'reminderOffsetsMinutes': const <int>[120],
+        },
+      );
+
+      expect(result.isValid, isTrue);
+      expect(result.hasWarnings, isTrue);
+    });
+
+    test('ReservationSeriesValidator write rejects offsets above 60', () {
+      final validator = ReservationSeriesValidator();
+      final result = validator.validateWrite(
+        'reservationSeries/series_1',
+        {
+          'reminderOffsetsMinutes': const <int>[61],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('ReservationValidator write rejects offsets above 60', () {
+      final validator = ReservationValidator();
+      final result = validator.validateWrite(
+        'reservations/res_1',
+        {
+          'reminderOffsetsMinutes': const <int>[61],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
+    });
+  });
+}

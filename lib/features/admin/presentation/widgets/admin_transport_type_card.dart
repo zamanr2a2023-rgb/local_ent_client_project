@@ -9,10 +9,12 @@ import '../../domain/entities/admin_transport_type.dart';
 class AdminTransportTypeCard extends StatelessWidget {
   const AdminTransportTypeCard({
     required this.type,
+    required this.onEdit,
     super.key,
   });
 
   final AdminTransportType type;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -25,25 +27,39 @@ class AdminTransportTypeCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s16),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              type.name,
-              style: AppTypography.title,
-            ),
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              '${l10n.adminTransportTypesMultiplierLabel}: ${type.multiplier.toStringAsFixed(2)}',
-              style: AppTypography.bodySmall,
-            ),
-            if (type.description.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.s8),
-              Text(
-                type.description,
-                style: AppTypography.bodySmall,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    type.name,
+                    style: AppTypography.title,
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    '${l10n.adminTransportTypesMultiplierLabel}: ${type.multiplier.toStringAsFixed(2)}',
+                    style: AppTypography.bodySmall,
+                  ),
+                  if (type.description.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.s8),
+                    Text(
+                      type.description,
+                      style: AppTypography.bodySmall,
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
+            const SizedBox(width: AppSpacing.s12),
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              color: AppColors.icon,
+              tooltip: l10n.adminTransportTypesEditCardAction,
+              onPressed: onEdit,
+            ),
           ],
         ),
       ),

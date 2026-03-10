@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
+import '../../localization/app_locale_runtime.dart';
+
 class GooglePlacesApiClient {
   GooglePlacesApiClient(this._client, this._apiKey);
 
@@ -11,19 +13,33 @@ class GooglePlacesApiClient {
 
   Future<Map<String, dynamic>> fetchAutocomplete(
     String query, {
-    String language = 'pt-PT',
+    String? language,
+    required String countryCode,
+    required String sessionToken,
+    double? latitude,
+    double? longitude,
+    int? radiusMeters,
   }) async {
+    final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/place/autocomplete/json',
       <String, String>{
         'input': query,
         'key': _apiKey,
-        'language': language,
+        'language': effectiveLanguage,
+        'components': 'country:${countryCode.toLowerCase()}',
+        'sessiontoken': sessionToken,
+        if (latitude != null && longitude != null)
+          'location': '$latitude,$longitude',
+        if (latitude != null && longitude != null && radiusMeters != null)
+          'radius': radiusMeters.toString(),
       },
     );
     developer.log(
-      'A obter sugestões de destino.',
+      'A obter sugestões de destino com restrição por país '
+      '${countryCode.toUpperCase()}'
+      '${latitude != null && longitude != null ? ' e bias local' : ''}.',
       name: 'GooglePlacesApiClient',
     );
     final response = await _client.get(uri);
@@ -48,8 +64,10 @@ class GooglePlacesApiClient {
 
   Future<Map<String, dynamic>> fetchPlaceDetails(
     String placeId, {
-    String language = 'pt-PT',
+    String? language,
+    String? sessionToken,
   }) async {
+    final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/place/details/json',
@@ -57,11 +75,13 @@ class GooglePlacesApiClient {
         'place_id': placeId,
         'fields': 'geometry,formatted_address',
         'key': _apiKey,
-        'language': language,
+        'language': effectiveLanguage,
+        if (sessionToken != null && sessionToken.trim().isNotEmpty)
+          'sessiontoken': sessionToken,
       },
     );
     developer.log(
-      'A obter detalhes do destino.',
+      'A obter detalhes do destino${sessionToken == null ? '' : ' com session token'}.',
       name: 'GooglePlacesApiClient',
     );
     final response = await _client.get(uri);
@@ -87,15 +107,16 @@ class GooglePlacesApiClient {
   Future<Map<String, dynamic>> fetchReverseGeocode({
     required double latitude,
     required double longitude,
-    String language = 'pt-PT',
+    String? language,
   }) async {
+    final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/geocode/json',
       <String, String>{
         'latlng': '$latitude,$longitude',
         'key': _apiKey,
-        'language': language,
+        'language': effectiveLanguage,
       },
     );
     developer.log(

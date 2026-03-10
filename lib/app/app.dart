@@ -3,10 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
 import '../features/auth/domain/entities/profile_role.dart';
+import '../features/auth/domain/entities/manager_permission.dart';
+import '../features/auth/presentation/screens/change_password_screen.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
@@ -30,15 +33,20 @@ import '../features/driver/presentation/screens/driver_active_trip_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
 import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
 import '../features/driver/presentation/screens/driver_trips_screen.dart';
+import '../features/driver/presentation/widgets/driver_background_tracking_runtime_binder.dart';
 import '../features/admin/presentation/screens/admin_audit_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
+import '../features/admin/presentation/screens/admin_currency_settings_screen.dart';
 import '../features/admin/presentation/screens/admin_events_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
+import '../features/admin/presentation/screens/admin_manager_permissions_screen.dart';
 import '../features/admin/presentation/screens/admin_reports_screen.dart';
+import '../features/admin/presentation/screens/admin_support_settings_screen.dart';
 import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
 import '../features/admin/presentation/screens/admin_transport_types_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
+import '../features/admin/presentation/screens/support_requests_screen.dart';
 import '../features/manager/presentation/screens/manager_home_shell.dart';
 import '../features/manager/presentation/screens/manager_trip_detail_screen.dart';
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
@@ -46,19 +54,30 @@ import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
+import 'presentation/providers/display_currency_controller.dart';
+import 'presentation/providers/language_controller.dart';
 import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
+import 'presentation/widgets/manager_permission_route_guard.dart';
+import 'presentation/widgets/manager_permissions_lifecycle_binder.dart';
 import 'presentation/widgets/role_route_guard.dart';
 import 'presentation/role_based_home_shell.dart';
 import 'presentation/screens/settings_screen.dart';
+import '../core/localization/app_locale_resolution.dart';
+import '../core/localization/app_locale_runtime.dart';
+import '../core/localization/supported_app_locales.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
-class LocalTransportApp extends StatelessWidget {
+class LocalTransportApp extends ConsumerWidget {
   const LocalTransportApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final languageState = ref.watch(languageControllerProvider);
+    ref.watch(displayCurrencyControllerProvider);
+    ref.watch(currencyFormatterRuntimeBinderProvider);
+    final localeOverride = languageState.valueOrNull;
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -76,13 +95,25 @@ class LocalTransportApp extends StatelessWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: SupportedAppLocales.values,
+      locale: localeOverride,
+      localeListResolutionCallback: (deviceLocales, supportedLocales) {
+        final resolvedLocale = localeOverride == null
+            ? resolveAppLocaleFromDevice(deviceLocales)
+            : resolveSupportedAppLocale(localeOverride);
+        AppLocaleRuntime.setEffectiveLocale(resolvedLocale);
+        return resolvedLocale;
+      },
       theme: AppTheme.light(),
       builder: (context, child) {
-        return AuthStateRedirector(
-          child: ConnectivityStatusBanner(
-            child: NotificationBannerListener(
-              child: child ?? const SizedBox.shrink(),
+        return ManagerPermissionsLifecycleBinder(
+          child: DriverBackgroundTrackingRuntimeBinder(
+            child: AuthStateRedirector(
+              child: ConnectivityStatusBanner(
+                child: NotificationBannerListener(
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
             ),
           ),
         );
@@ -109,7 +140,10 @@ class LocalTransportApp extends StatelessWidget {
           return MaterialPageRoute(
             builder: (_) => RoleRouteGuard(
               allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
-              child: ManagerTripDetailScreen(tripId: managerTripId),
+              child: ManagerPermissionRouteGuard(
+                permission: ManagerPermission.viewTrips,
+                child: ManagerTripDetailScreen(tripId: managerTripId),
+              ),
             ),
             settings: settings,
           );
@@ -136,6 +170,10 @@ class LocalTransportApp extends StatelessWidget {
           allowedRoles: {ProfileRole.admin},
           child: AdminBalancesScreen(),
         ),
+        AppRoutes.adminCurrencySettings: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminCurrencySettingsScreen(),
+        ),
         AppRoutes.adminEvents: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminEventsScreen(),
@@ -148,9 +186,17 @@ class LocalTransportApp extends StatelessWidget {
           allowedRoles: {ProfileRole.admin},
           child: AdminHomeShell(),
         ),
+        AppRoutes.adminManagerPermissions: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminManagerPermissionsScreen(),
+        ),
         AppRoutes.adminReports: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminReportsScreen(),
+        ),
+        AppRoutes.adminSupportSettings: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: AdminSupportSettingsScreen(),
         ),
         AppRoutes.adminTariffs: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
@@ -195,20 +241,53 @@ class LocalTransportApp extends StatelessWidget {
         ),
         AppRoutes.managerTrips: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
-          child: ManagerTripsScreen(),
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewTrips,
+            child: ManagerTripsScreen(),
+          ),
         ),
         AppRoutes.managerDrivers: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
-          child: AdminUsersScreen(mode: AdminUsersScreenMode.managerRestricted),
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewDrivers,
+            child: AdminUsersScreen(
+              mode: AdminUsersScreenMode.managerRestricted,
+            ),
+          ),
         ),
         AppRoutes.managerReports: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin, ProfileRole.manager},
-          child: AdminReportsScreen(),
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewReports,
+            child: AdminReportsScreen(),
+          ),
+        ),
+        AppRoutes.managerAudit: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewAudit,
+            child: AdminAuditScreen(),
+          ),
+        ),
+        AppRoutes.managerEvents: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.manageEvents,
+            child: AdminEventsScreen(),
+          ),
         ),
         AppRoutes.onboarding: (_) => const OnboardingScreen(),
         AppRoutes.welcome: (_) => const WelcomeScreen(),
         AppRoutes.login: (_) => const LoginScreen(),
         AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
+        AppRoutes.changePassword: (_) => const ChangePasswordScreen(),
+        AppRoutes.supportRequests: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewSupportRequests,
+            child: SupportRequestsScreen(),
+          ),
+        ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },

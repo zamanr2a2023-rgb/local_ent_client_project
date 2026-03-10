@@ -21,7 +21,7 @@
   "profileMissingSecondaryAction": "Tentar novamente",
   "clientHomeTitle": "Área do cliente",
   "clientHomeHeadline": "Bem-vindo de volta.",
-  "clientHomeBody": "Aqui encontrará as próximas viagens e o estado das reservas.",
+  "clientHomeBody": "Aqui encontrará a sua viagem atual, o saldo e os atalhos principais.",
   "clientDashboardGreeting": "Olá, {clientName}.",
   "@clientDashboardGreeting": {
     "placeholders": {
@@ -35,15 +35,8 @@
   "clientDashboardBalanceError": "Não foi possível carregar o saldo.",
   "clientDashboardBalanceRetry": "Tentar novamente",
   "clientDashboardPrimaryCta": "Para onde?",
-  "clientDashboardTripsCta": "As minhas viagens",
-  "clientDashboardReservationsCta": "Reservas",
-  "clientDashboardFavoritesTitle": "Destinos rápidos",
-  "clientDashboardFavoriteHome": "Casa",
-  "clientDashboardFavoriteWork": "Trabalho",
-  "clientDashboardFavoriteAirport": "Aeroporto",
-  "clientDashboardFavoriteAdd": "Adicionar",
-  "clientDashboardScheduleTitle": "Agendar para amanhã",
-  "clientDashboardScheduleDescription": "Reserva uma viagem com antecedência.",
+  "clientDashboardTripsCta": "Minhas viagens",
+  "clientDashboardScheduleTitle": "Reservar viagem",
   "clientDashboardDebtWarningTitle": "Limite de dívida atingido",
   "clientDashboardDebtWarningDescription": "Regularize o saldo para pedir uma nova viagem.",
   "clientDashboardCurrentTripTitle": "Viagem atual",
@@ -102,6 +95,88 @@
   "clientTripTransportSelectionTitle": "Escolhe o tipo de transporte",
   "clientTripTransportSelectionDescription": "O preço será ajustado com base no tipo selecionado.",
   "clientTripTransportContinue": "Continuar",
+  "clientTripPreviewTitle": "Pré-visualização da viagem",
+  "clientTripPreviewSummaryTitle": "Resumo da viagem",
+  "clientTripPreviewCalculating": "A calcular",
+  "clientTripPreviewPriceLabel": "Preço estimado total",
+  "clientTripPreviewTransportTypeLabel": "Tipo de transporte",
+  "clientTripPreviewDistanceLabel": "Distância estimada",
+  "clientTripPreviewEtaLabel": "Duração estimada",
+  "clientTripPreviewTransportTypeUnset": "Tipo por definir",
+  "clientTripPreviewPickupUnset": "Recolha por definir",
+  "clientTripPreviewDestinationUnset": "Destino por definir",
+  "clientTripPreviewEstimationContext": "Estimativa baseada na rota sugerida.",
+  "clientTripPreviewRequestTimeLabel": "Horário do pedido",
+  "clientTripPreviewRecalculate": "Recalcular",
+  "clientTripPreviewConfirm": "Confirmar pedido de viagem",
+  "clientTripPreviewMapLoading": "A carregar rota…",
+  "clientTripPreviewMapMissingData": "Confirma a recolha e o destino para ver o mapa.",
+  "clientTripPreviewMapNoKey": "Mapa indisponível sem chave Google Maps.",
+  "clientTripPreviewMultiplierFallback": "Multiplicador aplicado",
+  "clientTripPreviewMultiplierHoliday": "Feriado",
+  "clientTripPreviewMultiplierTimeRange": "Faixa horária",
+  "clientTripPreviewMultiplierDayOfWeek": "Dia da semana",
+  "clientTripPreviewPriceDetailsToggle": "Ver detalhe do preço",
+  "clientTripPreviewPriceBase": "Tarifa base",
+  "clientTripPreviewPriceSubtotal": "Subtotal",
+  "clientTripPreviewPriceTotal": "Total estimado",
+  "clientTripPreviewPriceWaitingHint": "Espera: 0 min (não incluído na estimativa).",
+  "clientTripPreviewPricePenaltiesHint": "Penalizações: 0 (aplicadas só em casos específicos).",
+  "clientTripPreviewPriceFooterDisclaimer": "O preço final pode variar consoante trânsito, percurso e tempo de espera.",
+  "clientTripPreviewDistanceValue": "{distanceKm} km",
+  "@clientTripPreviewDistanceValue": {
+    "placeholders": {
+      "distanceKm": {}
+    }
+  },
+  "clientTripPreviewEtaValue": "{minutes} min",
+  "@clientTripPreviewEtaValue": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "clientTripPreviewRequestTimeToday": "Hoje, {time}",
+  "@clientTripPreviewRequestTimeToday": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "clientTripPreviewRequestTimeDate": "{time}",
+  "@clientTripPreviewRequestTimeDate": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "clientTripPreviewUpdatedAgo": "Atualizado há {minutes} min",
+  "@clientTripPreviewUpdatedAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "clientTripPreviewPriceDistanceWithKm": "Distância ({distanceKm} km)",
+  "@clientTripPreviewPriceDistanceWithKm": {
+    "placeholders": {
+      "distanceKm": {}
+    }
+  },
+  "clientTripPreviewPriceDistanceFormula": "Distância ({distanceKm} km × {perKm}/km)",
+  "@clientTripPreviewPriceDistanceFormula": {
+    "placeholders": {
+      "distanceKm": {},
+      "perKm": {}
+    }
+  },
+  "clientTripPreviewPriceTimeFormula": "Tempo ({minutes} min × {perMinute}/min)",
+  "@clientTripPreviewPriceTimeFormula": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "perMinute": {}
+    }
+  },
   "clientTripDetailTitle": "Detalhe da viagem",
   "clientTripDetailMissingTitle": "Viagem indisponível",
   "clientTripDetailMissingBody": "Não foi possível encontrar esta viagem.",
@@ -127,6 +202,9 @@
   "clientTripDetailReceiptSubtotal": "Subtotal",
   "clientTripDetailReceiptDiscount": "Desconto",
   "clientTripDetailReceiptTotal": "Total",
+  "clientTripDetailReceiptExportAction": "Exportar PDF",
+  "clientTripDetailReceiptExportError": "Não foi possível exportar o recibo.",
+  "clientTripDetailReceiptReferenceLabel": "Referência da viagem",
   "clientTripDetailChargedTitle": "Cobrança",
   "clientTripDetailChargedAmountLabel": "Total cobrado",
   "clientTripDetailBalanceUpdatedLabel": "Saldo após cobrança",
@@ -200,6 +278,8 @@
       "clientName": {}
     }
   },
+  "adminDriverRatingsClientUnknown": "Cliente indisponível",
+  "adminDriverRatingsTripDetailUnavailable": "Detalhe indisponível para esta avaliação.",
   "adminDriverRatingsAction": "Ver avaliações",
   "tripPaymentPendingTitle": "Pagamento pendente",
   "tripPaymentPendingMessage": "Estamos a processar o pagamento. Assim que estiver concluído, o recibo estará disponível.",
@@ -239,6 +319,7 @@
       "balanceAfter": {}
     }
   },
+  "tripRequestNoDrivers": "Não há motoristas disponíveis neste momento.",
   "tripRequestRetry": "Tentar novamente",
   "tripRequestTrackTrip": "Acompanhar viagem",
   "driverHomeTitle": "Área do motorista",
@@ -274,6 +355,7 @@
   "driverIncomingRequestExpired": "Este pedido já expirou.",
   "driverActiveTripPickupLabel": "Local de recolha",
   "driverActiveTripRouteLabel": "Rota até à recolha",
+  "driverActiveTripRouteToDestinationLabel": "Rota até ao destino",
   "driverActiveTripRouteLoading": "A calcular rota...",
   "driverActiveTripRouteEstimate": "{distance} km · {duration} min",
   "driverActiveTripMarkArrived": "Marcar chegada",
@@ -307,6 +389,7 @@
   "driverActiveTripUpdating": "A atualizar viagem...",
   "driverActiveTripMapLoading": "A carregar rota...",
   "driverActiveTripMapMissingKey": "Ative o mapa para ver a rota.",
+  "driverActiveTripCenterMap": "Centrar mapa",
   "driverActiveTripPickupMarker": "Recolha",
   "driverActiveTripDriverMarker": "Motorista",
   "driverActiveTripStatusEnRoute": "A caminho da recolha",
@@ -338,7 +421,9 @@
   "adminStatusMissingConfigCtaTariffs": "Abrir tarifários",
   "adminStatusMissingConfigCancellationPolicy": "Política de cancelamento",
   "adminStatusMissingConfigDefaultTariff": "Tarifário base",
+  "adminStatusMissingConfigCurrency": "Configuração cambial (FX)",
   "adminStatusMissingConfigUnknown": "Configuração por definir",
+  "adminStatusMissingConfigCtaCurrency": "Abrir câmbio",
   "adminUsersTitle": "Utilizadores",
   "adminUsersDescription": "Gira perfis, funções e acessos da equipa.",
   "adminUsersHeadline": "Gestão de contas e permissões.",
@@ -374,6 +459,7 @@
   "adminUsersUpdateSuccess": "Utilizador atualizado.",
   "adminUsersRoleClient": "Cliente",
   "adminUsersRoleDriver": "Motorista",
+  "adminUsersRoleManager": "Gestor",
   "adminUsersRoleAdmin": "Administrador",
   "adminUsersActiveLabel": "Ativo",
   "adminUsersInactiveLabel": "Inativo",
@@ -513,8 +599,41 @@
   "adminBalancesAdjustSuccess": "Ajuste registado.",
   "adminBalancesAdjustMissingFields": "Indique o valor e o motivo do ajuste.",
   "adminBalancesAdjustInvalidAmount": "Introduza um valor válido.",
+  "adminBalancesAdjustMissingFx": "Configuração cambial indisponível para converter para EUR.",
   "adminBalancesAdjustMissingAdmin": "Sessão de administrador indisponível.",
   "adminBalancesAdjustRequestFailed": "Não foi possível registar o ajuste.",
+  "adminBalancesAdjustEurEquivalentUnknown": "≈ EUR indisponível",
+  "adminBalancesAdjustEurEquivalentValue": "≈ {equivalent}",
+  "@adminBalancesAdjustEurEquivalentValue": {
+    "placeholders": {
+      "equivalent": {}
+    }
+  },
+  "adminCurrencySettingsTitle": "Configuração cambial",
+  "adminCurrencySettingsDescription": "Defina as taxas FX usadas pela visualização em CVE e USD.",
+  "adminCurrencySettingsHeadline": "Taxas de conversão",
+  "adminCurrencySettingsLoadError": "Não foi possível carregar a configuração cambial.",
+  "adminCurrencySettingsMissingConfigWarning": "Configuração cambial em falta. A app usa EUR como fallback até guardar taxas válidas.",
+  "adminCurrencySettingsInvalidConfigWarning": "Configuração cambial inválida. A app usa EUR como fallback até corrigir as taxas.",
+  "adminCurrencySettingsCveToEurLabel": "1 CVE = X EUR",
+  "adminCurrencySettingsCveToUsdLabel": "1 CVE = Y USD",
+  "adminCurrencySettingsEurToCveHelperPrefix": "1 EUR ≈",
+  "adminCurrencySettingsUsdToCveHelperPrefix": "1 USD ≈",
+  "adminCurrencySettingsLastUpdatedUnknown": "Última atualização indisponível.",
+  "adminCurrencySettingsLastUpdated": "Última atualização: {dateLabel} por {updatedBy}",
+  "@adminCurrencySettingsLastUpdated": {
+    "placeholders": {
+      "dateLabel": {},
+      "updatedBy": {}
+    }
+  },
+  "adminCurrencySettingsValidationInvalid": "Preencha valores numéricos válidos para as taxas.",
+  "adminCurrencySettingsValidationRange": "As taxas devem ser positivas e menores que 1.",
+  "adminCurrencySettingsValidationMissingAdmin": "Não foi possível identificar o administrador autenticado.",
+  "adminCurrencySettingsSaveAction": "Guardar taxas",
+  "adminCurrencySettingsSaving": "A guardar...",
+  "adminCurrencySettingsSaveSuccess": "Taxas cambiais guardadas com sucesso.",
+  "adminCurrencySettingsSaveError": "Não foi possível guardar as taxas cambiais.",
   "adminReportsTitle": "Relatórios",
   "adminReportsDescription": "Analise métricas de operação e desempenho.",
   "adminAuditLogTitle": "Registo de auditoria",
@@ -541,8 +660,8 @@
   "adminAuditFiltersDateLabel": "Intervalo de datas",
   "adminAuditFiltersDateConfirm": "Aplicar",
   "adminAuditFiltersDateCancel": "Cancelar",
-  "adminAuditFiltersAdminLabel": "Administrador",
-  "adminAuditFiltersAdminHint": "ID do administrador",
+  "adminAuditFiltersAdminLabel": "Email do administrador",
+  "adminAuditFiltersAdminHint": "Email do administrador",
   "adminAuditResultsTitle": "Registos",
   "adminAuditLoadingMessage": "A carregar auditoria...",
   "adminAuditEmptyTitle": "Sem registos",
@@ -601,6 +720,30 @@
   "onboardingErrorRetry": "Tentar novamente",
   "settingsTitle": "Definições",
   "settingsDescription": "Ajuste preferências e mantenha a app pronta para si.",
+  "settingsCurrencySectionTitle": "Moeda de visualização",
+  "settingsCurrencySectionDescription": "Escolha em que moeda pretende ver os valores na app.",
+  "settingsCurrencyCve": "Escudo cabo-verdiano (CVE)",
+  "settingsCurrencyEur": "Euro (€)",
+  "settingsCurrencyUsd": "Dólar dos EUA (US$)",
+  "settingsLanguageSectionTitle": "Idioma",
+  "settingsLanguageSectionDescription": "Escolha o idioma da aplicação. Pode repor para o idioma do dispositivo a qualquer momento.",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguagePortuguesePortugal": "Português (Portugal)",
+  "settingsLanguageSpanish": "Español",
+  "settingsLanguageFollowingDevice": "A seguir o idioma do dispositivo: {language}.",
+  "@settingsLanguageFollowingDevice": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsLanguageManualOverride": "Idioma definido manualmente: {language}.",
+  "@settingsLanguageManualOverride": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsLanguageResetToDeviceAction": "Repor para idioma do dispositivo",
+  "settingsLanguageResetToDeviceDone": "Idioma reposto para o do dispositivo.",
   "settingsAccountSection": "Conta",
   "settingsSignOutTitle": "Terminar sessão",
   "settingsSignOutDescription": "Tem a certeza de que pretende terminar sessão?",
@@ -778,6 +921,8 @@
   "notificationClientDriverArrivedBody": "O motorista chegou ao ponto de recolha.",
   "notificationClientTripUnfulfilledTitle": "Viagem não concluída",
   "notificationClientTripUnfulfilledBody": "Não foi possível concluir a viagem.",
+  "notificationClientTripUnfulfilledNoDriversTitle": "Sem motoristas disponíveis",
+  "notificationClientTripUnfulfilledNoDriversBody": "Não havia motoristas disponíveis para aceitar a sua viagem. Tenta novamente mais tarde.",
   "notificationClientTripCompletedTitle": "Viagem concluída",
   "notificationClientTripCompletedBody": "A viagem foi concluída e o pagamento foi efetuado.",
   "notificationClientReservationReminderTitle": "Lembrete de reserva",
@@ -876,13 +1021,34 @@
   "driverDailyEventsSectionEvents": "Eventos",
   "driverDailyEventsSectionReservations": "Reservas",
   "driverDailyEventsAction": "Ver eventos do dia",
+  "driverDailyEventsActionPendingSemantics": "Ver eventos do dia, com pendentes",
   "adminEventsTitle": "Eventos e alertas",
   "adminEventsDescription": "Envie lembretes e avisos para motoristas.",
   "adminEventsHeadline": "Criar evento",
   "adminEventsTargetLabel": "Destino do alerta",
   "adminEventsTargetBroadcast": "Todos os motoristas",
-  "adminEventsTargetDriver": "Motorista específico",
-  "adminEventsDriverLabel": "Selecionar motorista",
+  "adminEventsTargetDriver": "Motoristas específicos",
+  "adminEventsDriverLabel": "Selecionar motoristas",
+  "adminEventsDriverPickerOpenAction": "Escolher motoristas",
+  "adminEventsDriverPickerTitle": "Selecionar motoristas",
+  "adminEventsDriverPickerSearchLabel": "Pesquisar motorista",
+  "adminEventsDriverPickerSelectedCount": "Selecionados: {selected}/{max}",
+  "@adminEventsDriverPickerSelectedCount": {
+    "placeholders": {
+      "selected": {},
+      "max": {}
+    }
+  },
+  "adminEventsDriverPickerNoResults": "Sem motoristas encontrados.",
+  "adminEventsDriverPickerEmptyDrivers": "Sem motoristas disponíveis.",
+  "adminEventsDriverPickerClearAction": "Limpar",
+  "adminEventsDriverPickerApplyAction": "Aplicar",
+  "adminEventsDriverPickerLimitExceeded": "Pode selecionar no máximo {count} motoristas.",
+  "@adminEventsDriverPickerLimitExceeded": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "adminEventsTitleLabel": "Título",
   "adminEventsMessageLabel": "Mensagem",
   "adminEventsScheduleLabel": "Agendar envio",
@@ -956,14 +1122,26 @@
   "adminTransportTypesLoadErrorTitle": "Não foi possível carregar os tipos.",
   "adminTransportTypesLoadErrorAction": "Tentar novamente",
   "adminTransportTypesCreateTitle": "Novo tipo de transporte",
+  "adminTransportTypesEditTitle": "Editar tipo de transporte",
   "adminTransportTypesIdLabel": "Identificador",
   "adminTransportTypesNameLabel": "Nome",
   "adminTransportTypesDescriptionLabel": "Descrição",
   "adminTransportTypesMultiplierLabel": "Multiplicador",
   "adminTransportTypesCreateAction": "Criar tipo",
+  "adminTransportTypesEditAction": "Guardar alterações",
+  "adminTransportTypesEditCardAction": "Editar",
+  "adminTransportTypesRetryAction": "Tentar novamente",
   "adminTransportTypesMissingFieldsError": "Preencha os campos obrigatórios.",
   "adminTransportTypesRequestFailedError": "Não foi possível guardar. Tente novamente.",
   "adminTransportTypesCreateSuccess": "Tipo criado com sucesso.",
+  "adminTransportTypesUpdateSuccess": "Tipo atualizado com sucesso.",
+  "adminTransportTypesUpdateBackfillPartial": "Tipo atualizado. Viaturas atualizadas: {updatedVehicles}/{matchedVehicles}.",
+  "@adminTransportTypesUpdateBackfillPartial": {
+    "placeholders": {
+      "updatedVehicles": {},
+      "matchedVehicles": {}
+    }
+  },
   "clientPostChargeExtensionActionErrorSnack": "Não foi possível atualizar o prolongamento. Tenta novamente.",
   "clientPostChargeExtensionRequestSubmittedSnack": "Pedido de prolongamento enviado ao motorista.",
   "clientPostChargeExtensionClosedSnack": "Prolongamento encerrado.",
@@ -1088,5 +1266,419 @@
   "driverPostChargeExtensionDriverStatusBusyOtherTrip": "Estado do motorista: ocupado noutro serviço.",
   "driverPostChargeExtensionAcceptBlockedBusyOtherTripHint": "Atualiza o estado antes de aceitar. Se continuar ocupado noutro serviço, o pedido será recusado.",
   "driverPostChargeExtensionRefreshDriverStatusAction": "Atualizar estado",
-  "retryAction": "Tentar novamente"
+  "placeSelectionRecentFilter": "Recentes",
+  "placeSelectionFavoritesFilter": "Favoritos",
+  "placeSelectionFavoritesEmptyMessage": "Sem favoritos. Marque destinos com a estrela.",
+  "placeSelectionFavoriteAddAction": "Adicionar aos favoritos",
+  "placeSelectionFavoriteRemoveAction": "Remover dos favoritos",
+  "listFiltersMoreAction": "Mais filtros",
+  "listFiltersClearAction": "Limpar",
+  "listFiltersResetAction": "Repor filtros",
+  "listFiltersAdjustAction": "Ajustar filtros",
+  "listFiltersApplyAction": "Aplicar",
+  "listFiltersSortNewest": "Mais recentes",
+  "listFiltersSortOldest": "Mais antigas",
+  "listFiltersSortNearest": "Mais próximas",
+  "listFiltersSortAlphabetical": "A-Z",
+  "listFiltersSortReverseAlphabetical": "Z-A",
+  "listFiltersSortHighestBalance": "Maior saldo",
+  "listFiltersSortLowestBalance": "Menor saldo",
+  "listFiltersDateRange": "Intervalo de datas",
+  "listFiltersNoResultsTitle": "Sem resultados",
+  "listFiltersNoResultsDescription": "Ajuste os filtros para encontrar resultados.",
+  "listFiltersNoAdvancedFilters": "Sem filtros avançados ativos.",
+  "listFiltersLoadMoreAction": "Carregar mais",
+  "listFiltersSearchClientTripsHint": "Pesquisar por viagem, destino ou motorista",
+  "listFiltersSearchDriverTripsHint": "Pesquisar por viagem, cliente ou percurso",
+  "listFiltersSearchManagerTripsHint": "Pesquisar por viagem, cliente, motorista ou percurso",
+  "listFiltersSearchReservationsHint": "Pesquisar por reserva, destino ou série",
+  "listFiltersSearchAdminUsersHint": "Pesquisar por nome, email, telefone ou ID",
+  "listFiltersSearchAdminFleetHint": "Pesquisar por matrícula, modelo ou motorista",
+  "listFiltersSearchAdminBalancesHint": "Pesquisar por cliente, telefone, email ou ID",
+  "listFiltersScopeAll": "Todas",
+  "listFiltersScopeUpcoming": "Próximas",
+  "listFiltersScopePast": "Passadas",
+  "listFiltersClearDateRangeAction": "Limpar intervalo",
+  "listFiltersStatusLabel": "Estado",
+  "listFiltersAssignmentLabel": "Atribuição",
+  "listFiltersAssignmentAssigned": "Com atribuição",
+  "listFiltersAssignmentUnassigned": "Sem atribuição",
+  "listFiltersDebtNegative": "Saldo negativo",
+  "listFiltersDebtOverLimit": "No limite",
+  "listFiltersWeekdayLabel": "Dia da semana",
+  "adminReportsSortHighestCost": "Maior custo",
+  "adminReportsSortMostTrips": "Mais viagens",
+  "adminReportsSortLongestDuration": "Maior duração",
+  "adminReportsSortAlphabetical": "Ordem alfabética",
+  "identityReferenceLabel": "Referência",
+  "tripParticipantUnavailable": "Indisponível",
+  "tripParticipantsSectionTitle": "Participantes",
+  "tripParticipantClientLabel": "Cliente",
+  "tripParticipantDriverLabel": "Motorista",
+  "tripParticipantVehicleLabel": "Viatura",
+  "technicalDetailsTitle": "Detalhes técnicos",
+  "technicalDetailsCopyTooltip": "Copiar",
+  "technicalDetailsCopiedMessage": "Valor copiado.",
+  "technicalDetailsTripIdLabel": "Trip ID",
+  "technicalDetailsClientIdLabel": "Client ID",
+  "technicalDetailsDriverIdLabel": "Driver ID",
+  "technicalDetailsVehicleIdLabel": "Vehicle ID",
+  "technicalDetailsUpdatedByLabel": "Atualizado por",
+  "technicalDetailsAuditEntryIdLabel": "Audit ID",
+  "technicalDetailsAdminIdLabel": "Admin ID",
+  "technicalDetailsAuditSubjectRawLabel": "Subject bruto",
+  "managerTripDetailTitle": "Detalhe operacional",
+  "managerTripTitleFallback": "Viagem",
+  "managerTripStatusUpdatedAtLabel": "Estado atualizado",
+  "managerSupportStatusFieldLabel": "Estado de suporte",
+  "managerSupportStatusFieldRequired": "Selecione um estado de suporte.",
+  "managerSupportStatusOpen": "Aberto",
+  "managerSupportStatusInAnalysis": "Em análise",
+  "managerSupportStatusWaitingClient": "A aguardar cliente",
+  "managerSupportStatusResolved": "Resolvido",
+  "managerSupportStatusEscalated": "Escalado",
+  "managerSupportStatusNotDefined": "Não definido",
+  "managerSupportStatusLegacy": "Legacy: {rawValue}",
+  "@managerSupportStatusLegacy": {
+    "placeholders": {
+      "rawValue": {}
+    }
+  },
+  "managerSupportStatusLegacyNeedsSelection": "Valor legado \"{rawValue}\" fora da política. Selecione um estado válido para guardar.",
+  "@managerSupportStatusLegacyNeedsSelection": {
+    "placeholders": {
+      "rawValue": {}
+    }
+  },
+  "managerSupportCancelNotAvailableInCurrentState": "Cancelamento indisponível no estado atual.",
+  "adminAuditSubjectTripLabel": "Viagem",
+  "adminAuditSubjectClientLabel": "Cliente",
+  "adminAuditSubjectTariffLabel": "Tarifário",
+  "settingsChangePasswordAction": "Mudar palavra-passe",
+  "changePasswordSubtitle": "Confirme a palavra-passe atual e defina uma nova palavra-passe segura.",
+  "changePasswordCurrentPasswordLabel": "Palavra-passe atual",
+  "changePasswordNewPasswordLabel": "Nova palavra-passe",
+  "changePasswordConfirmPasswordLabel": "Confirmar nova palavra-passe",
+  "changePasswordSubmitAction": "Guardar nova palavra-passe",
+  "changePasswordLoading": "A guardar…",
+  "changePasswordSuccessMessage": "Palavra-passe atualizada com sucesso.",
+  "changePasswordMissingFieldsError": "Preencha todos os campos obrigatórios.",
+  "changePasswordMinLengthError": "A nova palavra-passe deve ter pelo menos {minLength} caracteres.",
+  "@changePasswordMinLengthError": {
+    "placeholders": {
+      "minLength": {
+        "type": "int"
+      }
+    }
+  },
+  "changePasswordMismatchError": "A confirmação da palavra-passe não coincide.",
+  "changePasswordWrongCurrentPasswordError": "A palavra-passe atual está incorreta.",
+  "changePasswordWeakPasswordError": "A nova palavra-passe não cumpre a política de segurança.",
+  "changePasswordRequiresRecentLoginError": "Para continuar, confirme novamente a palavra-passe atual.",
+  "changePasswordProviderUnsupportedError": "Esta conta não suporta alteração de palavra-passe neste fluxo.",
+  "changePasswordGenericError": "Não foi possível alterar a palavra-passe. Tente novamente.",
+  "forgotPasswordConfirmTitle": "Confirmar pedido de ajuda",
+  "forgotPasswordConfirmMessage": "Tem a certeza? Vamos notificar a equipa operacional.",
+  "forgotPasswordConfirmAction": "Pedir ajuda",
+  "forgotPasswordSubmitHelp": "Pedir ajuda",
+  "forgotPasswordLoadingHelp": "A enviar pedido…",
+  "forgotPasswordRequestSentSupportNoticeWithoutPhone": "Pedido enviado. Dirija-se ao balcão para recuperar o acesso.",
+  "forgotPasswordRequestSentSupportNoticeWithPhone": "Pedido enviado. Dirija-se ao balcão ou contacte o número {supportPhone}.",
+  "@forgotPasswordRequestSentSupportNoticeWithPhone": {
+    "placeholders": {
+      "supportPhone": {}
+    }
+  },
+  "adminSupportRequestsTitle": "Pedidos de password",
+  "adminSupportRequestsDescription": "Acompanhar pedidos operacionais de recuperação de acesso.",
+  "adminSupportSettingsTitle": "Contacto de suporte",
+  "adminSupportSettingsDescription": "Definir o número oficial de contacto usado no fluxo de recuperação de palavra-passe.",
+  "adminSupportSettingsHeadline": "Configuração de contacto de suporte",
+  "adminSupportSettingsLoadError": "Não foi possível carregar a configuração de suporte.",
+  "adminSupportSettingsPhoneLabel": "Número de suporte",
+  "adminSupportSettingsPhoneRequiredError": "Introduza o número de suporte.",
+  "adminSupportSettingsPhoneInvalidError": "Introduza um número de telefone válido.",
+  "adminSupportSettingsSaveAction": "Guardar número",
+  "adminSupportSettingsSaving": "A guardar…",
+  "adminSupportSettingsSaveSuccess": "Número de suporte atualizado com sucesso.",
+  "adminSupportSettingsSaveError": "Não foi possível guardar o número de suporte.",
+  "adminSupportSettingsMissingAdminError": "Não foi possível identificar o utilizador autenticado para guardar a configuração.",
+  "adminSupportSettingsLastUpdatedUnknown": "Última atualização indisponível.",
+  "adminSupportSettingsLastUpdated": "Última atualização: {updatedAt} por {updatedBy}.",
+  "@adminSupportSettingsLastUpdated": {
+    "placeholders": {
+      "updatedAt": {},
+      "updatedBy": {}
+    }
+  },
+  "supportRequestsTitle": "Pedidos de recuperação de password",
+  "supportRequestsEmptyState": "Sem pedidos de recuperação pendentes.",
+  "supportRequestsLoadError": "Não foi possível carregar os pedidos de recuperação.",
+  "supportRequestsResolveAction": "Marcar como resolvido",
+  "supportRequestsResolving": "A resolver…",
+  "supportRequestsResolveSuccess": "Pedido marcado como resolvido.",
+  "supportRequestsResolveError": "Não foi possível resolver o pedido.",
+  "supportRequestsStatusOpen": "Aberto",
+  "supportRequestsStatusResolved": "Resolvido",
+  "supportRequestsStatusUnknown": "Estado desconhecido",
+  "supportRequestsUnknownUser": "Utilizador sem identificação",
+  "supportRequestsUnknownRole": "Papel desconhecido",
+  "supportRequestsUnknownDate": "Data indisponível",
+  "supportRequestsReference": "Referência {value}",
+  "@supportRequestsReference": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "supportRequestsCardSubtitle": "{role} · pedido em {requestedAt}",
+  "@supportRequestsCardSubtitle": {
+    "placeholders": {
+      "role": {},
+      "requestedAt": {}
+    }
+  },
+  "adminUsersPasswordHelpOpenLabel": "Pedido de password",
+  "adminUsersPasswordHelpResolvedLabel": "Pedido resolvido",
+  "adminStatusMissingConfigSupportPhone": "Número de suporte não configurado",
+  "adminStatusMissingConfigCtaSupportPhone": "Configurar contacto de suporte",
+  "managerNoPermissionTitle": "Sem acesso ao módulo",
+  "managerNoPermissionDescription": "Não tem permissões para aceder a esta área. Atualize as permissões ou contacte um administrador.",
+  "managerPermissionsRefreshAction": "Atualizar permissões",
+  "managerPermissionsUnconfiguredDescription": "As permissões deste manager ainda não foram configuradas. Peça ao administrador para aplicar um preset e volte a atualizar.",
+  "adminManagerPermissionsTitle": "Permissões de managers",
+  "adminManagerPermissionsDescription": "Defina, por manager, os módulos e ações operacionais permitidos.",
+  "adminManagerPermissionsHeadline": "Configuração operacional de permissões",
+  "adminManagerPermissionsEmpty": "Sem managers disponíveis para configuração.",
+  "adminManagerPermissionsLoadError": "Não foi possível carregar os managers para configuração de permissões.",
+  "adminManagerPermissionsNeverUpdated": "Nunca atualizado",
+  "adminManagerPermissionsUnknownActor": "ator desconhecido",
+  "adminManagerPermissionsUpdatedBy": "Atualizado em {updatedAt} por {updatedBy}",
+  "@adminManagerPermissionsUpdatedBy": {
+    "placeholders": {
+      "updatedAt": {},
+      "updatedBy": {}
+    }
+  },
+  "adminManagerPermissionsPresetReadOnly": "Aplicar preset leitura",
+  "adminManagerPermissionsPresetOperational": "Aplicar preset operacional",
+  "adminManagerPermissionsSaveAction": "Guardar permissões",
+  "adminManagerPermissionsSaveSuccess": "Permissões do manager atualizadas com sucesso.",
+  "adminManagerPermissionsSaveError": "Não foi possível guardar as permissões do manager.",
+  "adminManagerPermissionsBulkApplied": "Preset operacional aplicado aos managers não configurados.",
+  "adminManagerPermissionsConfigured": "Configurado",
+  "adminManagerPermissionsUnconfigured": "Não configurado",
+  "adminManagerPermissionsUnconfiguredCount": "{count} manager(s) sem configuração de permissões.",
+  "@adminManagerPermissionsUnconfiguredCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "adminManagerPermissionsApplyOperationalToPending": "Aplicar preset operacional aos não configurados",
+  "managerPermissionViewTrips": "Ver viagens",
+  "managerPermissionViewReports": "Ver relatórios",
+  "managerPermissionViewAudit": "Ver auditoria",
+  "managerPermissionViewDrivers": "Ver motoristas",
+  "managerPermissionViewClients": "Ver clientes",
+  "managerPermissionViewSupportRequests": "Ver pedidos de suporte",
+  "managerPermissionCancelTripBySupport": "Cancelar viagem por suporte",
+  "managerPermissionUpdateTripSupport": "Atualizar suporte da viagem",
+  "managerPermissionResolvePasswordHelpRequest": "Resolver pedidos de password",
+  "managerPermissionManageEvents": "Gerir eventos",
+  "managerPermissionAssignVehicleToDriver": "Atribuir viatura",
+  "managerPermissionEditDriverStatus": "Editar estado do motorista",
+  "retryAction": "Tentar novamente",
+  "clientTripsLoadingTitle": "A carregar histórico",
+  "clientTripsLoadingMessage": "A preparar as suas viagens mais recentes.",
+  "clientTripsEmptyAction": "Pedir viagem",
+  "clientTripsLoadingMoreMessage": "A carregar mais viagens...",
+  "clientTripsMissingClientError": "Não foi possível obter o cliente autenticado.",
+  "clientTripsLoadError": "Não foi possível carregar as viagens.",
+  "commonEditAction": "Editar",
+  "commonCancelAction": "Cancelar",
+  "reservationStatusScheduled": "Agendada",
+  "reservationStatusPending": "Pendente",
+  "reservationStatusConfirmed": "Confirmada",
+  "reservationStatusCancelled": "Cancelada",
+  "reservationStatusFailed": "Falhada",
+  "reservationStatusCompleted": "Concluída",
+  "weekdayMondayShort": "Seg",
+  "weekdayTuesdayShort": "Ter",
+  "weekdayWednesdayShort": "Qua",
+  "weekdayThursdayShort": "Qui",
+  "weekdayFridayShort": "Sex",
+  "weekdaySaturdayShort": "Sáb",
+  "weekdaySundayShort": "Dom",
+  "weekdayMondayLong": "Segunda",
+  "weekdayTuesdayLong": "Terça",
+  "weekdayWednesdayLong": "Quarta",
+  "weekdayThursdayLong": "Quinta",
+  "weekdayFridayLong": "Sexta",
+  "weekdaySaturdayLong": "Sábado",
+  "weekdaySundayLong": "Domingo",
+  "clientReservationsTitle": "Reservas",
+  "clientReservationsCreateAction": "Criar reserva",
+  "clientReservationsMissingClientError": "Não foi possível obter o cliente autenticado.",
+  "clientReservationsAccessDeniedError": "Não tem permissões para ver as reservas. Contacte o suporte.",
+  "clientReservationsLoadError": "Não foi possível carregar as reservas.",
+  "clientReservationsCancelSeriesTitle": "Cancelar série recorrente?",
+  "clientReservationsCancelSingleTitle": "Cancelar reserva?",
+  "clientReservationsCancelSeriesDescription": "As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.",
+  "clientReservationsCancelSingleDescription": "A reserva será cancelada e ficará no histórico.",
+  "clientReservationsKeepAction": "Manter",
+  "clientReservationsCancelSeriesAction": "Cancelar série",
+  "clientReservationsCancelReservationAction": "Cancelar reserva",
+  "clientReservationsSeriesCancelled": "Série recorrente cancelada.",
+  "clientReservationsCancelled": "Reserva cancelada.",
+  "clientReservationsTransportLabel": "Transporte",
+  "clientReservationsSeriesLabel": "Série",
+  "clientReservationsEmptyTitle": "Ainda não há reservas.",
+  "clientReservationsEmptyDescription": "Agenda uma viagem para planear o teu dia.",
+  "clientReservationFormEditTitle": "Editar reserva",
+  "clientReservationFormCreateTitle": "Nova reserva",
+  "clientReservationFormViewReservationsAction": "Ver reservas",
+  "clientReservationFormDetailsSection": "Detalhes",
+  "clientReservationFormDateTimeLabel": "Data e hora",
+  "clientReservationFormPickupPlaceholder": "Selecionar recolha",
+  "clientReservationFormDestinationPlaceholder": "Selecionar destino",
+  "clientReservationFormTransportPlaceholder": "Selecionar tipo",
+  "clientReservationFormRecurrenceSection": "Recorrência",
+  "clientReservationFormRecurringToggleTitle": "Repetir semanalmente",
+  "clientReservationFormRecurringEditingDescription": "Série ativa. Para remover, usa a ação de cancelar série.",
+  "clientReservationFormRecurringDescription": "Cria uma série de reservas para os próximos dias.",
+  "clientReservationFormSeriesNameLabel": "Nome da série",
+  "clientReservationFormSeriesNameHint": "Ex.: Fisioterapia",
+  "clientReservationFormSeriesNameRequiredError": "Introduza o nome da série.",
+  "clientReservationFormSeriesNameMinError": "Introduza pelo menos 2 caracteres.",
+  "clientReservationFormSeriesNameMaxError": "Introduza no máximo 80 caracteres.",
+  "clientReservationFormWeekdaysLabel": "Dias da semana",
+  "clientReservationFormSeriesEndDateLabel": "Data de fim da série",
+  "clientReservationFormReminderOffsetsLabel": "Lembretes antes da reserva",
+  "clientReservationFormReminderOffsetLabel": "{minutes} min",
+  "clientReservationFormReminderLegacyWarning": "Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.",
+  "clientReservationFormReminderLegacyChipLabel": "{minutes} min (fora da política)",
+  "clientReservationFormNotifyAtStartTitle": "Notificar no início",
+  "clientReservationFormNotifyAtStartDescription": "Envia também um lembrete no momento da reserva.",
+  "clientReservationFormTimeZoneLabel": "Timezone: {timeZone}",
+  "clientReservationFormMissingDataError": "Preenche todos os campos para continuar.",
+  "clientReservationFormSaveAction": "Guardar alterações",
+  "clientReservationFormCreateAction": "Agendar reserva",
+  "clientReservationFormUpdateSuccess": "Reserva atualizada.",
+  "clientReservationFormCreateSuccess": "Reserva criada.",
+  "clientReservationFormCreateFallbackError": "Não foi possível criar a reserva.",
+  "clientReservationFormSubmitFailed": "Não foi possível concluir a reserva.",
+  "placeSelectionLoadingDetails": "A obter detalhes do local...",
+  "placeSelectionPickupPermissionRationale": "Precisamos da localização para sugerir a recolha. Escreve a morada manualmente.",
+  "placeSelectionCurrentLocationError": "Não foi possível obter a localização atual.",
+  "placeSelectionPickupSuggestionsError": "Não foi possível obter sugestões de recolha.",
+  "placeSelectionPickupSelectedPlaceError": "Não foi possível obter a recolha selecionada.",
+  "placeSelectionPickupMapUpdateError": "Não foi possível atualizar a recolha no mapa.",
+  "placeSelectionDestinationSuggestionsError": "Não foi possível obter sugestões de destino.",
+  "placeSelectionDestinationSelectedPlaceError": "Não foi possível obter o destino selecionado.",
+  "placeSelectionDestinationMapUpdateError": "Não foi possível atualizar o destino no mapa.",
+  "clientReservationTransportSelectionTitle": "Escolhe o tipo de transporte",
+  "clientReservationTransportSelectionDescription": "Seleciona o tipo para a reserva agendada.",
+  "clientReservationTransportContinue": "Confirmar",
+  "transportTypeLoadFailed": "Não foi possível carregar tipos de transporte.",
+  "transportTypeStandardDescription": "Viagens do dia a dia com conforto.",
+  "transportTypeXlVanDescription": "Mais espaço para grupos ou bagagem.",
+  "transportTypePremiumDescription": "Conforto extra e prioridade no serviço.",
+  "transportTypeFallbackDescription": "{typeName} disponível para esta viagem.",
+  "transportTypeEmptyTitle": "Ainda não há tipos disponíveis.",
+  "transportTypeEmptyDescription": "Vamos continuar com o modo standard.",
+  "transportTypeFallbackContinueWith": "Vamos continuar com {typeName}.",
+  "managerHomeTitle": "Operações",
+  "managerHomeHeadline": "Centro Operacional",
+  "managerHomeDescription": "Acesso rápido a suporte de viagens e gestão operacional de motoristas.",
+  "managerHomeModulesTitle": "Módulos",
+  "managerHomeModuleTripsTitle": "Viagens Operacionais",
+  "managerHomeModuleTripsDescription": "Acompanhe viagens e execute ações de suporte.",
+  "managerHomeModuleSupportRequestsTitle": "Pedidos de password",
+  "managerHomeModuleSupportRequestsDescription": "Resolva pedidos operacionais de recuperação de acesso.",
+  "managerHomeModuleDriversTitle": "Motoristas",
+  "managerHomeModuleDriversDescription": "Gerir estado operacional e atribuições de viaturas.",
+  "managerHomeModuleReportsTitle": "Relatórios",
+  "managerHomeModuleReportsDescription": "Consultar indicadores operacionais com filtros.",
+  "managerHomeModuleAuditTitle": "Auditoria",
+  "managerHomeModuleAuditDescription": "Consultar ações administrativas auditáveis.",
+  "managerHomeModuleEventsTitle": "Eventos",
+  "managerHomeModuleEventsDescription": "Gerir alertas e eventos operacionais.",
+  "managerHomeModuleLockedNote": "Bloqueado pelo administrador",
+  "managerHomeLockedModuleDialogTitle": "Módulo bloqueado",
+  "managerHomeLockedModuleDialogMessage": "Bloqueado pelo administrador. Contacte o administrador para desbloquear este módulo.",
+  "managerHomePermissionsPendingTitle": "Permissões por configurar",
+  "managerHomeNoModulesTitle": "Sem acesso a módulos",
+  "managerHomeNoModulesDescription": "Todos os módulos operacionais estão bloqueados pelo administrador.",
+  "managerTripsTitle": "Viagens Operacionais",
+  "managerTripsFilterOpen": "Em curso",
+  "managerTripsFilterFinalized": "Finalizadas",
+  "managerTripsFilterCancelled": "Canceladas",
+  "managerTripsEmptyState": "Sem viagens operacionais para apresentar.",
+  "managerTripsLoadError": "Não foi possível carregar as viagens operacionais.",
+  "managerTripSupportStatusLabel": "Estado suporte",
+  "managerTripNoteLabel": "Nota",
+  "managerTripReasonLabel": "Motivo",
+  "managerTripTechnicalCodeLabel": "Código técnico",
+  "managerTripUnfulfilledReasonUnavailable": "Indisponível.",
+  "managerTripUnfulfilledNoLocationsWithinKm": "Sem localizações de motoristas num raio de {km} km.",
+  "managerTripUnfulfilledNoAvailableNearPickupWithinKm": "Sem motoristas disponíveis perto da recolha num raio de {km} km.",
+  "managerTripUnfulfilledPickupMissing": "Ponto de recolha inválido ou em falta.",
+  "managerTripUnfulfilledDestinationMissing": "Destino inválido ou em falta.",
+  "managerTripUnfulfilledNoAvailableDriversStatus": "Não existem motoristas disponíveis neste momento.",
+  "managerTripUnfulfilledNoVehicleAssignmentForNearbyDrivers": "Os motoristas próximos não têm viatura atribuída.",
+  "managerTripUnfulfilledNearbyDriversBusy": "Os motoristas próximos estão ocupados.",
+  "managerTripUnfulfilledNearbyDriversReservationConflict": "Os motoristas próximos têm conflito com reservas.",
+  "managerTripUnfulfilledNearbyDriversReservedInBatch": "Os motoristas próximos ficaram reservados noutra atribuição.",
+  "managerTripUnfulfilledNoAssignableCandidate": "Não foi possível atribuir motorista e viatura elegíveis.",
+  "managerTripUnfulfilledNoEligibleCandidates": "Não foram encontrados candidatos elegíveis para atribuição.",
+  "managerTripUnfulfilledDriverTimeout": "O motorista atribuído não aceitou dentro do tempo limite.",
+  "managerTripUnfulfilledReasonUnknown": "Sem motorista disponível (motivo operacional não mapeado).",
+  "@managerTripUnfulfilledNoLocationsWithinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "@managerTripUnfulfilledNoAvailableNearPickupWithinKm": {
+    "placeholders": {
+      "km": {}
+    }
+  },
+  "@clientReservationFormReminderOffsetLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@clientReservationFormReminderLegacyChipLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@clientReservationFormTimeZoneLabel": {
+    "placeholders": {
+      "timeZone": {}
+    }
+  },
+  "@transportTypeFallbackDescription": {
+    "placeholders": {
+      "typeName": {}
+    }
+  },
+  "@transportTypeFallbackContinueWith": {
+    "placeholders": {
+      "typeName": {}
+    }
+  },
+  "driverBackgroundTrackingDisclosureTitle": "Permitir localização em segundo plano",
+  "driverBackgroundTrackingDisclosureMessage": "Durante uma viagem ativa, precisamos da tua localização em segundo plano para atualizar o cliente e a operação, mesmo com a app minimizada. Fora de viagem ativa, a app não usa localização em segundo plano.",
+  "driverBackgroundTrackingDisclosureContinue": "Continuar",
+  "driverBackgroundTrackingDisclosureDismiss": "Agora não",
+  "driverBackgroundTrackingDisabledTitle": "Localização em segundo plano desativada",
+  "driverBackgroundTrackingDisabledMessage": "Com a permissão atual, a viagem só é atualizada enquanto a app estiver aberta. Permita “Sempre” nas Definições para continuar a partilhar localização em segundo plano durante a viagem.",
+  "driverBackgroundTrackingPermissionMissingTitle": "Localização do motorista desativada",
+  "driverBackgroundTrackingPermissionMissingMessage": "Permite o acesso à localização para atualizar a viagem atual. Depois ativa a opção “Sempre” para continuar a partilhar localização em segundo plano com a app minimizada.",
+  "driverBackgroundTrackingPermissionAction": "Permitir localização",
+  "driverBackgroundTrackingOpenSettingsAction": "Abrir Definições"
 }

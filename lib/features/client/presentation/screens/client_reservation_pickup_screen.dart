@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../../app/ui/components/contextual_state_view.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/place_details.dart';
+import '../mappers/place_step_failure_presenter.dart';
 import '../providers/pickup_step_provider.dart';
 import '../providers/reservation_draft_provider.dart';
 import '../widgets/place_selection_view.dart';
@@ -21,6 +23,8 @@ class ClientReservationPickupScreen extends ConsumerStatefulWidget {
 
 class _ClientReservationPickupScreenState
     extends ConsumerState<ClientReservationPickupScreen> {
+  static const PlaceStepFailurePresenter _failurePresenter =
+      PlaceStepFailurePresenter();
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
   GoogleMapController? _mapController;
@@ -46,6 +50,7 @@ class _ClientReservationPickupScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(pickupStepProvider);
     if (state.selectedPlace != null &&
         _controller.text.isEmpty &&
@@ -54,15 +59,17 @@ class _ClientReservationPickupScreenState
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Local de recolha'),
+        title: Text(l10n.clientTripPickupTitle),
         actions: <Widget>[
           if (state.isManualEntry && state.selectedPlace != null)
             IconButton(
+              tooltip: l10n.clientTripPickupBackToMapTooltip,
               icon: const Icon(Icons.map_outlined),
               onPressed: _handleReturnToMap,
             ),
           if (!state.isManualEntry && state.selectedPlace != null)
             IconButton(
+              tooltip: l10n.clientTripPickupEditManuallyTooltip,
               icon: const Icon(Icons.edit_location_alt),
               onPressed: () {
                 ref.read(pickupStepProvider.notifier).enableManualEntry();
@@ -73,17 +80,17 @@ class _ClientReservationPickupScreenState
             ),
         ],
       ),
-      body: _buildBody(state),
+      body: _buildBody(state, l10n),
     );
   }
 
-  Widget _buildBody(PickupStepState state) {
+  Widget _buildBody(PickupStepState state, AppLocalizations l10n) {
     if (state.isLoadingCurrentLocation && state.selectedPlace == null) {
       return ContextualStateView(
-        title: 'A preparar a recolha',
-        message: 'A obter a sua localização atual para sugerir um ponto.',
+        title: l10n.clientTripPickupPreparingTitle,
+        message: l10n.clientTripPickupPreparingMessage,
         showLoader: true,
-        primaryActionLabel: 'Tentar novamente',
+        primaryActionLabel: l10n.clientTripPickupRetry,
         onPrimaryAction: _retryCurrentLocation,
       );
     }
@@ -91,9 +98,9 @@ class _ClientReservationPickupScreenState
       return PlaceSearchPanel(
         controller: _controller,
         focusNode: _focusNode,
-        searchLabel: 'Onde é a recolha?',
-        searchHint: 'Escreve a morada ou local',
-        emptyMessage: 'Introduz a recolha para começar.',
+        searchLabel: l10n.clientTripPickupSearchLabel,
+        searchHint: l10n.clientTripLocationSearchHint,
+        emptyMessage: l10n.clientTripPickupEmptyMessage,
         isLoadingSuggestions: state.isLoadingSuggestions,
         isLoadingDetails: state.isLoadingDetails,
         suggestions: state.suggestions,
@@ -103,10 +110,11 @@ class _ClientReservationPickupScreenState
         onSuggestionSelected: (suggestion) {
           ref.read(pickupStepProvider.notifier).selectSuggestion(suggestion);
         },
-        errorMessage: state.isPermissionDenied ? null : state.errorMessage,
-        permissionMessage: state.isPermissionDenied
-            ? state.errorMessage ?? 'Permissão de localização negada.'
-            : null,
+        errorMessage: _failurePresenter.pickupErrorMessage(l10n, state.failure),
+        permissionMessage: _failurePresenter.pickupPermissionMessage(
+          l10n,
+          state.failure,
+        ),
         onRetry: _retryCurrentLocation,
         onOpenSettings: _openSettings,
       );
@@ -118,7 +126,7 @@ class _ClientReservationPickupScreenState
       onCameraMove: _handleCameraMove,
       onCameraIdle: () => _handleCameraIdle(state),
       onConfirm: () => _handleConfirm(state.selectedPlace!),
-      confirmLabel: 'Confirmar recolha',
+      confirmLabel: l10n.clientTripPickupConfirmLabel,
     );
   }
 

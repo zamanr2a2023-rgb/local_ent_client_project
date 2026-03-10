@@ -9,6 +9,12 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
+import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
+import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../app/ui/components/scrollable_page_body.dart';
+import '../../../../app/ui/components/separated_sliver_list.dart';
+import '../../../../core/domain/entities/sort_order.dart';
 import '../../domain/entities/audit_action_type.dart';
 import '../../domain/entities/audit_entry.dart';
 import '../providers/admin_audit_entries_provider.dart';
@@ -25,18 +31,20 @@ class AdminAuditScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
-  late final TextEditingController _adminController;
+  late final TextEditingController _adminIdentityController;
 
   @override
   void initState() {
     super.initState();
     final filter = ref.read(adminAuditFilterProvider);
-    _adminController = TextEditingController(text: filter.adminUserId);
+    _adminIdentityController = TextEditingController(
+      text: filter.adminIdentityQuery,
+    );
   }
 
   @override
   void dispose() {
-    _adminController.dispose();
+    _adminIdentityController.dispose();
     super.dispose();
   }
 
@@ -47,9 +55,9 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     final auditAsync = ref.watch(adminAuditEntriesProvider);
 
     ref.listen(adminAuditFilterProvider, (previous, next) {
-      if (previous?.adminUserId != next.adminUserId &&
-          _adminController.text != next.adminUserId) {
-        _adminController.text = next.adminUserId;
+      if (previous?.adminIdentityQuery != next.adminIdentityQuery &&
+          _adminIdentityController.text != next.adminIdentityQuery) {
+        _adminIdentityController.text = next.adminIdentityQuery;
       }
     });
 
@@ -62,9 +70,8 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
+        child: ScrollablePageBody(
+          header: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -77,16 +84,20 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
                 style: AppTypography.body,
               ),
               const SizedBox(height: AppSpacing.s24),
-              _AuditFiltersCard(
+              _AuditTopFiltersBar(
                 filter: filter,
-                adminController: _adminController,
                 onActionTypeChanged: (type) => ref
                     .read(adminAuditFilterProvider.notifier)
                     .updateActionType(type),
-                onDateRangeTap: () => _pickDateRange(context, filter),
-                onAdminChanged: (value) => ref
+                onSortOrderChanged: (sortOrder) => ref
                     .read(adminAuditFilterProvider.notifier)
-                    .updateAdminUser(value),
+                    .updateSortOrder(sortOrder),
+                onResetFilters: () =>
+                    ref.read(adminAuditFilterProvider.notifier).clearFilters(),
+                onOpenAdvancedFilters: () => _openAdvancedFiltersSheet(
+                  context,
+                  filter,
+                ),
               ),
               const SizedBox(height: AppSpacing.s24),
               Text(
@@ -94,49 +105,98 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(
-                child: auditAsync.when(
-                  data: (entries) {
-                    if (entries.isEmpty) {
-                      return _EmptyState(
-                        title: l10n.adminAuditEmptyTitle,
-                        description: l10n.adminAuditEmptyDescription,
-                      );
-                    }
-                    return ListView.separated(
-                      itemCount: entries.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: AppSpacing.s12),
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
-                        return AdminAuditEntryCard(
-                          entry: entry,
-                          onTap: () => _openDetail(context, entry),
-                        );
-                      },
-                    );
-                  },
-                  loading: () => _LoadingState(
-                    message: l10n.adminAuditLoadingMessage,
-                  ),
-                  error: (error, stackTrace) {
-                    developer.log(
-                      'Falha ao carregar auditoria administrativa.',
-                      name: 'AdminAuditScreen',
-                      error: error,
-                      stackTrace: stackTrace,
-                    );
-                    return _ErrorState(
-                      title: l10n.adminAuditErrorTitle,
-                      actionLabel: l10n.adminAuditErrorAction,
-                      onRetry: () => ref.invalidate(adminAuditEntriesProvider),
-                    );
-                  },
-                ),
-              ),
             ],
           ),
+          contentSlivers: _buildAuditSlivers(
+            context,
+            l10n,
+            auditAsync,
+            filter,
+            onResetFilters: () =>
+                ref.read(adminAuditFilterProvider.notifier).clearFilters(),
+            onAdjustFilters: () => _openAdvancedFiltersSheet(context, filter),
+          ),
         ),
+      ),
+    );
+  }
+
+  List<Widget> _buildAuditSlivers(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<List<AuditEntry>> auditAsync,
+    AdminAuditFilterState filter, {
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
+  }) {
+    return auditAsync.when(
+      data: (entries) {
+        if (entries.isEmpty) {
+          return <Widget>[
+            _buildStateSliver(
+              filter.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminAuditEmptyTitle,
+                      description: l10n.adminAuditEmptyDescription,
+                    ),
+            ),
+          ];
+        }
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            sliver: SeparatedSliverList(
+              itemCount: entries.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.s12),
+              itemBuilder: (context, index) {
+                final entry = entries[index];
+                return AdminAuditEntryCard(
+                  entry: entry,
+                  onTap: () => _openDetail(context, entry),
+                );
+              },
+            ),
+          ),
+        ];
+      },
+      loading: () => <Widget>[
+        _buildStateSliver(
+          _LoadingState(
+            message: l10n.adminAuditLoadingMessage,
+          ),
+        ),
+      ],
+      error: (error, stackTrace) {
+        developer.log(
+          'Falha ao carregar auditoria administrativa.',
+          name: 'AdminAuditScreen',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return <Widget>[
+          _buildStateSliver(
+            _ErrorState(
+              title: l10n.adminAuditErrorTitle,
+              actionLabel: l10n.adminAuditErrorAction,
+              onRetry: () => ref.invalidate(adminAuditEntriesProvider),
+            ),
+          ),
+        ];
+      },
+    );
+  }
+
+  Widget _buildStateSliver(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: child,
       ),
     );
   }
@@ -164,6 +224,33 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     }
   }
 
+  Future<void> _openAdvancedFiltersSheet(
+    BuildContext context,
+    AdminAuditFilterState filter,
+  ) {
+    return FiltersBottomSheet.show(
+      context: context,
+      title: AppLocalizations.of(context).listFiltersMoreAction,
+      child: _AuditFiltersCard(
+        filter: filter,
+        adminController: _adminIdentityController,
+        onActionTypeChanged: (type) =>
+            ref.read(adminAuditFilterProvider.notifier).updateActionType(type),
+        onDateRangeTap: () => _pickDateRange(context, filter),
+        onAdminChanged: (value) => ref
+            .read(adminAuditFilterProvider.notifier)
+            .updateAdminIdentityQuery(value),
+      ),
+      onClear: () {
+        ref.read(adminAuditFilterProvider.notifier).clearFilters();
+        Navigator.of(context).pop();
+      },
+      onApply: () {
+        Navigator.of(context).pop();
+      },
+    );
+  }
+
   void _openDetail(BuildContext context, AuditEntry entry) {
     developer.log(
       'A abrir detalhe de auditoria ${entry.id}.',
@@ -173,6 +260,79 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
       MaterialPageRoute(
         builder: (_) => AdminAuditDetailScreen(entry: entry),
       ),
+    );
+  }
+}
+
+class _AuditTopFiltersBar extends StatelessWidget {
+  const _AuditTopFiltersBar({
+    required this.filter,
+    required this.onActionTypeChanged,
+    required this.onSortOrderChanged,
+    required this.onResetFilters,
+    required this.onOpenAdvancedFilters,
+  });
+
+  final AdminAuditFilterState filter;
+  final ValueChanged<AuditActionType?> onActionTypeChanged;
+  final ValueChanged<SortOrder> onSortOrderChanged;
+  final VoidCallback onResetFilters;
+  final VoidCallback onOpenAdvancedFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FilterBar<SortOrder>(
+      quickChips: <FilterBarChipOption<Object>>[
+        FilterBarChipOption<Object>(
+          value: 'all',
+          label: l10n.listFiltersScopeAll,
+          isSelected: filter.actionType == null,
+        ),
+        FilterBarChipOption<Object>(
+          value: AuditActionType.balanceAdjustment.name,
+          label: l10n.adminAuditFiltersActionTypeBalance,
+          isSelected: filter.actionType == AuditActionType.balanceAdjustment,
+        ),
+        FilterBarChipOption<Object>(
+          value: AuditActionType.tariffEdit.name,
+          label: l10n.adminAuditFiltersActionTypeTariff,
+          isSelected: filter.actionType == AuditActionType.tariffEdit,
+        ),
+        FilterBarChipOption<Object>(
+          value: AuditActionType.tripSurcharge.name,
+          label: l10n.adminAuditFiltersActionTypeSurcharge,
+          isSelected: filter.actionType == AuditActionType.tripSurcharge,
+        ),
+      ],
+      selectedSort: filter.sortOrder,
+      sortOptions: <FilterBarSortOption<SortOrder>>[
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.descending,
+          label: l10n.listFiltersSortNewest,
+        ),
+        FilterBarSortOption<SortOrder>(
+          value: SortOrder.ascending,
+          label: l10n.listFiltersSortOldest,
+        ),
+      ],
+      onChipSelected: (value) {
+        if (value == 'all') {
+          onActionTypeChanged(null);
+          return;
+        }
+        final actionType = AuditActionType.values
+            .cast<AuditActionType?>()
+            .firstWhere(
+              (item) => item?.name == value.toString(),
+              orElse: () => null,
+            );
+        onActionTypeChanged(actionType);
+      },
+      hasActiveFilters: filter.hasActiveFilters,
+      onResetFilters: onResetFilters,
+      onSortSelected: onSortOrderChanged,
+      onMoreFiltersPressed: onOpenAdvancedFilters,
     );
   }
 }
