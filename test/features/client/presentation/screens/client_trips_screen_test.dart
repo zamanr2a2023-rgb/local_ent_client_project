@@ -79,6 +79,81 @@ void main() {
     expect(find.text('Aplicar'), findsOneWidget);
   });
 
+  testWidgets('keeps search focus across rebuilds and syncs external reset', (
+    tester,
+  ) async {
+    final controller = _TestClientTripsOverviewController(
+      const ClientTripsOverviewState(
+        isLoading: false,
+        isLoadingMore: false,
+        hasMore: false,
+        sections: <ClientTripSection>[],
+        statusFilter: null,
+        dateRange: null,
+        sortOrder: SortOrder.descending,
+        searchQuery: '',
+        failure: null,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clientTripsOverviewProvider.overrideWith((ref) => controller),
+        ],
+        child: MaterialApp(
+          locale: const Locale('pt', 'PT'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ClientTripsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final searchField = find.byType(TextFormField).first;
+
+    await tester.tap(searchField);
+    await tester.pump();
+
+    tester.testTextInput.enterText('a');
+    await tester.pump();
+
+    expect(controller.searchUpdates, <String>['a']);
+    expect(_editableText(tester).controller.text, 'a');
+    expect(_editableText(tester).focusNode.hasFocus, isTrue);
+
+    tester.testTextInput.enterText('ab');
+    await tester.pump();
+
+    expect(controller.searchUpdates, <String>['a', 'ab']);
+    expect(_editableText(tester).controller.text, 'ab');
+    expect(_editableText(tester).focusNode.hasFocus, isTrue);
+
+    tester.testTextInput.enterText('abc');
+    await tester.pump();
+
+    expect(controller.searchUpdates, <String>['a', 'ab', 'abc']);
+    expect(_editableText(tester).controller.text, 'abc');
+    expect(_editableText(tester).focusNode.hasFocus, isTrue);
+
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pump();
+
+    expect(controller.searchUpdates, <String>['a', 'ab', 'abc', '']);
+    expect(_editableText(tester).controller.text, '');
+
+    await controller.updateSearchQuery('rota');
+    await tester.pump();
+
+    expect(_editableText(tester).controller.text, 'rota');
+
+    await controller.resetFilters();
+    await tester.pump();
+
+    expect(_editableText(tester).controller.text, '');
+  });
+
   testWidgets(
     'updates filter copy and trip date formatting when locale changes',
     (tester) async {
@@ -162,6 +237,8 @@ class _TestClientTripsOverviewController extends ClientTripsOverviewController {
     state = initialState;
   }
 
+  final List<String> searchUpdates = <String>[];
+
   @override
   Future<void> initialize() async {}
 
@@ -175,7 +252,10 @@ class _TestClientTripsOverviewController extends ClientTripsOverviewController {
   Future<void> updateStatus(ClientTripStatus? status) async {}
 
   @override
-  Future<void> updateSearchQuery(String query) async {}
+  Future<void> updateSearchQuery(String query) async {
+    searchUpdates.add(query);
+    state = state.copyWith(searchQuery: query, failure: null);
+  }
 
   @override
   Future<void> updateSortOrder(SortOrder sortOrder) async {}
@@ -184,7 +264,21 @@ class _TestClientTripsOverviewController extends ClientTripsOverviewController {
   Future<void> updateDateRange(TripDateRange? range) async {}
 
   @override
-  Future<void> resetFilters() async {}
+  Future<void> resetFilters() async {
+    state = state.copyWith(
+      statusFilter: null,
+      dateRange: null,
+      sortOrder: SortOrder.descending,
+      searchQuery: '',
+      failure: null,
+      clearStatusFilter: true,
+      clearDateRange: true,
+    );
+  }
+}
+
+EditableText _editableText(WidgetTester tester) {
+  return tester.widget<EditableText>(find.byType(EditableText).first);
 }
 
 Trip _buildTrip(DateTime requestedAt) {
