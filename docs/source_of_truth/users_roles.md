@@ -19,11 +19,14 @@
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
   O dashboard do cliente expõe dois atalhos primários em largura total:
   `Minhas viagens` e `Reservar viagem`.
+  No detalhe da viagem, quando existe recibo pago, a UI expõe `Recibo` com ação `Exportar PDF`; não expõe `Cobrança` nem `Detalhes técnicos`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
   No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
+  No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
+  No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
   Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
   (nome/contacto/matrícula), com IDs completos apenas em contexto técnico explícito.

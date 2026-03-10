@@ -1,5 +1,5 @@
+import '../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../entities/report_csv_share_outcome.dart';
-import '../entities/share_anchor_bounds.dart';
 
 abstract class ReportCsvShareService {
   Future<ReportCsvShareOutcome> shareCsv({

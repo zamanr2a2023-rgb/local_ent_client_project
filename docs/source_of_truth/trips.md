@@ -213,8 +213,13 @@
 - A UI deve priorizar identidade legível:
   - pessoas: `displayName`/`name` -> `email` -> `phone`;
   - viatura: `plate` -> `model`/tipo.
-- Quando dados legíveis faltarem, usar fallback determinístico `Referência ABCD...WXYZ`.
+- Em listas/superfícies operacionais, quando dados legíveis faltarem, usar fallback determinístico `Referência ABCD...WXYZ`.
+- Nos detalhes de viagem (`client`, `driver`, `manager`), a secção `Participantes` usa o mesmo critério human-friendly, mas o fallback final passa a `Indisponível`.
 - IDs completos ficam restritos à secção colapsável `Detalhes técnicos` com ação de copiar.
+- Exceção de superfície:
+  - detalhe de viagem do `client`: não mostra `Detalhes técnicos`; quando a viagem está paga e existe recibo, mostra `Recibo` com ação `Exportar PDF`; a secção `Cobrança` deixa de ser exposta.
+  - detalhe de viagem do `driver`: não mostra `Detalhes técnicos`.
+  - detalhe de viagem do `manager`: mantém `Detalhes técnicos`.
 - Nesta entrega a política é `snapshot-only`: identidade é resolvida apenas com dados já presentes no snapshot da viagem, sem lookups adicionais.
 
 ## Timeline do cliente

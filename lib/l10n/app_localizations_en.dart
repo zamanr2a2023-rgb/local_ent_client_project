@@ -518,6 +518,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientTripDetailReceiptTotal => 'Total';
 
   @override
+  String get clientTripDetailReceiptExportAction => 'Exportar PDF';
+
+  @override
+  String get clientTripDetailReceiptExportError =>
+      'Não foi possível exportar o recibo.';
+
+  @override
+  String get clientTripDetailReceiptReferenceLabel => 'Referência da viagem';
+
+  @override
   String get clientTripDetailChargedTitle => 'Cobrança';
 
   @override
@@ -3428,6 +3438,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get identityReferenceLabel => 'Reference';
+
+  @override
+  String get tripParticipantUnavailable => 'Indisponível';
 
   @override
   String get tripParticipantsSectionTitle => 'Participants';

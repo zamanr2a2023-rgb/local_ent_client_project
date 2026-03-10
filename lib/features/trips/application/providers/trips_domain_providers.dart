@@ -13,6 +13,7 @@ import '../../domain/services/trip_id_generator.dart';
 import '../../domain/services/trip_assignment_acceptance_policy.dart';
 import '../../domain/services/trip_metering_tracker.dart';
 import '../../domain/services/trip_path_recorder.dart';
+import '../../domain/services/trip_receipt_pdf_share_service.dart';
 import '../../domain/services/trip_state_machine.dart';
 import '../../domain/services/trip_cancellation_policy.dart';
 import '../../domain/usecases/accept_assigned_trip.dart';
@@ -129,6 +130,14 @@ final tripNavigationRepositoryProvider = Provider<TripNavigationRepository>((
 ) {
   throw UnimplementedError('TripNavigationRepository deve ser fornecido.');
 });
+
+final tripReceiptPdfShareServiceProvider = Provider<TripReceiptPdfShareService>(
+  (
+    ref,
+  ) {
+    throw UnimplementedError('TripReceiptPdfShareService deve ser fornecido.');
+  },
+);
 
 final tripAssignmentAcceptancePolicyProvider =
     Provider<TripAssignmentAcceptancePolicy>((ref) {

@@ -3,12 +3,12 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/presentation/providers/display_currency_controller.dart';
+import '../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../currency/application/providers/currency_fx_domain_providers.dart';
 import '../../application/providers/reports_domain_providers.dart';
 import '../../domain/entities/report_query.dart';
 import '../../domain/entities/report_type.dart';
-import '../../domain/entities/share_anchor_bounds.dart';
 import '../../domain/entities/report_csv_share_outcome.dart';
 
 enum ReportsExportStatus {

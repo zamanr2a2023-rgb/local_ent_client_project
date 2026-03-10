@@ -1007,6 +1007,24 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get clientTripDetailReceiptTotal;
 
+  /// No description provided for @clientTripDetailReceiptExportAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar PDF'**
+  String get clientTripDetailReceiptExportAction;
+
+  /// No description provided for @clientTripDetailReceiptExportError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível exportar o recibo.'**
+  String get clientTripDetailReceiptExportError;
+
+  /// No description provided for @clientTripDetailReceiptReferenceLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Referência da viagem'**
+  String get clientTripDetailReceiptReferenceLabel;
+
   /// No description provided for @clientTripDetailChargedTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -6134,6 +6152,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Referência'**
   String get identityReferenceLabel;
+
+  /// No description provided for @tripParticipantUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indisponível'**
+  String get tripParticipantUnavailable;
 
   /// No description provided for @tripParticipantsSectionTitle.
   ///

@@ -66,6 +66,7 @@ import '../../features/trips/data/providers/trip_assignment_repository_provider.
 import '../../features/trips/data/providers/trip_id_generator_provider.dart';
 import '../../features/trips/data/providers/trip_route_repository_provider.dart';
 import '../../features/trips/data/providers/trip_repository_provider.dart';
+import '../../features/trips/data/providers/trip_receipt_pdf_share_service_provider.dart';
 import '../../features/trips/data/providers/trip_cancellation_settings_repository_provider.dart';
 import '../../features/trips/data/providers/trip_path_repository_provider.dart';
 import '../../features/trips/data/providers/trip_navigation_repository_provider.dart';
@@ -228,6 +229,9 @@ List<Override> buildProviderOverrides() {
     }),
     tripRouteRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripRouteRepositoryImplementationProvider);
+    }),
+    tripReceiptPdfShareServiceProvider.overrideWith((ref) {
+      return ref.watch(tripReceiptPdfShareServiceImplementationProvider);
     }),
     tripPathRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripPathRepositoryImplementationProvider);

@@ -1,7 +1,7 @@
 import 'dart:developer' as developer;
 
+import '../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../domain/entities/report_csv_share_outcome.dart';
-import '../../domain/entities/share_anchor_bounds.dart';
 import '../../domain/services/report_csv_share_service.dart';
 
 ReportCsvShareService buildReportCsvShareService() {

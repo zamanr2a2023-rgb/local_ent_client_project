@@ -7,6 +7,7 @@ import 'package:local_transport/app/presentation/providers/display_currency_cont
 import 'package:local_transport/core/domain/value_objects/money.dart';
 import 'package:local_transport/features/currency/application/providers/currency_fx_domain_providers.dart';
 import 'package:local_transport/features/currency/domain/entities/currency_fx_snapshot.dart';
+import 'package:local_transport/core/domain/entities/share_anchor_bounds.dart';
 import 'package:local_transport/core/domain/entities/sort_order.dart';
 import 'package:local_transport/core/services/preferences/list_filters_preferences_service.dart';
 import 'package:local_transport/features/admin/presentation/screens/admin_reports_screen.dart';
@@ -21,7 +22,6 @@ import 'package:local_transport/features/reports/domain/entities/report_row.dart
 import 'package:local_transport/features/reports/domain/entities/report_sort.dart';
 import 'package:local_transport/features/reports/domain/entities/report_type.dart';
 import 'package:local_transport/features/reports/domain/entities/reports_status.dart';
-import 'package:local_transport/features/reports/domain/entities/share_anchor_bounds.dart';
 import 'package:local_transport/features/reports/domain/repositories/reports_repository.dart';
 import 'package:local_transport/features/reports/domain/services/report_csv_share_service.dart';
 import 'package:local_transport/features/reports/presentation/providers/reports_export_controller.dart';
