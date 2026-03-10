@@ -21,6 +21,7 @@ import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/services/currency_formatter.dart';
+import '../formatters/admin_tariff_distance_tier_draft_parser.dart';
 import '../formatters/admin_tariff_money_codec.dart';
 import '../formatters/admin_tariff_money_input_formatter.dart';
 import '../models/tariff_time_range_period_draft.dart';
@@ -63,6 +64,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   final DayMinuteOverlapDetector _dayMinuteOverlapDetector =
       const DayMinuteOverlapDetector();
   final AdminTariffMoneyCodec _moneyCodec = const AdminTariffMoneyCodec();
+  final AdminTariffDistanceTierDraftParser _distanceTierDraftParser =
+      const AdminTariffDistanceTierDraftParser();
   final List<TariffTimeRangePeriodDraft> _timeRangePeriods =
       <TariffTimeRangePeriodDraft>[];
   List<DateTime> _holidayDates = <DateTime>[];
@@ -147,6 +150,17 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     if (_tariffCurrency != editingCurrency) {
       _tariffCurrency = editingCurrency;
     }
+    final distanceTierDraftEvaluation = _distanceTierDraftParser.evaluate(
+      tierCount: _distanceTierCount,
+      endKmValues: _distanceTierEndControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      perKmValues: _distanceTierPerKmControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      currency: editingCurrency,
+      locale: _moneyLocaleTag(),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -230,41 +244,48 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     ...List<Widget>.generate(_distanceTierCount, (index) {
-                      final startMeters = _resolveTierStartMeters(index);
-                      final isLastTier = index == _distanceTierCount - 1;
+                      final tierDraft =
+                          distanceTierDraftEvaluation.drafts[index];
+                      final isLastTier = tierDraft.isLastTier;
+                      final isTierLocked = !tierDraft.isUnlocked;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                        child: Container(
-                          padding: const EdgeInsets.all(AppSpacing.s16),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(AppSpacing.s16),
-                            border: Border.all(color: AppColors.border),
+                        child: _DistanceTierCard(
+                          title: l10n.adminTariffsDistanceTierLabel(index + 1),
+                          startLabel: _formatTierStartLabel(
+                            l10n: l10n,
+                            startMeters: tierDraft.startMetersInclusive,
+                            isLastTier: isLastTier,
                           ),
+                          isLocked: isTierLocked,
+                          lockedNote: isTierLocked
+                              ? l10n.adminTariffsDistanceTierLockedNote
+                              : null,
+                          lockedReason: isTierLocked
+                              ? _buildTierBlockingReason(
+                                  l10n: l10n,
+                                  issues: tierDraft.blockingIssues,
+                                )
+                              : null,
+                          blockedSemanticsLabel:
+                              l10n.adminTariffsDistanceTierLockedSemantics,
+                          onLockedTap: isTierLocked
+                              ? () => _handleLockedDistanceTierTap(
+                                  index: index,
+                                  issues: tierDraft.blockingIssues,
+                                )
+                              : null,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                l10n.adminTariffsDistanceTierLabel(index + 1),
-                                style: AppTypography.title,
-                              ),
-                              const SizedBox(height: AppSpacing.s8),
-                              Text(
-                                _formatTierStartLabel(
-                                  l10n: l10n,
-                                  startMeters: startMeters,
-                                  isLastTier: isLastTier,
-                                ),
-                                style: AppTypography.bodySmall,
-                              ),
                               if (!isLastTier) ...[
-                                const SizedBox(height: AppSpacing.s12),
                                 _decimalField(
                                   controller:
                                       _distanceTierEndControllers[index],
                                   label:
                                       l10n.adminTariffsDistanceTierEndKmLabel,
-                                  enabled: true,
+                                  enabled: !isTierLocked,
+                                  onChanged: (_) => setState(() {}),
                                 ),
                               ],
                               const SizedBox(height: AppSpacing.s12),
@@ -273,6 +294,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                                     _distanceTierPerKmControllers[index],
                                 label: l10n.adminTariffsPerKmFeeLabel,
                                 currency: editingCurrency,
+                                enabled: !isTierLocked,
                               ),
                             ],
                           ),
@@ -466,6 +488,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required TextEditingController controller,
     required String label,
     required CurrencyCode? currency,
+    bool enabled = true,
   }) {
     final locale = _moneyLocaleTag();
     final resolvedCurrency = currency ?? CurrencyCode.eur;
@@ -478,6 +501,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       children: [
         TextField(
           controller: controller,
+          enabled: enabled,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: <TextInputFormatter>[
             AdminTariffMoneyInputFormatter(
@@ -487,7 +511,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
             ),
           ],
           decoration: _inputDecoration(label),
-          onChanged: (_) => setState(() {}),
+          onChanged: enabled ? (_) => setState(() {}) : null,
         ),
         if (eurHint != null) ...[
           const SizedBox(height: AppSpacing.s8),
@@ -501,6 +525,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required TextEditingController controller,
     required String label,
     required bool enabled,
+    ValueChanged<String>? onChanged,
   }) {
     return TextField(
       controller: controller,
@@ -510,6 +535,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       ],
       decoration: _inputDecoration(label),
       enabled: enabled,
+      onChanged: enabled ? onChanged : null,
     );
   }
 
@@ -848,7 +874,20 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: resolvedCurrency,
       fieldName: 'penaltyFees.noShow',
     );
-    final distanceTiers = _buildDistanceTiers(currency: resolvedCurrency);
+    final distanceTierDraftEvaluation = _distanceTierDraftParser.evaluate(
+      tierCount: _distanceTierCount,
+      endKmValues: _distanceTierEndControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      perKmValues: _distanceTierPerKmControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      currency: resolvedCurrency,
+      locale: _moneyLocaleTag(),
+    );
+    final distanceTiers = distanceTierDraftEvaluation.buildDistanceTiers(
+      currency: resolvedCurrency,
+    );
 
     if (base == null ||
         perMin == null ||
@@ -1003,6 +1042,80 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       name: 'AdminTariffsScreen',
     );
     ref.read(adminTariffControllerProvider.notifier).saveTariff(tariff);
+  }
+
+  void _handleLockedDistanceTierTap({
+    required int index,
+    required List<AdminTariffDistanceTierFieldIssue> issues,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final reason = _buildTierBlockingReason(l10n: l10n, issues: issues);
+    developer.log(
+      'Tentativa de editar faixa ${index + 1} bloqueada. $reason',
+      name: 'AdminTariffsScreen',
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.adminTariffsDistanceTierBlockedTapError)),
+    );
+  }
+
+  String _buildTierBlockingReason({
+    required AppLocalizations l10n,
+    required List<AdminTariffDistanceTierFieldIssue> issues,
+  }) {
+    if (issues.isEmpty) {
+      return l10n.adminTariffsDistanceTierBlockedMixed(
+        l10n.adminTariffsPerKmFeeLabel,
+      );
+    }
+
+    final sortedIssues = List<AdminTariffDistanceTierFieldIssue>.from(issues)
+      ..sort((left, right) {
+        return _fieldSortOrder(left.field).compareTo(
+          _fieldSortOrder(right.field),
+        );
+      });
+    final fields = sortedIssues
+        .map((issue) => _distanceTierFieldLabel(l10n, issue.field))
+        .toSet()
+        .join(', ');
+    final hasMissing = sortedIssues.any(
+      (issue) => issue.type == AdminTariffDistanceTierFieldIssueType.missing,
+    );
+    final hasInvalid = sortedIssues.any(
+      (issue) => issue.type == AdminTariffDistanceTierFieldIssueType.invalid,
+    );
+
+    if (hasMissing && hasInvalid) {
+      return l10n.adminTariffsDistanceTierBlockedMixed(fields);
+    }
+    if (hasInvalid) {
+      return l10n.adminTariffsDistanceTierBlockedInvalid(fields);
+    }
+    return sortedIssues.length == 1
+        ? l10n.adminTariffsDistanceTierBlockedMissingSingle(fields)
+        : l10n.adminTariffsDistanceTierBlockedMissingMultiple(fields);
+  }
+
+  int _fieldSortOrder(AdminTariffDistanceTierField field) {
+    switch (field) {
+      case AdminTariffDistanceTierField.endKm:
+        return 0;
+      case AdminTariffDistanceTierField.perKm:
+        return 1;
+    }
+  }
+
+  String _distanceTierFieldLabel(
+    AppLocalizations l10n,
+    AdminTariffDistanceTierField field,
+  ) {
+    switch (field) {
+      case AdminTariffDistanceTierField.endKm:
+        return l10n.adminTariffsDistanceTierEndKmLabel;
+      case AdminTariffDistanceTierField.perKm:
+        return l10n.adminTariffsPerKmFeeLabel;
+    }
   }
 
   List<TariffMultiplierRule>? _buildTimeRangeRules() {
@@ -1172,65 +1285,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     return normalized;
   }
 
-  List<TariffDistanceTier>? _buildDistanceTiers({
-    required CurrencyCode currency,
-  }) {
-    if (_distanceTierCount < 1 || _distanceTierCount > _maxDistanceTiers) {
-      return null;
-    }
-    var expectedStartMeters = 0;
-    final tiers = <TariffDistanceTier>[];
-    for (var index = 0; index < _distanceTierCount; index++) {
-      final perKmMinor = _parseMoneyMinor(
-        controller: _distanceTierPerKmControllers[index],
-        currency: currency,
-        fieldName: 'distanceTiers[$index].perKm',
-      );
-      if (perKmMinor == null) {
-        return null;
-      }
-      final isLastTier = index == _distanceTierCount - 1;
-      int? endMetersExclusive;
-      if (!isLastTier) {
-        final endKm = _parseDouble(_distanceTierEndControllers[index].text);
-        if (endKm == null || endKm <= 0) {
-          return null;
-        }
-        endMetersExclusive = (endKm * 1000).round();
-        if (endMetersExclusive <= expectedStartMeters) {
-          return null;
-        }
-      }
-      tiers.add(
-        TariffDistanceTier(
-          startMetersInclusive: expectedStartMeters,
-          endMetersExclusive: endMetersExclusive,
-          perKm: Money(amountMinor: perKmMinor, currency: currency),
-        ),
-      );
-      if (endMetersExclusive != null) {
-        expectedStartMeters = endMetersExclusive;
-      }
-    }
-    return tiers;
-  }
-
-  int _resolveTierStartMeters(int tierIndex) {
-    var startMeters = 0;
-    for (var index = 0; index < tierIndex; index++) {
-      final endKm = _parseDouble(_distanceTierEndControllers[index].text);
-      if (endKm == null || endKm <= 0) {
-        return startMeters;
-      }
-      final endMeters = (endKm * 1000).round();
-      if (endMeters <= startMeters) {
-        return startMeters;
-      }
-      startMeters = endMeters;
-    }
-    return startMeters;
-  }
-
   String _formatTierStartLabel({
     required AppLocalizations l10n,
     required int startMeters,
@@ -1392,6 +1446,98 @@ class _SectionHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.s4),
         Text(description, style: AppTypography.bodySmall),
       ],
+    );
+  }
+}
+
+class _DistanceTierCard extends StatelessWidget {
+  const _DistanceTierCard({
+    required this.title,
+    required this.startLabel,
+    required this.isLocked,
+    required this.lockedNote,
+    required this.lockedReason,
+    required this.blockedSemanticsLabel,
+    required this.onLockedTap,
+    required this.child,
+  });
+
+  final String title;
+  final String startLabel;
+  final bool isLocked;
+  final String? lockedNote;
+  final String? lockedReason;
+  final String blockedSemanticsLabel;
+  final VoidCallback? onLockedTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: AppTypography.title)),
+              if (isLocked)
+                const Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: AppColors.textTertiary,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(startLabel, style: AppTypography.bodySmall),
+          if (isLocked && lockedNote != null) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              lockedNote!,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          if (isLocked && lockedReason != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            Text(
+              lockedReason!,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s12),
+          child,
+        ],
+      ),
+    );
+
+    if (!isLocked) {
+      return content;
+    }
+
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: blockedSemanticsLabel,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onLockedTap,
+          borderRadius: BorderRadius.circular(AppSpacing.s16),
+          child: AbsorbPointer(
+            child: Opacity(opacity: 0.6, child: content),
+          ),
+        ),
+      ),
     );
   }
 }

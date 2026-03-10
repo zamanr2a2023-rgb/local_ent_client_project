@@ -1407,6 +1407,38 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get adminTariffsDistanceTierLockedNote =>
+      'Preencha primeiro a faixa anterior.';
+
+  @override
+  String get adminTariffsDistanceTierLockedSemantics =>
+      'Faixa bloqueada. Preencha primeiro a faixa anterior.';
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingSingle(Object fields) {
+    return 'Falta: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingMultiple(Object fields) {
+    return 'Faltam: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedInvalid(Object fields) {
+    return 'Corrija: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMixed(Object fields) {
+    return 'Complete/corrija: $fields';
+  }
+
+  @override
+  String get adminTariffsDistanceTierBlockedTapError =>
+      'Complete a faixa anterior para continuar.';
+
+  @override
   String get adminTariffsPerKmFeeLabel => 'Preço por km';
 
   @override
@@ -5833,6 +5865,38 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String adminTariffsDistanceTierOpenRange(Object startKm) {
     return 'Faixa aberta a partir de $startKm km';
   }
+
+  @override
+  String get adminTariffsDistanceTierLockedNote =>
+      'Preencha primeiro a faixa anterior.';
+
+  @override
+  String get adminTariffsDistanceTierLockedSemantics =>
+      'Faixa bloqueada. Preencha primeiro a faixa anterior.';
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingSingle(Object fields) {
+    return 'Falta: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingMultiple(Object fields) {
+    return 'Faltam: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedInvalid(Object fields) {
+    return 'Corrija: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMixed(Object fields) {
+    return 'Complete/corrija: $fields';
+  }
+
+  @override
+  String get adminTariffsDistanceTierBlockedTapError =>
+      'Complete a faixa anterior para continuar.';
 
   @override
   String get adminTariffsPerKmFeeLabel => 'Preço por km';

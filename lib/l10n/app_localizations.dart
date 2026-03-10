@@ -2566,6 +2566,48 @@ abstract class AppLocalizations {
   /// **'Faixa aberta a partir de {startKm} km'**
   String adminTariffsDistanceTierOpenRange(Object startKm);
 
+  /// No description provided for @adminTariffsDistanceTierLockedNote.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha primeiro a faixa anterior.'**
+  String get adminTariffsDistanceTierLockedNote;
+
+  /// No description provided for @adminTariffsDistanceTierLockedSemantics.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa bloqueada. Preencha primeiro a faixa anterior.'**
+  String get adminTariffsDistanceTierLockedSemantics;
+
+  /// No description provided for @adminTariffsDistanceTierBlockedMissingSingle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falta: {fields}'**
+  String adminTariffsDistanceTierBlockedMissingSingle(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedMissingMultiple.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faltam: {fields}'**
+  String adminTariffsDistanceTierBlockedMissingMultiple(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedInvalid.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Corrija: {fields}'**
+  String adminTariffsDistanceTierBlockedInvalid(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedMixed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Complete/corrija: {fields}'**
+  String adminTariffsDistanceTierBlockedMixed(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedTapError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Complete a faixa anterior para continuar.'**
+  String get adminTariffsDistanceTierBlockedTapError;
+
   /// No description provided for @adminTariffsPerKmFeeLabel.
   ///
   /// In pt_PT, this message translates to:

@@ -529,6 +529,33 @@
       "startKm": {}
     }
   },
+  "adminTariffsDistanceTierLockedNote": "Preencha primeiro a faixa anterior.",
+  "adminTariffsDistanceTierLockedSemantics": "Faixa bloqueada. Preencha primeiro a faixa anterior.",
+  "adminTariffsDistanceTierBlockedMissingSingle": "Falta: {fields}",
+  "@adminTariffsDistanceTierBlockedMissingSingle": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedMissingMultiple": "Faltam: {fields}",
+  "@adminTariffsDistanceTierBlockedMissingMultiple": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedInvalid": "Corrija: {fields}",
+  "@adminTariffsDistanceTierBlockedInvalid": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedMixed": "Complete/corrija: {fields}",
+  "@adminTariffsDistanceTierBlockedMixed": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedTapError": "Complete a faixa anterior para continuar.",
   "adminTariffsPerKmFeeLabel": "Preço por km",
   "adminTariffsPerMinFeeLabel": "Preço por minuto",
   "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera",
