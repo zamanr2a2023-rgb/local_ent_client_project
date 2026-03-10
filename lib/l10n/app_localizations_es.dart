@@ -3329,7 +3329,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listFiltersResetAction => 'Restablecer filtros';
 
   @override
-  String get listFiltersAdjustAction => 'Ajustar filtros';
+  String get listFiltersAdjustAction => 'Ajustar filtros avanzados';
 
   @override
   String get listFiltersApplyAction => 'Aplicar';
@@ -4044,7 +4044,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientReservationFormCreateTitle => 'Nueva reserva';
 
   @override
-  String get clientReservationFormViewReservationsAction => 'Ver reservas';
+  String get clientReservationFormViewReservationsAction =>
+      'Ver reservas existentes';
 
   @override
   String get clientReservationFormDetailsSection => 'Detalles';
@@ -4295,7 +4296,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get managerHomeModuleLockedNote => 'Bloqueado por el administrador';
 
   @override
-  String get managerHomeLockedModuleDialogTitle => 'Módulo bloqueado';
+  String get managerHomeLockedModuleDialogTitle => 'Acceso bloqueado';
 
   @override
   String get managerHomeLockedModuleDialogMessage =>

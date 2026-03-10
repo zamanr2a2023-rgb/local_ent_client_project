@@ -1535,7 +1535,7 @@
   "clientReservationsEmptyDescription": "Schedule a trip to plan your day.",
   "clientReservationFormEditTitle": "Edit reservation",
   "clientReservationFormCreateTitle": "New reservation",
-  "clientReservationFormViewReservationsAction": "Ver reservas",
+  "clientReservationFormViewReservationsAction": "View reservations",
   "clientReservationFormDetailsSection": "Details",
   "clientReservationFormDateTimeLabel": "Date and time",
   "clientReservationFormPickupPlaceholder": "Select pickup",

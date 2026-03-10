@@ -4022,7 +4022,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clientReservationFormCreateTitle => 'New reservation';
 
   @override
-  String get clientReservationFormViewReservationsAction => 'Ver reservas';
+  String get clientReservationFormViewReservationsAction => 'View reservations';
 
   @override
   String get clientReservationFormDetailsSection => 'Details';
