@@ -906,6 +906,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get driverActiveTripRouteLabel => 'Rota até à recolha';
 
   @override
+  String get driverActiveTripRouteToDestinationLabel => 'Rota até ao destino';
+
+  @override
   String get driverActiveTripRouteLoading => 'A calcular rota...';
 
   @override
@@ -997,6 +1000,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get driverActiveTripMapMissingKey => 'Ative o mapa para ver a rota.';
+
+  @override
+  String get driverActiveTripCenterMap => 'Centrar mapa';
 
   @override
   String get driverActiveTripPickupMarker => 'Recolha';
@@ -5324,6 +5330,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get driverActiveTripRouteLabel => 'Rota até à recolha';
 
   @override
+  String get driverActiveTripRouteToDestinationLabel => 'Rota até ao destino';
+
+  @override
   String get driverActiveTripRouteLoading => 'A calcular rota...';
 
   @override
@@ -5415,6 +5424,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get driverActiveTripMapMissingKey => 'Ative o mapa para ver a rota.';
+
+  @override
+  String get driverActiveTripCenterMap => 'Centrar mapa';
 
   @override
   String get driverActiveTripPickupMarker => 'Recolha';

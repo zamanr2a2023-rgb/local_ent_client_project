@@ -31,6 +31,10 @@
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
 - No ecrã dedicado do motorista (`/driver/trip/current`), o dispositivo mantém-se acordado enquanto a fase for `inProgress` ou `postTripPendingPayment`; ao sair do ecrã ou ao entrar em estado finalizado, o wakelock é removido.
+- No mapa da viagem ativa do motorista, a câmara arranca em modo automático por contexto:
+  - antes do início da viagem, enquadra a rota para a recolha;
+  - ao entrar em `inTrip`, faz um enquadramento único para a rota até ao destino.
+- Depois de o motorista mover ou ampliar o mapa manualmente, a app deixa de recentrar em updates normais de localização/rota até o utilizador tocar em `Centrar mapa`.
 - No `driverHome`, o atalho `Eventos do dia` mostra badge vermelha sem número quando existirem eventos/reservas pendentes de hoje (`scheduledAt >= now`).
 - Esta interpretação é de domínio e não altera transições do state machine backend.
 

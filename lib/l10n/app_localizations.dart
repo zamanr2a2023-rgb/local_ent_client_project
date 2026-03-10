@@ -1660,6 +1660,12 @@ abstract class AppLocalizations {
   /// **'Rota até à recolha'**
   String get driverActiveTripRouteLabel;
 
+  /// No description provided for @driverActiveTripRouteToDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Rota até ao destino'**
+  String get driverActiveTripRouteToDestinationLabel;
+
   /// No description provided for @driverActiveTripRouteLoading.
   ///
   /// In pt_PT, this message translates to:
@@ -1827,6 +1833,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Ative o mapa para ver a rota.'**
   String get driverActiveTripMapMissingKey;
+
+  /// No description provided for @driverActiveTripCenterMap.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Centrar mapa'**
+  String get driverActiveTripCenterMap;
 
   /// No description provided for @driverActiveTripPickupMarker.
   ///
