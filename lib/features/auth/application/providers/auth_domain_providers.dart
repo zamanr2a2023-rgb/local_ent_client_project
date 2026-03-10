@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/change_password.dart';
+import '../../domain/usecases/get_current_user_email.dart';
 import '../../domain/usecases/get_current_user_id.dart';
 import '../../domain/usecases/get_auth_status.dart';
 import '../../domain/usecases/get_manager_permissions.dart';
@@ -34,6 +35,10 @@ final getProfileRoleProvider = Provider<GetProfileRole>((ref) {
 
 final getCurrentUserIdProvider = Provider<GetCurrentUserId>((ref) {
   return GetCurrentUserId(ref.watch(authRepositoryProvider));
+});
+
+final getCurrentUserEmailProvider = Provider<GetCurrentUserEmail>((ref) {
+  return GetCurrentUserEmail(ref.watch(authRepositoryProvider));
 });
 
 final getManagerPermissionsProvider = Provider<GetManagerPermissions>((ref) {

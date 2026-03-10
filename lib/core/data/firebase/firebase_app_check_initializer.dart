@@ -12,6 +12,13 @@ class FirebaseAppCheckInitializer {
       return;
     }
     try {
+      if (kDebugMode) {
+        debugPrint(
+          'FirebaseAppCheckInitializer: Debug provider ativo. '
+          'Regista o token emitido na consola em Firebase Console > App Check > Manage debug tokens '
+          'antes de testar forgot password ou outros callables protegidos.',
+        );
+      }
       await FirebaseAppCheck.instance.activate(
         androidProvider: kDebugMode
             ? AndroidProvider.debug
@@ -20,7 +27,11 @@ class FirebaseAppCheckInitializer {
             ? AppleProvider.debug
             : AppleProvider.appAttestWithDeviceCheckFallback,
       );
-      debugPrint('FirebaseAppCheckInitializer: App Check ativado.');
+      debugPrint(
+        kDebugMode
+            ? 'FirebaseAppCheckInitializer: App Check debug provider ativado.'
+            : 'FirebaseAppCheckInitializer: App Check ativado.',
+      );
     } catch (error, stackTrace) {
       debugPrint('CRITICAL: falha ao ativar App Check: $error');
       debugPrintStack(stackTrace: stackTrace);

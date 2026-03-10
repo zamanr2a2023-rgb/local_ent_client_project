@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transport_type.dart';
+import '../mappers/transport_type_copy_presenter.dart';
 import '../providers/transport_step_provider.dart';
 import '../../../../app/ui/components/app_button.dart';
 
@@ -19,6 +21,9 @@ class TransportTypeSelectionView extends StatelessWidget {
     super.key,
   });
 
+  static const TransportTypeCopyPresenter _copyPresenter =
+      TransportTypeCopyPresenter();
+
   final TransportStepState state;
   final bool canProceed;
   final ValueChanged<TransportType> onSelect;
@@ -29,9 +34,11 @@ class TransportTypeSelectionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final numberFormat = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
     );
+    final errorMessage = _copyPresenter.errorMessage(l10n, state.failure);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
       child: state.isLoading
@@ -48,10 +55,10 @@ class TransportTypeSelectionView extends StatelessWidget {
                   description,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                if (state.errorMessage != null) ...<Widget>[
+                if (errorMessage != null) ...<Widget>[
                   const SizedBox(height: AppSpacing.s12),
                   Text(
-                    state.errorMessage!,
+                    errorMessage,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -72,6 +79,10 @@ class TransportTypeSelectionView extends StatelessWidget {
                             );
                             return _TransportTypeCard(
                               type: type,
+                              description: _copyPresenter.description(
+                                l10n,
+                                type,
+                              ),
                               multiplierText: multiplierText,
                               isSelected: state.selectedType?.id == type.id,
                               onTap: () => onSelect(type),
@@ -93,12 +104,14 @@ class TransportTypeSelectionView extends StatelessWidget {
 class _TransportTypeCard extends StatelessWidget {
   const _TransportTypeCard({
     required this.type,
+    required this.description,
     required this.multiplierText,
     required this.isSelected,
     required this.onTap,
   });
 
   final TransportType type;
+  final String description;
   final String multiplierText;
   final bool isSelected;
   final VoidCallback onTap;
@@ -151,7 +164,7 @@ class _TransportTypeCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                type.description,
+                description,
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: subtitleColor),
@@ -168,9 +181,12 @@ class _EmptyTransportState extends StatelessWidget {
   const _EmptyTransportState({required this.fallbackType});
 
   final TransportType? fallbackType;
+  static const TransportTypeCopyPresenter _copyPresenter =
+      TransportTypeCopyPresenter();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -182,15 +198,13 @@ class _EmptyTransportState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s16),
           Text(
-            'Ainda não há tipos disponíveis.',
+            l10n.transportTypeEmptyTitle,
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
-            fallbackType == null
-                ? 'Vamos continuar com o modo standard.'
-                : 'Vamos continuar com ${fallbackType!.name}.',
+            _copyPresenter.emptyDescription(l10n, fallbackType),
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),

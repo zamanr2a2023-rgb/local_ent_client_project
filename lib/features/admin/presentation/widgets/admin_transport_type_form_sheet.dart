@@ -10,6 +10,9 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
+import '../../domain/entities/admin_transport_type.dart';
+
+enum AdminTransportTypeFormMode { create, edit }
 
 class AdminTransportTypeFormPayload {
   final String id;
@@ -27,12 +30,16 @@ class AdminTransportTypeFormPayload {
 
 class AdminTransportTypeFormSheet extends StatefulWidget {
   const AdminTransportTypeFormSheet({
+    required this.mode,
     required this.onSubmit,
     required this.isSubmitting,
     required this.errorMessage,
+    this.transportType,
     super.key,
   });
 
+  final AdminTransportTypeFormMode mode;
+  final AdminTransportType? transportType;
   final Future<bool> Function(AdminTransportTypeFormPayload payload) onSubmit;
   final bool isSubmitting;
   final String? errorMessage;
@@ -61,10 +68,17 @@ class _AdminTransportTypeFormSheetState
   @override
   void initState() {
     super.initState();
-    _idController = TextEditingController();
-    _nameController = TextEditingController();
-    _descriptionController = TextEditingController();
-    _multiplierController = TextEditingController(text: '1.0');
+    final transportType = widget.transportType;
+    _idController = TextEditingController(text: transportType?.id ?? '');
+    _nameController = TextEditingController(text: transportType?.name ?? '');
+    _descriptionController = TextEditingController(
+      text: transportType?.description ?? '',
+    );
+    _multiplierController = TextEditingController(
+      text: transportType == null
+          ? '1.0'
+          : transportType.multiplier.toStringAsFixed(2),
+    );
     _idFocusNode = FocusNode();
     _nameFocusNode = FocusNode();
     _descriptionFocusNode = FocusNode();
@@ -106,6 +120,7 @@ class _AdminTransportTypeFormSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isCreate = widget.mode == AdminTransportTypeFormMode.create;
     final rawBottomInset = MediaQuery.of(context).viewInsets.bottom;
     final safeBottomInset = rawBottomInset.isFinite && rawBottomInset > 0
         ? rawBottomInset
@@ -131,7 +146,9 @@ class _AdminTransportTypeFormSheetState
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.adminTransportTypesCreateTitle,
+                        isCreate
+                            ? l10n.adminTransportTypesCreateTitle
+                            : l10n.adminTransportTypesEditTitle,
                         style: AppTypography.headline,
                       ),
                     ),
@@ -148,6 +165,7 @@ class _AdminTransportTypeFormSheetState
                   key: _idFieldKey,
                   focusNode: _idFocusNode,
                   controller: _idController,
+                  enabled: isCreate,
                   decoration: _inputDecoration(
                     l10n.adminTransportTypesIdLabel,
                   ),
@@ -163,7 +181,7 @@ class _AdminTransportTypeFormSheetState
                       trim: true,
                     ),
                   ]),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: isCreate ? (_) => setState(() {}) : null,
                 ),
                 const SizedBox(height: AppSpacing.s12),
                 TextFormField(
@@ -242,7 +260,9 @@ class _AdminTransportTypeFormSheetState
                 ],
                 const SizedBox(height: AppSpacing.s16),
                 AppPrimaryButton(
-                  label: l10n.adminTransportTypesCreateAction,
+                  label: isCreate
+                      ? l10n.adminTransportTypesCreateAction
+                      : l10n.adminTransportTypesEditAction,
                   onPressed: widget.isSubmitting || !_canSubmit()
                       ? null
                       : _handleSubmit,
@@ -264,7 +284,8 @@ class _AdminTransportTypeFormSheetState
       context: context,
       formKey: _formKey,
       orderedTargets: <FormFieldFocusTarget>[
-        FormFieldFocusTarget(fieldKey: _idFieldKey, focusNode: _idFocusNode),
+        if (widget.mode == AdminTransportTypeFormMode.create)
+          FormFieldFocusTarget(fieldKey: _idFieldKey, focusNode: _idFocusNode),
         FormFieldFocusTarget(
           fieldKey: _nameFieldKey,
           focusNode: _nameFocusNode,

@@ -12,6 +12,8 @@ abstract class AuthRepository {
 
   String? currentUserId();
 
+  String? currentUserEmail();
+
   Future<void> signInWithEmailPassword({
     required String email,
     required String password,

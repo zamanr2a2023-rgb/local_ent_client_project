@@ -24,6 +24,19 @@ class ReportsFilterState {
   final ReportSortBy sortBy;
   final SortOrder sortOrder;
 
+  bool get hasActiveFilters {
+    final defaultStart = DateTime.now().subtract(const Duration(days: 30));
+    final defaultEnd = DateTime.now();
+    return type != ReportType.client ||
+        !DateUtils.isSameDay(dateRange.start, defaultStart) ||
+        !DateUtils.isSameDay(dateRange.end, defaultEnd) ||
+        debtFilter != ReportDebtFilter.all ||
+        driverSearchText.trim().isNotEmpty ||
+        vehicleSearchText.trim().isNotEmpty ||
+        sortBy != ReportSortBy.totalCost ||
+        sortOrder != SortOrder.descending;
+  }
+
   ReportsFilterState copyWith({
     ReportType? type,
     DateTimeRange? dateRange,

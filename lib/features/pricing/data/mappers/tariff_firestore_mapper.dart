@@ -139,6 +139,8 @@ class TariffFirestoreMapper {
       'distanceTiers': _distanceTiersToJson(distanceTiers),
       'penaltyFees': _penaltyFeesToJson(tariff.penaltyFees),
       'multiplierRules': _multiplierRulesToJson(tariff.multiplierRules),
+      if (tariff.createdAt != null)
+        'createdAt': Timestamp.fromDate(tariff.createdAt!),
       'updatedAt': FieldValue.serverTimestamp(),
     };
   }

@@ -7,7 +7,6 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/rating_stars.dart';
-import '../../../../core/domain/services/short_reference_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/driver_ratings_summary.dart';
 import '../providers/driver_ratings_provider.dart';
@@ -17,12 +16,14 @@ class DriverRatingsSheet extends ConsumerWidget {
     super.key,
     required this.driverId,
     required this.driverName,
+    required this.onRatingTap,
     this.driverPhotoUrl,
   });
 
   final String driverId;
   final String driverName;
   final String? driverPhotoUrl;
+  final ValueChanged<String> onRatingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -63,7 +64,8 @@ class DriverRatingsSheet extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.s16),
           summaryAsync.when(
-            data: (summary) => _RatingsContent(summary: summary),
+            data: (summary) =>
+                _RatingsContent(summary: summary, onRatingTap: onRatingTap),
             loading: () => Row(
               children: [
                 const SizedBox(
@@ -90,12 +92,13 @@ class DriverRatingsSheet extends ConsumerWidget {
 }
 
 class _RatingsContent extends StatelessWidget {
-  const _RatingsContent({required this.summary});
-
-  static const ShortReferenceFormatter _shortReferenceFormatter =
-      ShortReferenceFormatter();
+  const _RatingsContent({
+    required this.summary,
+    required this.onRatingTap,
+  });
 
   final DriverRatingsSummary summary;
+  final ValueChanged<String> onRatingTap;
 
   @override
   Widget build(BuildContext context) {
@@ -133,55 +136,75 @@ class _RatingsContent extends StatelessWidget {
           final date = rating.tripDate;
           final dateLabel = date == null
               ? l10n.adminDriverRatingsDateUnavailable
-              : DateFormat.yMMMMd(locale).format(date);
-          final tripReference = _shortReferenceFormatter.format(rating.tripId);
+              : '${DateFormat.yMMMMd(locale).format(date)} · ${DateFormat.Hm(locale).format(date)}';
           final clientName = rating.clientName?.trim();
           final resolvedClientName = (clientName?.isNotEmpty ?? false)
               ? clientName!
               : l10n.adminDriverRatingsClientUnknown;
-          return Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: AppSpacing.s12),
-            padding: const EdgeInsets.all(AppSpacing.s16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
+          return Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.s12),
+            child: InkWell(
               borderRadius: BorderRadius.circular(AppSpacing.s12),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              onTap: () => onRatingTap(rating.tripId),
+              child: Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: AppSpacing.s12),
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppSpacing.s12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    RatingStars(rating: rating.rating.stars, size: 18),
-                    Text(
-                      dateLabel,
-                      style: AppTypography.caption,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: RatingStars(
+                            rating: rating.rating.stars,
+                            size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                        Flexible(
+                          child: Text(
+                            dateLabel,
+                            style: AppTypography.caption,
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.s8),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            l10n.adminDriverRatingsClient(resolvedClientName),
+                            style: AppTypography.bodySmall,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
+                      ],
+                    ),
+                    if (rating.rating.feedback != null &&
+                        rating.rating.feedback!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.s8),
+                      Text(
+                        rating.rating.feedback!.trim(),
+                        style: AppTypography.caption,
+                      ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: AppSpacing.s8),
-                Text(
-                  l10n.adminDriverRatingsClient(resolvedClientName),
-                  style: AppTypography.bodySmall,
-                ),
-                if (tripReference.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.s4),
-                  Text(
-                    '${l10n.identityReferenceLabel} $tripReference',
-                    style: AppTypography.caption,
-                  ),
-                ],
-                if (rating.rating.feedback != null &&
-                    rating.rating.feedback!.trim().isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.s8),
-                  Text(
-                    rating.rating.feedback!.trim(),
-                    style: AppTypography.bodySmall,
-                  ),
-                ],
-              ],
+              ),
             ),
           );
         }),

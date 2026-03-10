@@ -6,13 +6,12 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
-import '../../../../app/ui/components/technical_details/technical_details_section.dart';
-import '../../../../core/presentation/formatters/display_identity_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_payment_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_timeline_entry.dart';
+import '../../../trips/presentation/formatters/trip_detail_participant_identity_formatter.dart';
 import '../providers/driver_trip_detail_provider.dart';
 
 class DriverTripDetailScreen extends ConsumerWidget {
@@ -74,8 +73,6 @@ class DriverTripDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.s16),
               _TimelineCard(timeline: data.timeline),
-              const SizedBox(height: AppSpacing.s16),
-              _TripTechnicalDetailsCard(trip: data.trip),
             ],
           );
         },
@@ -161,8 +158,8 @@ class _TripSummaryCard extends StatelessWidget {
 class _TripParticipantsCard extends StatelessWidget {
   const _TripParticipantsCard({required this.trip});
 
-  static const DisplayIdentityFormatter _identityFormatter =
-      DisplayIdentityFormatter();
+  static const TripDetailParticipantIdentityFormatter _identityFormatter =
+      TripDetailParticipantIdentityFormatter();
 
   final Trip trip;
 
@@ -173,20 +170,17 @@ class _TripParticipantsCard extends StatelessWidget {
       displayName: trip.clientSupport?.displayName,
       fullName: trip.participants.clientSummary?.displayName,
       phone: trip.clientSupport?.phone,
-      id: trip.participants.clientId,
-      referenceLabel: l10n.identityReferenceLabel,
+      unavailableLabel: l10n.tripParticipantUnavailable,
       logContext: 'DriverTripDetailScreen',
     );
     final driverIdentity = _identityFormatter.person(
       displayName: trip.participants.driverSummary?.displayName,
-      id: trip.participants.driverId,
-      referenceLabel: l10n.identityReferenceLabel,
+      unavailableLabel: l10n.tripParticipantUnavailable,
       logContext: 'DriverTripDetailScreen',
     );
     final vehicleIdentity = _identityFormatter.vehicle(
       plate: trip.participants.vehicleSummary?.plate,
-      id: trip.participants.vehicleId,
-      referenceLabel: l10n.identityReferenceLabel,
+      unavailableLabel: l10n.tripParticipantUnavailable,
       logContext: 'DriverTripDetailScreen',
     );
     return _CardContainer(
@@ -247,40 +241,6 @@ class _ParticipantInfoRow extends StatelessWidget {
             ),
           ),
         ],
-      ],
-    );
-  }
-}
-
-class _TripTechnicalDetailsCard extends StatelessWidget {
-  const _TripTechnicalDetailsCard({required this.trip});
-
-  final Trip trip;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return TechnicalDetailsSection(
-      title: l10n.technicalDetailsTitle,
-      copyTooltip: l10n.technicalDetailsCopyTooltip,
-      copiedMessage: l10n.technicalDetailsCopiedMessage,
-      items: <TechnicalDetailItem>[
-        TechnicalDetailItem(
-          label: l10n.technicalDetailsTripIdLabel,
-          value: trip.id,
-        ),
-        TechnicalDetailItem(
-          label: l10n.technicalDetailsClientIdLabel,
-          value: trip.participants.clientId,
-        ),
-        TechnicalDetailItem(
-          label: l10n.technicalDetailsDriverIdLabel,
-          value: trip.participants.driverId ?? '',
-        ),
-        TechnicalDetailItem(
-          label: l10n.technicalDetailsVehicleIdLabel,
-          value: trip.participants.vehicleId ?? '',
-        ),
       ],
     );
   }

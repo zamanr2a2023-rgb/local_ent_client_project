@@ -16,6 +16,12 @@ import '../../../trips/domain/exceptions/reservation_fetch_exceptions.dart';
 import '../../../trips/domain/usecases/build_reservation_overview.dart';
 import '../../../trips/domain/usecases/get_client_reservations.dart';
 
+enum ReservationOverviewFailure {
+  missingClient,
+  accessDenied,
+  loadFailed,
+}
+
 class ReservationOverviewState {
   const ReservationOverviewState({
     required this.isLoading,
@@ -27,7 +33,7 @@ class ReservationOverviewState {
     required this.weekday,
     required this.sortOrder,
     required this.searchQuery,
-    required this.errorMessage,
+    required this.failure,
   });
 
   final bool isLoading;
@@ -39,7 +45,7 @@ class ReservationOverviewState {
   final int? weekday;
   final SortOrder sortOrder;
   final String searchQuery;
-  final String? errorMessage;
+  final ReservationOverviewFailure? failure;
 
   bool get hasActiveFilters {
     return scope != ClientReservationScopeFilter.all ||
@@ -60,7 +66,7 @@ class ReservationOverviewState {
     int? weekday,
     SortOrder? sortOrder,
     String? searchQuery,
-    String? errorMessage,
+    ReservationOverviewFailure? failure,
     bool clearStatus = false,
     bool clearDateRange = false,
     bool clearWeekday = false,
@@ -75,7 +81,7 @@ class ReservationOverviewState {
       weekday: clearWeekday ? null : weekday ?? this.weekday,
       sortOrder: sortOrder ?? this.sortOrder,
       searchQuery: searchQuery ?? this.searchQuery,
-      errorMessage: errorMessage,
+      failure: failure,
     );
   }
 }
@@ -98,7 +104,7 @@ class ReservationOverviewController
           weekday: null,
           sortOrder: SortOrder.ascending,
           searchQuery: '',
-          errorMessage: null,
+          failure: null,
         ),
       );
 
@@ -123,12 +129,10 @@ class ReservationOverviewController
         'Cliente autenticado indisponível para reservas.',
         name: 'ReservationOverviewController',
       );
-      state = state.copyWith(
-        errorMessage: 'Não foi possível obter o cliente autenticado.',
-      );
+      state = state.copyWith(failure: ReservationOverviewFailure.missingClient);
       return;
     }
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = state.copyWith(isLoading: true, failure: null);
     developer.log(
       'A carregar reservas do cliente com filtros.',
       name: 'ReservationOverviewController',
@@ -156,22 +160,22 @@ class ReservationOverviewController
         name: 'ReservationOverviewController',
         stackTrace: stackTrace,
       );
-      final message = switch (error) {
+      final failure = switch (error) {
         ReservationAccessDeniedException() =>
-          'Não tem permissões para ver as reservas. Contacte o suporte.',
+          ReservationOverviewFailure.accessDenied,
         ReservationFetchFailedException() =>
-          'Não foi possível carregar as reservas.',
-        _ => 'Não foi possível carregar as reservas.',
+          ReservationOverviewFailure.loadFailed,
+        _ => ReservationOverviewFailure.loadFailed,
       };
       state = state.copyWith(
         isLoading: false,
-        errorMessage: message,
+        failure: failure,
       );
     }
   }
 
   Future<void> updateScope(ClientReservationScopeFilter scope) async {
-    state = state.copyWith(scope: scope, errorMessage: null);
+    state = state.copyWith(scope: scope, failure: null);
     await _persistFilters();
     await load();
   }
@@ -180,20 +184,20 @@ class ReservationOverviewController
     state = state.copyWith(
       status: status,
       clearStatus: status == null,
-      errorMessage: null,
+      failure: null,
     );
     await _persistFilters();
     await load();
   }
 
   Future<void> updateDateRange(TripDateRange? range) async {
-    state = state.copyWith(dateRange: range, errorMessage: null);
+    state = state.copyWith(dateRange: range, failure: null);
     await _persistFilters();
     await load();
   }
 
   Future<void> clearDateRange() async {
-    state = state.copyWith(clearDateRange: true, errorMessage: null);
+    state = state.copyWith(clearDateRange: true, failure: null);
     await _persistFilters();
     await load();
   }
@@ -202,7 +206,7 @@ class ReservationOverviewController
     state = state.copyWith(
       weekday: weekday,
       clearWeekday: weekday == null,
-      errorMessage: null,
+      failure: null,
     );
     await _persistFilters();
     await load();
@@ -220,7 +224,7 @@ class ReservationOverviewController
       clearDateRange: dateRange == null,
       weekday: weekday,
       clearWeekday: weekday == null,
-      errorMessage: null,
+      failure: null,
     );
     await _persistFilters();
     await load();
@@ -230,13 +234,13 @@ class ReservationOverviewController
     if (sortOrder == state.sortOrder) {
       return;
     }
-    state = state.copyWith(sortOrder: sortOrder, errorMessage: null);
+    state = state.copyWith(sortOrder: sortOrder, failure: null);
     await _persistFilters();
     await load();
   }
 
   Future<void> updateSearchQuery(String query) async {
-    state = state.copyWith(searchQuery: query, errorMessage: null);
+    state = state.copyWith(searchQuery: query, failure: null);
     await _persistFilters();
     _applyLocalFilters(upcoming: _lastUpcoming, past: _lastPast);
   }
@@ -249,7 +253,7 @@ class ReservationOverviewController
       clearWeekday: true,
       sortOrder: SortOrder.ascending,
       searchQuery: '',
-      errorMessage: null,
+      failure: null,
     );
     await _preferencesService.clear(_prefsScope);
     await load();
@@ -280,7 +284,7 @@ class ReservationOverviewController
       isLoading: false,
       upcoming: scopedUpcoming,
       past: scopedPast,
-      errorMessage: null,
+      failure: null,
     );
   }
 
@@ -358,7 +362,7 @@ class ReservationOverviewController
       searchQuery: searchQuery,
       weekday: weekday,
       dateRange: dateRange,
-      errorMessage: null,
+      failure: null,
     );
   }
 

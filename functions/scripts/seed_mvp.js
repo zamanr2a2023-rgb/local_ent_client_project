@@ -288,14 +288,18 @@ async function upsertPricingDefaults() {
         perKm: toMoney(120),
         perMinute: toMoney(30),
         perWaitMinute: toMoney(10),
+        extensionPerMinute: toMoney(30),
+        distanceTiers: [
+          {
+            startMetersInclusive: 0,
+            perKm: toMoney(120),
+          },
+        ],
         penaltyFees: {
           lateCancellation: toMoney(0),
           noShow: toMoney(0),
         },
         multiplierRules: [],
-        multipliers: {
-          holiday: 1.5,
-        },
         createdAt,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },

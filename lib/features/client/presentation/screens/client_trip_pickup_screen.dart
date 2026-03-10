@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../domain/entities/place_details.dart';
+import '../mappers/place_step_failure_presenter.dart';
 import '../providers/pickup_step_provider.dart';
 import '../providers/trip_draft_provider.dart';
 import '../widgets/place_selection_view.dart';
@@ -23,6 +24,8 @@ class ClientTripPickupScreen extends ConsumerStatefulWidget {
 
 class _ClientTripPickupScreenState
     extends ConsumerState<ClientTripPickupScreen> {
+  static const PlaceStepFailurePresenter _failurePresenter =
+      PlaceStepFailurePresenter();
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
   GoogleMapController? _mapController;
@@ -121,10 +124,11 @@ class _ClientTripPickupScreenState
         onSuggestionSelected: (suggestion) {
           ref.read(pickupStepProvider.notifier).selectSuggestion(suggestion);
         },
-        errorMessage: state.isPermissionDenied ? null : state.errorMessage,
-        permissionMessage: state.isPermissionDenied
-            ? state.errorMessage ?? l10n.clientTripLocationPermissionDenied
-            : null,
+        errorMessage: _failurePresenter.pickupErrorMessage(l10n, state.failure),
+        permissionMessage: _failurePresenter.pickupPermissionMessage(
+          l10n,
+          state.failure,
+        ),
         onRetry: _retryCurrentLocation,
         onOpenSettings: _openSettings,
       );

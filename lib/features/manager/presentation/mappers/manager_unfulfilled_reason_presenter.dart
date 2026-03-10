@@ -1,3 +1,5 @@
+import '../../../../l10n/app_localizations.dart';
+
 class ManagerUnfulfilledReasonPresentation {
   const ManagerUnfulfilledReasonPresentation({
     required this.label,
@@ -21,11 +23,14 @@ class ManagerUnfulfilledReasonPresenter {
     r'^no_available_drivers_near_pickup_within_(\d+)km$',
   );
 
-  ManagerUnfulfilledReasonPresentation present(String? reasonCode) {
+  ManagerUnfulfilledReasonPresentation present(
+    AppLocalizations l10n,
+    String? reasonCode,
+  ) {
     final normalizedCode = reasonCode?.trim();
     if (normalizedCode == null || normalizedCode.isEmpty) {
-      return const ManagerUnfulfilledReasonPresentation(
-        label: 'Indisponível.',
+      return ManagerUnfulfilledReasonPresentation(
+        label: l10n.managerTripUnfulfilledReasonUnavailable,
         technicalCode: null,
       );
     }
@@ -36,7 +41,7 @@ class ManagerUnfulfilledReasonPresenter {
     if (noLocationsMatch != null) {
       final km = noLocationsMatch.group(1);
       return ManagerUnfulfilledReasonPresentation(
-        label: 'Sem localizações de motoristas num raio de $km km.',
+        label: l10n.managerTripUnfulfilledNoLocationsWithinKm(km!),
         technicalCode: normalizedCode,
       );
     }
@@ -46,31 +51,29 @@ class ManagerUnfulfilledReasonPresenter {
     if (noAvailableNearPickupMatch != null) {
       final km = noAvailableNearPickupMatch.group(1);
       return ManagerUnfulfilledReasonPresentation(
-        label:
-            'Sem motoristas disponíveis perto da recolha num raio de $km km.',
+        label: l10n.managerTripUnfulfilledNoAvailableNearPickupWithinKm(km!),
         technicalCode: normalizedCode,
       );
     }
 
     final mappedLabel = switch (normalizedCode) {
-      'pickup_missing' => 'Ponto de recolha inválido ou em falta.',
-      'destination_missing' => 'Destino inválido ou em falta.',
+      'pickup_missing' => l10n.managerTripUnfulfilledPickupMissing,
+      'destination_missing' => l10n.managerTripUnfulfilledDestinationMissing,
       'no_available_drivers_status' =>
-        'Não existem motoristas disponíveis neste momento.',
+        l10n.managerTripUnfulfilledNoAvailableDriversStatus,
       'no_vehicle_assignment_for_nearby_drivers' =>
-        'Os motoristas próximos não têm viatura atribuída.',
-      'nearby_drivers_busy' => 'Os motoristas próximos estão ocupados.',
+        l10n.managerTripUnfulfilledNoVehicleAssignmentForNearbyDrivers,
+      'nearby_drivers_busy' => l10n.managerTripUnfulfilledNearbyDriversBusy,
       'nearby_drivers_with_reservation_conflict' =>
-        'Os motoristas próximos têm conflito com reservas.',
+        l10n.managerTripUnfulfilledNearbyDriversReservationConflict,
       'nearby_drivers_reserved_in_batch' =>
-        'Os motoristas próximos ficaram reservados noutra atribuição.',
+        l10n.managerTripUnfulfilledNearbyDriversReservedInBatch,
       'no_assignable_driver_vehicle_candidate' =>
-        'Não foi possível atribuir motorista e viatura elegíveis.',
+        l10n.managerTripUnfulfilledNoAssignableCandidate,
       'no_eligible_driver_candidates' =>
-        'Não foram encontrados candidatos elegíveis para atribuição.',
-      'driver_timeout' =>
-        'O motorista atribuído não aceitou dentro do tempo limite.',
-      _ => 'Sem motorista disponível (motivo operacional não mapeado).',
+        l10n.managerTripUnfulfilledNoEligibleCandidates,
+      'driver_timeout' => l10n.managerTripUnfulfilledDriverTimeout,
+      _ => l10n.managerTripUnfulfilledReasonUnknown,
     };
 
     return ManagerUnfulfilledReasonPresentation(

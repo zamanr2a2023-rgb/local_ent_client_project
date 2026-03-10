@@ -81,7 +81,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientHomeBody =>
-      'Aqui encontrará as próximas viagens e o estado das reservas.';
+      'Aqui encontrará a sua viagem atual, o saldo e os atalhos principais.';
 
   @override
   String clientDashboardGreeting(Object clientName) {
@@ -111,32 +111,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientDashboardPrimaryCta => 'Para onde?';
 
   @override
-  String get clientDashboardTripsCta => 'As minhas viagens';
+  String get clientDashboardTripsCta => 'Minhas viagens';
 
   @override
-  String get clientDashboardReservationsCta => 'Reservas';
-
-  @override
-  String get clientDashboardFavoritesTitle => 'Destinos rápidos';
-
-  @override
-  String get clientDashboardFavoriteHome => 'Casa';
-
-  @override
-  String get clientDashboardFavoriteWork => 'Trabalho';
-
-  @override
-  String get clientDashboardFavoriteAirport => 'Aeroporto';
-
-  @override
-  String get clientDashboardFavoriteAdd => 'Adicionar';
-
-  @override
-  String get clientDashboardScheduleTitle => 'Agendar para amanhã';
-
-  @override
-  String get clientDashboardScheduleDescription =>
-      'Reserva uma viagem com antecedência.';
+  String get clientDashboardScheduleTitle => 'Reservar viagem';
 
   @override
   String get clientDashboardDebtWarningTitle => 'Limite de dívida atingido';
@@ -158,63 +136,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientDashboardCurrentTripDestinationLabel => 'Destino';
 
   @override
-  String get clientDashboardCurrentTripStatusRequested => 'Pedido criado';
+  String get clientDashboardCurrentTripStatusRequested => 'Solicitud creada';
 
   @override
   String get clientDashboardCurrentTripStatusDriverAssigned =>
-      'Motorista atribuído';
+      'Conductor asignado';
 
   @override
   String get clientDashboardCurrentTripStatusDriverAccepted =>
-      'Motorista aceitou';
+      'Conductor aceptó';
 
   @override
   String get clientDashboardCurrentTripStatusDriverDeclined =>
-      'Motorista recusou';
+      'Conductor rechazó';
 
   @override
   String get clientDashboardCurrentTripStatusDriverEnRoute =>
-      'Motorista a caminho';
+      'Conductor en camino';
 
   @override
-  String get clientDashboardCurrentTripStatusDriverArrived =>
-      'Motorista chegou';
+  String get clientDashboardCurrentTripStatusDriverArrived => 'Conductor llegó';
 
   @override
-  String get clientDashboardCurrentTripStatusInTrip => 'Viagem em curso';
+  String get clientDashboardCurrentTripStatusInTrip => 'Viaje en curso';
 
   @override
   String get clientDashboardCurrentTripStatusArrivedDestination =>
-      'Chegaste ao destino';
+      'Llegaste al destino';
 
   @override
   String get clientDashboardCurrentTripStatusExtensionWindow =>
-      'Janela de extensão ativa';
+      'Ventana de ampliación activa';
 
   @override
   String get clientDashboardCurrentTripStatusCancelledByClient =>
-      'Cancelado pelo cliente';
+      'Cancelado por el cliente';
 
   @override
   String get clientDashboardCurrentTripStatusCancelledByDriver =>
-      'Cancelado pelo motorista';
+      'Cancelado por el conductor';
 
   @override
-  String get clientDashboardCurrentTripStatusNoShow => 'Cliente não compareceu';
+  String get clientDashboardCurrentTripStatusNoShow =>
+      'El cliente no se presentó';
 
   @override
-  String get clientDashboardCurrentTripStatusCompleted => 'Viagem concluída';
+  String get clientDashboardCurrentTripStatusCompleted => 'Viaje completado';
 
   @override
-  String get clientDashboardCurrentTripStatusChargeApplied =>
-      'Cobrança aplicada';
+  String get clientDashboardCurrentTripStatusChargeApplied => 'Cargo aplicado';
 
   @override
   String get clientDashboardCurrentTripStatusNoDriversAvailable =>
-      'Sem motoristas disponíveis';
+      'No hay conductores disponibles';
 
   @override
-  String get clientTripsTitle => 'Viagens';
+  String get clientTripsTitle => 'Viajes';
 
   @override
   String get clientTripsFiltersTitle => 'Filtros';
@@ -226,93 +203,94 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripsFilterUpcoming => 'Próximas';
 
   @override
-  String get clientTripsFilterCurrent => 'Em curso';
+  String get clientTripsFilterCurrent => 'En curso';
 
   @override
-  String get clientTripsFilterCompleted => 'Concluídas';
+  String get clientTripsFilterCompleted => 'Completadas';
 
   @override
-  String get clientTripsFilterDateRange => 'Selecionar datas';
+  String get clientTripsFilterDateRange => 'Seleccionar fechas';
 
   @override
-  String get clientTripsFilterClearDates => 'Limpar';
+  String get clientTripsFilterClearDates => 'Limpiar';
 
   @override
   String get clientTripsSectionUpcoming => 'Próximas';
 
   @override
-  String get clientTripsSectionCurrent => 'Em curso';
+  String get clientTripsSectionCurrent => 'En curso';
 
   @override
-  String get clientTripsSectionCompleted => 'Concluídas';
+  String get clientTripsSectionCompleted => 'Completadas';
 
   @override
-  String get clientTripsFinalCostLabel => 'Custo final';
+  String get clientTripsFinalCostLabel => 'Coste final';
 
   @override
-  String get clientTripsDateUnknown => 'Data indisponível';
+  String get clientTripsDateUnknown => 'Fecha no disponible';
 
   @override
-  String get clientTripsEmptyTitle => 'Ainda não existem viagens';
+  String get clientTripsEmptyTitle => 'Aún no hay viajes';
 
   @override
   String get clientTripsEmptyBody =>
-      'Assim que existirem viagens, verá aqui o histórico.';
+      'El historial aparecerá aquí cuando existan viajes.';
 
   @override
-  String get clientTripsPickupLabel => 'Recolha';
+  String get clientTripsPickupLabel => 'Recogida';
 
   @override
   String get clientTripsDestinationLabel => 'Destino';
 
   @override
-  String get clientTripPickupTitle => 'Local de recolha';
+  String get clientTripPickupTitle => 'Lugar de recogida';
 
   @override
-  String get clientTripPickupBackToMapTooltip => 'Voltar ao mapa';
+  String get clientTripPickupBackToMapTooltip => 'Volver al mapa';
 
   @override
   String get clientTripPickupEditManuallyTooltip =>
-      'Editar recolha manualmente';
+      'Editar recogida manualmente';
 
   @override
-  String get clientTripPickupPreparingTitle => 'A preparar a recolha';
+  String get clientTripPickupPreparingTitle => 'Preparando la recogida';
 
   @override
   String get clientTripPickupPreparingMessage =>
-      'A obter a sua localização atual para sugerir um ponto.';
+      'Obteniendo tu ubicación actual para sugerir un punto de recogida.';
 
   @override
-  String get clientTripPickupRetry => 'Tentar novamente';
+  String get clientTripPickupRetry => 'Reintentar';
 
   @override
-  String get clientTripPickupSearchLabel => 'Onde é a recolha?';
+  String get clientTripPickupSearchLabel => '¿Dónde es la recogida?';
 
   @override
-  String get clientTripLocationSearchHint => 'Escreve a morada ou local';
+  String get clientTripLocationSearchHint => 'Escribe la dirección o el lugar';
 
   @override
-  String get clientTripPickupEmptyMessage => 'Introduz a recolha para começar.';
+  String get clientTripPickupEmptyMessage =>
+      'Introduce la recogida para empezar.';
 
   @override
   String get clientTripLocationPermissionDenied =>
-      'Permissão de localização negada.';
+      'Permiso de ubicación denegado.';
 
   @override
-  String get clientTripPickupConfirmLabel => 'Confirmar recolha';
+  String get clientTripPickupConfirmLabel => 'Confirmar recogida';
 
   @override
   String get clientTripDestinationTitle => 'Destino';
 
   @override
-  String get clientTripDestinationSearchLabel => 'Para onde vamos?';
+  String get clientTripDestinationSearchLabel => '¿Adónde vamos?';
 
   @override
-  String get clientTripRecentDestinationsTitle => 'Destinos recentes';
+  String get clientTripRecentDestinationsTitle => 'Destinos recientes';
 
   @override
   String get clientTripDestinationEmptyMessage =>
-      'Introduz um destino para começar.';
+      'Introduce un destino para empezar.';
 
   @override
   String get clientTripDestinationConfirmLabel => 'Confirmar destino';
@@ -321,12 +299,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripTransportTitle => 'Tipo de transporte';
 
   @override
-  String get clientTripTransportSelectionTitle =>
-      'Escolhe o tipo de transporte';
+  String get clientTripTransportSelectionTitle => 'Elige el tipo de transporte';
 
   @override
   String get clientTripTransportSelectionDescription =>
-      'O preço será ajustado com base no tipo selecionado.';
+      'El precio se ajustará según el tipo seleccionado.';
 
   @override
   String get clientTripTransportContinue => 'Continuar';
@@ -544,6 +521,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripDetailReceiptTotal => 'Total';
 
   @override
+  String get clientTripDetailReceiptExportAction => 'Exportar PDF';
+
+  @override
+  String get clientTripDetailReceiptExportError =>
+      'Não foi possível exportar o recibo.';
+
+  @override
+  String get clientTripDetailReceiptReferenceLabel => 'Referência da viagem';
+
+  @override
   String get clientTripDetailChargedTitle => 'Cobrança';
 
   @override
@@ -667,6 +654,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminDriverRatingsClientUnknown => 'Cliente no disponible';
+
+  @override
+  String get adminDriverRatingsTripDetailUnavailable =>
+      'Detalhe indisponível para esta avaliação.';
 
   @override
   String get adminDriverRatingsAction => 'Ver avaliações';
@@ -906,6 +897,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverActiveTripRouteLabel => 'Rota até à recolha';
 
   @override
+  String get driverActiveTripRouteToDestinationLabel => 'Rota até ao destino';
+
+  @override
   String get driverActiveTripRouteLoading => 'A calcular rota...';
 
   @override
@@ -997,6 +991,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get driverActiveTripMapMissingKey => 'Ative o mapa para ver a rota.';
+
+  @override
+  String get driverActiveTripCenterMap => 'Centrar mapa';
 
   @override
   String get driverActiveTripPickupMarker => 'Recolha';
@@ -1779,10 +1776,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminAuditFiltersDateCancel => 'Cancelar';
 
   @override
-  String get adminAuditFiltersAdminLabel => 'Administrador';
+  String get adminAuditFiltersAdminLabel => 'Email do administrador';
 
   @override
-  String get adminAuditFiltersAdminHint => 'ID do administrador';
+  String get adminAuditFiltersAdminHint => 'Email do administrador';
 
   @override
   String get adminAuditResultsTitle => 'Registos';
@@ -2030,7 +2027,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSignOutCancel => 'Cancelar';
 
   @override
-  String get settingsSignOutAction => 'Terminar sessão';
+  String get settingsSignOutAction => 'Cerrar sesión';
 
   @override
   String get settingsSignOutLoading => 'A terminar sessão...';
@@ -2312,7 +2309,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientTripSurchargeSubmitting => 'A enviar resposta...';
 
   @override
-  String get settingsAction => 'Configurações';
+  String get settingsAction => 'Configuración';
 
   @override
   String get adminReportsHeadline => 'Relatórios operacionais';
@@ -2551,46 +2548,46 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverTripsDateUnavailable => 'Data indisponível';
 
   @override
-  String get driverTripsStatusRequested => 'Pedido recebido';
+  String get driverTripsStatusRequested => 'Solicitud recibida';
 
   @override
-  String get driverTripsStatusAssigned => 'Atribuída';
+  String get driverTripsStatusAssigned => 'Asignada';
 
   @override
-  String get driverTripsStatusAccepted => 'Aceite';
+  String get driverTripsStatusAccepted => 'Aceptada';
 
   @override
-  String get driverTripsStatusDeclined => 'Recusada';
+  String get driverTripsStatusDeclined => 'Rechazada';
 
   @override
-  String get driverTripsStatusEnRoute => 'A caminho';
+  String get driverTripsStatusEnRoute => 'En camino';
 
   @override
-  String get driverTripsStatusArrived => 'Chegada ao local';
+  String get driverTripsStatusArrived => 'Llegada al punto';
 
   @override
-  String get driverTripsStatusInTrip => 'Em viagem';
+  String get driverTripsStatusInTrip => 'En viaje';
 
   @override
-  String get driverTripsStatusArrivedDestination => 'Chegada ao destino';
+  String get driverTripsStatusArrivedDestination => 'Llegada al destino';
 
   @override
-  String get driverTripsStatusExtensionWindow => 'Janela de extensão';
+  String get driverTripsStatusExtensionWindow => 'Ventana de ampliación';
 
   @override
-  String get driverTripsStatusCancelledByClient => 'Cancelada pelo cliente';
+  String get driverTripsStatusCancelledByClient => 'Cancelada por el cliente';
 
   @override
-  String get driverTripsStatusCancelledByDriver => 'Cancelada pelo motorista';
+  String get driverTripsStatusCancelledByDriver => 'Cancelada por el conductor';
 
   @override
-  String get driverTripsStatusNoShow => 'Cliente não compareceu';
+  String get driverTripsStatusNoShow => 'El cliente no se presentó';
 
   @override
-  String get driverTripsStatusCompleted => 'Concluída';
+  String get driverTripsStatusCompleted => 'Completada';
 
   @override
-  String get driverTripsStatusChargeApplied => 'Pagamento concluído';
+  String get driverTripsStatusChargeApplied => 'Cobro aplicado';
 
   @override
   String get driverTripsStatusCancelled => 'Cancelada';
@@ -2902,6 +2899,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminTransportTypesCreateTitle => 'Novo tipo de transporte';
 
   @override
+  String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
+
+  @override
   String get adminTransportTypesIdLabel => 'Identificador';
 
   @override
@@ -2917,6 +2917,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminTransportTypesCreateAction => 'Criar tipo';
 
   @override
+  String get adminTransportTypesEditAction => 'Guardar alterações';
+
+  @override
+  String get adminTransportTypesEditCardAction => 'Editar';
+
+  @override
+  String get adminTransportTypesRetryAction => 'Tentar novamente';
+
+  @override
   String get adminTransportTypesMissingFieldsError =>
       'Preencha os campos obrigatórios.';
 
@@ -2926,6 +2935,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
+
+  @override
+  String get adminTransportTypesUpdateSuccess => 'Tipo atualizado com sucesso.';
+
+  @override
+  String adminTransportTypesUpdateBackfillPartial(
+    Object updatedVehicles,
+    Object matchedVehicles,
+  ) {
+    return 'Tipo atualizado. Viaturas atualizadas: $updatedVehicles/$matchedVehicles.';
+  }
 
   @override
   String get clientPostChargeExtensionActionErrorSnack =>
@@ -3284,38 +3304,44 @@ class AppLocalizationsEs extends AppLocalizations {
       'Atualizar estado';
 
   @override
-  String get placeSelectionRecentFilter => 'Recentes';
+  String get placeSelectionRecentFilter => 'Recientes';
 
   @override
   String get placeSelectionFavoritesFilter => 'Favoritos';
 
   @override
   String get placeSelectionFavoritesEmptyMessage =>
-      'Sem favoritos. Marque destinos com a estrela.';
+      'Aún no hay favoritos. Marca destinos con la estrella.';
 
   @override
-  String get placeSelectionFavoriteAddAction => 'Adicionar aos favoritos';
+  String get placeSelectionFavoriteAddAction => 'Añadir a favoritos';
 
   @override
-  String get placeSelectionFavoriteRemoveAction => 'Remover dos favoritos';
+  String get placeSelectionFavoriteRemoveAction => 'Quitar de favoritos';
 
   @override
-  String get listFiltersMoreAction => 'Mais filtros';
+  String get listFiltersMoreAction => 'Más filtros';
 
   @override
-  String get listFiltersClearAction => 'Limpar';
+  String get listFiltersClearAction => 'Limpiar';
+
+  @override
+  String get listFiltersResetAction => 'Restablecer filtros';
+
+  @override
+  String get listFiltersAdjustAction => 'Ajustar filtros avanzados';
 
   @override
   String get listFiltersApplyAction => 'Aplicar';
 
   @override
-  String get listFiltersSortNewest => 'Mais recentes';
+  String get listFiltersSortNewest => 'Más recientes';
 
   @override
-  String get listFiltersSortOldest => 'Mais antigas';
+  String get listFiltersSortOldest => 'Más antiguas';
 
   @override
-  String get listFiltersSortNearest => 'Mais próximas';
+  String get listFiltersSortNearest => 'Más próximas';
 
   @override
   String get listFiltersSortAlphabetical => 'A-Z';
@@ -3324,54 +3350,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listFiltersSortReverseAlphabetical => 'Z-A';
 
   @override
-  String get listFiltersSortHighestBalance => 'Maior saldo';
+  String get listFiltersSortHighestBalance => 'Mayor saldo';
 
   @override
   String get listFiltersSortLowestBalance => 'Menor saldo';
 
   @override
-  String get listFiltersDateRange => 'Intervalo de datas';
+  String get listFiltersDateRange => 'Rango de fechas';
 
   @override
-  String get listFiltersNoResultsTitle => 'Sem resultados';
+  String get listFiltersNoResultsTitle => 'Sin resultados';
 
   @override
   String get listFiltersNoResultsDescription =>
-      'Ajuste os filtros para encontrar resultados.';
+      'Ajusta los filtros para encontrar resultados.';
 
   @override
-  String get listFiltersNoAdvancedFilters => 'Sem filtros avançados ativos.';
+  String get listFiltersNoAdvancedFilters =>
+      'No hay filtros avanzados activos.';
 
   @override
-  String get listFiltersLoadMoreAction => 'Carregar mais';
+  String get listFiltersLoadMoreAction => 'Cargar más';
 
   @override
   String get listFiltersSearchClientTripsHint =>
-      'Pesquisar por viagem, destino ou motorista';
+      'Buscar por viaje, destino o conductor';
 
   @override
   String get listFiltersSearchDriverTripsHint =>
-      'Pesquisar por viagem, cliente ou percurso';
+      'Buscar por viaje, cliente o ruta';
 
   @override
   String get listFiltersSearchManagerTripsHint =>
-      'Pesquisar por viagem, cliente, motorista ou percurso';
+      'Buscar por viaje, cliente, conductor o ruta';
 
   @override
   String get listFiltersSearchReservationsHint =>
-      'Pesquisar por reserva, destino ou série';
+      'Buscar por reserva, destino o serie';
 
   @override
   String get listFiltersSearchAdminUsersHint =>
-      'Pesquisar por nome, email, telefone ou ID';
+      'Buscar por nombre, correo, teléfono o ID';
 
   @override
   String get listFiltersSearchAdminFleetHint =>
-      'Pesquisar por matrícula, modelo ou motorista';
+      'Buscar por matrícula, modelo o conductor';
 
   @override
   String get listFiltersSearchAdminBalancesHint =>
-      'Pesquisar por cliente, telefone, email ou ID';
+      'Buscar por cliente, teléfono, correo o ID';
 
   @override
   String get listFiltersScopeAll => 'Todas';
@@ -3380,31 +3407,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listFiltersScopeUpcoming => 'Próximas';
 
   @override
-  String get listFiltersScopePast => 'Passadas';
+  String get listFiltersScopePast => 'Pasadas';
 
   @override
-  String get listFiltersClearDateRangeAction => 'Limpar intervalo';
+  String get listFiltersClearDateRangeAction => 'Limpiar rango';
 
   @override
   String get listFiltersStatusLabel => 'Estado';
 
   @override
-  String get listFiltersAssignmentLabel => 'Atribuição';
+  String get listFiltersAssignmentLabel => 'Asignación';
 
   @override
-  String get listFiltersAssignmentAssigned => 'Com atribuição';
+  String get listFiltersAssignmentAssigned => 'Con asignación';
 
   @override
-  String get listFiltersAssignmentUnassigned => 'Sem atribuição';
+  String get listFiltersAssignmentUnassigned => 'Sin asignación';
 
   @override
   String get listFiltersDebtNegative => 'Saldo negativo';
 
   @override
-  String get listFiltersDebtOverLimit => 'No limite';
+  String get listFiltersDebtOverLimit => 'En el límite';
 
   @override
-  String get listFiltersWeekdayLabel => 'Dia da semana';
+  String get listFiltersWeekdayLabel => 'Día de la semana';
 
   @override
   String get adminReportsSortHighestCost => 'Maior custo';
@@ -3420,6 +3447,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get identityReferenceLabel => 'Referencia';
+
+  @override
+  String get tripParticipantUnavailable => 'Indisponível';
 
   @override
   String get tripParticipantsSectionTitle => 'Participantes';
@@ -3480,7 +3510,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get managerSupportStatusFieldRequired =>
-      'Seleccione un estado de soporte.';
+      'Selecciona un estado de soporte.';
 
   @override
   String get managerSupportStatusOpen => 'Abierto';
@@ -3502,12 +3532,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String managerSupportStatusLegacy(Object rawValue) {
-    return 'Legacy: $rawValue';
+    return 'Legado: $rawValue';
   }
 
   @override
   String managerSupportStatusLegacyNeedsSelection(Object rawValue) {
-    return 'El valor legado \"$rawValue\" está fuera de la política. Seleccione un estado válido para guardar.';
+    return 'El valor legado \"$rawValue\" está fuera de la política. Selecciona un estado válido para guardar.';
   }
 
   @override
@@ -3740,14 +3770,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get managerNoPermissionDescription =>
-      'No tienes permiso para acceder a esta área. Actualiza permisos o contacta con un administrador.';
+      'No tienes permisos para acceder a esta área. Actualiza los permisos o contacta con un administrador.';
 
   @override
   String get managerPermissionsRefreshAction => 'Actualizar permisos';
 
   @override
   String get managerPermissionsUnconfiguredDescription =>
-      'Esta cuenta de manager todavía no está configurada. Pide a un administrador aplicar un preset y vuelve a actualizar.';
+      'Los permisos de este manager todavía no se han configurado. Pide a un administrador que aplique un preset y vuelve a actualizar.';
 
   @override
   String get adminManagerPermissionsTitle => 'Permisos de managers';
@@ -3858,5 +3888,551 @@ class AppLocalizationsEs extends AppLocalizations {
   String get managerPermissionEditDriverStatus => 'Editar estado del conductor';
 
   @override
-  String get retryAction => 'Tentar novamente';
+  String get retryAction => 'Reintentar';
+
+  @override
+  String get clientTripsLoadingTitle => 'Cargando historial';
+
+  @override
+  String get clientTripsLoadingMessage =>
+      'Preparando tus viajes más recientes.';
+
+  @override
+  String get clientTripsEmptyAction => 'Pedir viaje';
+
+  @override
+  String get clientTripsLoadingMoreMessage => 'Cargando más viajes...';
+
+  @override
+  String get clientTripsMissingClientError =>
+      'No se ha podido resolver el cliente autenticado.';
+
+  @override
+  String get clientTripsLoadError => 'No se han podido cargar los viajes.';
+
+  @override
+  String get commonEditAction => 'Editar';
+
+  @override
+  String get commonCancelAction => 'Cancelar';
+
+  @override
+  String get reservationStatusScheduled => 'Programada';
+
+  @override
+  String get reservationStatusPending => 'Pendiente';
+
+  @override
+  String get reservationStatusConfirmed => 'Confirmada';
+
+  @override
+  String get reservationStatusCancelled => 'Cancelada';
+
+  @override
+  String get reservationStatusFailed => 'Fallida';
+
+  @override
+  String get reservationStatusCompleted => 'Completada';
+
+  @override
+  String get weekdayMondayShort => 'Lun';
+
+  @override
+  String get weekdayTuesdayShort => 'Mar';
+
+  @override
+  String get weekdayWednesdayShort => 'Mié';
+
+  @override
+  String get weekdayThursdayShort => 'Jue';
+
+  @override
+  String get weekdayFridayShort => 'Vie';
+
+  @override
+  String get weekdaySaturdayShort => 'Sáb';
+
+  @override
+  String get weekdaySundayShort => 'Dom';
+
+  @override
+  String get weekdayMondayLong => 'Lunes';
+
+  @override
+  String get weekdayTuesdayLong => 'Martes';
+
+  @override
+  String get weekdayWednesdayLong => 'Miércoles';
+
+  @override
+  String get weekdayThursdayLong => 'Jueves';
+
+  @override
+  String get weekdayFridayLong => 'Viernes';
+
+  @override
+  String get weekdaySaturdayLong => 'Sábado';
+
+  @override
+  String get weekdaySundayLong => 'Domingo';
+
+  @override
+  String get clientReservationsTitle => 'Reservas';
+
+  @override
+  String get clientReservationsCreateAction => 'Crear reserva';
+
+  @override
+  String get clientReservationsMissingClientError =>
+      'No se ha podido resolver el cliente autenticado.';
+
+  @override
+  String get clientReservationsAccessDeniedError =>
+      'No tienes permisos para ver las reservas. Contacta con soporte.';
+
+  @override
+  String get clientReservationsLoadError =>
+      'No se han podido cargar las reservas.';
+
+  @override
+  String get clientReservationsCancelSeriesTitle =>
+      '¿Cancelar serie recurrente?';
+
+  @override
+  String get clientReservationsCancelSingleTitle => '¿Cancelar reserva?';
+
+  @override
+  String get clientReservationsCancelSeriesDescription =>
+      'Las próximas ocurrencias de esta serie se cancelarán. Las reservas pasadas permanecerán en el historial.';
+
+  @override
+  String get clientReservationsCancelSingleDescription =>
+      'La reserva se cancelará y quedará en el historial.';
+
+  @override
+  String get clientReservationsKeepAction => 'Mantener';
+
+  @override
+  String get clientReservationsCancelSeriesAction => 'Cancelar serie';
+
+  @override
+  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
+
+  @override
+  String get clientReservationsSeriesCancelled => 'Serie recurrente cancelada.';
+
+  @override
+  String get clientReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get clientReservationsTransportLabel => 'Transporte';
+
+  @override
+  String get clientReservationsSeriesLabel => 'Serie';
+
+  @override
+  String get clientReservationsEmptyTitle => 'Aún no hay reservas.';
+
+  @override
+  String get clientReservationsEmptyDescription =>
+      'Programa un viaje para planificar tu día.';
+
+  @override
+  String get clientReservationFormEditTitle => 'Editar reserva';
+
+  @override
+  String get clientReservationFormCreateTitle => 'Nueva reserva';
+
+  @override
+  String get clientReservationFormViewReservationsAction =>
+      'Ver reservas existentes';
+
+  @override
+  String get clientReservationFormDetailsSection => 'Detalles';
+
+  @override
+  String get clientReservationFormDateTimeLabel => 'Fecha y hora';
+
+  @override
+  String get clientReservationFormPickupPlaceholder => 'Seleccionar recogida';
+
+  @override
+  String get clientReservationFormDestinationPlaceholder =>
+      'Seleccionar destino';
+
+  @override
+  String get clientReservationFormTransportPlaceholder => 'Seleccionar tipo';
+
+  @override
+  String get clientReservationFormRecurrenceSection => 'Recurrencia';
+
+  @override
+  String get clientReservationFormRecurringToggleTitle =>
+      'Repetir semanalmente';
+
+  @override
+  String get clientReservationFormRecurringEditingDescription =>
+      'La serie está activa. Para eliminarla, usa la acción de cancelar serie.';
+
+  @override
+  String get clientReservationFormRecurringDescription =>
+      'Crea una serie de reservas para los próximos días.';
+
+  @override
+  String get clientReservationFormSeriesNameLabel => 'Nombre de la serie';
+
+  @override
+  String get clientReservationFormSeriesNameHint => 'P. ej. Fisioterapia';
+
+  @override
+  String get clientReservationFormSeriesNameRequiredError =>
+      'Introduce el nombre de la serie.';
+
+  @override
+  String get clientReservationFormSeriesNameMinError =>
+      'Introduce al menos 2 caracteres.';
+
+  @override
+  String get clientReservationFormSeriesNameMaxError =>
+      'Introduce como máximo 80 caracteres.';
+
+  @override
+  String get clientReservationFormWeekdaysLabel => 'Días de la semana';
+
+  @override
+  String get clientReservationFormSeriesEndDateLabel =>
+      'Fecha de fin de la serie';
+
+  @override
+  String get clientReservationFormReminderOffsetsLabel =>
+      'Recordatorios antes de la reserva';
+
+  @override
+  String clientReservationFormReminderOffsetLabel(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get clientReservationFormReminderLegacyWarning =>
+      'Hay recordatorios fuera de la política (máximo 60 min). Elimínalos antes de guardar.';
+
+  @override
+  String clientReservationFormReminderLegacyChipLabel(int minutes) {
+    return '$minutes min (fuera de la política)';
+  }
+
+  @override
+  String get clientReservationFormNotifyAtStartTitle => 'Notificar al inicio';
+
+  @override
+  String get clientReservationFormNotifyAtStartDescription =>
+      'Envía también un recordatorio en el momento de la reserva.';
+
+  @override
+  String clientReservationFormTimeZoneLabel(Object timeZone) {
+    return 'Zona horaria: $timeZone';
+  }
+
+  @override
+  String get clientReservationFormMissingDataError =>
+      'Completa todos los campos para continuar.';
+
+  @override
+  String get clientReservationFormSaveAction => 'Guardar cambios';
+
+  @override
+  String get clientReservationFormCreateAction => 'Programar reserva';
+
+  @override
+  String get clientReservationFormUpdateSuccess => 'Reserva actualizada.';
+
+  @override
+  String get clientReservationFormCreateSuccess => 'Reserva creada.';
+
+  @override
+  String get clientReservationFormCreateFallbackError =>
+      'No se ha podido crear la reserva.';
+
+  @override
+  String get clientReservationFormSubmitFailed =>
+      'No se ha podido completar la reserva.';
+
+  @override
+  String get placeSelectionLoadingDetails => 'Obteniendo detalles del lugar...';
+
+  @override
+  String get placeSelectionPickupPermissionRationale =>
+      'Necesitamos tu ubicación para sugerir la recogida. Escribe la dirección manualmente.';
+
+  @override
+  String get placeSelectionCurrentLocationError =>
+      'No se ha podido obtener la ubicación actual.';
+
+  @override
+  String get placeSelectionPickupSuggestionsError =>
+      'No se han podido obtener sugerencias de recogida.';
+
+  @override
+  String get placeSelectionPickupSelectedPlaceError =>
+      'No se ha podido obtener la recogida seleccionada.';
+
+  @override
+  String get placeSelectionPickupMapUpdateError =>
+      'No se ha podido actualizar la recogida en el mapa.';
+
+  @override
+  String get placeSelectionDestinationSuggestionsError =>
+      'No se han podido obtener sugerencias de destino.';
+
+  @override
+  String get placeSelectionDestinationSelectedPlaceError =>
+      'No se ha podido obtener el destino seleccionado.';
+
+  @override
+  String get placeSelectionDestinationMapUpdateError =>
+      'No se ha podido actualizar el destino en el mapa.';
+
+  @override
+  String get clientReservationTransportSelectionTitle =>
+      'Elige el tipo de transporte';
+
+  @override
+  String get clientReservationTransportSelectionDescription =>
+      'Selecciona el tipo para la reserva programada.';
+
+  @override
+  String get clientReservationTransportContinue => 'Confirmar';
+
+  @override
+  String get transportTypeLoadFailed =>
+      'No se han podido cargar los tipos de transporte.';
+
+  @override
+  String get transportTypeStandardDescription =>
+      'Viajes cómodos del día a día.';
+
+  @override
+  String get transportTypeXlVanDescription =>
+      'Más espacio para grupos o equipaje.';
+
+  @override
+  String get transportTypePremiumDescription =>
+      'Más comodidad y prioridad de servicio.';
+
+  @override
+  String transportTypeFallbackDescription(Object typeName) {
+    return '$typeName disponible para este viaje.';
+  }
+
+  @override
+  String get transportTypeEmptyTitle => 'Aún no hay tipos disponibles.';
+
+  @override
+  String get transportTypeEmptyDescription =>
+      'Seguiremos con la opción estándar.';
+
+  @override
+  String transportTypeFallbackContinueWith(Object typeName) {
+    return 'Seguiremos con $typeName.';
+  }
+
+  @override
+  String get managerHomeTitle => 'Operaciones';
+
+  @override
+  String get managerHomeHeadline => 'Centro operativo';
+
+  @override
+  String get managerHomeDescription =>
+      'Acceso rápido al soporte de viajes y a la gestión operativa de conductores.';
+
+  @override
+  String get managerHomeModulesTitle => 'Módulos';
+
+  @override
+  String get managerHomeModuleTripsTitle => 'Viajes operativos';
+
+  @override
+  String get managerHomeModuleTripsDescription =>
+      'Sigue los viajes y ejecuta acciones de soporte.';
+
+  @override
+  String get managerHomeModuleSupportRequestsTitle =>
+      'Solicitudes de contraseña';
+
+  @override
+  String get managerHomeModuleSupportRequestsDescription =>
+      'Resuelve solicitudes operativas de recuperación de acceso.';
+
+  @override
+  String get managerHomeModuleDriversTitle => 'Conductores';
+
+  @override
+  String get managerHomeModuleDriversDescription =>
+      'Gestiona el estado operativo y las asignaciones de vehículos.';
+
+  @override
+  String get managerHomeModuleReportsTitle => 'Informes';
+
+  @override
+  String get managerHomeModuleReportsDescription =>
+      'Consulta indicadores operativos con filtros.';
+
+  @override
+  String get managerHomeModuleAuditTitle => 'Auditoría';
+
+  @override
+  String get managerHomeModuleAuditDescription =>
+      'Consulta acciones administrativas auditables.';
+
+  @override
+  String get managerHomeModuleEventsTitle => 'Eventos';
+
+  @override
+  String get managerHomeModuleEventsDescription =>
+      'Gestiona alertas y eventos operativos.';
+
+  @override
+  String get managerHomeModuleLockedNote => 'Bloqueado por el administrador';
+
+  @override
+  String get managerHomeLockedModuleDialogTitle => 'Acceso bloqueado';
+
+  @override
+  String get managerHomeLockedModuleDialogMessage =>
+      'Bloqueado por el administrador. Contacta con el administrador para desbloquear este módulo.';
+
+  @override
+  String get managerHomePermissionsPendingTitle => 'Permisos por configurar';
+
+  @override
+  String get managerHomeNoModulesTitle => 'Sin acceso a módulos';
+
+  @override
+  String get managerHomeNoModulesDescription =>
+      'Todos los módulos operativos están bloqueados por el administrador.';
+
+  @override
+  String get managerTripsTitle => 'Viajes operativos';
+
+  @override
+  String get managerTripsFilterOpen => 'En curso';
+
+  @override
+  String get managerTripsFilterFinalized => 'Finalizados';
+
+  @override
+  String get managerTripsFilterCancelled => 'Cancelados';
+
+  @override
+  String get managerTripsEmptyState => 'No hay viajes operativos para mostrar.';
+
+  @override
+  String get managerTripsLoadError =>
+      'No se han podido cargar los viajes operativos.';
+
+  @override
+  String get managerTripSupportStatusLabel => 'Estado de soporte';
+
+  @override
+  String get managerTripNoteLabel => 'Nota';
+
+  @override
+  String get managerTripReasonLabel => 'Motivo';
+
+  @override
+  String get managerTripTechnicalCodeLabel => 'Código técnico';
+
+  @override
+  String get managerTripUnfulfilledReasonUnavailable => 'No disponible.';
+
+  @override
+  String managerTripUnfulfilledNoLocationsWithinKm(Object km) {
+    return 'Sin ubicaciones de conductores en un radio de $km km.';
+  }
+
+  @override
+  String managerTripUnfulfilledNoAvailableNearPickupWithinKm(Object km) {
+    return 'Sin conductores disponibles cerca de la recogida en un radio de $km km.';
+  }
+
+  @override
+  String get managerTripUnfulfilledPickupMissing =>
+      'Punto de recogida inválido o ausente.';
+
+  @override
+  String get managerTripUnfulfilledDestinationMissing =>
+      'Destino inválido o ausente.';
+
+  @override
+  String get managerTripUnfulfilledNoAvailableDriversStatus =>
+      'No hay conductores disponibles en este momento.';
+
+  @override
+  String get managerTripUnfulfilledNoVehicleAssignmentForNearbyDrivers =>
+      'Los conductores cercanos no tienen vehículo asignado.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversBusy =>
+      'Los conductores cercanos están ocupados.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversReservationConflict =>
+      'Los conductores cercanos tienen conflicto con reservas.';
+
+  @override
+  String get managerTripUnfulfilledNearbyDriversReservedInBatch =>
+      'Los conductores cercanos quedaron reservados en otra asignación.';
+
+  @override
+  String get managerTripUnfulfilledNoAssignableCandidate =>
+      'No se ha podido asignar un conductor y vehículo elegibles.';
+
+  @override
+  String get managerTripUnfulfilledNoEligibleCandidates =>
+      'No se han encontrado candidatos elegibles para la asignación.';
+
+  @override
+  String get managerTripUnfulfilledDriverTimeout =>
+      'El conductor asignado no aceptó dentro del tiempo límite.';
+
+  @override
+  String get managerTripUnfulfilledReasonUnknown =>
+      'Sin conductor disponible (motivo operativo no mapeado).';
+
+  @override
+  String get driverBackgroundTrackingDisclosureTitle =>
+      'Permitir ubicación en segundo plano';
+
+  @override
+  String get driverBackgroundTrackingDisclosureMessage =>
+      'Durante un viaje activo, necesitamos tu ubicación en segundo plano para mantener actualizados al cliente y a la operación incluso con la app minimizada. Fuera de un viaje activo, la app no usa ubicación en segundo plano.';
+
+  @override
+  String get driverBackgroundTrackingDisclosureContinue => 'Continuar';
+
+  @override
+  String get driverBackgroundTrackingDisclosureDismiss => 'Ahora no';
+
+  @override
+  String get driverBackgroundTrackingDisabledTitle =>
+      'Ubicación en segundo plano desactivada';
+
+  @override
+  String get driverBackgroundTrackingDisabledMessage =>
+      'Con el permiso actual, el viaje solo se actualiza mientras la app está abierta. Permite “Siempre” en Ajustes para seguir compartiendo ubicación en segundo plano durante el viaje.';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingTitle =>
+      'Ubicación del conductor desactivada';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingMessage =>
+      'Permite el acceso a la ubicación para actualizar el viaje actual. Después activa la opción “Siempre” para seguir compartiendo ubicación en segundo plano con la app minimizada.';
+
+  @override
+  String get driverBackgroundTrackingPermissionAction => 'Permitir ubicación';
+
+  @override
+  String get driverBackgroundTrackingOpenSettingsAction => 'Abrir ajustes';
 }

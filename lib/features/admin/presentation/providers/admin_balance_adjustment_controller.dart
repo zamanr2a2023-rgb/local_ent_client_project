@@ -20,6 +20,7 @@ final adminBalanceAdjustmentControllerProvider =
       return AdminBalanceAdjustmentController(
         ref.watch(applyBalanceAdjustmentProvider),
         ref.watch(getCurrentUserIdProvider).call,
+        ref.watch(getCurrentUserEmailProvider).call,
         () => ref.read(currencyFxSnapshotProvider).valueOrNull,
       );
     });
@@ -29,6 +30,7 @@ class AdminBalanceAdjustmentController
   AdminBalanceAdjustmentController(
     this._applyAdjustment,
     this._getCurrentUserId,
+    this._getCurrentUserEmail,
     this._getCurrencyFxSnapshot,
   ) : super(const AdminBalanceAdjustmentState.idle());
 
@@ -37,6 +39,7 @@ class AdminBalanceAdjustmentController
 
   final ApplyBalanceAdjustment _applyAdjustment;
   final String? Function() _getCurrentUserId;
+  final String? Function() _getCurrentUserEmail;
   final CurrencyFxSnapshot? Function() _getCurrencyFxSnapshot;
 
   Future<bool> submitAdjustment({
@@ -111,6 +114,7 @@ class AdminBalanceAdjustmentController
         BalanceAdjustmentDraft(
           clientId: clientId,
           adminId: adminId,
+          adminEmail: _getCurrentUserEmail(),
           delta: Money(amountMinor: signedDelta, currency: CurrencyCode.eur),
           reason: trimmedReason,
         ),

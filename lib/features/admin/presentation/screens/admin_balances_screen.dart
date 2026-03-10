@@ -9,7 +9,10 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
+import '../../../../app/ui/components/scrollable_page_body.dart';
+import '../../../../app/ui/components/separated_sliver_list.dart';
 import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
@@ -61,9 +64,8 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s24),
-          child: Column(
+        child: ScrollablePageBody(
+          header: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -85,6 +87,8 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                 onSortChanged: ref
                     .read(adminBalancesFiltersProvider.notifier)
                     .updateSort,
+                onResetFilters: () =>
+                    ref.read(adminBalancesFiltersProvider.notifier).reset(),
                 onOpenAdvancedFilters: () =>
                     _openAdvancedFiltersSheet(context, filters),
               ),
@@ -94,17 +98,25 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                 style: AppTypography.title,
               ),
               const SizedBox(height: AppSpacing.s12),
-              Expanded(child: _buildBalancesList(l10n, filters: filters)),
             ],
+          ),
+          contentSlivers: _buildBalancesSlivers(
+            l10n,
+            filters: filters,
+            onResetFilters: () =>
+                ref.read(adminBalancesFiltersProvider.notifier).reset(),
+            onAdjustFilters: () => _openAdvancedFiltersSheet(context, filters),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBalancesList(
+  List<Widget> _buildBalancesSlivers(
     AppLocalizations l10n, {
     required AdminBalancesFiltersState filters,
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
   }) {
     final balancesAsync = ref.watch(adminClientBalancesProvider);
 
@@ -112,41 +124,55 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
       data: (balances) {
         final filteredBalances = _applyFilters(balances, filters);
         if (filteredBalances.isEmpty) {
-          return _EmptyState(
-            title: filters.hasActiveFilters
-                ? l10n.listFiltersNoResultsTitle
-                : l10n.adminBalancesEmptyTitle,
-            description: filters.hasActiveFilters
-                ? l10n.listFiltersNoResultsDescription
-                : l10n.adminBalancesEmptyDescription,
-          );
-        }
-        return ListView.separated(
-          itemCount: filteredBalances.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(height: AppSpacing.s12),
-          itemBuilder: (context, index) {
-            final summary = filteredBalances[index];
-            return AdminClientBalanceCard(
-              summary: summary,
-              onAdjust: () => _openAdjustmentSheet(context, summary),
-            );
-          },
-        );
-      },
-      loading: () => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.s12),
-            Text(
-              l10n.adminBalancesLoadingMessage,
-              style: AppTypography.bodySmall,
+          return <Widget>[
+            _buildStateSliver(
+              filters.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminBalancesEmptyTitle,
+                      description: l10n.adminBalancesEmptyDescription,
+                    ),
             ),
-          ],
+          ];
+        }
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+            sliver: SeparatedSliverList(
+              itemCount: filteredBalances.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.s12),
+              itemBuilder: (context, index) {
+                final summary = filteredBalances[index];
+                return AdminClientBalanceCard(
+                  summary: summary,
+                  onAdjust: () => _openAdjustmentSheet(context, summary),
+                );
+              },
+            ),
+          ),
+        ];
+      },
+      loading: () => <Widget>[
+        _buildStateSliver(
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSpacing.s12),
+                Text(
+                  l10n.adminBalancesLoadingMessage,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
       error: (error, stackTrace) {
         developer.log(
           'Falha ao carregar saldos.',
@@ -154,12 +180,26 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
           error: error,
           stackTrace: stackTrace,
         );
-        return _ErrorState(
-          title: l10n.adminBalancesLoadErrorTitle,
-          actionLabel: l10n.adminBalancesLoadErrorAction,
-          onRetry: () => ref.invalidate(adminClientBalancesProvider),
-        );
+        return <Widget>[
+          _buildStateSliver(
+            _ErrorState(
+              title: l10n.adminBalancesLoadErrorTitle,
+              actionLabel: l10n.adminBalancesLoadErrorAction,
+              onRetry: () => ref.invalidate(adminClientBalancesProvider),
+            ),
+          ),
+        ];
       },
+    );
+  }
+
+  Widget _buildStateSliver(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: child,
+      ),
     );
   }
 
@@ -448,6 +488,7 @@ class _BalancesTopFiltersBar extends StatelessWidget {
     required this.onSearchChanged,
     required this.onRiskChipSelected,
     required this.onSortChanged,
+    required this.onResetFilters,
     required this.onOpenAdvancedFilters,
   });
 
@@ -455,6 +496,7 @@ class _BalancesTopFiltersBar extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<Object> onRiskChipSelected;
   final ValueChanged<AdminBalancesSortOption> onSortChanged;
+  final VoidCallback onResetFilters;
   final VoidCallback onOpenAdvancedFilters;
 
   @override
@@ -500,6 +542,8 @@ class _BalancesTopFiltersBar extends StatelessWidget {
           label: l10n.listFiltersSortLowestBalance,
         ),
       ],
+      hasActiveFilters: filters.hasActiveFilters,
+      onResetFilters: onResetFilters,
       onChipSelected: onRiskChipSelected,
       onSortSelected: onSortChanged,
       onMoreFiltersPressed: onOpenAdvancedFilters,

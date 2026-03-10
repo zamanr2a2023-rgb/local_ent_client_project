@@ -6,7 +6,13 @@ class GetPlaceDetails {
 
   final PlacesRepository _repository;
 
-  Future<PlaceDetails> call(String placeId) {
-    return _repository.getPlaceDetails(placeId);
+  Future<PlaceDetails> call(
+    String placeId, {
+    String? sessionToken,
+  }) {
+    return _repository.getPlaceDetails(
+      placeId,
+      sessionToken: sessionToken,
+    );
   }
 }

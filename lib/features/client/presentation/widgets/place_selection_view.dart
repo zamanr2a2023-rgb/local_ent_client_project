@@ -158,6 +158,7 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s24),
       child: Column(
@@ -227,7 +228,7 @@ class _PlaceSearchPanelState extends State<PlaceSearchPanel> {
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(
-                    'A obter detalhes do local...',
+                    l10n.placeSelectionLoadingDetails,
                     style: Theme.of(context).textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),

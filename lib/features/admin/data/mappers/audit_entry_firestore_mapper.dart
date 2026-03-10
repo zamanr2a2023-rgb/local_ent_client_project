@@ -8,20 +8,22 @@ class AuditEntryFirestoreMapper {
   const AuditEntryFirestoreMapper();
 
   AuditEntry fromJson(Map<String, dynamic> json, String id) {
-    final adminId = json['adminId'] as String? ?? '';
+    final adminId = _normalizeText(json['adminId'] as String?) ?? '';
+    final adminName = _normalizeText(json['adminName'] as String?);
+    final adminEmail = _normalizeText(json['adminEmail'] as String?);
     return AuditEntry(
       id: id,
       actionType: _mapActionType(json['actionType'] as String?),
       adminId: adminId,
-      adminName:
-          json['adminName'] as String? ??
-          json['adminEmail'] as String? ??
-          adminId,
+      adminName: adminName ?? adminId,
+      adminEmail: adminEmail,
       reason: json['reason'] as String? ?? '',
       createdAt: _mapTimestamp(json['createdAt']),
       beforeValues: _mapValues(json['before']),
       afterValues: _mapValues(json['after']),
-      subject: json['subject'] as String? ?? json['target'] as String?,
+      subject: _normalizeText(
+        json['subject'] as String? ?? json['target'] as String?,
+      ),
     );
   }
 
@@ -66,15 +68,26 @@ class AuditEntryFirestoreMapper {
   }
 
   Map<String, dynamic> toCreateJson(AuditEntryDraft draft) {
+    final adminName = _normalizeText(draft.adminName);
+    final adminEmail = _normalizeText(draft.adminEmail);
     return {
       'actionType': toWireValue(draft.actionType),
       'adminId': draft.adminId,
-      'adminName': draft.adminName,
+      if (adminName != null) 'adminName': adminName,
+      if (adminEmail != null) 'adminEmail': adminEmail,
       'reason': draft.reason,
       'before': draft.beforeValues,
       'after': draft.afterValues,
       if (draft.subject != null) 'subject': draft.subject,
       'createdAt': FieldValue.serverTimestamp(),
     };
+  }
+
+  String? _normalizeText(String? value) {
+    final normalized = value?.trim();
+    if (normalized == null || normalized.isEmpty) {
+      return null;
+    }
+    return normalized;
   }
 }

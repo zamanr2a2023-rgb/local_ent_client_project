@@ -38,6 +38,8 @@ class FilterBar<T> extends StatelessWidget {
     this.searchValue,
     this.searchHint,
     this.onSearchChanged,
+    this.hasActiveFilters = false,
+    this.onResetFilters,
     super.key,
   });
 
@@ -50,6 +52,8 @@ class FilterBar<T> extends StatelessWidget {
   final ValueChanged<Object> onChipSelected;
   final ValueChanged<T> onSortSelected;
   final VoidCallback onMoreFiltersPressed;
+  final bool hasActiveFilters;
+  final VoidCallback? onResetFilters;
 
   @override
   Widget build(BuildContext context) {
@@ -100,52 +104,87 @@ class FilterBar<T> extends StatelessWidget {
                 .toList(growable: false),
           ),
           const SizedBox(height: AppSpacing.s12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: PopupMenuButton<T>(
-                  onSelected: onSortSelected,
-                  itemBuilder: (context) => sortOptions
-                      .map(
-                        (option) => PopupMenuItem<T>(
-                          value: option.value,
-                          child: Text(option.label),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final sortButton = PopupMenuButton<T>(
+                onSelected: onSortSelected,
+                itemBuilder: (context) => sortOptions
+                    .map(
+                      (option) => PopupMenuItem<T>(
+                        value: option.value,
+                        child: Text(option.label),
+                      ),
+                    )
+                    .toList(growable: false),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s12,
+                    vertical: AppSpacing.s8,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.divider),
+                    borderRadius: BorderRadius.circular(AppSpacing.s12),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.swap_vert, size: 20),
+                      const SizedBox(width: AppSpacing.s8),
+                      Expanded(
+                        child: Text(
+                          _selectedSortLabel(),
+                          style: AppTypography.bodySmall,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      )
-                      .toList(growable: false),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s12,
-                      vertical: AppSpacing.s8,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.divider),
-                      borderRadius: BorderRadius.circular(AppSpacing.s12),
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        const Icon(Icons.swap_vert, size: 20),
-                        const SizedBox(width: AppSpacing.s8),
-                        Expanded(
-                          child: Text(
-                            _selectedSortLabel(),
-                            style: AppTypography.bodySmall,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const Icon(Icons.keyboard_arrow_down),
-                      ],
-                    ),
+                      ),
+                      const Icon(Icons.keyboard_arrow_down),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.s8),
-              OutlinedButton.icon(
+              );
+              final moreFiltersButton = OutlinedButton.icon(
                 onPressed: onMoreFiltersPressed,
                 icon: const Icon(Icons.tune),
                 label: Text(l10n.listFiltersMoreAction),
-              ),
-            ],
+              );
+              final resetFiltersButton = TextButton.icon(
+                onPressed: onResetFilters,
+                icon: const Icon(Icons.restart_alt),
+                label: Text(l10n.listFiltersResetAction),
+              );
+              final shouldStackActions =
+                  constraints.maxWidth < (hasActiveFilters ? 520 : 360);
+
+              if (shouldStackActions) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    sortButton,
+                    const SizedBox(height: AppSpacing.s8),
+                    Wrap(
+                      spacing: AppSpacing.s8,
+                      runSpacing: AppSpacing.s8,
+                      children: <Widget>[
+                        if (hasActiveFilters && onResetFilters != null)
+                          resetFiltersButton,
+                        moreFiltersButton,
+                      ],
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: <Widget>[
+                  Expanded(child: sortButton),
+                  if (hasActiveFilters && onResetFilters != null) ...<Widget>[
+                    const SizedBox(width: AppSpacing.s8),
+                    resetFiltersButton,
+                  ],
+                  const SizedBox(width: AppSpacing.s8),
+                  moreFiltersButton,
+                ],
+              );
+            },
           ),
         ],
       ),

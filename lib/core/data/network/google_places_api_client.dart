@@ -14,6 +14,11 @@ class GooglePlacesApiClient {
   Future<Map<String, dynamic>> fetchAutocomplete(
     String query, {
     String? language,
+    required String countryCode,
+    required String sessionToken,
+    double? latitude,
+    double? longitude,
+    int? radiusMeters,
   }) async {
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
@@ -23,10 +28,18 @@ class GooglePlacesApiClient {
         'input': query,
         'key': _apiKey,
         'language': effectiveLanguage,
+        'components': 'country:${countryCode.toLowerCase()}',
+        'sessiontoken': sessionToken,
+        if (latitude != null && longitude != null)
+          'location': '$latitude,$longitude',
+        if (latitude != null && longitude != null && radiusMeters != null)
+          'radius': radiusMeters.toString(),
       },
     );
     developer.log(
-      'A obter sugestões de destino.',
+      'A obter sugestões de destino com restrição por país '
+      '${countryCode.toUpperCase()}'
+      '${latitude != null && longitude != null ? ' e bias local' : ''}.',
       name: 'GooglePlacesApiClient',
     );
     final response = await _client.get(uri);
@@ -52,6 +65,7 @@ class GooglePlacesApiClient {
   Future<Map<String, dynamic>> fetchPlaceDetails(
     String placeId, {
     String? language,
+    String? sessionToken,
   }) async {
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
     final uri = Uri.https(
@@ -62,10 +76,12 @@ class GooglePlacesApiClient {
         'fields': 'geometry,formatted_address',
         'key': _apiKey,
         'language': effectiveLanguage,
+        if (sessionToken != null && sessionToken.trim().isNotEmpty)
+          'sessiontoken': sessionToken,
       },
     );
     developer.log(
-      'A obter detalhes do destino.',
+      'A obter detalhes do destino${sessionToken == null ? '' : ' com session token'}.',
       name: 'GooglePlacesApiClient',
     );
     final response = await _client.get(uri);

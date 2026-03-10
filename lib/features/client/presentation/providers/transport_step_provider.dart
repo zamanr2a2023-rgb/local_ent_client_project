@@ -7,6 +7,10 @@ import '../../application/providers/client_domain_providers.dart';
 import '../../domain/usecases/get_default_transport_type.dart';
 import '../../domain/usecases/get_transport_types.dart';
 
+enum TransportStepFailure {
+  loadFailed,
+}
+
 class TransportStepState {
   const TransportStepState({
     required this.isLoading,
@@ -14,7 +18,7 @@ class TransportStepState {
     required this.selectedType,
     required this.fallbackType,
     required this.shouldApplyFallback,
-    required this.errorMessage,
+    required this.failure,
   });
 
   final bool isLoading;
@@ -22,7 +26,7 @@ class TransportStepState {
   final TransportType? selectedType;
   final TransportType? fallbackType;
   final bool shouldApplyFallback;
-  final String? errorMessage;
+  final TransportStepFailure? failure;
 
   TransportStepState copyWith({
     bool? isLoading,
@@ -30,7 +34,7 @@ class TransportStepState {
     TransportType? selectedType,
     TransportType? fallbackType,
     bool? shouldApplyFallback,
-    String? errorMessage,
+    TransportStepFailure? failure,
   }) {
     return TransportStepState(
       isLoading: isLoading ?? this.isLoading,
@@ -38,7 +42,7 @@ class TransportStepState {
       selectedType: selectedType ?? this.selectedType,
       fallbackType: fallbackType ?? this.fallbackType,
       shouldApplyFallback: shouldApplyFallback ?? this.shouldApplyFallback,
-      errorMessage: errorMessage,
+      failure: failure,
     );
   }
 }
@@ -54,7 +58,7 @@ class TransportStepController extends StateNotifier<TransportStepState> {
           selectedType: null,
           fallbackType: null,
           shouldApplyFallback: false,
-          errorMessage: null,
+          failure: null,
         ),
       );
 
@@ -64,7 +68,7 @@ class TransportStepController extends StateNotifier<TransportStepState> {
   Future<void> loadTypes(TransportType? currentSelection) async {
     state = state.copyWith(
       isLoading: true,
-      errorMessage: null,
+      failure: null,
       shouldApplyFallback: false,
     );
     final defaultType = await _getDefaultTransportType();
@@ -94,7 +98,7 @@ class TransportStepController extends StateNotifier<TransportStepState> {
         selectedType: null,
         fallbackType: defaultType,
         shouldApplyFallback: true,
-        errorMessage: 'Não foi possível carregar tipos de transporte.',
+        failure: TransportStepFailure.loadFailed,
       );
     }
   }

@@ -20,7 +20,10 @@ import '../../../trips/presentation/providers/critical_trip_action_availability_
 import '../../../trips/domain/entities/trip_phase.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../providers/driver_active_trip_controller.dart';
+import '../providers/driver_background_tracking_runtime_controller.dart';
 import '../screens/driver_home_screen.dart';
+import '../widgets/driver_background_tracking_permission_banner.dart';
+import '../widgets/driver_active_trip_wake_lock_binder.dart';
 
 class DriverActiveTripScreen extends ConsumerStatefulWidget {
   const DriverActiveTripScreen({super.key});
@@ -47,6 +50,9 @@ class _DriverActiveTripScreenState
     final activeTrip = activeTripState.trip;
     final isCriticalActionEnabled = ref.watch(
       criticalTripActionAvailabilityProvider,
+    );
+    final backgroundTrackingRuntimeState = ref.watch(
+      driverBackgroundTrackingRuntimeControllerProvider,
     );
     final canShowActiveTrip = activeTrip != null
         ? (() {
@@ -101,60 +107,87 @@ class _DriverActiveTripScreenState
     });
 
     if (!canShowActiveTrip) {
-      return const _DriverTripRedirectLoading();
+      return const DriverActiveTripWakeLockBinder(
+        child: _DriverTripRedirectLoading(),
+      );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.driverHomeTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.driverHomeGoToDashboard,
-            icon: const Icon(Icons.dashboard_outlined),
-            onPressed: () {
-              ref
-                      .read(
-                        DriverHomeScreen
-                            .driverDashboardOverrideProvider
-                            .notifier,
-                      )
-                      .state =
-                  true;
-              Navigator.of(context).pushReplacementNamed(AppRoutes.driverHome);
-            },
+    return DriverActiveTripWakeLockBinder(
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(l10n.driverHomeTitle),
+          actions: [
+            IconButton(
+              tooltip: l10n.driverHomeGoToDashboard,
+              icon: const Icon(Icons.dashboard_outlined),
+              onPressed: () {
+                ref
+                        .read(
+                          DriverHomeScreen
+                              .driverDashboardOverrideProvider
+                              .notifier,
+                        )
+                        .state =
+                    true;
+                Navigator.of(
+                  context,
+                ).pushReplacementNamed(AppRoutes.driverHome);
+              },
+            ),
+            SettingsActionButton(tooltip: l10n.settingsAction),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              if (backgroundTrackingRuntimeState.shouldShowPermissionGate) ...[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s16,
+                    AppSpacing.s16,
+                    0,
+                  ),
+                  child: DriverBackgroundTrackingPermissionBanner(),
+                ),
+              ],
+              Expanded(
+                child: ActiveTripBody(
+                  tripState: activeTripState,
+                  headingCalculator: headingCalculator,
+                  onMarkArrived: activeTripController.markArrived,
+                  onOpenNavigation: activeTripController.openPickupNavigation,
+                  onStartTrip: activeTripController.beginTrip,
+                  onMarkArrivedDestination:
+                      activeTripController.markArrivedDestination,
+                  onOpenSurcharge: () => _handleDriverSurcharge(
+                    context,
+                    l10n,
+                    activeTripState,
+                    activeTripController,
+                    isCriticalActionEnabled,
+                  ),
+                  onCancelTrip: () => _handleDriverCancelTrip(
+                    context,
+                    l10n,
+                    activeTripState,
+                    activeTripController,
+                    isCriticalActionEnabled,
+                  ),
+                  onRetryActiveTripMap: () =>
+                      ref.invalidate(driverActiveTripControllerProvider),
+                  isCriticalActionEnabled: isCriticalActionEnabled,
+                  errorMessage: activeTripState.errorType != null
+                      ? _activeTripErrorMessage(
+                          l10n,
+                          activeTripState.errorType!,
+                        )
+                      : null,
+                ),
+              ),
+            ],
           ),
-          SettingsActionButton(tooltip: l10n.settingsAction),
-        ],
-      ),
-      body: SafeArea(
-        child: ActiveTripBody(
-          tripState: activeTripState,
-          headingCalculator: headingCalculator,
-          onMarkArrived: activeTripController.markArrived,
-          onOpenNavigation: activeTripController.openPickupNavigation,
-          onStartTrip: activeTripController.beginTrip,
-          onMarkArrivedDestination: activeTripController.markArrivedDestination,
-          onOpenSurcharge: () => _handleDriverSurcharge(
-            context,
-            l10n,
-            activeTripState,
-            activeTripController,
-            isCriticalActionEnabled,
-          ),
-          onCancelTrip: () => _handleDriverCancelTrip(
-            context,
-            l10n,
-            activeTripState,
-            activeTripController,
-            isCriticalActionEnabled,
-          ),
-          onRetryActiveTripMap: () =>
-              ref.invalidate(driverActiveTripControllerProvider),
-          isCriticalActionEnabled: isCriticalActionEnabled,
-          errorMessage: activeTripState.errorType != null
-              ? _activeTripErrorMessage(l10n, activeTripState.errorType!)
-              : null,
         ),
       ),
     );

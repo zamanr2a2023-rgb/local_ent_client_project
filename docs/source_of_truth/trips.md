@@ -30,6 +30,11 @@
 ## Regra de viagem ativa por papel
 - Cliente: viagem ativa enquanto fase != `finalized`.
 - Motorista (ecrã de viagem ativa): apenas fases `inProgress` e `postTripPendingPayment`.
+- No ecrã dedicado do motorista (`/driver/trip/current`), o dispositivo mantém-se acordado enquanto a fase for `inProgress` ou `postTripPendingPayment`; ao sair do ecrã ou ao entrar em estado finalizado, o wakelock é removido.
+- No mapa da viagem ativa do motorista, a câmara arranca em modo automático por contexto:
+  - antes do início da viagem, enquadra a rota para a recolha;
+  - ao entrar em `inTrip`, faz um enquadramento único para a rota até ao destino.
+- Depois de o motorista mover ou ampliar o mapa manualmente, a app deixa de recentrar em updates normais de localização/rota até o utilizador tocar em `Centrar mapa`.
 - No `driverHome`, o atalho `Eventos do dia` mostra badge vermelha sem número quando existirem eventos/reservas pendentes de hoje (`scheduledAt >= now`).
 - Esta interpretação é de domínio e não altera transições do state machine backend.
 
@@ -52,6 +57,7 @@
 - Padrão UX único nas listas de viagens:
   - barra superior com pesquisa textual, chips rápidos e menu de ordenação;
   - filtros avançados em bottom sheet (`Mais filtros`) com ações `Limpar` e `Aplicar`.
+  - quando existirem filtros ativos, a `FilterBar` expõe ação inline `Repor filtros`.
 - Estratégia híbrida:
   - Firestore aplica filtros indexáveis (`status`, `dateRange`, `orderBy(createdAt)`).
   - Pesquisa textual (`tripId`, nomes e moradas) é local sobre o dataset carregado.
@@ -62,12 +68,18 @@
 - Estados vazios:
   - sem dados;
   - sem resultados para filtros ativos.
+  - quando o vazio é causado por filtros ativos, a via de recuperação mantém-se sempre visível:
+    - `FilterBar` continua renderizada;
+    - empty state expõe `Repor filtros` e `Ajustar filtros`.
 
 ## Sugestões de destino no pedido imediato
 - Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
+- O autocomplete textual de moradas usa `Cabo Verde` como restrição fixa de pesquisa.
+- Quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro de Cabo Verde.
+- O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição a Cabo Verde.
 - O painel de seleção inclui filtro leve em sessão:
   - `Recentes` (lista original);
   - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).
@@ -201,8 +213,13 @@
 - A UI deve priorizar identidade legível:
   - pessoas: `displayName`/`name` -> `email` -> `phone`;
   - viatura: `plate` -> `model`/tipo.
-- Quando dados legíveis faltarem, usar fallback determinístico `Referência ABCD...WXYZ`.
+- Em listas/superfícies operacionais, quando dados legíveis faltarem, usar fallback determinístico `Referência ABCD...WXYZ`.
+- Nos detalhes de viagem (`client`, `driver`, `manager`), a secção `Participantes` usa o mesmo critério human-friendly, mas o fallback final passa a `Indisponível`.
 - IDs completos ficam restritos à secção colapsável `Detalhes técnicos` com ação de copiar.
+- Exceção de superfície:
+  - detalhe de viagem do `client`: não mostra `Detalhes técnicos`; quando a viagem está paga e existe recibo, mostra `Recibo` com ação `Exportar PDF`; a secção `Cobrança` deixa de ser exposta.
+  - detalhe de viagem do `driver`: não mostra `Detalhes técnicos`.
+  - detalhe de viagem do `manager`: mantém `Detalhes técnicos`.
 - Nesta entrega a política é `snapshot-only`: identidade é resolvida apenas com dados já presentes no snapshot da viagem, sem lookups adicionais.
 
 ## Timeline do cliente

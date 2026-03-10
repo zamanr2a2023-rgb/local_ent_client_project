@@ -1,7 +1,9 @@
 import '../../../../core/logging/app_logger.dart';
+import '../entities/driver_tracking_permission_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../repositories/driver_presence_store.dart';
 import '../usecases/driver_location_streamer.dart';
+import '../usecases/is_background_tracking_trip_state.dart';
 import '../usecases/should_share_driver_location.dart';
 
 class DriverLocationSharingCoordinator {
@@ -9,31 +11,56 @@ class DriverLocationSharingCoordinator {
     required DriverLocationStreamer streamer,
     required ShouldShareDriverLocation shouldShareDriverLocation,
     required DriverPresenceStore presenceStore,
+    required IsBackgroundTrackingTripState isBackgroundTrackingTripState,
   }) : _streamer = streamer,
        _shouldShareDriverLocation = shouldShareDriverLocation,
-       _presenceStore = presenceStore;
+       _presenceStore = presenceStore,
+       _isBackgroundTrackingTripState = isBackgroundTrackingTripState;
 
   final DriverLocationStreamer _streamer;
   final ShouldShareDriverLocation _shouldShareDriverLocation;
   final DriverPresenceStore _presenceStore;
+  final IsBackgroundTrackingTripState _isBackgroundTrackingTripState;
 
-  static const _idleStreamInterval = Duration(seconds: 45);
   static const _idleDistanceThresholdMeters = 50;
-  static const _highFidelityStreamInterval = Duration(seconds: 30);
-  static const _highFidelityDistanceThresholdMeters = 25;
+  static const _idlePresenceHeartbeatInterval = Duration(seconds: 45);
+  static const _idleLocationKeepAliveInterval = Duration(seconds: 45);
+  static const _idleMovementThresholdMeters = 35;
+  static const _operationalDistanceThresholdMeters = 25;
+  static const _operationalForegroundPresenceHeartbeatInterval = Duration(
+    seconds: 30,
+  );
+  static const _operationalForegroundLocationKeepAliveInterval = Duration(
+    seconds: 30,
+  );
+  static const _operationalForegroundMovementThresholdMeters = 25;
+  static const _operationalBackgroundPresenceHeartbeatInterval = Duration(
+    seconds: 45,
+  );
+  static const _operationalBackgroundLocationKeepAliveInterval = Duration(
+    seconds: 45,
+  );
+  static const _operationalBackgroundMovementThresholdMeters = 50;
   static const _logger = AppLogger('DriverLocationSharingCoordinator');
 
   String? _driverId;
   bool _isAvailable = false;
   TripState? _tripState;
-  Duration? _activeStreamInterval;
-  int? _activeDistanceThresholdMeters;
-  bool? _activeHighFidelityMode;
+  bool _isAppInForeground = true;
+  bool _canTrackInBackground = false;
+  int? _activeDeviceDistanceThresholdMeters;
+  Duration? _activePresenceHeartbeatInterval;
+  Duration? _activeLocationKeepAliveInterval;
+  int? _activeMovementThresholdMeters;
 
   bool get isStreaming => _streamer.isRunning;
 
-  Future<void> setDriverContext(String driverId) async {
+  Future<void> setDriverContext({
+    required String driverId,
+    required bool isAvailable,
+  }) async {
     _driverId = driverId;
+    _isAvailable = isAvailable;
     await _presenceStore.startSession(
       driverId: driverId,
       isAvailable: _isAvailable,
@@ -44,17 +71,39 @@ class DriverLocationSharingCoordinator {
   Future<void> updateAvailability(bool isAvailable) async {
     _isAvailable = isAvailable;
     final driverId = _driverId;
-    if (driverId != null && driverId.isNotEmpty) {
-      await _presenceStore.syncAvailability(
-        driverId: driverId,
-        isAvailable: isAvailable,
-      );
+    if (driverId == null || driverId.isEmpty) {
+      return;
     }
+    await _presenceStore.syncAvailability(
+      driverId: driverId,
+      isAvailable: isAvailable,
+    );
     await _refreshStreaming();
   }
 
   Future<void> updateTripState(TripState? tripState) async {
     _tripState = tripState;
+    if (_driverId == null || _driverId!.isEmpty) {
+      return;
+    }
+    await _refreshStreaming();
+  }
+
+  Future<void> updateAppVisibility({required bool isForeground}) async {
+    _isAppInForeground = isForeground;
+    if (_driverId == null || _driverId!.isEmpty) {
+      return;
+    }
+    await _refreshStreaming();
+  }
+
+  Future<void> updateBackgroundCapability({
+    required bool canTrackInBackground,
+  }) async {
+    _canTrackInBackground = canTrackInBackground;
+    if (_driverId == null || _driverId!.isEmpty) {
+      return;
+    }
     await _refreshStreaming();
   }
 
@@ -71,9 +120,12 @@ class DriverLocationSharingCoordinator {
     _driverId = null;
     _isAvailable = false;
     _tripState = null;
-    _activeStreamInterval = null;
-    _activeDistanceThresholdMeters = null;
-    _activeHighFidelityMode = null;
+    _isAppInForeground = true;
+    _canTrackInBackground = false;
+    _activeDeviceDistanceThresholdMeters = null;
+    _activePresenceHeartbeatInterval = null;
+    _activeLocationKeepAliveInterval = null;
+    _activeMovementThresholdMeters = null;
   }
 
   Future<void> _refreshStreaming() async {
@@ -87,83 +139,151 @@ class DriverLocationSharingCoordinator {
     final shouldShare = _shouldShareDriverLocation(
       isAvailable: _isAvailable,
       tripState: _tripState,
+      isAppInForeground: _isAppInForeground,
+      canTrackInBackground: _canTrackInBackground,
+      permissionStatus: _canTrackInBackground
+          ? DriverTrackingPermissionStatus.alwaysGranted
+          : DriverTrackingPermissionStatus.foregroundOnly,
     );
-    final isHighFidelityMode = _isHighFidelityTripState(_tripState);
-    final streamInterval = isHighFidelityMode
-        ? _highFidelityStreamInterval
-        : _idleStreamInterval;
-    final distanceThresholdMeters = isHighFidelityMode
-        ? _highFidelityDistanceThresholdMeters
-        : _idleDistanceThresholdMeters;
+    final profile = shouldShare ? _resolveStreamingProfile() : null;
     _logger.debug(
       'Partilha de localização definida para $shouldShare.',
       driverId: driverId,
     );
     if (shouldShare && !_streamer.isRunning) {
+      if (!_isAppInForeground) {
+        _logger.warn(
+          'Tracking requerido em background sem stream armado. Arranque adiado para foreground.',
+          driverId: driverId,
+        );
+        return;
+      }
+      if (profile == null) {
+        _logger.warn(
+          'Perfil de tracking ausente apesar de shouldShare=true.',
+          driverId: driverId,
+        );
+        return;
+      }
       await _streamer.start(
         driverId: driverId,
-        interval: streamInterval,
-        distanceThresholdMeters: distanceThresholdMeters,
-        isHighFidelityMode: isHighFidelityMode,
+        deviceDistanceThresholdMeters: profile.deviceDistanceThresholdMeters,
+        presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
+        locationKeepAliveInterval: profile.locationKeepAliveInterval,
+        movementThresholdMeters: profile.movementThresholdMeters,
       );
-      _activeStreamInterval = streamInterval;
-      _activeDistanceThresholdMeters = distanceThresholdMeters;
-      _activeHighFidelityMode = isHighFidelityMode;
+      _rememberActiveProfile(profile);
       return;
     }
     if (shouldShare && _streamer.isRunning) {
-      final changedProfile =
-          _activeStreamInterval != streamInterval ||
-          _activeDistanceThresholdMeters != distanceThresholdMeters ||
-          _activeHighFidelityMode != isHighFidelityMode;
-      if (changedProfile) {
-        _logger.info(
-          'Perfil de stream alterado. Reiniciar stream para aplicar nova cadência.',
+      if (profile == null) {
+        _logger.warn(
+          'Perfil de tracking ausente com stream ativo.',
           driverId: driverId,
         );
+        return;
+      }
+      final deviceProfileChanged =
+          _activeDeviceDistanceThresholdMeters !=
+          profile.deviceDistanceThresholdMeters;
+      final publishingProfileChanged =
+          _activePresenceHeartbeatInterval !=
+              profile.presenceHeartbeatInterval ||
+          _activeLocationKeepAliveInterval !=
+              profile.locationKeepAliveInterval ||
+          _activeMovementThresholdMeters != profile.movementThresholdMeters;
+      if (deviceProfileChanged) {
+        _logger.info(
+          'Perfil do dispositivo alterado. Reiniciar stream em foreground.',
+          driverId: driverId,
+        );
+        if (!_isAppInForeground) {
+          _logger.warn(
+            'Reinício do stream evitado em background para respeitar restrições do SO.',
+            driverId: driverId,
+          );
+          return;
+        }
         await _streamer.stop();
         await _streamer.start(
           driverId: driverId,
-          interval: streamInterval,
-          distanceThresholdMeters: distanceThresholdMeters,
-          isHighFidelityMode: isHighFidelityMode,
+          deviceDistanceThresholdMeters: profile.deviceDistanceThresholdMeters,
+          presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
+          locationKeepAliveInterval: profile.locationKeepAliveInterval,
+          movementThresholdMeters: profile.movementThresholdMeters,
         );
-        _activeStreamInterval = streamInterval;
-        _activeDistanceThresholdMeters = distanceThresholdMeters;
-        _activeHighFidelityMode = isHighFidelityMode;
+        _rememberActiveProfile(profile);
+        return;
+      }
+      if (publishingProfileChanged) {
+        _streamer.updatePublishingProfile(
+          presenceHeartbeatInterval: profile.presenceHeartbeatInterval,
+          locationKeepAliveInterval: profile.locationKeepAliveInterval,
+          movementThresholdMeters: profile.movementThresholdMeters,
+        );
+        _rememberActiveProfile(profile);
       }
       return;
     }
     if (!shouldShare && _streamer.isRunning) {
       await _streamer.stop();
-      _activeStreamInterval = null;
-      _activeDistanceThresholdMeters = null;
-      _activeHighFidelityMode = null;
+      _activeDeviceDistanceThresholdMeters = null;
+      _activePresenceHeartbeatInterval = null;
+      _activeLocationKeepAliveInterval = null;
+      _activeMovementThresholdMeters = null;
     }
   }
 
-  bool _isHighFidelityTripState(TripState? state) {
-    if (state == null) {
-      return false;
+  _DriverLocationSharingProfile _resolveStreamingProfile() {
+    final isOperationalTrip = _isBackgroundTrackingTripState(_tripState);
+    if (isOperationalTrip) {
+      if (_isAppInForeground) {
+        return const _DriverLocationSharingProfile(
+          deviceDistanceThresholdMeters: _operationalDistanceThresholdMeters,
+          presenceHeartbeatInterval:
+              _operationalForegroundPresenceHeartbeatInterval,
+          locationKeepAliveInterval:
+              _operationalForegroundLocationKeepAliveInterval,
+          movementThresholdMeters:
+              _operationalForegroundMovementThresholdMeters,
+        );
+      }
+      return const _DriverLocationSharingProfile(
+        deviceDistanceThresholdMeters: _operationalDistanceThresholdMeters,
+        presenceHeartbeatInterval:
+            _operationalBackgroundPresenceHeartbeatInterval,
+        locationKeepAliveInterval:
+            _operationalBackgroundLocationKeepAliveInterval,
+        movementThresholdMeters: _operationalBackgroundMovementThresholdMeters,
+      );
     }
-    switch (state) {
-      case TripState.driverAccepted:
-      case TripState.driverEnRoute:
-      case TripState.driverArrived:
-      case TripState.inTrip:
-      case TripState.arrivedDestination:
-      case TripState.extensionWindow:
-        return true;
-      case TripState.requested:
-      case TripState.driverAssignedWaitingAcceptance:
-      case TripState.driverDeclined:
-      case TripState.noDriversAvailable:
-      case TripState.cancelledByClient:
-      case TripState.cancelledByDriver:
-      case TripState.noShow:
-      case TripState.completed:
-      case TripState.chargeApplied:
-        return false;
-    }
+    return const _DriverLocationSharingProfile(
+      deviceDistanceThresholdMeters: _idleDistanceThresholdMeters,
+      presenceHeartbeatInterval: _idlePresenceHeartbeatInterval,
+      locationKeepAliveInterval: _idleLocationKeepAliveInterval,
+      movementThresholdMeters: _idleMovementThresholdMeters,
+    );
   }
+
+  void _rememberActiveProfile(_DriverLocationSharingProfile profile) {
+    _activeDeviceDistanceThresholdMeters =
+        profile.deviceDistanceThresholdMeters;
+    _activePresenceHeartbeatInterval = profile.presenceHeartbeatInterval;
+    _activeLocationKeepAliveInterval = profile.locationKeepAliveInterval;
+    _activeMovementThresholdMeters = profile.movementThresholdMeters;
+  }
+}
+
+class _DriverLocationSharingProfile {
+  const _DriverLocationSharingProfile({
+    required this.deviceDistanceThresholdMeters,
+    required this.presenceHeartbeatInterval,
+    required this.locationKeepAliveInterval,
+    required this.movementThresholdMeters,
+  });
+
+  final int deviceDistanceThresholdMeters;
+  final Duration presenceHeartbeatInterval;
+  final Duration locationKeepAliveInterval;
+  final int movementThresholdMeters;
 }

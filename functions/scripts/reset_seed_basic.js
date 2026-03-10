@@ -259,6 +259,13 @@ async function seedBaseConfig() {
       perKm: toMoney(120),
       perMinute: toMoney(30),
       perWaitMinute: toMoney(10),
+      extensionPerMinute: toMoney(30),
+      distanceTiers: [
+        {
+          startMetersInclusive: 0,
+          perKm: toMoney(120),
+        },
+      ],
       penaltyFees: {
         lateCancellation: toMoney(0),
         noShow: toMoney(0),

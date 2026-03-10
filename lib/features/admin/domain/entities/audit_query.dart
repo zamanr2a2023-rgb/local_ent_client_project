@@ -6,12 +6,10 @@ class AuditQuery {
   const AuditQuery({
     required this.dateRange,
     this.actionType,
-    this.adminUserId,
     this.sortOrder = SortOrder.descending,
   });
 
   final AuditDateRange dateRange;
   final AuditActionType? actionType;
-  final String? adminUserId;
   final SortOrder sortOrder;
 }

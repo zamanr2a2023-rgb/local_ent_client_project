@@ -26,6 +26,12 @@ Estratégia de dados híbrida:
 - Firestore para filtros indexáveis e ordenação (`where`, `orderBy`, `limit`, cursor).
 - Pesquisa textual `contains` aplicada localmente sobre os resultados carregados.
 
+Estratégia de scroll/layout para listas filtráveis:
+- `AppBar` fixa;
+- cabeçalho, filtros e resultados no mesmo scroll vertical do ecrã;
+- evitar nested scrolling vertical (`Column + Expanded + ListView`) em ecrãs compactos;
+- quando existirem tabelas largas, o scroll horizontal fica local ao bloco da tabela e o scroll vertical mantém-se no ecrã inteiro.
+
 Persistência de filtros por ecrã (SharedPreferences):
 - ativa para:
   - `clientTrips`, `driverTrips`, `clientReservations`, `adminReports`, `adminAudit` (Fase 1);
@@ -36,6 +42,7 @@ Persistência de filtros por ecrã (SharedPreferences):
 ### Positivas
 - UX consistente entre papéis e ecrãs.
 - Menor carga cognitiva e descoberta mais rápida de dados.
+- Melhor usabilidade em mobile compacto, sem sub-áreas de scroll difíceis de descobrir.
 - Contratos de query explícitos e previsíveis para QA/ops.
 - Redução de risco de regressões por lógica duplicada de filtros.
 

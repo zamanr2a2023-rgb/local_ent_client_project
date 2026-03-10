@@ -97,7 +97,6 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
     _driverId = driverId;
     _retryAttempts = 0;
     try {
-      await locationSharingCoordinator.setDriverContext(driverId);
       final status = await getDriverStatusForDriver(driverId);
       final isAvailable = status?.isAvailable ?? false;
       final needsStatusBackfill =
@@ -196,7 +195,6 @@ class DriverHomeController extends StateNotifier<DriverHomeState> {
           throw StateError('Driver ID indisponível para partilha.');
         }
         _driverId = driverId;
-        await locationSharingCoordinator.setDriverContext(driverId);
       }
       await locationSharingCoordinator.updateAvailability(isAvailable);
       stopwatch.stop();

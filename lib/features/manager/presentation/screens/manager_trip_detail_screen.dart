@@ -19,6 +19,7 @@ import '../../../auth/presentation/providers/manager_permissions_provider.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/entities/trip.dart';
 import '../../../trips/domain/entities/trip_state.dart';
+import '../../../trips/presentation/formatters/trip_detail_participant_identity_formatter.dart';
 import '../mappers/manager_support_status_presenter.dart';
 import '../mappers/manager_trip_status_presenter.dart';
 import '../mappers/manager_unfulfilled_reason_presenter.dart';
@@ -552,7 +553,7 @@ class _OperationalStatusSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final formatter = DateFormat.yMMMd(locale).add_Hm();
     final unfulfilledReason = trip.state == TripState.noDriversAvailable
-        ? _reasonPresenter.present(trip.unfulfilledReason)
+        ? _reasonPresenter.present(l10n, trip.unfulfilledReason)
         : null;
     final statusPresentation = _statusPresenter.present(
       l10n: l10n,
@@ -636,8 +637,8 @@ class _OperationalStatusPill extends StatelessWidget {
 class _ParticipantsSection extends StatelessWidget {
   const _ParticipantsSection({required this.trip});
 
-  static const DisplayIdentityFormatter _identityFormatter =
-      DisplayIdentityFormatter();
+  static const TripDetailParticipantIdentityFormatter _identityFormatter =
+      TripDetailParticipantIdentityFormatter();
 
   final Trip trip;
 
@@ -648,20 +649,17 @@ class _ParticipantsSection extends StatelessWidget {
       displayName: trip.clientSupport?.displayName,
       fullName: trip.participants.clientSummary?.displayName,
       phone: trip.clientSupport?.phone,
-      id: trip.participants.clientId,
-      referenceLabel: l10n.identityReferenceLabel,
+      unavailableLabel: l10n.tripParticipantUnavailable,
       logContext: 'ManagerTripDetailScreen',
     );
     final driver = _identityFormatter.person(
       displayName: trip.participants.driverSummary?.displayName,
-      id: trip.participants.driverId,
-      referenceLabel: l10n.identityReferenceLabel,
+      unavailableLabel: l10n.tripParticipantUnavailable,
       logContext: 'ManagerTripDetailScreen',
     );
     final vehicle = _identityFormatter.vehicle(
       plate: trip.participants.vehicleSummary?.plate,
-      id: trip.participants.vehicleId,
-      referenceLabel: l10n.identityReferenceLabel,
+      unavailableLabel: l10n.tripParticipantUnavailable,
       logContext: 'ManagerTripDetailScreen',
     );
     return _ManagerDetailSectionContainer(

@@ -4,7 +4,8 @@ class AuditEntryDraft {
   const AuditEntryDraft({
     required this.actionType,
     required this.adminId,
-    required this.adminName,
+    this.adminName,
+    this.adminEmail,
     required this.reason,
     required this.beforeValues,
     required this.afterValues,
@@ -13,7 +14,8 @@ class AuditEntryDraft {
 
   final AuditActionType actionType;
   final String adminId;
-  final String adminName;
+  final String? adminName;
+  final String? adminEmail;
   final String reason;
   final Map<String, dynamic> beforeValues;
   final Map<String, dynamic> afterValues;
