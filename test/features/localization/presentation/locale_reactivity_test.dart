@@ -583,6 +583,7 @@ class _StaticPickupStepController extends PickupStepController {
           _FakePlacesRepository(),
         ),
         GetCurrentLocationIfAuthorized(_FakeLocationRepository()),
+        const <String>['CV'],
       ) {
     state = initialState;
   }

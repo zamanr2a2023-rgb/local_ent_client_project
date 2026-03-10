@@ -7,6 +7,7 @@ import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/get_recent_client_completed_destinations.dart';
+import '../../application/providers/place_autocomplete_country_codes_provider.dart';
 import '../../domain/entities/geo_coordinates.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
@@ -80,8 +81,6 @@ class DestinationStepState {
 }
 
 class DestinationStepController extends StateNotifier<DestinationStepState> {
-  static const String _countryCodeCaboVerde = 'CV';
-
   DestinationStepController(
     this._getSuggestions,
     this._getDetails,
@@ -89,7 +88,9 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     this._getCurrentLocationIfAuthorized,
     this._getCurrentUserId,
     this._getRecentDestinations,
-  ) : super(
+    List<String> allowedCountryCodes,
+  ) : _allowedCountryCodes = List<String>.unmodifiable(allowedCountryCodes),
+      super(
         const DestinationStepState(
           query: '',
           isLoadingSuggestions: false,
@@ -109,6 +110,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
   final GetCurrentUserId _getCurrentUserId;
   final GetRecentClientCompletedDestinations _getRecentDestinations;
+  final List<String> _allowedCountryCodes;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
   String? _autocompleteSessionToken;
@@ -208,7 +210,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       final results = await _getSuggestions(
         PlaceSuggestionsRequest(
           query: query,
-          countryCode: _countryCodeCaboVerde,
+          countryCodes: _allowedCountryCodes,
           sessionToken: sessionToken,
           locationBias: await _resolveAuthorizedLocationBias(),
         ),
@@ -400,5 +402,6 @@ final destinationStepProvider =
         ref.watch(getCurrentLocationIfAuthorizedProvider),
         ref.watch(getCurrentUserIdProvider),
         ref.watch(getRecentClientCompletedDestinationsProvider),
+        ref.watch(placeAutocompleteCountryCodesProvider),
       )..loadRecentDestinations();
     });

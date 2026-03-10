@@ -50,9 +50,11 @@
 - Antes de escrever, o cliente vê até `3` destinos recentes provenientes de viagens `completed`.
 - A lista não repete destinos com a mesma morada normalizada.
 - Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
-- O autocomplete textual restringe a pesquisa a `Cabo Verde`.
-- Quando a app já tem localização autorizada/disponível, usa essas coordenadas apenas como bias de ranking, sem sair do domínio Cabo Verde.
-- O fluxo de autocomplete da reserva não pede nova permissão de localização; sem localização disponível, mantém apenas a restrição por país.
+- O autocomplete textual usa o endpoint legacy de Places Autocomplete.
+- Em `prod`, restringe a pesquisa a `Cabo Verde`.
+- Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal`.
+- Quando a app já tem localização autorizada/disponível, usa essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
+- O fluxo de autocomplete da reserva não pede nova permissão de localização; sem localização disponível, mantém apenas a restrição por país do ambiente ativo.
 - O painel de seleção permite alternar entre `Recentes` e `Favoritos` (favoritos locais marcados na sessão).
 
 ## Entry points da reserva

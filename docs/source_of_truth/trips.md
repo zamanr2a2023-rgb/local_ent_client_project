@@ -77,9 +77,11 @@
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
-- O autocomplete textual de moradas usa `Cabo Verde` como restrição fixa de pesquisa.
-- Quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro de Cabo Verde.
-- O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição a Cabo Verde.
+- O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
+- Em `prod`, restringe a pesquisa a `Cabo Verde`.
+- Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal`.
+- Quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
+- O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição por país do ambiente ativo.
 - O painel de seleção inclui filtro leve em sessão:
   - `Recentes` (lista original);
   - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).

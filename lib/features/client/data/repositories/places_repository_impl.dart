@@ -26,15 +26,18 @@ class PlacesRepositoryImpl implements PlacesRepository {
     if (request.query.trim().isEmpty) {
       return <PlaceSuggestion>[];
     }
+    final countryCodesLabel = request.countryCodes
+        .map((code) => code.toUpperCase())
+        .join(', ');
     developer.log(
       'A procurar sugestões para "${request.query}" em '
-      '${request.countryCode.toUpperCase()}'
+      '$countryCodesLabel'
       '${request.locationBias == null ? '' : ' com bias local'}.',
       name: 'PlacesRepository',
     );
     final payload = await _apiClient.fetchAutocomplete(
       request.query,
-      countryCode: request.countryCode,
+      countryCodes: request.countryCodes,
       sessionToken: request.sessionToken,
       latitude: request.locationBias?.latitude,
       longitude: request.locationBias?.longitude,
