@@ -1123,14 +1123,26 @@
   "adminTransportTypesLoadErrorTitle": "Não foi possível carregar os tipos.",
   "adminTransportTypesLoadErrorAction": "Tentar novamente",
   "adminTransportTypesCreateTitle": "Novo tipo de transporte",
+  "adminTransportTypesEditTitle": "Editar tipo de transporte",
   "adminTransportTypesIdLabel": "Identificador",
   "adminTransportTypesNameLabel": "Nome",
   "adminTransportTypesDescriptionLabel": "Descrição",
   "adminTransportTypesMultiplierLabel": "Multiplicador",
   "adminTransportTypesCreateAction": "Criar tipo",
+  "adminTransportTypesEditAction": "Guardar alterações",
+  "adminTransportTypesEditCardAction": "Editar",
+  "adminTransportTypesRetryAction": "Tentar novamente",
   "adminTransportTypesMissingFieldsError": "Preencha os campos obrigatórios.",
   "adminTransportTypesRequestFailedError": "Não foi possível guardar. Tente novamente.",
   "adminTransportTypesCreateSuccess": "Tipo criado com sucesso.",
+  "adminTransportTypesUpdateSuccess": "Tipo atualizado com sucesso.",
+  "adminTransportTypesUpdateBackfillPartial": "Tipo atualizado. Viaturas atualizadas: {updatedVehicles}/{matchedVehicles}.",
+  "@adminTransportTypesUpdateBackfillPartial": {
+    "placeholders": {
+      "updatedVehicles": {},
+      "matchedVehicles": {}
+    }
+  },
   "clientPostChargeExtensionActionErrorSnack": "Não foi possível atualizar o prolongamento. Tenta novamente.",
   "clientPostChargeExtensionRequestSubmittedSnack": "Pedido de prolongamento enviado ao motorista.",
   "clientPostChargeExtensionClosedSnack": "Prolongamento encerrado.",

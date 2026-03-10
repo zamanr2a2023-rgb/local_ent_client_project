@@ -2901,6 +2901,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminTransportTypesCreateTitle => 'Novo tipo de transporte';
 
   @override
+  String get adminTransportTypesEditTitle => 'Editar tipo de transporte';
+
+  @override
   String get adminTransportTypesIdLabel => 'Identificador';
 
   @override
@@ -2916,6 +2919,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminTransportTypesCreateAction => 'Criar tipo';
 
   @override
+  String get adminTransportTypesEditAction => 'Guardar alterações';
+
+  @override
+  String get adminTransportTypesEditCardAction => 'Editar';
+
+  @override
+  String get adminTransportTypesRetryAction => 'Tentar novamente';
+
+  @override
   String get adminTransportTypesMissingFieldsError =>
       'Preencha os campos obrigatórios.';
 
@@ -2925,6 +2937,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminTransportTypesCreateSuccess => 'Tipo criado com sucesso.';
+
+  @override
+  String get adminTransportTypesUpdateSuccess => 'Tipo atualizado com sucesso.';
+
+  @override
+  String adminTransportTypesUpdateBackfillPartial(
+    Object updatedVehicles,
+    Object matchedVehicles,
+  ) {
+    return 'Tipo atualizado. Viaturas atualizadas: $updatedVehicles/$matchedVehicles.';
+  }
 
   @override
   String get clientPostChargeExtensionActionErrorSnack =>

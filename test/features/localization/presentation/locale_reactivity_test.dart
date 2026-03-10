@@ -19,6 +19,7 @@ import 'package:local_transport/features/client/domain/entities/transport_type.d
 import 'package:local_transport/features/client/domain/repositories/location_repository.dart';
 import 'package:local_transport/features/client/domain/repositories/places_repository.dart';
 import 'package:local_transport/features/client/domain/repositories/transport_type_repository.dart';
+import 'package:local_transport/features/client/domain/usecases/get_current_location_if_authorized.dart';
 import 'package:local_transport/features/client/domain/usecases/get_current_location_place.dart';
 import 'package:local_transport/features/client/domain/usecases/get_default_transport_type.dart';
 import 'package:local_transport/features/client/domain/usecases/get_place_details.dart';
@@ -581,6 +582,7 @@ class _StaticPickupStepController extends PickupStepController {
           _FakeLocationRepository(),
           _FakePlacesRepository(),
         ),
+        GetCurrentLocationIfAuthorized(_FakeLocationRepository()),
       ) {
     state = initialState;
   }

@@ -12,6 +12,7 @@ class FunctionsService {
     'cancelRecurringReservationSeries': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
     'setManagerPermissions': 'europe-southwest1',
+    'updateTransportType': 'europe-southwest1',
     'requestPasswordHelp': 'europe-southwest1',
     'resolvePasswordHelpRequest': 'europe-southwest1',
     'retryTripPayment': 'europe-southwest1',

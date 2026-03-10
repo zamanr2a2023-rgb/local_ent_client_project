@@ -1,3 +1,4 @@
+import '../entities/place_suggestions_request.dart';
 import '../entities/place_suggestion.dart';
 import '../repositories/places_repository.dart';
 
@@ -6,7 +7,7 @@ class GetPlaceSuggestions {
 
   final PlacesRepository _repository;
 
-  Future<List<PlaceSuggestion>> call(String query) {
-    return _repository.getSuggestions(query);
+  Future<List<PlaceSuggestion>> call(PlaceSuggestionsRequest request) {
+    return _repository.getSuggestions(request);
   }
 }

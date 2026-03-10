@@ -31,6 +31,12 @@
   - ação explícita para repor “idioma do dispositivo”;
   - fallback para `pt_PT` quando idioma do dispositivo não é suportado.
 - Ajustes de saldo e consulta operacional.
+- Gestão de tipos de transporte:
+  - criação e edição de `transport_types/{id}` no backoffice admin;
+  - `id` imutável em edição;
+  - atualização de `name`, `description` e `multiplier` via callable autenticado `updateTransportType`;
+  - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
+  - viagens e reservas históricas não são regravadas.
 - Consulta de auditoria e exportação de relatórios.
   - Em Android/iOS, `Exportar CSV` abre a share sheet nativa do sistema.
   - Em plataformas sem partilha nativa de ficheiros, o fallback é preview/cópia manual do CSV.
@@ -115,7 +121,10 @@
   - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - filtragem aplicada localmente sobre o stream combinado de perfis/saldos.
 - Tipos de transporte (`admin_transport_types_screen`):
-  - cabeçalho, ação principal e lista participam no mesmo scroll vertical do ecrã.
+  - cabeçalho, ação principal e lista participam no mesmo scroll vertical do ecrã;
+  - catálogo suporta criação e edição no mesmo bottom sheet;
+  - cartões expõem ação explícita de editar;
+  - updates com backfill parcial devolvem feedback com ação `Tentar novamente`.
 - Persistência local de filtros ativa para `adminReports`, `adminAudit`, `adminUsers`, `adminFleet` e `adminBalances`.
 
 ## Regras de autorização

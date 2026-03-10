@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import '../../domain/entities/place_suggestions_request.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
 import '../../domain/repositories/places_repository.dart';
@@ -19,15 +20,26 @@ class PlacesRepositoryImpl implements PlacesRepository {
   final PlaceDetailsMapper _detailsMapper;
 
   @override
-  Future<List<PlaceSuggestion>> getSuggestions(String query) async {
-    if (query.trim().isEmpty) {
+  Future<List<PlaceSuggestion>> getSuggestions(
+    PlaceSuggestionsRequest request,
+  ) async {
+    if (request.query.trim().isEmpty) {
       return <PlaceSuggestion>[];
     }
     developer.log(
-      'A procurar sugestões para "$query".',
+      'A procurar sugestões para "${request.query}" em '
+      '${request.countryCode.toUpperCase()}'
+      '${request.locationBias == null ? '' : ' com bias local'}.',
       name: 'PlacesRepository',
     );
-    final payload = await _apiClient.fetchAutocomplete(query);
+    final payload = await _apiClient.fetchAutocomplete(
+      request.query,
+      countryCode: request.countryCode,
+      sessionToken: request.sessionToken,
+      latitude: request.locationBias?.latitude,
+      longitude: request.locationBias?.longitude,
+      radiusMeters: request.locationBias == null ? null : 50000,
+    );
     final predictions = payload['predictions'] as List<dynamic>;
     return predictions
         .map(
@@ -39,12 +51,18 @@ class PlacesRepositoryImpl implements PlacesRepository {
   }
 
   @override
-  Future<PlaceDetails> getPlaceDetails(String placeId) async {
+  Future<PlaceDetails> getPlaceDetails(
+    String placeId, {
+    String? sessionToken,
+  }) async {
     developer.log(
       'A obter detalhes para $placeId.',
       name: 'PlacesRepository',
     );
-    final payload = await _apiClient.fetchPlaceDetails(placeId);
+    final payload = await _apiClient.fetchPlaceDetails(
+      placeId,
+      sessionToken: sessionToken,
+    );
     final result = payload['result'] as Map<String, dynamic>;
     return _detailsMapper.fromJson(result);
   }

@@ -65,6 +65,7 @@ export const cancelRecurringReservationSeries =
   tripsFunctions.cancelRecurringReservationSeries;
 export const adminDeleteUser = adminFunctions.adminDeleteUser;
 export const setManagerPermissions = adminFunctions.setManagerPermissions;
+export const updateTransportType = adminFunctions.updateTransportType;
 export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
 export const resolvePasswordHelpRequest =
   adminFunctions.resolvePasswordHelpRequest;

@@ -23,6 +23,7 @@ import {
 export type AdminFunctions = {
   adminDeleteUser: ReturnType<typeof onCall>;
   setManagerPermissions: ReturnType<typeof onCall>;
+  updateTransportType: ReturnType<typeof onCall>;
   requestPasswordHelp: ReturnType<typeof onCall>;
   resolvePasswordHelpRequest: ReturnType<typeof onCall>;
   syncPublicTariffFromAdmin: ReturnType<typeof onDocumentWritten>;
@@ -166,6 +167,94 @@ export function buildAdminFunctions(params: {
         permissions,
       });
       return { ok: true };
+    },
+  );
+
+  const updateTransportType = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      assertCallerIsAdmin(callerRole);
+
+      const payload = request.data as Record<string, unknown> | null;
+      const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+      const name = typeof payload?.name === "string" ? payload.name.trim() : "";
+      const description = typeof payload?.description === "string" ?
+        payload.description.trim() :
+        "";
+      const multiplier = parseTransportTypeMultiplier(payload?.multiplier);
+
+      if (!id || name.length < 2 || name.length > 120) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Nome do tipo de transporte inválido.",
+        );
+      }
+      if (description.length > 500) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Descrição do tipo de transporte inválida.",
+        );
+      }
+      if (multiplier == null || multiplier < 0.5 || multiplier > 10) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Multiplicador do tipo de transporte inválido.",
+        );
+      }
+
+      const transportTypeRef = firestore.doc(`transport_types/${id}`);
+      const transportTypeSnapshot = await transportTypeRef.get();
+      if (!transportTypeSnapshot.exists) {
+        throw new HttpsError(
+          "not-found",
+          "Tipo de transporte não encontrado.",
+        );
+      }
+
+      await transportTypeRef.update({
+        name,
+        description,
+        multiplier,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      logger.info("Transport type updated; starting vehicle backfill.", {
+        transportTypeId: id,
+        requesterId,
+      });
+
+      const backfillResult = await backfillVehicleTransportTypeName({
+        firestore,
+        transportTypeId: id,
+        transportTypeName: name,
+      });
+
+      if (backfillResult.backfillCompleted) {
+        logger.info("Transport type update completed with full vehicle backfill.", {
+          transportTypeId: id,
+          requesterId,
+          matchedVehicles: backfillResult.matchedVehicles,
+          updatedVehicles: backfillResult.updatedVehicles,
+          failedVehicles: backfillResult.failedVehicles,
+        });
+      } else {
+        logger.warn("Transport type update completed with partial vehicle backfill.", {
+          transportTypeId: id,
+          requesterId,
+          matchedVehicles: backfillResult.matchedVehicles,
+          updatedVehicles: backfillResult.updatedVehicles,
+          failedVehicles: backfillResult.failedVehicles,
+        });
+      }
+
+      return backfillResult;
     },
   );
 
@@ -371,9 +460,88 @@ export function buildAdminFunctions(params: {
   return {
     adminDeleteUser,
     setManagerPermissions,
+    updateTransportType,
     requestPasswordHelp,
     resolvePasswordHelpRequest,
     syncPublicTariffFromAdmin,
+  };
+}
+
+async function backfillVehicleTransportTypeName(params: {
+  firestore: admin.firestore.Firestore;
+  transportTypeId: string;
+  transportTypeName: string;
+}): Promise<{
+  matchedVehicles: number;
+  updatedVehicles: number;
+  failedVehicles: number;
+  backfillCompleted: boolean;
+}> {
+  const {firestore, transportTypeId, transportTypeName} = params;
+  const bulkWriter = buildBulkWriter(firestore);
+  const writePromises: Array<Promise<void>> = [];
+  let matchedVehicles = 0;
+  let updatedVehicles = 0;
+  let failedVehicles = 0;
+  let closeFailed = false;
+  let lastVehicleId: string | null = null;
+  let hasMoreVehicles = true;
+
+  while (hasMoreVehicles) {
+    let query: admin.firestore.Query = firestore
+      .collection("vehicles")
+      .where("defaultTransportType.id", "==", transportTypeId)
+      .orderBy(admin.firestore.FieldPath.documentId())
+      .limit(200);
+    if (lastVehicleId != null) {
+      query = query.startAfter(lastVehicleId);
+    }
+    const snapshot = await query.get();
+    if (snapshot.empty) {
+      hasMoreVehicles = false;
+      continue;
+    }
+    matchedVehicles += snapshot.docs.length;
+    for (const vehicleDoc of snapshot.docs) {
+      writePromises.push(
+        bulkWriter
+          .update(vehicleDoc.ref, {
+            "defaultTransportType.name": transportTypeName,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          })
+          .then(() => {
+            updatedVehicles += 1;
+          })
+          .catch((error: unknown) => {
+            failedVehicles += 1;
+            logger.error("Vehicle transport type backfill failed.", {
+              transportTypeId,
+              vehicleId: vehicleDoc.id,
+              error,
+            });
+          }),
+      );
+    }
+    lastVehicleId = snapshot.docs[snapshot.docs.length - 1].id;
+  }
+
+  try {
+    await bulkWriter.close();
+  } catch (error) {
+    closeFailed = true;
+    logger.error("Vehicle transport type backfill close failed.", {
+      transportTypeId,
+      error,
+    });
+  }
+
+  await Promise.all(writePromises);
+
+  return {
+    matchedVehicles,
+    updatedVehicles,
+    failedVehicles,
+    backfillCompleted: !closeFailed && failedVehicles === 0,
   };
 }
 
@@ -599,6 +767,17 @@ function resolveEmail(params: {
   return null;
 }
 
+function parseTransportTypeMultiplier(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim().length > 0) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === "object" && !Array.isArray(value);
 }
@@ -639,6 +818,22 @@ function normalizeValue(value: unknown): unknown {
     },
     {} as Record<string, unknown>,
   );
+}
+
+function buildBulkWriter(
+  firestore: admin.firestore.Firestore,
+): admin.firestore.BulkWriter {
+  const bulkWriter = firestore.bulkWriter();
+  bulkWriter.onWriteError((error) => {
+    logger.warn("BulkWriter write failed.", {
+      documentPath: error.documentRef.path,
+      failedAttempts: error.failedAttempts,
+      code: error.code,
+      message: error.message,
+    });
+    return error.failedAttempts < 3;
+  });
+  return bulkWriter;
 }
 
 function stableSerialize(value: unknown): string {

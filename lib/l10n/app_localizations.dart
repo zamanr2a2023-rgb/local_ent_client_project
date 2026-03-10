@@ -5245,6 +5245,12 @@ abstract class AppLocalizations {
   /// **'Novo tipo de transporte'**
   String get adminTransportTypesCreateTitle;
 
+  /// No description provided for @adminTransportTypesEditTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar tipo de transporte'**
+  String get adminTransportTypesEditTitle;
+
   /// No description provided for @adminTransportTypesIdLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -5275,6 +5281,24 @@ abstract class AppLocalizations {
   /// **'Criar tipo'**
   String get adminTransportTypesCreateAction;
 
+  /// No description provided for @adminTransportTypesEditAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Guardar alterações'**
+  String get adminTransportTypesEditAction;
+
+  /// No description provided for @adminTransportTypesEditCardAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar'**
+  String get adminTransportTypesEditCardAction;
+
+  /// No description provided for @adminTransportTypesRetryAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tentar novamente'**
+  String get adminTransportTypesRetryAction;
+
   /// No description provided for @adminTransportTypesMissingFieldsError.
   ///
   /// In pt_PT, this message translates to:
@@ -5292,6 +5316,21 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Tipo criado com sucesso.'**
   String get adminTransportTypesCreateSuccess;
+
+  /// No description provided for @adminTransportTypesUpdateSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo atualizado com sucesso.'**
+  String get adminTransportTypesUpdateSuccess;
+
+  /// No description provided for @adminTransportTypesUpdateBackfillPartial.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo atualizado. Viaturas atualizadas: {updatedVehicles}/{matchedVehicles}.'**
+  String adminTransportTypesUpdateBackfillPartial(
+    Object updatedVehicles,
+    Object matchedVehicles,
+  );
 
   /// No description provided for @clientPostChargeExtensionActionErrorSnack.
   ///

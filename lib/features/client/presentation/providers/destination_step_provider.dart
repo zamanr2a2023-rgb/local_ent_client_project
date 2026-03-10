@@ -7,12 +7,16 @@ import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
 import '../../../trips/domain/usecases/get_recent_client_completed_destinations.dart';
+import '../../domain/entities/geo_coordinates.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
+import '../../domain/entities/place_suggestions_request.dart';
 import '../../application/providers/client_domain_providers.dart';
+import '../../domain/usecases/get_current_location_if_authorized.dart';
 import '../../domain/usecases/get_place_details.dart';
 import '../../domain/usecases/get_place_details_from_coordinates.dart';
 import '../../domain/usecases/get_place_suggestions.dart';
+import '../utils/place_autocomplete_session_token_generator.dart';
 
 enum DestinationStepFailure {
   suggestionsFailed,
@@ -76,10 +80,13 @@ class DestinationStepState {
 }
 
 class DestinationStepController extends StateNotifier<DestinationStepState> {
+  static const String _countryCodeCaboVerde = 'CV';
+
   DestinationStepController(
     this._getSuggestions,
     this._getDetails,
     this._getDetailsFromCoordinates,
+    this._getCurrentLocationIfAuthorized,
     this._getCurrentUserId,
     this._getRecentDestinations,
   ) : super(
@@ -99,10 +106,14 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetPlaceSuggestions _getSuggestions;
   final GetPlaceDetails _getDetails;
   final GetPlaceDetailsFromCoordinates _getDetailsFromCoordinates;
+  final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
   final GetCurrentUserId _getCurrentUserId;
   final GetRecentClientCompletedDestinations _getRecentDestinations;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
+  String? _autocompleteSessionToken;
+  GeoCoordinates? _cachedAuthorizedLocationBias;
+  bool _didAttemptAuthorizedLocationBias = false;
 
   Future<void> loadRecentDestinations() async {
     final clientId = _getCurrentUserId();
@@ -167,6 +178,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     final trimmed = query.trim();
     _suggestionsDebounce?.cancel();
     if (trimmed.length < 3) {
+      _clearAutocompleteSessionIfNeeded();
       state = state.copyWith(
         suggestions: <PlaceSuggestion>[],
         isLoadingSuggestions: false,
@@ -187,12 +199,20 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
 
   Future<void> _loadSuggestions(String query) async {
     state = state.copyWith(isLoadingSuggestions: true);
+    final sessionToken = _ensureAutocompleteSession();
     developer.log(
       'A procurar sugestões para "$query".',
       name: 'DestinationStepController',
     );
     try {
-      final results = await _getSuggestions(query);
+      final results = await _getSuggestions(
+        PlaceSuggestionsRequest(
+          query: query,
+          countryCode: _countryCodeCaboVerde,
+          sessionToken: sessionToken,
+          locationBias: await _resolveAuthorizedLocationBias(),
+        ),
+      );
       if (state.query.trim() != query) {
         developer.log(
           'Sugestões ignoradas para "$query" (pesquisa atual mudou).',
@@ -209,6 +229,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
         'Erro ao obter sugestões: $error',
         name: 'DestinationStepController',
       );
+      _clearAutocompleteSessionIfNeeded();
       state = state.copyWith(
         isLoadingSuggestions: false,
         failure: DestinationStepFailure.suggestionsFailed,
@@ -227,7 +248,11 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       name: 'DestinationStepController',
     );
     try {
-      final details = await _getDetails(suggestion.placeId);
+      final details = await _getDetails(
+        suggestion.placeId,
+        sessionToken: _autocompleteSessionToken,
+      );
+      _clearAutocompleteSessionIfNeeded();
       state = state.copyWith(
         isLoadingDetails: false,
         selectedPlace: details,
@@ -238,6 +263,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
         'Erro ao obter detalhes: $error',
         name: 'DestinationStepController',
       );
+      _clearAutocompleteSessionIfNeeded();
       state = state.copyWith(
         isLoadingDetails: false,
         failure: DestinationStepFailure.selectionFailed,
@@ -299,6 +325,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   }
 
   void selectRecentDestination(PlaceDetails destination) {
+    _clearAutocompleteSessionIfNeeded();
     state = state.copyWith(
       selectedPlace: destination,
       query: destination.formattedAddress,
@@ -312,8 +339,10 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   }
 
   void resetSelection() {
+    _clearAutocompleteSessionIfNeeded();
     state = state.copyWith(
       clearSelectedPlace: true,
+      query: '',
       suggestions: <PlaceSuggestion>[],
       failure: null,
     );
@@ -321,6 +350,41 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       'Seleção de destino reiniciada.',
       name: 'DestinationStepController',
     );
+  }
+
+  String _ensureAutocompleteSession() {
+    final existing = _autocompleteSessionToken;
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+    final token = PlaceAutocompleteSessionTokenGenerator.generate();
+    _autocompleteSessionToken = token;
+    developer.log(
+      'Sessão de autocomplete criada para destino.',
+      name: 'DestinationStepController',
+    );
+    return token;
+  }
+
+  void _clearAutocompleteSessionIfNeeded() {
+    if (_autocompleteSessionToken == null) {
+      return;
+    }
+    developer.log(
+      'Sessão de autocomplete limpa para destino.',
+      name: 'DestinationStepController',
+    );
+    _autocompleteSessionToken = null;
+  }
+
+  Future<GeoCoordinates?> _resolveAuthorizedLocationBias() async {
+    if (_didAttemptAuthorizedLocationBias) {
+      return _cachedAuthorizedLocationBias;
+    }
+    _didAttemptAuthorizedLocationBias = true;
+    final coordinates = await _getCurrentLocationIfAuthorized();
+    _cachedAuthorizedLocationBias = coordinates;
+    return coordinates;
   }
 }
 
@@ -333,6 +397,7 @@ final destinationStepProvider =
         ref.watch(getPlaceSuggestionsProvider),
         ref.watch(getPlaceDetailsProvider),
         ref.watch(getPlaceDetailsFromCoordinatesProvider),
+        ref.watch(getCurrentLocationIfAuthorizedProvider),
         ref.watch(getCurrentUserIdProvider),
         ref.watch(getRecentClientCompletedDestinationsProvider),
       )..loadRecentDestinations();

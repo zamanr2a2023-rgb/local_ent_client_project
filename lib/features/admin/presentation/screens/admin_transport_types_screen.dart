@@ -11,6 +11,8 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../app/ui/components/separated_sliver_list.dart';
+import '../../domain/entities/admin_transport_type.dart';
+import '../../domain/entities/admin_transport_type_update_result.dart';
 import '../providers/admin_transport_type_action_controller.dart';
 import '../providers/admin_transport_type_action_state.dart';
 import '../providers/admin_transport_type_list_provider.dart';
@@ -32,11 +34,24 @@ class _AdminTransportTypesScreenState
     final l10n = AppLocalizations.of(context);
     ref.listen(adminTransportTypeActionControllerProvider, (previous, next) {
       if (next.status == AdminTransportTypeActionStatus.success) {
-        _showSnackBar(
-          context,
-          l10n.adminTransportTypesCreateSuccess,
-          isError: false,
-        );
+        final updateResult = next.result;
+        if (next.action == AdminTransportTypeActionType.update) {
+          if (updateResult != null && !updateResult.backfillCompleted) {
+            _showPartialBackfillSnackBar(context, l10n, updateResult);
+          } else {
+            _showSnackBar(
+              context,
+              l10n.adminTransportTypesUpdateSuccess,
+              backgroundColor: AppColors.brand,
+            );
+          }
+        } else {
+          _showSnackBar(
+            context,
+            l10n.adminTransportTypesCreateSuccess,
+            backgroundColor: AppColors.brand,
+          );
+        }
         ref.read(adminTransportTypeActionControllerProvider.notifier).reset();
       }
       if (next.status == AdminTransportTypeActionStatus.error) {
@@ -44,7 +59,11 @@ class _AdminTransportTypesScreenState
             next.error == AdminTransportTypeActionError.missingFields
             ? l10n.adminTransportTypesMissingFieldsError
             : l10n.adminTransportTypesRequestFailedError;
-        _showSnackBar(context, message, isError: true);
+        _showSnackBar(
+          context,
+          message,
+          backgroundColor: Theme.of(context).colorScheme.error,
+        );
       }
     });
 
@@ -73,7 +92,10 @@ class _AdminTransportTypesScreenState
               const SizedBox(height: AppSpacing.s16),
               AppPrimaryButton(
                 label: l10n.adminTransportTypesPrimaryAction,
-                onPressed: () => _openCreateSheet(context),
+                onPressed: () => _openTransportTypeSheet(
+                  context,
+                  mode: AdminTransportTypeFormMode.create,
+                ),
               ),
               const SizedBox(height: AppSpacing.s24),
               Text(
@@ -112,7 +134,15 @@ class _AdminTransportTypesScreenState
               separatorBuilder: (_, _) =>
                   const SizedBox(height: AppSpacing.s12),
               itemBuilder: (context, index) {
-                return AdminTransportTypeCard(type: types[index]);
+                final type = types[index];
+                return AdminTransportTypeCard(
+                  type: type,
+                  onEdit: () => _openTransportTypeSheet(
+                    context,
+                    mode: AdminTransportTypeFormMode.edit,
+                    transportType: type,
+                  ),
+                );
               },
             ),
           ),
@@ -165,9 +195,15 @@ class _AdminTransportTypesScreenState
     );
   }
 
-  void _openCreateSheet(BuildContext context) {
+  void _openTransportTypeSheet(
+    BuildContext context, {
+    required AdminTransportTypeFormMode mode,
+    AdminTransportType? transportType,
+  }) {
     developer.log(
-      'A abrir criação de tipo de transporte.',
+      mode == AdminTransportTypeFormMode.create
+          ? 'A abrir criação de tipo de transporte.'
+          : 'A abrir edição de tipo de transporte ${transportType?.id}.',
       name: 'AdminTransportTypesScreen',
     );
     showModalBottomSheet<void>(
@@ -182,19 +218,28 @@ class _AdminTransportTypesScreenState
           builder: (context, ref, _) {
             final state = ref.watch(adminTransportTypeActionControllerProvider);
             return AdminTransportTypeFormSheet(
+              mode: mode,
+              transportType: transportType,
               isSubmitting: state.isLoading,
               errorMessage: _sheetErrorMessage(state, context),
               onSubmit: (payload) {
-                return ref
-                    .read(
-                      adminTransportTypeActionControllerProvider.notifier,
-                    )
-                    .createType(
-                      id: payload.id,
-                      name: payload.name,
-                      description: payload.description,
-                      multiplierText: payload.multiplier,
-                    );
+                final controller = ref.read(
+                  adminTransportTypeActionControllerProvider.notifier,
+                );
+                if (mode == AdminTransportTypeFormMode.create) {
+                  return controller.createType(
+                    id: payload.id,
+                    name: payload.name,
+                    description: payload.description,
+                    multiplierText: payload.multiplier,
+                  );
+                }
+                return controller.updateType(
+                  id: payload.id,
+                  name: payload.name,
+                  description: payload.description,
+                  multiplierText: payload.multiplier,
+                );
               },
             );
           },
@@ -224,15 +269,39 @@ class _AdminTransportTypesScreenState
   void _showSnackBar(
     BuildContext context,
     String message, {
-    required bool isError,
+    required Color backgroundColor,
   }) {
-    final color = isError
-        ? Theme.of(context).colorScheme.error
-        : AppColors.brand;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: color,
+        backgroundColor: backgroundColor,
+      ),
+    );
+  }
+
+  void _showPartialBackfillSnackBar(
+    BuildContext context,
+    AppLocalizations l10n,
+    AdminTransportTypeUpdateResult result,
+  ) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.adminTransportTypesUpdateBackfillPartial(
+            result.updatedVehicles,
+            result.matchedVehicles,
+          ),
+        ),
+        backgroundColor: AppColors.warning,
+        action: SnackBarAction(
+          label: l10n.adminTransportTypesRetryAction,
+          textColor: AppColors.surface,
+          onPressed: () {
+            ref
+                .read(adminTransportTypeActionControllerProvider.notifier)
+                .retryLastUpdate();
+          },
+        ),
       ),
     );
   }
