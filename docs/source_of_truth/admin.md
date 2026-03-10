@@ -56,7 +56,10 @@
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
   - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
   - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
-- Auditoria administrativa apresenta `subject` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
+- Auditoria administrativa apresenta `Alvo` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
+  - Quando o alvo representa um utilizador, a identidade principal é `nome - email`.
+  - Novos registos persistem `subjectDisplayName`/`subjectEmail` no momento da ação sempre que essa identidade já exista no fluxo.
+  - Registos legacy sem estes campos usam resolução best-effort em runtime via callable em lote + cache local do ecrã.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
   - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado
@@ -102,10 +105,12 @@
   - filtros avançados em bottom sheet (`dateRange`, `email do administrador`);
   - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
-  - `subject` com padrão human-friendly e fallback de referência curta em vez de ID cru.
+  - `Alvo` com padrão human-friendly e fallback de referência curta em vez de ID cru.
+  - auditorias user-targeted apresentam `Nome - email` quando a identidade do alvo existe ou pode ser resolvida.
   - identidade principal do actor mostrada por `adminEmail` quando disponível;
   - registos legacy sem `adminEmail` usam resolução best-effort por callable em lote + cache local do ecrã;
   - `adminId` completo fica restrito a `Detalhes técnicos`.
+  - `subject` bruto continua apenas em `Detalhes técnicos`.
 - Utilizadores (`admin_users_screen`):
   - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
   - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);

@@ -12,6 +12,8 @@ class AuditEntry {
     required this.afterValues,
     this.createdAt,
     this.subject,
+    this.subjectDisplayName,
+    this.subjectEmail,
   });
 
   final String id;
@@ -24,6 +26,8 @@ class AuditEntry {
   final Map<String, dynamic> beforeValues;
   final Map<String, dynamic> afterValues;
   final String? subject;
+  final String? subjectDisplayName;
+  final String? subjectEmail;
 
   String get adminIdentity {
     final normalizedEmail = _normalize(adminEmail);
@@ -40,6 +44,10 @@ class AuditEntry {
   AuditEntry copyWith({
     String? adminEmail,
     bool clearAdminEmail = false,
+    String? subjectDisplayName,
+    bool clearSubjectDisplayName = false,
+    String? subjectEmail,
+    bool clearSubjectEmail = false,
   }) {
     return AuditEntry(
       id: id,
@@ -52,6 +60,12 @@ class AuditEntry {
       afterValues: afterValues,
       createdAt: createdAt,
       subject: subject,
+      subjectDisplayName: clearSubjectDisplayName
+          ? null
+          : subjectDisplayName ?? this.subjectDisplayName,
+      subjectEmail: clearSubjectEmail
+          ? null
+          : subjectEmail ?? this.subjectEmail,
     );
   }
 

@@ -44,6 +44,8 @@ class AdminBalanceAdjustmentController
 
   Future<bool> submitAdjustment({
     required String clientId,
+    String? clientDisplayName,
+    String? clientEmail,
     required String amountText,
     required String reason,
     required bool isCredit,
@@ -115,6 +117,8 @@ class AdminBalanceAdjustmentController
           clientId: clientId,
           adminId: adminId,
           adminEmail: _getCurrentUserEmail(),
+          clientDisplayName: clientDisplayName,
+          clientEmail: clientEmail,
           delta: Money(amountMinor: signedDelta, currency: CurrencyCode.eur),
           reason: trimmedReason,
         ),

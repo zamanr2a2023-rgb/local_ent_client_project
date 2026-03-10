@@ -72,6 +72,8 @@ export const adminDeleteUser = adminFunctions.adminDeleteUser;
 export const setManagerPermissions = adminFunctions.setManagerPermissions;
 export const updateTransportType = adminFunctions.updateTransportType;
 export const resolveAuditAdminEmails = adminFunctions.resolveAuditAdminEmails;
+export const resolveAuditSubjectIdentities =
+  adminFunctions.resolveAuditSubjectIdentities;
 export const requestPasswordHelp = adminFunctions.requestPasswordHelp;
 export const resolvePasswordHelpRequest =
   adminFunctions.resolvePasswordHelpRequest;

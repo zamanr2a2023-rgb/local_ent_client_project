@@ -432,6 +432,8 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                         )
                         .submitAdjustment(
                           clientId: summary.profile.id,
+                          clientDisplayName: summary.profile.name,
+                          clientEmail: summary.profile.email,
                           amountText: amountText,
                           reason: reason,
                           isCredit: isCredit,

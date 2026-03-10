@@ -20,10 +20,13 @@ class AuditEntryValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'actionType');
     builder.optionalString(data, 'adminId');
     builder.optionalString(data, 'adminName');
+    builder.optionalString(data, 'adminEmail');
     builder.optionalString(data, 'reason');
     builder.optionalMap(data, 'before');
     builder.optionalMap(data, 'after');
     builder.optionalString(data, 'subject');
+    builder.optionalString(data, 'subjectDisplayName');
+    builder.optionalString(data, 'subjectEmail');
     builder.optionalTimestamp(data, 'createdAt');
     return builder.build();
   }
@@ -51,10 +54,13 @@ class AuditEntryValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'actionType');
     builder.optionalString(data, 'adminId');
     builder.optionalString(data, 'adminName');
+    builder.optionalString(data, 'adminEmail');
     builder.optionalString(data, 'reason');
     builder.optionalMap(data, 'before');
     builder.optionalMap(data, 'after');
     builder.optionalString(data, 'subject');
+    builder.optionalString(data, 'subjectDisplayName');
+    builder.optionalString(data, 'subjectEmail');
     builder.optionalTimestamp(data, 'createdAt');
     return builder.build();
   }

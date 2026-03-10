@@ -141,6 +141,8 @@ class AdminBalancesRepositoryImpl implements AdminBalancesRepository {
       adminEmail: draft.adminEmail,
       reason: draft.reason,
       subject: draft.clientId,
+      subjectDisplayName: draft.clientDisplayName,
+      subjectEmail: draft.clientEmail,
       beforeValues: {
         'balance': {
           'amountMinor': previousBalanceMinor,

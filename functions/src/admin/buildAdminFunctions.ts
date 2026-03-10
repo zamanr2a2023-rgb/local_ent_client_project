@@ -25,6 +25,7 @@ export type AdminFunctions = {
   setManagerPermissions: ReturnType<typeof onCall>;
   updateTransportType: ReturnType<typeof onCall>;
   resolveAuditAdminEmails: ReturnType<typeof onCall>;
+  resolveAuditSubjectIdentities: ReturnType<typeof onCall>;
   requestPasswordHelp: ReturnType<typeof onCall>;
   resolvePasswordHelpRequest: ReturnType<typeof onCall>;
   syncPublicTariffFromAdmin: ReturnType<typeof onDocumentWritten>;
@@ -343,6 +344,95 @@ export function buildAdminFunctions(params: {
     },
   );
 
+  const resolveAuditSubjectIdentities = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      if (callerRole === "manager") {
+        assertManagerPermission({
+          role: callerRole,
+          authToken: request.auth?.token ?? null,
+          permission: "va",
+          context: "resolveAuditSubjectIdentities",
+        });
+      } else {
+        assertCallerIsAdmin(callerRole);
+      }
+
+      const rawIds = (request.data as Record<string, unknown> | null)?.userIds;
+      if (!Array.isArray(rawIds)) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Lista de alvos inválida.",
+        );
+      }
+      const userIds = Array.from(
+        new Set(
+          rawIds
+            .map((value) => (typeof value === "string" ? value.trim() : ""))
+            .filter((value) => value.length > 0),
+        ),
+      );
+      if (userIds.length > 100) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Lista de alvos demasiado longa.",
+        );
+      }
+      if (userIds.length === 0) {
+        return { identities: {} };
+      }
+
+      try {
+        const snapshots = await firestore.getAll(
+          ...userIds.map((userId) => firestore.doc(`users/${userId}`)),
+        );
+        const identities: Record<
+          string,
+          { displayName?: string; email?: string }
+        > = {};
+        for (const snapshot of snapshots) {
+          if (!snapshot.exists) {
+            continue;
+          }
+          const userData = snapshot.data() ?? {};
+          const displayName = resolveAuditSubjectDisplayName(userData);
+          const email = resolveAuditSubjectEmail(userData);
+          if (!displayName && !email) {
+            continue;
+          }
+          identities[snapshot.id] = {
+            ...(displayName ? { displayName } : {}),
+            ...(email ? { email } : {}),
+          };
+        }
+
+        logger.info("Resolved audit subject identities.", {
+          requesterId,
+          requestedCount: userIds.length,
+          resolvedCount: Object.keys(identities).length,
+        });
+        return { identities };
+      } catch (error) {
+        logger.error("Failed to resolve audit subject identities.", {
+          requesterId,
+          requestedCount: userIds.length,
+          error,
+        });
+        throw new HttpsError(
+          "internal",
+          "Não foi possível resolver alvos da auditoria.",
+        );
+      }
+    },
+  );
+
   const requestPasswordHelp = onCall(
     {
       region: "europe-southwest1",
@@ -553,6 +643,7 @@ export function buildAdminFunctions(params: {
     setManagerPermissions,
     updateTransportType,
     resolveAuditAdminEmails,
+    resolveAuditSubjectIdentities,
     requestPasswordHelp,
     resolvePasswordHelpRequest,
     syncPublicTariffFromAdmin,
@@ -649,6 +740,26 @@ function hashIdentifier(value: string): string {
     return "empty";
   }
   return createHash("sha256").update(value).digest("hex").slice(0, 16);
+}
+
+function resolveAuditSubjectDisplayName(
+  data: admin.firestore.DocumentData,
+): string | null {
+  return normalizeOptionalString(data.name);
+}
+
+function resolveAuditSubjectEmail(
+  data: admin.firestore.DocumentData,
+): string | null {
+  return normalizeOptionalString(data.email);
+}
+
+function normalizeOptionalString(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const normalized = value.trim();
+  return normalized.length > 0 ? normalized : null;
 }
 
 async function fetchSupportPhone(params: {

@@ -14,6 +14,10 @@ class AdminAuditSubjectPresenter {
   final ShortReferenceFormatter _shortReferenceFormatter;
 
   String? present(AuditEntry entry) {
+    final preferredIdentity = _presentResolvedIdentity(entry);
+    if (preferredIdentity != null) {
+      return preferredIdentity;
+    }
     final rawSubject = entry.subject?.trim() ?? '';
     if (rawSubject.isEmpty) {
       return null;
@@ -35,6 +39,15 @@ class AdminAuditSubjectPresenter {
     return '$label · ${l10n.identityReferenceLabel} $shortReference';
   }
 
+  String? _presentResolvedIdentity(AuditEntry entry) {
+    final displayName = _normalize(entry.subjectDisplayName);
+    final email = _normalize(entry.subjectEmail);
+    if (displayName != null && email != null) {
+      return '$displayName - $email';
+    }
+    return displayName ?? email;
+  }
+
   bool _looksTechnical(String value) {
     return RegExp(r'^[A-Za-z0-9_/\-]{10,}$').hasMatch(value);
   }
@@ -42,5 +55,13 @@ class AdminAuditSubjectPresenter {
   String _extractTailReference(String value) {
     final parts = value.split('/');
     return parts.isEmpty ? value : parts.last;
+  }
+
+  String? _normalize(String? value) {
+    final normalized = value?.trim();
+    if (normalized == null || normalized.isEmpty) {
+      return null;
+    }
+    return normalized;
   }
 }
