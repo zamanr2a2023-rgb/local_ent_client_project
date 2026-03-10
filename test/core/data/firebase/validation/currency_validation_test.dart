@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_transport/core/data/firebase/validation/firestore_write_action.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/audit_entry_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/cancellation_policy_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
@@ -156,6 +157,28 @@ void main() {
         ),
         isTrue,
       );
+    });
+  });
+
+  group('AuditEntryValidator actor identity', () {
+    final validator = AuditEntryValidator();
+
+    test('accepts create payload with adminEmail and no adminName', () {
+      final result = validator.validateWrite(
+        'audit/audit_1',
+        {
+          'actionType': 'tariff_edit',
+          'adminId': 'admin_1',
+          'adminEmail': 'admin@example.com',
+          'reason': 'Atualização de tarifário',
+          'before': <String, dynamic>{},
+          'after': <String, dynamic>{},
+          'createdAt': DateTime(2026, 3, 10),
+        },
+        FirestoreWriteAction.create,
+      );
+
+      expect(result.isValid, isTrue);
     });
   });
 }

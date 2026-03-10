@@ -107,6 +107,7 @@
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
   - `Alvo` com padrão human-friendly e fallback de referência curta em vez de ID cru.
   - auditorias user-targeted apresentam `Nome - email` quando a identidade do alvo existe ou pode ser resolvida.
+  - novos registos usam `adminEmail` como identidade principal do actor quando disponível; `adminName` é legado/opcional.
   - identidade principal do actor mostrada por `adminEmail` quando disponível;
   - registos legacy sem `adminEmail` usam resolução best-effort por callable em lote + cache local do ecrã;
   - `adminId` completo fica restrito a `Detalhes técnicos`.

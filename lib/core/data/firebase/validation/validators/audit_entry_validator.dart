@@ -45,7 +45,6 @@ class AuditEntryValidator implements FirestoreCollectionValidator {
     if (action == FirestoreWriteAction.create) {
       builder.requireString(data, 'actionType');
       builder.requireString(data, 'adminId');
-      builder.requireString(data, 'adminName');
       builder.requireString(data, 'reason');
       builder.requireMap(data, 'before');
       builder.requireMap(data, 'after');
