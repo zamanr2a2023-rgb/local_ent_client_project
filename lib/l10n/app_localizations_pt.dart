@@ -657,6 +657,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminDriverRatingsClientUnknown => 'Cliente indisponível';
 
   @override
+  String get adminDriverRatingsTripDetailUnavailable =>
+      'Detalhe indisponível para esta avaliação.';
+
+  @override
   String get adminDriverRatingsAction => 'Ver avaliações';
 
   @override
@@ -5079,6 +5083,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminDriverRatingsClientUnknown => 'Cliente indisponível';
+
+  @override
+  String get adminDriverRatingsTripDetailUnavailable =>
+      'Detalhe indisponível para esta avaliação.';
 
   @override
   String get adminDriverRatingsAction => 'Ver avaliações';

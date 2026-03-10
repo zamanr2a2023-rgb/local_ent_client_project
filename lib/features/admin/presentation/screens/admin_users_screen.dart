@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_transport/l10n/app_localizations.dart';
 
+import '../../../../app/presentation/navigation/app_navigator_key.dart';
+import '../../../../app/presentation/navigation/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -692,15 +694,56 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         top: false,
         child: DriverRatingsSheet(
           driverId: user.id,
           driverName: user.name.isEmpty ? (user.email ?? user.id) : user.name,
           driverPhotoUrl: user.photoUrl,
+          onRatingTap: (tripId) {
+            Navigator.of(sheetContext).pop();
+            _openTripDetailFromRating(context, tripId);
+          },
         ),
       ),
     );
+  }
+
+  void _openTripDetailFromRating(BuildContext context, String tripId) {
+    final normalizedTripId = tripId.trim();
+    if (normalizedTripId.isEmpty) {
+      developer.log(
+        'CRITICAL: avaliação de motorista sem tripId navegável.',
+        name: 'AdminUsersScreen',
+        level: 1000,
+      );
+      _showSnackBar(
+        context,
+        AppLocalizations.of(context).adminDriverRatingsTripDetailUnavailable,
+        isError: true,
+      );
+      return;
+    }
+    final navigator = AppNavigatorKey.root.currentState;
+    if (navigator == null) {
+      developer.log(
+        'CRITICAL: root navigator indisponível para abrir detalhe da viagem $normalizedTripId.',
+        name: 'AdminUsersScreen',
+        level: 1000,
+      );
+      _showSnackBar(
+        context,
+        AppLocalizations.of(context).adminDriverRatingsTripDetailUnavailable,
+        isError: true,
+      );
+      return;
+    }
+    developer.log(
+      'A abrir detalhe operacional da viagem $normalizedTripId a partir de avaliação de motorista.',
+      name: 'AdminUsersScreen',
+      level: 1000,
+    );
+    navigator.pushNamed(AppRoutes.managerTripDetail(normalizedTripId));
   }
 
   void _openEditSheet(BuildContext context, AdminUser user) {

@@ -656,6 +656,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminDriverRatingsClientUnknown => 'Cliente no disponible';
 
   @override
+  String get adminDriverRatingsTripDetailUnavailable =>
+      'Detalhe indisponível para esta avaliação.';
+
+  @override
   String get adminDriverRatingsAction => 'Ver avaliações';
 
   @override

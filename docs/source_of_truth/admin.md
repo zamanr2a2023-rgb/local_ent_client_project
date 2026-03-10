@@ -47,7 +47,9 @@
   - espelho no perfil (`users/{uid}.managerPermissions`) com `updatedAt`/`updatedBy`.
 - Consulta de avaliações de motorista com contexto operacional:
   - header com avatar/foto do motorista;
-  - linhas com cliente legível e referência curta da viagem.
+  - linhas com cliente legível, data+hora e feedback quando existir;
+  - cards não expõem referência curta da viagem;
+  - tocar numa avaliação abre o detalhe operacional da viagem.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.

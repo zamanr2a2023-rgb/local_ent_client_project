@@ -140,7 +140,10 @@ class LocalTransportApp extends ConsumerWidget {
           return MaterialPageRoute(
             builder: (_) => RoleRouteGuard(
               allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
-              child: ManagerTripDetailScreen(tripId: managerTripId),
+              child: ManagerPermissionRouteGuard(
+                permission: ManagerPermission.viewTrips,
+                child: ManagerTripDetailScreen(tripId: managerTripId),
+              ),
             ),
             settings: settings,
           );

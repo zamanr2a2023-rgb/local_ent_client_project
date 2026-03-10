@@ -1229,6 +1229,12 @@ abstract class AppLocalizations {
   /// **'Cliente indisponível'**
   String get adminDriverRatingsClientUnknown;
 
+  /// No description provided for @adminDriverRatingsTripDetailUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe indisponível para esta avaliação.'**
+  String get adminDriverRatingsTripDetailUnavailable;
+
   /// No description provided for @adminDriverRatingsAction.
   ///
   /// In pt_PT, this message translates to:
