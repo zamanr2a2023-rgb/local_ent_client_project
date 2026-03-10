@@ -55,6 +55,10 @@
 - O fluxo de autocomplete da reserva não pede nova permissão de localização; sem localização disponível, mantém apenas a restrição por país.
 - O painel de seleção permite alternar entre `Recentes` e `Favoritos` (favoritos locais marcados na sessão).
 
+## Entry points da reserva
+- No dashboard do cliente, o atalho primário `Reservar viagem` abre diretamente `Nova reserva`.
+- A lista de reservas continua acessível a partir do próprio fluxo de reserva através da ação `Ver reservas` no topo do formulário.
+
 ## Validação de inputs (UI)
 - Formulário de reserva usa validação inline e submit bloqueado quando inválido.
 - Em recorrência ativa, `name` da série é obrigatório (`trim`) com limites práticos de comprimento.

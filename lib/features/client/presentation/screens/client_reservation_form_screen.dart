@@ -99,6 +99,18 @@ class _ClientReservationFormScreenState
               ? l10n.clientReservationFormEditTitle
               : l10n.clientReservationFormCreateTitle,
         ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              developer.log(
+                'Aceder à lista de reservas a partir do formulário.',
+                name: 'ClientReservationFormScreen',
+              );
+              Navigator.of(context).pushNamed(AppRoutes.clientReservations);
+            },
+            child: Text(l10n.clientReservationFormViewReservationsAction),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Form(

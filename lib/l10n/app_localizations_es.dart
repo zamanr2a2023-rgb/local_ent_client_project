@@ -81,7 +81,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientHomeBody =>
-      'Aqui encontrará as próximas viagens e o estado das reservas.';
+      'Aqui encontrará a sua viagem atual, o saldo e os atalhos principais.';
 
   @override
   String clientDashboardGreeting(Object clientName) {
@@ -111,32 +111,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientDashboardPrimaryCta => 'Para onde?';
 
   @override
-  String get clientDashboardTripsCta => 'As minhas viagens';
+  String get clientDashboardTripsCta => 'Minhas viagens';
 
   @override
-  String get clientDashboardReservationsCta => 'Reservas';
-
-  @override
-  String get clientDashboardFavoritesTitle => 'Destinos rápidos';
-
-  @override
-  String get clientDashboardFavoriteHome => 'Casa';
-
-  @override
-  String get clientDashboardFavoriteWork => 'Trabalho';
-
-  @override
-  String get clientDashboardFavoriteAirport => 'Aeroporto';
-
-  @override
-  String get clientDashboardFavoriteAdd => 'Adicionar';
-
-  @override
-  String get clientDashboardScheduleTitle => 'Agendar para amanhã';
-
-  @override
-  String get clientDashboardScheduleDescription =>
-      'Reserva uma viagem com antecedência.';
+  String get clientDashboardScheduleTitle => 'Reservar viagem';
 
   @override
   String get clientDashboardDebtWarningTitle => 'Limite de dívida atingido';
@@ -4047,6 +4025,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientReservationFormCreateTitle => 'Nueva reserva';
+
+  @override
+  String get clientReservationFormViewReservationsAction => 'Ver reservas';
 
   @override
   String get clientReservationFormDetailsSection => 'Detalles';

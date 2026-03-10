@@ -230,7 +230,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientHomeBody.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Aqui encontrará as próximas viagens e o estado das reservas.'**
+  /// **'Aqui encontrará a sua viagem atual, o saldo e os atalhos principais.'**
   String get clientHomeBody;
 
   /// No description provided for @clientDashboardGreeting.
@@ -284,56 +284,14 @@ abstract class AppLocalizations {
   /// No description provided for @clientDashboardTripsCta.
   ///
   /// In pt_PT, this message translates to:
-  /// **'As minhas viagens'**
+  /// **'Minhas viagens'**
   String get clientDashboardTripsCta;
-
-  /// No description provided for @clientDashboardReservationsCta.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Reservas'**
-  String get clientDashboardReservationsCta;
-
-  /// No description provided for @clientDashboardFavoritesTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Destinos rápidos'**
-  String get clientDashboardFavoritesTitle;
-
-  /// No description provided for @clientDashboardFavoriteHome.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Casa'**
-  String get clientDashboardFavoriteHome;
-
-  /// No description provided for @clientDashboardFavoriteWork.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Trabalho'**
-  String get clientDashboardFavoriteWork;
-
-  /// No description provided for @clientDashboardFavoriteAirport.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Aeroporto'**
-  String get clientDashboardFavoriteAirport;
-
-  /// No description provided for @clientDashboardFavoriteAdd.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Adicionar'**
-  String get clientDashboardFavoriteAdd;
 
   /// No description provided for @clientDashboardScheduleTitle.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Agendar para amanhã'**
+  /// **'Reservar viagem'**
   String get clientDashboardScheduleTitle;
-
-  /// No description provided for @clientDashboardScheduleDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Reserva uma viagem com antecedência.'**
-  String get clientDashboardScheduleDescription;
 
   /// No description provided for @clientDashboardDebtWarningTitle.
   ///
@@ -7214,6 +7172,12 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Nova reserva'**
   String get clientReservationFormCreateTitle;
+
+  /// No description provided for @clientReservationFormViewReservationsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ver reservas'**
+  String get clientReservationFormViewReservationsAction;
 
   /// No description provided for @clientReservationFormDetailsSection.
   ///

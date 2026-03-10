@@ -17,6 +17,8 @@
 - `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
   Pode submeter avaliação de viagem concluída (write restrito de `rating` em `trips/{tripId}`).
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
+  O dashboard do cliente expõe dois atalhos primários em largura total:
+  `Minhas viagens` e `Reservar viagem`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
   No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
