@@ -1655,5 +1655,15 @@
     "placeholders": {
       "typeName": {}
     }
-  }
+  },
+  "driverBackgroundTrackingDisclosureTitle": "Permitir localização em segundo plano",
+  "driverBackgroundTrackingDisclosureMessage": "Durante uma viagem ativa, precisamos da tua localização em segundo plano para atualizar o cliente e a operação, mesmo com a app minimizada. Fora de viagem ativa, a app não usa localização em segundo plano.",
+  "driverBackgroundTrackingDisclosureContinue": "Continuar",
+  "driverBackgroundTrackingDisclosureDismiss": "Agora não",
+  "driverBackgroundTrackingDisabledTitle": "Localização em segundo plano desativada",
+  "driverBackgroundTrackingDisabledMessage": "Com a permissão atual, a viagem só é atualizada enquanto a app estiver aberta. Permita “Sempre” nas Definições para continuar a partilhar localização em segundo plano durante a viagem.",
+  "driverBackgroundTrackingPermissionMissingTitle": "Localização do motorista desativada",
+  "driverBackgroundTrackingPermissionMissingMessage": "Permite o acesso à localização para atualizar a viagem atual. Depois ativa a opção “Sempre” para continuar a partilhar localização em segundo plano com a app minimizada.",
+  "driverBackgroundTrackingPermissionAction": "Permitir localização",
+  "driverBackgroundTrackingOpenSettingsAction": "Abrir Definições"
 }

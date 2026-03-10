@@ -33,6 +33,7 @@ import '../features/driver/presentation/screens/driver_active_trip_screen.dart';
 import '../features/driver/presentation/screens/driver_daily_events_screen.dart';
 import '../features/driver/presentation/screens/driver_trip_detail_screen.dart';
 import '../features/driver/presentation/screens/driver_trips_screen.dart';
+import '../features/driver/presentation/widgets/driver_background_tracking_runtime_binder.dart';
 import '../features/admin/presentation/screens/admin_audit_screen.dart';
 import '../features/admin/presentation/screens/admin_balances_screen.dart';
 import '../features/admin/presentation/screens/admin_currency_settings_screen.dart';
@@ -106,10 +107,12 @@ class LocalTransportApp extends ConsumerWidget {
       theme: AppTheme.light(),
       builder: (context, child) {
         return ManagerPermissionsLifecycleBinder(
-          child: AuthStateRedirector(
-            child: ConnectivityStatusBanner(
-              child: NotificationBannerListener(
-                child: child ?? const SizedBox.shrink(),
+          child: DriverBackgroundTrackingRuntimeBinder(
+            child: AuthStateRedirector(
+              child: ConnectivityStatusBanner(
+                child: NotificationBannerListener(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

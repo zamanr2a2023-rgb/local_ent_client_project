@@ -38,12 +38,14 @@ import '../../../trips/presentation/models/post_charge_extension_feedback_ui_mod
 import '../../../trips/presentation/widgets/post_charge_extension_countdown_text.dart';
 import '../../../trips/presentation/providers/trip_status_timer_provider.dart';
 import '../providers/driver_active_trip_controller.dart';
+import '../providers/driver_background_tracking_runtime_controller.dart';
 import '../providers/driver_daily_events_badge_provider.dart';
 import '../providers/driver_incoming_request_controller.dart';
 import '../providers/driver_home_controller.dart';
 import '../providers/driver_post_charge_extension_action_controller.dart';
 import '../providers/driver_post_charge_extension_trip_provider.dart';
 import '../providers/driver_status_provider.dart';
+import '../widgets/driver_background_tracking_permission_banner.dart';
 
 final _driverPostChargeFeedbackDedupKeyProvider = StateProvider<String?>(
   (ref) => null,
@@ -90,6 +92,9 @@ class DriverHomeScreen extends ConsumerWidget {
       tripId: postChargeExtensionTrip?.id,
     );
     final activeTrip = activeTripState.trip;
+    final backgroundTrackingRuntimeState = ref.watch(
+      driverBackgroundTrackingRuntimeControllerProvider,
+    );
     final deriveTripPhase = ref.watch(deriveTripPhaseProvider);
     final canShowActiveTrip = activeTrip != null
         ? _canShowDriverActiveTrip(deriveTripPhase(activeTrip))
@@ -281,6 +286,11 @@ class DriverHomeScreen extends ConsumerWidget {
                     ).pushReplacementNamed(AppRoutes.driverTripCurrent);
                   },
                 ),
+                if (backgroundTrackingRuntimeState
+                    .shouldShowPermissionGate) ...[
+                  const SizedBox(height: AppSpacing.s16),
+                  const DriverBackgroundTrackingPermissionBanner(),
+                ],
               ],
               if (incomingRequestState.trip != null) ...[
                 const SizedBox(height: AppSpacing.s16),

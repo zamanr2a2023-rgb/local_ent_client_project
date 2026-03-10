@@ -31,15 +31,11 @@ class DriverLocationStreamer {
   DriverLocation? _lastRtdbLocationPayload;
   double? _lastSentHeading;
   double? _lastSentSpeed;
-  bool _isHighFidelityMode = false;
+  Duration _presenceHeartbeatInterval = const Duration(seconds: 45);
+  Duration _locationKeepAliveInterval = const Duration(seconds: 45);
+  int _distanceDeltaThresholdMeters = 35;
 
   static const _firestoreHeartbeatWriteInterval = Duration(seconds: 120);
-  static const _highFidelityPresenceHeartbeatInterval = Duration(seconds: 30);
-  static const _idlePresenceHeartbeatInterval = Duration(seconds: 45);
-  static const _highFidelityLocationKeepAliveInterval = Duration(seconds: 30);
-  static const _idleLocationKeepAliveInterval = Duration(seconds: 45);
-  static const _highFidelityDistanceDeltaMeters = 15;
-  static const _idleDistanceDeltaMeters = 35;
   static const _headingDeltaThreshold = 20;
   static const _speedDeltaThreshold = 1.5;
   static const _earthRadiusMeters = 6371000.0;
@@ -57,9 +53,10 @@ class DriverLocationStreamer {
 
   Future<void> start({
     required String driverId,
-    required Duration interval,
-    required int distanceThresholdMeters,
-    required bool isHighFidelityMode,
+    required int deviceDistanceThresholdMeters,
+    required Duration presenceHeartbeatInterval,
+    required Duration locationKeepAliveInterval,
+    required int movementThresholdMeters,
   }) async {
     if (isRunning) {
       _logger.info(
@@ -69,7 +66,9 @@ class DriverLocationStreamer {
       return;
     }
     _driverId = driverId;
-    _isHighFidelityMode = isHighFidelityMode;
+    _presenceHeartbeatInterval = presenceHeartbeatInterval;
+    _locationKeepAliveInterval = locationKeepAliveInterval;
+    _distanceDeltaThresholdMeters = movementThresholdMeters;
     _logger.info(
       'A iniciar partilha de localização para $driverId.',
       driverId: driverId,
@@ -81,16 +80,38 @@ class DriverLocationStreamer {
     await _sendLocation(initialLocation);
 
     _subscription = _deviceLocationRepository
-        .watchLocationUpdates(distanceThresholdMeters: distanceThresholdMeters)
+        .watchLocationUpdates(
+          distanceThresholdMeters: deviceDistanceThresholdMeters,
+        )
         .listen(_handleLocationUpdate);
 
-    _timer = Timer.periodic(interval, (_) {
-      final location = _lastLocation;
-      if (location == null) {
-        return;
-      }
-      _sendLocationSafely(location);
-    });
+    _restartKeepAliveTimer();
+  }
+
+  void updatePublishingProfile({
+    required Duration presenceHeartbeatInterval,
+    required Duration locationKeepAliveInterval,
+    required int movementThresholdMeters,
+  }) {
+    if (!isRunning) {
+      _logger.warn(
+        'Pedido para atualizar perfil de publicação sem stream ativo.',
+        driverId: _driverId,
+      );
+      return;
+    }
+    final shouldRestartTimer =
+        _locationKeepAliveInterval != locationKeepAliveInterval;
+    _presenceHeartbeatInterval = presenceHeartbeatInterval;
+    _locationKeepAliveInterval = locationKeepAliveInterval;
+    _distanceDeltaThresholdMeters = movementThresholdMeters;
+    _logger.info(
+      'Perfil de publicação atualizado sem reiniciar stream.',
+      driverId: _driverId,
+    );
+    if (shouldRestartTimer) {
+      _restartKeepAliveTimer();
+    }
   }
 
   Future<void> stop() async {
@@ -109,7 +130,9 @@ class DriverLocationStreamer {
     _lastRtdbLocationPayload = null;
     _lastSentHeading = null;
     _lastSentSpeed = null;
-    _isHighFidelityMode = false;
+    _presenceHeartbeatInterval = const Duration(seconds: 45);
+    _locationKeepAliveInterval = const Duration(seconds: 45);
+    _distanceDeltaThresholdMeters = 35;
     _driverId = null;
   }
 
@@ -248,7 +271,7 @@ class DriverLocationStreamer {
       current.latitude,
       current.longitude,
     );
-    return distanceMeters >= _distanceDeltaThresholdMeters;
+    return distanceMeters >= _distanceDeltaThresholdMeters.toDouble();
   }
 
   bool _hasMeaningfulHeadingChange(double? heading) {
@@ -298,22 +321,15 @@ class DriverLocationStreamer {
     return degrees * (math.pi / 180);
   }
 
-  Duration get _presenceHeartbeatInterval {
-    return _isHighFidelityMode
-        ? _highFidelityPresenceHeartbeatInterval
-        : _idlePresenceHeartbeatInterval;
-  }
-
-  Duration get _locationKeepAliveInterval {
-    return _isHighFidelityMode
-        ? _highFidelityLocationKeepAliveInterval
-        : _idleLocationKeepAliveInterval;
-  }
-
-  double get _distanceDeltaThresholdMeters {
-    return _isHighFidelityMode
-        ? _highFidelityDistanceDeltaMeters.toDouble()
-        : _idleDistanceDeltaMeters.toDouble();
+  void _restartKeepAliveTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_locationKeepAliveInterval, (_) {
+      final location = _lastLocation;
+      if (location == null) {
+        return;
+      }
+      _sendLocationSafely(location);
+    });
   }
 
   void _sendLocationSafely(DriverLocation location) {

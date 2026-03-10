@@ -4337,4 +4337,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get managerTripUnfulfilledReasonUnknown =>
       'No driver available (unmapped operational reason).';
+
+  @override
+  String get driverBackgroundTrackingDisclosureTitle =>
+      'Allow background location';
+
+  @override
+  String get driverBackgroundTrackingDisclosureMessage =>
+      'During an active trip, we need your location in the background to keep the client and operations updated even with the app minimized. Outside an active trip, the app does not use background location.';
+
+  @override
+  String get driverBackgroundTrackingDisclosureContinue => 'Continue';
+
+  @override
+  String get driverBackgroundTrackingDisclosureDismiss => 'Not now';
+
+  @override
+  String get driverBackgroundTrackingDisabledTitle =>
+      'Background location disabled';
+
+  @override
+  String get driverBackgroundTrackingDisabledMessage =>
+      'With the current permission, the trip is only updated while the app stays open. Allow “Always” in Settings to keep sharing location in the background during the trip.';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingTitle =>
+      'Driver location disabled';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingMessage =>
+      'Allow location access to update the current trip. Then enable “Always” so the app can keep sharing location in the background while minimized.';
+
+  @override
+  String get driverBackgroundTrackingPermissionAction => 'Allow location';
+
+  @override
+  String get driverBackgroundTrackingOpenSettingsAction => 'Open settings';
 }

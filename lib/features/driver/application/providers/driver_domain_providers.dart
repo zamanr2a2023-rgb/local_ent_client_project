@@ -8,14 +8,15 @@ import '../../domain/repositories/driver_presence_store.dart';
 import '../../domain/repositories/driver_status_store.dart';
 import '../../domain/services/driver_location_sharing_coordinator.dart';
 import '../../domain/services/driver_marker_heading_calculator.dart';
+import '../../domain/services/driver_tracking_permission_service.dart';
 import '../../domain/usecases/driver_location_streamer.dart';
 import '../../domain/usecases/get_driver_status.dart';
 import '../../domain/usecases/get_driver_status_for_driver.dart';
+import '../../domain/usecases/is_background_tracking_trip_state.dart';
 import '../../domain/usecases/save_driver_status_for_driver.dart';
 import '../../domain/usecases/should_share_driver_location.dart';
 import '../../domain/usecases/watch_driver_location.dart';
 import '../../domain/usecases/cleanup_driver_session.dart';
-import '../../../trips/application/providers/trips_domain_providers.dart';
 
 final driverRepositoryProvider = Provider<DriverRepository>((ref) {
   throw UnimplementedError('DriverRepository deve ser fornecido.');
@@ -41,6 +42,13 @@ final driverDeviceLocationRepositoryProvider =
 final driverStatusStoreProvider = Provider<DriverStatusStore>((ref) {
   throw UnimplementedError('DriverStatusStore deve ser fornecido.');
 });
+
+final driverTrackingPermissionServiceProvider =
+    Provider<DriverTrackingPermissionService>((ref) {
+      throw UnimplementedError(
+        'DriverTrackingPermissionService deve ser fornecido.',
+      );
+    });
 
 final driverPresenceStoreProvider = Provider<DriverPresenceStore>((ref) {
   throw UnimplementedError('DriverPresenceStore deve ser fornecido.');
@@ -74,10 +82,17 @@ final driverLocationStreamerProvider = Provider<DriverLocationStreamer>((ref) {
   );
 });
 
+final isBackgroundTrackingTripStateProvider =
+    Provider<IsBackgroundTrackingTripState>((ref) {
+      return const IsBackgroundTrackingTripState();
+    });
+
 final shouldShareDriverLocationProvider = Provider<ShouldShareDriverLocation>((
   ref,
 ) {
-  return ShouldShareDriverLocation(ref.watch(isActiveTripStateProvider));
+  return ShouldShareDriverLocation(
+    ref.watch(isBackgroundTrackingTripStateProvider),
+  );
 });
 
 final driverLocationSharingCoordinatorProvider =
@@ -86,6 +101,9 @@ final driverLocationSharingCoordinatorProvider =
         streamer: ref.watch(driverLocationStreamerProvider),
         shouldShareDriverLocation: ref.watch(shouldShareDriverLocationProvider),
         presenceStore: ref.watch(driverPresenceStoreProvider),
+        isBackgroundTrackingTripState: ref.watch(
+          isBackgroundTrackingTripStateProvider,
+        ),
       );
     });
 

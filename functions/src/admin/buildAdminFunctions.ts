@@ -360,7 +360,7 @@ export function buildAdminFunctions(params: {
         });
         return;
       }
-      await publicTariffRef.set(normalizedPayload, { merge: true });
+      await publicTariffRef.set(normalizedPayload);
       logger.info("Public tariff synced from admin_default.", {
         sourcePath: snapshot.ref.path,
         targetPath: publicTariffRef.path,
@@ -603,7 +603,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isFirestoreTimestamp(value: unknown): value is admin.firestore.Timestamp {
+  return value instanceof admin.firestore.Timestamp;
+}
+
+function isFirestoreGeoPoint(value: unknown): value is admin.firestore.GeoPoint {
+  return value instanceof admin.firestore.GeoPoint;
+}
+
+function isPassthroughValue(value: unknown): boolean {
+  return (
+    value instanceof Date ||
+    isFirestoreTimestamp(value) ||
+    isFirestoreGeoPoint(value)
+  );
+}
+
 function normalizeValue(value: unknown): unknown {
+  if (isPassthroughValue(value)) {
+    return value;
+  }
   if (Array.isArray(value)) {
     return value.map((entry) => normalizeValue(entry));
   }
@@ -627,6 +646,26 @@ function stableSerialize(value: unknown): string {
 }
 
 function sortValue(value: unknown): unknown {
+  if (value instanceof Date) {
+    return {
+      __type: "date",
+      iso: value.toISOString(),
+    };
+  }
+  if (isFirestoreTimestamp(value)) {
+    return {
+      __type: "timestamp",
+      seconds: value.seconds,
+      nanoseconds: value.nanoseconds,
+    };
+  }
+  if (isFirestoreGeoPoint(value)) {
+    return {
+      __type: "geopoint",
+      latitude: value.latitude,
+      longitude: value.longitude,
+    };
+  }
   if (Array.isArray(value)) {
     return value.map((entry) => sortValue(entry));
   }

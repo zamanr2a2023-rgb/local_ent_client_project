@@ -29,3 +29,4 @@
 - `docs/adr/0027-password-help-operational-flow-with-app-check.md` - Recuperação de password operacional com callable anti-enumeração, App Check enforcement e visibilidade `admin|manager` via `supportRequests`.
 - `docs/adr/0028-manager-configurable-permissions-via-custom-claims.md` - Permissões configuráveis por manager via custom claims com enforcement em UI, rules e callables.
 - `docs/adr/0029-native-report-csv-share-service.md` - Exportação CSV dos relatórios via share sheet nativa com serviço injetado, fallback por plataforma e pruning de ficheiros temporários.
+- `docs/adr/0030-driver-background-tracking-runtime-outside-screens.md` - Runtime global do motorista para tracking foreground/background desacoplado dos ecrãs operacionais.

@@ -7727,6 +7727,66 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Sem motorista disponível (motivo operacional não mapeado).'**
   String get managerTripUnfulfilledReasonUnknown;
+
+  /// No description provided for @driverBackgroundTrackingDisclosureTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permitir localização em segundo plano'**
+  String get driverBackgroundTrackingDisclosureTitle;
+
+  /// No description provided for @driverBackgroundTrackingDisclosureMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Durante uma viagem ativa, precisamos da tua localização em segundo plano para atualizar o cliente e a operação, mesmo com a app minimizada. Fora de viagem ativa, a app não usa localização em segundo plano.'**
+  String get driverBackgroundTrackingDisclosureMessage;
+
+  /// No description provided for @driverBackgroundTrackingDisclosureContinue.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Continuar'**
+  String get driverBackgroundTrackingDisclosureContinue;
+
+  /// No description provided for @driverBackgroundTrackingDisclosureDismiss.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agora não'**
+  String get driverBackgroundTrackingDisclosureDismiss;
+
+  /// No description provided for @driverBackgroundTrackingDisabledTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localização em segundo plano desativada'**
+  String get driverBackgroundTrackingDisabledTitle;
+
+  /// No description provided for @driverBackgroundTrackingDisabledMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Com a permissão atual, a viagem só é atualizada enquanto a app estiver aberta. Permita “Sempre” nas Definições para continuar a partilhar localização em segundo plano durante a viagem.'**
+  String get driverBackgroundTrackingDisabledMessage;
+
+  /// No description provided for @driverBackgroundTrackingPermissionMissingTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localização do motorista desativada'**
+  String get driverBackgroundTrackingPermissionMissingTitle;
+
+  /// No description provided for @driverBackgroundTrackingPermissionMissingMessage.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permite o acesso à localização para atualizar a viagem atual. Depois ativa a opção “Sempre” para continuar a partilhar localização em segundo plano com a app minimizada.'**
+  String get driverBackgroundTrackingPermissionMissingMessage;
+
+  /// No description provided for @driverBackgroundTrackingPermissionAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Permitir localização'**
+  String get driverBackgroundTrackingPermissionAction;
+
+  /// No description provided for @driverBackgroundTrackingOpenSettingsAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Abrir Definições'**
+  String get driverBackgroundTrackingOpenSettingsAction;
 }
 
 class _AppLocalizationsDelegate

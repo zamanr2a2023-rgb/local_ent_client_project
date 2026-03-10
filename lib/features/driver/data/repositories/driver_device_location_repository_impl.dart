@@ -14,7 +14,7 @@ class DriverDeviceLocationRepositoryImpl
       'A obter localização atual do dispositivo.',
       name: 'DriverDeviceLocationRepositoryImpl',
     );
-    await _ensurePermissions(requireBackground: true);
+    await _ensurePermissions();
     final position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.low,
     );
@@ -34,7 +34,7 @@ class DriverDeviceLocationRepositoryImpl
       distanceThresholdMeters: distanceThresholdMeters,
     );
     return Stream.fromFuture(
-      _ensurePermissions(requireBackground: true),
+      _ensurePermissions(),
     ).asyncExpand((_) {
       return Geolocator.getPositionStream(
         locationSettings: settings,
@@ -82,7 +82,7 @@ class DriverDeviceLocationRepositoryImpl
     );
   }
 
-  Future<void> _ensurePermissions({required bool requireBackground}) async {
+  Future<void> _ensurePermissions() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       developer.log(
@@ -108,20 +108,6 @@ class DriverDeviceLocationRepositoryImpl
         name: 'DriverDeviceLocationRepositoryImpl',
       );
       throw Exception('Permissão de localização negada.');
-    }
-
-    if (requireBackground && permission != LocationPermission.always) {
-      developer.log(
-        'A solicitar permissão de localização em segundo plano.',
-        name: 'DriverDeviceLocationRepositoryImpl',
-      );
-      final upgraded = await Geolocator.requestPermission();
-      if (upgraded != LocationPermission.always) {
-        developer.log(
-          'Permissão de localização em segundo plano não concedida.',
-          name: 'DriverDeviceLocationRepositoryImpl',
-        );
-      }
     }
   }
 }

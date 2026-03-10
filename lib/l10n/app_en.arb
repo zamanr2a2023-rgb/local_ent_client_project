@@ -1655,5 +1655,15 @@
     "placeholders": {
       "typeName": {}
     }
-  }
+  },
+  "driverBackgroundTrackingDisclosureTitle": "Allow background location",
+  "driverBackgroundTrackingDisclosureMessage": "During an active trip, we need your location in the background to keep the client and operations updated even with the app minimized. Outside an active trip, the app does not use background location.",
+  "driverBackgroundTrackingDisclosureContinue": "Continue",
+  "driverBackgroundTrackingDisclosureDismiss": "Not now",
+  "driverBackgroundTrackingDisabledTitle": "Background location disabled",
+  "driverBackgroundTrackingDisabledMessage": "With the current permission, the trip is only updated while the app stays open. Allow “Always” in Settings to keep sharing location in the background during the trip.",
+  "driverBackgroundTrackingPermissionMissingTitle": "Driver location disabled",
+  "driverBackgroundTrackingPermissionMissingMessage": "Allow location access to update the current trip. Then enable “Always” so the app can keep sharing location in the background while minimized.",
+  "driverBackgroundTrackingPermissionAction": "Allow location",
+  "driverBackgroundTrackingOpenSettingsAction": "Open settings"
 }

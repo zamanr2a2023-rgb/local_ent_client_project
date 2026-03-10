@@ -4361,6 +4361,42 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get managerTripUnfulfilledReasonUnknown =>
       'Sem motorista disponível (motivo operacional não mapeado).';
+
+  @override
+  String get driverBackgroundTrackingDisclosureTitle =>
+      'Permitir localização em segundo plano';
+
+  @override
+  String get driverBackgroundTrackingDisclosureMessage =>
+      'Durante uma viagem ativa, precisamos da tua localização em segundo plano para atualizar o cliente e a operação, mesmo com a app minimizada. Fora de viagem ativa, a app não usa localização em segundo plano.';
+
+  @override
+  String get driverBackgroundTrackingDisclosureContinue => 'Continuar';
+
+  @override
+  String get driverBackgroundTrackingDisclosureDismiss => 'Agora não';
+
+  @override
+  String get driverBackgroundTrackingDisabledTitle =>
+      'Localização em segundo plano desativada';
+
+  @override
+  String get driverBackgroundTrackingDisabledMessage =>
+      'Com a permissão atual, a viagem só é atualizada enquanto a app estiver aberta. Permita “Sempre” nas Definições para continuar a partilhar localização em segundo plano durante a viagem.';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingTitle =>
+      'Localização do motorista desativada';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingMessage =>
+      'Permite o acesso à localização para atualizar a viagem atual. Depois ativa a opção “Sempre” para continuar a partilhar localização em segundo plano com a app minimizada.';
+
+  @override
+  String get driverBackgroundTrackingPermissionAction => 'Permitir localização';
+
+  @override
+  String get driverBackgroundTrackingOpenSettingsAction => 'Abrir Definições';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -8720,4 +8756,40 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get managerTripUnfulfilledReasonUnknown =>
       'Sem motorista disponível (motivo operacional não mapeado).';
+
+  @override
+  String get driverBackgroundTrackingDisclosureTitle =>
+      'Permitir localização em segundo plano';
+
+  @override
+  String get driverBackgroundTrackingDisclosureMessage =>
+      'Durante uma viagem ativa, precisamos da tua localização em segundo plano para atualizar o cliente e a operação, mesmo com a app minimizada. Fora de viagem ativa, a app não usa localização em segundo plano.';
+
+  @override
+  String get driverBackgroundTrackingDisclosureContinue => 'Continuar';
+
+  @override
+  String get driverBackgroundTrackingDisclosureDismiss => 'Agora não';
+
+  @override
+  String get driverBackgroundTrackingDisabledTitle =>
+      'Localização em segundo plano desativada';
+
+  @override
+  String get driverBackgroundTrackingDisabledMessage =>
+      'Com a permissão atual, a viagem só é atualizada enquanto a app estiver aberta. Permita “Sempre” nas Definições para continuar a partilhar localização em segundo plano durante a viagem.';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingTitle =>
+      'Localização do motorista desativada';
+
+  @override
+  String get driverBackgroundTrackingPermissionMissingMessage =>
+      'Permite o acesso à localização para atualizar a viagem atual. Depois ativa a opção “Sempre” para continuar a partilhar localização em segundo plano com a app minimizada.';
+
+  @override
+  String get driverBackgroundTrackingPermissionAction => 'Permitir localização';
+
+  @override
+  String get driverBackgroundTrackingOpenSettingsAction => 'Abrir Definições';
 }
