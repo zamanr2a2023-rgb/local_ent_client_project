@@ -24,6 +24,7 @@ export type AdminFunctions = {
   adminDeleteUser: ReturnType<typeof onCall>;
   setManagerPermissions: ReturnType<typeof onCall>;
   updateTransportType: ReturnType<typeof onCall>;
+  resolveAuditAdminEmails: ReturnType<typeof onCall>;
   requestPasswordHelp: ReturnType<typeof onCall>;
   resolvePasswordHelpRequest: ReturnType<typeof onCall>;
   syncPublicTariffFromAdmin: ReturnType<typeof onDocumentWritten>;
@@ -35,7 +36,7 @@ export function buildAdminFunctions(params: {
   auth: admin.auth.Auth;
   messaging: admin.messaging.Messaging;
 }): AdminFunctions {
-  const {firestore, realtimeDb, auth, messaging} = params;
+  const { firestore, realtimeDb, auth, messaging } = params;
 
   const adminDeleteUser = onCall(
     {
@@ -46,7 +47,10 @@ export function buildAdminFunctions(params: {
 
       const data = request.data as Record<string, unknown> | null;
       const targetUserId = data?.userId;
-      if (typeof targetUserId !== "string" || targetUserId.trim().length === 0) {
+      if (
+        typeof targetUserId !== "string" ||
+        targetUserId.trim().length === 0
+      ) {
         throw new HttpsError("invalid-argument", "Utilizador inválido.");
       }
 
@@ -92,7 +96,7 @@ export function buildAdminFunctions(params: {
         requesterId,
       });
 
-      return {userId: trimmedUserId};
+      return { userId: trimmedUserId };
     },
   );
 
@@ -109,9 +113,8 @@ export function buildAdminFunctions(params: {
       assertCallerIsAdmin(callerRole);
 
       const payload = request.data as Record<string, unknown> | null;
-      const userId = typeof payload?.userId === "string" ?
-        payload.userId.trim() :
-        "";
+      const userId =
+        typeof payload?.userId === "string" ? payload.userId.trim() : "";
       if (!userId) {
         throw new HttpsError("invalid-argument", "Utilizador inválido.");
       }
@@ -123,9 +126,8 @@ export function buildAdminFunctions(params: {
       }
       const userData = userSnapshot.data() ?? {};
       const userRoleRaw = userData.role;
-      const userRole = typeof userRoleRaw === "string" ?
-        userRoleRaw.trim().toLowerCase() :
-        "";
+      const userRole =
+        typeof userRoleRaw === "string" ? userRoleRaw.trim().toLowerCase() : "";
       if (userRole !== "manager") {
         throw new HttpsError(
           "failed-precondition",
@@ -133,7 +135,9 @@ export function buildAdminFunctions(params: {
         );
       }
 
-      const permissions = normalizeManagerPermissionsInput(payload?.permissions);
+      const permissions = normalizeManagerPermissionsInput(
+        payload?.permissions,
+      );
       const authUser = await auth.getUser(userId);
       const mergedClaims = mergeClaimsWithManagerPermissions({
         existingClaims: authUser.customClaims ?? {},
@@ -185,9 +189,10 @@ export function buildAdminFunctions(params: {
       const payload = request.data as Record<string, unknown> | null;
       const id = typeof payload?.id === "string" ? payload.id.trim() : "";
       const name = typeof payload?.name === "string" ? payload.name.trim() : "";
-      const description = typeof payload?.description === "string" ?
-        payload.description.trim() :
-        "";
+      const description =
+        typeof payload?.description === "string"
+          ? payload.description.trim()
+          : "";
       const multiplier = parseTransportTypeMultiplier(payload?.multiplier);
 
       if (!id || name.length < 2 || name.length > 120) {
@@ -212,10 +217,7 @@ export function buildAdminFunctions(params: {
       const transportTypeRef = firestore.doc(`transport_types/${id}`);
       const transportTypeSnapshot = await transportTypeRef.get();
       if (!transportTypeSnapshot.exists) {
-        throw new HttpsError(
-          "not-found",
-          "Tipo de transporte não encontrado.",
-        );
+        throw new HttpsError("not-found", "Tipo de transporte não encontrado.");
       }
 
       await transportTypeRef.update({
@@ -237,24 +239,107 @@ export function buildAdminFunctions(params: {
       });
 
       if (backfillResult.backfillCompleted) {
-        logger.info("Transport type update completed with full vehicle backfill.", {
-          transportTypeId: id,
-          requesterId,
-          matchedVehicles: backfillResult.matchedVehicles,
-          updatedVehicles: backfillResult.updatedVehicles,
-          failedVehicles: backfillResult.failedVehicles,
-        });
+        logger.info(
+          "Transport type update completed with full vehicle backfill.",
+          {
+            transportTypeId: id,
+            requesterId,
+            matchedVehicles: backfillResult.matchedVehicles,
+            updatedVehicles: backfillResult.updatedVehicles,
+            failedVehicles: backfillResult.failedVehicles,
+          },
+        );
       } else {
-        logger.warn("Transport type update completed with partial vehicle backfill.", {
-          transportTypeId: id,
-          requesterId,
-          matchedVehicles: backfillResult.matchedVehicles,
-          updatedVehicles: backfillResult.updatedVehicles,
-          failedVehicles: backfillResult.failedVehicles,
-        });
+        logger.warn(
+          "Transport type update completed with partial vehicle backfill.",
+          {
+            transportTypeId: id,
+            requesterId,
+            matchedVehicles: backfillResult.matchedVehicles,
+            updatedVehicles: backfillResult.updatedVehicles,
+            failedVehicles: backfillResult.failedVehicles,
+          },
+        );
       }
 
       return backfillResult;
+    },
+  );
+
+  const resolveAuditAdminEmails = onCall(
+    {
+      region: "europe-southwest1",
+    },
+    async (request) => {
+      const requesterId = requireAuthenticatedUid(request.auth);
+      const callerRole = await resolveCallerRole({
+        firestore,
+        auth: request.auth,
+      });
+      if (callerRole === "manager") {
+        assertManagerPermission({
+          role: callerRole,
+          authToken: request.auth?.token ?? null,
+          permission: "va",
+          context: "resolveAuditAdminEmails",
+        });
+      } else {
+        assertCallerIsAdmin(callerRole);
+      }
+
+      const rawIds = (request.data as Record<string, unknown> | null)?.adminIds;
+      if (!Array.isArray(rawIds)) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Lista de utilizadores inválida.",
+        );
+      }
+      const adminIds = Array.from(
+        new Set(
+          rawIds
+            .map((value) => (typeof value === "string" ? value.trim() : ""))
+            .filter((value) => value.length > 0),
+        ),
+      );
+      if (adminIds.length > 100) {
+        throw new HttpsError(
+          "invalid-argument",
+          "Lista de utilizadores demasiado longa.",
+        );
+      }
+      if (adminIds.length === 0) {
+        return { emails: {} };
+      }
+
+      let users: admin.auth.GetUsersResult;
+      try {
+        users = await auth.getUsers(adminIds.map((uid) => ({ uid })));
+      } catch (error) {
+        logger.error("Failed to resolve audit admin emails.", {
+          requesterId,
+          requestedCount: adminIds.length,
+          error,
+        });
+        throw new HttpsError(
+          "internal",
+          "Não foi possível resolver identidades da auditoria.",
+        );
+      }
+      const emails: Record<string, string> = {};
+      for (const user of users.users) {
+        const email = user.email?.trim();
+        if (!email) {
+          continue;
+        }
+        emails[user.uid] = email;
+      }
+
+      logger.info("Resolved audit admin emails.", {
+        requesterId,
+        requestedCount: adminIds.length,
+        resolvedCount: Object.keys(emails).length,
+      });
+      return { emails };
     },
   );
 
@@ -277,10 +362,13 @@ export function buildAdminFunctions(params: {
         supportPhoneConfigured: supportPhone != null,
       });
       if (!normalizedIdentifier) {
-        logger.warn("Password help request ignored because identifier is empty.", {
-          appCheckValidated: request.app != null,
-          identifierHash,
-        });
+        logger.warn(
+          "Password help request ignored because identifier is empty.",
+          {
+            appCheckValidated: request.app != null,
+            identifierHash,
+          },
+        );
         return {
           ok: true,
           supportPhone,
@@ -353,9 +441,8 @@ export function buildAdminFunctions(params: {
       });
 
       const payload = request.data as Record<string, unknown> | null;
-      const requestId = typeof payload?.requestId === "string" ?
-        payload.requestId.trim() :
-        "";
+      const requestId =
+        typeof payload?.requestId === "string" ? payload.requestId.trim() : "";
       if (!requestId) {
         throw new HttpsError("invalid-argument", "Pedido de suporte inválido.");
       }
@@ -418,9 +505,12 @@ export function buildAdminFunctions(params: {
     async (event) => {
       const snapshot = event.data?.after;
       if (!snapshot?.exists) {
-        logger.error("Admin tariff ausente; sync de public_default cancelado.", {
-          sourcePath: "tariffs/admin_default",
-        });
+        logger.error(
+          "Admin tariff ausente; sync de public_default cancelado.",
+          {
+            sourcePath: "tariffs/admin_default",
+          },
+        );
         return;
       }
       const data = snapshot.data();
@@ -441,7 +531,8 @@ export function buildAdminFunctions(params: {
       const currentPublicSnapshot = await publicTariffRef.get();
       const currentPublicData = currentPublicSnapshot.data() ?? {};
       if (
-        stableSerialize(currentPublicData) === stableSerialize(normalizedPayload)
+        stableSerialize(currentPublicData) ===
+        stableSerialize(normalizedPayload)
       ) {
         logger.info("Public tariff já está sincronizado com admin_default.", {
           sourcePath: snapshot.ref.path,
@@ -461,6 +552,7 @@ export function buildAdminFunctions(params: {
     adminDeleteUser,
     setManagerPermissions,
     updateTransportType,
+    resolveAuditAdminEmails,
     requestPasswordHelp,
     resolvePasswordHelpRequest,
     syncPublicTariffFromAdmin,
@@ -477,7 +569,7 @@ async function backfillVehicleTransportTypeName(params: {
   failedVehicles: number;
   backfillCompleted: boolean;
 }> {
-  const {firestore, transportTypeId, transportTypeName} = params;
+  const { firestore, transportTypeId, transportTypeName } = params;
   const bulkWriter = buildBulkWriter(firestore);
   const writePromises: Array<Promise<void>> = [];
   let matchedVehicles = 0;
@@ -572,9 +664,12 @@ async function fetchSupportPhone(params: {
     const normalized = supportPhone.trim();
     return normalized.length > 0 ? normalized : null;
   } catch (error) {
-    logger.error("Failed to read support config while handling password help.", {
-      error,
-    });
+    logger.error(
+      "Failed to read support config while handling password help.",
+      {
+        error,
+      },
+    );
     return null;
   }
 }
@@ -628,8 +723,8 @@ async function upsertPasswordHelpRequest(params: {
     .get();
   const existingOpenRequest = existingOpenRequestQuery.docs[0] ?? null;
 
-  const supportRequestRef = existingOpenRequest?.ref ??
-    firestore.collection("supportRequests").doc();
+  const supportRequestRef =
+    existingOpenRequest?.ref ?? firestore.collection("supportRequests").doc();
   const created = existingOpenRequest == null;
   await supportRequestRef.set(
     {
@@ -664,9 +759,12 @@ async function upsertPasswordHelpRequest(params: {
       { merge: true },
     );
   } else {
-    logger.warn("Skipping users password help note because users doc is missing.", {
-      userId,
-    });
+    logger.warn(
+      "Skipping users password help note because users doc is missing.",
+      {
+        userId,
+      },
+    );
   }
 
   return {
@@ -687,15 +785,8 @@ async function notifyOpsPasswordHelpRequest(params: {
   email: string | null;
   role: string | null;
 }): Promise<void> {
-  const {
-    firestore,
-    messaging,
-    requestId,
-    userId,
-    displayName,
-    email,
-    role,
-  } = params;
+  const { firestore, messaging, requestId, userId, displayName, email, role } =
+    params;
   const targets = await fetchNotificationTargetsByRoles({
     firestore,
     roles: ["admin", "manager"],
@@ -746,8 +837,10 @@ function resolveDisplayName(params: {
   if (typeof fromUserDoc === "string" && fromUserDoc.trim().length > 0) {
     return fromUserDoc.trim();
   }
-  if (typeof fallbackDisplayName === "string" &&
-      fallbackDisplayName.trim().length > 0) {
+  if (
+    typeof fallbackDisplayName === "string" &&
+    fallbackDisplayName.trim().length > 0
+  ) {
     return fallbackDisplayName.trim();
   }
   return null;
@@ -782,11 +875,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === "object" && !Array.isArray(value);
 }
 
-function isFirestoreTimestamp(value: unknown): value is admin.firestore.Timestamp {
+function isFirestoreTimestamp(
+  value: unknown,
+): value is admin.firestore.Timestamp {
   return value instanceof admin.firestore.Timestamp;
 }
 
-function isFirestoreGeoPoint(value: unknown): value is admin.firestore.GeoPoint {
+function isFirestoreGeoPoint(
+  value: unknown,
+): value is admin.firestore.GeoPoint {
   return value instanceof admin.firestore.GeoPoint;
 }
 

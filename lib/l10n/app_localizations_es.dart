@@ -1784,10 +1784,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminAuditFiltersDateCancel => 'Cancelar';
 
   @override
-  String get adminAuditFiltersAdminLabel => 'Administrador';
+  String get adminAuditFiltersAdminLabel => 'Email do administrador';
 
   @override
-  String get adminAuditFiltersAdminHint => 'ID do administrador';
+  String get adminAuditFiltersAdminHint => 'Email do administrador';
 
   @override
   String get adminAuditResultsTitle => 'Registos';
@@ -3332,6 +3332,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get listFiltersClearAction => 'Limpiar';
+
+  @override
+  String get listFiltersResetAction => 'Restablecer filtros';
+
+  @override
+  String get listFiltersAdjustAction => 'Ajustar filtros';
 
   @override
   String get listFiltersApplyAction => 'Aplicar';

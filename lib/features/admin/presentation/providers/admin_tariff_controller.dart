@@ -19,6 +19,7 @@ final adminTariffControllerProvider =
         tariffRepository: ref.watch(tariffRepositoryProvider),
         saveTariff: ref.watch(saveTariffWithAuditProvider),
         getCurrentUserId: ref.watch(getCurrentUserIdProvider).call,
+        getCurrentUserEmail: ref.watch(getCurrentUserEmailProvider).call,
       );
     });
 
@@ -27,9 +28,11 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
     required TariffRepository tariffRepository,
     required SaveTariffWithAudit saveTariff,
     required String? Function() getCurrentUserId,
+    required String? Function() getCurrentUserEmail,
   }) : _tariffRepository = tariffRepository,
        _saveTariff = saveTariff,
        _getCurrentUserId = getCurrentUserId,
+       _getCurrentUserEmail = getCurrentUserEmail,
        super(const AdminTariffState.idle()) {
     loadTariff();
   }
@@ -39,6 +42,7 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
   final TariffRepository _tariffRepository;
   final SaveTariffWithAudit _saveTariff;
   final String? Function() _getCurrentUserId;
+  final String? Function() _getCurrentUserEmail;
 
   Future<void> loadTariff() async {
     state = state.copyWith(status: AdminTariffStatus.loading);
@@ -96,7 +100,11 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
         );
         return;
       }
-      await _saveTariff(tariff: tariff, adminId: adminId);
+      await _saveTariff(
+        tariff: tariff,
+        adminId: adminId,
+        adminEmail: _getCurrentUserEmail(),
+      );
       state = state.copyWith(status: AdminTariffStatus.success, tariff: tariff);
       developer.log('Tarifário guardado.', name: 'AdminTariffController');
     } catch (error, stackTrace) {

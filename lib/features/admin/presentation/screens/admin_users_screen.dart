@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
@@ -147,6 +148,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                 onSortChanged: ref
                     .read(adminUsersFiltersProvider.notifier)
                     .updateSort,
+                onResetFilters: () =>
+                    ref.read(adminUsersFiltersProvider.notifier).reset(),
                 onOpenAdvancedFilters: () =>
                     _openAdvancedFiltersSheet(context, filters),
               ),
@@ -165,6 +168,9 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
             l10n,
             filters: filters,
             isRestrictedMode: _isRestrictedMode,
+            onResetFilters: () =>
+                ref.read(adminUsersFiltersProvider.notifier).reset(),
+            onAdjustFilters: () => _openAdvancedFiltersSheet(context, filters),
           ),
         ),
       ),
@@ -176,6 +182,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     AppLocalizations l10n, {
     required AdminUsersFiltersState filters,
     required bool isRestrictedMode,
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
   }) {
     final canEditDriverStatus = ref.watch(
       managerHasPermissionProvider(ManagerPermission.editDriverStatus),
@@ -215,14 +223,15 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         if (filteredUsers.isEmpty) {
           return <Widget>[
             _buildStateSliver(
-              _EmptyState(
-                title: filters.hasActiveFilters
-                    ? l10n.listFiltersNoResultsTitle
-                    : l10n.adminUsersEmptyTitle,
-                description: filters.hasActiveFilters
-                    ? l10n.listFiltersNoResultsDescription
-                    : l10n.adminUsersEmptyDescription,
-              ),
+              filters.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminUsersEmptyTitle,
+                      description: l10n.adminUsersEmptyDescription,
+                    ),
             ),
           ];
         }
@@ -894,6 +903,7 @@ class _UsersTopFiltersBar extends StatelessWidget {
     required this.onSearchChanged,
     required this.onQuickChipSelected,
     required this.onSortChanged,
+    required this.onResetFilters,
     required this.onOpenAdvancedFilters,
   });
 
@@ -902,6 +912,7 @@ class _UsersTopFiltersBar extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<Object> onQuickChipSelected;
   final ValueChanged<AdminUsersSortOption> onSortChanged;
+  final VoidCallback onResetFilters;
   final VoidCallback onOpenAdvancedFilters;
 
   @override
@@ -981,6 +992,8 @@ class _UsersTopFiltersBar extends StatelessWidget {
           label: l10n.listFiltersSortOldest,
         ),
       ],
+      hasActiveFilters: filters.hasActiveFilters,
+      onResetFilters: onResetFilters,
       onChipSelected: onQuickChipSelected,
       onSortSelected: onSortChanged,
       onMoreFiltersPressed: onOpenAdvancedFilters,

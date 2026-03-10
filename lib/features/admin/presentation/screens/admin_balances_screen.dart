@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../app/ui/components/separated_sliver_list.dart';
@@ -86,6 +87,8 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
                 onSortChanged: ref
                     .read(adminBalancesFiltersProvider.notifier)
                     .updateSort,
+                onResetFilters: () =>
+                    ref.read(adminBalancesFiltersProvider.notifier).reset(),
                 onOpenAdvancedFilters: () =>
                     _openAdvancedFiltersSheet(context, filters),
               ),
@@ -97,7 +100,13 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
               const SizedBox(height: AppSpacing.s12),
             ],
           ),
-          contentSlivers: _buildBalancesSlivers(l10n, filters: filters),
+          contentSlivers: _buildBalancesSlivers(
+            l10n,
+            filters: filters,
+            onResetFilters: () =>
+                ref.read(adminBalancesFiltersProvider.notifier).reset(),
+            onAdjustFilters: () => _openAdvancedFiltersSheet(context, filters),
+          ),
         ),
       ),
     );
@@ -106,6 +115,8 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
   List<Widget> _buildBalancesSlivers(
     AppLocalizations l10n, {
     required AdminBalancesFiltersState filters,
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
   }) {
     final balancesAsync = ref.watch(adminClientBalancesProvider);
 
@@ -115,14 +126,15 @@ class _AdminBalancesScreenState extends ConsumerState<AdminBalancesScreen> {
         if (filteredBalances.isEmpty) {
           return <Widget>[
             _buildStateSliver(
-              _EmptyState(
-                title: filters.hasActiveFilters
-                    ? l10n.listFiltersNoResultsTitle
-                    : l10n.adminBalancesEmptyTitle,
-                description: filters.hasActiveFilters
-                    ? l10n.listFiltersNoResultsDescription
-                    : l10n.adminBalancesEmptyDescription,
-              ),
+              filters.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminBalancesEmptyTitle,
+                      description: l10n.adminBalancesEmptyDescription,
+                    ),
             ),
           ];
         }
@@ -476,6 +488,7 @@ class _BalancesTopFiltersBar extends StatelessWidget {
     required this.onSearchChanged,
     required this.onRiskChipSelected,
     required this.onSortChanged,
+    required this.onResetFilters,
     required this.onOpenAdvancedFilters,
   });
 
@@ -483,6 +496,7 @@ class _BalancesTopFiltersBar extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<Object> onRiskChipSelected;
   final ValueChanged<AdminBalancesSortOption> onSortChanged;
+  final VoidCallback onResetFilters;
   final VoidCallback onOpenAdvancedFilters;
 
   @override
@@ -528,6 +542,8 @@ class _BalancesTopFiltersBar extends StatelessWidget {
           label: l10n.listFiltersSortLowestBalance,
         ),
       ],
+      hasActiveFilters: filters.hasActiveFilters,
+      onResetFilters: onResetFilters,
       onChipSelected: onRiskChipSelected,
       onSortSelected: onSortChanged,
       onMoreFiltersPressed: onOpenAdvancedFilters,

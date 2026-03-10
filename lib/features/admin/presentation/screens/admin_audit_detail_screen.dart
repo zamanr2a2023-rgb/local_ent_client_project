@@ -54,7 +54,7 @@ class AdminAuditDetailScreen extends StatelessWidget {
                   children: [
                     _DetailRow(
                       label: l10n.adminAuditDetailAdminLabel,
-                      value: entry.adminName,
+                      value: entry.adminIdentity,
                     ),
                     const SizedBox(height: AppSpacing.s8),
                     _DetailRow(

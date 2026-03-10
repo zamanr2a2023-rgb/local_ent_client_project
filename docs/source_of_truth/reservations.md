@@ -64,10 +64,15 @@
 - Padrão UX de filtros:
   - barra superior com pesquisa textual, chips rápidos (`Todas`, `Próximas`, `Passadas`) e ordenação;
   - filtros avançados em bottom sheet (`status`, `dia da semana`, `intervalo de datas`).
+  - quando existirem filtros ativos, a barra expõe `Repor filtros` sem obrigar a reabrir o bottom sheet.
 - Estratégia híbrida:
   - Firestore aplica `clientId`, `status`, `scheduledAt range` e ordenação `scheduledAt asc|desc`.
   - pesquisa textual e filtro por `weekday` são aplicados localmente.
 - Persistência local do estado de filtros ativa para `clientReservations`.
+- O ecrã mantém sempre a barra de filtros visível, mesmo quando a lista fica vazia.
+- Em vazio causado por filtros ativos, a recuperação canónica é:
+  - ação inline `Repor filtros` na barra;
+  - CTA complementar `Ajustar filtros` no empty state.
 
 ## Invariantes de negócio
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.

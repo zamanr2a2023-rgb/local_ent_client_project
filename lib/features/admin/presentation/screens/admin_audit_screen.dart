@@ -10,6 +10,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../app/ui/components/separated_sliver_list.dart';
@@ -30,18 +31,20 @@ class AdminAuditScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
-  late final TextEditingController _adminController;
+  late final TextEditingController _adminIdentityController;
 
   @override
   void initState() {
     super.initState();
     final filter = ref.read(adminAuditFilterProvider);
-    _adminController = TextEditingController(text: filter.adminUserId);
+    _adminIdentityController = TextEditingController(
+      text: filter.adminIdentityQuery,
+    );
   }
 
   @override
   void dispose() {
-    _adminController.dispose();
+    _adminIdentityController.dispose();
     super.dispose();
   }
 
@@ -52,9 +55,9 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     final auditAsync = ref.watch(adminAuditEntriesProvider);
 
     ref.listen(adminAuditFilterProvider, (previous, next) {
-      if (previous?.adminUserId != next.adminUserId &&
-          _adminController.text != next.adminUserId) {
-        _adminController.text = next.adminUserId;
+      if (previous?.adminIdentityQuery != next.adminIdentityQuery &&
+          _adminIdentityController.text != next.adminIdentityQuery) {
+        _adminIdentityController.text = next.adminIdentityQuery;
       }
     });
 
@@ -89,6 +92,8 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
                 onSortOrderChanged: (sortOrder) => ref
                     .read(adminAuditFilterProvider.notifier)
                     .updateSortOrder(sortOrder),
+                onResetFilters: () =>
+                    ref.read(adminAuditFilterProvider.notifier).clearFilters(),
                 onOpenAdvancedFilters: () => _openAdvancedFiltersSheet(
                   context,
                   filter,
@@ -106,6 +111,10 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
             context,
             l10n,
             auditAsync,
+            filter,
+            onResetFilters: () =>
+                ref.read(adminAuditFilterProvider.notifier).clearFilters(),
+            onAdjustFilters: () => _openAdvancedFiltersSheet(context, filter),
           ),
         ),
       ),
@@ -116,16 +125,24 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     BuildContext context,
     AppLocalizations l10n,
     AsyncValue<List<AuditEntry>> auditAsync,
-  ) {
+    AdminAuditFilterState filter, {
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
+  }) {
     return auditAsync.when(
       data: (entries) {
         if (entries.isEmpty) {
           return <Widget>[
             _buildStateSliver(
-              _EmptyState(
-                title: l10n.adminAuditEmptyTitle,
-                description: l10n.adminAuditEmptyDescription,
-              ),
+              filter.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminAuditEmptyTitle,
+                      description: l10n.adminAuditEmptyDescription,
+                    ),
             ),
           ];
         }
@@ -216,12 +233,13 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
       title: AppLocalizations.of(context).listFiltersMoreAction,
       child: _AuditFiltersCard(
         filter: filter,
-        adminController: _adminController,
+        adminController: _adminIdentityController,
         onActionTypeChanged: (type) =>
             ref.read(adminAuditFilterProvider.notifier).updateActionType(type),
         onDateRangeTap: () => _pickDateRange(context, filter),
-        onAdminChanged: (value) =>
-            ref.read(adminAuditFilterProvider.notifier).updateAdminUser(value),
+        onAdminChanged: (value) => ref
+            .read(adminAuditFilterProvider.notifier)
+            .updateAdminIdentityQuery(value),
       ),
       onClear: () {
         ref.read(adminAuditFilterProvider.notifier).clearFilters();
@@ -251,12 +269,14 @@ class _AuditTopFiltersBar extends StatelessWidget {
     required this.filter,
     required this.onActionTypeChanged,
     required this.onSortOrderChanged,
+    required this.onResetFilters,
     required this.onOpenAdvancedFilters,
   });
 
   final AdminAuditFilterState filter;
   final ValueChanged<AuditActionType?> onActionTypeChanged;
   final ValueChanged<SortOrder> onSortOrderChanged;
+  final VoidCallback onResetFilters;
   final VoidCallback onOpenAdvancedFilters;
 
   @override
@@ -309,6 +329,8 @@ class _AuditTopFiltersBar extends StatelessWidget {
             );
         onActionTypeChanged(actionType);
       },
+      hasActiveFilters: filter.hasActiveFilters,
+      onResetFilters: onResetFilters,
       onSortSelected: onSortOrderChanged,
       onMoreFiltersPressed: onOpenAdvancedFilters,
     );

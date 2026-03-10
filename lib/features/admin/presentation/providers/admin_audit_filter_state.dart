@@ -7,26 +7,36 @@ class AdminAuditFilterState {
   const AdminAuditFilterState({
     required this.dateRange,
     required this.actionType,
-    required this.adminUserId,
+    required this.adminIdentityQuery,
     required this.sortOrder,
   });
 
   final DateTimeRange dateRange;
   final AuditActionType? actionType;
-  final String adminUserId;
+  final String adminIdentityQuery;
   final SortOrder sortOrder;
+
+  bool get hasActiveFilters {
+    final defaultStart = DateTime.now().subtract(const Duration(days: 30));
+    final defaultEnd = DateTime.now();
+    return !DateUtils.isSameDay(dateRange.start, defaultStart) ||
+        !DateUtils.isSameDay(dateRange.end, defaultEnd) ||
+        actionType != null ||
+        adminIdentityQuery.trim().isNotEmpty ||
+        sortOrder != SortOrder.descending;
+  }
 
   AdminAuditFilterState copyWith({
     DateTimeRange? dateRange,
     AuditActionType? actionType,
-    String? adminUserId,
+    String? adminIdentityQuery,
     SortOrder? sortOrder,
     bool clearActionType = false,
   }) {
     return AdminAuditFilterState(
       dateRange: dateRange ?? this.dateRange,
       actionType: clearActionType ? null : actionType ?? this.actionType,
-      adminUserId: adminUserId ?? this.adminUserId,
+      adminIdentityQuery: adminIdentityQuery ?? this.adminIdentityQuery,
       sortOrder: sortOrder ?? this.sortOrder,
     );
   }

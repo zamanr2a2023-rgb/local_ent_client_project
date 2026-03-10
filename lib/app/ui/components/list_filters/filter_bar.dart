@@ -38,6 +38,8 @@ class FilterBar<T> extends StatelessWidget {
     this.searchValue,
     this.searchHint,
     this.onSearchChanged,
+    this.hasActiveFilters = false,
+    this.onResetFilters,
     super.key,
   });
 
@@ -50,6 +52,8 @@ class FilterBar<T> extends StatelessWidget {
   final ValueChanged<Object> onChipSelected;
   final ValueChanged<T> onSortSelected;
   final VoidCallback onMoreFiltersPressed;
+  final bool hasActiveFilters;
+  final VoidCallback? onResetFilters;
 
   @override
   Widget build(BuildContext context) {
@@ -142,16 +146,28 @@ class FilterBar<T> extends StatelessWidget {
                 icon: const Icon(Icons.tune),
                 label: Text(l10n.listFiltersMoreAction),
               );
+              final resetFiltersButton = TextButton.icon(
+                onPressed: onResetFilters,
+                icon: const Icon(Icons.restart_alt),
+                label: Text(l10n.listFiltersResetAction),
+              );
+              final shouldStackActions =
+                  constraints.maxWidth < (hasActiveFilters ? 520 : 360);
 
-              if (constraints.maxWidth < 360) {
+              if (shouldStackActions) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     sortButton,
                     const SizedBox(height: AppSpacing.s8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: moreFiltersButton,
+                    Wrap(
+                      spacing: AppSpacing.s8,
+                      runSpacing: AppSpacing.s8,
+                      children: <Widget>[
+                        if (hasActiveFilters && onResetFilters != null)
+                          resetFiltersButton,
+                        moreFiltersButton,
+                      ],
                     ),
                   ],
                 );
@@ -160,6 +176,10 @@ class FilterBar<T> extends StatelessWidget {
               return Row(
                 children: <Widget>[
                   Expanded(child: sortButton),
+                  if (hasActiveFilters && onResetFilters != null) ...<Widget>[
+                    const SizedBox(width: AppSpacing.s8),
+                    resetFiltersButton,
+                  ],
                   const SizedBox(width: AppSpacing.s8),
                   moreFiltersButton,
                 ],

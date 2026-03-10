@@ -58,7 +58,7 @@ class AdminAuditEntryCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.s8),
               Text(
-                '${l10n.adminAuditAdminLabel}: ${entry.adminName}',
+                '${l10n.adminAuditAdminLabel}: ${entry.adminIdentity}',
                 style: AppTypography.bodySmall,
               ),
               if (subjectLabel != null && subjectLabel.trim().isNotEmpty) ...[

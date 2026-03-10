@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../app/ui/components/separated_sliver_list.dart';
@@ -121,6 +122,8 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
                 onSortChanged: ref
                     .read(adminFleetFiltersProvider.notifier)
                     .updateSort,
+                onResetFilters: () =>
+                    ref.read(adminFleetFiltersProvider.notifier).reset(),
                 onOpenAdvancedFilters: () => _openAdvancedFiltersSheet(
                   context,
                   filters,
@@ -135,7 +138,15 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
               const SizedBox(height: AppSpacing.s12),
             ],
           ),
-          contentSlivers: _buildFleetSlivers(context, l10n, filters: filters),
+          contentSlivers: _buildFleetSlivers(
+            context,
+            l10n,
+            filters: filters,
+            onResetFilters: () =>
+                ref.read(adminFleetFiltersProvider.notifier).reset(),
+            onAdjustFilters: () =>
+                _openAdvancedFiltersSheet(context, filters, vehicles),
+          ),
         ),
       ),
     );
@@ -145,6 +156,8 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
     BuildContext context,
     AppLocalizations l10n, {
     required AdminFleetFiltersState filters,
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
   }) {
     final authStatus = ref.watch(authStatusProvider).asData?.value;
     if (authStatus == null || !authStatus.isAvailable) {
@@ -177,14 +190,15 @@ class _AdminFleetScreenState extends ConsumerState<AdminFleetScreen> {
         if (filteredVehicles.isEmpty) {
           return <Widget>[
             _buildStateSliver(
-              _EmptyState(
-                title: filters.hasActiveFilters
-                    ? l10n.listFiltersNoResultsTitle
-                    : l10n.adminFleetEmptyTitle,
-                description: filters.hasActiveFilters
-                    ? l10n.listFiltersNoResultsDescription
-                    : l10n.adminFleetEmptyDescription,
-              ),
+              filters.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminFleetEmptyTitle,
+                      description: l10n.adminFleetEmptyDescription,
+                    ),
             ),
           ];
         }
@@ -728,6 +742,7 @@ class _FleetTopFiltersBar extends StatelessWidget {
     required this.onSearchChanged,
     required this.onStatusChipSelected,
     required this.onSortChanged,
+    required this.onResetFilters,
     required this.onOpenAdvancedFilters,
   });
 
@@ -735,6 +750,7 @@ class _FleetTopFiltersBar extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<Object> onStatusChipSelected;
   final ValueChanged<AdminFleetSortOption> onSortChanged;
+  final VoidCallback onResetFilters;
   final VoidCallback onOpenAdvancedFilters;
 
   @override
@@ -780,6 +796,8 @@ class _FleetTopFiltersBar extends StatelessWidget {
           label: l10n.listFiltersSortOldest,
         ),
       ],
+      hasActiveFilters: filters.hasActiveFilters,
+      onResetFilters: onResetFilters,
       onChipSelected: onStatusChipSelected,
       onSortSelected: onSortChanged,
       onMoreFiltersPressed: onOpenAdvancedFilters,

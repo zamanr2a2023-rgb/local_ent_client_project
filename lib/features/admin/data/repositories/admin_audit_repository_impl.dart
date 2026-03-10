@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import '../../../../core/data/firebase/firestore_service.dart';
+import '../../../../core/data/firebase/functions_service.dart';
 import '../../domain/entities/audit_query.dart';
 import '../../domain/entities/audit_entry.dart';
 import '../../domain/entities/audit_entry_draft.dart';
@@ -10,10 +11,12 @@ import '../mappers/audit_entry_firestore_mapper.dart';
 class AdminAuditRepositoryImpl implements AdminAuditRepository {
   AdminAuditRepositoryImpl(
     this._firestoreService,
+    this._functionsService,
     this._auditEntryMapper,
   );
 
   final FirestoreService _firestoreService;
+  final FunctionsService _functionsService;
   final AuditEntryFirestoreMapper _auditEntryMapper;
 
   @override
@@ -38,13 +41,6 @@ class AdminAuditRepositoryImpl implements AdminAuditRepository {
             isEqualTo: _auditEntryMapper.toWireValue(query.actionType!),
           );
         }
-        final adminId = query.adminUserId;
-        if (adminId != null && adminId.isNotEmpty) {
-          firestoreQuery = firestoreQuery.where(
-            'adminId',
-            isEqualTo: adminId,
-          );
-        }
         return firestoreQuery;
       },
       fromFirestore: _auditEntryMapper.fromJson,
@@ -63,5 +59,52 @@ class AdminAuditRepositoryImpl implements AdminAuditRepository {
       value: entry,
       toFirestore: _auditEntryMapper.toCreateJson,
     );
+  }
+
+  @override
+  Future<Map<String, String>> resolveAdminEmails(
+    Iterable<String> adminIds,
+  ) async {
+    final normalizedIds = adminIds
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (normalizedIds.isEmpty) {
+      return const <String, String>{};
+    }
+    developer.log(
+      'A resolver emails de auditoria para ${normalizedIds.length} utilizadores.',
+      name: 'AdminAuditRepositoryImpl',
+    );
+    final response = await _functionsService.call<Map<String, dynamic>>(
+      name: 'resolveAuditAdminEmails',
+      parameters: <String, dynamic>{
+        'adminIds': normalizedIds,
+      },
+    );
+    final rawEmails = response?['emails'];
+    if (rawEmails is! Map) {
+      developer.log(
+        'CRITICAL: callable resolveAuditAdminEmails devolveu payload inválido.',
+        name: 'AdminAuditRepositoryImpl',
+        level: 1000,
+      );
+      return const <String, String>{};
+    }
+    final resolved = <String, String>{};
+    for (final entry in rawEmails.entries) {
+      final key = entry.key.toString().trim();
+      final value = entry.value?.toString().trim() ?? '';
+      if (key.isEmpty || value.isEmpty) {
+        continue;
+      }
+      resolved[key] = value;
+    }
+    developer.log(
+      'Emails de auditoria resolvidos: ${resolved.length}/${normalizedIds.length}.',
+      name: 'AdminAuditRepositoryImpl',
+    );
+    return resolved;
   }
 }

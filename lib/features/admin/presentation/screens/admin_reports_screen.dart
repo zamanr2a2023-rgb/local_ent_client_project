@@ -12,6 +12,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../app/ui/components/scrollable_page_body.dart';
 import '../../../../core/domain/entities/sort_order.dart';
@@ -99,6 +100,8 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                         preset.sortOrder,
                       );
                 },
+                onResetFilters: () =>
+                    ref.read(reportsFilterProvider.notifier).clearFilters(),
                 onOpenAdvancedFilters: () {
                   _openAdvancedFiltersSheet(context, filter);
                 },
@@ -147,6 +150,9 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
             l10n,
             reportAsync,
             filter,
+            onResetFilters: () =>
+                ref.read(reportsFilterProvider.notifier).clearFilters(),
+            onAdjustFilters: () => _openAdvancedFiltersSheet(context, filter),
           ),
         ),
       ),
@@ -157,17 +163,24 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
     BuildContext context,
     AppLocalizations l10n,
     AsyncValue<ReportResult> reportAsync,
-    ReportsFilterState filter,
-  ) {
+    ReportsFilterState filter, {
+    required VoidCallback onResetFilters,
+    required VoidCallback onAdjustFilters,
+  }) {
     return reportAsync.when(
       data: (report) {
         if (report.rows.isEmpty) {
           return <Widget>[
             _buildStateSliver(
-              _EmptyState(
-                title: l10n.adminReportsEmptyTitle,
-                description: l10n.adminReportsEmptyDescription,
-              ),
+              filter.hasActiveFilters
+                  ? FilterResultsEmptyState(
+                      onResetFilters: onResetFilters,
+                      onAdjustFilters: onAdjustFilters,
+                    )
+                  : _EmptyState(
+                      title: l10n.adminReportsEmptyTitle,
+                      description: l10n.adminReportsEmptyDescription,
+                    ),
             ),
           ];
         }
@@ -411,12 +424,14 @@ class _ReportsTopFiltersBar extends StatelessWidget {
     required this.filter,
     required this.onTypeChanged,
     required this.onSortPresetChanged,
+    required this.onResetFilters,
     required this.onOpenAdvancedFilters,
   });
 
   final ReportsFilterState filter;
   final ValueChanged<ReportType> onTypeChanged;
   final ValueChanged<_ReportsSortPreset> onSortPresetChanged;
+  final VoidCallback onResetFilters;
   final VoidCallback onOpenAdvancedFilters;
 
   @override
@@ -470,6 +485,8 @@ class _ReportsTopFiltersBar extends StatelessWidget {
         );
         onSortPresetChanged(preset);
       },
+      hasActiveFilters: filter.hasActiveFilters,
+      onResetFilters: onResetFilters,
       onMoreFiltersPressed: onOpenAdvancedFilters,
     );
   }

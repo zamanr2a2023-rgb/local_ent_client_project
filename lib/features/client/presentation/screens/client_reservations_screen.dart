@@ -9,6 +9,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/ui/components/app_button.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -57,28 +58,18 @@ class ClientReservationsScreen extends ConsumerWidget {
     ReservationActionState actionState,
   ) {
     final l10n = AppLocalizations.of(context);
+    final controller = ref.read(reservationOverviewProvider.notifier);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.failure != null) {
       return _ErrorState(
         message: _failureMessage(l10n, state.failure!),
-        onRetry: () => ref.read(reservationOverviewProvider.notifier).load(),
-      );
-    }
-    if (state.upcoming.isEmpty && state.past.isEmpty) {
-      return _EmptyState(
-        title: state.hasActiveFilters ? l10n.listFiltersNoResultsTitle : null,
-        description: state.hasActiveFilters
-            ? l10n.listFiltersNoResultsDescription
-            : null,
-        onCreate: () {
-          Navigator.of(context).pushNamed(AppRoutes.clientReservationsNew);
-        },
+        onRetry: controller.load,
       );
     }
     return RefreshIndicator(
-      onRefresh: () => ref.read(reservationOverviewProvider.notifier).load(),
+      onRefresh: controller.load,
       child: CustomScrollView(
         slivers: <Widget>[
           SliverPadding(
@@ -93,6 +84,28 @@ class ClientReservationsScreen extends ConsumerWidget {
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.s24)),
+          if (state.upcoming.isEmpty && state.past.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+              sliver: SliverToBoxAdapter(
+                child: state.hasActiveFilters
+                    ? FilterResultsEmptyState(
+                        onResetFilters: controller.resetFilters,
+                        onAdjustFilters: () => _FiltersSection.openMoreFilters(
+                          context,
+                          state: state,
+                          controller: controller,
+                        ),
+                      )
+                    : _EmptyState(
+                        onCreate: () {
+                          Navigator.of(
+                            context,
+                          ).pushNamed(AppRoutes.clientReservationsNew);
+                        },
+                      ),
+              ),
+            ),
           if (state.upcoming.isNotEmpty)
             ..._buildReservationSectionSlivers(
               context: context,
@@ -295,6 +308,8 @@ class _FiltersSection extends ConsumerWidget {
           label: l10n.listFiltersSortNewest,
         ),
       ],
+      hasActiveFilters: state.hasActiveFilters,
+      onResetFilters: controller.resetFilters,
       onChipSelected: (chip) {
         switch (chip) {
           case 'upcoming':
@@ -306,14 +321,19 @@ class _FiltersSection extends ConsumerWidget {
         }
       },
       onSortSelected: controller.updateSortOrder,
-      onMoreFiltersPressed: () => _openMoreFilters(context, controller),
+      onMoreFiltersPressed: () => openMoreFilters(
+        context,
+        state: state,
+        controller: controller,
+      ),
     );
   }
 
-  Future<void> _openMoreFilters(
-    BuildContext context,
-    ReservationOverviewController controller,
-  ) async {
+  static Future<void> openMoreFilters(
+    BuildContext context, {
+    required ReservationOverviewState state,
+    required ReservationOverviewController controller,
+  }) async {
     var status = state.status;
     var weekday = state.weekday;
     var range = state.dateRange;
@@ -482,7 +502,7 @@ class _FiltersSection extends ConsumerWidget {
     );
   }
 
-  String _dateRangeLabel(BuildContext context, TripDateRange? range) {
+  static String _dateRangeLabel(BuildContext context, TripDateRange? range) {
     if (range?.start == null || range?.end == null) {
       return AppLocalizations.of(context).listFiltersDateRange;
     }
@@ -641,15 +661,9 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.onCreate,
-    this.title,
-    this.description,
-  });
+  const _EmptyState({required this.onCreate});
 
   final VoidCallback onCreate;
-  final String? title;
-  final String? description;
 
   @override
   Widget build(BuildContext context) {
@@ -665,14 +679,13 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s16),
           Text(
-            title ?? AppLocalizations.of(context).clientReservationsEmptyTitle,
+            AppLocalizations.of(context).clientReservationsEmptyTitle,
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.s8),
           Text(
-            description ??
-                AppLocalizations.of(context).clientReservationsEmptyDescription,
+            AppLocalizations.of(context).clientReservationsEmptyDescription,
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),

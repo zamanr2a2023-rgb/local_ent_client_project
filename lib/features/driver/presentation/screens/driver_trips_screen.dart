@@ -10,6 +10,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/presentation/widgets/settings_action_button.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -42,24 +43,24 @@ class DriverTripsScreen extends ConsumerWidget {
     DriverTripsOverviewState state,
   ) {
     final l10n = AppLocalizations.of(context);
+    final controller = ref.read(driverTripsOverviewProvider.notifier);
     if (state.isLoading) {
       return ContextualStateView(
         title: 'A carregar viagens',
         message: 'A reunir as viagens do período selecionado.',
         showLoader: true,
         primaryActionLabel: l10n.driverTripsRetry,
-        onPrimaryAction: () =>
-            ref.read(driverTripsOverviewProvider.notifier).load(),
+        onPrimaryAction: controller.load,
       );
     }
     if (state.errorMessage != null) {
       return _ErrorState(
         message: state.errorMessage!,
-        onRetry: () => ref.read(driverTripsOverviewProvider.notifier).load(),
+        onRetry: controller.load,
       );
     }
     return RefreshIndicator(
-      onRefresh: () => ref.read(driverTripsOverviewProvider.notifier).load(),
+      onRefresh: controller.load,
       child: CustomScrollView(
         slivers: <Widget>[
           SliverPadding(
@@ -87,17 +88,22 @@ class DriverTripsScreen extends ConsumerWidget {
                 AppSpacing.s24,
               ),
               sliver: SliverToBoxAdapter(
-                child: _EmptyState(
-                  title: state.hasActiveFilters
-                      ? l10n.listFiltersNoResultsTitle
-                      : l10n.driverTripsEmptyTitle,
-                  description: state.hasActiveFilters
-                      ? l10n.listFiltersNoResultsDescription
-                      : l10n.driverTripsEmptyBody,
-                  actionLabel: 'Ver pedidos disponíveis',
-                  onAction: () =>
-                      Navigator.of(context).pushNamed('/driver/home'),
-                ),
+                child: state.hasActiveFilters
+                    ? FilterResultsEmptyState(
+                        onResetFilters: controller.resetFilters,
+                        onAdjustFilters: () => _FiltersSection.openMoreFilters(
+                          context,
+                          controller: controller,
+                          selectedDateRange: state.dateRange,
+                        ),
+                      )
+                    : _EmptyState(
+                        title: l10n.driverTripsEmptyTitle,
+                        description: l10n.driverTripsEmptyBody,
+                        actionLabel: 'Ver pedidos disponíveis',
+                        onAction: () =>
+                            Navigator.of(context).pushNamed('/driver/home'),
+                      ),
               ),
             )
           else
@@ -123,8 +129,7 @@ class DriverTripsScreen extends ConsumerWidget {
               child: _PaginationFooter(
                 isLoadingMore: state.isLoadingMore,
                 hasMore: state.hasMore,
-                onLoadMore: () =>
-                    ref.read(driverTripsOverviewProvider.notifier).loadMore(),
+                onLoadMore: controller.loadMore,
               ),
             ),
         ],
@@ -229,6 +234,8 @@ class _FiltersSection extends ConsumerWidget {
           label: l10n.listFiltersSortOldest,
         ),
       ],
+      hasActiveFilters: state.hasActiveFilters,
+      onResetFilters: controller.resetFilters,
       onChipSelected: (chip) {
         switch (chip) {
           case 'completed':
@@ -240,12 +247,15 @@ class _FiltersSection extends ConsumerWidget {
         }
       },
       onSortSelected: controller.updateSortOrder,
-      onMoreFiltersPressed: () =>
-          _openMoreFilters(context, controller, state.dateRange),
+      onMoreFiltersPressed: () => openMoreFilters(
+        context,
+        controller: controller,
+        selectedDateRange: state.dateRange,
+      ),
     );
   }
 
-  Future<TripDateRange?> _pickDateRange(
+  static Future<TripDateRange?> _pickDateRange(
     BuildContext context,
     DriverTripsOverviewController controller,
     TripDateRange initialRange,
@@ -282,11 +292,11 @@ class _FiltersSection extends ConsumerWidget {
     return null;
   }
 
-  Future<void> _openMoreFilters(
-    BuildContext context,
-    DriverTripsOverviewController controller,
-    TripDateRange selectedDateRange,
-  ) async {
+  static Future<void> openMoreFilters(
+    BuildContext context, {
+    required DriverTripsOverviewController controller,
+    required TripDateRange selectedDateRange,
+  }) async {
     var currentRange = selectedDateRange;
     await FiltersBottomSheet.show(
       context: context,
@@ -335,7 +345,7 @@ class _FiltersSection extends ConsumerWidget {
     );
   }
 
-  String _dateRangeLabel(BuildContext context, TripDateRange range) {
+  static String _dateRangeLabel(BuildContext context, TripDateRange range) {
     final l10n = AppLocalizations.of(context);
     if (range.start == null || range.end == null) {
       return l10n.listFiltersDateRange;

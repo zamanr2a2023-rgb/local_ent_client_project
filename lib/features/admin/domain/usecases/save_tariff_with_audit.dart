@@ -21,9 +21,11 @@ class SaveTariffWithAudit {
   Future<void> call({
     required Tariff tariff,
     required String adminId,
+    String? adminEmail,
     String? reason,
   }) async {
     final trimmedAdminId = adminId.trim();
+    final trimmedAdminEmail = adminEmail?.trim();
     if (trimmedAdminId.isEmpty) {
       throw ArgumentError('adminId');
     }
@@ -43,7 +45,9 @@ class SaveTariffWithAudit {
     final entry = AuditEntryDraft(
       actionType: AuditActionType.tariffEdit,
       adminId: trimmedAdminId,
-      adminName: trimmedAdminId,
+      adminEmail: trimmedAdminEmail == null || trimmedAdminEmail.isEmpty
+          ? null
+          : trimmedAdminEmail,
       reason: _resolveReason(reason),
       subject: tariff.id,
       beforeValues: _mapTariff(existingTariff),

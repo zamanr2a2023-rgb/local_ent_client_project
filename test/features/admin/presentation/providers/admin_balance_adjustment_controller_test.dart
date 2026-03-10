@@ -18,6 +18,7 @@ void main() {
       final controller = AdminBalanceAdjustmentController(
         ApplyBalanceAdjustment(capture),
         () => 'admin_1',
+        () => 'admin@example.com',
         () => snapshot,
       );
 
@@ -42,6 +43,7 @@ void main() {
       final controller = AdminBalanceAdjustmentController(
         ApplyBalanceAdjustment(capture),
         () => 'admin_1',
+        () => 'admin@example.com',
         () => snapshot,
       );
 
@@ -65,6 +67,7 @@ void main() {
       final controller = AdminBalanceAdjustmentController(
         ApplyBalanceAdjustment(capture),
         () => 'admin_1',
+        () => 'admin@example.com',
         () => snapshot,
       );
 
@@ -86,6 +89,7 @@ void main() {
       final controller = AdminBalanceAdjustmentController(
         ApplyBalanceAdjustment(capture),
         () => 'admin_1',
+        () => 'admin@example.com',
         () => const CurrencyFxSnapshot(
           config: null,
           rates: null,

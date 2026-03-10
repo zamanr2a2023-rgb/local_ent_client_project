@@ -57,6 +57,7 @@
 - Padrão UX único nas listas de viagens:
   - barra superior com pesquisa textual, chips rápidos e menu de ordenação;
   - filtros avançados em bottom sheet (`Mais filtros`) com ações `Limpar` e `Aplicar`.
+  - quando existirem filtros ativos, a `FilterBar` expõe ação inline `Repor filtros`.
 - Estratégia híbrida:
   - Firestore aplica filtros indexáveis (`status`, `dateRange`, `orderBy(createdAt)`).
   - Pesquisa textual (`tripId`, nomes e moradas) é local sobre o dataset carregado.
@@ -67,6 +68,9 @@
 - Estados vazios:
   - sem dados;
   - sem resultados para filtros ativos.
+  - quando o vazio é causado por filtros ativos, a via de recuperação mantém-se sempre visível:
+    - `FilterBar` continua renderizada;
+    - empty state expõe `Repor filtros` e `Ajustar filtros`.
 
 ## Sugestões de destino no pedido imediato
 - Antes de o cliente escrever no campo de destino, a UI pode sugerir até `3` destinos recentes.

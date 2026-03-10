@@ -10,6 +10,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../core/presentation/formatters/display_identity_formatter.dart';
@@ -65,43 +66,49 @@ class ManagerTripsScreen extends ConsumerWidget {
         onRetry: () => onRefresh(),
       );
     }
-    if (state.trips.isEmpty) {
-      return const _EmptyTripsState();
-    }
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView.separated(
+      child: ListView(
         padding: const EdgeInsets.all(AppSpacing.s24),
-        itemCount: state.trips.length + 2,
-        separatorBuilder: (_, index) => const SizedBox(height: AppSpacing.s12),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return _ManagerFiltersSection(
-              state: state,
-              controller: controller,
-            );
-          }
-          if (index == state.trips.length + 1) {
-            return _PaginationFooter(
+        children: <Widget>[
+          _ManagerFiltersSection(
+            state: state,
+            controller: controller,
+          ),
+          const SizedBox(height: AppSpacing.s24),
+          if (state.trips.isEmpty)
+            _EmptyTripsState(
+              hasActiveFilters: state.hasActiveFilters,
+              onResetFilters: controller.resetFilters,
+              onAdjustFilters: () => _ManagerFiltersSection.openMoreFilters(
+                context,
+                state: state,
+                controller: controller,
+              ),
+            )
+          else ...<Widget>[
+            for (final trip in state.trips) ...<Widget>[
+              _TripCard(
+                trip: trip,
+                onTap: () {
+                  developer.log(
+                    'A abrir detalhe operacional ${trip.id}.',
+                    name: 'ManagerTripsScreen',
+                  );
+                  Navigator.of(
+                    context,
+                  ).pushNamed(AppRoutes.managerTripDetail(trip.id));
+                },
+              ),
+              const SizedBox(height: AppSpacing.s12),
+            ],
+            _PaginationFooter(
               isLoadingMore: state.isLoadingMore,
               hasMore: state.hasMore,
               onLoadMore: onLoadMore,
-            );
-          }
-          final trip = state.trips[index - 1];
-          return _TripCard(
-            trip: trip,
-            onTap: () {
-              developer.log(
-                'A abrir detalhe operacional ${trip.id}.',
-                name: 'ManagerTripsScreen',
-              );
-              Navigator.of(
-                context,
-              ).pushNamed(AppRoutes.managerTripDetail(trip.id));
-            },
-          );
-        },
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -156,6 +163,8 @@ class _ManagerFiltersSection extends StatelessWidget {
           label: l10n.listFiltersSortOldest,
         ),
       ],
+      hasActiveFilters: state.hasActiveFilters,
+      onResetFilters: controller.resetFilters,
       onChipSelected: (chip) {
         switch (chip) {
           case 'open':
@@ -169,11 +178,19 @@ class _ManagerFiltersSection extends StatelessWidget {
         }
       },
       onSortSelected: controller.updateSortOrder,
-      onMoreFiltersPressed: () => _openMoreFilters(context),
+      onMoreFiltersPressed: () => openMoreFilters(
+        context,
+        state: state,
+        controller: controller,
+      ),
     );
   }
 
-  Future<void> _openMoreFilters(BuildContext context) async {
+  static Future<void> openMoreFilters(
+    BuildContext context, {
+    required ManagerOperationalTripsState state,
+    required ManagerOperationalTripsController controller,
+  }) async {
     var selectedRange = state.dateRange;
     await FiltersBottomSheet.show(
       context: context,
@@ -248,7 +265,7 @@ class _ManagerFiltersSection extends StatelessWidget {
     );
   }
 
-  String _dateRangeLabel(BuildContext context, TripDateRange? range) {
+  static String _dateRangeLabel(BuildContext context, TripDateRange? range) {
     if (range?.start == null || range?.end == null) {
       return AppLocalizations.of(context).listFiltersDateRange;
     }
@@ -489,10 +506,24 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _EmptyTripsState extends StatelessWidget {
-  const _EmptyTripsState();
+  const _EmptyTripsState({
+    required this.hasActiveFilters,
+    required this.onResetFilters,
+    required this.onAdjustFilters,
+  });
+
+  final bool hasActiveFilters;
+  final VoidCallback onResetFilters;
+  final VoidCallback onAdjustFilters;
 
   @override
   Widget build(BuildContext context) {
+    if (hasActiveFilters) {
+      return FilterResultsEmptyState(
+        onResetFilters: onResetFilters,
+        onAdjustFilters: onAdjustFilters,
+      );
+    }
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s24),

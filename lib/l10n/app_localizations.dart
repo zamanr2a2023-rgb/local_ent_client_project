@@ -3247,13 +3247,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminAuditFiltersAdminLabel.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Administrador'**
+  /// **'Email do administrador'**
   String get adminAuditFiltersAdminLabel;
 
   /// No description provided for @adminAuditFiltersAdminHint.
   ///
   /// In pt_PT, this message translates to:
-  /// **'ID do administrador'**
+  /// **'Email do administrador'**
   String get adminAuditFiltersAdminHint;
 
   /// No description provided for @adminAuditResultsTitle.
@@ -5948,6 +5948,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Limpar'**
   String get listFiltersClearAction;
+
+  /// No description provided for @listFiltersResetAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Repor filtros'**
+  String get listFiltersResetAction;
+
+  /// No description provided for @listFiltersAdjustAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajustar filtros'**
+  String get listFiltersAdjustAction;
 
   /// No description provided for @listFiltersApplyAction.
   ///

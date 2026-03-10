@@ -26,7 +26,7 @@ class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
             end: DateTime.now(),
           ),
           actionType: null,
-          adminUserId: '',
+          adminIdentityQuery: '',
           sortOrder: SortOrder.descending,
         ),
       );
@@ -42,7 +42,10 @@ class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
     }
 
     final actionTypeName = persisted['actionType'] as String?;
-    final adminUserId = persisted['adminUserId'] as String? ?? '';
+    final adminIdentityQuery =
+        persisted['adminIdentityQuery'] as String? ??
+        persisted['adminUserId'] as String? ??
+        '';
     final sortOrderName = persisted['sortOrder'] as String?;
     final startMs = persisted['dateStartMs'] as int?;
     final endMs = persisted['dateEndMs'] as int?;
@@ -67,7 +70,7 @@ class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
     state = state.copyWith(
       dateRange: dateRange,
       actionType: actionType,
-      adminUserId: adminUserId,
+      adminIdentityQuery: adminIdentityQuery,
       sortOrder: sortOrder,
       clearActionType: actionType == null,
     );
@@ -94,12 +97,13 @@ class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
     unawaited(_persist());
   }
 
-  void updateAdminUser(String adminUserId) {
+  void updateAdminIdentityQuery(String adminIdentityQuery) {
     developer.log(
-      'A atualizar filtro de administrador para $adminUserId.',
+      'A atualizar filtro de identidade do administrador para '
+      '$adminIdentityQuery.',
       name: 'AdminAuditFilterController',
     );
-    state = state.copyWith(adminUserId: adminUserId);
+    state = state.copyWith(adminIdentityQuery: adminIdentityQuery);
     unawaited(_persist());
   }
 
@@ -119,7 +123,7 @@ class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
         end: DateTime.now(),
       ),
       actionType: null,
-      adminUserId: '',
+      adminIdentityQuery: '',
       sortOrder: SortOrder.descending,
     );
     unawaited(_preferencesService.clear(_prefsScope));
@@ -130,7 +134,7 @@ class AdminAuditFilterController extends StateNotifier<AdminAuditFilterState> {
       'dateStartMs': state.dateRange.start.millisecondsSinceEpoch,
       'dateEndMs': state.dateRange.end.millisecondsSinceEpoch,
       'actionType': state.actionType?.name,
-      'adminUserId': state.adminUserId,
+      'adminIdentityQuery': state.adminIdentityQuery,
       'sortOrder': state.sortOrder.name,
     });
   }

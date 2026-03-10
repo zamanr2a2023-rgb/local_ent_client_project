@@ -71,6 +71,19 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  String? currentUserEmail() {
+    developer.log(
+      'A obter email do utilizador autenticado.',
+      name: 'AuthRepositoryImpl',
+    );
+    final normalized = _authService.currentUser()?.email?.trim();
+    if (normalized == null || normalized.isEmpty) {
+      return null;
+    }
+    return normalized;
+  }
+
+  @override
   Future<void> signInWithEmailPassword({
     required String email,
     required String password,

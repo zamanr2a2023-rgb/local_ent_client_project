@@ -10,6 +10,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/ui/components/contextual_state_view.dart';
 import '../../../../app/ui/components/list_filters/filter_bar.dart';
+import '../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
 import '../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../core/domain/value_objects/money.dart';
@@ -40,25 +41,25 @@ class ClientTripsScreen extends ConsumerWidget {
     ClientTripsOverviewState state,
   ) {
     final l10n = AppLocalizations.of(context);
+    final controller = ref.read(clientTripsOverviewProvider.notifier);
     if (state.isLoading) {
       return ContextualStateView(
         title: l10n.clientTripsLoadingTitle,
         message: l10n.clientTripsLoadingMessage,
         showLoader: true,
         primaryActionLabel: l10n.retryAction,
-        onPrimaryAction: () =>
-            ref.read(clientTripsOverviewProvider.notifier).load(),
+        onPrimaryAction: controller.load,
       );
     }
     if (state.failure != null) {
       return _ErrorState(
         message: _failureMessage(l10n, state.failure!),
-        onRetry: () => ref.read(clientTripsOverviewProvider.notifier).load(),
+        onRetry: controller.load,
       );
     }
     final isEmpty = state.sections.isEmpty;
     return RefreshIndicator(
-      onRefresh: () => ref.read(clientTripsOverviewProvider.notifier).load(),
+      onRefresh: controller.load,
       child: CustomScrollView(
         slivers: <Widget>[
           SliverPadding(
@@ -86,17 +87,24 @@ class ClientTripsScreen extends ConsumerWidget {
                 AppSpacing.s24,
               ),
               sliver: SliverToBoxAdapter(
-                child: _EmptyState(
-                  title: state.hasActiveFilters
-                      ? l10n.listFiltersNoResultsTitle
-                      : l10n.clientTripsEmptyTitle,
-                  description: state.hasActiveFilters
-                      ? l10n.listFiltersNoResultsDescription
-                      : l10n.clientTripsEmptyBody,
-                  actionLabel: l10n.clientTripsEmptyAction,
-                  onAction: () =>
-                      Navigator.of(context).pushNamed('/client/dashboard'),
-                ),
+                child: state.hasActiveFilters
+                    ? FilterResultsEmptyState(
+                        onResetFilters: controller.resetFilters,
+                        onAdjustFilters: () => _FiltersSection.openMoreFilters(
+                          context,
+                          controller: controller,
+                          currentRange: state.dateRange,
+                          hasActiveFilters: state.hasActiveFilters,
+                        ),
+                      )
+                    : _EmptyState(
+                        title: l10n.clientTripsEmptyTitle,
+                        description: l10n.clientTripsEmptyBody,
+                        actionLabel: l10n.clientTripsEmptyAction,
+                        onAction: () => Navigator.of(
+                          context,
+                        ).pushNamed('/client/dashboard'),
+                      ),
               ),
             )
           else
@@ -109,8 +117,7 @@ class ClientTripsScreen extends ConsumerWidget {
                 loadingMessage: l10n.clientTripsLoadingMoreMessage,
                 isLoadingMore: state.isLoadingMore,
                 hasMore: state.hasMore,
-                onLoadMore: () =>
-                    ref.read(clientTripsOverviewProvider.notifier).loadMore(),
+                onLoadMore: controller.loadMore,
               ),
             ),
         ],
@@ -276,6 +283,8 @@ class _FiltersSection extends ConsumerWidget {
           label: l10n.listFiltersSortOldest,
         ),
       ],
+      hasActiveFilters: state.hasActiveFilters,
+      onResetFilters: controller.resetFilters,
       onChipSelected: (chip) {
         switch (chip) {
           case 'upcoming':
@@ -289,16 +298,16 @@ class _FiltersSection extends ConsumerWidget {
         }
       },
       onSortSelected: controller.updateSortOrder,
-      onMoreFiltersPressed: () => _openMoreFilters(
+      onMoreFiltersPressed: () => openMoreFilters(
         context,
-        controller,
-        state.dateRange,
-        state.hasActiveFilters,
+        controller: controller,
+        currentRange: state.dateRange,
+        hasActiveFilters: state.hasActiveFilters,
       ),
     );
   }
 
-  Future<TripDateRange?> _pickDateRange(
+  static Future<TripDateRange?> _pickDateRange(
     BuildContext context,
     ClientTripsOverviewController controller,
     TripDateRange? initialRange,
@@ -325,12 +334,12 @@ class _FiltersSection extends ConsumerWidget {
     return null;
   }
 
-  Future<void> _openMoreFilters(
-    BuildContext context,
-    ClientTripsOverviewController controller,
-    TripDateRange? currentRange,
-    bool hasActiveFilters,
-  ) async {
+  static Future<void> openMoreFilters(
+    BuildContext context, {
+    required ClientTripsOverviewController controller,
+    required TripDateRange? currentRange,
+    required bool hasActiveFilters,
+  }) async {
     var selectedRange = currentRange;
     await FiltersBottomSheet.show(
       context: context,
@@ -384,7 +393,7 @@ class _FiltersSection extends ConsumerWidget {
     );
   }
 
-  String _dateRangeLabel(AppLocalizations l10n, TripDateRange? range) {
+  static String _dateRangeLabel(AppLocalizations l10n, TripDateRange? range) {
     if (range?.start == null || range?.end == null) {
       return l10n.listFiltersDateRange;
     }

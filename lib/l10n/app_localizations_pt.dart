@@ -1785,10 +1785,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminAuditFiltersDateCancel => 'Cancelar';
 
   @override
-  String get adminAuditFiltersAdminLabel => 'Administrador';
+  String get adminAuditFiltersAdminLabel => 'Email do administrador';
 
   @override
-  String get adminAuditFiltersAdminHint => 'ID do administrador';
+  String get adminAuditFiltersAdminHint => 'Email do administrador';
 
   @override
   String get adminAuditResultsTitle => 'Registos';
@@ -3333,6 +3333,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get listFiltersClearAction => 'Limpar';
+
+  @override
+  String get listFiltersResetAction => 'Repor filtros';
+
+  @override
+  String get listFiltersAdjustAction => 'Ajustar filtros';
 
   @override
   String get listFiltersApplyAction => 'Aplicar';
@@ -6209,10 +6215,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminAuditFiltersDateCancel => 'Cancelar';
 
   @override
-  String get adminAuditFiltersAdminLabel => 'Administrador';
+  String get adminAuditFiltersAdminLabel => 'Email do administrador';
 
   @override
-  String get adminAuditFiltersAdminHint => 'ID do administrador';
+  String get adminAuditFiltersAdminHint => 'Email do administrador';
 
   @override
   String get adminAuditResultsTitle => 'Registos';
@@ -7757,6 +7763,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get listFiltersClearAction => 'Limpar';
+
+  @override
+  String get listFiltersResetAction => 'Repor filtros';
+
+  @override
+  String get listFiltersAdjustAction => 'Ajustar filtros';
 
   @override
   String get listFiltersApplyAction => 'Aplicar';

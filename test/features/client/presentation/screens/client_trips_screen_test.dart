@@ -267,6 +267,9 @@ class _FakeAuthRepository implements AuthRepository {
   String? currentUserId() => 'client_1';
 
   @override
+  String? currentUserEmail() => 'client_1@example.com';
+
+  @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

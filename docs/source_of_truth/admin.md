@@ -83,6 +83,10 @@
   - parsing numérico locale-aware (`pt-PT`) com aceitação de `,` e `.` no input.
 
 ## Filtros e ordenação em listas administrativas (Fases 1 e 2)
+- Padrão de recuperação:
+  - quando existirem filtros ativos, a `FilterBar` expõe `Repor filtros` inline;
+  - se os filtros levarem a zero resultados, o cabeçalho e a `FilterBar` mantêm-se visíveis;
+  - o empty state filtrado expõe `Repor filtros` e `Ajustar filtros`.
 - Relatórios (`admin_reports_screen`):
   - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`) e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
   - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
@@ -92,10 +96,13 @@
   - período mantém-se obrigatório para consulta.
 - Auditoria (`admin_audit_screen`):
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);
-  - filtros avançados em bottom sheet (`dateRange`, `adminId`);
+  - filtros avançados em bottom sheet (`dateRange`, `email do administrador`);
   - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
   - `subject` com padrão human-friendly e fallback de referência curta em vez de ID cru.
+  - identidade principal do actor mostrada por `adminEmail` quando disponível;
+  - registos legacy sem `adminEmail` usam resolução best-effort por callable em lote + cache local do ecrã;
+  - `adminId` completo fica restrito a `Detalhes técnicos`.
 - Utilizadores (`admin_users_screen`):
   - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
   - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);
