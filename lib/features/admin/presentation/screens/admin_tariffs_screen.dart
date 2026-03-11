@@ -119,6 +119,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(adminTariffControllerProvider);
+    final editingCurrency = _resolveEditingCurrency(ref);
 
     ref.listen<AdminTariffState>(adminTariffControllerProvider, (
       previous,
@@ -143,13 +144,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     });
 
     if (!_initialized && state.tariff != null) {
-      _populateForm(state.tariff!, _resolveEditingCurrency(ref));
+      _populateForm(state.tariff!, editingCurrency);
       _initialized = true;
     }
-    final editingCurrency = _resolveEditingCurrency(ref);
-    if (_tariffCurrency != editingCurrency) {
-      _tariffCurrency = editingCurrency;
-    }
+    _syncEditingCurrency(editingCurrency);
     final distanceTierDraftEvaluation = _distanceTierDraftParser.evaluate(
       tierCount: _distanceTierCount,
       endKmValues: _distanceTierEndControllers
@@ -840,7 +838,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
   void _handleSave(Tariff? currentTariff) {
     final l10n = AppLocalizations.of(context);
-    final resolvedCurrency = _tariffCurrency ?? CurrencyCode.eur;
+    final resolvedCurrency = _resolveEditingCurrency(ref);
+    _syncEditingCurrency(resolvedCurrency);
     _tariffCurrency = resolvedCurrency;
     _hasTariffCurrencyMismatch = false;
 
@@ -1300,6 +1299,76 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     return l10n.adminTariffsDistanceTierStartHint(startKm);
   }
 
+  void _syncEditingCurrency(CurrencyCode editingCurrency) {
+    final previousCurrency = _tariffCurrency;
+    if (previousCurrency == null) {
+      _tariffCurrency = editingCurrency;
+      return;
+    }
+    if (previousCurrency == editingCurrency) {
+      return;
+    }
+    developer.log(
+      'Moeda de edição alterada de ${previousCurrency.code} '
+      'para ${editingCurrency.code}. '
+      'A reconverter os valores monetários do rascunho do tarifário.',
+      name: 'AdminTariffsScreen',
+    );
+    final locale = _moneyLocaleTag();
+    _reformatMonetaryDraftController(
+      controller: _baseController,
+      fieldName: 'base',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _perMinController,
+      fieldName: 'perMinute',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _perWaitMinController,
+      fieldName: 'perWaitMinute',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _extensionPerMinController,
+      fieldName: 'extensionPerMinute',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _lateCancellationController,
+      fieldName: 'penaltyFees.lateCancellation',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _noShowController,
+      fieldName: 'penaltyFees.noShow',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    for (var index = 0; index < _distanceTierPerKmControllers.length; index++) {
+      _reformatMonetaryDraftController(
+        controller: _distanceTierPerKmControllers[index],
+        fieldName: 'distanceTiers[$index].perKm',
+        previousCurrency: previousCurrency,
+        nextCurrency: editingCurrency,
+        locale: locale,
+      );
+    }
+    _tariffCurrency = editingCurrency;
+  }
+
   CurrencyCode _resolveEditingCurrency(WidgetRef ref) {
     final selectedCurrency =
         ref.watch(displayCurrencyControllerProvider).valueOrNull ??
@@ -1318,6 +1387,49 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       amountMinor: amountMinor,
       fromCurrency: fromCurrency,
       toCurrency: toCurrency,
+    );
+  }
+
+  void _reformatMonetaryDraftController({
+    required TextEditingController controller,
+    required String fieldName,
+    required CurrencyCode previousCurrency,
+    required CurrencyCode nextCurrency,
+    required String locale,
+  }) {
+    final raw = controller.text.trim();
+    if (raw.isEmpty) {
+      return;
+    }
+    final parsedMinor = _moneyCodec.parseToMinor(
+      raw: raw,
+      currency: previousCurrency,
+      locale: locale,
+    );
+    if (parsedMinor == null) {
+      developer.log(
+        'Reformatação monetária ignorada em $fieldName: '
+        'valor inválido "$raw" para ${previousCurrency.code}. '
+        'O save continuará bloqueado até correção manual.',
+        name: 'AdminTariffsScreen',
+        level: 900,
+      );
+      return;
+    }
+    final convertedMinor = _convertMinor(
+      amountMinor: parsedMinor,
+      fromCurrency: previousCurrency,
+      toCurrency: nextCurrency,
+    );
+    final formatted = _moneyCodec.formatMinor(
+      amountMinor: convertedMinor,
+      currency: nextCurrency,
+      locale: locale,
+    );
+    controller.value = controller.value.copyWith(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+      composing: TextRange.empty,
     );
   }
 
