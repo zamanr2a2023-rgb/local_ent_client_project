@@ -104,9 +104,7 @@ class BuildTripRequest {
       pricingSnapshot: TripPricingSnapshot(
         base: tariff.base,
         perKm: tariff.perKm,
-        perMinute: tariff.perMinute,
         perWaitMinute: tariff.perWaitMinute,
-        extensionPerMinute: tariff.extensionPerMinute,
         distanceTiers: tariff.resolvedDistanceTiers,
         lateCancellationFee: tariff.penaltyFees.lateCancellation,
         noShowFee: tariff.penaltyFees.noShow,

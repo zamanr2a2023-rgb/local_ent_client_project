@@ -11,7 +11,7 @@ void main() {
   group('EstimateTripPriceBreakdown', () {
     test('calculates total with multiplier 1.0', () {
       final breakdown = useCase(
-        tariff: _tariff(baseMinor: 100, perKmMinor: 200, perMinuteMinor: 10),
+        tariff: _tariff(baseMinor: 100, perKmMinor: 200),
         distanceMeters: 2500,
         durationMinutes: 6,
         distanceKm: 2.5,
@@ -23,16 +23,15 @@ void main() {
 
       expect(breakdown.baseMinor, 100);
       expect(breakdown.distanceMinor, 500);
-      expect(breakdown.timeMinor, 60);
-      expect(breakdown.subtotalMinor, 660);
+      expect(breakdown.subtotalMinor, 600);
       expect(breakdown.multiplierChargeMinor, 0);
-      expect(breakdown.totalMinor, 660);
+      expect(breakdown.totalMinor, 600);
       expect(breakdown.multiplierId, isNull);
     });
 
     test('applies ceil rounding only at total level', () {
       final breakdown = useCase(
-        tariff: _tariff(baseMinor: 123, perKmMinor: 107, perMinuteMinor: 9),
+        tariff: _tariff(baseMinor: 123, perKmMinor: 107),
         distanceMeters: 1500,
         durationMinutes: 5,
         distanceKm: 1.5,
@@ -42,16 +41,16 @@ void main() {
         ),
       );
 
-      expect(breakdown.subtotalMinor, 329);
-      expect(breakdown.totalMinor, 395);
-      expect(breakdown.multiplierChargeMinor, 66);
-      expect(breakdown.subtotalMinor + breakdown.multiplierChargeMinor, 395);
+      expect(breakdown.subtotalMinor, 284);
+      expect(breakdown.totalMinor, 341);
+      expect(breakdown.multiplierChargeMinor, 57);
+      expect(breakdown.subtotalMinor + breakdown.multiplierChargeMinor, 341);
       expect(breakdown.multiplierId, 'time_1');
     });
 
     test('normalizes negative distance and duration to zero', () {
       final breakdown = useCase(
-        tariff: _tariff(baseMinor: 100, perKmMinor: 300, perMinuteMinor: 20),
+        tariff: _tariff(baseMinor: 100, perKmMinor: 300),
         distanceMeters: -10,
         durationMinutes: -5,
         distanceKm: -2,
@@ -62,7 +61,6 @@ void main() {
       );
 
       expect(breakdown.distanceMinor, 0);
-      expect(breakdown.timeMinor, 0);
       expect(breakdown.distanceKm, 0);
       expect(breakdown.durationMinutes, 0);
       expect(breakdown.subtotalMinor, 100);
@@ -75,17 +73,11 @@ void main() {
 Tariff _tariff({
   required int baseMinor,
   required int perKmMinor,
-  required int perMinuteMinor,
 }) {
   return Tariff(
     id: 'tariff_test',
     base: Money(amountMinor: baseMinor, currency: CurrencyCode.eur),
     perKm: Money(amountMinor: perKmMinor, currency: CurrencyCode.eur),
-    perMinute: Money(amountMinor: perMinuteMinor, currency: CurrencyCode.eur),
-    extensionPerMinute: Money(
-      amountMinor: perMinuteMinor,
-      currency: CurrencyCode.eur,
-    ),
     perWaitMinute: const Money(amountMinor: 0, currency: CurrencyCode.eur),
     penaltyFees: const TariffPenaltyFees.empty(),
   );

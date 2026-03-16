@@ -27,15 +27,13 @@ class EstimateTripPriceBreakdown {
       totalMeters: normalizedDistanceMeters,
       tiers: tariff.resolvedDistanceTiers,
     );
-    final timeMinor = tariff.perMinute.amountMinor * normalizedDurationMinutes;
-    final subtotalMinor = baseMinor + distanceMinor + timeMinor;
+    final subtotalMinor = baseMinor + distanceMinor;
     final totalMinor = (subtotalMinor * multiplierSelection.multiplier).ceil();
     final multiplierChargeMinor = totalMinor - subtotalMinor;
 
     return TripPriceBreakdown(
       baseMinor: baseMinor,
       distanceMinor: distanceMinor,
-      timeMinor: timeMinor,
       subtotalMinor: subtotalMinor,
       multiplier: multiplierSelection.multiplier,
       multiplierId: multiplierSelection.id,

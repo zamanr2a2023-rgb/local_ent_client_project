@@ -18,8 +18,6 @@ class TripReceiptContentBuilder {
     final minuteFormat = NumberFormat.decimalPattern(locale);
     final distanceLabel =
         '${labels.distance} (${distanceFormat.format(receipt.totalDistanceKm)} km)';
-    final timeLabel =
-        '${labels.time} (${minuteFormat.format(receipt.totalMinutes)} min)';
     final waitLabel =
         '${labels.waiting} (${minuteFormat.format(receipt.totalWaitMinutes)} min)';
     final multiplierLabel =
@@ -47,14 +45,6 @@ class TripReceiptContentBuilder {
           label: distanceLabel,
           value: _formatMinor(
             receipt.distanceChargeMinor,
-            moneyFormatter: moneyFormatter,
-            locale: locale,
-          ),
-        ),
-        TripReceiptContentLine(
-          label: timeLabel,
-          value: _formatMinor(
-            receipt.timeChargeMinor,
             moneyFormatter: moneyFormatter,
             locale: locale,
           ),

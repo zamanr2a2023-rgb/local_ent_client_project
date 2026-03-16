@@ -44,9 +44,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   static const _maxMultiplier = 3.0;
 
   late final TextEditingController _baseController;
-  late final TextEditingController _perMinController;
   late final TextEditingController _perWaitMinController;
-  late final TextEditingController _extensionPerMinController;
   late final TextEditingController _lateCancellationController;
   late final TextEditingController _noShowController;
   late final List<TextEditingController> _distanceTierEndControllers;
@@ -76,9 +74,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   void initState() {
     super.initState();
     _baseController = TextEditingController();
-    _perMinController = TextEditingController();
     _perWaitMinController = TextEditingController();
-    _extensionPerMinController = TextEditingController();
     _lateCancellationController = TextEditingController();
     _noShowController = TextEditingController();
     _distanceTierEndControllers = List<TextEditingController>.generate(
@@ -96,9 +92,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   @override
   void dispose() {
     _baseController.dispose();
-    _perMinController.dispose();
     _perWaitMinController.dispose();
-    _extensionPerMinController.dispose();
     _lateCancellationController.dispose();
     _noShowController.dispose();
     for (final controller in _distanceTierEndControllers) {
@@ -301,20 +295,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     }),
                     const SizedBox(height: AppSpacing.s8),
                     _moneyField(
-                      controller: _perMinController,
-                      label: l10n.adminTariffsPerMinFeeLabel,
-                      currency: editingCurrency,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _moneyField(
                       controller: _perWaitMinController,
                       label: l10n.adminTariffsPerWaitMinFeeLabel,
-                      currency: editingCurrency,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _moneyField(
-                      controller: _extensionPerMinController,
-                      label: 'Preço por minuto da extensão',
                       currency: editingCurrency,
                     ),
                     const SizedBox(height: AppSpacing.s24),
@@ -583,28 +565,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: editingCurrency,
       locale: locale,
     );
-    _perMinController.text = _moneyCodec.formatMinor(
-      amountMinor: _convertMinor(
-        amountMinor: tariff.perMinuteMinor,
-        fromCurrency: tariff.perMinute.currency,
-        toCurrency: editingCurrency,
-      ),
-      currency: editingCurrency,
-      locale: locale,
-    );
     _perWaitMinController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
         amountMinor: tariff.perWaitMinuteMinor,
         fromCurrency: tariff.perWaitMinute.currency,
-        toCurrency: editingCurrency,
-      ),
-      currency: editingCurrency,
-      locale: locale,
-    );
-    _extensionPerMinController.text = _moneyCodec.formatMinor(
-      amountMinor: _convertMinor(
-        amountMinor: tariff.extensionPerMinuteMinor,
-        fromCurrency: tariff.extensionPerMinute.currency,
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
@@ -848,20 +812,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: resolvedCurrency,
       fieldName: 'base',
     );
-    final perMin = _parseMoneyMinor(
-      controller: _perMinController,
-      currency: resolvedCurrency,
-      fieldName: 'perMinute',
-    );
     final perWait = _parseMoneyMinor(
       controller: _perWaitMinController,
       currency: resolvedCurrency,
       fieldName: 'perWaitMinute',
-    );
-    final extensionPerMinute = _parseMoneyMinor(
-      controller: _extensionPerMinController,
-      currency: resolvedCurrency,
-      fieldName: 'extensionPerMinute',
     );
     final lateCancellation = _parseMoneyMinor(
       controller: _lateCancellationController,
@@ -889,9 +843,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     );
 
     if (base == null ||
-        perMin == null ||
         perWait == null ||
-        extensionPerMinute == null ||
         lateCancellation == null ||
         noShow == null ||
         distanceTiers == null) {
@@ -965,25 +917,9 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         ),
         currency: CurrencyCode.eur,
       ),
-      perMinute: Money(
-        amountMinor: _convertMinor(
-          amountMinor: perMin,
-          fromCurrency: resolvedCurrency,
-          toCurrency: CurrencyCode.eur,
-        ),
-        currency: CurrencyCode.eur,
-      ),
       perWaitMinute: Money(
         amountMinor: _convertMinor(
           amountMinor: perWait,
-          fromCurrency: resolvedCurrency,
-          toCurrency: CurrencyCode.eur,
-        ),
-        currency: CurrencyCode.eur,
-      ),
-      extensionPerMinute: Money(
-        amountMinor: _convertMinor(
-          amountMinor: extensionPerMinute,
           fromCurrency: resolvedCurrency,
           toCurrency: CurrencyCode.eur,
         ),
@@ -1030,8 +966,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     developer.log(
       'Payload monetário pronto para guardar: '
       'currency=${resolvedCurrency.code}, '
-      'baseMinor=$base, perMinuteMinor=$perMin, '
-      'perWaitMinuteMinor=$perWait, extensionPerMinuteMinor=$extensionPerMinute, '
+      'baseMinor=$base, perWaitMinuteMinor=$perWait, '
       'lateCancellationMinor=$lateCancellation, '
       'noShowMinor=$noShow.',
       name: 'AdminTariffsScreen',
@@ -1323,22 +1258,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       locale: locale,
     );
     _reformatMonetaryDraftController(
-      controller: _perMinController,
-      fieldName: 'perMinute',
-      previousCurrency: previousCurrency,
-      nextCurrency: editingCurrency,
-      locale: locale,
-    );
-    _reformatMonetaryDraftController(
       controller: _perWaitMinController,
       fieldName: 'perWaitMinute',
-      previousCurrency: previousCurrency,
-      nextCurrency: editingCurrency,
-      locale: locale,
-    );
-    _reformatMonetaryDraftController(
-      controller: _extensionPerMinController,
-      fieldName: 'extensionPerMinute',
       previousCurrency: previousCurrency,
       nextCurrency: editingCurrency,
       locale: locale,

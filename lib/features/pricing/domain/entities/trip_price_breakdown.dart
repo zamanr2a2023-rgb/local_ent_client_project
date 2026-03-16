@@ -2,7 +2,6 @@ class TripPriceBreakdown {
   const TripPriceBreakdown({
     required this.baseMinor,
     required this.distanceMinor,
-    required this.timeMinor,
     required this.subtotalMinor,
     required this.multiplier,
     required this.multiplierId,
@@ -14,7 +13,6 @@ class TripPriceBreakdown {
 
   final int baseMinor;
   final int distanceMinor;
-  final int timeMinor;
   final int subtotalMinor;
   final double multiplier;
   final String? multiplierId;

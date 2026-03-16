@@ -168,15 +168,6 @@
       "perKm": {}
     }
   },
-  "clientTripPreviewPriceTimeFormula": "Tempo ({minutes} min × {perMinute}/min)",
-  "@clientTripPreviewPriceTimeFormula": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "perMinute": {}
-    }
-  },
   "clientTripDetailTitle": "Detalhe da viagem",
   "clientTripDetailMissingTitle": "Viagem indisponível",
   "clientTripDetailMissingBody": "Não foi possível encontrar esta viagem.",
@@ -557,7 +548,6 @@
   },
   "adminTariffsDistanceTierBlockedTapError": "Complete a faixa anterior para continuar.",
   "adminTariffsPerKmFeeLabel": "Preço por km",
-  "adminTariffsPerMinFeeLabel": "Preço por minuto",
   "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera",
   "adminTariffsPenaltySectionTitle": "Taxas de penalização",
   "adminTariffsPenaltySectionDescription": "Configure taxas para cancelamentos e faltas.",
@@ -717,7 +707,6 @@
   "adminAuditFieldDebtLimit": "Limite de dívida",
   "adminAuditFieldBaseFare": "Tarifa base",
   "adminAuditFieldPerKm": "Preço por km",
-  "adminAuditFieldPerMinute": "Preço por minuto",
   "adminAuditFieldPerWaitMinute": "Preço por minuto de espera",
   "adminAuditFieldDistanceTiers": "Faixas de preço por km",
   "adminAuditFieldLateCancellation": "Penalização por cancelamento tardio",

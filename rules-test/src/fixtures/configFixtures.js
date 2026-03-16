@@ -1,3 +1,8 @@
+const toMoney = (amountMinor) => ({
+  amountMinor,
+  currency: 'EUR'
+});
+
 export const cancellationPolicyPublicFixture = {
   gracePeriodMinutes: 2,
   cancellationFee: 1.5,
@@ -14,17 +19,27 @@ export const cancellationPolicyAdminFixture = {
 
 export const publicTariffFixture = {
   id: 'public_default',
-  baseCents: 350,
-  perKmCents: 120,
-  perMinCents: 45,
-  perWaitMinCents: 15
+  base: toMoney(350),
+  perKm: toMoney(120),
+  perWaitMinute: toMoney(15),
+  distanceTiers: [
+    {
+      startMetersInclusive: 0,
+      perKm: toMoney(120)
+    }
+  ]
 };
 
 export const adminTariffFixture = {
   id: 'admin_default',
-  baseCents: 350,
-  perKmCents: 120,
-  perMinCents: 45,
-  perWaitMinCents: 15,
+  base: toMoney(350),
+  perKm: toMoney(120),
+  perWaitMinute: toMoney(15),
+  distanceTiers: [
+    {
+      startMetersInclusive: 0,
+      perKm: toMoney(120)
+    }
+  ],
   debtLimitCents: -2000
 };

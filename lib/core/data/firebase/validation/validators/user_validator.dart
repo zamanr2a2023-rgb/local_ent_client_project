@@ -53,7 +53,6 @@ class UserValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'photoUrl');
     builder.optionalBool(data, 'isActive');
     builder.optionalNum(data, 'discountPercentGlobal');
-    builder.optionalNum(data, 'discountPercentByTime');
     builder.optionalNum(data, 'discountPercentByDistance');
     _validateMoney(builder, data, 'discountFixed');
     builder.optionalNonEmptyString(data, 'uiCurrency');
@@ -91,7 +90,6 @@ class UserValidator implements FirestoreCollectionValidator {
     builder.optionalString(data, 'photoUrl');
     builder.optionalBool(data, 'isActive');
     builder.optionalNum(data, 'discountPercentGlobal');
-    builder.optionalNum(data, 'discountPercentByTime');
     builder.optionalNum(data, 'discountPercentByDistance');
     _validateMoney(builder, data, 'discountFixed');
     builder.optionalNonEmptyString(data, 'uiCurrency');

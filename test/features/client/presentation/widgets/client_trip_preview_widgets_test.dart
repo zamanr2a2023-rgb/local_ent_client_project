@@ -90,23 +90,17 @@ void main() {
       id: 'tariff_1',
       base: const Money(amountMinor: 200, currency: CurrencyCode.eur),
       perKm: const Money(amountMinor: 150, currency: CurrencyCode.eur),
-      perMinute: const Money(amountMinor: 10, currency: CurrencyCode.eur),
-      extensionPerMinute: const Money(
-        amountMinor: 10,
-        currency: CurrencyCode.eur,
-      ),
       perWaitMinute: const Money(amountMinor: 5, currency: CurrencyCode.eur),
       penaltyFees: const TariffPenaltyFees.empty(),
     );
     const breakdown = TripPriceBreakdown(
       baseMinor: 200,
       distanceMinor: 1260,
-      timeMinor: 180,
-      subtotalMinor: 1640,
+      subtotalMinor: 1460,
       multiplier: 1.2,
       multiplierId: 'time_range_1',
-      multiplierChargeMinor: 328,
-      totalMinor: 1968,
+      multiplierChargeMinor: 292,
+      totalMinor: 1752,
       distanceKm: 8.4,
       durationMinutes: 18,
     );

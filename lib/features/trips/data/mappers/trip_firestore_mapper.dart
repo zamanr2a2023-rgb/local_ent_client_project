@@ -208,10 +208,6 @@ class TripFirestoreMapper {
       map['perKm'],
       fieldName: 'pricingSnapshot.perKm',
     );
-    final perMinute = Money.fromJson(
-      map['perMinute'],
-      fieldName: 'pricingSnapshot.perMinute',
-    );
     final distanceTiers = _mapDistanceTiers(
       map['distanceTiers'],
       fallbackPerKm: perKm,
@@ -219,15 +215,9 @@ class TripFirestoreMapper {
     return TripPricingSnapshot(
       base: Money.fromJson(map['base'], fieldName: 'pricingSnapshot.base'),
       perKm: perKm,
-      perMinute: perMinute,
       perWaitMinute: Money.fromJson(
         map['perWaitMinute'],
         fieldName: 'pricingSnapshot.perWaitMinute',
-      ),
-      extensionPerMinute: _mapPricingSnapshotExtensionPerMinute(
-        primaryValue: map['extensionPerMinute'],
-        legacyMinorValue: map['extensionPerMinuteMinor'],
-        fallback: perMinute,
       ),
       distanceTiers: distanceTiers,
       lateCancellationFee: Money.fromJson(
@@ -252,71 +242,6 @@ class TripFirestoreMapper {
               fieldName: 'pricingSnapshot.estimatedTotal',
             ),
     );
-  }
-
-  Money _mapPricingSnapshotExtensionPerMinute({
-    required Object? primaryValue,
-    required Object? legacyMinorValue,
-    required Money fallback,
-  }) {
-    if (primaryValue is Map) {
-      return Money.fromJson(
-        primaryValue,
-        fieldName: 'pricingSnapshot.extensionPerMinute',
-      );
-    }
-    final primaryLegacyAmountMinor = _parseLegacyMinorAmount(primaryValue);
-    if (primaryLegacyAmountMinor != null) {
-      developer.log(
-        'pricingSnapshot.extensionPerMinute em formato legado numérico. '
-        'A converter usando moeda de pricingSnapshot.perMinute '
-        '(${fallback.currency.code}).',
-        name: 'TripFirestoreMapper',
-      );
-      return Money(
-        amountMinor: primaryLegacyAmountMinor,
-        currency: fallback.currency,
-      );
-    }
-    final legacyFieldAmountMinor = _parseLegacyMinorAmount(legacyMinorValue);
-    if (legacyFieldAmountMinor != null) {
-      developer.log(
-        'pricingSnapshot.extensionPerMinuteMinor em formato legado. '
-        'A converter para Money usando moeda de pricingSnapshot.perMinute '
-        '(${fallback.currency.code}).',
-        name: 'TripFirestoreMapper',
-      );
-      return Money(
-        amountMinor: legacyFieldAmountMinor,
-        currency: fallback.currency,
-      );
-    }
-    if (primaryValue == null) {
-      developer.log(
-        'pricingSnapshot.extensionPerMinute ausente/nulo. '
-        'A aplicar fallback de pricingSnapshot.perMinute.',
-        name: 'TripFirestoreMapper',
-      );
-      return fallback;
-    }
-    throw ArgumentError.value(
-      primaryValue,
-      'pricingSnapshot.extensionPerMinute',
-      'Valor monetário inválido.',
-    );
-  }
-
-  int? _parseLegacyMinorAmount(Object? value) {
-    if (value is int) {
-      return value;
-    }
-    if (value is num && value.isFinite) {
-      final asInt = value.toInt();
-      if (value == asInt.toDouble()) {
-        return asInt;
-      }
-    }
-    return null;
   }
 
   TripMeteringSnapshot? _mapMeteringSnapshot(Object? value) {
@@ -447,11 +372,11 @@ class TripFirestoreMapper {
       endedBy: map['endedBy'] as String?,
       actualSeconds: _parseOptionalIntegerLike(map['actualSeconds']),
       billedMinutes: _parseOptionalIntegerLike(map['billedMinutes']),
-      ratePerMinute: map['ratePerMinute'] == null
+      waitRateApplied: map['waitRateApplied'] == null
           ? null
           : Money.fromJson(
-              map['ratePerMinute'],
-              fieldName: 'postChargeExtension.currentCycle.ratePerMinute',
+              map['waitRateApplied'],
+              fieldName: 'postChargeExtension.currentCycle.waitRateApplied',
             ),
       chargedAmount: map['chargedAmount'] == null
           ? null
@@ -484,9 +409,7 @@ class TripFirestoreMapper {
     return {
       'base': snapshot.base.toJson(),
       'perKm': snapshot.perKm.toJson(),
-      'perMinute': snapshot.perMinute.toJson(),
       'perWaitMinute': snapshot.perWaitMinute.toJson(),
-      'extensionPerMinute': snapshot.extensionPerMinute.toJson(),
       'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
       'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
       'noShowFee': snapshot.noShowFee.toJson(),
@@ -511,9 +434,7 @@ class TripFirestoreMapper {
     return {
       'base': snapshot.base.toJson(),
       'perKm': snapshot.perKm.toJson(),
-      'perMinute': snapshot.perMinute.toJson(),
       'perWaitMinute': snapshot.perWaitMinute.toJson(),
-      'extensionPerMinute': snapshot.extensionPerMinute.toJson(),
       'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
       'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
       'noShowFee': snapshot.noShowFee.toJson(),
@@ -571,7 +492,6 @@ class TripFirestoreMapper {
     }
     final baseMinor = _parseIntegerLikeOrZero(value['baseMinor']);
     final distanceMinor = _parseIntegerLikeOrZero(value['distanceMinor']);
-    final timeMinor = _parseIntegerLikeOrZero(value['timeMinor']);
     final waitMinor = _parseIntegerLikeOrZero(value['waitMinor']);
     final penaltiesMinor = _parseIntegerLikeOrZero(value['penaltiesMinor']);
     final surchargeMinor = _parseIntegerLikeOrZero(value['surchargeMinor']);
@@ -590,7 +510,6 @@ class TripFirestoreMapper {
     return TripReceipt(
       baseMinor: baseMinor,
       distanceChargeMinor: distanceMinor,
-      timeChargeMinor: timeMinor,
       waitChargeMinor: waitMinor,
       penaltiesMinor: penaltiesMinor,
       surchargeMinor: surchargeMinor,
@@ -775,8 +694,6 @@ class TripFirestoreMapper {
     return TripDiscountBreakdown(
       discountPercentGlobal: (value['discountPercentGlobal'] as num?)
           ?.toDouble(),
-      discountPercentByTime: (value['discountPercentByTime'] as num?)
-          ?.toDouble(),
       discountPercentByDistance: (value['discountPercentByDistance'] as num?)
           ?.toDouble(),
       discountFixedMinor: _parseOptionalIntegerLike(
@@ -785,7 +702,6 @@ class TripFirestoreMapper {
       discountGlobalMinor: _parseIntegerLikeOrZero(
         value['discountGlobalMinor'],
       ),
-      discountTimeMinor: _parseIntegerLikeOrZero(value['discountTimeMinor']),
       discountDistanceMinor: _parseIntegerLikeOrZero(
         value['discountDistanceMinor'],
       ),

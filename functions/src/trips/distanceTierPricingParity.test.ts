@@ -8,7 +8,6 @@ type DistanceTierCase = {
   totalMeters: number;
   durationMinutes: number;
   baseMinor: number;
-  perMinuteMinor: number;
   perWaitMinuteMinor: number;
   fallbackPerKmMinor: number;
   tiers: Array<{
@@ -28,7 +27,6 @@ type DistanceTierDataset = {
 type PricingInput = {
   baseMinor: number;
   perKmMinor: number;
-  perMinuteMinor: number;
   distanceTiers: DistanceTierMinor[];
   multiplier: number;
 };
@@ -54,14 +52,13 @@ function estimateTripTotalMinor(params: {
   totalMeters: number;
   durationMinutes: number;
 }): number {
-  const { pricing, totalMeters, durationMinutes } = params;
+  const { pricing, totalMeters } = params;
   const distanceMinor = calculateDistanceTierChargeMinor({
     totalMeters,
     tiers: pricing.distanceTiers,
     fallbackPerKmMinor: pricing.perKmMinor,
   });
-  const subtotalMinor =
-    pricing.baseMinor + distanceMinor + (pricing.perMinuteMinor * durationMinutes);
+  const subtotalMinor = pricing.baseMinor + distanceMinor;
   return Math.ceil(subtotalMinor * pricing.multiplier);
 }
 
@@ -70,14 +67,13 @@ function buildChargeBreakdown(params: {
   totalMeters: number;
   durationMinutes: number;
 }): { distanceMinor: number; totalMinor: number } {
-  const { pricing, totalMeters, durationMinutes } = params;
+  const { pricing, totalMeters } = params;
   const distanceMinor = calculateDistanceTierChargeMinor({
     totalMeters,
     tiers: pricing.distanceTiers,
     fallbackPerKmMinor: pricing.perKmMinor,
   });
-  const baseSubtotalMinor =
-    pricing.baseMinor + distanceMinor + (pricing.perMinuteMinor * durationMinutes);
+  const baseSubtotalMinor = pricing.baseMinor + distanceMinor;
   return {
     distanceMinor,
     totalMinor: Math.round(baseSubtotalMinor * pricing.multiplier),
@@ -107,7 +103,6 @@ function runScenario(testCase: DistanceTierCase): void {
   const pricing: PricingInput = {
     baseMinor: testCase.baseMinor,
     perKmMinor: testCase.fallbackPerKmMinor,
-    perMinuteMinor: testCase.perMinuteMinor,
     distanceTiers: tiers,
     multiplier: testCase.multiplier,
   };
@@ -136,9 +131,7 @@ function runScenario(testCase: DistanceTierCase): void {
   );
 
   const expectedBreakdownTotalMinor = Math.round(
-    (testCase.baseMinor +
-      testCase.expectedDistanceChargeMinor +
-      (testCase.perMinuteMinor * testCase.durationMinutes)) *
+    (testCase.baseMinor + testCase.expectedDistanceChargeMinor) *
       testCase.multiplier,
   );
   assert(

@@ -29,14 +29,6 @@ void main() {
             amountMinor: scenario.fallbackPerKmMinor,
             currency: CurrencyCode.eur,
           ),
-          perMinute: Money(
-            amountMinor: scenario.perMinuteMinor,
-            currency: CurrencyCode.eur,
-          ),
-          extensionPerMinute: Money(
-            amountMinor: scenario.perMinuteMinor,
-            currency: CurrencyCode.eur,
-          ),
           perWaitMinute: Money(
             amountMinor: scenario.perWaitMinuteMinor,
             currency: CurrencyCode.eur,
@@ -88,7 +80,6 @@ class _DistanceTierScenario {
     required this.totalMeters,
     required this.durationMinutes,
     required this.baseMinor,
-    required this.perMinuteMinor,
     required this.perWaitMinuteMinor,
     required this.fallbackPerKmMinor,
     required this.multiplier,
@@ -101,7 +92,6 @@ class _DistanceTierScenario {
   final int totalMeters;
   final int durationMinutes;
   final int baseMinor;
-  final int perMinuteMinor;
   final int perWaitMinuteMinor;
   final int fallbackPerKmMinor;
   final double multiplier;
@@ -116,7 +106,6 @@ class _DistanceTierScenario {
       totalMeters: json['totalMeters'] as int,
       durationMinutes: json['durationMinutes'] as int,
       baseMinor: json['baseMinor'] as int,
-      perMinuteMinor: json['perMinuteMinor'] as int,
       perWaitMinuteMinor: json['perWaitMinuteMinor'] as int,
       fallbackPerKmMinor: json['fallbackPerKmMinor'] as int,
       multiplier: (json['multiplier'] as num).toDouble(),

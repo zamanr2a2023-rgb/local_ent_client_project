@@ -171,7 +171,6 @@ class ClientTripDetailScreen extends ConsumerWidget {
           final receiptLabels = TripReceiptLabels(
             base: l10n.clientTripDetailReceiptBase,
             distance: l10n.clientTripDetailReceiptDistance,
-            time: l10n.clientTripDetailReceiptTime,
             waiting: l10n.clientTripDetailReceiptWaiting,
             penalties: l10n.clientTripDetailReceiptPenalties,
             surcharge: l10n.clientTripDetailReceiptSurcharge,

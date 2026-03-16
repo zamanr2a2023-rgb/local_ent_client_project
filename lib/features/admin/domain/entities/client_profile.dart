@@ -8,7 +8,6 @@ class ClientProfile {
     required this.email,
     required this.isActive,
     this.discountPercentGlobal,
-    this.discountPercentByTime,
     this.discountPercentByDistance,
     this.discountFixed,
   });
@@ -19,7 +18,6 @@ class ClientProfile {
   final String email;
   final bool isActive;
   final double? discountPercentGlobal;
-  final double? discountPercentByTime;
   final double? discountPercentByDistance;
   final Money? discountFixed;
 }

@@ -149,9 +149,19 @@
 - `balance_adjustments.delta` é `Money`.
 - `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
 - `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
-- `trips.pricingSnapshot.extensionPerMinute` é persistido para congelar o preço/minuto da extensão pós-cobrança.
+- `trips.pricingSnapshot.perWaitMinute` é persistido para congelar a tarifa de espera da viagem e da extensão pós-cobrança.
 - Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
   - `trip_{tripId}_extension_{cycleIndex}`.
+
+## Matriz estado -> componente faturável
+- `requested`, `driverAssignedWaitingAcceptance`, `driverAccepted`, `driverDeclined`, `noDriversAvailable`, `driverEnRoute`: não acumulam componentes faturáveis.
+- `driverArrived`: só pode acumular `waitCharge` quando a espera for elegível; não acumula distância nem custo temporal de deslocação.
+- `inTrip`: acumula apenas `distanceCharge`; `totalMinutes` continua operacional e não altera preço.
+- `arrivedDestination`: congela base, distância e espera para fecho; não cria nova componente temporal.
+- `extensionWindow`: estado apenas operacional legado; não gera `waitCharge`, `extensionCharge` nem qualquer custo temporal.
+- `completed`: aplica no backend `baseFare + distanceCharge + waitCharge`, multiplicador e fees aplicáveis.
+- `chargeApplied`: receipt principal fechado; só o sub-workflow `postChargeExtension` pode gerar novos débitos separados.
+- `cancelledByClient`, `cancelledByDriver`, `noShow`: não usam minute pricing; mantêm apenas penalizações/regras existentes.
 
 ## Sub-workflow de extensão pós-cobrança (`postChargeExtension`)
 - A extensão repetível após a cobrança principal é modelada em `trips/{tripId}.postChargeExtension` (não altera `TripState` canónico).
@@ -165,10 +175,13 @@
 - Campos canónicos mínimos:
   - `schemaVersion`, `isActive`, `status`, `maxCycles`, `completedCyclesCount`, `nextActionAt`, `currentCycle`, `history`, `closedReason`, `lastErrorCode`, `createdAt`, `updatedAt`.
 - Regras:
+  - semântica explícita: a extensão representa apenas ocupação/espera pós-chegada e pós-cobrança;
   - `cycleIndex` é `1-based`;
   - `maxCycles` default `6`;
   - `driverPending` timeout default `60s`;
   - o motorista só fica `busy/currentTripId` após aceitar;
+  - `active` acumula apenas `chargedAmount = billedMinutes * waitRateApplied`;
+  - `waitRateApplied` é snapshotado de `pricingSnapshot.perWaitMinute`;
   - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
   - idempotência é obrigatória (callables + scheduler assumem `at least once`);
   - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;

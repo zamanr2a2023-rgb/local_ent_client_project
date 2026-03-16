@@ -851,12 +851,6 @@ abstract class AppLocalizations {
   /// **'Distância ({distanceKm} km × {perKm}/km)'**
   String clientTripPreviewPriceDistanceFormula(Object distanceKm, Object perKm);
 
-  /// No description provided for @clientTripPreviewPriceTimeFormula.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tempo ({minutes} min × {perMinute}/min)'**
-  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute);
-
   /// No description provided for @clientTripDetailTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -2614,12 +2608,6 @@ abstract class AppLocalizations {
   /// **'Preço por km'**
   String get adminTariffsPerKmFeeLabel;
 
-  /// No description provided for @adminTariffsPerMinFeeLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Preço por minuto'**
-  String get adminTariffsPerMinFeeLabel;
-
   /// No description provided for @adminTariffsPerWaitMinFeeLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -3447,12 +3435,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Preço por km'**
   String get adminAuditFieldPerKm;
-
-  /// No description provided for @adminAuditFieldPerMinute.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Preço por minuto'**
-  String get adminAuditFieldPerMinute;
 
   /// No description provided for @adminAuditFieldPerWaitMinute.
   ///

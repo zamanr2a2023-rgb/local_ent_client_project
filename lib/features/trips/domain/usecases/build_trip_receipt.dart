@@ -29,28 +29,26 @@ class BuildTripReceipt {
       totalMeters: (totalDistanceKm * 1000).round(),
       tiers: pricing.resolvedDistanceTiers,
     );
-    final timeChargeMinor = pricing.perMinuteMinor * totalMinutes;
     final waitChargeMinor = pricing.perWaitMinuteMinor * totalWaitMinutes;
     final penaltiesMinor = trip.cancellationInfo?.feeMinor ?? 0;
     final surchargeMinor =
         trip.surchargeRequest.status == TripSurchargeStatus.approved
         ? trip.surchargeRequest.amountMinor
         : 0;
-    final baseSubtotalMinor =
-        baseMinor +
-        distanceChargeMinor +
-        timeChargeMinor +
-        waitChargeMinor +
-        penaltiesMinor;
+    final preMultiplierSubtotalMinor =
+        baseMinor + distanceChargeMinor + waitChargeMinor;
     final multiplier = _resolveMultiplier(trip);
-    final rawSubtotalMinor = (baseSubtotalMinor * multiplier).round();
+    final rawSubtotalMinor = (preMultiplierSubtotalMinor * multiplier).round();
     final subtotalMinor =
         !metering.hasMeteringData && pricing.estimatedTotalMinor != null
         ? math.max(rawSubtotalMinor, pricing.estimatedTotalMinor!)
         : rawSubtotalMinor;
     final discountMinor = 0;
-    final totalMinor = subtotalMinor - discountMinor + surchargeMinor;
-    final multiplierChargeMinor = subtotalMinor - baseSubtotalMinor;
+    final totalMinor =
+        math.max(subtotalMinor - discountMinor, 0) +
+        penaltiesMinor +
+        surchargeMinor;
+    final multiplierChargeMinor = subtotalMinor - preMultiplierSubtotalMinor;
 
     if (trip.meteringSnapshot?.estimatedCostMinor != null &&
         trip.meteringSnapshot!.estimatedCostMinor != totalMinor) {
@@ -65,7 +63,6 @@ class BuildTripReceipt {
     return TripReceipt(
       baseMinor: baseMinor,
       distanceChargeMinor: distanceChargeMinor,
-      timeChargeMinor: timeChargeMinor,
       waitChargeMinor: waitChargeMinor,
       penaltiesMinor: penaltiesMinor,
       surchargeMinor: surchargeMinor,

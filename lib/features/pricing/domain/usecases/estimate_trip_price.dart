@@ -21,8 +21,7 @@ class EstimateTripPrice {
       totalMeters: distanceMeters,
       tiers: tariff.resolvedDistanceTiers,
     );
-    final perMin = tariff.perMinute.amountMinor * durationMinutes;
-    final subtotal = base + distanceMinor + perMin;
+    final subtotal = base + distanceMinor;
     final multiplier = multiplierSelection.multiplier;
     return (subtotal * multiplier).ceil();
   }

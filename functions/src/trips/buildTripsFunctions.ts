@@ -136,7 +136,7 @@ type PostChargeExtensionCycle = {
   endedBy?: "client" | "system";
   actualSeconds?: number;
   billedMinutes?: number;
-  ratePerMinute?: MoneyPayload;
+  waitRateApplied?: MoneyPayload;
   chargedAmount?: MoneyPayload;
   chargeStatus: PostChargeExtensionCycleChargeStatus;
   chargeFailedReason?: string;
@@ -257,9 +257,7 @@ type TransportTypePayload = {
 type TripPricingSnapshot = {
   baseMinor: number;
   perKmMinor: number;
-  perMinuteMinor: number;
   perWaitMinuteMinor: number;
-  extensionPerMinuteMinor: number;
   lateCancellationFeeMinor: number;
   noShowFeeMinor: number;
   distanceTiers: DistanceTierMinor[];
@@ -361,18 +359,15 @@ async function completeOperationLock(params: {
 
 type ClientDiscountConfig = {
   discountPercentGlobal?: number;
-  discountPercentByTime?: number;
   discountPercentByDistance?: number;
   discountFixedMinor?: number;
 };
 
 type TripChargeDiscountBreakdown = {
   discountPercentGlobal?: number;
-  discountPercentByTime?: number;
   discountPercentByDistance?: number;
   discountFixedMinor?: number;
   discountGlobalMinor: number;
-  discountTimeMinor: number;
   discountDistanceMinor: number;
   discountFixedMinorApplied: number;
   discountTotalMinor: number;
@@ -381,7 +376,6 @@ type TripChargeDiscountBreakdown = {
 type TripChargeBreakdown = {
   baseMinor: number;
   distanceMinor: number;
-  timeMinor: number;
   waitMinor: number;
   penaltiesMinor: number;
   surchargeMinor: number;
@@ -1501,7 +1495,9 @@ export function buildTripsFunctions(params: {
       ...(cycle.billedMinutes != null
         ? { billedMinutes: cycle.billedMinutes }
         : {}),
-      ...(cycle.ratePerMinute ? { ratePerMinute: cycle.ratePerMinute } : {}),
+      ...(cycle.waitRateApplied
+        ? { waitRateApplied: cycle.waitRateApplied }
+        : {}),
       ...(cycle.chargedAmount ? { chargedAmount: cycle.chargedAmount } : {}),
       chargeStatus: cycle.chargeStatus,
       ...(cycle.chargeFailedReason
@@ -1565,9 +1561,7 @@ export function buildTripsFunctions(params: {
           endedBy,
           actualSeconds,
           billedMinutes,
-          ratePerMinute: buildMoneyPayload(
-            pricingSnapshot.extensionPerMinuteMinor,
-          ),
+          waitRateApplied: buildMoneyPayload(pricingSnapshot.perWaitMinuteMinor),
           chargeStatus: "pending",
           chargeFailedReason: undefined,
         };
@@ -1665,7 +1659,7 @@ export function buildTripsFunctions(params: {
         const pricingSnapshot = parsePricingSnapshot(tripData.pricingSnapshot);
         const billedMinutes = cycle.billedMinutes ?? 0;
         const chargeMinor =
-          Math.max(0, billedMinutes) * pricingSnapshot.extensionPerMinuteMinor;
+          Math.max(0, billedMinutes) * pricingSnapshot.perWaitMinuteMinor;
         const ledgerRef = firestore.doc(
           `balance_adjustments/trip_${tripId}_extension_${cycle.cycleIndex}`,
         );
@@ -1761,9 +1755,9 @@ export function buildTripsFunctions(params: {
 
         const chargedCycle: PostChargeExtensionCycle = {
           ...cycle,
-          ratePerMinute:
-            cycle.ratePerMinute ??
-            buildMoneyPayload(pricingSnapshot.extensionPerMinuteMinor),
+          waitRateApplied:
+            cycle.waitRateApplied ??
+            buildMoneyPayload(pricingSnapshot.perWaitMinuteMinor),
           chargedAmount: buildMoneyPayload(chargeMinor),
           chargeStatus: "succeeded",
           chargeFailedReason: undefined,
@@ -3997,9 +3991,7 @@ export function buildTripsFunctions(params: {
     return (
       isMoneyPayload(payload.base) &&
       isMoneyPayload(payload.perKm) &&
-      isMoneyPayload(payload.perMinute) &&
-      isMoneyPayload(payload.perWaitMinute) &&
-      isMoneyPayload(payload.extensionPerMinute)
+      isMoneyPayload(payload.perWaitMinute)
     );
   }
 
@@ -4574,24 +4566,10 @@ export function buildTripsFunctions(params: {
         "pricingSnapshot.base",
       ),
       perKmMinor,
-      perMinuteMinor: parseRequiredMoneyAmountMinor(
-        record.perMinute,
-        "pricingSnapshot.perMinute",
-      ),
       perWaitMinuteMinor: parseRequiredMoneyAmountMinor(
         record.perWaitMinute,
         "pricingSnapshot.perWaitMinute",
       ),
-      extensionPerMinuteMinor:
-        record.extensionPerMinute == null
-          ? parseRequiredMoneyAmountMinor(
-              record.perMinute,
-              "pricingSnapshot.perMinute",
-            )
-          : parseRequiredMoneyAmountMinor(
-              record.extensionPerMinute,
-              "pricingSnapshot.extensionPerMinute",
-            ),
       lateCancellationFeeMinor:
         record.lateCancellationFee == null
           ? 0
@@ -4720,12 +4698,12 @@ export function buildTripsFunctions(params: {
               record.billedMinutes,
               "postChargeExtension.currentCycle.billedMinutes",
             ),
-      ratePerMinute:
-        record.ratePerMinute == null
+      waitRateApplied:
+        record.waitRateApplied == null
           ? undefined
           : resolveMoneyPayload(
-              record.ratePerMinute,
-              "postChargeExtension.currentCycle.ratePerMinute",
+              record.waitRateApplied,
+              "postChargeExtension.currentCycle.waitRateApplied",
             ),
       chargedAmount:
         record.chargedAmount == null
@@ -4949,9 +4927,7 @@ export function buildTripsFunctions(params: {
     const fallback = {
       baseMinor: 250,
       perKmMinor: 120,
-      perMinuteMinor: 30,
       perWaitMinuteMinor: 10,
-      extensionPerMinuteMinor: 30,
       lateCancellationFeeMinor: 0,
       noShowFeeMinor: 0,
       distanceTiers: [
@@ -4985,21 +4961,10 @@ export function buildTripsFunctions(params: {
       fieldName: "tariff.distanceTiers",
       fallbackPerKmMinor: perKmMinor,
     });
-    const perMinMinor = parseRequiredMoneyAmountMinor(
-      data.perMinute,
-      "tariff.perMinute",
-    );
     const perWaitMinMinor = parseRequiredMoneyAmountMinor(
       data.perWaitMinute,
       "tariff.perWaitMinute",
     );
-    const extensionPerMinuteMinor =
-      data.extensionPerMinute == null
-        ? perMinMinor
-        : parseRequiredMoneyAmountMinor(
-            data.extensionPerMinute,
-            "tariff.extensionPerMinute",
-          );
     const penaltyFees =
       data.penaltyFees && typeof data.penaltyFees === "object"
         ? (data.penaltyFees as Record<string, unknown>)
@@ -5021,9 +4986,7 @@ export function buildTripsFunctions(params: {
     return {
       baseMinor: baseMinor,
       perKmMinor: perKmMinor,
-      perMinuteMinor: perMinMinor,
       perWaitMinuteMinor: perWaitMinMinor,
-      extensionPerMinuteMinor,
       lateCancellationFeeMinor,
       noShowFeeMinor,
       distanceTiers,
@@ -5042,7 +5005,7 @@ export function buildTripsFunctions(params: {
     durationMinutes: number;
     transportTypeId: string;
   }): number {
-    const { tariff, distanceKm, durationMinutes, transportTypeId } = params;
+    const { tariff, distanceKm, transportTypeId } = params;
     const totalMeters = toMetersFromKm(distanceKm);
     const base = tariff.baseMinor;
     const perKm = calculateDistanceTierChargeMinor({
@@ -5050,8 +5013,7 @@ export function buildTripsFunctions(params: {
       tiers: tariff.distanceTiers,
       fallbackPerKmMinor: tariff.perKmMinor,
     });
-    const perMin = tariff.perMinuteMinor * durationMinutes;
-    const subtotal = base + perKm + perMin;
+    const subtotal = base + perKm;
     const multiplier = tariff.multipliers[transportTypeId] ?? 1;
     return Math.ceil(subtotal * multiplier);
   }
@@ -5083,9 +5045,7 @@ export function buildTripsFunctions(params: {
     return {
       base: buildMoneyPayload(snapshot.baseMinor),
       perKm: buildMoneyPayload(snapshot.perKmMinor),
-      perMinute: buildMoneyPayload(snapshot.perMinuteMinor),
       perWaitMinute: buildMoneyPayload(snapshot.perWaitMinuteMinor),
-      extensionPerMinute: buildMoneyPayload(snapshot.extensionPerMinuteMinor),
       distanceTiers: serializeDistanceTiers(snapshot.distanceTiers),
       lateCancellationFee: buildMoneyPayload(snapshot.lateCancellationFeeMinor),
       noShowFee: buildMoneyPayload(snapshot.noShowFeeMinor),
@@ -5450,7 +5410,6 @@ export function buildTripsFunctions(params: {
   ): ClientDiscountConfig {
     return {
       discountPercentGlobal: parseOptionalPercent(data.discountPercentGlobal),
-      discountPercentByTime: parseOptionalPercent(data.discountPercentByTime),
       discountPercentByDistance: parseOptionalPercent(
         data.discountPercentByDistance,
       ),
@@ -5478,20 +5437,13 @@ export function buildTripsFunctions(params: {
   function applyDiscounts(params: {
     discountConfig: ClientDiscountConfig;
     subtotalMinor: number;
-    timeEligibleMinor: number;
     distanceEligibleMinor: number;
   }): {
     discountMinor: number;
     breakdown: TripChargeDiscountBreakdown;
   } {
-    const {
-      discountConfig,
-      subtotalMinor,
-      timeEligibleMinor,
-      distanceEligibleMinor,
-    } = params;
+    const { discountConfig, subtotalMinor, distanceEligibleMinor } = params;
     const percentGlobal = discountConfig.discountPercentGlobal;
-    const percentByTime = discountConfig.discountPercentByTime;
     const percentByDistance = discountConfig.discountPercentByDistance;
     const fixedMinor = discountConfig.discountFixedMinor;
     let remaining = subtotalMinor;
@@ -5501,15 +5453,6 @@ export function buildTripsFunctions(params: {
         ? Math.min(remaining, Math.round(subtotalMinor * (percentGlobal / 100)))
         : 0;
     remaining -= globalDiscountMinor;
-
-    const timeDiscountMinor =
-      percentByTime != null
-        ? Math.min(
-            remaining,
-            Math.round(timeEligibleMinor * (percentByTime / 100)),
-          )
-        : 0;
-    remaining -= timeDiscountMinor;
 
     const distanceDiscountMinor =
       percentByDistance != null
@@ -5529,11 +5472,9 @@ export function buildTripsFunctions(params: {
       discountMinor: discountTotalMinor,
       breakdown: {
         discountPercentGlobal: percentGlobal,
-        discountPercentByTime: percentByTime,
         discountPercentByDistance: percentByDistance,
         discountFixedMinor: fixedMinor,
         discountGlobalMinor: globalDiscountMinor,
-        discountTimeMinor: timeDiscountMinor,
         discountDistanceMinor: distanceDiscountMinor,
         discountFixedMinorApplied: fixedDiscountMinor,
         discountTotalMinor,
@@ -5602,10 +5543,9 @@ export function buildTripsFunctions(params: {
       tiers: pricing.distanceTiers,
       fallbackPerKmMinor: pricing.perKmMinor,
     });
-    const timeMinor = pricing.perMinuteMinor * totalMinutes;
     const waitMinor = pricing.perWaitMinuteMinor * totalWaitMinutes;
-    const baseSubtotalMinor =
-      pricing.baseMinor + distanceMinor + timeMinor + waitMinor;
+    const preMultiplierSubtotalMinor =
+      pricing.baseMinor + distanceMinor + waitMinor;
 
     const meteringMultiplier =
       resolvedMetering?.activeMultiplierId != null
@@ -5626,7 +5566,7 @@ export function buildTripsFunctions(params: {
       });
     }
 
-    let subtotalMinor = Math.round(baseSubtotalMinor * multiplierValue);
+    let subtotalMinor = Math.round(preMultiplierSubtotalMinor * multiplierValue);
     if (
       resolvedFrom === "estimate" &&
       typeof pricing.estimatedTotalMinor === "number"
@@ -5640,11 +5580,10 @@ export function buildTripsFunctions(params: {
       }
     }
 
-    const multiplierChargeMinor = subtotalMinor - baseSubtotalMinor;
+    const multiplierChargeMinor = subtotalMinor - preMultiplierSubtotalMinor;
     const { discountMinor, breakdown } = applyDiscounts({
       discountConfig,
       subtotalMinor,
-      timeEligibleMinor: Math.round((timeMinor + waitMinor) * multiplierValue),
       distanceEligibleMinor: Math.round(distanceMinor * multiplierValue),
     });
     const totalMinor =
@@ -5662,7 +5601,6 @@ export function buildTripsFunctions(params: {
     return {
       baseMinor: pricing.baseMinor,
       distanceMinor,
-      timeMinor,
       waitMinor,
       penaltiesMinor: 0,
       surchargeMinor,

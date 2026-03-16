@@ -550,16 +550,14 @@ class TripMeteringTracker {
       totalMeters: (totalDistanceKm * 1000).round(),
       tiers: pricing.resolvedDistanceTiers,
     );
-    final perMin = pricing.perMinuteMinor * totalTripMinutes;
     final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
-    final penalties = 0;
     final multiplier =
         pricing.appliedMultiplierId != null || pricing.appliedMultiplier != 1.0
         ? pricing.appliedMultiplier
         : (_activeMultiplierId == null
               ? 1.0
               : pricing.multipliers[_activeMultiplierId] ?? 1.0);
-    final subtotal = base + perKm + perMin + perWaitMin + penalties;
+    final subtotal = base + perKm + perWaitMin;
     return (subtotal * multiplier).round();
   }
 

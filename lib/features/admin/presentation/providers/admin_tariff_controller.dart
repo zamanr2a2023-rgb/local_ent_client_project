@@ -54,12 +54,7 @@ class AdminTariffController extends StateNotifier<AdminTariffState> {
             id: _adminTariffId,
             base: Money(amountMinor: 250, currency: CurrencyCode.eur),
             perKm: Money(amountMinor: 120, currency: CurrencyCode.eur),
-            perMinute: Money(amountMinor: 30, currency: CurrencyCode.eur),
             perWaitMinute: Money(amountMinor: 10, currency: CurrencyCode.eur),
-            extensionPerMinute: Money(
-              amountMinor: 30,
-              currency: CurrencyCode.eur,
-            ),
             distanceTiers: [
               TariffDistanceTier(
                 startMetersInclusive: 0,

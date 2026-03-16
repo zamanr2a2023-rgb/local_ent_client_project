@@ -71,9 +71,7 @@ class SaveTariffWithAudit {
     return {
       'base': tariff.base.toJson(),
       'perKm': tariff.perKm.toJson(),
-      'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
-      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
       'distanceTiers': _mapDistanceTiers(tariff.resolvedDistanceTiers),
       'lateCancellation': tariff.penaltyFees.lateCancellation.toJson(),
       'noShow': tariff.penaltyFees.noShow.toJson(),

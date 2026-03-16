@@ -30,7 +30,6 @@ class TripPreviewPriceDetailsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final distanceLabel = _buildDistanceLabel();
-    final timeLabel = _buildTimeLabel();
     return ExpansionTile(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.s12),
@@ -60,11 +59,6 @@ class TripPreviewPriceDetailsPanel extends StatelessWidget {
         _DetailLine(
           label: distanceLabel,
           value: _formatMinor(breakdown.distanceMinor),
-        ),
-        const SizedBox(height: AppSpacing.s8),
-        _DetailLine(
-          label: timeLabel,
-          value: _formatMinor(breakdown.timeMinor),
         ),
         const SizedBox(height: AppSpacing.s8),
         _DetailLine(
@@ -119,17 +113,6 @@ class TripPreviewPriceDetailsPanel extends StatelessWidget {
       sourceCurrency: tariff.perKm.currency,
     );
     return l10n.clientTripPreviewPriceDistanceFormula(distance, perKm);
-  }
-
-  String _buildTimeLabel() {
-    final perMinute = _formatMinor(
-      tariff.perMinute.amountMinor,
-      sourceCurrency: tariff.perMinute.currency,
-    );
-    return l10n.clientTripPreviewPriceTimeFormula(
-      breakdown.durationMinutes,
-      perMinute,
-    );
   }
 
   String _multiplierText() {

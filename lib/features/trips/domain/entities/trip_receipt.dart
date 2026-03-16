@@ -3,7 +3,6 @@ import 'trip_discount_breakdown.dart';
 class TripReceipt {
   final int baseMinor;
   final int distanceChargeMinor;
-  final int timeChargeMinor;
   final int waitChargeMinor;
   final int penaltiesMinor;
   final int surchargeMinor;
@@ -21,7 +20,6 @@ class TripReceipt {
   const TripReceipt({
     required this.baseMinor,
     required this.distanceChargeMinor,
-    required this.timeChargeMinor,
     required this.waitChargeMinor,
     required this.penaltiesMinor,
     required this.surchargeMinor,

@@ -75,10 +75,6 @@ class AdminAuditValueFormatter {
             label: l10n.adminAuditFieldPerKm,
             formatter: _formatMoneyPayload,
           ),
-          'perMinute': _AuditFieldDefinition(
-            label: l10n.adminAuditFieldPerMinute,
-            formatter: _formatMoneyPayload,
-          ),
           'perWaitMinute': _AuditFieldDefinition(
             label: l10n.adminAuditFieldPerWaitMinute,
             formatter: _formatMoneyPayload,

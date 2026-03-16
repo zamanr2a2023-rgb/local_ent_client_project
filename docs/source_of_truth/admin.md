@@ -72,6 +72,8 @@
   - contrato `targetId` (singular) removido do runtime
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
+  - o contrato ativo do tarifário não inclui preço por minuto de viagem nem tarifa própria de extensão;
+  - a única componente temporal monetária configurável é `perWaitMinute`;
   - a edição das faixas de distância é sequencial: a faixa seguinte só desbloqueia quando a anterior estiver completa;
   - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;
   - com multi-moeda de UI: edição pode ser feita em `CVE`/`EUR`/`USD`, com helper em tempo real `≈ €X.XX` e persistência sempre em EUR (`amountMinor`);

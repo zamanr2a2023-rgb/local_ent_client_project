@@ -301,9 +301,7 @@ Trip _buildTrip(DateTime requestedAt) {
     pricingSnapshot: const TripPricingSnapshot(
       base: zeroMoney,
       perKm: zeroMoney,
-      perMinute: zeroMoney,
       perWaitMinute: zeroMoney,
-      extensionPerMinute: zeroMoney,
       lateCancellationFee: zeroMoney,
       noShowFee: zeroMoney,
     ),

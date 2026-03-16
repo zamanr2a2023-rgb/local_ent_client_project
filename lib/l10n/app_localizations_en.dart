@@ -434,11 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
-    return 'Tempo ($minutes min × $perMinute/min)';
-  }
-
-  @override
   String get clientTripDetailTitle => 'Detalhe da viagem';
 
   @override
@@ -1438,9 +1433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTariffsPerKmFeeLabel => 'Preço por km';
 
   @override
-  String get adminTariffsPerMinFeeLabel => 'Preço por minuto';
-
-  @override
   String get adminTariffsPerWaitMinFeeLabel => 'Preço por minuto de espera';
 
   @override
@@ -1894,9 +1886,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAuditFieldPerKm => 'Preço por km';
-
-  @override
-  String get adminAuditFieldPerMinute => 'Preço por minuto';
 
   @override
   String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
