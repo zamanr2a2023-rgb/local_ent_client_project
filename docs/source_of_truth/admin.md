@@ -83,6 +83,8 @@
     - overnight permitido (ex.: `22:00-02:00`);
     - início inclusivo e fim exclusivo;
     - multiplicador entre `0.50` e `3.00` (2 casas decimais);
+  - admin pode configurar multiplicador `holiday` por lista explícita de datas;
+  - o contrato ativo do tarifário não suporta multiplicador por dia da semana;
   - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
   - `public_default` não é editável diretamente por write de cliente/app.
 - Padrão de validação de inputs administrativos:

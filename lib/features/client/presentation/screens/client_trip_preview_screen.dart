@@ -240,8 +240,6 @@ class _ClientTripPreviewScreenState
           return l10n.clientTripPreviewMultiplierHoliday;
         case TariffMultiplierType.timeRange:
           return l10n.clientTripPreviewMultiplierTimeRange;
-        case TariffMultiplierType.dayOfWeek:
-          return l10n.clientTripPreviewMultiplierDayOfWeek;
       }
     }
     return l10n.clientTripPreviewMultiplierFallback;

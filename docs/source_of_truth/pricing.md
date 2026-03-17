@@ -76,13 +76,18 @@
   - `subtotal = base + distance + wait`
   - `total = ceil(subtotal * multiplier)`
   - `multiplierCharge = total - subtotal`
-- Multiplicadores aplicáveis: agenda, dia especial e transporte.
+- Multiplicadores aplicáveis no tarifário: `time_range`, `holiday` e o multiplicador base do transporte.
 - Para `Tariff.multiplierRules` do tipo `time_range`:
   - suporta `1..5` períodos;
   - períodos não se podem sobrepor;
   - overnight é permitido;
   - semântica temporal canónica: início inclusivo e fim exclusivo;
   - multiplicador canónico entre `0.50` e `3.00` (normalizado a 2 casas decimais).
+- Para `Tariff.multiplierRules` do tipo `holiday`:
+  - define datas locais explícitas (`YYYY-MM-DD`);
+  - não usa `timeRange`;
+  - tem precedência sobre `time_range`.
+- O contrato ativo do tarifário não suporta multiplicador semanal nem campo dedicado de dias da semana.
 - Descontos do cliente são aplicados no backend durante a cobrança final.
 - Desconto temporal dedicado ao tempo de movimento não faz parte do contrato ativo.
 - Extensão pós-cobrança usa `pricingSnapshot.perWaitMinute` (snapshot da viagem), sem multiplicadores/descontos/sobretaxas.

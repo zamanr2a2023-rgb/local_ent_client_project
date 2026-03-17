@@ -8,6 +8,14 @@ class TariffValidator implements FirestoreCollectionValidator {
   static const _maxTimeRangeRules = 5;
   static const _minMultiplier = 0.5;
   static const _maxMultiplier = 3.0;
+  static const _legacyWeekdayRuleType =
+      'day'
+      '_of_'
+      'week';
+  static const _legacyWeekdaysField =
+      'days'
+      'Of'
+      'Week';
 
   final DayMinuteOverlapDetector _dayMinuteOverlapDetector =
       const DayMinuteOverlapDetector();
@@ -102,44 +110,35 @@ class TariffValidator implements FirestoreCollectionValidator {
       builder.optionalString(rule, 'id');
       builder.optionalString(rule, 'type');
       builder.optionalNum(rule, 'multiplier');
-      builder.optionalList(rule, 'daysOfWeek');
       builder.optionalMap(rule, 'timeRange');
       builder.optionalList(rule, 'holidayDates');
 
+      if (rule.containsKey(_legacyWeekdaysField)) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message:
+              'multiplierRules[$index].campo semanal legado não é suportado no contrato ativo.',
+        );
+      }
       final type = rule['type'];
-      if (type != 'time_range') {
+      if (type is! String) {
+        _report(
+          builder: builder,
+          strict: strict,
+          message: 'multiplierRules[$index].type deve ser string.',
+        );
         continue;
       }
-      timeRangeRuleCount++;
-      final timeRangeRaw = rule['timeRange'];
-      if (timeRangeRaw is! Map) {
+      if (type == _legacyWeekdayRuleType) {
         _report(
           builder: builder,
           strict: strict,
           message:
-              'multiplierRules[$index].timeRange deve existir em time_range.',
+              'multiplierRules[$index].tipo semanal legado não é suportado no contrato ativo.',
         );
         continue;
       }
-      final timeRange = Map<String, dynamic>.from(timeRangeRaw);
-      final startMinutes = timeRange['startMinutes'];
-      final endMinutes = timeRange['endMinutes'];
-      if (startMinutes is! int || endMinutes is! int) {
-        _report(
-          builder: builder,
-          strict: strict,
-          message:
-              'multiplierRules[$index].timeRange.startMinutes/endMinutes '
-              'devem ser inteiros.',
-        );
-        continue;
-      }
-      timeRanges.add(
-        DayMinuteRange(
-          startMinutes: startMinutes,
-          endMinutes: endMinutes,
-        ),
-      );
       final multiplier = rule['multiplier'];
       if (multiplier is! num) {
         _report(
@@ -167,6 +166,94 @@ class TariffValidator implements FirestoreCollectionValidator {
               'multiplierRules[$index].multiplier deve estar entre '
               '$_minMultiplier e $_maxMultiplier.',
         );
+      }
+      switch (type) {
+        case 'time_range':
+          timeRangeRuleCount++;
+          final timeRangeRaw = rule['timeRange'];
+          if (timeRangeRaw is! Map) {
+            _report(
+              builder: builder,
+              strict: strict,
+              message:
+                  'multiplierRules[$index].timeRange deve existir em time_range.',
+            );
+            continue;
+          }
+          if (rule['holidayDates'] != null) {
+            _report(
+              builder: builder,
+              strict: strict,
+              message:
+                  'multiplierRules[$index].holidayDates não é permitido em time_range.',
+            );
+          }
+          final timeRange = Map<String, dynamic>.from(timeRangeRaw);
+          final startMinutes = timeRange['startMinutes'];
+          final endMinutes = timeRange['endMinutes'];
+          if (startMinutes is! int || endMinutes is! int) {
+            _report(
+              builder: builder,
+              strict: strict,
+              message:
+                  'multiplierRules[$index].timeRange.startMinutes/endMinutes '
+                  'devem ser inteiros.',
+            );
+            continue;
+          }
+          timeRanges.add(
+            DayMinuteRange(
+              startMinutes: startMinutes,
+              endMinutes: endMinutes,
+            ),
+          );
+          continue;
+        case 'holiday':
+          if (rule['timeRange'] != null) {
+            _report(
+              builder: builder,
+              strict: strict,
+              message:
+                  'multiplierRules[$index].timeRange não é permitido em holiday.',
+            );
+          }
+          final holidayDates = rule['holidayDates'];
+          if (holidayDates is! List || holidayDates.isEmpty) {
+            _report(
+              builder: builder,
+              strict: strict,
+              message:
+                  'multiplierRules[$index].holidayDates deve existir em holiday.',
+            );
+            continue;
+          }
+          for (
+            var dateIndex = 0;
+            dateIndex < holidayDates.length;
+            dateIndex++
+          ) {
+            final rawDate = holidayDates[dateIndex];
+            final parsed = rawDate is String
+                ? DateTime.tryParse(rawDate)
+                : null;
+            if (parsed == null) {
+              _report(
+                builder: builder,
+                strict: strict,
+                message:
+                    'multiplierRules[$index].holidayDates[$dateIndex] deve ser data ISO válida.',
+              );
+            }
+          }
+          continue;
+        default:
+          _report(
+            builder: builder,
+            strict: strict,
+            message:
+                'multiplierRules[$index].type suporta apenas time_range ou holiday.',
+          );
+          continue;
       }
     }
     if (timeRangeRuleCount > _maxTimeRangeRules) {

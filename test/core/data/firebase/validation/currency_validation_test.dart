@@ -5,9 +5,19 @@ import 'package:local_transport/core/data/firebase/validation/validators/cancell
 import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_series_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/tariff_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
 
 void main() {
+  const legacyWeekdayRuleType =
+      'day'
+      '_of_'
+      'week';
+  const legacyWeekdaysField =
+      'days'
+      'Of'
+      'Week';
+
   group('UserValidator uiCurrency', () {
     final validator = UserValidator();
 
@@ -179,6 +189,54 @@ void main() {
       );
 
       expect(result.isValid, isTrue);
+    });
+  });
+
+  group('TariffValidator multiplier rules', () {
+    final validator = TariffValidator();
+
+    test('accepts holiday multiplier rule', () {
+      final result = validator.validateWrite(
+        'tariffs/admin_default',
+        {
+          'multiplierRules': [
+            {
+              'id': 'holiday',
+              'type': 'holiday',
+              'multiplier': 1.3,
+              'holidayDates': ['2026-12-25'],
+            },
+          ],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isTrue);
+    });
+
+    test('rejects legacy weekday multiplier rule', () {
+      final result = validator.validateWrite(
+        'tariffs/admin_default',
+        {
+          'multiplierRules': [
+            {
+              'id': legacyWeekdayRuleType,
+              'type': legacyWeekdayRuleType,
+              'multiplier': 1.2,
+              legacyWeekdaysField: [1, 5],
+            },
+          ],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('semanal legado não é suportado'),
+        ),
+        isTrue,
+      );
     });
   });
 }

@@ -61,21 +61,6 @@ class ResolveTariffMultiplier {
         multiplier: timeRule.multiplier * transportMultiplier,
       );
     }
-    final dayRule = _matchRule(
-      rules,
-      tripStart,
-      TariffMultiplierType.dayOfWeek,
-    );
-    if (dayRule != null) {
-      developer.log(
-        'Multiplicador por dia da semana aplicado.',
-        name: 'ResolveTariffMultiplier',
-      );
-      return TariffMultiplierSelection(
-        id: dayRule.id,
-        multiplier: dayRule.multiplier * transportMultiplier,
-      );
-    }
     developer.log(
       'Nenhuma regra de multiplicador aplicável. '
       'A usar multiplicador base do transporte.',
@@ -97,12 +82,6 @@ class ResolveTariffMultiplier {
       return null;
     }
     switch (type) {
-      case TariffMultiplierType.dayOfWeek:
-        for (final rule in candidates) {
-          if (rule.daysOfWeek.contains(tripStart.weekday)) {
-            return rule;
-          }
-        }
       case TariffMultiplierType.timeRange:
         final minutes = tripStart.hour * 60 + tripStart.minute;
         for (final rule in candidates) {

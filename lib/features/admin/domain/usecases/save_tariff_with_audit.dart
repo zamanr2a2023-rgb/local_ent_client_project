@@ -98,7 +98,6 @@ class SaveTariffWithAudit {
         'id': rule.id,
         'type': _mapRuleType(rule.type),
         'multiplier': rule.multiplier,
-        if (rule.daysOfWeek.isNotEmpty) 'daysOfWeek': rule.daysOfWeek,
         if (rule.timeRange != null)
           'timeRange': {
             'startMinutes': rule.timeRange!.startMinutes,
@@ -117,8 +116,6 @@ class SaveTariffWithAudit {
 
   String _mapRuleType(TariffMultiplierType type) {
     switch (type) {
-      case TariffMultiplierType.dayOfWeek:
-        return 'day_of_week';
       case TariffMultiplierType.timeRange:
         return 'time_range';
       case TariffMultiplierType.holiday:

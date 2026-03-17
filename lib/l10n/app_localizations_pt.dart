@@ -373,9 +373,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
 
   @override
-  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
-
-  @override
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
@@ -1462,12 +1459,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get adminTariffsMultiplierSectionDescription =>
       'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierLabel => 'Multiplicador';
 
   @override
   String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';
@@ -4822,9 +4813,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
 
   @override
-  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
-
-  @override
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
@@ -5911,12 +5899,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get adminTariffsMultiplierSectionDescription =>
       'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierLabel => 'Multiplicador';
 
   @override
   String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';

@@ -31,3 +31,4 @@
 - `docs/adr/0029-native-report-csv-share-service.md` - Exportação CSV dos relatórios via share sheet nativa com serviço injetado, fallback por plataforma e pruning de ficheiros temporários.
 - `docs/adr/0030-driver-background-tracking-runtime-outside-screens.md` - Runtime global do motorista para tracking foreground/background desacoplado dos ecrãs operacionais.
 - `docs/adr/0031-remove-minute-pricing-from-trip-fare.md` - Remoção do pricing por minuto da viagem principal e convergência temporal em wait-only + extensão pós-cobrança.
+- `docs/adr/0032-remove-weekday-tariff-multiplier.md` - Remoção do multiplicador semanal do tarifário, mantendo apenas `holiday` e `time_range`.

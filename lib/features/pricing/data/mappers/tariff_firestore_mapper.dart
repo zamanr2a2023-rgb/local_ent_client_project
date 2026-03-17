@@ -175,7 +175,6 @@ class TariffFirestoreMapper {
       id: value['id']?.toString() ?? type.name,
       type: type,
       multiplier: (value['multiplier'] as num?)?.toDouble() ?? 1,
-      daysOfWeek: _mapDaysOfWeek(value['daysOfWeek']),
       timeRange: _mapTimeRange(value['timeRange']),
       holidayDates: _mapHolidayDates(value['holidayDates']),
     );
@@ -187,25 +186,12 @@ class TariffFirestoreMapper {
       return null;
     }
     switch (raw) {
-      case 'day_of_week':
-        return TariffMultiplierType.dayOfWeek;
       case 'time_range':
         return TariffMultiplierType.timeRange;
       case 'holiday':
         return TariffMultiplierType.holiday;
     }
     return null;
-  }
-
-  List<int> _mapDaysOfWeek(Object? value) {
-    if (value is List) {
-      return value
-          .whereType<num>()
-          .map((entry) => entry.toInt())
-          .where((entry) => entry >= 1 && entry <= 7)
-          .toList();
-    }
-    return const [];
   }
 
   TariffTimeRange? _mapTimeRange(Object? value) {
@@ -250,7 +236,6 @@ class TariffFirestoreMapper {
         'id': rule.id,
         'type': _multiplierTypeToJson(rule.type),
         'multiplier': rule.multiplier,
-        if (rule.daysOfWeek.isNotEmpty) 'daysOfWeek': rule.daysOfWeek,
         if (rule.timeRange != null)
           'timeRange': {
             'startMinutes': rule.timeRange!.startMinutes,
@@ -269,8 +254,6 @@ class TariffFirestoreMapper {
 
   String _multiplierTypeToJson(TariffMultiplierType type) {
     switch (type) {
-      case TariffMultiplierType.dayOfWeek:
-        return 'day_of_week';
       case TariffMultiplierType.timeRange:
         return 'time_range';
       case TariffMultiplierType.holiday:

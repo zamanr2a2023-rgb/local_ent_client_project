@@ -761,12 +761,6 @@ abstract class AppLocalizations {
   /// **'Faixa horária'**
   String get clientTripPreviewMultiplierTimeRange;
 
-  /// No description provided for @clientTripPreviewMultiplierDayOfWeek.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Dia da semana'**
-  String get clientTripPreviewMultiplierDayOfWeek;
-
   /// No description provided for @clientTripPreviewPriceDetailsToggle.
   ///
   /// In pt_PT, this message translates to:
@@ -2655,18 +2649,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.'**
   String get adminTariffsMultiplierSectionDescription;
-
-  /// No description provided for @adminTariffsDayOfWeekMultiplierTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Por dia da semana'**
-  String get adminTariffsDayOfWeekMultiplierTitle;
-
-  /// No description provided for @adminTariffsDayOfWeekMultiplierLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicador'**
-  String get adminTariffsDayOfWeekMultiplierLabel;
 
   /// No description provided for @adminTariffsTimeRangeMultiplierTitle.
   ///

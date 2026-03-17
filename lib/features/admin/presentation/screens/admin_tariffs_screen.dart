@@ -49,16 +49,13 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   late final TextEditingController _noShowController;
   late final List<TextEditingController> _distanceTierEndControllers;
   late final List<TextEditingController> _distanceTierPerKmControllers;
-  late final TextEditingController _dayMultiplierController;
   late final TextEditingController _holidayMultiplierController;
 
   int _distanceTierCount = 1;
   int _timeRangeDraftCounter = 0;
   bool _initialized = false;
-  bool _dayMultiplierEnabled = false;
   bool _timeMultiplierEnabled = false;
   bool _holidayMultiplierEnabled = false;
-  final Set<int> _selectedWeekdays = <int>{};
   final DayMinuteOverlapDetector _dayMinuteOverlapDetector =
       const DayMinuteOverlapDetector();
   final AdminTariffMoneyCodec _moneyCodec = const AdminTariffMoneyCodec();
@@ -85,7 +82,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       _maxDistanceTiers,
       (_) => TextEditingController(),
     );
-    _dayMultiplierController = TextEditingController();
     _holidayMultiplierController = TextEditingController();
   }
 
@@ -101,7 +97,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     for (final controller in _distanceTierPerKmControllers) {
       controller.dispose();
     }
-    _dayMultiplierController.dispose();
     for (final draft in _timeRangePeriods) {
       draft.dispose();
     }
@@ -324,56 +319,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     _MultiplierCard(
-                      title: l10n.adminTariffsDayOfWeekMultiplierTitle,
-                      enabled: _dayMultiplierEnabled,
-                      onToggle: (value) {
-                        setState(() {
-                          _dayMultiplierEnabled = value;
-                        });
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: AppSpacing.s8,
-                            runSpacing: AppSpacing.s8,
-                            children: _weekdayOptions()
-                                .map(
-                                  (option) => FilterChip(
-                                    label: Text(option.label),
-                                    selected: _selectedWeekdays.contains(
-                                      option.weekday,
-                                    ),
-                                    onSelected: _dayMultiplierEnabled
-                                        ? (selected) {
-                                            setState(() {
-                                              if (selected) {
-                                                _selectedWeekdays.add(
-                                                  option.weekday,
-                                                );
-                                              } else {
-                                                _selectedWeekdays.remove(
-                                                  option.weekday,
-                                                );
-                                              }
-                                            });
-                                          }
-                                        : null,
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          _decimalField(
-                            controller: _dayMultiplierController,
-                            label: l10n.adminTariffsDayOfWeekMultiplierLabel,
-                            enabled: _dayMultiplierEnabled,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _MultiplierCard(
                       title: l10n.adminTariffsTimeRangeMultiplierTitle,
                       enabled: _timeMultiplierEnabled,
                       onToggle: (value) {
@@ -547,11 +492,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       name: 'AdminTariffsScreen',
     );
 
-    _dayMultiplierEnabled = false;
     _timeMultiplierEnabled = false;
     _holidayMultiplierEnabled = false;
-    _selectedWeekdays.clear();
-    _dayMultiplierController.clear();
     _disposeTimeRangePeriods();
     _holidayMultiplierController.clear();
     _holidayDates = <DateTime>[];
@@ -615,14 +557,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         _distanceTierEndControllers[index].text =
             (tier.endMetersExclusive! / 1000).toStringAsFixed(3);
       }
-    }
-    final dayRule = _firstRuleOfType(tariff, TariffMultiplierType.dayOfWeek);
-    if (dayRule != null) {
-      _dayMultiplierEnabled = true;
-      _selectedWeekdays
-        ..clear()
-        ..addAll(dayRule.daysOfWeek);
-      _dayMultiplierController.text = dayRule.multiplier.toString();
     }
     final timeRules = _rulesOfType(
       tariff,
@@ -858,22 +792,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     }
 
     final rules = <TariffMultiplierRule>[];
-
-    if (_dayMultiplierEnabled && _selectedWeekdays.isNotEmpty) {
-      final multiplier = _parseDouble(_dayMultiplierController.text);
-      if (multiplier == null) {
-        _showMultiplierError();
-        return;
-      }
-      rules.add(
-        TariffMultiplierRule(
-          id: 'day_of_week',
-          type: TariffMultiplierType.dayOfWeek,
-          multiplier: multiplier,
-          daysOfWeek: _selectedWeekdays.toList()..sort(),
-        ),
-      );
-    }
 
     if (_timeMultiplierEnabled) {
       final timeRules = _buildTimeRangeRules();
@@ -1426,18 +1344,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  List<_WeekdayOption> _weekdayOptions() {
-    return const [
-      _WeekdayOption(weekday: DateTime.monday, label: 'Seg'),
-      _WeekdayOption(weekday: DateTime.tuesday, label: 'Ter'),
-      _WeekdayOption(weekday: DateTime.wednesday, label: 'Qua'),
-      _WeekdayOption(weekday: DateTime.thursday, label: 'Qui'),
-      _WeekdayOption(weekday: DateTime.friday, label: 'Sex'),
-      _WeekdayOption(weekday: DateTime.saturday, label: 'Sáb'),
-      _WeekdayOption(weekday: DateTime.sunday, label: 'Dom'),
-    ];
-  }
-
   String _moneyLocaleTag() {
     return Localizations.localeOf(context).toString();
   }
@@ -1455,13 +1361,6 @@ class _ParsedTimeRangePeriod {
   final int startMinutes;
   final int endMinutes;
   final double multiplier;
-}
-
-class _WeekdayOption {
-  final int weekday;
-  final String label;
-
-  const _WeekdayOption({required this.weekday, required this.label});
 }
 
 class _SectionHeader extends StatelessWidget {
