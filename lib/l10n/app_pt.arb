@@ -1169,6 +1169,15 @@
       "minutes": {}
     }
   },
+  "clientPostChargeExtensionOneHourLabel": "1 h",
+  "clientPostChargeExtensionEstimateForDuration": "Estimativa para {durationLabel}: {amountLabel}",
+  "@clientPostChargeExtensionEstimateForDuration": {
+    "placeholders": {
+      "durationLabel": {},
+      "amountLabel": {}
+    }
+  },
+  "clientPostChargeExtensionEstimateDisclaimer": "A cobrança final depende do tempo efetivamente utilizado.",
   "clientPostChargeExtensionCustomDurationAction": "Outro tempo",
   "clientPostChargeExtensionCloseAction": "Não prolongar",
   "clientPostChargeExtensionDriverPendingRequested": "Pedido enviado ao motorista.",
@@ -1201,10 +1210,10 @@
   "clientPostChargeExtensionStatusClosed": "Encerrado",
   "clientPostChargeExtensionCustomDialogTitle": "Outro tempo",
   "clientPostChargeExtensionCustomDialogFieldLabel": "Minutos",
-  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 5 e 60",
+  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 15 e 60",
   "clientPostChargeExtensionCustomDialogCancel": "Cancelar",
   "clientPostChargeExtensionCustomDialogSubmit": "Pedir",
-  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 5 e 60 minutos.",
+  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 15 e 60 minutos.",
   "clientPostChargeExtensionLastChargeSummary": "Último ciclo cobrado: {amountLabel} · {billedMinutes} min faturados.",
   "@clientPostChargeExtensionLastChargeSummary": {
     "placeholders": {

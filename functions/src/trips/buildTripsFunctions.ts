@@ -25,6 +25,7 @@ import {
   toMetersFromKm,
   type DistanceTierMinor,
 } from "./distanceTierPricing";
+import { parsePostChargeExtensionDurationMinutes } from "./postChargeExtensionDurationPolicy";
 import {
   buildRecurringReservationFunctions,
 } from "../reservations/buildRecurringReservationFunctions";
@@ -1433,19 +1434,6 @@ export function buildTripsFunctions(params: {
     return tripId;
   }
 
-  function parseExtensionDurationMinutes(
-    data: Record<string, unknown> | null,
-  ): number {
-    const raw = data?.durationMinutes;
-    if (typeof raw !== "number" || !Number.isInteger(raw)) {
-      throw new HttpsError("invalid-argument", "Duração inválida.");
-    }
-    if (raw < 5 || raw > 60) {
-      throw new HttpsError("invalid-argument", "Duração fora do intervalo.");
-    }
-    return raw;
-  }
-
   function assertCallableRole(
     callerRole: string | null,
     requiredRole: "client" | "driver",
@@ -1942,7 +1930,7 @@ export function buildTripsFunctions(params: {
       assertCallableRole(callerRole, "client");
       const data = request.data as Record<string, unknown> | null;
       const tripId = parseRequiredTripIdFromCallableData(data);
-      const durationMinutes = parseExtensionDurationMinutes(data);
+      const durationMinutes = parsePostChargeExtensionDurationMinutes(data);
       const tripRef = firestore.doc(`trips/${tripId}`);
 
       return firestore.runTransaction(async (transaction) => {

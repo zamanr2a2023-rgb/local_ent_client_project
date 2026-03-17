@@ -91,6 +91,10 @@
 - Descontos do cliente são aplicados no backend durante a cobrança final.
 - Desconto temporal dedicado ao tempo de movimento não faz parte do contrato ativo.
 - Extensão pós-cobrança usa `pricingSnapshot.perWaitMinute` (snapshot da viagem), sem multiplicadores/descontos/sobretaxas.
+- Pedido de extensão pós-cobrança aceita durações `15..60` minutos.
+- UI do cliente sugere `15/30/45/60` e mostra estimativa informativa por ciclo.
+- Fórmula da estimativa informativa: `estimatedCharge = requestedMinutes * perWaitMinute`.
+- A copy da estimativa deve explicitar que a cobrança final depende do tempo efetivamente utilizado.
 - Cada ciclo de extensão persiste `waitRateApplied`, `billedMinutes` e `chargedAmount`.
 - Cobrança de extensão por ciclo usa minutos faturáveis com arredondamento por minuto iniciado:
   - `billedMinutes = max(1, ceil(actualSeconds / 60))`

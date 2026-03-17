@@ -6,6 +6,7 @@ import 'package:local_transport/core/data/firebase/validation/validators/event_v
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_series_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/tariff_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/trip_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
 
 void main() {
@@ -234,6 +235,35 @@ void main() {
       expect(
         result.criticalIssues.any(
           (issue) => issue.contains('semanal legado não é suportado'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('TripValidator post-charge extension duration', () {
+    final validator = TripValidator();
+
+    test('warns when requestedMinutes is below the active range', () {
+      final result = validator.validateWrite(
+        'trips/trip_1',
+        {
+          'postChargeExtension': {
+            'currentCycle': {
+              'requestedMinutes': 10,
+              'chargeStatus': 'pending',
+            },
+            'history': const [],
+          },
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.hasWarnings, isTrue);
+      expect(
+        result.warnings.any(
+          (issue) =>
+              issue.contains('requestedMinutes deve estar entre 15 e 60'),
         ),
         isTrue,
       );

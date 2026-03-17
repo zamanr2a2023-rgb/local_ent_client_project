@@ -178,10 +178,14 @@
   - semântica explícita: a extensão representa apenas ocupação/espera pós-chegada e pós-cobrança;
   - `cycleIndex` é `1-based`;
   - `maxCycles` default `6`;
+  - duração pedida por ciclo no contrato ativo: `15..60` minutos;
+  - UI do cliente sugere `15`, `30`, `45` e `60` minutos (`1 h`);
   - `driverPending` timeout default `60s`;
   - o motorista só fica `busy/currentTripId` após aceitar;
   - `active` acumula apenas `chargedAmount = billedMinutes * waitRateApplied`;
   - `waitRateApplied` é snapshotado de `pricingSnapshot.perWaitMinute`;
+  - o cliente vê uma estimativa informativa por ciclo antes do pedido e durante `driverPending`/`active`, calculada como `requestedMinutes * waitRateApplied`;
+  - a estimativa tem copy explícita de que a cobrança final depende do tempo efetivamente utilizado;
   - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
   - idempotência é obrigatória (callables + scheduler assumem `at least once`);
   - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;

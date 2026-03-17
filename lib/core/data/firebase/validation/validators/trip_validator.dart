@@ -4,6 +4,9 @@ import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class TripValidator implements FirestoreCollectionValidator {
+  static const _postChargeExtensionMinMinutes = 15;
+  static const _postChargeExtensionMaxMinutes = 60;
+
   @override
   String get collectionKey => 'trips';
 
@@ -715,6 +718,16 @@ class TripValidator implements FirestoreCollectionValidator {
       builder.warn('$key.chargeStatus deve ser string.');
     }
     builder.optionalString(cycle, 'chargeFailedReason');
+    final requestedMinutes = cycle['requestedMinutes'];
+    if (requestedMinutes is int &&
+        (requestedMinutes < _postChargeExtensionMinMinutes ||
+            requestedMinutes > _postChargeExtensionMaxMinutes)) {
+      builder.warn(
+        '$key.requestedMinutes deve estar entre '
+        '$_postChargeExtensionMinMinutes e '
+        '$_postChargeExtensionMaxMinutes.',
+      );
+    }
   }
 
   void _validateTimestamps(

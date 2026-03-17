@@ -5386,6 +5386,27 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String clientPostChargeExtensionPresetMinutes(Object minutes);
 
+  /// No description provided for @clientPostChargeExtensionOneHourLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 h'**
+  String get clientPostChargeExtensionOneHourLabel;
+
+  /// No description provided for @clientPostChargeExtensionEstimateForDuration.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa para {durationLabel}: {amountLabel}'**
+  String clientPostChargeExtensionEstimateForDuration(
+    Object durationLabel,
+    Object amountLabel,
+  );
+
+  /// No description provided for @clientPostChargeExtensionEstimateDisclaimer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A cobrança final depende do tempo efetivamente utilizado.'**
+  String get clientPostChargeExtensionEstimateDisclaimer;
+
   /// No description provided for @clientPostChargeExtensionCustomDurationAction.
   ///
   /// In pt_PT, this message translates to:
@@ -5523,7 +5544,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientPostChargeExtensionCustomDialogFieldHint.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Entre 5 e 60'**
+  /// **'Entre 15 e 60'**
   String get clientPostChargeExtensionCustomDialogFieldHint;
 
   /// No description provided for @clientPostChargeExtensionCustomDialogCancel.
@@ -5541,7 +5562,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientPostChargeExtensionInvalidDurationRange.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Indica um valor entre 5 e 60 minutos.'**
+  /// **'Indica um valor entre 15 e 60 minutos.'**
   String get clientPostChargeExtensionInvalidDurationRange;
 
   /// No description provided for @clientPostChargeExtensionLastChargeSummary.

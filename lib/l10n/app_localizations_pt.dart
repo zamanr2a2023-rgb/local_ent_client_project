@@ -2996,6 +2996,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get clientPostChargeExtensionOneHourLabel => '1 h';
+
+  @override
+  String clientPostChargeExtensionEstimateForDuration(
+    Object durationLabel,
+    Object amountLabel,
+  ) {
+    return 'Estimativa para $durationLabel: $amountLabel';
+  }
+
+  @override
+  String get clientPostChargeExtensionEstimateDisclaimer =>
+      'A cobrança final depende do tempo efetivamente utilizado.';
+
+  @override
   String get clientPostChargeExtensionCustomDurationAction => 'Outro tempo';
 
   @override
@@ -3077,7 +3092,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientPostChargeExtensionCustomDialogFieldLabel => 'Minutos';
 
   @override
-  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 5 e 60';
+  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 15 e 60';
 
   @override
   String get clientPostChargeExtensionCustomDialogCancel => 'Cancelar';
@@ -3087,7 +3102,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientPostChargeExtensionInvalidDurationRange =>
-      'Indica um valor entre 5 e 60 minutos.';
+      'Indica um valor entre 15 e 60 minutos.';
 
   @override
   String clientPostChargeExtensionLastChargeSummary(
@@ -7436,6 +7451,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String get clientPostChargeExtensionOneHourLabel => '1 h';
+
+  @override
+  String clientPostChargeExtensionEstimateForDuration(
+    Object durationLabel,
+    Object amountLabel,
+  ) {
+    return 'Estimativa para $durationLabel: $amountLabel';
+  }
+
+  @override
+  String get clientPostChargeExtensionEstimateDisclaimer =>
+      'A cobrança final depende do tempo efetivamente utilizado.';
+
+  @override
   String get clientPostChargeExtensionCustomDurationAction => 'Outro tempo';
 
   @override
@@ -7517,7 +7547,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientPostChargeExtensionCustomDialogFieldLabel => 'Minutos';
 
   @override
-  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 5 e 60';
+  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 15 e 60';
 
   @override
   String get clientPostChargeExtensionCustomDialogCancel => 'Cancelar';
@@ -7527,7 +7557,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientPostChargeExtensionInvalidDurationRange =>
-      'Indica um valor entre 5 e 60 minutos.';
+      'Indica um valor entre 15 e 60 minutos.';
 
   @override
   String clientPostChargeExtensionLastChargeSummary(

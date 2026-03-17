@@ -5,6 +5,7 @@ import '../entities/trip.dart';
 import '../entities/trip_post_charge_extension_status.dart';
 import '../entities/trip_state.dart';
 import '../repositories/trip_repository.dart';
+import '../services/post_charge_extension_duration_policy.dart';
 
 class RequestPostChargeTripExtension {
   const RequestPostChargeTripExtension(this._repository);
@@ -15,7 +16,7 @@ class RequestPostChargeTripExtension {
     required Trip trip,
     required int durationMinutes,
   }) async {
-    if (durationMinutes < 5 || durationMinutes > 60) {
+    if (!PostChargeExtensionDurationPolicy.isValid(durationMinutes)) {
       developer.log(
         'Duração inválida para extensão pós-cobrança '
         '(trip=${trip.id}, minutos=$durationMinutes).',
