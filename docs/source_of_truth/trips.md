@@ -147,11 +147,18 @@
 - `trips.cancellation.fee` é `Money`.
 - `trips.manualSurcharge.amount` é `Money`.
 - `balance_adjustments.delta` é `Money`.
+- `balance_adjustments.tripId` e `balance_adjustments.cycleIndex` são persistidos quando o movimento pertence a cobrança de viagem ou de extensão, para enriquecimento relacional do extrato e reporting.
 - `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
 - `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
 - `trips.pricingSnapshot.perWaitMinute` é persistido para congelar a tarifa de espera da viagem e da extensão pós-cobrança.
 - Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
   - `trip_{tripId}_extension_{cycleIndex}`.
+- Reporting administrativo Fase 1 deriva projeções ricas de viagem com quatro blocos consistentes:
+  - operacional;
+  - financeiro;
+  - relacional;
+  - auditoria.
+- A UI/reporting depende destes contratos de apresentação e não da shape Firestore crua, para permitir troca futura para read model dedicado.
 
 ## Matriz estado -> componente faturável
 - `requested`, `driverAssignedWaitingAcceptance`, `driverAccepted`, `driverDeclined`, `noDriversAvailable`, `driverEnRoute`: não acumulam componentes faturáveis.

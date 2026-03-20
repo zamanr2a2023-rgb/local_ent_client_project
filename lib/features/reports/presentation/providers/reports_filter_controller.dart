@@ -22,6 +22,8 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
             end: DateTime.now(),
           ),
           debtFilter: ReportDebtFilter.all,
+          searchText: '',
+          clientSearchText: '',
           driverSearchText: '',
           vehicleSearchText: '',
           sortBy: ReportSortBy.totalCost,
@@ -43,6 +45,8 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
     final debtFilterName = persisted['debtFilter'] as String?;
     final sortByName = persisted['sortBy'] as String?;
     final sortOrderName = persisted['sortOrder'] as String?;
+    final searchText = persisted['searchText'] as String? ?? '';
+    final clientSearchText = persisted['clientSearchText'] as String? ?? '';
     final driverSearchText = persisted['driverSearchText'] as String? ?? '';
     final vehicleSearchText = persisted['vehicleSearchText'] as String? ?? '';
     final startMs = persisted['dateStartMs'] as int?;
@@ -77,6 +81,8 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
     state = state.copyWith(
       type: type,
       debtFilter: debtFilter,
+      searchText: searchText,
+      clientSearchText: clientSearchText,
       driverSearchText: driverSearchText,
       vehicleSearchText: vehicleSearchText,
       sortBy: sortBy,
@@ -109,6 +115,24 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
       name: 'ReportsFilterController',
     );
     state = state.copyWith(debtFilter: debtFilter);
+    unawaited(_persist());
+  }
+
+  void updateSearchText(String value) {
+    developer.log(
+      'A atualizar pesquisa global de relatórios.',
+      name: 'ReportsFilterController',
+    );
+    state = state.copyWith(searchText: value);
+    unawaited(_persist());
+  }
+
+  void updateClientSearchText(String value) {
+    developer.log(
+      'A atualizar pesquisa de cliente.',
+      name: 'ReportsFilterController',
+    );
+    state = state.copyWith(clientSearchText: value);
     unawaited(_persist());
   }
 
@@ -156,6 +180,8 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
         end: DateTime.now(),
       ),
       debtFilter: ReportDebtFilter.all,
+      searchText: '',
+      clientSearchText: '',
       driverSearchText: '',
       vehicleSearchText: '',
       sortBy: ReportSortBy.totalCost,
@@ -170,6 +196,8 @@ class ReportsFilterController extends StateNotifier<ReportsFilterState> {
       'dateStartMs': state.dateRange.start.millisecondsSinceEpoch,
       'dateEndMs': state.dateRange.end.millisecondsSinceEpoch,
       'debtFilter': state.debtFilter.name,
+      'searchText': state.searchText,
+      'clientSearchText': state.clientSearchText,
       'driverSearchText': state.driverSearchText,
       'vehicleSearchText': state.vehicleSearchText,
       'sortBy': state.sortBy.name,

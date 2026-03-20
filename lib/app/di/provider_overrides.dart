@@ -56,6 +56,8 @@ import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/application/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/data/providers/report_csv_share_service_provider.dart';
+import '../../features/reports/data/providers/trip_explorer_repository_provider.dart';
+import '../../features/reports/data/providers/client_statement_repository_provider.dart';
 import '../../features/reports/application/providers/reports_domain_providers.dart';
 import '../../features/support/application/providers/support_domain_providers.dart';
 import '../../features/support/data/providers/support_config_repository_provider.dart';
@@ -214,6 +216,12 @@ List<Override> buildProviderOverrides() {
     }),
     reportCsvShareServiceProvider.overrideWith((ref) {
       return ref.watch(reportCsvShareServiceImplementationProvider);
+    }),
+    tripExplorerRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripExplorerRepositoryImplementationProvider);
+    }),
+    clientStatementRepositoryProvider.overrideWith((ref) {
+      return ref.watch(clientStatementRepositoryImplementationProvider);
     }),
     supportConfigRepositoryProvider.overrideWith((ref) {
       return ref.watch(supportConfigRepositoryImplementationProvider);

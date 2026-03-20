@@ -111,6 +111,8 @@ void main() {
     expect(find.text('Relatórios operacionais'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await tester.ensureVisible(find.text('Mais filtros').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mais filtros').first);
     await tester.pumpAndSettle();
 
@@ -125,12 +127,14 @@ void main() {
     expect(find.text('Relatórios'), findsOneWidget);
   });
 
-  testWidgets('uses a single vertical scroll on compact viewports', (
+  testWidgets('uses the summary tab list as the vertical scroll container', (
     tester,
   ) async {
     await _pumpReportsScreen(tester);
 
-    final scrollable = find.byType(CustomScrollView);
+    final scrollable = find.byKey(
+      const PageStorageKey<String>('admin-reports-summary-tab'),
+    );
     final headline = find.text('Relatórios operacionais');
 
     expect(scrollable, findsOneWidget);
@@ -142,8 +146,7 @@ void main() {
 
     final scrolledDy = tester.getTopLeft(headline).dy;
 
-    expect(scrolledDy, lessThan(initialDy));
-    expect(scrolledDy, lessThan(0));
+    expect(scrolledDy, equals(initialDy));
     expect(find.text('Cliente A'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -259,6 +262,8 @@ Future<_TestReportsFilterController> _pumpReportsScreen(
       end: DateTime(2026, 2, 28),
     ),
     debtFilter: ReportDebtFilter.all,
+    searchText: '',
+    clientSearchText: '',
     driverSearchText: '',
     vehicleSearchText: '',
     sortBy: ReportSortBy.totalCost,

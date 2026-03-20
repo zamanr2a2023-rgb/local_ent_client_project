@@ -52,7 +52,16 @@
   - tocar numa avaliação abre o detalhe operacional da viagem.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
-- Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
+- Relatórios operacionais em shell única `/admin/reports`:
+  - tabs lazy `Resumo`, `Explorador de Viagens` e `Extrato do Cliente`;
+  - `Resumo` e `Explorador` disponíveis para `admin` e `manager` com permissão `vr`;
+  - `Extrato do Cliente` restrito a `admin`;
+  - `Explorador` e `Extrato` usam paginação explícita por cursor e preservam scroll, filtros e resultados já carregados por tab;
+  - pesquisa global do topo é `debounced` e não invalida a tab inteira a cada tecla;
+  - Fase 1 usa filtros estruturados na query fonte e pesquisa global apenas como pós-filtragem local sobre resultados já carregados;
+  - cartões relacionais da Fase 1 são sempre rotulados como `Relações nos resultados carregados`;
+  - `Exportar resultados carregados` em `Explorador` e `Extrato` exporta apenas a janela já carregada no ecrã;
+  - roadmap Fase 2: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics, reconciliação histórica e exports completos.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
   - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
   - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
@@ -99,10 +108,24 @@
   - se os filtros levarem a zero resultados, o cabeçalho e a `FilterBar` mantêm-se visíveis;
   - o empty state filtrado expõe `Repor filtros` e `Ajustar filtros`.
 - Relatórios (`admin_reports_screen`):
-  - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`) e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
-  - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
-  - cabeçalho, filtros e resultados participam no mesmo scroll vertical do ecrã;
-  - tabelas mantêm apenas scroll horizontal local quando necessário;
+  - `Resumo`:
+    - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`), pesquisa global e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
+    - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por cliente/motorista/viatura);
+    - mantém exportação CSV completa do resultado agregado filtrado.
+  - `Explorador de Viagens`:
+    - lista crua paginada com blocos operacional, financeiro, relacional e auditoria;
+    - filtros estruturados fonte: `dateRange`, `clientId/client text`, `driverId/driver text`, `vehicleId/vehicle text`, `tripStatus`, `debtFilter`;
+    - pesquisa global do topo é `debounced` (`350ms`) e aplicada localmente apenas aos resultados já carregados;
+    - cartões relacionais da Fase 1 mostram apenas relações derivadas dos resultados já carregados;
+    - exportação visível como `Exportar resultados carregados`, com nota explícita de export parcial.
+  - `Extrato do Cliente`:
+    - requer cliente selecionado antes de carregar resultados;
+    - mostra reconciliação completa do período: `saldo inicial`, `créditos`, `débitos`, `saldo final`, `dívida no fim do período`;
+    - lista paginada com movimentos do ledger base `balance_adjustments`, enriquecidos com contexto de viagem/extensão/ajuste quando houver `tripId`;
+    - pesquisa global do topo é `debounced` (`350ms`) e aplicada apenas aos movimentos já carregados;
+    - exportação visível como `Exportar resultados carregados`, com nota explícita de export parcial.
+  - todas as tabs preservam estado próprio, não perdem scroll ao alternar e não fazem refresh destrutivo ao escrever na pesquisa;
+  - cabeçalho, filtros e resultados participam no mesmo scroll vertical de cada tab;
   - exportação CSV usa share sheet nativa em mobile e diálogo de fallback em web/desktop;
   - período mantém-se obrigatório para consulta.
 - Auditoria (`admin_audit_screen`):

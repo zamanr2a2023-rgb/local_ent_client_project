@@ -1712,6 +1712,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Analise métricas de operação e desempenho.';
 
   @override
+  String get adminReportsTabSummary => 'Resumo';
+
+  @override
+  String get adminReportsTabTripExplorer => 'Explorador de viagens';
+
+  @override
+  String get adminReportsTabClientStatement => 'Extrato do cliente';
+
+  @override
   String get adminAuditLogTitle => 'Registo de auditoria';
 
   @override
@@ -2326,6 +2335,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReportsFiltersTitle => 'Filtros';
 
   @override
+  String get adminReportsSearchHint => 'Pesquisar nos resultados carregados';
+
+  @override
   String get adminReportsTypeLabel => 'Tipo de relatório';
 
   @override
@@ -2362,6 +2374,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReportsDateRangeCancel => 'Cancelar';
 
   @override
+  String get adminReportsClientSearchLabel => 'Filtrar por cliente';
+
+  @override
+  String get adminReportsClientSearchHint => 'Nome ou identificador do cliente';
+
+  @override
   String get adminReportsDriverSearchLabel => 'Filtrar por motorista';
 
   @override
@@ -2382,6 +2400,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminReportsExportAction => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportLoadedAction => 'Exportar resultados carregados';
+
+  @override
+  String get adminReportsLoadedResultsExportNote =>
+      'Na fase atual, a exportação inclui apenas os resultados já carregados neste ecrã.';
 
   @override
   String get adminReportsExportDialogTitle => 'Exportação CSV';
@@ -2441,6 +2466,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminReportsColumnPeriod => 'Período';
+
+  @override
+  String get adminReportsTripExplorerTitle => 'Explorador de viagens';
+
+  @override
+  String get adminReportsTripExplorerResultsTitle => 'Viagens carregadas';
+
+  @override
+  String get adminReportsTripExplorerErrorTitle =>
+      'Não foi possível carregar o explorador.';
+
+  @override
+  String get adminReportsTripExplorerEmptyTitle => 'Sem viagens carregadas';
+
+  @override
+  String get adminReportsTripExplorerEmptyDescription =>
+      'Não existem viagens nos resultados carregados para estes filtros.';
+
+  @override
+  String get adminReportsTripExplorerSearchHint =>
+      'Pesquisar por viagem, cliente, motorista, carro ou morada';
+
+  @override
+  String get adminReportsTripExplorerStatusLabel => 'Estado da viagem';
+
+  @override
+  String get adminReportsTripExplorerClientHint => 'Nome ou ID do cliente';
+
+  @override
+  String get adminReportsTripExplorerDriverHint => 'Nome ou ID do motorista';
+
+  @override
+  String get adminReportsTripExplorerVehicleHint =>
+      'Modelo, matrícula ou ID do veículo';
+
+  @override
+  String get adminReportsTripExplorerNoTimestamp => 'Sem data';
+
+  @override
+  String get adminReportsTripExplorerNoDriver => 'Sem motorista';
+
+  @override
+  String get adminReportsTripExplorerNoVehicle => 'Sem veículo';
+
+  @override
+  String get adminReportsTripExplorerWaitLabel => 'Espera';
+
+  @override
+  String get adminReportsLoadedRelationshipsScope =>
+      'Relações nos resultados carregados';
+
+  @override
+  String get adminReportsGlobalRelationshipsScope => 'Relações globais';
+
+  @override
+  String get adminReportsRelatedClientsTitle => 'Clientes relacionados';
+
+  @override
+  String get adminReportsRelatedDriversTitle => 'Motoristas relacionados';
+
+  @override
+  String get adminReportsRelatedVehiclesTitle => 'Carros relacionados';
+
+  @override
+  String get adminReportsRelatedRoutesTitle => 'Origens e destinos frequentes';
+
+  @override
+  String get adminReportsClientStatementTitle => 'Extrato do cliente';
+
+  @override
+  String get adminReportsClientStatementResultsTitle => 'Movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementSelectClientTitle =>
+      'Selecione um cliente';
+
+  @override
+  String get adminReportsClientStatementSelectClientDescription =>
+      'Escolha um cliente para carregar o extrato e a reconciliação do período.';
+
+  @override
+  String get adminReportsClientStatementErrorTitle =>
+      'Não foi possível carregar o extrato.';
+
+  @override
+  String get adminReportsClientStatementEmptyTitle =>
+      'Sem movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementEmptyDescription =>
+      'Não existem movimentos nos resultados carregados para estes filtros.';
+
+  @override
+  String get adminReportsClientStatementMovementLabel => 'Tipo de movimento';
+
+  @override
+  String get adminReportsClientStatementFilterCredit => 'Crédito';
+
+  @override
+  String get adminReportsClientStatementFilterDebit => 'Débito';
+
+  @override
+  String get adminReportsClientStatementFilterTripCharge =>
+      'Cobrança de viagem';
+
+  @override
+  String get adminReportsClientStatementFilterExtension =>
+      'Cobrança de extensão';
+
+  @override
+  String get adminReportsClientStatementFilterManual => 'Ajuste manual';
+
+  @override
+  String get adminReportsClientStatementClientLabel => 'Cliente selecionado';
+
+  @override
+  String get adminReportsClientStatementNoClientSelected =>
+      'Nenhum cliente selecionado';
+
+  @override
+  String get adminReportsClientStatementChooseClientAction =>
+      'Escolher cliente';
+
+  @override
+  String get adminReportsClientStatementSearchHint =>
+      'Pesquisar nos movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementOpeningBalance => 'Saldo inicial';
+
+  @override
+  String get adminReportsClientStatementCreditsTotal => 'Créditos';
+
+  @override
+  String get adminReportsClientStatementDebitsTotal => 'Débitos';
+
+  @override
+  String get adminReportsClientStatementClosingBalance => 'Saldo final';
+
+  @override
+  String get adminReportsClientStatementDebtAtEnd => 'Dívida no fim do período';
+
+  @override
+  String get adminReportsClientStatementNoContext => 'Sem contexto relacional';
+
+  @override
+  String get adminReportsClientStatementClientSearchHint => 'Pesquisar cliente';
+
+  @override
+  String get adminReportsClientStatementNoClientResults =>
+      'Nenhum cliente encontrado';
 
   @override
   String get notificationDriverNewTripTitle => 'Nova viagem atribuída';

@@ -8,6 +8,8 @@ class ReportQuery {
     required this.type,
     required this.dateRange,
     this.debtFilter = ReportDebtFilter.all,
+    this.searchText,
+    this.clientSearchText,
     this.driverSearchText,
     this.vehicleSearchText,
     this.sort = const ReportSort(),
@@ -16,6 +18,8 @@ class ReportQuery {
   final ReportType type;
   final ReportDateRange dateRange;
   final ReportDebtFilter debtFilter;
+  final String? searchText;
+  final String? clientSearchText;
   final String? driverSearchText;
   final String? vehicleSearchText;
   final ReportSort sort;

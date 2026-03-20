@@ -16,6 +16,8 @@ void main() {
         end: DateTime(2026, 1, 31, 23, 59),
       ),
       debtFilter: ReportDebtFilter.withDebt,
+      searchText: 'cliente a',
+      clientSearchText: 'cliente 1',
       driverSearchText: 'motorista 1',
       vehicleSearchText: 'AA-11-BB',
       sortBy: ReportSortBy.tripCount,
@@ -28,6 +30,8 @@ void main() {
     expect(query.debtFilter, ReportDebtFilter.withDebt);
     expect(query.dateRange.start, DateTime(2026, 1, 1));
     expect(query.dateRange.end, DateTime(2026, 1, 31, 23, 59));
+    expect(query.searchText, 'cliente a');
+    expect(query.clientSearchText, 'cliente 1');
     expect(query.driverSearchText, 'motorista 1');
     expect(query.vehicleSearchText, isNull);
     expect(query.sort.by, ReportSortBy.tripCount);
@@ -42,6 +46,8 @@ void main() {
         end: DateTime(2026, 2, 28, 23, 59),
       ),
       debtFilter: ReportDebtFilter.all,
+      searchText: '',
+      clientSearchText: '',
       driverSearchText: 'driver hidden',
       vehicleSearchText: 'still visible',
       sortBy: ReportSortBy.totalCost,
@@ -64,6 +70,8 @@ void main() {
           end: DateTime(2026, 3, 31),
         ),
         debtFilter: ReportDebtFilter.all,
+        searchText: '',
+        clientSearchText: '',
         driverSearchText: '',
         vehicleSearchText: '',
         sortBy: ReportSortBy.label,

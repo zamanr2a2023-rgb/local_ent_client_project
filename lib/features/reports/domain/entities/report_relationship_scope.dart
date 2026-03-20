@@ -1,0 +1,4 @@
+enum ReportRelationshipScope {
+  loadedResults,
+  globalIndex,
+}

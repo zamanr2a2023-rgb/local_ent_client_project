@@ -32,3 +32,4 @@
 - `docs/adr/0030-driver-background-tracking-runtime-outside-screens.md` - Runtime global do motorista para tracking foreground/background desacoplado dos ecrãs operacionais.
 - `docs/adr/0031-remove-minute-pricing-from-trip-fare.md` - Remoção do pricing por minuto da viagem principal e convergência temporal em wait-only + extensão pós-cobrança.
 - `docs/adr/0032-remove-weekday-tariff-multiplier.md` - Remoção do multiplicador semanal do tarifário, mantendo apenas `holiday` e `time_range`.
+- `docs/adr/0033-reports-lazy-tabs-and-read-model-roadmap.md` - Tabs lazy, paginação explícita, contratos ricos e roadmap Algolia+BigQuery para relatórios completos.

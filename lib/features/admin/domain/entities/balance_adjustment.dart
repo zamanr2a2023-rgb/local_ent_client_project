@@ -8,6 +8,8 @@ class BalanceAdjustment {
     required this.delta,
     required this.reason,
     required this.createdAt,
+    this.tripId,
+    this.cycleIndex,
   });
 
   final String id;
@@ -16,6 +18,8 @@ class BalanceAdjustment {
   final Money delta;
   final String reason;
   final DateTime? createdAt;
+  final String? tripId;
+  final int? cycleIndex;
 
   int get deltaMinor => delta.amountMinor;
 
