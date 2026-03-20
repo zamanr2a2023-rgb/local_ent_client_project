@@ -646,17 +646,38 @@ class _AdminOperationalPanoramaTabState
     final locale = Localizations.localeOf(context).toString();
     final moneyFormatter = CurrencyFormatter();
     return [
-      ReportKpiItem(label: 'Pedidos', value: '${summary.requestedCount}'),
-      ReportKpiItem(label: 'Concluídas', value: '${summary.completedCount}'),
-      ReportKpiItem(label: 'Canceladas', value: '${summary.cancelledCount}'),
-      ReportKpiItem(label: 'No-show', value: '${summary.noShowCount}'),
+      ReportKpiItem(
+        label: 'Pedidos',
+        value: '${summary.requestedCount}',
+        tooltip: 'Total de viagens pedidas no período e filtros ativos.',
+      ),
+      ReportKpiItem(
+        label: 'Concluídas',
+        value: '${summary.completedCount}',
+        tooltip: 'Viagens cujo estado final ficou concluído.',
+      ),
+      ReportKpiItem(
+        label: 'Canceladas',
+        value: '${summary.cancelledCount}',
+        tooltip: 'Viagens terminadas em cancelamento no período filtrado.',
+      ),
+      ReportKpiItem(
+        label: 'No-show',
+        value: '${summary.noShowCount}',
+        tooltip:
+            'Viagens marcadas como no-show, quando uma das partes não compareceu.',
+      ),
       ReportKpiItem(
         label: 'Km',
         value: summary.totalDistanceKm.toStringAsFixed(1),
+        tooltip:
+            'Soma da distância registada nas viagens visíveis neste panorama.',
       ),
       ReportKpiItem(
         label: 'Duração',
         value: _formatDuration(summary.totalDuration),
+        tooltip:
+            'Tempo total acumulado das viagens dentro do período e filtros ativos.',
       ),
       ReportKpiItem(
         label: 'Receita bruta',
@@ -664,6 +685,8 @@ class _AdminOperationalPanoramaTabState
           summary.grossTotalMinor,
           locale: locale,
         ),
+        tooltip:
+            'Total bruto cobrado nas viagens filtradas, antes de qualquer reconciliação adicional.',
       ),
       ReportKpiItem(
         label: 'Dívida',
@@ -671,6 +694,8 @@ class _AdminOperationalPanoramaTabState
           summary.totalDebtMinor,
           locale: locale,
         ),
+        tooltip:
+            'Montante total ainda em aberto nas viagens incluídas neste panorama.',
       ),
     ];
   }

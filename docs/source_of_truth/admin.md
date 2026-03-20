@@ -71,6 +71,7 @@
     - cabeçalho de contexto;
     - filtros estruturados;
     - faixa de KPIs;
+    - cada KPI expõe tooltip contextual para explicar o significado da métrica sem obrigar o utilizador a sair do ecrã;
     - tabela densa;
     - ações primárias `Exportar CSV` e `Exportar XLSX`;
   - exportação é sempre derivada de `filtros estruturados + workspace/mode ativos`, nunca da página atualmente visível nem de colunas escondidas;

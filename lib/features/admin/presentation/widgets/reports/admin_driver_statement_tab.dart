@@ -403,28 +403,50 @@ class AdminDriverStatementTab extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final formatter = CurrencyFormatter();
     return [
-      ReportKpiItem(label: 'Atribuídas', value: '${summary.assignedCount}'),
-      ReportKpiItem(label: 'Aceites', value: '${summary.acceptedCount}'),
-      ReportKpiItem(label: 'Concluídas', value: '${summary.completedCount}'),
+      ReportKpiItem(
+        label: 'Atribuídas',
+        value: '${summary.assignedCount}',
+        tooltip: 'Total de viagens atribuídas aos motoristas neste extrato.',
+      ),
+      ReportKpiItem(
+        label: 'Aceites',
+        value: '${summary.acceptedCount}',
+        tooltip:
+            'Viagens atribuídas que foram efetivamente aceites pelo motorista.',
+      ),
+      ReportKpiItem(
+        label: 'Concluídas',
+        value: '${summary.completedCount}',
+        tooltip: 'Viagens deste extrato que chegaram ao estado concluído.',
+      ),
       ReportKpiItem(
         label: 'Canceladas após aceitação',
         value: '${summary.cancelledAfterAcceptanceCount}',
+        tooltip:
+            'Viagens que chegaram a ser aceites e foram canceladas depois dessa aceitação.',
       ),
       ReportKpiItem(
         label: 'Km',
         value: summary.totalDistanceKm.toStringAsFixed(1),
+        tooltip:
+            'Soma da distância registada nas viagens incluídas no extrato do motorista.',
       ),
       ReportKpiItem(
         label: 'Duração',
         value: _formatDuration(summary.totalDuration),
+        tooltip: 'Tempo total acumulado das viagens incluídas neste extrato.',
       ),
       ReportKpiItem(
         label: 'Bruto',
         value: formatter.formatMinor(summary.grossTotalMinor, locale: locale),
+        tooltip:
+            'Total bruto das viagens listadas; é um valor operacional e não um payout ao motorista.',
       ),
       ReportKpiItem(
         label: 'Dívida',
         value: formatter.formatMinor(summary.totalDebtMinor, locale: locale),
+        tooltip:
+            'Montante ainda em dívida associado às viagens incluídas neste extrato.',
       ),
     ];
   }

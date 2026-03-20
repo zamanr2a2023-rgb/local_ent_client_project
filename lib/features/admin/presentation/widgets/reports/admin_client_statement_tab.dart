@@ -497,6 +497,8 @@ class _AdminClientStatementTabState
           reconciliation.openingBalance,
           locale: locale,
         ),
+        tooltip:
+            'Saldo do cliente no início do período selecionado, antes dos movimentos mostrados.',
       ),
       ReportKpiItem(
         label: 'Créditos',
@@ -504,6 +506,8 @@ class _AdminClientStatementTabState
           reconciliation.creditsTotal,
           locale: locale,
         ),
+        tooltip:
+            'Total de movimentos a favor do cliente dentro do período filtrado.',
       ),
       ReportKpiItem(
         label: 'Débitos',
@@ -511,6 +515,8 @@ class _AdminClientStatementTabState
           reconciliation.debitsTotal,
           locale: locale,
         ),
+        tooltip:
+            'Total de movimentos debitados ao cliente no período selecionado.',
       ),
       ReportKpiItem(
         label: 'Saldo final',
@@ -518,6 +524,8 @@ class _AdminClientStatementTabState
           reconciliation.closingBalance,
           locale: locale,
         ),
+        tooltip:
+            'Saldo do cliente no fim do período, após aplicar todos os movimentos filtrados.',
       ),
       ReportKpiItem(
         label: 'Dívida no fim',
@@ -525,6 +533,8 @@ class _AdminClientStatementTabState
           reconciliation.debtAtPeriodEnd,
           locale: locale,
         ),
+        tooltip:
+            'Montante em dívida que permanece em aberto no final do período selecionado.',
       ),
     ];
   }

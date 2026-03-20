@@ -47,10 +47,12 @@ class ReportKpiItem {
   const ReportKpiItem({
     required this.label,
     required this.value,
+    required this.tooltip,
   });
 
   final String label;
   final String value;
+  final String tooltip;
 }
 
 class ReportKpiStrip extends StatelessWidget {
@@ -68,27 +70,44 @@ class ReportKpiStrip extends StatelessWidget {
       runSpacing: AppSpacing.s12,
       children: items
           .map(
-            (item) => Container(
-              constraints: const BoxConstraints(minWidth: 140),
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppSpacing.s16),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.label,
-                    style: AppTypography.caption,
-                  ),
-                  const SizedBox(height: AppSpacing.s6),
-                  Text(
-                    item.value,
-                    style: AppTypography.title,
-                  ),
-                ],
+            (item) => Tooltip(
+              message: item.tooltip,
+              triggerMode: TooltipTriggerMode.tap,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 140),
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSpacing.s16),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.label,
+                            style: AppTypography.caption,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s6),
+                        Icon(
+                          Icons.info_outline,
+                          size: 16,
+                          color: AppColors.textSecondary,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.s6),
+                    Text(
+                      item.value,
+                      style: AppTypography.title,
+                    ),
+                  ],
+                ),
               ),
             ),
           )
