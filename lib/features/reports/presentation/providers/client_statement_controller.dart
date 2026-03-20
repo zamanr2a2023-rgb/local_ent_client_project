@@ -153,6 +153,7 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
       return;
     }
     state = state.copyWith(isInitialized: true);
+    await load();
   }
 
   Future<void> selectClient({
@@ -179,16 +180,14 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
       clearGeneratedAt: true,
       failure: null,
     );
+    await load();
   }
 
   Future<void> load() async {
-    if (!state.hasSelectedClient) {
-      return;
-    }
     developer.log(
       'A carregar extrato do cliente.',
       name: 'ClientStatementController',
-      error: {'clientId': state.selectedClientId},
+      error: {'clientScope': state.selectedClientId ?? 'all_clients'},
     );
     state = state.copyWith(
       isLoading: true,
@@ -202,13 +201,12 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
       failure: null,
     );
     try {
-      final clientId = state.selectedClientId!;
       final datasetFuture = _getClientStatementDataset(
         _buildQuery(),
         maxRecords: maxDatasetRecords,
       );
       final reconciliationFuture = _getClientStatementReconciliation(
-        clientId: clientId,
+        clientId: state.selectedClientId,
         periodStart: state.dateRange.start,
         periodEnd: state.dateRange.end,
       );
@@ -326,7 +324,7 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
 
   ClientStatementQuery _buildQuery() {
     return ClientStatementQuery(
-      clientId: state.selectedClientId!,
+      clientId: state.selectedClientId,
       dateRange: ReportDateRange(
         start: state.dateRange.start,
         end: state.dateRange.end,

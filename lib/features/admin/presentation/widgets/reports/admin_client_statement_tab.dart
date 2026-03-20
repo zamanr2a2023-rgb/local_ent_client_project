@@ -44,6 +44,8 @@ class _AdminClientStatementTabState
   Widget build(BuildContext context) {
     final state = ref.watch(clientStatementControllerProvider);
     final exportState = ref.watch(reportExportControllerProvider);
+    final canExport =
+        !state.isLoading && state.failure == null && state.generatedAt != null;
 
     return ListView(
       key: const PageStorageKey<String>('admin-client-statement-tab'),
@@ -82,7 +84,7 @@ class _AdminClientStatementTabState
         const SizedBox(height: AppSpacing.s16),
         ReportContextCard(
           title: 'Extrato do Cliente',
-          subtitle: state.selectedClientName ?? 'Selecione um cliente',
+          subtitle: state.selectedClientName ?? 'Todos os clientes',
           lines: _buildContextLines(context, state),
         ),
         if (!state.isDatasetComplete) ...[
@@ -96,28 +98,20 @@ class _AdminClientStatementTabState
         if (state.reconciliation != null)
           ReportKpiStrip(items: _buildKpiItems(context, state.reconciliation!)),
         const SizedBox(height: AppSpacing.s16),
-        Row(
-          children: [
-            Expanded(
-              child: Text('Movimentos', style: AppTypography.title),
-            ),
-            ReportExportActions(
-              isExporting: exportState.isExporting,
-              onExportCsv: state.hasSelectedClient
-                  ? () => _export(context, state, ReportExportFormat.csv)
-                  : null,
-              onExportXlsx: state.hasSelectedClient
-                  ? () => _export(context, state, ReportExportFormat.xlsx)
-                  : null,
-            ),
-          ],
+        ReportSectionHeader(
+          title: 'Movimentos',
+          actions: ReportExportActions(
+            isExporting: exportState.isExporting,
+            onExportCsv: canExport
+                ? () => _export(context, state, ReportExportFormat.csv)
+                : null,
+            onExportXlsx: canExport
+                ? () => _export(context, state, ReportExportFormat.xlsx)
+                : null,
+          ),
         ),
         const SizedBox(height: AppSpacing.s12),
-        if (!state.hasSelectedClient)
-          const _InfoCard(
-            message: 'Escolha um cliente para carregar o extrato.',
-          )
-        else if (state.isLoading)
+        if (state.isLoading)
           const _InfoCard(message: 'A carregar extrato do cliente...')
         else if (state.failure != null)
           _RetryCard(
@@ -325,7 +319,9 @@ class _AdminClientStatementTabState
   ReportExportDocument _buildExportDocument(ClientStatementState state) {
     return ReportExportDocument(
       title: 'Extrato do Cliente',
-      baseFileName: 'extrato-cliente',
+      baseFileName: state.hasSelectedClient
+          ? 'extrato-cliente'
+          : 'extrato-clientes',
       metadata: _buildMetadata(state),
       columns: _statementExportColumns,
       rows: state.visibleEntries
@@ -359,8 +355,9 @@ class _AdminClientStatementTabState
       ),
       ReportExportMetadataEntry(
         label: 'selectedEntity',
-        value:
-            '${state.selectedClientName ?? '-'} (${state.selectedClientId ?? '-'})',
+        value: state.hasSelectedClient
+            ? '${state.selectedClientName ?? '-'} (${state.selectedClientId ?? '-'})'
+            : 'Todos os clientes',
       ),
       ReportExportMetadataEntry(
         label: 'period',
@@ -378,9 +375,14 @@ class _AdminClientStatementTabState
       ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
       ReportExportMetadataEntry(
         label: 'filtersApplied',
-        value: state.movementFilter == ClientStatementMovementFilter.all
-            ? 'Sem filtros adicionais'
-            : state.movementFilter.name,
+        value: [
+          if (state.hasSelectedClient)
+            'clientId=${state.selectedClientId}'
+          else
+            'clientScope=all_clients',
+          if (state.movementFilter != ClientStatementMovementFilter.all)
+            'movement=${state.movementFilter.name}',
+        ].join('; '),
       ),
       ReportExportMetadataEntry(
         label: 'rowCount',
@@ -421,6 +423,7 @@ class _AdminClientStatementTabState
               const SizedBox(height: AppSpacing.s16),
               _DetailLine(label: 'Tipo', value: entry.operational.type.name),
               _DetailLine(label: 'Motivo', value: entry.operational.reason),
+              _DetailLine(label: 'Cliente', value: entry.relational.clientName),
               _DetailLine(
                 label: 'Delta',
                 value: formatter.formatMoney(
@@ -472,6 +475,7 @@ class _AdminClientStatementTabState
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat.yMMMd(locale);
     return [
+      'Âmbito: ${state.selectedClientName ?? 'Todos os clientes'}',
       'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
       'Timezone: ${_timezoneLabel(DateTime.now())}',
       'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
@@ -546,33 +550,52 @@ class _SelectedClientHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.s16),
         border: Border.all(color: AppColors.divider),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final content = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Âmbito do extrato', style: AppTypography.caption),
+              const SizedBox(height: AppSpacing.s6),
+              Text(
+                selectedClientName ?? 'Todos os clientes',
+                style: AppTypography.title,
+              ),
+            ],
+          );
+          final actions = Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              FilledButton(
+                onPressed: onChooseClient,
+                child: const Text('Filtrar cliente'),
+              ),
+              if (onClearClient != null)
+                OutlinedButton(
+                  onPressed: onClearClient,
+                  child: const Text('Todos os clientes'),
+                ),
+            ],
+          );
+          if (constraints.maxWidth < 720) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Cliente selecionado', style: AppTypography.caption),
-                const SizedBox(height: AppSpacing.s6),
-                Text(
-                  selectedClientName ?? 'Nenhum cliente selecionado',
-                  style: AppTypography.title,
-                ),
+                content,
+                const SizedBox(height: AppSpacing.s12),
+                actions,
               ],
-            ),
-          ),
-          FilledButton(
-            onPressed: onChooseClient,
-            child: const Text('Escolher cliente'),
-          ),
-          if (onClearClient != null) ...[
-            const SizedBox(width: AppSpacing.s8),
-            IconButton(
-              onPressed: onClearClient,
-              icon: const Icon(Icons.close),
-            ),
-          ],
-        ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: content),
+              const SizedBox(width: AppSpacing.s12),
+              actions,
+            ],
+          );
+        },
       ),
     );
   }
@@ -677,14 +700,19 @@ class _StatementTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return ReportHorizontalTableViewport(
+      scrollKey: const PageStorageKey<String>(
+        'admin-client-statement-table-scroll',
+      ),
+      minTableWidth: 1260,
       child: PaginatedDataTable(
+        key: const PageStorageKey<String>('admin-client-statement-table'),
         header: const Text('Extrato'),
         rowsPerPage: 10,
         columns: const [
           DataColumn(label: Text('Data')),
           DataColumn(label: Text('ID')),
+          DataColumn(label: Text('Cliente')),
           DataColumn(label: Text('Tipo')),
           DataColumn(label: Text('Motivo')),
           DataColumn(label: Text('Delta')),
@@ -728,6 +756,7 @@ class _StatementRowsDataSource extends DataTableSource {
       cells: [
         DataCell(Text(_formatDateTime(entry.operational.createdAt, locale))),
         DataCell(Text(entry.operational.entryId)),
+        DataCell(Text(entry.relational.clientName)),
         DataCell(Text(entry.operational.type.name)),
         DataCell(Text(entry.operational.reason)),
         DataCell(

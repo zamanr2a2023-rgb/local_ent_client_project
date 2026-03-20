@@ -116,6 +116,7 @@ class DriverStatementController extends StateNotifier<DriverStatementState> {
       return;
     }
     state = state.copyWith(isInitialized: true);
+    await load();
   }
 
   Future<void> selectDriver({
@@ -140,6 +141,7 @@ class DriverStatementController extends StateNotifier<DriverStatementState> {
       clearGeneratedAt: true,
       failure: null,
     );
+    await load();
   }
 
   Future<void> applyFilters({
@@ -161,13 +163,10 @@ class DriverStatementController extends StateNotifier<DriverStatementState> {
   }
 
   Future<void> load() async {
-    if (!state.hasSelectedDriver) {
-      return;
-    }
     developer.log(
       'A carregar extrato do motorista.',
       name: 'DriverStatementController',
-      error: {'driverId': state.selectedDriverId},
+      error: {'driverScope': state.selectedDriverId ?? 'all_drivers'},
     );
     state = state.copyWith(
       isLoading: true,
@@ -180,8 +179,8 @@ class DriverStatementController extends StateNotifier<DriverStatementState> {
     try {
       final page = await _getDriverStatementPage(
         DriverStatementQuery(
-          driverId: state.selectedDriverId!,
-          driverName: state.selectedDriverName ?? state.selectedDriverId!,
+          driverId: state.selectedDriverId,
+          driverName: state.selectedDriverName,
           dateRange: ReportDateRange(
             start: state.dateRange.start,
             end: state.dateRange.end,

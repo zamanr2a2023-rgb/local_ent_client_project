@@ -9,6 +9,7 @@ class DriverStatementEntry {
     required this.acceptedAt,
     required this.arrivedAt,
     required this.completedAt,
+    required this.driverName,
     required this.clientName,
     required this.vehicleName,
     required this.vehiclePlate,
@@ -27,6 +28,7 @@ class DriverStatementEntry {
   final DateTime? acceptedAt;
   final DateTime? arrivedAt;
   final DateTime? completedAt;
+  final String driverName;
   final String clientName;
   final String? vehicleName;
   final String? vehiclePlate;

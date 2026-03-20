@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
@@ -95,6 +97,46 @@ class ReportKpiStrip extends StatelessWidget {
   }
 }
 
+class ReportSectionHeader extends StatelessWidget {
+  const ReportSectionHeader({
+    required this.title,
+    required this.actions,
+    super.key,
+  });
+
+  final String title;
+  final Widget actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 720) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s12),
+              actions,
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(title, style: AppTypography.title),
+            ),
+            const SizedBox(width: AppSpacing.s12),
+            actions,
+          ],
+        );
+      },
+    );
+  }
+}
+
 class ReportExportActions extends StatelessWidget {
   const ReportExportActions({
     required this.isExporting,
@@ -124,6 +166,55 @@ class ReportExportActions extends StatelessWidget {
           label: const Text('Exportar XLSX'),
         ),
       ],
+    );
+  }
+}
+
+class ReportHorizontalTableViewport extends StatelessWidget {
+  const ReportHorizontalTableViewport({
+    required this.scrollKey,
+    required this.minTableWidth,
+    required this.child,
+    super.key,
+  });
+
+  final Key scrollKey;
+  final double minTableWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hasBoundedWidth =
+            constraints.hasBoundedWidth && constraints.maxWidth.isFinite;
+        final viewportWidth = hasBoundedWidth
+            ? constraints.maxWidth
+            : minTableWidth;
+        final tableWidth = viewportWidth > minTableWidth
+            ? viewportWidth
+            : minTableWidth;
+
+        if (!hasBoundedWidth) {
+          developer.log(
+            'Viewport sem largura finita; a usar largura mínima de fallback.',
+            name: 'ReportHorizontalTableViewport',
+            error: {'minTableWidth': minTableWidth},
+          );
+        }
+
+        return SingleChildScrollView(
+          // Do not use PageStorageKey here. PaginatedDataTable persists an int
+          // firstRowIndex in PageStorage; the horizontal scroll view would
+          // otherwise persist a double offset in the same ancestry chain.
+          key: ValueKey<Key>(scrollKey),
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: tableWidth,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

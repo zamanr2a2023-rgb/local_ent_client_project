@@ -32,6 +32,10 @@ class GetDriverStatementPage {
             acceptedAt: record.operational.acceptedAt,
             arrivedAt: record.operational.driverArrivedAt,
             completedAt: record.operational.completedAt,
+            driverName:
+                record.relational.driverName ??
+                record.relational.driverId ??
+                '—',
             clientName: record.relational.clientName,
             vehicleName: record.relational.vehicleName,
             vehiclePlate: record.relational.vehiclePlate,

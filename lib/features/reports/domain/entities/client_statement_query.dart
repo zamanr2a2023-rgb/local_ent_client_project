@@ -21,7 +21,7 @@ class ClientStatementCursor {
 
 class ClientStatementQuery {
   factory ClientStatementQuery({
-    required String clientId,
+    String? clientId,
     required ReportDateRange dateRange,
     ClientStatementMovementFilter movementFilter =
         ClientStatementMovementFilter.all,
@@ -29,7 +29,7 @@ class ClientStatementQuery {
     int pageSize = defaultPageSize,
   }) {
     return ClientStatementQuery._(
-      clientId: clientId.trim(),
+      clientId: _normalizeClientId(clientId),
       dateRange: dateRange,
       movementFilter: movementFilter,
       cursor: cursor,
@@ -49,7 +49,7 @@ class ClientStatementQuery {
   static const int maxPageSize = 100;
   static const int defaultPageSize = 20;
 
-  final String clientId;
+  final String? clientId;
   final ReportDateRange dateRange;
   final ClientStatementMovementFilter movementFilter;
   final ClientStatementCursor? cursor;
@@ -63,5 +63,13 @@ class ClientStatementQuery {
       cursor: value,
       pageSize: pageSize,
     );
+  }
+
+  static String? _normalizeClientId(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return null;
+    }
+    return trimmed;
   }
 }

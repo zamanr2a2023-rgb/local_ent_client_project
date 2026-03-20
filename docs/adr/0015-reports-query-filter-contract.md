@@ -27,8 +27,8 @@ Sem um contrato de domínio explícito, os filtros poderiam ficar implícitos no
    - `vehicleSearchText`.
 3. Introduzir contratos específicos para datasets especializados:
    - `TripExplorerQuery` para o dataset de detalhe/evidência;
-   - `ClientStatementQuery` para o ledger do cliente;
-   - `DriverStatementQuery` para o extrato operacional bruto do motorista.
+   - `ClientStatementQuery` para o ledger do cliente, com `clientId` opcional para suportar âmbito global ou cliente exato;
+   - `DriverStatementQuery` para o extrato operacional bruto do motorista, com `driverId` opcional para suportar âmbito global ou motorista exato.
 4. `TripExplorerQuery` passa a suportar filtros exatos de drill-through:
    - `exactClientId`
    - `exactDriverId`

@@ -104,34 +104,27 @@ class _AdminOperationalPanoramaTabState
           items: _buildKpiItems(context, panorama.summary),
         ),
         const SizedBox(height: AppSpacing.s16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                mode == PanoramaMode.detail
-                    ? 'Tabela analítica por viagem'
-                    : 'Vista agrupada',
-                style: AppTypography.title,
-              ),
+        ReportSectionHeader(
+          title: mode == PanoramaMode.detail
+              ? 'Tabela analítica por viagem'
+              : 'Vista agrupada',
+          actions: ReportExportActions(
+            isExporting: exportState.isExporting,
+            onExportCsv: () => _export(
+              context,
+              state: state,
+              mode: mode,
+              panorama: panorama,
+              format: ReportExportFormat.csv,
             ),
-            ReportExportActions(
-              isExporting: exportState.isExporting,
-              onExportCsv: () => _export(
-                context,
-                state: state,
-                mode: mode,
-                panorama: panorama,
-                format: ReportExportFormat.csv,
-              ),
-              onExportXlsx: () => _export(
-                context,
-                state: state,
-                mode: mode,
-                panorama: panorama,
-                format: ReportExportFormat.xlsx,
-              ),
+            onExportXlsx: () => _export(
+              context,
+              state: state,
+              mode: mode,
+              panorama: panorama,
+              format: ReportExportFormat.xlsx,
             ),
-          ],
+          ),
         ),
         const SizedBox(height: AppSpacing.s12),
         if (state.isLoading)
@@ -945,9 +938,15 @@ class _DetailTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return ReportHorizontalTableViewport(
+      scrollKey: const PageStorageKey<String>(
+        'admin-operational-panorama-detail-scroll',
+      ),
+      minTableWidth: 1320,
       child: PaginatedDataTable(
+        key: const PageStorageKey<String>(
+          'admin-operational-panorama-detail-table',
+        ),
         header: const Text('Viagens'),
         rowsPerPage: 10,
         columns: const [
@@ -986,9 +985,15 @@ class _GroupedTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return ReportHorizontalTableViewport(
+      scrollKey: PageStorageKey<String>(
+        'admin-operational-panorama-group-scroll-${mode.name}',
+      ),
+      minTableWidth: 1080,
       child: PaginatedDataTable(
+        key: PageStorageKey<String>(
+          'admin-operational-panorama-group-table-${mode.name}',
+        ),
         header: Text('Agrupamento ${mode.name}'),
         rowsPerPage: 10,
         columns: const [

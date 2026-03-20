@@ -19,6 +19,7 @@
 - Ecrã administrativo de FX com guardrails:
   - helpers inversos somente leitura (`1 EUR ≈ ... CVE`, `1 USD ≈ ... CVE`);
   - aviso não bloqueante quando configuração está em falta/inválida (renderização da app cai para EUR).
+  - metadata de “última atualização” mostra nome legível do utilizador quando a identidade é resolvível; fallback para o identificador técnico apenas quando não houver identidade disponível.
 - Gestão de contacto operacional de recuperação de password em `config/support`:
   - campo `supportPhone` definido por admin;
   - metadados `updatedAt`, `updatedBy`, `version` opcional.
@@ -145,15 +146,19 @@
     - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` linhas/grupos;
     - colunas visíveis são otimizadas para leitura; o export inclui o schema rico do modo ativo.
   - `Extrato do Cliente`:
-    - requer cliente selecionado antes de carregar resultados;
+    - arranca por defeito em modo consolidado (`todos os clientes`);
+    - seleção exata de cliente é opcional e funciona como filtro adicional do ledger;
     - mostra reconciliação completa do período: `saldo inicial`, `créditos`, `débitos`, `saldo final`, `dívida no fim do período`;
     - lista densa com movimentos do ledger base `balance_adjustments`, enriquecidos com contexto de viagem/extensão/ajuste quando houver `tripId`;
+    - a tabela visível inclui `cliente` para suportar o modo consolidado;
     - a coluna `saldo após movimento` (`runningBalanceAfter`) é visível e exportável;
     - enriquecimento de viagem no extrato usa apenas snapshot leve dos campos mostrados (`driver`, `viatura`, `pickup`, `destination`, `receipt.totalMinor`) e não depende de campos legacy não exibidos da viagem;
     - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` movimentos, nunca apenas a janela já desenhada.
   - `Extrato do Motorista`:
-    - requer motorista selecionado antes de carregar resultados;
+    - arranca por defeito em modo consolidado (`todos os motoristas`);
+    - seleção exata de motorista é opcional e funciona como filtro adicional operacional;
     - é um relatório operacional bruto por viagens atribuídas ao motorista, não um extrato de payout;
+    - a tabela visível inclui `motorista` para suportar o modo consolidado;
     - KPIs focam `assigned`, `accepted`, `completed`, cancelamentos após aceitação, taxa de aceitação, km, duração e bruto das viagens;
     - exportação `CSV`/`XLSX` inclui disclaimer explícito de que não constitui liquidação ao motorista.
   - todos os workspaces preservam estado próprio, não perdem scroll ao alternar e não fazem refresh destrutivo ao alterar filtros;

@@ -29,6 +29,8 @@ class AdminDriverStatementTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(driverStatementControllerProvider);
     final exportState = ref.watch(reportExportControllerProvider);
+    final canExport =
+        !state.isLoading && state.failure == null && state.generatedAt != null;
 
     return ListView(
       key: const PageStorageKey<String>('admin-driver-statement-tab'),
@@ -58,7 +60,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
         const SizedBox(height: AppSpacing.s16),
         ReportContextCard(
           title: 'Extrato do Motorista',
-          subtitle: state.selectedDriverName ?? 'Selecione um motorista',
+          subtitle: state.selectedDriverName ?? 'Todos os motoristas',
           lines: _buildContextLines(context, state),
         ),
         if (!state.isDatasetComplete) ...[
@@ -72,28 +74,22 @@ class AdminDriverStatementTab extends ConsumerWidget {
         if (state.summary != null)
           ReportKpiStrip(items: _buildKpiItems(context, state.summary!)),
         const SizedBox(height: AppSpacing.s16),
-        Row(
-          children: [
-            Expanded(
-              child: Text('Viagens do motorista', style: AppTypography.title),
-            ),
-            ReportExportActions(
-              isExporting: exportState.isExporting,
-              onExportCsv: state.hasSelectedDriver
-                  ? () => _export(context, ref, state, ReportExportFormat.csv)
-                  : null,
-              onExportXlsx: state.hasSelectedDriver
-                  ? () => _export(context, ref, state, ReportExportFormat.xlsx)
-                  : null,
-            ),
-          ],
+        ReportSectionHeader(
+          title: state.hasSelectedDriver
+              ? 'Viagens do motorista'
+              : 'Viagens dos motoristas',
+          actions: ReportExportActions(
+            isExporting: exportState.isExporting,
+            onExportCsv: canExport
+                ? () => _export(context, ref, state, ReportExportFormat.csv)
+                : null,
+            onExportXlsx: canExport
+                ? () => _export(context, ref, state, ReportExportFormat.xlsx)
+                : null,
+          ),
         ),
         const SizedBox(height: AppSpacing.s12),
-        if (!state.hasSelectedDriver)
-          const _InfoCard(
-            message: 'Escolha um motorista para carregar o extrato.',
-          )
-        else if (state.isLoading)
+        if (state.isLoading)
           const _InfoCard(message: 'A carregar extrato do motorista...')
         else if (state.failure != null)
           _RetryCard(
@@ -268,7 +264,9 @@ class AdminDriverStatementTab extends ConsumerWidget {
         'unknown';
     return ReportExportDocument(
       title: 'Extrato do Motorista',
-      baseFileName: 'extrato-motorista',
+      baseFileName: state.hasSelectedDriver
+          ? 'extrato-motorista'
+          : 'extrato-motoristas',
       metadata: [
         ReportExportMetadataEntry(
           label: 'reportId',
@@ -288,8 +286,9 @@ class AdminDriverStatementTab extends ConsumerWidget {
         ),
         ReportExportMetadataEntry(
           label: 'selectedEntity',
-          value:
-              '${state.selectedDriverName ?? '-'} (${state.selectedDriverId ?? '-'})',
+          value: state.hasSelectedDriver
+              ? '${state.selectedDriverName ?? '-'} (${state.selectedDriverId ?? '-'})'
+              : 'Todos os motoristas',
         ),
         ReportExportMetadataEntry(
           label: 'period',
@@ -305,9 +304,14 @@ class AdminDriverStatementTab extends ConsumerWidget {
           value: generatedAt.toIso8601String(),
         ),
         ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
-        const ReportExportMetadataEntry(
+        ReportExportMetadataEntry(
           label: 'filtersApplied',
-          value: 'Sem filtros adicionais',
+          value: [
+            if (state.hasSelectedDriver)
+              'driverId=${state.selectedDriverId}'
+            else
+              'driverScope=all_drivers',
+          ].join('; '),
         ),
         ReportExportMetadataEntry(
           label: 'rowCount',
@@ -349,6 +353,7 @@ class AdminDriverStatementTab extends ConsumerWidget {
             children: [
               Text(entry.tripId, style: AppTypography.title),
               const SizedBox(height: AppSpacing.s16),
+              _DetailLine(label: 'Motorista', value: entry.driverName),
               _DetailLine(label: 'Cliente', value: entry.clientName),
               _DetailLine(
                 label: 'Viatura',
@@ -382,10 +387,11 @@ class AdminDriverStatementTab extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat.yMMMd(locale);
     return [
+      'Âmbito: ${state.selectedDriverName ?? 'Todos os motoristas'}',
       'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
       'Timezone: ${_timezoneLabel(DateTime.now())}',
       'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
-      'Âmbito: operacional bruto por viagem',
+      'Modo: operacional bruto por viagem',
       'Estado dos dados: ${state.isDatasetComplete ? 'live completo' : 'live acima do teto de exportação'}',
     ];
   }
@@ -444,33 +450,52 @@ class _SelectedDriverHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.s16),
         border: Border.all(color: AppColors.divider),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final content = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Âmbito do extrato', style: AppTypography.caption),
+              const SizedBox(height: AppSpacing.s6),
+              Text(
+                selectedDriverName ?? 'Todos os motoristas',
+                style: AppTypography.title,
+              ),
+            ],
+          );
+          final actions = Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              FilledButton(
+                onPressed: onChooseDriver,
+                child: const Text('Filtrar motorista'),
+              ),
+              if (onClearDriver != null)
+                OutlinedButton(
+                  onPressed: onClearDriver,
+                  child: const Text('Todos os motoristas'),
+                ),
+            ],
+          );
+          if (constraints.maxWidth < 720) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Motorista selecionado', style: AppTypography.caption),
-                const SizedBox(height: AppSpacing.s6),
-                Text(
-                  selectedDriverName ?? 'Nenhum motorista selecionado',
-                  style: AppTypography.title,
-                ),
+                content,
+                const SizedBox(height: AppSpacing.s12),
+                actions,
               ],
-            ),
-          ),
-          FilledButton(
-            onPressed: onChooseDriver,
-            child: const Text('Escolher motorista'),
-          ),
-          if (onClearDriver != null) ...[
-            const SizedBox(width: AppSpacing.s8),
-            IconButton(
-              onPressed: onClearDriver,
-              icon: const Icon(Icons.close),
-            ),
-          ],
-        ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: content),
+              const SizedBox(width: AppSpacing.s12),
+              actions,
+            ],
+          );
+        },
       ),
     );
   }
@@ -525,14 +550,19 @@ class _DriverStatementTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return ReportHorizontalTableViewport(
+      scrollKey: const PageStorageKey<String>(
+        'admin-driver-statement-table-scroll',
+      ),
+      minTableWidth: 1180,
       child: PaginatedDataTable(
+        key: const PageStorageKey<String>('admin-driver-statement-table'),
         header: const Text('Extrato do motorista'),
         rowsPerPage: 10,
         columns: const [
           DataColumn(label: Text('Trip')),
           DataColumn(label: Text('Pedido')),
+          DataColumn(label: Text('Motorista')),
           DataColumn(label: Text('Cliente')),
           DataColumn(label: Text('Viatura')),
           DataColumn(label: Text('Estado')),
@@ -576,6 +606,7 @@ class _DriverRowsDataSource extends DataTableSource {
       cells: [
         DataCell(Text(entry.tripId)),
         DataCell(Text(_formatDateTime(entry.requestedAt, locale))),
+        DataCell(Text(entry.driverName)),
         DataCell(Text(entry.clientName)),
         DataCell(Text(entry.vehiclePlate ?? entry.vehicleName ?? '—')),
         DataCell(Text(_tripStatusLabel(entry.status))),
@@ -873,6 +904,11 @@ const List<ReportExportColumn> _driverExportColumns = [
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
+    key: 'driverName',
+    label: 'driverName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
     key: 'vehicleName',
     label: 'vehicleName',
     type: ReportExportCellType.text,
@@ -931,6 +967,7 @@ Map<String, Object?> _driverExportRow(DriverStatementEntry entry) {
     'acceptedAt': entry.acceptedAt?.toIso8601String(),
     'arrivedAt': entry.arrivedAt?.toIso8601String(),
     'completedAt': entry.completedAt?.toIso8601String(),
+    'driverName': entry.driverName,
     'clientName': entry.clientName,
     'vehicleName': entry.vehicleName,
     'vehiclePlate': entry.vehiclePlate,

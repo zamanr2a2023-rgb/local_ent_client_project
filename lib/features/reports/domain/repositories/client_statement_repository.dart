@@ -12,7 +12,7 @@ abstract class ClientStatementRepository {
   });
 
   Future<ClientStatementReconciliation> fetchReconciliation({
-    required String clientId,
+    required String? clientId,
     required DateTime periodStart,
     required DateTime periodEnd,
   });

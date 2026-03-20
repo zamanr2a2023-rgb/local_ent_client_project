@@ -39,7 +39,10 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
     developer.log(
       'A carregar dataset completo do extrato do cliente.',
       name: 'ClientStatementRepositoryImpl',
-      error: {'clientId': query.clientId, 'maxRecords': maxRecords},
+      error: {
+        'clientScope': query.clientId ?? 'all_clients',
+        'maxRecords': maxRecords,
+      },
     );
     final entries = <ClientStatementEntry>[];
     var cursor = query.cursor;
@@ -63,7 +66,10 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
     developer.log(
       'CRITICAL: extrato do cliente excedeu o teto local de exportação.',
       name: 'ClientStatementRepositoryImpl',
-      error: {'clientId': query.clientId, 'loadedEntries': entries.length},
+      error: {
+        'clientScope': query.clientId ?? 'all_clients',
+        'loadedEntries': entries.length,
+      },
     );
     return ClientStatementDataset(
       entries: entries.take(maxRecords).toList(growable: false),
@@ -77,16 +83,12 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
       'A carregar página do extrato do cliente.',
       name: 'ClientStatementRepositoryImpl',
       error: {
-        'clientId': query.clientId,
+        'clientScope': query.clientId ?? 'all_clients',
         'cursor': query.cursor?.documentId,
         'pageSize': query.pageSize,
         'movementFilter': query.movementFilter.name,
       },
     );
-    final client = await _fetchClientProfile(query.clientId);
-    final clientName = (client?.name.trim().isNotEmpty ?? false)
-        ? client!.name
-        : query.clientId;
     final entries = <ClientStatementEntry>[];
     final sourcePageSize = _sourcePageSize(query.pageSize);
     var currentCursor = query.cursor;
@@ -94,6 +96,7 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
     ClientStatementCursor? lastProcessedCursor = query.cursor;
     var sourcePagesFetched = 0;
     var hasMore = false;
+    final selectedClientName = await _resolveSelectedClientName(query.clientId);
 
     while (entries.length < query.pageSize &&
         sourcePagesFetched < _maxSourcePagesPerRequest) {
@@ -101,7 +104,6 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
         path: 'balance_adjustments',
         queryBuilder: (collection) {
           var firestoreQuery = collection
-              .where('clientId', isEqualTo: query.clientId)
               .where(
                 'createdAt',
                 isGreaterThanOrEqualTo: Timestamp.fromDate(
@@ -113,7 +115,14 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
                 isLessThan: Timestamp.fromDate(
                   _toExclusiveRangeEnd(query.dateRange.end),
                 ),
-              )
+              );
+          if (query.clientId != null) {
+            firestoreQuery = firestoreQuery.where(
+              'clientId',
+              isEqualTo: query.clientId,
+            );
+          }
+          firestoreQuery = firestoreQuery
               .orderBy('createdAt', descending: true)
               .orderBy(FieldPath.documentId, descending: true)
               .limit(sourcePageSize);
@@ -136,6 +145,17 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
           .map((doc) => _balanceAdjustmentMapper.fromJson(doc.data(), doc.id))
           .toList(growable: false);
       final tripsById = await _fetchTripsById(adjustments);
+      final clientNames = query.clientId == null
+          ? await _fetchUserNames(
+              adjustments
+                  .map((adjustment) => adjustment.clientId.trim())
+                  .where((id) => id.isNotEmpty)
+                  .toSet(),
+            )
+          : <String, String>{
+              if (query.clientId != null)
+                query.clientId!: selectedClientName ?? query.clientId!,
+            };
       final adminNames = await _fetchUserNames(
         adjustments
             .map((entry) => entry.adminId)
@@ -157,7 +177,7 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
           trip: adjustment.tripId == null
               ? null
               : tripsById[adjustment.tripId!],
-          clientName: clientName,
+          clientName: clientNames[adjustment.clientId] ?? adjustment.clientId,
           adminName: adminNames[adjustment.adminId],
         );
         if (!_matchesMovementFilter(entry, query.movementFilter)) {
@@ -203,24 +223,29 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
 
   @override
   Future<ClientStatementReconciliation> fetchReconciliation({
-    required String clientId,
+    required String? clientId,
     required DateTime periodStart,
     required DateTime periodEnd,
   }) async {
     developer.log(
       'A calcular reconciliação do extrato.',
       name: 'ClientStatementRepositoryImpl',
-      error: {'clientId': clientId},
+      error: {'clientScope': clientId ?? 'all_clients'},
     );
     final adjustments = await _firestoreService.getCollectionQuery(
       path: 'balance_adjustments',
       queryBuilder: (collection) {
-        return collection
-            .where('clientId', isEqualTo: clientId)
-            .where(
-              'createdAt',
-              isLessThan: Timestamp.fromDate(_toExclusiveRangeEnd(periodEnd)),
-            )
+        var firestoreQuery = collection.where(
+          'createdAt',
+          isLessThan: Timestamp.fromDate(_toExclusiveRangeEnd(periodEnd)),
+        );
+        if (clientId != null) {
+          firestoreQuery = firestoreQuery.where(
+            'clientId',
+            isEqualTo: clientId,
+          );
+        }
+        return firestoreQuery
             .orderBy('createdAt')
             .orderBy(FieldPath.documentId);
       },
@@ -230,6 +255,10 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
       developer.log(
         'CRITICAL: reconciliação do extrato acima de 500 movimentos no período acumulado.',
         name: 'ClientStatementRepositoryImpl',
+        error: {
+          'clientScope': clientId ?? 'all_clients',
+          'movementCount': adjustments.length,
+        },
       );
     }
     final currency = adjustments.isEmpty
@@ -269,6 +298,18 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
       path: 'users/$clientId',
       fromFirestore: (json) => _clientProfileMapper.fromJson(json, clientId),
     );
+  }
+
+  Future<String?> _resolveSelectedClientName(String? clientId) async {
+    if (clientId == null) {
+      return null;
+    }
+    final client = await _fetchClientProfile(clientId);
+    if (client == null) {
+      return null;
+    }
+    final name = client.name.trim();
+    return name.isEmpty ? null : name;
   }
 
   Future<Map<String, ClientStatementTripSnapshot>> _fetchTripsById(

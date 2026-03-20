@@ -7,7 +7,7 @@ class GetClientStatementReconciliation {
   final ClientStatementRepository _repository;
 
   Future<ClientStatementReconciliation> call({
-    required String clientId,
+    required String? clientId,
     required DateTime periodStart,
     required DateTime periodEnd,
   }) {
