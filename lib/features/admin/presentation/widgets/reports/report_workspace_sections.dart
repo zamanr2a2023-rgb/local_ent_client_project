@@ -70,48 +70,104 @@ class ReportKpiStrip extends StatelessWidget {
       runSpacing: AppSpacing.s12,
       children: items
           .map(
-            (item) => Tooltip(
-              message: item.tooltip,
-              triggerMode: TooltipTriggerMode.tap,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 140),
-                padding: const EdgeInsets.all(AppSpacing.s16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppSpacing.s16),
-                  border: Border.all(color: AppColors.divider),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.label,
-                            style: AppTypography.caption,
+            (item) => Container(
+              constraints: const BoxConstraints(
+                minWidth: 140,
+                maxWidth: 220,
+              ),
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.s16),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.s6,
+                    runSpacing: AppSpacing.s6,
+                    children: [
+                      Text(
+                        item.label,
+                        style: AppTypography.caption,
+                      ),
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: () => _showKpiInfoSheet(context, item),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              Icons.info_outline,
+                              size: 16,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.s6),
-                        Icon(
-                          Icons.info_outline,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.s6),
-                    Text(
-                      item.value,
-                      style: AppTypography.title,
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s6),
+                  Text(
+                    item.value,
+                    style: AppTypography.title,
+                  ),
+                ],
               ),
             ),
           )
           .toList(growable: false),
+    );
+  }
+
+  Future<void> _showKpiInfoSheet(
+    BuildContext context,
+    ReportKpiItem item,
+  ) {
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s12,
+              AppSpacing.s24,
+              AppSpacing.s24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.divider,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s16),
+                Text(item.label, style: AppTypography.title),
+                const SizedBox(height: AppSpacing.s8),
+                Text(item.value, style: AppTypography.headline),
+                const SizedBox(height: AppSpacing.s12),
+                Text(item.tooltip, style: AppTypography.body),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
