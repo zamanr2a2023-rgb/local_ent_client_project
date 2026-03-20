@@ -10,6 +10,7 @@ import '../../../trips/domain/entities/trip_payment_status.dart';
 import '../../../trips/domain/entities/trip_post_charge_extension_cycle.dart';
 import '../../../trips/domain/entities/trip_surcharge_status.dart';
 import '../../domain/entities/report_debt_filter.dart';
+import '../../domain/entities/trip_explorer_dataset.dart';
 import '../../domain/entities/trip_explorer_page.dart';
 import '../../domain/entities/trip_explorer_query.dart';
 import '../../domain/entities/trip_explorer_record.dart';
@@ -19,9 +20,56 @@ class TripExplorerRepositoryImpl implements TripExplorerRepository {
   TripExplorerRepositoryImpl(this._firestoreService);
 
   static const int _maxSourcePagesPerRequest = 10;
+  static const int _datasetPageSize = TripExplorerQuery.maxPageSize;
 
   final FirestoreService _firestoreService;
   final TripFirestoreMapper _tripMapper = const TripFirestoreMapper();
+
+  @override
+  Future<TripExplorerDataset> fetchDataset(
+    TripExplorerQuery query, {
+    required int maxRecords,
+  }) async {
+    developer.log(
+      'A carregar dataset operacional completo.',
+      name: 'TripExplorerRepositoryImpl',
+      error: {
+        'maxRecords': maxRecords,
+        'status': query.tripStatus?.name,
+        'exactClientId': query.exactClientId,
+        'exactDriverId': query.exactDriverId,
+        'exactVehicleId': query.exactVehicleId,
+      },
+    );
+    final records = <TripExplorerRecord>[];
+    var cursor = query.cursor;
+    var isComplete = true;
+
+    while (records.length < maxRecords) {
+      final page = await fetchPage(
+        query.withCursor(cursor).copyWith(pageSize: _datasetPageSize),
+      );
+      records.addAll(page.records);
+      if (!page.hasMore || page.nextCursor == null) {
+        return TripExplorerDataset(records: records, isComplete: isComplete);
+      }
+      cursor = page.nextCursor;
+      if (records.length >= maxRecords) {
+        isComplete = false;
+        break;
+      }
+    }
+
+    developer.log(
+      'CRITICAL: dataset operacional excedeu o teto local de exportação.',
+      name: 'TripExplorerRepositoryImpl',
+      error: {'loadedRecords': records.length, 'maxRecords': maxRecords},
+    );
+    return TripExplorerDataset(
+      records: records.take(maxRecords).toList(growable: false),
+      isComplete: isComplete,
+    );
+  }
 
   @override
   Future<TripExplorerPage> fetchPage(TripExplorerQuery query) async {
@@ -140,6 +188,21 @@ class TripExplorerRepositoryImpl implements TripExplorerRepository {
     TripExplorerRecord record,
     TripExplorerQuery query,
   ) {
+    final exactClientId = query.exactClientId?.trim() ?? '';
+    if (exactClientId.isNotEmpty &&
+        record.relational.clientId.trim() != exactClientId) {
+      return false;
+    }
+    final exactDriverId = query.exactDriverId?.trim() ?? '';
+    if (exactDriverId.isNotEmpty &&
+        (record.relational.driverId?.trim() ?? '') != exactDriverId) {
+      return false;
+    }
+    final exactVehicleId = query.exactVehicleId?.trim() ?? '';
+    if (exactVehicleId.isNotEmpty &&
+        (record.relational.vehicleId?.trim() ?? '') != exactVehicleId) {
+      return false;
+    }
     if (!_matchesTripFilter(
       query.clientFilterText,
       values: <String>[
@@ -203,10 +266,13 @@ class TripExplorerRepositoryImpl implements TripExplorerRepository {
         status: trip.state,
         transportType: trip.transportType,
         requestedAt: trip.timestamps.requestedAt,
+        driverAssignedAt: trip.timestamps.driverAssignedAt,
+        acceptedAt: trip.timestamps.acceptedAt,
         driverArrivedAt: trip.timestamps.arrivedAt,
         startedAt: trip.timestamps.startedAt,
         arrivedDestinationAt: trip.timestamps.arrivedDestinationAt,
         completedAt: trip.timestamps.completedAt,
+        cancelledAt: trip.timestamps.cancelledAt,
         totalDuration: totalDuration,
         waitDuration: waitDuration,
         distanceKm: _resolveDistanceKm(trip),
@@ -214,8 +280,13 @@ class TripExplorerRepositoryImpl implements TripExplorerRepository {
             trip.receipt?.hasMeteringData ?? trip.meteringSnapshot != null,
         pickupAddress: trip.pickup.address,
         destinationAddress: trip.destination.address,
+        pickupLatitude: trip.pickup.latitude,
+        pickupLongitude: trip.pickup.longitude,
+        destinationLatitude: trip.destination.latitude,
+        destinationLongitude: trip.destination.longitude,
       ),
       financial: TripExplorerFinancialBlock(
+        estimatedTotal: trip.pricingSnapshot.estimatedTotal,
         finalCost: finalCost,
         totalDebt: totalDebt,
         baseFare: _minorMoneyOrNull(trip.receipt?.baseMinor),
@@ -234,6 +305,11 @@ class TripExplorerRepositoryImpl implements TripExplorerRepository {
         paymentStatus: trip.payment.status,
         paymentPaidAt: trip.payment.paidAt,
         paymentFailedAt: trip.payment.failedAt,
+        appliedMultiplierId: trip.pricingSnapshot.appliedMultiplierId,
+        tariffId: trip.pricingSnapshot.tariffId,
+        tariffUpdatedAt: trip.pricingSnapshot.tariffUpdatedAt,
+        pricingScheduleId: trip.pricingSnapshot.pricingScheduleId,
+        specialDayId: trip.pricingSnapshot.specialDayId,
       ),
       relational: TripExplorerRelationalBlock(
         clientId: trip.participants.clientId,
@@ -264,6 +340,7 @@ class TripExplorerRepositoryImpl implements TripExplorerRepository {
         manualSurchargeReason: trip.surchargeRequest.reason,
         cancellationReason: trip.cancellationInfo?.reason,
         cancellationActor: trip.cancellationInfo?.actor.name,
+        cancellationType: trip.cancellationInfo?.type,
         hasClientRating: trip.rating != null,
       ),
     );

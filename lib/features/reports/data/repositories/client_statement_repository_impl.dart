@@ -8,13 +8,13 @@ import '../../../admin/data/mappers/balance_adjustment_firestore_mapper.dart';
 import '../../../admin/data/mappers/client_profile_firestore_mapper.dart';
 import '../../../admin/domain/entities/balance_adjustment.dart';
 import '../../../admin/domain/entities/client_profile.dart';
-import '../../../trips/data/mappers/trip_firestore_mapper.dart';
-import '../../../trips/domain/entities/trip.dart';
 import '../../domain/entities/client_statement_entry.dart';
+import '../../domain/entities/client_statement_dataset.dart';
 import '../../domain/entities/client_statement_page.dart';
 import '../../domain/entities/client_statement_query.dart';
 import '../../domain/entities/client_statement_reconciliation.dart';
 import '../../domain/repositories/client_statement_repository.dart';
+import '../models/client_statement_trip_snapshot.dart';
 
 class ClientStatementRepositoryImpl implements ClientStatementRepository {
   ClientStatementRepositoryImpl({
@@ -30,7 +30,46 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
   final FirestoreService _firestoreService;
   final BalanceAdjustmentFirestoreMapper _balanceAdjustmentMapper;
   final ClientProfileFirestoreMapper _clientProfileMapper;
-  final TripFirestoreMapper _tripMapper = const TripFirestoreMapper();
+
+  @override
+  Future<ClientStatementDataset> fetchDataset(
+    ClientStatementQuery query, {
+    required int maxRecords,
+  }) async {
+    developer.log(
+      'A carregar dataset completo do extrato do cliente.',
+      name: 'ClientStatementRepositoryImpl',
+      error: {'clientId': query.clientId, 'maxRecords': maxRecords},
+    );
+    final entries = <ClientStatementEntry>[];
+    var cursor = query.cursor;
+    var isComplete = true;
+
+    while (entries.length < maxRecords) {
+      final page = await fetchPage(
+        query.withCursor(cursor),
+      );
+      entries.addAll(page.entries);
+      if (!page.hasMore || page.nextCursor == null) {
+        return ClientStatementDataset(entries: entries, isComplete: isComplete);
+      }
+      cursor = page.nextCursor;
+      if (entries.length >= maxRecords) {
+        isComplete = false;
+        break;
+      }
+    }
+
+    developer.log(
+      'CRITICAL: extrato do cliente excedeu o teto local de exportação.',
+      name: 'ClientStatementRepositoryImpl',
+      error: {'clientId': query.clientId, 'loadedEntries': entries.length},
+    );
+    return ClientStatementDataset(
+      entries: entries.take(maxRecords).toList(growable: false),
+      isComplete: isComplete,
+    );
+  }
 
   @override
   Future<ClientStatementPage> fetchPage(ClientStatementQuery query) async {
@@ -232,7 +271,7 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
     );
   }
 
-  Future<Map<String, Trip>> _fetchTripsById(
+  Future<Map<String, ClientStatementTripSnapshot>> _fetchTripsById(
     List<BalanceAdjustment> adjustments,
   ) async {
     final tripIds = adjustments
@@ -242,18 +281,54 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
         .where((value) => value.isNotEmpty)
         .toSet();
     if (tripIds.isEmpty) {
-      return const <String, Trip>{};
+      return const <String, ClientStatementTripSnapshot>{};
     }
     final entries = await Future.wait(
       tripIds.map((tripId) async {
-        final trip = await _firestoreService.getDocument(
-          path: 'trips/$tripId',
-          fromFirestore: (json) => _tripMapper.fromJson(json, id: tripId),
-        );
-        return MapEntry<String, Trip?>(tripId, trip);
+        try {
+          // Statement enrichment must not depend on the full Trip aggregate.
+          final snapshot = await _firestoreService
+              .document('trips/$tripId')
+              .get();
+          if (!snapshot.exists) {
+            developer.log(
+              'Viagem ligada ao extrato inexistente: $tripId.',
+              name: 'ClientStatementRepositoryImpl',
+            );
+            return MapEntry<String, ClientStatementTripSnapshot?>(tripId, null);
+          }
+          final data = snapshot.data();
+          if (data == null || data.isEmpty) {
+            developer.log(
+              'Viagem ligada ao extrato sem dados utilizáveis: $tripId.',
+              name: 'ClientStatementRepositoryImpl',
+            );
+            return MapEntry<String, ClientStatementTripSnapshot?>(tripId, null);
+          }
+          return MapEntry<String, ClientStatementTripSnapshot?>(
+            tripId,
+            ClientStatementTripSnapshot.fromJson(data, id: tripId),
+          );
+        } catch (error, stackTrace) {
+          developer.log(
+            'Falha ao carregar snapshot leve da viagem ligada ao extrato: $tripId.',
+            name: 'ClientStatementRepositoryImpl',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          return MapEntry<String, ClientStatementTripSnapshot?>(tripId, null);
+        }
       }),
     );
-    return <String, Trip>{
+    final resolvedCount = entries.where((entry) => entry.value != null).length;
+    if (resolvedCount != tripIds.length) {
+      developer.log(
+        'Extrato do cliente com snapshots de viagem parciais: '
+        '$resolvedCount/${tripIds.length} resolvidos.',
+        name: 'ClientStatementRepositoryImpl',
+      );
+    }
+    return <String, ClientStatementTripSnapshot>{
       for (final entry in entries)
         if (entry.value != null) entry.key: entry.value!,
     };
@@ -289,7 +364,7 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
 
   ClientStatementEntry _mapAdjustmentToEntry({
     required BalanceAdjustment adjustment,
-    required Trip? trip,
+    required ClientStatementTripSnapshot? trip,
     required String clientName,
     required String? adminName,
   }) {
@@ -306,12 +381,7 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
     final manualAmount = type == ClientStatementEntryType.manualAdjustment
         ? adjustment.delta
         : null;
-    final tripFinalCost = trip?.receipt == null
-        ? null
-        : Money(
-            amountMinor: trip!.receipt!.totalMinor,
-            currency: CurrencyCode.eur,
-          );
+    final tripFinalCost = trip?.finalCost;
     return ClientStatementEntry(
       operational: ClientStatementOperationalBlock(
         entryId: adjustment.id,
@@ -333,12 +403,12 @@ class ClientStatementRepositoryImpl implements ClientStatementRepository {
         clientId: adjustment.clientId,
         clientName: clientName,
         tripId: adjustment.tripId,
-        driverId: trip?.participants.driverId,
-        driverName: trip?.participants.driverSummary?.displayName,
-        vehicleId: trip?.participants.vehicleId,
-        vehicleName: trip?.participants.vehicleSummary?.plate,
-        pickupAddress: trip?.pickup.address,
-        destinationAddress: trip?.destination.address,
+        driverId: trip?.driverId,
+        driverName: trip?.driverName,
+        vehicleId: trip?.vehicleId,
+        vehicleName: trip?.vehicleName,
+        pickupAddress: trip?.pickupAddress,
+        destinationAddress: trip?.destinationAddress,
         extensionCycleIndex: adjustment.cycleIndex,
       ),
       audit: ClientStatementAuditBlock(

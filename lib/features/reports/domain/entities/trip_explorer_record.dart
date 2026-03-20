@@ -1,4 +1,5 @@
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../trips/domain/entities/trip_cancellation_type.dart';
 import '../../../trips/domain/entities/trip_payment_status.dart';
 import '../../../trips/domain/entities/trip_state.dart';
 import '../../../trips/domain/entities/trip_transport_type.dart';
@@ -23,36 +24,51 @@ class TripExplorerOperationalBlock {
     required this.status,
     required this.transportType,
     required this.requestedAt,
+    required this.driverAssignedAt,
+    required this.acceptedAt,
     required this.driverArrivedAt,
     required this.startedAt,
     required this.arrivedDestinationAt,
     required this.completedAt,
+    required this.cancelledAt,
     required this.totalDuration,
     required this.waitDuration,
     required this.distanceKm,
     required this.hasMeteringData,
     required this.pickupAddress,
     required this.destinationAddress,
+    required this.pickupLatitude,
+    required this.pickupLongitude,
+    required this.destinationLatitude,
+    required this.destinationLongitude,
   });
 
   final String tripId;
   final TripState status;
   final TripTransportType transportType;
   final DateTime? requestedAt;
+  final DateTime? driverAssignedAt;
+  final DateTime? acceptedAt;
   final DateTime? driverArrivedAt;
   final DateTime? startedAt;
   final DateTime? arrivedDestinationAt;
   final DateTime? completedAt;
+  final DateTime? cancelledAt;
   final Duration totalDuration;
   final Duration waitDuration;
   final double distanceKm;
   final bool hasMeteringData;
   final String pickupAddress;
   final String destinationAddress;
+  final double pickupLatitude;
+  final double pickupLongitude;
+  final double destinationLatitude;
+  final double destinationLongitude;
 }
 
 class TripExplorerFinancialBlock {
   const TripExplorerFinancialBlock({
+    required this.estimatedTotal,
     required this.finalCost,
     required this.totalDebt,
     required this.baseFare,
@@ -68,8 +84,14 @@ class TripExplorerFinancialBlock {
     required this.paymentStatus,
     required this.paymentPaidAt,
     required this.paymentFailedAt,
+    required this.appliedMultiplierId,
+    required this.tariffId,
+    required this.tariffUpdatedAt,
+    required this.pricingScheduleId,
+    required this.specialDayId,
   });
 
+  final Money? estimatedTotal;
   final Money? finalCost;
   final Money? totalDebt;
   final Money? baseFare;
@@ -85,6 +107,11 @@ class TripExplorerFinancialBlock {
   final TripPaymentStatus paymentStatus;
   final DateTime? paymentPaidAt;
   final DateTime? paymentFailedAt;
+  final String? appliedMultiplierId;
+  final String? tariffId;
+  final DateTime? tariffUpdatedAt;
+  final String? pricingScheduleId;
+  final String? specialDayId;
 }
 
 class TripExplorerRelationalBlock {
@@ -125,6 +152,7 @@ class TripExplorerAuditBlock {
     required this.manualSurchargeReason,
     required this.cancellationReason,
     required this.cancellationActor,
+    required this.cancellationType,
     required this.hasClientRating,
   });
 
@@ -138,5 +166,6 @@ class TripExplorerAuditBlock {
   final String? manualSurchargeReason;
   final String? cancellationReason;
   final String? cancellationActor;
+  final TripCancellationType? cancellationType;
   final bool hasClientRating;
 }

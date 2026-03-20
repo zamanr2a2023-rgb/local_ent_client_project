@@ -29,6 +29,10 @@
   - `cycleIndex` identifica a cobrança de um ciclo específico de extensão pós-cobrança quando existir.
 - Tipos de movimento do extrato são derivados de `reason` + presença de `tripId` + `cycleIndex`.
 - O extrato administrativo do cliente é reconciliação de período, não snapshot arbitrário da UI.
+- O workspace `Extrato do Cliente` exige cliente selecionado e aplica apenas filtros reproduzíveis (`dateRange` + tipo de movimento).
+- A tabela e a exportação expõem `runningBalanceAfter` como coluna derivada; este valor não é persistido em Firestore.
+- A exportação do extrato usa o dataset filtrado completo até `5000` movimentos e nunca depende apenas das linhas atualmente visíveis.
+- O enriquecimento relacional do extrato usa snapshot leve da viagem ligada (`driver`, `viatura`, moradas e `receipt.totalMinor`) para evitar acoplamento ao agregado `Trip` completo.
 - Fórmula canónica de reconciliação:
   - `openingBalance`: saldo imediatamente antes do primeiro movimento do período;
   - `creditsTotal`: soma de `delta > 0`;

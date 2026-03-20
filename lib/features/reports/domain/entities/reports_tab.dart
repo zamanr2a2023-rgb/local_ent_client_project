@@ -1,5 +1,5 @@
 enum ReportsTab {
-  summary,
-  tripExplorer,
+  operationalPanorama,
   clientStatement,
+  driverStatement,
 }

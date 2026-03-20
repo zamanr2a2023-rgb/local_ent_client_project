@@ -15,6 +15,9 @@ class TripExplorerCursor {
 class TripExplorerQuery {
   factory TripExplorerQuery({
     required ReportDateRange dateRange,
+    String? exactClientId,
+    String? exactDriverId,
+    String? exactVehicleId,
     String? clientFilterText,
     String? driverFilterText,
     String? vehicleFilterText,
@@ -25,6 +28,9 @@ class TripExplorerQuery {
   }) {
     return TripExplorerQuery._(
       dateRange: dateRange,
+      exactClientId: exactClientId?.trim(),
+      exactDriverId: exactDriverId?.trim(),
+      exactVehicleId: exactVehicleId?.trim(),
       clientFilterText: clientFilterText?.trim() ?? '',
       driverFilterText: driverFilterText?.trim() ?? '',
       vehicleFilterText: vehicleFilterText?.trim() ?? '',
@@ -37,6 +43,9 @@ class TripExplorerQuery {
 
   const TripExplorerQuery._({
     required this.dateRange,
+    required this.exactClientId,
+    required this.exactDriverId,
+    required this.exactVehicleId,
     required this.clientFilterText,
     required this.driverFilterText,
     required this.vehicleFilterText,
@@ -51,6 +60,9 @@ class TripExplorerQuery {
   static const int defaultPageSize = 20;
 
   final ReportDateRange dateRange;
+  final String? exactClientId;
+  final String? exactDriverId;
+  final String? exactVehicleId;
   final String clientFilterText;
   final String driverFilterText;
   final String vehicleFilterText;
@@ -61,6 +73,12 @@ class TripExplorerQuery {
 
   TripExplorerQuery copyWith({
     ReportDateRange? dateRange,
+    String? exactClientId,
+    bool clearExactClientId = false,
+    String? exactDriverId,
+    bool clearExactDriverId = false,
+    String? exactVehicleId,
+    bool clearExactVehicleId = false,
     String? clientFilterText,
     String? driverFilterText,
     String? vehicleFilterText,
@@ -73,6 +91,15 @@ class TripExplorerQuery {
   }) {
     return TripExplorerQuery(
       dateRange: dateRange ?? this.dateRange,
+      exactClientId: clearExactClientId
+          ? null
+          : exactClientId ?? this.exactClientId,
+      exactDriverId: clearExactDriverId
+          ? null
+          : exactDriverId ?? this.exactDriverId,
+      exactVehicleId: clearExactVehicleId
+          ? null
+          : exactVehicleId ?? this.exactVehicleId,
       clientFilterText: clientFilterText ?? this.clientFilterText,
       driverFilterText: driverFilterText ?? this.driverFilterText,
       vehicleFilterText: vehicleFilterText ?? this.vehicleFilterText,
@@ -86,6 +113,9 @@ class TripExplorerQuery {
   TripExplorerQuery withCursor(TripExplorerCursor? value) {
     return TripExplorerQuery(
       dateRange: dateRange,
+      exactClientId: exactClientId,
+      exactDriverId: exactDriverId,
+      exactVehicleId: exactVehicleId,
       clientFilterText: clientFilterText,
       driverFilterText: driverFilterText,
       vehicleFilterText: vehicleFilterText,

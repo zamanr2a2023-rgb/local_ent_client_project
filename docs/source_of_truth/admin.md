@@ -38,8 +38,9 @@
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
 - Consulta de auditoria e exportação de relatórios.
-  - Em Android/iOS, `Exportar CSV` abre a share sheet nativa do sistema.
-  - Em plataformas sem partilha nativa de ficheiros, o fallback é preview/cópia manual do CSV.
+  - `Relatórios` exporta `CSV` e `XLSX`.
+  - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
+  - Em web/desktop, a exportação grava/download o ficheiro diretamente via `FileSaver`.
 - Configuração de permissões por manager:
   - ecrã dedicado `Permissões de managers` no home admin;
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
@@ -53,15 +54,43 @@
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
 - Relatórios operacionais em shell única `/admin/reports`:
-  - tabs lazy `Resumo`, `Explorador de Viagens` e `Extrato do Cliente`;
-  - `Resumo` e `Explorador` disponíveis para `admin` e `manager` com permissão `vr`;
+  - workspaces canónicos:
+    - `Panorama Operacional`
+    - `Extrato do Cliente`
+    - `Extrato do Motorista`
+  - `Panorama Operacional` e `Extrato do Motorista` disponíveis para `admin` e `manager` com permissão `vr`;
   - `Extrato do Cliente` restrito a `admin`;
-  - `Explorador` e `Extrato` usam paginação explícita por cursor e preservam scroll, filtros e resultados já carregados por tab;
-  - pesquisa global do topo é `debounced` e não invalida a tab inteira a cada tecla;
-  - Fase 1 usa filtros estruturados na query fonte e pesquisa global apenas como pós-filtragem local sobre resultados já carregados;
-  - cartões relacionais da Fase 1 são sempre rotulados como `Relações nos resultados carregados`;
-  - `Exportar resultados carregados` em `Explorador` e `Extrato` exporta apenas a janela já carregada no ecrã;
-  - roadmap Fase 2: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics, reconciliação histórica e exports completos.
+  - `Panorama Operacional` expõe modos first-class:
+    - `Detalhe`
+    - `Por Cliente`
+    - `Por Motorista`
+    - `Por Viatura`
+    - `Por Período`
+  - todos os workspaces seguem o mesmo padrão:
+    - cabeçalho de contexto;
+    - filtros estruturados;
+    - faixa de KPIs;
+    - tabela densa;
+    - ações primárias `Exportar CSV` e `Exportar XLSX`;
+  - exportação é sempre derivada de `filtros estruturados + workspace/mode ativos`, nunca da página atualmente visível nem de colunas escondidas;
+  - a exportação tenta carregar o dataset filtrado completo até ao teto de `5000` linhas;
+  - acima desse teto, a app bloqueia a exportação e pede para refinar os filtros; nunca emite ficheiro parcial como se fosse completo;
+  - exports incluem proveniência explícita:
+    - `reportId`
+    - `schemaVersion`
+    - `workspace`
+    - `mode`
+    - `selectedEntity`
+    - `period`
+    - `timezone`
+    - `generatedAt`
+    - `generatedBy`
+    - `filtersApplied`
+    - `rowCount`
+    - `sourceState`
+    - `disclaimer`
+  - `Panorama Operacional` suporta drill-through de modos agrupados para `Detalhe`, pré-preenchendo o filtro exato da entidade e mantendo o período;
+  - roadmap Fase 2 mantém-se: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics e reconciliação histórica de maior escala.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
   - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
   - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
@@ -108,25 +137,28 @@
   - se os filtros levarem a zero resultados, o cabeçalho e a `FilterBar` mantêm-se visíveis;
   - o empty state filtrado expõe `Repor filtros` e `Ajustar filtros`.
 - Relatórios (`admin_reports_screen`):
-  - `Resumo`:
-    - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`), pesquisa global e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
-    - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por cliente/motorista/viatura);
-    - mantém exportação CSV completa do resultado agregado filtrado.
-  - `Explorador de Viagens`:
-    - lista crua paginada com blocos operacional, financeiro, relacional e auditoria;
-    - filtros estruturados fonte: `dateRange`, `clientId/client text`, `driverId/driver text`, `vehicleId/vehicle text`, `tripStatus`, `debtFilter`;
-    - pesquisa global do topo é `debounced` (`350ms`) e aplicada localmente apenas aos resultados já carregados;
-    - cartões relacionais da Fase 1 mostram apenas relações derivadas dos resultados já carregados;
-    - exportação visível como `Exportar resultados carregados`, com nota explícita de export parcial.
+  - `Panorama Operacional`:
+    - alternador de modo com `Detalhe`, `Cliente`, `Motorista`, `Viatura` e `Período`;
+    - filtros estruturados fonte: `dateRange`, `debtFilter`, `tripStatus`, texto contextual por `cliente`, `motorista` e `viatura`, além de filtros exatos internos usados no drill-through;
+    - `Detalhe` mostra a tabela analítica por viagem e sheet de detalhe com blocos operacional, financeiro e auditoria;
+    - modos agrupados mostram visão consolidada e tocar numa linha reabre `Detalhe` já filtrado para a entidade/período;
+    - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` linhas/grupos;
+    - colunas visíveis são otimizadas para leitura; o export inclui o schema rico do modo ativo.
   - `Extrato do Cliente`:
     - requer cliente selecionado antes de carregar resultados;
     - mostra reconciliação completa do período: `saldo inicial`, `créditos`, `débitos`, `saldo final`, `dívida no fim do período`;
-    - lista paginada com movimentos do ledger base `balance_adjustments`, enriquecidos com contexto de viagem/extensão/ajuste quando houver `tripId`;
-    - pesquisa global do topo é `debounced` (`350ms`) e aplicada apenas aos movimentos já carregados;
-    - exportação visível como `Exportar resultados carregados`, com nota explícita de export parcial.
-  - todas as tabs preservam estado próprio, não perdem scroll ao alternar e não fazem refresh destrutivo ao escrever na pesquisa;
-  - cabeçalho, filtros e resultados participam no mesmo scroll vertical de cada tab;
-  - exportação CSV usa share sheet nativa em mobile e diálogo de fallback em web/desktop;
+    - lista densa com movimentos do ledger base `balance_adjustments`, enriquecidos com contexto de viagem/extensão/ajuste quando houver `tripId`;
+    - a coluna `saldo após movimento` (`runningBalanceAfter`) é visível e exportável;
+    - enriquecimento de viagem no extrato usa apenas snapshot leve dos campos mostrados (`driver`, `viatura`, `pickup`, `destination`, `receipt.totalMinor`) e não depende de campos legacy não exibidos da viagem;
+    - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` movimentos, nunca apenas a janela já desenhada.
+  - `Extrato do Motorista`:
+    - requer motorista selecionado antes de carregar resultados;
+    - é um relatório operacional bruto por viagens atribuídas ao motorista, não um extrato de payout;
+    - KPIs focam `assigned`, `accepted`, `completed`, cancelamentos após aceitação, taxa de aceitação, km, duração e bruto das viagens;
+    - exportação `CSV`/`XLSX` inclui disclaimer explícito de que não constitui liquidação ao motorista.
+  - todos os workspaces preservam estado próprio, não perdem scroll ao alternar e não fazem refresh destrutivo ao alterar filtros;
+  - cabeçalho, filtros e resultados participam no mesmo scroll vertical do workspace;
+  - exportação CSV/XLSX usa share sheet nativa em mobile e gravação/download direta em web/desktop;
   - período mantém-se obrigatório para consulta.
 - Auditoria (`admin_audit_screen`):
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);

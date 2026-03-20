@@ -1,50 +1,57 @@
-# ADR 0033: Relatórios com tabs lazy, contratos ricos e roadmap para read model dedicado
+# ADR 0033: Workspace de relatórios export-first e roadmap para read model dedicado
 
 ## Estado
 Aceite
 
 ## Contexto
-- A área `/admin/reports` precisava de responder melhor a consultas operacionais cruzadas:
-  - com que motoristas um cliente viajou;
-  - que carros um motorista conduziu;
-  - onde um carro andou e com quem;
-  - extrato completo do cliente com reconciliação do período.
-- Uma solução baseada em full-scan e pesquisa relacional em memória sobre todo o histórico degradaria precisamente na área que precisa de mais poder e escala.
-- Ao mesmo tempo, a app ainda não tem read model dedicado nem infra de reporting externo pronta para substituir o Firestore operacional.
+- A versão anterior de `/admin/reports` misturava três conceitos diferentes:
+  - resumo agregado;
+  - explorador de viagens com export parcial dos resultados já carregados;
+  - extrato de cliente também dependente da janela carregada.
+- O objetivo operacional real evoluiu para um workspace onde o admin consegue:
+  - explorar o dataset com filtros reproduzíveis;
+  - alternar entre lentes `cliente`, `motorista`, `viatura` e `período`;
+  - exportar um ficheiro defensável com metadados de proveniência.
+- Continuamos sem read model dedicado externo; nesta fase o Firestore operacional mantém-se como fonte.
 
 ## Decisão
-- Manter uma shell única `/admin/reports` com três tabs:
-  - `Resumo`
-  - `Explorador de Viagens`
+- Manter uma shell única `/admin/reports` com três workspaces:
+  - `Panorama Operacional`
   - `Extrato do Cliente`
-- Cada tab carrega lazy na primeira abertura e preserva estado próprio:
-  - filtros estruturados
-  - texto de pesquisa
-  - cursor
-  - resultados carregados
-  - scroll
-- `Explorador` e `Extrato` são paginados explicitamente por cursor.
-- Fase 1:
-  - queries fonte usam apenas filtros estruturados sobre o Firestore operacional;
-  - pesquisa global é `debounced` e aplicada apenas como pós-filtragem local sobre datasets já carregados;
-  - cartões relacionais são explicitamente `baseados nos resultados carregados`;
-  - export em `Explorador` e `Extrato` é explicitamente parcial: só inclui resultados já carregados.
-- Fase 1 usa contratos de apresentação ricos e estáveis:
-  - `TripExplorerRecord` com blocos `operational`, `financial`, `relational`, `audit`;
-  - `ClientStatementEntry` com blocos `operational`, `financial`, `relational`, `audit`;
-  - `ClientStatementReconciliation` para o topo do extrato.
-- Fase 2:
-  - Algolia para pesquisa textual/facetada e relações globais reais do explorador;
-  - BigQuery para fact tables de viagens, ciclos de extensão, ledger do cliente e exports completos.
-- Os widgets não dependem da shape Firestore; dependem apenas dos contratos de apresentação e de repositórios trocáveis.
+  - `Extrato do Motorista`
+- `Panorama Operacional` passa a ser o ponto de entrada analítico e contém cinco modos first-class:
+  - `Detalhe`
+  - `Por Cliente`
+  - `Por Motorista`
+  - `Por Viatura`
+  - `Por Período`
+- O source of truth da exportação passa a ser `workspace/mode + filtros estruturados`, nunca a página carregada ou as colunas visíveis.
+- O workspace usa contratos ricos e estáveis:
+  - `TripExplorerRecord` como dataset de evidência;
+  - `OperationalReportSummary` e `OperationalReportGroupRow` para a camada agrupada;
+  - `ClientStatementEntry` e `ClientStatementReconciliation` para o extrato do cliente;
+  - `DriverStatementEntry` e `DriverStatementSummary` para o extrato do motorista.
+- Exportação é format-agnostic:
+  - builders de dataset por workspace/mode;
+  - serializers `CSV` e `XLSX`;
+  - serviço de ficheiro injetado para share/download.
+- Cada export carrega metadados de proveniência (`reportId`, `schemaVersion`, `workspace`, `mode`, `selectedEntity`, `period`, `timezone`, `generatedAt`, `generatedBy`, `filtersApplied`, `rowCount`, `sourceState`, `disclaimer`).
+- O dataset exportável fica limitado a `5000` linhas/grupos por operação; acima disso, o UI bloqueia a exportação e pede refinamento de filtros.
+- Drill-through:
+  - qualquer linha agrupada em `Panorama Operacional` reabre `Detalhe` com o filtro exato da entidade e o mesmo período.
+- Roadmap Fase 2 mantém:
+  - Algolia para pesquisa textual/facetada global;
+  - BigQuery/read models para analytics extensos, reconciliação histórica pesada e exports acima do teto atual.
 
 ## Consequências
-- A Fase 1 entrega valor operacional sem full-scan destrutivo do histórico.
-- A pesquisa global da Fase 1 não promete cobertura histórica completa; cobre apenas resultados já carregados da query estruturada atual.
-- `Resumo` mantém export agregado completo.
-- `Explorador` e `Extrato` mostram labeling explícito de export parcial na Fase 1.
-- Cartões relacionais da Fase 1 não podem ser apresentados como verdade global.
-- A transição para Algolia/BigQuery na Fase 2 não exige redesenhar a UI nem quebrar os contratos de apresentação.
+- O reporting fica alinhado com o objetivo de exploração + export reproduzível sem depender de paginação visível.
+- `Viatura` continua first-class dentro do workspace, sem exigir um quarto ecrã dedicado.
+- O custo/latência de export continua bounded pelo teto de `5000` linhas.
+- A app passa a distinguir melhor:
+  - relatório operacional;
+  - extrato de cliente;
+  - extrato operacional bruto de motorista.
+- A transição futura para Algolia/BigQuery/read models continua possível sem redesenhar a UI nem quebrar os contratos de apresentação.
 
 ## Read model mínimo da Fase 2
 - Algolia:
@@ -61,5 +68,7 @@ Aceite
 ## Alternativas rejeitadas
 - Full-scan do histórico Firestore com pesquisa e relações calculadas integralmente em memória.
   - Rejeitado por custo, latência, limites de query e degradação previsível da UX.
-- Criar desde já uma stack completa de reporting externo antes de entregar Fase 1.
+- Manter exportação parcial baseada apenas em “resultados carregados”.
+  - Rejeitado por produzir ficheiros não reproduzíveis e fracos para reconciliação/suporte.
+- Criar desde já uma stack completa de reporting externo antes de entregar esta fase.
   - Rejeitado por aumentar demasiado o escopo e atrasar o ganho operacional imediato.

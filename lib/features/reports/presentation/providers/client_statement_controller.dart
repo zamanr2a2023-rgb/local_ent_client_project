@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/providers/reports_domain_providers.dart';
+import '../../domain/entities/client_statement_dataset.dart';
 import '../../domain/entities/client_statement_entry.dart';
-import '../../domain/entities/client_statement_page.dart';
 import '../../domain/entities/client_statement_query.dart';
 import '../../domain/entities/client_statement_reconciliation.dart';
 import '../../domain/entities/report_date_range.dart';
-import '../../domain/usecases/get_client_statement_page.dart';
+import '../../domain/usecases/get_client_statement_dataset.dart';
 import '../../domain/usecases/get_client_statement_reconciliation.dart';
 
 enum ClientStatementFailure {
@@ -31,6 +31,8 @@ class ClientStatementState {
     required this.loadedEntries,
     required this.visibleEntries,
     required this.reconciliation,
+    required this.isDatasetComplete,
+    required this.generatedAt,
     required this.failure,
   });
 
@@ -51,6 +53,8 @@ class ClientStatementState {
       loadedEntries: const <ClientStatementEntry>[],
       visibleEntries: const <ClientStatementEntry>[],
       reconciliation: null,
+      isDatasetComplete: true,
+      generatedAt: null,
       failure: null,
     );
   }
@@ -67,6 +71,8 @@ class ClientStatementState {
   final List<ClientStatementEntry> loadedEntries;
   final List<ClientStatementEntry> visibleEntries;
   final ClientStatementReconciliation? reconciliation;
+  final bool isDatasetComplete;
+  final DateTime? generatedAt;
   final ClientStatementFailure? failure;
 
   bool get hasSelectedClient =>
@@ -97,6 +103,9 @@ class ClientStatementState {
     List<ClientStatementEntry>? visibleEntries,
     ClientStatementReconciliation? reconciliation,
     bool clearReconciliation = false,
+    bool? isDatasetComplete,
+    DateTime? generatedAt,
+    bool clearGeneratedAt = false,
     ClientStatementFailure? failure,
   }) {
     return ClientStatementState(
@@ -118,6 +127,8 @@ class ClientStatementState {
       reconciliation: clearReconciliation
           ? null
           : reconciliation ?? this.reconciliation,
+      isDatasetComplete: isDatasetComplete ?? this.isDatasetComplete,
+      generatedAt: clearGeneratedAt ? null : generatedAt ?? this.generatedAt,
       failure: failure,
     );
   }
@@ -125,17 +136,17 @@ class ClientStatementState {
 
 class ClientStatementController extends StateNotifier<ClientStatementState> {
   ClientStatementController(
-    this._getClientStatementPage,
+    this._getClientStatementDataset,
     this._getClientStatementReconciliation,
   ) : super(ClientStatementState.initial());
 
+  static const int maxDatasetRecords = 5000;
   static const Duration _searchDebounceDuration = Duration(milliseconds: 350);
 
-  final GetClientStatementPage _getClientStatementPage;
+  final GetClientStatementDataset _getClientStatementDataset;
   final GetClientStatementReconciliation _getClientStatementReconciliation;
 
   Timer? _searchDebounce;
-  ClientStatementCursor? _nextCursor;
 
   Future<void> initialize() async {
     if (state.isInitialized) {
@@ -164,9 +175,10 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
       visibleEntries: const <ClientStatementEntry>[],
       hasMore: false,
       clearReconciliation: true,
+      isDatasetComplete: true,
+      clearGeneratedAt: true,
       failure: null,
     );
-    _nextCursor = null;
   }
 
   Future<void> load() async {
@@ -185,26 +197,36 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
       loadedEntries: const <ClientStatementEntry>[],
       visibleEntries: const <ClientStatementEntry>[],
       clearReconciliation: true,
+      isDatasetComplete: true,
+      clearGeneratedAt: true,
       failure: null,
     );
-    _nextCursor = null;
     try {
       final clientId = state.selectedClientId!;
-      final pageFuture = _getClientStatementPage(_buildQuery());
+      final datasetFuture = _getClientStatementDataset(
+        _buildQuery(),
+        maxRecords: maxDatasetRecords,
+      );
       final reconciliationFuture = _getClientStatementReconciliation(
         clientId: clientId,
         periodStart: state.dateRange.start,
         periodEnd: state.dateRange.end,
       );
       final results = await Future.wait<Object>([
-        pageFuture,
+        datasetFuture,
         reconciliationFuture,
       ]);
-      _consumePage(
-        results[0] as ClientStatementPage,
-        reconciliation: results[1] as ClientStatementReconciliation,
-        replaceEntries: true,
+      final dataset = results[0] as ClientStatementDataset;
+      state = state.copyWith(
+        isLoading: false,
         isLoadingMore: false,
+        hasMore: false,
+        loadedEntries: dataset.entries,
+        visibleEntries: dataset.entries,
+        reconciliation: results[1] as ClientStatementReconciliation,
+        isDatasetComplete: dataset.isComplete,
+        generatedAt: DateTime.now(),
+        failure: null,
       );
     } catch (error, stackTrace) {
       developer.log(
@@ -223,37 +245,10 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
   }
 
   Future<void> loadMore() async {
-    if (state.isLoading || state.isLoadingMore || !state.hasMore) {
-      return;
-    }
-    final cursor = _nextCursor;
-    if (cursor == null || !state.hasSelectedClient) {
-      state = state.copyWith(hasMore: false);
-      return;
-    }
     developer.log(
-      'A carregar mais movimentos do extrato.',
+      'loadMore ignorado: o extrato do cliente usa dataset local completo.',
       name: 'ClientStatementController',
-      error: {'cursor': cursor.documentId},
     );
-    state = state.copyWith(isLoadingMore: true, failure: null);
-    try {
-      final page = await _getClientStatementPage(_buildQuery(cursor: cursor));
-      _consumePage(
-        page,
-        reconciliation: state.reconciliation,
-        replaceEntries: false,
-        isLoadingMore: false,
-      );
-    } catch (error, stackTrace) {
-      developer.log(
-        'Falha ao carregar mais movimentos do extrato.',
-        name: 'ClientStatementController',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      state = state.copyWith(isLoadingMore: false);
-    }
   }
 
   void updateSearchText(String value) {
@@ -299,27 +294,6 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
     super.dispose();
   }
 
-  void _consumePage(
-    ClientStatementPage page, {
-    required ClientStatementReconciliation? reconciliation,
-    required bool replaceEntries,
-    required bool isLoadingMore,
-  }) {
-    _nextCursor = page.nextCursor;
-    final loadedEntries = replaceEntries
-        ? page.entries
-        : <ClientStatementEntry>[...state.loadedEntries, ...page.entries];
-    state = state.copyWith(
-      isLoading: false,
-      isLoadingMore: isLoadingMore,
-      hasMore: page.hasMore,
-      loadedEntries: loadedEntries,
-      reconciliation: reconciliation,
-      failure: null,
-    );
-    _applyLocalSearch();
-  }
-
   void _applyLocalSearch() {
     final normalizedSearch = _normalize(state.searchText);
     final visibleEntries = normalizedSearch.isEmpty
@@ -350,7 +324,7 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
     state = state.copyWith(visibleEntries: visibleEntries);
   }
 
-  ClientStatementQuery _buildQuery({ClientStatementCursor? cursor}) {
+  ClientStatementQuery _buildQuery() {
     return ClientStatementQuery(
       clientId: state.selectedClientId!,
       dateRange: ReportDateRange(
@@ -358,7 +332,7 @@ class ClientStatementController extends StateNotifier<ClientStatementState> {
         end: state.dateRange.end,
       ),
       movementFilter: state.movementFilter,
-      cursor: cursor,
+      pageSize: ClientStatementQuery.maxPageSize,
     );
   }
 
@@ -375,7 +349,7 @@ final clientStatementControllerProvider =
       ref,
     ) {
       return ClientStatementController(
-        ref.watch(getClientStatementPageProvider),
+        ref.watch(getClientStatementDatasetProvider),
         ref.watch(getClientStatementReconciliationProvider),
       );
     });

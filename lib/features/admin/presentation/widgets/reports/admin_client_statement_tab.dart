@@ -1,30 +1,26 @@
-import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../app/theme/app_spacing.dart';
 import '../../../../../app/theme/app_typography.dart';
-import '../../../../../app/ui/components/list_filters/filter_bar.dart';
-import '../../../../../app/ui/components/list_filters/filter_results_empty_state.dart';
-import '../../../../../app/ui/components/list_filters/filters_bottom_sheet.dart';
 import '../../../../../core/domain/entities/share_anchor_bounds.dart';
 import '../../../../../core/domain/value_objects/money.dart';
 import '../../../../../core/services/currency_formatter.dart';
-import '../../../../../l10n/app_localizations.dart';
-import '../../../../admin/presentation/providers/admin_client_balances_provider.dart';
-import '../../../../reports/application/providers/reports_domain_providers.dart';
-import '../../../../reports/domain/entities/client_statement_entry.dart';
-import '../../../../reports/domain/entities/client_statement_reconciliation.dart';
-import '../../../../reports/domain/entities/client_statement_query.dart';
-import '../../../../reports/domain/entities/report_csv_share_outcome.dart';
-import '../../../../reports/presentation/providers/client_statement_controller.dart';
+import '../../../../../features/auth/application/providers/auth_domain_providers.dart';
+import '../../../../../features/reports/domain/entities/client_statement_entry.dart';
+import '../../../../../features/reports/domain/entities/client_statement_query.dart';
+import '../../../../../features/reports/domain/entities/client_statement_reconciliation.dart';
+import '../../../../../features/reports/domain/entities/report_export_document.dart';
+import '../../../../../features/reports/domain/entities/report_export_format.dart';
+import '../../../../../features/reports/presentation/providers/client_statement_controller.dart';
+import '../../../../../features/reports/presentation/providers/report_export_controller.dart';
+import '../../providers/admin_client_balances_provider.dart';
 import '../../../domain/entities/client_balance_summary.dart';
-
-import 'reports_pagination_footer.dart';
+import 'report_workspace_sections.dart';
 
 class AdminClientStatementTab extends ConsumerStatefulWidget {
   const AdminClientStatementTab({super.key});
@@ -46,9 +42,8 @@ class _AdminClientStatementTabState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(clientStatementControllerProvider);
-    final controller = ref.read(clientStatementControllerProvider.notifier);
+    final exportState = ref.watch(reportExportControllerProvider);
 
     return ListView(
       key: const PageStorageKey<String>('admin-client-statement-tab'),
@@ -63,100 +58,80 @@ class _AdminClientStatementTabState
           selectedClientName: state.selectedClientName,
           onChooseClient: () => _openClientPicker(context),
           onClearClient: state.hasSelectedClient
-              ? controller.clearSelectedClient
+              ? () => ref
+                    .read(clientStatementControllerProvider.notifier)
+                    .clearSelectedClient()
               : null,
         ),
         const SizedBox(height: AppSpacing.s16),
-        _StatementTopFiltersBar(
+        _StatementFiltersCard(
           state: state,
-          onSearchChanged: controller.updateSearchText,
-          onScopeChipSelected: (value) {
-            final movementFilter = switch (value) {
-              'credit' => ClientStatementMovementFilter.credit,
-              'debit' => ClientStatementMovementFilter.debit,
-              'manual' => ClientStatementMovementFilter.manualAdjustment,
-              _ => ClientStatementMovementFilter.all,
-            };
-            unawaited(
-              controller.applyFilters(
-                dateRange: state.dateRange,
-                movementFilter: movementFilter,
-              ),
-            );
+          onMovementFilterChanged: (filter) {
+            ref
+                .read(clientStatementControllerProvider.notifier)
+                .applyFilters(
+                  dateRange: state.dateRange,
+                  movementFilter: filter,
+                );
           },
-          onResetFilters: controller.resetFilters,
-          onOpenAdvancedFilters: () =>
-              _openAdvancedFiltersSheet(context, state),
+          onOpenAdvancedFilters: () => _openFiltersSheet(context, state),
+          onReset: () => ref
+              .read(clientStatementControllerProvider.notifier)
+              .resetFilters(),
         ),
-        const SizedBox(height: AppSpacing.s24),
+        const SizedBox(height: AppSpacing.s16),
+        ReportContextCard(
+          title: 'Extrato do Cliente',
+          subtitle: state.selectedClientName ?? 'Selecione um cliente',
+          lines: _buildContextLines(context, state),
+        ),
+        if (!state.isDatasetComplete) ...[
+          const SizedBox(height: AppSpacing.s12),
+          const _WarningCard(
+            message:
+                'O extrato ultrapassa 5000 movimentos. Refine os filtros antes de exportar.',
+          ),
+        ],
+        const SizedBox(height: AppSpacing.s16),
+        if (state.reconciliation != null)
+          ReportKpiStrip(items: _buildKpiItems(context, state.reconciliation!)),
+        const SizedBox(height: AppSpacing.s16),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
-                l10n.adminReportsClientStatementResultsTitle,
-                style: AppTypography.title,
-              ),
+              child: Text('Movimentos', style: AppTypography.title),
             ),
-            TextButton.icon(
-              onPressed: state.visibleEntries.isEmpty
-                  ? null
-                  : () => _exportLoadedResults(context, state.visibleEntries),
-              icon: const Icon(Icons.download),
-              label: Text(l10n.adminReportsExportLoadedAction),
+            ReportExportActions(
+              isExporting: exportState.isExporting,
+              onExportCsv: state.hasSelectedClient
+                  ? () => _export(context, state, ReportExportFormat.csv)
+                  : null,
+              onExportXlsx: state.hasSelectedClient
+                  ? () => _export(context, state, ReportExportFormat.xlsx)
+                  : null,
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.s4),
-        Text(
-          l10n.adminReportsLoadedResultsExportNote,
-          style: AppTypography.caption,
-        ),
-        const SizedBox(height: AppSpacing.s16),
+        const SizedBox(height: AppSpacing.s12),
         if (!state.hasSelectedClient)
-          _EmptyState(
-            title: l10n.adminReportsClientStatementSelectClientTitle,
-            description:
-                l10n.adminReportsClientStatementSelectClientDescription,
+          const _InfoCard(
+            message: 'Escolha um cliente para carregar o extrato.',
           )
-        else ...[
-          if (state.reconciliation != null)
-            _ReconciliationCard(reconciliation: state.reconciliation!),
-          const SizedBox(height: AppSpacing.s16),
-          if (state.isLoading)
-            _LoadingState(message: l10n.adminReportsLoadingMessage)
-          else if (state.failure != null)
-            _ErrorState(
-              title: l10n.adminReportsClientStatementErrorTitle,
-              actionLabel: l10n.adminReportsErrorAction,
-              onRetry: controller.load,
-            )
-          else if (state.visibleEntries.isEmpty)
-            state.hasActiveFilters
-                ? FilterResultsEmptyState(
-                    onResetFilters: controller.resetFilters,
-                    onAdjustFilters: () =>
-                        _openAdvancedFiltersSheet(context, state),
-                  )
-                : _EmptyState(
-                    title: l10n.adminReportsClientStatementEmptyTitle,
-                    description:
-                        l10n.adminReportsClientStatementEmptyDescription,
-                  )
-          else
-            ...state.visibleEntries.map(
-              (entry) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s12),
-                child: _StatementEntryCard(entry: entry),
-              ),
-            ),
-          ReportsPaginationFooter(
-            isLoadingMore: state.isLoadingMore,
-            hasMore: state.hasMore,
-            onLoadMore: controller.loadMore,
-            partialExportNote: l10n.adminReportsLoadedResultsExportNote,
+        else if (state.isLoading)
+          const _InfoCard(message: 'A carregar extrato do cliente...')
+        else if (state.failure != null)
+          _RetryCard(
+            message: 'Não foi possível carregar o extrato do cliente.',
+            onRetry: () =>
+                ref.read(clientStatementControllerProvider.notifier).load(),
+          )
+        else if (state.visibleEntries.isEmpty)
+          const _InfoCard(message: 'Sem movimentos para estes filtros.')
+        else
+          _StatementTable(
+            entries: state.visibleEntries,
+            onRowSelected: (entry) => _showEntrySheet(context, entry),
           ),
-        ],
       ],
     );
   }
@@ -182,243 +157,372 @@ class _AdminClientStatementTabState
         );
   }
 
-  Future<void> _openAdvancedFiltersSheet(
+  Future<void> _openFiltersSheet(
     BuildContext context,
     ClientStatementState state,
   ) async {
-    final l10n = AppLocalizations.of(context);
     var selectedRange = state.dateRange;
     var movementFilter = state.movementFilter;
-    await FiltersBottomSheet.show(
+    await showModalBottomSheet<void>(
       context: context,
-      title: l10n.listFiltersMoreAction,
-      child: StatefulBuilder(
-        builder: (context, setState) {
-          final dateFormat = DateFormat.yMMMd(
-            Localizations.localeOf(context).toString(),
-          );
-          final dateLabel =
-              '${dateFormat.format(selectedRange.start)} — ${dateFormat.format(selectedRange.end)}';
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              OutlinedButton(
-                onPressed: () async {
-                  final picked = await showDateRangePicker(
-                    context: context,
-                    firstDate: DateTime(2023, 1, 1),
-                    lastDate: DateTime.now(),
-                    initialDateRange: selectedRange,
-                    locale: Localizations.localeOf(context),
-                  );
-                  if (picked != null) {
-                    setState(() => selectedRange = picked);
-                  }
-                },
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '${l10n.adminReportsDateRangeLabel}\n$dateLabel',
-                  ),
-                ),
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final locale = Localizations.localeOf(context).toString();
+            final dateFormat = DateFormat.yMMMd(locale);
+            return Padding(
+              padding: EdgeInsets.only(
+                left: AppSpacing.s24,
+                right: AppSpacing.s24,
+                top: AppSpacing.s24,
+                bottom:
+                    MediaQuery.of(context).viewInsets.bottom + AppSpacing.s24,
               ),
-              const SizedBox(height: AppSpacing.s12),
-              DropdownButtonFormField<ClientStatementMovementFilter>(
-                initialValue: movementFilter,
-                decoration: InputDecoration(
-                  labelText: l10n.adminReportsClientStatementMovementLabel,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: ClientStatementMovementFilter.all,
-                    child: Text(l10n.listFiltersScopeAll),
-                  ),
-                  DropdownMenuItem(
-                    value: ClientStatementMovementFilter.credit,
-                    child: Text(l10n.adminReportsClientStatementFilterCredit),
-                  ),
-                  DropdownMenuItem(
-                    value: ClientStatementMovementFilter.debit,
-                    child: Text(l10n.adminReportsClientStatementFilterDebit),
-                  ),
-                  DropdownMenuItem(
-                    value: ClientStatementMovementFilter.tripCharge,
-                    child: Text(
-                      l10n.adminReportsClientStatementFilterTripCharge,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text('Filtros estruturados', style: AppTypography.title),
+                  const SizedBox(height: AppSpacing.s16),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final picked = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2023, 1, 1),
+                        lastDate: DateTime.now(),
+                        initialDateRange: selectedRange,
+                        locale: Localizations.localeOf(context),
+                      );
+                      if (picked != null) {
+                        setState(() => selectedRange = picked);
+                      }
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Período\n${dateFormat.format(selectedRange.start)} — ${dateFormat.format(selectedRange.end)}',
+                      ),
                     ),
                   ),
-                  DropdownMenuItem(
-                    value: ClientStatementMovementFilter.extensionCharge,
-                    child: Text(
-                      l10n.adminReportsClientStatementFilterExtension,
+                  const SizedBox(height: AppSpacing.s12),
+                  DropdownButtonFormField<ClientStatementMovementFilter>(
+                    initialValue: movementFilter,
+                    decoration: const InputDecoration(
+                      labelText: 'Tipo de movimento',
+                      border: OutlineInputBorder(),
                     ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: ClientStatementMovementFilter.all,
+                        child: Text('Todos'),
+                      ),
+                      DropdownMenuItem(
+                        value: ClientStatementMovementFilter.credit,
+                        child: Text('Crédito'),
+                      ),
+                      DropdownMenuItem(
+                        value: ClientStatementMovementFilter.debit,
+                        child: Text('Débito'),
+                      ),
+                      DropdownMenuItem(
+                        value: ClientStatementMovementFilter.tripCharge,
+                        child: Text('Cobrança de viagem'),
+                      ),
+                      DropdownMenuItem(
+                        value: ClientStatementMovementFilter.extensionCharge,
+                        child: Text('Cobrança de extensão'),
+                      ),
+                      DropdownMenuItem(
+                        value: ClientStatementMovementFilter.manualAdjustment,
+                        child: Text('Ajuste manual'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => movementFilter = value);
+                      }
+                    },
                   ),
-                  DropdownMenuItem(
-                    value: ClientStatementMovementFilter.manualAdjustment,
-                    child: Text(l10n.adminReportsClientStatementFilterManual),
+                  const SizedBox(height: AppSpacing.s16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Cancelar'),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            ref
+                                .read(
+                                  clientStatementControllerProvider.notifier,
+                                )
+                                .applyFilters(
+                                  dateRange: selectedRange,
+                                  movementFilter: movementFilter,
+                                );
+                          },
+                          child: const Text('Aplicar'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => movementFilter = value);
-                  }
-                },
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _export(
+    BuildContext context,
+    ClientStatementState state,
+    ReportExportFormat format,
+  ) async {
+    if (!state.isDatasetComplete) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'O extrato excede 5000 movimentos. Refine os filtros antes de exportar.',
+          ),
+        ),
+      );
+      return;
+    }
+    final document = _buildExportDocument(state);
+    await ref
+        .read(reportExportControllerProvider.notifier)
+        .exportDocument(
+          document: document,
+          format: format,
+          shareAnchorBounds: _buildShareAnchorBounds(context),
+        );
+    if (!context.mounted) {
+      return;
+    }
+    final exportState = ref.read(reportExportControllerProvider);
+    final message = exportState.hasError
+        ? 'Não foi possível exportar o extrato do cliente.'
+        : format == ReportExportFormat.csv
+        ? 'CSV exportado com sucesso.'
+        : 'XLSX exportado com sucesso.';
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    ref.read(reportExportControllerProvider.notifier).clear();
+  }
+
+  ReportExportDocument _buildExportDocument(ClientStatementState state) {
+    return ReportExportDocument(
+      title: 'Extrato do Cliente',
+      baseFileName: 'extrato-cliente',
+      metadata: _buildMetadata(state),
+      columns: _statementExportColumns,
+      rows: state.visibleEntries
+          .map(_statementExportRow)
+          .toList(growable: false),
+    );
+  }
+
+  List<ReportExportMetadataEntry> _buildMetadata(ClientStatementState state) {
+    final generatedAt = state.generatedAt ?? DateTime.now();
+    final generatedBy =
+        ref.read(getCurrentUserEmailProvider)() ??
+        ref.read(getCurrentUserIdProvider)() ??
+        'unknown';
+    return [
+      ReportExportMetadataEntry(
+        label: 'reportId',
+        value: 'client-statement-${generatedAt.microsecondsSinceEpoch}',
+      ),
+      const ReportExportMetadataEntry(
+        label: 'schemaVersion',
+        value: 'reports_v2',
+      ),
+      const ReportExportMetadataEntry(
+        label: 'workspace',
+        value: 'Extrato do Cliente',
+      ),
+      const ReportExportMetadataEntry(
+        label: 'mode',
+        value: 'ledger_reconciliation',
+      ),
+      ReportExportMetadataEntry(
+        label: 'selectedEntity',
+        value:
+            '${state.selectedClientName ?? '-'} (${state.selectedClientId ?? '-'})',
+      ),
+      ReportExportMetadataEntry(
+        label: 'period',
+        value:
+            '${state.dateRange.start.toIso8601String()} -> ${state.dateRange.end.toIso8601String()}',
+      ),
+      ReportExportMetadataEntry(
+        label: 'timezone',
+        value: _timezoneLabel(DateTime.now()),
+      ),
+      ReportExportMetadataEntry(
+        label: 'generatedAt',
+        value: generatedAt.toIso8601String(),
+      ),
+      ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
+      ReportExportMetadataEntry(
+        label: 'filtersApplied',
+        value: state.movementFilter == ClientStatementMovementFilter.all
+            ? 'Sem filtros adicionais'
+            : state.movementFilter.name,
+      ),
+      ReportExportMetadataEntry(
+        label: 'rowCount',
+        value: '${state.visibleEntries.length}',
+      ),
+      ReportExportMetadataEntry(
+        label: 'sourceState',
+        value: state.isDatasetComplete ? 'live <= 5000 linhas' : 'truncado',
+      ),
+      const ReportExportMetadataEntry(
+        label: 'disclaimer',
+        value:
+            'Relatório operacional interno. Não constitui fatura, recibo legal nem extrato de payout.',
+      ),
+    ];
+  }
+
+  Future<void> _showEntrySheet(
+    BuildContext context,
+    ClientStatementEntry entry,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = CurrencyFormatter();
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Text(entry.operational.entryId, style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s16),
+              _DetailLine(label: 'Tipo', value: entry.operational.type.name),
+              _DetailLine(label: 'Motivo', value: entry.operational.reason),
+              _DetailLine(
+                label: 'Delta',
+                value: formatter.formatMoney(
+                  entry.financial.delta,
+                  locale: locale,
+                ),
+              ),
+              _DetailLine(
+                label: 'Saldo após',
+                value: _formatMoney(
+                  entry.financial.runningBalanceAfterEntry,
+                  locale,
+                  formatter,
+                ),
+              ),
+              _DetailLine(label: 'Trip', value: entry.relational.tripId ?? '—'),
+              _DetailLine(
+                label: 'Motorista',
+                value: entry.relational.driverName ?? '—',
+              ),
+              _DetailLine(
+                label: 'Viatura',
+                value: entry.relational.vehicleName ?? '—',
+              ),
+              _DetailLine(
+                label: 'Pickup',
+                value: entry.relational.pickupAddress ?? '—',
+              ),
+              _DetailLine(
+                label: 'Destino',
+                value: entry.relational.destinationAddress ?? '—',
+              ),
+              _DetailLine(label: 'Fonte', value: entry.audit.source ?? '—'),
+              _DetailLine(
+                label: 'Admin',
+                value: entry.audit.adminName ?? entry.audit.adminId ?? '—',
               ),
             ],
-          );
-        },
-      ),
-      onClear: () {
-        Navigator.of(context).pop();
-        unawaited(
-          ref.read(clientStatementControllerProvider.notifier).resetFilters(),
-        );
-      },
-      onApply: () {
-        Navigator.of(context).pop();
-        unawaited(
-          ref
-              .read(clientStatementControllerProvider.notifier)
-              .applyFilters(
-                dateRange: selectedRange,
-                movementFilter: movementFilter,
-              ),
-        );
-      },
-    );
-  }
-
-  Future<void> _exportLoadedResults(
-    BuildContext context,
-    List<ClientStatementEntry> entries,
-  ) async {
-    final locale = Localizations.localeOf(context).toString();
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final shareAnchorBounds = _buildShareAnchorBounds(context);
-    final csv = _buildCsv(locale, entries);
-    final shareOutcome = await ref
-        .read(reportCsvShareServiceProvider)
-        .shareCsv(
-          csvContent: csv,
-          baseFileName: 'extrato-cliente-resultados-carregados',
-          subject: l10n.adminReportsClientStatementTitle,
-          shareAnchorBounds: shareAnchorBounds,
-        );
-    if (!mounted) {
-      return;
-    }
-    switch (shareOutcome) {
-      case ReportCsvShareOutcome.fallbackRequired:
-        await _showExportDialog(this.context, csv);
-        return;
-      case ReportCsvShareOutcome.failed:
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.adminReportsExportError)),
-        );
-        return;
-      case ReportCsvShareOutcome.shared:
-      case ReportCsvShareOutcome.sharedUnknown:
-      case ReportCsvShareOutcome.dismissed:
-        return;
-    }
-  }
-
-  String _buildCsv(String locale, List<ClientStatementEntry> entries) {
-    final rows = <List<String>>[
-      <String>['export_scope', 'loaded_results_only'],
-      <String>[
-        'entry_id',
-        'created_at',
-        'type',
-        'reason',
-        'delta',
-        'client',
-        'trip_id',
-        'driver',
-        'vehicle',
-        'pickup',
-        'destination',
-      ],
-      ...entries.map((entry) {
-        return <String>[
-          entry.operational.entryId,
-          entry.operational.createdAt?.toIso8601String() ?? '',
-          entry.operational.type.name,
-          entry.operational.reason,
-          _formatMoney(entry.financial.delta, locale: locale),
-          entry.relational.clientName,
-          entry.relational.tripId ?? '',
-          entry.relational.driverName ?? '',
-          entry.relational.vehicleName ?? '',
-          entry.relational.pickupAddress ?? '',
-          entry.relational.destinationAddress ?? '',
-        ];
-      }),
-    ];
-    return rows.map(_csvRow).join('\n');
-  }
-
-  Future<void> _showExportDialog(BuildContext context, String csv) async {
-    final l10n = AppLocalizations.of(context);
-    final didCopy = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(l10n.adminReportsExportDialogTitle),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: SingleChildScrollView(child: SelectableText(csv)),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.adminReportsExportDismissAction),
-            ),
-            TextButton(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: csv));
-                if (!context.mounted) {
-                  return;
-                }
-                Navigator.of(context).pop(true);
-              },
-              child: Text(l10n.adminReportsExportCopyAction),
-            ),
-          ],
         );
       },
     );
-    if (!mounted || !(didCopy ?? false)) {
-      return;
-    }
-    ScaffoldMessenger.of(this.context).showSnackBar(
-      SnackBar(content: Text(l10n.adminReportsExportCopiedMessage)),
-    );
   }
 
-  ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
-    final renderObject = context.findRenderObject();
-    if (renderObject is! RenderBox || !renderObject.hasSize) {
-      return null;
-    }
-    final topLeft = renderObject.localToGlobal(Offset.zero);
-    return ShareAnchorBounds(
-      left: topLeft.dx,
-      top: topLeft.dy,
-      width: renderObject.size.width,
-      height: renderObject.size.height,
-    );
+  List<String> _buildContextLines(
+    BuildContext context,
+    ClientStatementState state,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMd(locale);
+    return [
+      'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
+      'Timezone: ${_timezoneLabel(DateTime.now())}',
+      'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
+      'Filtro de movimento: ${state.movementFilter.name}',
+      'Estado dos dados: ${state.isDatasetComplete ? 'live completo' : 'live acima do teto de exportação'}',
+    ];
   }
 
-  String _csvRow(List<String> values) {
-    return values.map((value) => '"${value.replaceAll('"', '""')}"').join(',');
-  }
-
-  String _formatMoney(Money money, {required String locale}) {
-    return euroCurrencyFormatter.formatMoney(money, locale: locale);
+  List<ReportKpiItem> _buildKpiItems(
+    BuildContext context,
+    ClientStatementReconciliation reconciliation,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final formatter = CurrencyFormatter();
+    return [
+      ReportKpiItem(
+        label: 'Saldo inicial',
+        value: formatter.formatMoney(
+          reconciliation.openingBalance,
+          locale: locale,
+        ),
+      ),
+      ReportKpiItem(
+        label: 'Créditos',
+        value: formatter.formatMoney(
+          reconciliation.creditsTotal,
+          locale: locale,
+        ),
+      ),
+      ReportKpiItem(
+        label: 'Débitos',
+        value: formatter.formatMoney(
+          reconciliation.debitsTotal,
+          locale: locale,
+        ),
+      ),
+      ReportKpiItem(
+        label: 'Saldo final',
+        value: formatter.formatMoney(
+          reconciliation.closingBalance,
+          locale: locale,
+        ),
+      ),
+      ReportKpiItem(
+        label: 'Dívida no fim',
+        value: formatter.formatMoney(
+          reconciliation.debtAtPeriodEnd,
+          locale: locale,
+        ),
+      ),
+    ];
   }
 }
 
@@ -435,9 +539,6 @@ class _SelectedClientHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hasSelectedClient =
-        selectedClientName != null && selectedClientName!.trim().isNotEmpty;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
@@ -451,282 +552,211 @@ class _SelectedClientHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text('Cliente selecionado', style: AppTypography.caption),
+                const SizedBox(height: AppSpacing.s6),
                 Text(
-                  l10n.adminReportsClientStatementClientLabel,
-                  style: AppTypography.caption,
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                Text(
-                  hasSelectedClient
-                      ? selectedClientName!
-                      : l10n.adminReportsClientStatementNoClientSelected,
-                  style: AppTypography.body,
+                  selectedClientName ?? 'Nenhum cliente selecionado',
+                  style: AppTypography.title,
                 ),
               ],
             ),
           ),
-          TextButton(
+          FilledButton(
             onPressed: onChooseClient,
-            child: Text(l10n.adminReportsClientStatementChooseClientAction),
+            child: const Text('Escolher cliente'),
           ),
-          if (onClearClient != null)
+          if (onClearClient != null) ...[
+            const SizedBox(width: AppSpacing.s8),
             IconButton(
               onPressed: onClearClient,
               icon: const Icon(Icons.close),
-              tooltip: l10n.listFiltersResetAction,
             ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _StatementTopFiltersBar extends StatelessWidget {
-  const _StatementTopFiltersBar({
+class _StatementFiltersCard extends StatelessWidget {
+  const _StatementFiltersCard({
     required this.state,
-    required this.onSearchChanged,
-    required this.onScopeChipSelected,
-    required this.onResetFilters,
+    required this.onMovementFilterChanged,
     required this.onOpenAdvancedFilters,
+    required this.onReset,
   });
 
   final ClientStatementState state;
-  final ValueChanged<String> onSearchChanged;
-  final ValueChanged<Object> onScopeChipSelected;
-  final VoidCallback onResetFilters;
+  final ValueChanged<ClientStatementMovementFilter> onMovementFilterChanged;
   final VoidCallback onOpenAdvancedFilters;
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return FilterBar<String>(
-      searchValue: state.searchText,
-      searchHint: l10n.adminReportsClientStatementSearchHint,
-      onSearchChanged: onSearchChanged,
-      quickChips: [
-        FilterBarChipOption<Object>(
-          value: 'all',
-          label: l10n.listFiltersScopeAll,
-          isSelected: state.movementFilter == ClientStatementMovementFilter.all,
-        ),
-        FilterBarChipOption<Object>(
-          value: 'credit',
-          label: l10n.adminReportsClientStatementFilterCredit,
-          isSelected:
-              state.movementFilter == ClientStatementMovementFilter.credit,
-        ),
-        FilterBarChipOption<Object>(
-          value: 'debit',
-          label: l10n.adminReportsClientStatementFilterDebit,
-          isSelected:
-              state.movementFilter == ClientStatementMovementFilter.debit,
-        ),
-        FilterBarChipOption<Object>(
-          value: 'manual',
-          label: l10n.adminReportsClientStatementFilterManual,
-          isSelected:
-              state.movementFilter ==
-              ClientStatementMovementFilter.manualAdjustment,
-        ),
-      ],
-      selectedSort: 'latest_desc',
-      sortOptions: [
-        FilterBarSortOption<String>(
-          value: 'latest_desc',
-          label: l10n.listFiltersSortNewest,
-        ),
-      ],
-      hasActiveFilters: state.hasActiveFilters,
-      onResetFilters: onResetFilters,
-      onChipSelected: onScopeChipSelected,
-      onSortSelected: (_) {},
-      onMoreFiltersPressed: onOpenAdvancedFilters,
-    );
-  }
-}
-
-class _ReconciliationCard extends StatelessWidget {
-  const _ReconciliationCard({
-    required this.reconciliation,
-  });
-
-  final ClientStatementReconciliation reconciliation;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.s16),
-      ),
-      child: Wrap(
-        spacing: AppSpacing.s12,
-        runSpacing: AppSpacing.s12,
-        children: [
-          _SummaryTile(
-            label: l10n.adminReportsClientStatementOpeningBalance,
-            value: _formatMoney(reconciliation.openingBalance, locale),
-          ),
-          _SummaryTile(
-            label: l10n.adminReportsClientStatementCreditsTotal,
-            value: _formatMoney(reconciliation.creditsTotal, locale),
-          ),
-          _SummaryTile(
-            label: l10n.adminReportsClientStatementDebitsTotal,
-            value: _formatMoney(reconciliation.debitsTotal, locale),
-          ),
-          _SummaryTile(
-            label: l10n.adminReportsClientStatementClosingBalance,
-            value: _formatMoney(reconciliation.closingBalance, locale),
-          ),
-          _SummaryTile(
-            label: l10n.adminReportsClientStatementDebtAtEnd,
-            value: _formatMoney(reconciliation.debtAtPeriodEnd, locale),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatMoney(Money money, String locale) {
-    return euroCurrencyFormatter.formatMoney(money, locale: locale);
-  }
-}
-
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 180),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.s12),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppSpacing.s12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppTypography.caption),
-            const SizedBox(height: AppSpacing.s4),
-            Text(value, style: AppTypography.body),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatementEntryCard extends StatelessWidget {
-  const _StatementEntryCard({
-    required this.entry,
-  });
-
-  final ClientStatementEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Text('Filtros e presets', style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s12),
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
             children: [
-              Expanded(
-                child: Text(
-                  _typeLabel(l10n, entry.operational.type),
-                  style: AppTypography.title,
+              ChoiceChip(
+                label: const Text('Todos'),
+                selected:
+                    state.movementFilter == ClientStatementMovementFilter.all,
+                onSelected: (_) =>
+                    onMovementFilterChanged(ClientStatementMovementFilter.all),
+              ),
+              ChoiceChip(
+                label: const Text('Crédito'),
+                selected:
+                    state.movementFilter ==
+                    ClientStatementMovementFilter.credit,
+                onSelected: (_) => onMovementFilterChanged(
+                  ClientStatementMovementFilter.credit,
                 ),
               ),
-              Text(
-                entry.operational.createdAt == null
-                    ? l10n.adminReportsTripExplorerNoTimestamp
-                    : DateFormat.yMMMd(
-                        locale,
-                      ).add_Hm().format(entry.operational.createdAt!),
-                style: AppTypography.caption,
+              ChoiceChip(
+                label: const Text('Débito'),
+                selected:
+                    state.movementFilter == ClientStatementMovementFilter.debit,
+                onSelected: (_) => onMovementFilterChanged(
+                  ClientStatementMovementFilter.debit,
+                ),
+              ),
+              ChoiceChip(
+                label: const Text('Manual'),
+                selected:
+                    state.movementFilter ==
+                    ClientStatementMovementFilter.manualAdjustment,
+                onSelected: (_) => onMovementFilterChanged(
+                  ClientStatementMovementFilter.manualAdjustment,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            entry.operational.reason,
-            style: AppTypography.body,
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            euroCurrencyFormatter.formatMoney(
-              entry.financial.delta,
-              locale: locale,
-            ),
-            style: AppTypography.body.copyWith(
-              color: entry.financial.isCredit
-                  ? AppColors.success
-                  : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text(
-            _contextLabel(l10n, entry),
-            style: AppTypography.bodySmall,
+          const SizedBox(height: AppSpacing.s12),
+          Wrap(
+            spacing: AppSpacing.s8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onOpenAdvancedFilters,
+                icon: const Icon(Icons.tune),
+                label: const Text('Mais filtros'),
+              ),
+              TextButton.icon(
+                onPressed: onReset,
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Limpar'),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+}
 
-  String _typeLabel(
-    AppLocalizations l10n,
-    ClientStatementEntryType type,
-  ) {
-    switch (type) {
-      case ClientStatementEntryType.tripCharge:
-        return l10n.adminReportsClientStatementFilterTripCharge;
-      case ClientStatementEntryType.extensionCharge:
-        return l10n.adminReportsClientStatementFilterExtension;
-      case ClientStatementEntryType.manualAdjustment:
-        return l10n.adminReportsClientStatementFilterManual;
-      case ClientStatementEntryType.otherCredit:
-        return l10n.adminReportsClientStatementFilterCredit;
-      case ClientStatementEntryType.otherDebit:
-        return l10n.adminReportsClientStatementFilterDebit;
+class _StatementTable extends StatelessWidget {
+  const _StatementTable({
+    required this.entries,
+    required this.onRowSelected,
+  });
+
+  final List<ClientStatementEntry> entries;
+  final ValueChanged<ClientStatementEntry> onRowSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: PaginatedDataTable(
+        header: const Text('Extrato'),
+        rowsPerPage: 10,
+        columns: const [
+          DataColumn(label: Text('Data')),
+          DataColumn(label: Text('ID')),
+          DataColumn(label: Text('Tipo')),
+          DataColumn(label: Text('Motivo')),
+          DataColumn(label: Text('Delta')),
+          DataColumn(label: Text('Saldo após')),
+          DataColumn(label: Text('Trip')),
+          DataColumn(label: Text('Motorista')),
+          DataColumn(label: Text('Viatura')),
+        ],
+        source: _StatementRowsDataSource(
+          context: context,
+          entries: entries,
+          onRowSelected: onRowSelected,
+        ),
+      ),
+    );
+  }
+}
+
+class _StatementRowsDataSource extends DataTableSource {
+  _StatementRowsDataSource({
+    required this.context,
+    required this.entries,
+    required this.onRowSelected,
+  });
+
+  final BuildContext context;
+  final List<ClientStatementEntry> entries;
+  final ValueChanged<ClientStatementEntry> onRowSelected;
+  final CurrencyFormatter _formatter = CurrencyFormatter();
+
+  @override
+  DataRow? getRow(int index) {
+    if (index >= entries.length) {
+      return null;
     }
+    final entry = entries[index];
+    final locale = Localizations.localeOf(context).toString();
+    return DataRow.byIndex(
+      index: index,
+      onSelectChanged: (_) => onRowSelected(entry),
+      cells: [
+        DataCell(Text(_formatDateTime(entry.operational.createdAt, locale))),
+        DataCell(Text(entry.operational.entryId)),
+        DataCell(Text(entry.operational.type.name)),
+        DataCell(Text(entry.operational.reason)),
+        DataCell(
+          Text(_formatter.formatMoney(entry.financial.delta, locale: locale)),
+        ),
+        DataCell(
+          Text(
+            _formatMoney(
+              entry.financial.runningBalanceAfterEntry,
+              locale,
+              _formatter,
+            ),
+          ),
+        ),
+        DataCell(Text(entry.relational.tripId ?? '—')),
+        DataCell(Text(entry.relational.driverName ?? '—')),
+        DataCell(Text(entry.relational.vehicleName ?? '—')),
+      ],
+    );
   }
 
-  String _contextLabel(
-    AppLocalizations l10n,
-    ClientStatementEntry entry,
-  ) {
-    if (entry.relational.tripId == null) {
-      return entry.audit.referenceLabel ??
-          l10n.adminReportsClientStatementNoContext;
-    }
-    final driver =
-        entry.relational.driverName ?? l10n.adminReportsTripExplorerNoDriver;
-    final vehicle =
-        entry.relational.vehicleName ?? l10n.adminReportsTripExplorerNoVehicle;
-    final pickup = entry.relational.pickupAddress ?? '';
-    final destination = entry.relational.destinationAddress ?? '';
-    return '${entry.relational.tripId} • $driver • $vehicle • $pickup -> $destination';
-  }
+  @override
+  bool get isRowCountApproximate => false;
+
+  @override
+  int get rowCount => entries.length;
+
+  @override
+  int get selectedRowCount => 0;
 }
 
 class _ClientPickerSheet extends ConsumerStatefulWidget {
@@ -737,184 +767,346 @@ class _ClientPickerSheet extends ConsumerStatefulWidget {
 }
 
 class _ClientPickerSheetState extends ConsumerState<_ClientPickerSheet> {
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _controller = TextEditingController();
+  String _query = '';
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final balancesAsync = ref.watch(adminClientBalancesProvider);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.adminReportsClientStatementChooseClientAction,
-              style: AppTypography.title,
+    final clientsAsync = ref.watch(adminClientBalancesProvider);
+    return Padding(
+      padding: EdgeInsets.only(
+        left: AppSpacing.s24,
+        right: AppSpacing.s24,
+        top: AppSpacing.s24,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.s24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _controller,
+            decoration: const InputDecoration(
+              hintText: 'Pesquisar cliente',
+              prefixIcon: Icon(Icons.search),
             ),
-            const SizedBox(height: AppSpacing.s12),
-            TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: l10n.adminReportsClientStatementClientSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AppSpacing.s12),
-            Flexible(
-              child: balancesAsync.when(
-                data: (balances) {
-                  final query = _normalize(_searchController.text);
-                  final filtered = balances
-                      .where((summary) {
-                        if (query.isEmpty) {
-                          return true;
-                        }
-                        final values = <String>[
-                          summary.profile.id,
-                          summary.profile.name,
-                          summary.profile.phone,
-                          summary.profile.email,
-                        ];
-                        return values.any(
-                          (value) => _normalize(value).contains(query),
-                        );
-                      })
-                      .toList(growable: false);
-                  if (filtered.isEmpty) {
-                    return Center(
-                      child: Text(
-                        l10n.adminReportsClientStatementNoClientResults,
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.s8),
-                    itemBuilder: (context, index) {
-                      final summary = filtered[index];
-                      return ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppSpacing.s12),
-                          side: const BorderSide(color: AppColors.divider),
-                        ),
-                        title: Text(summary.profile.name),
-                        subtitle: Text(summary.profile.email),
-                        onTap: () => Navigator.of(context).pop(summary),
-                      );
-                    },
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          Flexible(
+            child: clientsAsync.when(
+              data: (clients) {
+                final filtered = clients
+                    .where((client) {
+                      final needle = _query.trim().toLowerCase();
+                      if (needle.isEmpty) {
+                        return true;
+                      }
+                      return client.profile.name.toLowerCase().contains(
+                            needle,
+                          ) ||
+                          client.profile.id.toLowerCase().contains(needle);
+                    })
+                    .toList(growable: false);
+                if (filtered.isEmpty) {
+                  return const Center(
+                    child: Text('Nenhum cliente encontrado.'),
                   );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
-                  child: Text(l10n.adminReportsClientStatementErrorTitle),
-                ),
+                }
+                return ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final client = filtered[index];
+                    return ListTile(
+                      title: Text(client.profile.name),
+                      subtitle: Text(client.profile.id),
+                      onTap: () => Navigator.of(context).pop(client),
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stackTrace) => const Center(
+                child: Text('Não foi possível carregar clientes.'),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  String _normalize(String? value) {
-    if (value == null) {
-      return '';
-    }
-    return value.trim().toLowerCase();
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+      child: Text('$label: $value'),
+    );
   }
 }
 
-class _LoadingState extends StatelessWidget {
-  const _LoadingState({required this.message});
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.message});
 
   final String message;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s40),
-        child: Column(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.s12),
-            Text(message),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
       ),
+      child: Text(message),
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.title,
-    required this.description,
-  });
-
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s24),
-      child: Center(
-        child: Column(
-          children: [
-            Text(title, style: AppTypography.title),
-            const SizedBox(height: AppSpacing.s8),
-            Text(
-              description,
-              style: AppTypography.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.title,
-    required this.actionLabel,
+class _RetryCard extends StatelessWidget {
+  const _RetryCard({
+    required this.message,
     required this.onRetry,
   });
 
-  final String title;
-  final String actionLabel;
+  final String message;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s24),
-      child: Center(
-        child: Column(
-          children: [
-            Text(title, style: AppTypography.title),
-            const SizedBox(height: AppSpacing.s12),
-            OutlinedButton(
-              onPressed: onRetry,
-              child: Text(actionLabel),
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message),
+          const SizedBox(height: AppSpacing.s12),
+          FilledButton(
+            onPressed: onRetry,
+            child: const Text('Tentar novamente'),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _WarningCard extends StatelessWidget {
+  const _WarningCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withAlpha(24),
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.warning),
+      ),
+      child: Text(message),
+    );
+  }
+}
+
+String _formatDateTime(DateTime? value, String locale) {
+  if (value == null) {
+    return '—';
+  }
+  return DateFormat.yMd(locale).add_Hm().format(value);
+}
+
+String _formatMoney(
+  Money? money,
+  String locale,
+  CurrencyFormatter formatter,
+) {
+  if (money == null) {
+    return '—';
+  }
+  return formatter.formatMoney(money, locale: locale);
+}
+
+String _timezoneLabel(DateTime value) {
+  final offset = value.timeZoneOffset;
+  final sign = offset.isNegative ? '-' : '+';
+  final hours = offset.inHours.abs().toString().padLeft(2, '0');
+  final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+  return '${value.timeZoneName} ($sign$hours:$minutes)';
+}
+
+ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
+  final renderObject = context.findRenderObject();
+  if (renderObject is! RenderBox || !renderObject.hasSize) {
+    developer.log(
+      'Share anchor indisponível para exportação.',
+      name: 'AdminClientStatementTab',
+    );
+    return null;
+  }
+  final topLeft = renderObject.localToGlobal(Offset.zero);
+  return ShareAnchorBounds(
+    left: topLeft.dx,
+    top: topLeft.dy,
+    width: renderObject.size.width,
+    height: renderObject.size.height,
+  );
+}
+
+const List<ReportExportColumn> _statementExportColumns = [
+  ReportExportColumn(
+    key: 'entryId',
+    label: 'entryId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'createdAt',
+    label: 'createdAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'type',
+    label: 'type',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'reason',
+    label: 'reason',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'deltaMinor',
+    label: 'deltaMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'currency',
+    label: 'currency',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'runningBalanceAfterMinor',
+    label: 'runningBalanceAfterMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'clientId',
+    label: 'clientId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'clientName',
+    label: 'clientName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'tripId',
+    label: 'tripId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'driverId',
+    label: 'driverId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'driverName',
+    label: 'driverName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'vehicleId',
+    label: 'vehicleId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'vehicleName',
+    label: 'vehicleName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'pickupAddress',
+    label: 'pickupAddress',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'destinationAddress',
+    label: 'destinationAddress',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'extensionCycleIndex',
+    label: 'extensionCycleIndex',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'adminId',
+    label: 'adminId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'adminName',
+    label: 'adminName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'source',
+    label: 'source',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'referenceLabel',
+    label: 'referenceLabel',
+    type: ReportExportCellType.text,
+  ),
+];
+
+Map<String, Object?> _statementExportRow(ClientStatementEntry entry) {
+  return {
+    'entryId': entry.operational.entryId,
+    'createdAt': entry.operational.createdAt?.toIso8601String(),
+    'type': entry.operational.type.name,
+    'reason': entry.operational.reason,
+    'deltaMinor': entry.financial.delta.amountMinor,
+    'currency': entry.financial.delta.currency.code,
+    'runningBalanceAfterMinor':
+        entry.financial.runningBalanceAfterEntry?.amountMinor,
+    'clientId': entry.relational.clientId,
+    'clientName': entry.relational.clientName,
+    'tripId': entry.relational.tripId,
+    'driverId': entry.relational.driverId,
+    'driverName': entry.relational.driverName,
+    'vehicleId': entry.relational.vehicleId,
+    'vehicleName': entry.relational.vehicleName,
+    'pickupAddress': entry.relational.pickupAddress,
+    'destinationAddress': entry.relational.destinationAddress,
+    'extensionCycleIndex': entry.relational.extensionCycleIndex,
+    'adminId': entry.audit.adminId,
+    'adminName': entry.audit.adminName,
+    'source': entry.audit.source,
+    'referenceLabel': entry.audit.referenceLabel,
+  };
 }

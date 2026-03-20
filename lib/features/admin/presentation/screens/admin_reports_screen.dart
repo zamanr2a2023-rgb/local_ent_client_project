@@ -10,8 +10,8 @@ import '../../../auth/domain/entities/profile_role.dart';
 import '../../../auth/presentation/providers/auth_status_provider.dart';
 import '../../../reports/domain/entities/reports_tab.dart';
 import '../widgets/reports/admin_client_statement_tab.dart';
-import '../widgets/reports/admin_reports_summary_tab.dart';
-import '../widgets/reports/admin_trip_explorer_tab.dart';
+import '../widgets/reports/admin_driver_statement_tab.dart';
+import '../widgets/reports/admin_operational_panorama_tab.dart';
 
 class AdminReportsScreen extends ConsumerStatefulWidget {
   const AdminReportsScreen({super.key});
@@ -21,8 +21,10 @@ class AdminReportsScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
-  ReportsTab _selectedTab = ReportsTab.summary;
-  final Set<ReportsTab> _loadedTabs = <ReportsTab>{ReportsTab.summary};
+  ReportsTab _selectedTab = ReportsTab.operationalPanorama;
+  final Set<ReportsTab> _loadedTabs = <ReportsTab>{
+    ReportsTab.operationalPanorama,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -30,13 +32,13 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
     final authStatus = ref.watch(authStatusProvider).valueOrNull;
     final canViewClientStatement = authStatus?.role != ProfileRole.manager;
     final availableTabs = <ReportsTab>[
-      ReportsTab.summary,
-      ReportsTab.tripExplorer,
+      ReportsTab.operationalPanorama,
       if (canViewClientStatement) ReportsTab.clientStatement,
+      ReportsTab.driverStatement,
     ];
     final selectedTab = availableTabs.contains(_selectedTab)
         ? _selectedTab
-        : ReportsTab.summary;
+        : ReportsTab.operationalPanorama;
     final selectedIndex = availableTabs.indexOf(selectedTab);
 
     return Scaffold(
@@ -91,12 +93,12 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen> {
                         return const SizedBox.shrink();
                       }
                       switch (tab) {
-                        case ReportsTab.summary:
-                          return const AdminReportsSummaryTab();
-                        case ReportsTab.tripExplorer:
-                          return const AdminTripExplorerTab();
+                        case ReportsTab.operationalPanorama:
+                          return const AdminOperationalPanoramaTab();
                         case ReportsTab.clientStatement:
                           return const AdminClientStatementTab();
+                        case ReportsTab.driverStatement:
+                          return const AdminDriverStatementTab();
                       }
                     })
                     .toList(growable: false),
@@ -138,14 +140,13 @@ class _ReportsTabsBar extends StatelessWidget {
   }
 
   String _label(BuildContext context, ReportsTab tab) {
-    final l10n = AppLocalizations.of(context);
     switch (tab) {
-      case ReportsTab.summary:
-        return l10n.adminReportsTabSummary;
-      case ReportsTab.tripExplorer:
-        return l10n.adminReportsTabTripExplorer;
+      case ReportsTab.operationalPanorama:
+        return 'Panorama Operacional';
       case ReportsTab.clientStatement:
-        return l10n.adminReportsTabClientStatement;
+        return 'Extrato do Cliente';
+      case ReportsTab.driverStatement:
+        return 'Extrato do Motorista';
     }
   }
 }

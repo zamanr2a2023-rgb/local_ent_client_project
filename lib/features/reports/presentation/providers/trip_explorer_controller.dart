@@ -9,11 +9,10 @@ import '../../application/providers/reports_domain_providers.dart';
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/report_debt_filter.dart';
 import '../../domain/entities/report_relationship_scope.dart';
-import '../../domain/entities/trip_explorer_page.dart';
 import '../../domain/entities/trip_explorer_query.dart';
 import '../../domain/entities/trip_explorer_record.dart';
 import '../../domain/entities/trip_explorer_relationships.dart';
-import '../../domain/usecases/get_trip_explorer_page.dart';
+import '../../domain/usecases/get_trip_explorer_dataset.dart';
 
 enum TripExplorerFailure {
   loadFailed,
@@ -27,6 +26,9 @@ class TripExplorerState {
     required this.hasMore,
     required this.dateRange,
     required this.searchText,
+    required this.exactClientId,
+    required this.exactDriverId,
+    required this.exactVehicleId,
     required this.clientFilterText,
     required this.driverFilterText,
     required this.vehicleFilterText,
@@ -35,6 +37,8 @@ class TripExplorerState {
     required this.loadedRecords,
     required this.visibleRecords,
     required this.relationships,
+    required this.isDatasetComplete,
+    required this.generatedAt,
     required this.failure,
   });
 
@@ -49,6 +53,9 @@ class TripExplorerState {
         end: DateTime.now(),
       ),
       searchText: '',
+      exactClientId: null,
+      exactDriverId: null,
+      exactVehicleId: null,
       clientFilterText: '',
       driverFilterText: '',
       vehicleFilterText: '',
@@ -57,6 +64,8 @@ class TripExplorerState {
       loadedRecords: const <TripExplorerRecord>[],
       visibleRecords: const <TripExplorerRecord>[],
       relationships: const TripExplorerRelationships.empty(),
+      isDatasetComplete: true,
+      generatedAt: null,
       failure: null,
     );
   }
@@ -67,6 +76,9 @@ class TripExplorerState {
   final bool hasMore;
   final DateTimeRange dateRange;
   final String searchText;
+  final String? exactClientId;
+  final String? exactDriverId;
+  final String? exactVehicleId;
   final String clientFilterText;
   final String driverFilterText;
   final String vehicleFilterText;
@@ -75,6 +87,8 @@ class TripExplorerState {
   final List<TripExplorerRecord> loadedRecords;
   final List<TripExplorerRecord> visibleRecords;
   final TripExplorerRelationships relationships;
+  final bool isDatasetComplete;
+  final DateTime? generatedAt;
   final TripExplorerFailure? failure;
 
   bool get hasActiveFilters {
@@ -83,6 +97,9 @@ class TripExplorerState {
     return !DateUtils.isSameDay(dateRange.start, defaultStart) ||
         !DateUtils.isSameDay(dateRange.end, defaultEnd) ||
         searchText.trim().isNotEmpty ||
+        (exactClientId?.trim().isNotEmpty ?? false) ||
+        (exactDriverId?.trim().isNotEmpty ?? false) ||
+        (exactVehicleId?.trim().isNotEmpty ?? false) ||
         clientFilterText.trim().isNotEmpty ||
         driverFilterText.trim().isNotEmpty ||
         vehicleFilterText.trim().isNotEmpty ||
@@ -97,6 +114,12 @@ class TripExplorerState {
     bool? hasMore,
     DateTimeRange? dateRange,
     String? searchText,
+    String? exactClientId,
+    bool clearExactClientId = false,
+    String? exactDriverId,
+    bool clearExactDriverId = false,
+    String? exactVehicleId,
+    bool clearExactVehicleId = false,
     String? clientFilterText,
     String? driverFilterText,
     String? vehicleFilterText,
@@ -106,6 +129,9 @@ class TripExplorerState {
     List<TripExplorerRecord>? loadedRecords,
     List<TripExplorerRecord>? visibleRecords,
     TripExplorerRelationships? relationships,
+    bool? isDatasetComplete,
+    DateTime? generatedAt,
+    bool clearGeneratedAt = false,
     TripExplorerFailure? failure,
   }) {
     return TripExplorerState(
@@ -115,6 +141,15 @@ class TripExplorerState {
       hasMore: hasMore ?? this.hasMore,
       dateRange: dateRange ?? this.dateRange,
       searchText: searchText ?? this.searchText,
+      exactClientId: clearExactClientId
+          ? null
+          : exactClientId ?? this.exactClientId,
+      exactDriverId: clearExactDriverId
+          ? null
+          : exactDriverId ?? this.exactDriverId,
+      exactVehicleId: clearExactVehicleId
+          ? null
+          : exactVehicleId ?? this.exactVehicleId,
       clientFilterText: clientFilterText ?? this.clientFilterText,
       driverFilterText: driverFilterText ?? this.driverFilterText,
       vehicleFilterText: vehicleFilterText ?? this.vehicleFilterText,
@@ -123,21 +158,23 @@ class TripExplorerState {
       loadedRecords: loadedRecords ?? this.loadedRecords,
       visibleRecords: visibleRecords ?? this.visibleRecords,
       relationships: relationships ?? this.relationships,
+      isDatasetComplete: isDatasetComplete ?? this.isDatasetComplete,
+      generatedAt: clearGeneratedAt ? null : generatedAt ?? this.generatedAt,
       failure: failure,
     );
   }
 }
 
 class TripExplorerController extends StateNotifier<TripExplorerState> {
-  TripExplorerController(this._getTripExplorerPage)
+  TripExplorerController(this._getTripExplorerDataset)
     : super(TripExplorerState.initial());
 
+  static const int maxDatasetRecords = 5000;
   static const Duration _searchDebounceDuration = Duration(milliseconds: 350);
 
-  final GetTripExplorerPage _getTripExplorerPage;
+  final GetTripExplorerDataset _getTripExplorerDataset;
 
   Timer? _searchDebounce;
-  TripExplorerCursor? _nextCursor;
 
   Future<void> initialize() async {
     if (state.isInitialized) {
@@ -159,15 +196,25 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
       loadedRecords: const <TripExplorerRecord>[],
       visibleRecords: const <TripExplorerRecord>[],
       relationships: const TripExplorerRelationships.empty(),
+      isDatasetComplete: true,
+      clearGeneratedAt: true,
       failure: null,
     );
-    _nextCursor = null;
     try {
-      final page = await _getTripExplorerPage(_buildQuery());
-      _consumePage(
-        page,
-        replaceRecords: true,
+      final dataset = await _getTripExplorerDataset(
+        _buildQuery(),
+        maxRecords: maxDatasetRecords,
+      );
+      state = state.copyWith(
+        isLoading: false,
         isLoadingMore: false,
+        hasMore: false,
+        loadedRecords: dataset.records,
+        visibleRecords: dataset.records,
+        relationships: _buildRelationships(dataset.records),
+        isDatasetComplete: dataset.isComplete,
+        generatedAt: DateTime.now(),
+        failure: null,
       );
     } catch (error, stackTrace) {
       developer.log(
@@ -186,36 +233,10 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
   }
 
   Future<void> loadMore() async {
-    if (state.isLoading || state.isLoadingMore || !state.hasMore) {
-      return;
-    }
-    final cursor = _nextCursor;
-    if (cursor == null) {
-      state = state.copyWith(hasMore: false);
-      return;
-    }
     developer.log(
-      'A carregar mais resultados do explorador.',
+      'loadMore ignorado: o panorama operacional usa dataset local completo.',
       name: 'TripExplorerController',
-      error: {'cursor': cursor.documentId},
     );
-    state = state.copyWith(isLoadingMore: true, failure: null);
-    try {
-      final page = await _getTripExplorerPage(_buildQuery(cursor: cursor));
-      _consumePage(
-        page,
-        replaceRecords: false,
-        isLoadingMore: false,
-      );
-    } catch (error, stackTrace) {
-      developer.log(
-        'Falha ao carregar mais resultados do explorador.',
-        name: 'TripExplorerController',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      state = state.copyWith(isLoadingMore: false);
-    }
   }
 
   void updateSearchText(String value) {
@@ -232,6 +253,12 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
 
   Future<void> applyStructuredFilters({
     required DateTimeRange dateRange,
+    String? exactClientId,
+    bool clearExactClientId = false,
+    String? exactDriverId,
+    bool clearExactDriverId = false,
+    String? exactVehicleId,
+    bool clearExactVehicleId = false,
     required String clientFilterText,
     required String driverFilterText,
     required String vehicleFilterText,
@@ -241,6 +268,12 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
   }) async {
     state = state.copyWith(
       dateRange: dateRange,
+      exactClientId: exactClientId,
+      clearExactClientId: clearExactClientId,
+      exactDriverId: exactDriverId,
+      clearExactDriverId: clearExactDriverId,
+      exactVehicleId: exactVehicleId,
+      clearExactVehicleId: clearExactVehicleId,
       clientFilterText: clientFilterText,
       driverFilterText: driverFilterText,
       vehicleFilterText: vehicleFilterText,
@@ -261,25 +294,6 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
   void dispose() {
     _searchDebounce?.cancel();
     super.dispose();
-  }
-
-  void _consumePage(
-    TripExplorerPage page, {
-    required bool replaceRecords,
-    required bool isLoadingMore,
-  }) {
-    _nextCursor = page.nextCursor;
-    final loadedRecords = replaceRecords
-        ? page.records
-        : <TripExplorerRecord>[...state.loadedRecords, ...page.records];
-    state = state.copyWith(
-      isLoading: false,
-      isLoadingMore: isLoadingMore,
-      hasMore: page.hasMore,
-      loadedRecords: loadedRecords,
-      failure: null,
-    );
-    _applyLocalSearch();
   }
 
   void _applyLocalSearch() {
@@ -373,18 +387,21 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
         .toList(growable: false);
   }
 
-  TripExplorerQuery _buildQuery({TripExplorerCursor? cursor}) {
+  TripExplorerQuery _buildQuery() {
     return TripExplorerQuery(
       dateRange: ReportDateRange(
         start: state.dateRange.start,
         end: state.dateRange.end,
       ),
+      exactClientId: state.exactClientId,
+      exactDriverId: state.exactDriverId,
+      exactVehicleId: state.exactVehicleId,
       clientFilterText: state.clientFilterText,
       driverFilterText: state.driverFilterText,
       vehicleFilterText: state.vehicleFilterText,
       debtFilter: state.debtFilter,
       tripStatus: state.tripStatus,
-      cursor: cursor,
+      pageSize: TripExplorerQuery.maxPageSize,
     );
   }
 
@@ -398,5 +415,5 @@ class TripExplorerController extends StateNotifier<TripExplorerState> {
 
 final tripExplorerControllerProvider =
     StateNotifierProvider<TripExplorerController, TripExplorerState>((ref) {
-      return TripExplorerController(ref.watch(getTripExplorerPageProvider));
+      return TripExplorerController(ref.watch(getTripExplorerDatasetProvider));
     });

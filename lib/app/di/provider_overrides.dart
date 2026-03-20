@@ -56,6 +56,8 @@ import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/application/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/data/providers/report_csv_share_service_provider.dart';
+import '../../features/reports/data/providers/report_export_file_service_provider.dart';
+import '../../features/reports/data/providers/report_export_serializer_provider.dart';
 import '../../features/reports/data/providers/trip_explorer_repository_provider.dart';
 import '../../features/reports/data/providers/client_statement_repository_provider.dart';
 import '../../features/reports/application/providers/reports_domain_providers.dart';
@@ -216,6 +218,15 @@ List<Override> buildProviderOverrides() {
     }),
     reportCsvShareServiceProvider.overrideWith((ref) {
       return ref.watch(reportCsvShareServiceImplementationProvider);
+    }),
+    reportExportFileServiceProvider.overrideWith((ref) {
+      return ref.watch(reportExportFileServiceImplementationProvider);
+    }),
+    reportCsvSerializerProvider.overrideWith((ref) {
+      return ref.watch(reportCsvSerializerImplementationProvider).serialize;
+    }),
+    reportXlsxSerializerProvider.overrideWith((ref) {
+      return ref.watch(reportXlsxSerializerImplementationProvider).serialize;
     }),
     tripExplorerRepositoryProvider.overrideWith((ref) {
       return ref.watch(tripExplorerRepositoryImplementationProvider);

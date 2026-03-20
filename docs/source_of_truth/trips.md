@@ -149,15 +149,29 @@
 - `balance_adjustments.delta` é `Money`.
 - `balance_adjustments.tripId` e `balance_adjustments.cycleIndex` são persistidos quando o movimento pertence a cobrança de viagem ou de extensão, para enriquecimento relacional do extrato e reporting.
 - `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
+- `trips.pricingSnapshot.estimatedTotal` é persistido para suportar reconciliação operacional entre estimativa e valor final.
 - `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
 - `trips.pricingSnapshot.perWaitMinute` é persistido para congelar a tarifa de espera da viagem e da extensão pós-cobrança.
 - Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
   - `trip_{tripId}_extension_{cycleIndex}`.
-- Reporting administrativo Fase 1 deriva projeções ricas de viagem com quatro blocos consistentes:
+- Reporting administrativo deriva projeções ricas de viagem com quatro blocos consistentes:
   - operacional;
   - financeiro;
   - relacional;
   - auditoria.
+- `Panorama Operacional` consome este contrato para:
+  - `Detalhe` por viagem;
+  - agrupamentos `Por Cliente`, `Por Motorista`, `Por Viatura` e `Por Período`.
+- O export do modo `Detalhe` inclui, quando disponíveis no contrato canónico:
+  - identificadores técnicos (`tripId`, `clientId`, `driverId`, `vehicleId`);
+  - labels legíveis das entidades;
+  - cadeia temporal operacional (`requestedAt`, `driverAssignedAt`, `acceptedAt`, `arrivedAt`, `startedAt`, `arrivedDestinationAt`, `completedAt`, `cancelledAt`);
+  - contexto de estado/cancelamento/no-show;
+  - evidência de localização (`pickup`, `destination`, latitude e longitude);
+  - evidência financeira (`estimatedTotal`, breakdown do recibo, dívida, payment status);
+  - proveniência tarifária (`tariffId`, `tariffUpdatedAt`, `pricingScheduleId`, `specialDayId`, `appliedMultiplierId`).
+- Os modos agrupados agregam a partir do mesmo dataset canónico e suportam drill-through para `Detalhe` com filtro exato da entidade.
+- ETA previsto vs real não faz parte do contrato canónico atual; o reporting não deve inferir esse desvio heurísticamente.
 - A UI/reporting depende destes contratos de apresentação e não da shape Firestore crua, para permitir troca futura para read model dedicado.
 
 ## Matriz estado -> componente faturável

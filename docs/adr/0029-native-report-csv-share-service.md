@@ -1,54 +1,62 @@
-# ADR 0029: Native Report CSV Share via Injected Service
+# ADR 0029: Exportação de relatórios por ficheiro binário via serviço injetado
 
 ## Status
 - Accepted
 
 ## Contexto
-- O backoffice precisava de trocar a exportação CSV em `Relatórios` de um preview/cópia manual para a share sheet nativa em Android/iOS.
-- O CSV já era gerado pelo pipeline de reports no repositório e não devia ser duplicado noutra serialização.
+- O backoffice passou a exportar `CSV` e `XLSX`.
+- A exportação deixou de ser específica de CSV e passou a depender de builders de dataset + serializers por formato.
 - A integração com APIs de plataforma (`share_plus`, `path_provider`, ficheiros temporários) não podia contaminar Presentation nem Domain.
-- O comportamento fora de mobile precisava de continuar funcional, com fallback para preview/cópia.
+- O comportamento fora de mobile precisava de guardar/download o ficheiro sem partilha nativa.
 
 ## Decisão
-- Introduzir `ReportCsvShareService` como contrato puro Dart em Domain, injetado via Riverpod.
-- Manter `ReportsRepository.exportReportCsv(...)` e `ExportReportsCsv` como source of truth do conteúdo CSV.
-- Implementar a partilha em Data:
-  - Android/iOS: gravar CSV temporário com BOM UTF-8 e abrir `Share.shareXFiles(...)`;
-  - web/desktop: devolver `fallbackRequired` sem tentar file-share.
-- Modelar o resultado da partilha com `ReportCsvShareOutcome`:
+- Introduzir `ReportExportFileService` como contrato puro Dart em Domain, injetado via Riverpod.
+- Separar claramente:
+  - construção do dataset exportável (`ReportExportDocument`);
+  - serialização (`CsvReportSerializer`, `ReportXlsxSerializer`);
+  - entrega do ficheiro (`ReportExportFileService`).
+- Implementar a entrega em Data:
+  - Android/iOS: gravar ficheiro temporário e abrir `Share.shareXFiles(...)`;
+  - web/desktop: guardar/download direto com `FileSaver`.
+- Modelar o resultado da operação com `ReportExportFileOutcome`:
   - `shared`
   - `sharedUnknown`
   - `dismissed`
-  - `fallbackRequired`
+  - `saved`
   - `failed`
 - Passar a âncora de iPad/macOS via value object puro Dart `ShareAnchorBounds`, convertido para `Rect` apenas em Data.
 - Reter exportações temporárias recentes num diretório dedicado (`reports_exports`) com pruning oportunístico:
   - remover ficheiros com mais de 7 dias;
-  - manter no máximo os 5 mais recentes;
+  - manter no máximo os 8 mais recentes;
   - não apagar agressivamente o ficheiro imediatamente após o share regressar.
 - Em Presentation:
-  - `ReportsExportController` gera CSV e tenta partilha nativa;
-  - o diálogo de preview/cópia abre apenas quando o outcome for `fallbackRequired`.
+  - `ReportExportController` gera bytes no formato pedido e delega a entrega ao serviço;
+  - o UI apenas apresenta feedback de sucesso/falha, sem fallback de preview textual.
 
 ## Consequências
 - Positivas:
   - UX nativa em mobile, com acesso a Ficheiros, email, Drive, WhatsApp e apps equivalentes.
+  - Desktop/web passam a descarregar/guardar ficheiros reais em vez de depender de preview textual.
   - Clean Architecture preservada: plataforma e file IO ficam encapsulados em Data.
-  - um único source of truth para o conteúdo CSV.
+  - Um único boundary de export suporta múltiplos formatos.
 - Trade-offs:
   - o fluxo de exportação passa a depender de um serviço adicional injetado.
   - a retenção temporária exige pruning local para evitar acumulação de ficheiros.
-  - web/desktop mantêm um comportamento diferente do mobile por limitação de file-share nativo adotada nesta fase.
+  - `CSV` e `XLSX` partilham a mesma semântica de dataset, mas exigem serializers diferentes e manutenção de regras de segurança em ambos.
 
 ## Implementação associada
 - Domain:
-  - `report_csv_share_service.dart`
-  - `report_csv_share_outcome.dart`
+  - `report_export_file_service.dart`
+  - `report_export_file_outcome.dart`
+  - `report_export_document.dart`
+  - `report_export_format.dart`
   - `share_anchor_bounds.dart`
 - Data:
-  - `report_csv_share_service_io.dart`
-  - `report_csv_share_service_stub.dart`
-  - `report_csv_share_service_provider.dart`
+  - `report_export_file_service_io.dart`
+  - `report_export_file_service_stub.dart`
+  - `report_export_file_service_provider.dart`
+  - `report_csv_serializer.dart`
+  - `report_xlsx_serializer.dart`
 - Presentation:
-  - `reports_export_controller.dart`
+  - `report_export_controller.dart`
   - `admin_reports_screen.dart`
