@@ -3,7 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../application/providers/place_autocomplete_country_codes_provider.dart';
+import '../../application/policies/place_autocomplete_policy.dart';
+import '../../application/providers/place_autocomplete_policy_provider.dart';
 import '../../domain/entities/geo_coordinates.dart';
 import '../../domain/entities/place_details.dart';
 import '../../domain/entities/place_suggestion.dart';
@@ -89,8 +90,8 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     this._getDetailsFromCoordinates,
     this._getCurrentLocationPlace,
     this._getCurrentLocationIfAuthorized,
-    List<String> allowedCountryCodes,
-  ) : _allowedCountryCodes = List<String>.unmodifiable(allowedCountryCodes),
+    PlaceAutocompletePolicy autocompletePolicy,
+  ) : _autocompletePolicy = autocompletePolicy,
       super(
         const PickupStepState(
           query: '',
@@ -111,7 +112,7 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   final GetPlaceDetailsFromCoordinates _getDetailsFromCoordinates;
   final GetCurrentLocationPlace _getCurrentLocationPlace;
   final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
-  final List<String> _allowedCountryCodes;
+  final PlaceAutocompletePolicy _autocompletePolicy;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
   String? _autocompleteSessionToken;
@@ -205,10 +206,16 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     );
     try {
       final biasCoordinates = await _resolveSuggestionBiasCoordinates();
+      final biasStatus = _resolveBiasStatus(biasCoordinates);
+      developer.log(
+        'Autocomplete de recolha com países '
+        '${_autocompletePolicy.countryCodes.join(', ')} e bias=$biasStatus.',
+        name: 'PickupStepController',
+      );
       final results = await _getSuggestions(
         PlaceSuggestionsRequest(
           query: query,
-          countryCodes: _allowedCountryCodes,
+          countryCodes: _autocompletePolicy.countryCodes,
           sessionToken: sessionToken,
           locationBias: biasCoordinates,
         ),
@@ -395,6 +402,13 @@ class PickupStepController extends StateNotifier<PickupStepState> {
   }
 
   Future<GeoCoordinates?> _resolveSuggestionBiasCoordinates() async {
+    if (!_autocompletePolicy.usesLocationBias) {
+      developer.log(
+        'Bias local suprimido pela política de autocomplete ativa.',
+        name: 'PickupStepController',
+      );
+      return null;
+    }
     final selectedPlace = state.selectedPlace;
     if (selectedPlace != null) {
       return GeoCoordinates(
@@ -410,6 +424,13 @@ class PickupStepController extends StateNotifier<PickupStepState> {
     _cachedAuthorizedLocationBias = coordinates;
     return coordinates;
   }
+
+  String _resolveBiasStatus(GeoCoordinates? biasCoordinates) {
+    if (!_autocompletePolicy.usesLocationBias) {
+      return 'suprimido';
+    }
+    return biasCoordinates == null ? 'indisponível' : 'ativo';
+  }
 }
 
 final pickupStepProvider =
@@ -422,6 +443,6 @@ final pickupStepProvider =
         ref.watch(getPlaceDetailsFromCoordinatesProvider),
         ref.watch(getCurrentLocationPlaceProvider),
         ref.watch(getCurrentLocationIfAuthorizedProvider),
-        ref.watch(placeAutocompleteCountryCodesProvider),
+        ref.watch(placeAutocompletePolicyProvider),
       );
     });

@@ -35,6 +35,8 @@ class GooglePlacesApiClient {
     final components = normalizedCountryCodes
         .map((code) => 'country:$code')
         .join('|');
+    final hasBiasCoordinates =
+        latitude != null && longitude != null && radiusMeters != null;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/place/autocomplete/json',
@@ -52,9 +54,9 @@ class GooglePlacesApiClient {
     );
     developer.log(
       'A obter sugestões de destino com restrição por país '
-      '${countryCodes.map((code) => code.toUpperCase()).join(', ')} '
+      '${normalizedCountryCodes.map((code) => code.toUpperCase()).join(', ')} '
       '(components=$components)'
-      '${latitude != null && longitude != null ? ' e bias local' : ''}.',
+      '${hasBiasCoordinates ? ' com coordenadas de bias' : ' sem coordenadas de bias'}.',
       name: 'GooglePlacesApiClient',
     );
     final response = await _client.get(uri);
