@@ -10,7 +10,7 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
-import '../../../../core/services/currency_conversion_engine.dart';
+import '../../../../core/domain/value_objects/decimal_ratio.dart';
 import '../../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../../features/currency/application/providers/currency_fx_domain_providers.dart';
 import '../../../../features/currency/domain/entities/currency_fx_config.dart';

@@ -78,11 +78,18 @@ class BuildTripRequest {
     final multiplierSelection = _resolveTariffMultiplier(
       rules: tariff.multiplierRules,
       tripStart: tripStart ?? DateTime.now(),
+      transportTypeId: transportType.id,
       transportMultiplier: transportType.multiplier,
     );
     developer.log(
       'Multiplicador aplicado: '
-      '${multiplierSelection.multiplier} (regra ${multiplierSelection.id}).',
+      '${multiplierSelection.multiplier} '
+      '(combinedId=${multiplierSelection.id}, '
+      'timeRange=${multiplierSelection.timeRangeRuleId ?? 'none'}, '
+      'holiday=${multiplierSelection.holidayRuleId ?? 'none'}, '
+      'evaluationAt='
+      '${multiplierSelection.evaluationTimestamp.toIso8601String()}, '
+      'timezone=${multiplierSelection.evaluationTimeZone}).',
       name: 'BuildTripRequest',
     );
     final request = TripRequest(
@@ -110,8 +117,20 @@ class BuildTripRequest {
         noShowFee: tariff.penaltyFees.noShow,
         appliedMultiplierId: multiplierSelection.id,
         appliedMultiplier: multiplierSelection.multiplier,
+        pricingSchemaVersion: TripPricingSnapshot.latestPricingSchemaVersion,
         tariffId: tariff.id,
         tariffUpdatedAt: tariff.updatedAt,
+        pricingScheduleId: multiplierSelection.timeRangeRuleId,
+        specialDayId: multiplierSelection.holidayRuleId,
+        transportMultiplier: multiplierSelection.transportMultiplier,
+        timeRangeMultiplier: multiplierSelection.timeRangeMultiplier,
+        holidayMultiplier: multiplierSelection.holidayMultiplier,
+        evaluationTimestamp: multiplierSelection.evaluationTimestamp,
+        evaluationTimeZone: multiplierSelection.evaluationTimeZone,
+        multipliers: {
+          multiplierSelection.id: multiplierSelection.multiplier,
+          transportType.id: multiplierSelection.multiplier,
+        },
         estimatedTotal: Money(
           amountMinor: estimatedTotalMinor,
           currency: tariff.base.currency,

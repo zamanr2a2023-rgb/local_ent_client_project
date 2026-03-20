@@ -41,14 +41,20 @@
 ## Regras de cálculo
 - Estimativa no app usa tarifa base + distância + multiplicador.
 - Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
+- Momento canónico de pricing lock:
+  - viagem imediata: `requestedAt` / criação do pedido;
+  - reserva: criação da viagem a partir da reserva, avaliando sempre `scheduledAt`.
+- Em reservas, `scheduledAt` é avaliado como instante absoluto projetado para `Europe/Lisbon`; não depende da hora efetiva do job de ativação.
 - Cálculo de distância usa metros inteiros (`totalMeters`) e arredondamento `half up`:
   - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
 - `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
 - `tripDuration` / `elapsedTime` / timestamps mantêm-se operacionais e não entram no cálculo monetário normal.
 - Única componente temporal monetária da viagem principal: `waitCharge`.
 - Fórmula autoritativa da viagem principal:
+  - `combinedMultiplier = transportMultiplier × timeRangeMultiplier × holidayMultiplier`
+  - multiplicadores ausentes usam fator `1.0`
   - `preMultiplierSubtotal = baseFare + distanceCharge + waitCharge`
-  - `subtotal = round(preMultiplierSubtotal * multiplier)`
+  - `subtotal = roundHalfUp(preMultiplierSubtotal * combinedMultiplier)`
   - `multiplierCharge = subtotal - preMultiplierSubtotal`
   - `total = max(subtotal - discountMinor, 0) + penalties + surcharge`
 - Componentes que recebem multiplicador:
@@ -68,13 +74,20 @@
   - `subtotalMinor`
   - `multiplier`
   - `multiplierId`
+  - `transportMultiplier`
+  - `timeRangeRuleId`
+  - `timeRangeMultiplier`
+  - `holidayRuleId`
+  - `holidayMultiplier`
+  - `evaluationTimestamp`
+  - `evaluationTimeZone`
   - `multiplierChargeMinor`
   - `totalMinor`
   - `distanceKm`
   - `durationMinutes`
 - Regra canónica de rounding no preview:
   - `subtotal = base + distance + wait`
-  - `total = ceil(subtotal * multiplier)`
+  - `total = ceil(subtotal * combinedMultiplier)`
   - `multiplierCharge = total - subtotal`
 - Multiplicadores aplicáveis no tarifário: `time_range`, `holiday` e o multiplicador base do transporte.
 - Para `Tariff.multiplierRules` do tipo `time_range`:
@@ -82,15 +95,31 @@
   - períodos não se podem sobrepor;
   - overnight é permitido;
   - semântica temporal canónica: início inclusivo e fim exclusivo;
-  - multiplicador canónico entre `0.50` e `3.00` (normalizado a 2 casas decimais).
+  - multiplicador canónico entre `0.50` e `3.00`.
 - Para `Tariff.multiplierRules` do tipo `holiday`:
   - define datas locais explícitas (`YYYY-MM-DD`);
   - não usa `timeRange`;
-  - tem precedência sobre `time_range`.
+  - acumula com `time_range` e com o multiplicador do transporte quando existir match no mesmo lock.
+- Precisão dos multiplicadores:
+  - o domínio usa representação decimal determinística / fixed-point;
+  - `double` não é fonte canónica de cálculo;
+  - o produto dos fatores não é arredondado passo a passo;
+  - a eventual limitação de casas decimais no formulário administrativo é apenas restrição temporária de UI, não contrato estrutural do domínio.
+- `TripPricingSnapshot` v2 persiste:
+  - `pricingSchemaVersion`
+  - `appliedMultiplier`
+  - `appliedMultiplierId`
+  - `pricingScheduleId`
+  - `specialDayId`
+  - `transportMultiplier`
+  - `timeRangeMultiplier`
+  - `holidayMultiplier`
+  - `evaluationTimestamp`
+  - `evaluationTimeZone`
 - O contrato ativo do tarifário não suporta multiplicador semanal nem campo dedicado de dias da semana.
 - Descontos do cliente são aplicados no backend durante a cobrança final.
 - Desconto temporal dedicado ao tempo de movimento não faz parte do contrato ativo.
-- Extensão pós-cobrança usa `pricingSnapshot.perWaitMinute` (snapshot da viagem), sem multiplicadores/descontos/sobretaxas.
+- Extensão pós-cobrança usa `pricingSnapshot.perWaitMinute` (snapshot da viagem), sem reavaliar horário/feriado e sem participar no mecanismo de multiplicadores temporais.
 - Pedido de extensão pós-cobrança aceita durações `15..60` minutos.
 - UI do cliente sugere `15/30/45/60` e mostra estimativa informativa por ciclo.
 - Fórmula da estimativa informativa: `estimatedCharge = requestedMinutes * perWaitMinute`.

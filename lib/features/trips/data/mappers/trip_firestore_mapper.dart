@@ -228,12 +228,20 @@ class TripFirestoreMapper {
         map['noShowFee'],
         fieldName: 'pricingSnapshot.noShowFee',
       ),
+      pricingSchemaVersion: _parseOptionalIntegerLike(
+        map['pricingSchemaVersion'],
+      ),
       appliedMultiplierId: map['appliedMultiplierId'] as String?,
       appliedMultiplier: (map['appliedMultiplier'] as num?)?.toDouble() ?? 1,
       tariffId: map['tariffId'] as String?,
       tariffUpdatedAt: _mapDate(map['tariffUpdatedAt']),
       pricingScheduleId: map['pricingScheduleId'] as String?,
       specialDayId: map['specialDayId'] as String?,
+      transportMultiplier: (map['transportMultiplier'] as num?)?.toDouble(),
+      timeRangeMultiplier: (map['timeRangeMultiplier'] as num?)?.toDouble(),
+      holidayMultiplier: (map['holidayMultiplier'] as num?)?.toDouble(),
+      evaluationTimestamp: _mapDate(map['evaluationTimestamp']),
+      evaluationTimeZone: map['evaluationTimeZone'] as String?,
       multipliers: _mapMultipliers(map['multipliers']),
       estimatedTotal: map['estimatedTotal'] == null
           ? null
@@ -413,6 +421,8 @@ class TripFirestoreMapper {
       'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
       'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
       'noShowFee': snapshot.noShowFee.toJson(),
+      if (snapshot.pricingSchemaVersion != null)
+        'pricingSchemaVersion': snapshot.pricingSchemaVersion,
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
@@ -422,6 +432,16 @@ class TripFirestoreMapper {
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
+      if (snapshot.transportMultiplier != null)
+        'transportMultiplier': snapshot.transportMultiplier,
+      if (snapshot.timeRangeMultiplier != null)
+        'timeRangeMultiplier': snapshot.timeRangeMultiplier,
+      if (snapshot.holidayMultiplier != null)
+        'holidayMultiplier': snapshot.holidayMultiplier,
+      if (snapshot.evaluationTimestamp != null)
+        'evaluationTimestamp': snapshot.evaluationTimestamp,
+      if (snapshot.evaluationTimeZone != null)
+        'evaluationTimeZone': snapshot.evaluationTimeZone,
       'multipliers': snapshot.multipliers,
       if (snapshot.estimatedTotal != null)
         'estimatedTotal': snapshot.estimatedTotal!.toJson(),
@@ -438,6 +458,8 @@ class TripFirestoreMapper {
       'distanceTiers': _distanceTiersToJson(snapshot.resolvedDistanceTiers),
       'lateCancellationFee': snapshot.lateCancellationFee.toJson(),
       'noShowFee': snapshot.noShowFee.toJson(),
+      if (snapshot.pricingSchemaVersion != null)
+        'pricingSchemaVersion': snapshot.pricingSchemaVersion,
       if (snapshot.appliedMultiplierId != null)
         'appliedMultiplierId': snapshot.appliedMultiplierId,
       'appliedMultiplier': snapshot.appliedMultiplier,
@@ -445,6 +467,16 @@ class TripFirestoreMapper {
       if (snapshot.pricingScheduleId != null)
         'pricingScheduleId': snapshot.pricingScheduleId,
       if (snapshot.specialDayId != null) 'specialDayId': snapshot.specialDayId,
+      if (snapshot.transportMultiplier != null)
+        'transportMultiplier': snapshot.transportMultiplier,
+      if (snapshot.timeRangeMultiplier != null)
+        'timeRangeMultiplier': snapshot.timeRangeMultiplier,
+      if (snapshot.holidayMultiplier != null)
+        'holidayMultiplier': snapshot.holidayMultiplier,
+      if (snapshot.evaluationTimestamp != null)
+        'evaluationTimestamp': snapshot.evaluationTimestamp!.toIso8601String(),
+      if (snapshot.evaluationTimeZone != null)
+        'evaluationTimeZone': snapshot.evaluationTimeZone,
       'multipliers': snapshot.multipliers,
       if (snapshot.estimatedTotal != null)
         'estimatedTotal': snapshot.estimatedTotal!.toJson(),

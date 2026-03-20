@@ -554,7 +554,7 @@
   "adminTariffsPenaltyNoShowLabel": "Não comparência",
   "adminTariffsCurrencyMismatchError": "Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.",
   "adminTariffsMultiplierSectionTitle": "Multiplicadores dinâmicos",
-  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
+  "adminTariffsMultiplierSectionDescription": "No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
   "adminTariffsTimeRangeMultiplierTitle": "Por faixa horária",
   "adminTariffsTimeRangeStartLabel": "Hora de início",
   "adminTariffsTimeRangeEndLabel": "Hora de fim",

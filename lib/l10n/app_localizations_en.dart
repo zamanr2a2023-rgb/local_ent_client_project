@@ -1454,7 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTariffsMultiplierSectionDescription =>
-      'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
+      'No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
 
   @override
   String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';

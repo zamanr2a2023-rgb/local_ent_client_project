@@ -2647,7 +2647,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsMultiplierSectionDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.'**
+  /// **'No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.'**
   String get adminTariffsMultiplierSectionDescription;
 
   /// No description provided for @adminTariffsTimeRangeMultiplierTitle.

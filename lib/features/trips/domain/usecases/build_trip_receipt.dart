@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import '../../../pricing/domain/usecases/calculate_distance_tier_charge.dart';
+import '../../../pricing/domain/services/pricing_multiplier_math.dart';
 import '../entities/trip.dart';
 import '../entities/trip_receipt.dart';
 import '../entities/trip_surcharge_status.dart';
@@ -10,9 +11,12 @@ class BuildTripReceipt {
   const BuildTripReceipt({
     CalculateDistanceTierCharge calculateDistanceTierCharge =
         const CalculateDistanceTierCharge(),
-  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge;
+    PricingMultiplierMath pricingMultiplierMath = const PricingMultiplierMath(),
+  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge,
+       _pricingMultiplierMath = pricingMultiplierMath;
 
   final CalculateDistanceTierCharge _calculateDistanceTierCharge;
+  final PricingMultiplierMath _pricingMultiplierMath;
 
   TripReceipt call(Trip trip) {
     final storedReceipt = trip.receipt;
@@ -38,7 +42,10 @@ class BuildTripReceipt {
     final preMultiplierSubtotalMinor =
         baseMinor + distanceChargeMinor + waitChargeMinor;
     final multiplier = _resolveMultiplier(trip);
-    final rawSubtotalMinor = (preMultiplierSubtotalMinor * multiplier).round();
+    final rawSubtotalMinor = _pricingMultiplierMath.applyRoundHalfUp(
+      amountMinor: preMultiplierSubtotalMinor,
+      multiplier: multiplier,
+    );
     final subtotalMinor =
         !metering.hasMeteringData && pricing.estimatedTotalMinor != null
         ? math.max(rawSubtotalMinor, pricing.estimatedTotalMinor!)

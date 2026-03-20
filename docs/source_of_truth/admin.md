@@ -122,8 +122,10 @@
     - sem sobreposição;
     - overnight permitido (ex.: `22:00-02:00`);
     - início inclusivo e fim exclusivo;
-    - multiplicador entre `0.50` e `3.00` (2 casas decimais);
+    - multiplicador entre `0.50` e `3.00`;
   - admin pode configurar multiplicador `holiday` por lista explícita de datas;
+  - `time_range` e `holiday` acumulam entre si e com o multiplicador do transporte quando coincidirem no mesmo pricing lock;
+  - a UI administrativa pode continuar a limitar a edição a 2 casas decimais nesta fase, mas essa limitação não é contrato estrutural do domínio;
   - o contrato ativo do tarifário não suporta multiplicador por dia da semana;
   - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
   - `public_default` não é editável diretamente por write de cliente/app.
@@ -146,6 +148,7 @@
     - modos agrupados mostram visão consolidada e tocar numa linha reabre `Detalhe` já filtrado para a entidade/período;
     - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` linhas/grupos;
     - colunas visíveis são otimizadas para leitura; o export inclui o schema rico do modo ativo.
+    - no modo `Detalhe`, a proveniência de pricing exportada inclui o multiplicador combinado e os fatores estruturados (`transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `pricingScheduleId`, `specialDayId`, `evaluationTimestamp`, `evaluationTimeZone`).
   - `Extrato do Cliente`:
     - arranca por defeito em modo consolidado (`todos os clientes`);
     - seleção exata de cliente é opcional e funciona como filtro adicional do ledger;

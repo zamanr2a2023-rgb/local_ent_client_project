@@ -1529,6 +1529,26 @@ const List<ReportExportColumn> _detailExportColumns = [
     type: ReportExportCellType.text,
   ),
   ReportExportColumn(
+    key: 'pricingSchemaVersion',
+    label: 'pricingSchemaVersion',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'transportMultiplier',
+    label: 'transportMultiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'timeRangeMultiplier',
+    label: 'timeRangeMultiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'holidayMultiplier',
+    label: 'holidayMultiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
     key: 'tariffId',
     label: 'tariffId',
     type: ReportExportCellType.text,
@@ -1546,6 +1566,16 @@ const List<ReportExportColumn> _detailExportColumns = [
   ReportExportColumn(
     key: 'specialDayId',
     label: 'specialDayId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'evaluationTimestamp',
+    label: 'evaluationTimestamp',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'evaluationTimeZone',
+    label: 'evaluationTimeZone',
     type: ReportExportCellType.text,
   ),
 ];
@@ -1682,10 +1712,17 @@ Map<String, Object?> _detailExportRow(TripExplorerRecord record) {
     'cancellationType': record.audit.cancellationType?.name,
     'cancellationReason': record.audit.cancellationReason,
     'appliedMultiplierId': record.financial.appliedMultiplierId,
+    'pricingSchemaVersion': record.financial.pricingSchemaVersion,
+    'transportMultiplier': record.financial.transportMultiplier,
+    'timeRangeMultiplier': record.financial.timeRangeMultiplier,
+    'holidayMultiplier': record.financial.holidayMultiplier,
     'tariffId': record.financial.tariffId,
     'tariffUpdatedAt': record.financial.tariffUpdatedAt?.toIso8601String(),
     'pricingScheduleId': record.financial.pricingScheduleId,
     'specialDayId': record.financial.specialDayId,
+    'evaluationTimestamp': record.financial.evaluationTimestamp
+        ?.toIso8601String(),
+    'evaluationTimeZone': record.financial.evaluationTimeZone,
   };
 }
 

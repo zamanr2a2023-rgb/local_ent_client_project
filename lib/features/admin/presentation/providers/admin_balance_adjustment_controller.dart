@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/domain/value_objects/decimal_ratio.dart';
 import '../../../../core/services/currency_conversion_engine.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../currency/application/providers/currency_fx_domain_providers.dart';

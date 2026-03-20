@@ -2,6 +2,10 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { calculateDistanceTierChargeMinor, type DistanceTierMinor } from "./distanceTierPricing";
+import {
+  multiplyMinorAndCeil,
+  multiplyMinorAndRoundHalfUp,
+} from "./pricingMultiplierMath";
 
 type DistanceTierCase = {
   name: string;
@@ -59,7 +63,10 @@ function estimateTripTotalMinor(params: {
     fallbackPerKmMinor: pricing.perKmMinor,
   });
   const subtotalMinor = pricing.baseMinor + distanceMinor;
-  return Math.ceil(subtotalMinor * pricing.multiplier);
+  return multiplyMinorAndCeil({
+    amountMinor: subtotalMinor,
+    multiplier: pricing.multiplier,
+  });
 }
 
 function buildChargeBreakdown(params: {
@@ -76,7 +83,10 @@ function buildChargeBreakdown(params: {
   const baseSubtotalMinor = pricing.baseMinor + distanceMinor;
   return {
     distanceMinor,
-    totalMinor: Math.round(baseSubtotalMinor * pricing.multiplier),
+    totalMinor: multiplyMinorAndRoundHalfUp({
+      amountMinor: baseSubtotalMinor,
+      multiplier: pricing.multiplier,
+    }),
   };
 }
 
@@ -130,10 +140,10 @@ function runScenario(testCase: DistanceTierCase): void {
       `Expected ${testCase.expectedDistanceChargeMinor}, got ${breakdown.distanceMinor}.`,
   );
 
-  const expectedBreakdownTotalMinor = Math.round(
-    (testCase.baseMinor + testCase.expectedDistanceChargeMinor) *
-      testCase.multiplier,
-  );
+  const expectedBreakdownTotalMinor = multiplyMinorAndRoundHalfUp({
+    amountMinor: testCase.baseMinor + testCase.expectedDistanceChargeMinor,
+    multiplier: testCase.multiplier,
+  });
   assert(
     breakdown.totalMinor === expectedBreakdownTotalMinor,
     `Unexpected breakdown total for ${testCase.name}. ` +
@@ -146,6 +156,14 @@ function main(): void {
   for (const testCase of cases) {
     runScenario(testCase);
   }
+  assert(
+    multiplyMinorAndCeil({amountMinor: 100, multiplier: 1.98}) === 198,
+    "Combined multiplier ceil math should preserve exact decimal products.",
+  );
+  assert(
+    multiplyMinorAndRoundHalfUp({amountMinor: 101, multiplier: 1.65}) === 167,
+    "Combined multiplier round-half-up math should be deterministic.",
+  );
   // eslint-disable-next-line no-console
   console.log("distanceTierPricing parity tests passed.");
 }

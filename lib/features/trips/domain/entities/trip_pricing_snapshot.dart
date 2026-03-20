@@ -2,6 +2,8 @@ import '../../../../core/domain/value_objects/money.dart';
 import '../../../pricing/domain/entities/tariff_distance_tier.dart';
 
 class TripPricingSnapshot {
+  static const latestPricingSchemaVersion = 2;
+
   final Money base;
   final Money perKm;
   final Money perWaitMinute;
@@ -10,10 +12,16 @@ class TripPricingSnapshot {
   final Money noShowFee;
   final String? appliedMultiplierId;
   final double appliedMultiplier;
+  final int? pricingSchemaVersion;
   final String? tariffId;
   final DateTime? tariffUpdatedAt;
   final String? pricingScheduleId;
   final String? specialDayId;
+  final double? transportMultiplier;
+  final double? timeRangeMultiplier;
+  final double? holidayMultiplier;
+  final DateTime? evaluationTimestamp;
+  final String? evaluationTimeZone;
   final Map<String, double> multipliers;
   final Money? estimatedTotal;
 
@@ -26,10 +34,16 @@ class TripPricingSnapshot {
     required this.noShowFee,
     this.appliedMultiplierId,
     this.appliedMultiplier = 1,
+    this.pricingSchemaVersion,
     this.tariffId,
     this.tariffUpdatedAt,
     this.pricingScheduleId,
     this.specialDayId,
+    this.transportMultiplier,
+    this.timeRangeMultiplier,
+    this.holidayMultiplier,
+    this.evaluationTimestamp,
+    this.evaluationTimeZone,
     this.multipliers = const {},
     this.estimatedTotal,
   });

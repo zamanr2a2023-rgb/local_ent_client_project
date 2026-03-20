@@ -93,12 +93,19 @@ void main() {
       perWaitMinute: const Money(amountMinor: 5, currency: CurrencyCode.eur),
       penaltyFees: const TariffPenaltyFees.empty(),
     );
-    const breakdown = TripPriceBreakdown(
+    final breakdown = TripPriceBreakdown(
       baseMinor: 200,
       distanceMinor: 1260,
       subtotalMinor: 1460,
       multiplier: 1.2,
-      multiplierId: 'time_range_1',
+      multiplierId: 'transport:standard|time:time_range_1|holiday:none',
+      transportMultiplier: 1,
+      timeRangeRuleId: 'time_range_1',
+      timeRangeMultiplier: 1.2,
+      holidayRuleId: null,
+      holidayMultiplier: null,
+      evaluationTimestamp: DateTime.utc(2026, 3, 20, 8, 30),
+      evaluationTimeZone: 'Europe/Lisbon',
       multiplierChargeMinor: 292,
       totalMinor: 1752,
       distanceKm: 8.4,

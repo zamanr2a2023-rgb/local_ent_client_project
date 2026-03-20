@@ -186,6 +186,10 @@ class ClientTripDetailScreen extends ConsumerWidget {
                   moneyFormatter: moneyFormatter,
                   locale: locale,
                   labels: receiptLabels,
+                  multiplierDetailLabel: _multiplierCompositionLabel(
+                    trip,
+                    l10n,
+                  ),
                 )
               : null;
           return ListView(
@@ -522,6 +526,17 @@ class ClientTripDetailScreen extends ConsumerWidget {
     final dateFormat = DateFormat.yMMMd(l10n.localeName);
     final timeFormat = DateFormat.Hm(l10n.localeName);
     return '${dateFormat.format(date)} · ${timeFormat.format(date)}';
+  }
+
+  String _multiplierCompositionLabel(Trip trip, AppLocalizations l10n) {
+    final labels = <String>[l10n.clientTripPreviewTransportTypeLabel];
+    if (trip.pricingSnapshot.pricingScheduleId != null) {
+      labels.add(l10n.clientTripPreviewMultiplierTimeRange);
+    }
+    if (trip.pricingSnapshot.specialDayId != null) {
+      labels.add(l10n.clientTripPreviewMultiplierHoliday);
+    }
+    return labels.join(' × ');
   }
 
   String _tripStatusLabel(AppLocalizations l10n, TripState state) {

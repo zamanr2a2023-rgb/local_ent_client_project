@@ -84,11 +84,17 @@ class TripExplorerFinancialBlock {
     required this.paymentStatus,
     required this.paymentPaidAt,
     required this.paymentFailedAt,
+    required this.pricingSchemaVersion,
     required this.appliedMultiplierId,
     required this.tariffId,
     required this.tariffUpdatedAt,
     required this.pricingScheduleId,
     required this.specialDayId,
+    required this.transportMultiplier,
+    required this.timeRangeMultiplier,
+    required this.holidayMultiplier,
+    required this.evaluationTimestamp,
+    required this.evaluationTimeZone,
   });
 
   final Money? estimatedTotal;
@@ -107,11 +113,17 @@ class TripExplorerFinancialBlock {
   final TripPaymentStatus paymentStatus;
   final DateTime? paymentPaidAt;
   final DateTime? paymentFailedAt;
+  final int? pricingSchemaVersion;
   final String? appliedMultiplierId;
   final String? tariffId;
   final DateTime? tariffUpdatedAt;
   final String? pricingScheduleId;
   final String? specialDayId;
+  final double? transportMultiplier;
+  final double? timeRangeMultiplier;
+  final double? holidayMultiplier;
+  final DateTime? evaluationTimestamp;
+  final String? evaluationTimeZone;
 }
 
 class TripExplorerRelationalBlock {

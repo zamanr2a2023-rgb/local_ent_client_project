@@ -1,5 +1,6 @@
 import '../entities/tariff.dart';
 import '../entities/trip_price_breakdown.dart';
+import '../services/pricing_multiplier_math.dart';
 import 'calculate_distance_tier_charge.dart';
 import 'resolve_tariff_multiplier.dart';
 
@@ -7,9 +8,12 @@ class EstimateTripPriceBreakdown {
   const EstimateTripPriceBreakdown({
     CalculateDistanceTierCharge calculateDistanceTierCharge =
         const CalculateDistanceTierCharge(),
-  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge;
+    PricingMultiplierMath pricingMultiplierMath = const PricingMultiplierMath(),
+  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge,
+       _pricingMultiplierMath = pricingMultiplierMath;
 
   final CalculateDistanceTierCharge _calculateDistanceTierCharge;
+  final PricingMultiplierMath _pricingMultiplierMath;
 
   TripPriceBreakdown call({
     required Tariff tariff,
@@ -28,7 +32,10 @@ class EstimateTripPriceBreakdown {
       tiers: tariff.resolvedDistanceTiers,
     );
     final subtotalMinor = baseMinor + distanceMinor;
-    final totalMinor = (subtotalMinor * multiplierSelection.multiplier).ceil();
+    final totalMinor = _pricingMultiplierMath.applyCeil(
+      amountMinor: subtotalMinor,
+      multiplier: multiplierSelection.multiplier,
+    );
     final multiplierChargeMinor = totalMinor - subtotalMinor;
 
     return TripPriceBreakdown(
@@ -37,6 +44,13 @@ class EstimateTripPriceBreakdown {
       subtotalMinor: subtotalMinor,
       multiplier: multiplierSelection.multiplier,
       multiplierId: multiplierSelection.id,
+      transportMultiplier: multiplierSelection.transportMultiplier,
+      timeRangeRuleId: multiplierSelection.timeRangeRuleId,
+      timeRangeMultiplier: multiplierSelection.timeRangeMultiplier,
+      holidayRuleId: multiplierSelection.holidayRuleId,
+      holidayMultiplier: multiplierSelection.holidayMultiplier,
+      evaluationTimestamp: multiplierSelection.evaluationTimestamp,
+      evaluationTimeZone: multiplierSelection.evaluationTimeZone,
       multiplierChargeMinor: multiplierChargeMinor,
       totalMinor: totalMinor,
       distanceKm: normalizedDistanceKm,

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/domain/entities/sort_order.dart';
 import '../../../../core/domain/value_objects/money.dart';
+import '../../../../core/domain/value_objects/decimal_ratio.dart';
 import '../../../../core/services/currency_conversion_engine.dart';
 import '../../domain/entities/report_metrics.dart';
 import '../../domain/entities/report_query.dart';

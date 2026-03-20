@@ -399,6 +399,7 @@ class TripValidator implements FirestoreCollectionValidator {
       _validateMoney(builder, snapshot, 'lateCancellationFee');
       _validateMoney(builder, snapshot, 'noShowFee');
     }
+    builder.optionalInt(snapshot, 'pricingSchemaVersion');
     builder.optionalString(snapshot, 'appliedMultiplierId');
     builder.optionalNum(snapshot, 'appliedMultiplier');
     _validateDistanceTiers(builder, snapshot, 'pricingSnapshot.distanceTiers');
@@ -406,6 +407,11 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalTimestamp(snapshot, 'tariffUpdatedAt');
     builder.optionalString(snapshot, 'pricingScheduleId');
     builder.optionalString(snapshot, 'specialDayId');
+    builder.optionalNum(snapshot, 'transportMultiplier');
+    builder.optionalNum(snapshot, 'timeRangeMultiplier');
+    builder.optionalNum(snapshot, 'holidayMultiplier');
+    builder.optionalTimestamp(snapshot, 'evaluationTimestamp');
+    builder.optionalString(snapshot, 'evaluationTimeZone');
     builder.optionalMap(snapshot, 'multipliers');
     _validateMoney(builder, snapshot, 'estimatedTotal');
   }

@@ -49,8 +49,16 @@ void main() {
           distanceMeters: scenario.totalMeters,
           durationMinutes: scenario.durationMinutes,
           multiplierSelection: TariffMultiplierSelection(
-            id: null,
+            id: 'transport:standard|time:none|holiday:none',
             multiplier: scenario.multiplier,
+            transportTypeId: 'standard',
+            transportMultiplier: scenario.multiplier,
+            timeRangeRuleId: null,
+            timeRangeMultiplier: null,
+            holidayRuleId: null,
+            holidayMultiplier: null,
+            evaluationTimestamp: DateTime.utc(2026, 3, 20, 8, 30),
+            evaluationTimeZone: 'Europe/Lisbon',
           ),
         );
         expect(estimatedTotalMinor, scenario.expectedEstimateMinor);

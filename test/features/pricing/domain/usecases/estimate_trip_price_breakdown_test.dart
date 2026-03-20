@@ -15,9 +15,17 @@ void main() {
         distanceMeters: 2500,
         durationMinutes: 6,
         distanceKm: 2.5,
-        multiplierSelection: const TariffMultiplierSelection(
-          id: null,
+        multiplierSelection: TariffMultiplierSelection(
+          id: 'transport:standard|time:none|holiday:none',
           multiplier: 1,
+          transportTypeId: 'standard',
+          transportMultiplier: 1,
+          timeRangeRuleId: null,
+          timeRangeMultiplier: null,
+          holidayRuleId: null,
+          holidayMultiplier: null,
+          evaluationTimestamp: DateTime.utc(2026, 3, 20, 8, 30),
+          evaluationTimeZone: 'Europe/Lisbon',
         ),
       );
 
@@ -26,7 +34,13 @@ void main() {
       expect(breakdown.subtotalMinor, 600);
       expect(breakdown.multiplierChargeMinor, 0);
       expect(breakdown.totalMinor, 600);
-      expect(breakdown.multiplierId, isNull);
+      expect(
+        breakdown.multiplierId,
+        'transport:standard|time:none|holiday:none',
+      );
+      expect(breakdown.transportMultiplier, 1);
+      expect(breakdown.timeRangeMultiplier, isNull);
+      expect(breakdown.holidayMultiplier, isNull);
     });
 
     test('applies ceil rounding only at total level', () {
@@ -35,9 +49,17 @@ void main() {
         distanceMeters: 1500,
         durationMinutes: 5,
         distanceKm: 1.5,
-        multiplierSelection: const TariffMultiplierSelection(
-          id: 'time_1',
+        multiplierSelection: TariffMultiplierSelection(
+          id: 'transport:standard|time:time_1|holiday:none',
           multiplier: 1.2,
+          transportTypeId: 'standard',
+          transportMultiplier: 1,
+          timeRangeRuleId: 'time_1',
+          timeRangeMultiplier: 1.2,
+          holidayRuleId: null,
+          holidayMultiplier: null,
+          evaluationTimestamp: DateTime.utc(2026, 3, 20, 8, 30),
+          evaluationTimeZone: 'Europe/Lisbon',
         ),
       );
 
@@ -45,7 +67,12 @@ void main() {
       expect(breakdown.totalMinor, 341);
       expect(breakdown.multiplierChargeMinor, 57);
       expect(breakdown.subtotalMinor + breakdown.multiplierChargeMinor, 341);
-      expect(breakdown.multiplierId, 'time_1');
+      expect(
+        breakdown.multiplierId,
+        'transport:standard|time:time_1|holiday:none',
+      );
+      expect(breakdown.timeRangeRuleId, 'time_1');
+      expect(breakdown.holidayRuleId, isNull);
     });
 
     test('normalizes negative distance and duration to zero', () {
@@ -54,9 +81,17 @@ void main() {
         distanceMeters: -10,
         durationMinutes: -5,
         distanceKm: -2,
-        multiplierSelection: const TariffMultiplierSelection(
-          id: null,
+        multiplierSelection: TariffMultiplierSelection(
+          id: 'transport:standard|time:none|holiday:none',
           multiplier: 1.5,
+          transportTypeId: 'standard',
+          transportMultiplier: 1.5,
+          timeRangeRuleId: null,
+          timeRangeMultiplier: null,
+          holidayRuleId: null,
+          holidayMultiplier: null,
+          evaluationTimestamp: DateTime.utc(2026, 3, 20, 8, 30),
+          evaluationTimeZone: 'Europe/Lisbon',
         ),
       );
 

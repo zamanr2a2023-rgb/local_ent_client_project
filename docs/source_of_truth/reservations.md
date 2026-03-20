@@ -33,7 +33,8 @@
    - `cancelRecurringReservationSeries` (future-only em estados não finais).
 4. Reminder job minutely processa apenas ocorrências elegíveis por `nextReminderAt` em janela curta `now-2m .. now+1m`.
 5. Scheduler diário `activateReservationsForDay` mantém ativação operacional às `05:00` em `Europe/Lisbon`.
-6. Fluxo de viagem após ativação mantém o comportamento canónico existente.
+6. Na criação da viagem a partir da reserva, o pricing lock é resolvido a partir de `scheduledAt` projetado para `Europe/Lisbon`.
+7. Fluxo de viagem após ativação mantém o comportamento canónico existente, sem reavaliar o multiplicador temporal depois do lock inicial.
 
 ## Reminder pipeline (recorrência)
 - Orquestração por `nextReminderAt` (sem varrimento amplo por horas).
@@ -84,6 +85,10 @@
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.
 - Reserva não deve gerar viagens duplicadas para o mesmo agendamento.
+- A reserva não usa a hora de execução do job para pricing:
+  - `scheduledAt` é a fonte autoritativa;
+  - `time_range` e `holiday` são avaliados em `Europe/Lisbon` a partir do instante absoluto persistido em `scheduledAt`;
+  - o snapshot resultante fica congelado para toda a vida da viagem.
 - Série recorrente:
   - frequência inicial suportada: semanal;
   - limite máximo de horizonte: `90 dias`;

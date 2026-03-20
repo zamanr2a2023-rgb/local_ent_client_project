@@ -12,10 +12,10 @@ Accepted
 - Manter apenas:
   - `time_range`
   - `holiday`
-- A precedência de resolução do multiplicador fica:
-  1. `holiday`
-  2. `time_range`
-  3. multiplicador base do transporte
+- A composição de resolução do multiplicador passa a ser:
+  - `combinedMultiplier = transport × time_range × holiday`
+  - fatores ausentes usam `1.0`
+  - o pricing lock persiste a proveniência de `time_range` e `holiday` no snapshot.
 
 ## Consequences
 - `TariffMultiplierRule` deixa de transportar o campo semanal legado.
