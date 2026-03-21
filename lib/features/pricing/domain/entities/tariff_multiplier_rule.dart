@@ -1,4 +1,4 @@
-enum TariffMultiplierType { dayOfWeek, timeRange, holiday }
+enum TariffMultiplierType { timeRange, holiday }
 
 class TariffTimeRange {
   final int startMinutes;
@@ -21,7 +21,6 @@ class TariffMultiplierRule {
   final String id;
   final TariffMultiplierType type;
   final double multiplier;
-  final List<int> daysOfWeek;
   final TariffTimeRange? timeRange;
   final List<DateTime> holidayDates;
 
@@ -29,7 +28,6 @@ class TariffMultiplierRule {
     required this.id,
     required this.type,
     required this.multiplier,
-    this.daysOfWeek = const [],
     this.timeRange,
     this.holidayDates = const [],
   });

@@ -115,7 +115,6 @@
   "clientTripPreviewMultiplierFallback": "Multiplicador aplicado",
   "clientTripPreviewMultiplierHoliday": "Feriado",
   "clientTripPreviewMultiplierTimeRange": "Faixa horária",
-  "clientTripPreviewMultiplierDayOfWeek": "Dia da semana",
   "clientTripPreviewPriceDetailsToggle": "Ver detalhe do preço",
   "clientTripPreviewPriceBase": "Tarifa base",
   "clientTripPreviewPriceSubtotal": "Subtotal",
@@ -166,15 +165,6 @@
     "placeholders": {
       "distanceKm": {},
       "perKm": {}
-    }
-  },
-  "clientTripPreviewPriceTimeFormula": "Tempo ({minutes} min × {perMinute}/min)",
-  "@clientTripPreviewPriceTimeFormula": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "perMinute": {}
     }
   },
   "clientTripDetailTitle": "Detalhe da viagem",
@@ -529,8 +519,34 @@
       "startKm": {}
     }
   },
+  "adminTariffsDistanceTierLockedNote": "Preencha primeiro a faixa anterior.",
+  "adminTariffsDistanceTierLockedSemantics": "Faixa bloqueada. Preencha primeiro a faixa anterior.",
+  "adminTariffsDistanceTierBlockedMissingSingle": "Falta: {fields}",
+  "@adminTariffsDistanceTierBlockedMissingSingle": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedMissingMultiple": "Faltam: {fields}",
+  "@adminTariffsDistanceTierBlockedMissingMultiple": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedInvalid": "Corrija: {fields}",
+  "@adminTariffsDistanceTierBlockedInvalid": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedMixed": "Complete/corrija: {fields}",
+  "@adminTariffsDistanceTierBlockedMixed": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedTapError": "Complete a faixa anterior para continuar.",
   "adminTariffsPerKmFeeLabel": "Preço por km",
-  "adminTariffsPerMinFeeLabel": "Preço por minuto",
   "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera",
   "adminTariffsPenaltySectionTitle": "Taxas de penalização",
   "adminTariffsPenaltySectionDescription": "Configure taxas para cancelamentos e faltas.",
@@ -538,9 +554,7 @@
   "adminTariffsPenaltyNoShowLabel": "Não comparência",
   "adminTariffsCurrencyMismatchError": "Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.",
   "adminTariffsMultiplierSectionTitle": "Multiplicadores dinâmicos",
-  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
-  "adminTariffsDayOfWeekMultiplierTitle": "Por dia da semana",
-  "adminTariffsDayOfWeekMultiplierLabel": "Multiplicador",
+  "adminTariffsMultiplierSectionDescription": "No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
   "adminTariffsTimeRangeMultiplierTitle": "Por faixa horária",
   "adminTariffsTimeRangeStartLabel": "Hora de início",
   "adminTariffsTimeRangeEndLabel": "Hora de fim",
@@ -636,6 +650,59 @@
   "adminCurrencySettingsSaveError": "Não foi possível guardar as taxas cambiais.",
   "adminReportsTitle": "Relatórios",
   "adminReportsDescription": "Analise métricas de operação e desempenho.",
+  "adminReportsTabSummary": "Resumo",
+  "adminReportsTabTripExplorer": "Explorador de viagens",
+  "adminReportsTabClientStatement": "Extrato do cliente",
+  "adminReportsSearchHint": "Pesquisar nos resultados carregados",
+  "adminReportsClientSearchLabel": "Filtrar por cliente",
+  "adminReportsClientSearchHint": "Nome ou identificador do cliente",
+  "adminReportsExportLoadedAction": "Exportar resultados carregados",
+  "adminReportsLoadedResultsExportNote": "Na fase atual, a exportação inclui apenas os resultados já carregados neste ecrã.",
+  "adminReportsTripExplorerTitle": "Explorador de viagens",
+  "adminReportsTripExplorerResultsTitle": "Viagens carregadas",
+  "adminReportsTripExplorerErrorTitle": "Não foi possível carregar o explorador.",
+  "adminReportsTripExplorerEmptyTitle": "Sem viagens carregadas",
+  "adminReportsTripExplorerEmptyDescription": "Não existem viagens nos resultados carregados para estes filtros.",
+  "adminReportsTripExplorerSearchHint": "Pesquisar por viagem, cliente, motorista, carro ou morada",
+  "adminReportsTripExplorerStatusLabel": "Estado da viagem",
+  "adminReportsTripExplorerClientHint": "Nome ou ID do cliente",
+  "adminReportsTripExplorerDriverHint": "Nome ou ID do motorista",
+  "adminReportsTripExplorerVehicleHint": "Modelo, matrícula ou ID do veículo",
+  "adminReportsTripExplorerNoTimestamp": "Sem data",
+  "adminReportsTripExplorerNoDriver": "Sem motorista",
+  "adminReportsTripExplorerNoVehicle": "Sem veículo",
+  "adminReportsTripExplorerWaitLabel": "Espera",
+  "adminReportsLoadedRelationshipsScope": "Relações nos resultados carregados",
+  "adminReportsGlobalRelationshipsScope": "Relações globais",
+  "adminReportsRelatedClientsTitle": "Clientes relacionados",
+  "adminReportsRelatedDriversTitle": "Motoristas relacionados",
+  "adminReportsRelatedVehiclesTitle": "Carros relacionados",
+  "adminReportsRelatedRoutesTitle": "Origens e destinos frequentes",
+  "adminReportsClientStatementTitle": "Extrato do cliente",
+  "adminReportsClientStatementResultsTitle": "Movimentos carregados",
+  "adminReportsClientStatementSelectClientTitle": "Selecione um cliente",
+  "adminReportsClientStatementSelectClientDescription": "Escolha um cliente para carregar o extrato e a reconciliação do período.",
+  "adminReportsClientStatementErrorTitle": "Não foi possível carregar o extrato.",
+  "adminReportsClientStatementEmptyTitle": "Sem movimentos carregados",
+  "adminReportsClientStatementEmptyDescription": "Não existem movimentos nos resultados carregados para estes filtros.",
+  "adminReportsClientStatementMovementLabel": "Tipo de movimento",
+  "adminReportsClientStatementFilterCredit": "Crédito",
+  "adminReportsClientStatementFilterDebit": "Débito",
+  "adminReportsClientStatementFilterTripCharge": "Cobrança de viagem",
+  "adminReportsClientStatementFilterExtension": "Cobrança de extensão",
+  "adminReportsClientStatementFilterManual": "Ajuste manual",
+  "adminReportsClientStatementClientLabel": "Cliente selecionado",
+  "adminReportsClientStatementNoClientSelected": "Nenhum cliente selecionado",
+  "adminReportsClientStatementChooseClientAction": "Escolher cliente",
+  "adminReportsClientStatementSearchHint": "Pesquisar nos movimentos carregados",
+  "adminReportsClientStatementOpeningBalance": "Saldo inicial",
+  "adminReportsClientStatementCreditsTotal": "Créditos",
+  "adminReportsClientStatementDebitsTotal": "Débitos",
+  "adminReportsClientStatementClosingBalance": "Saldo final",
+  "adminReportsClientStatementDebtAtEnd": "Dívida no fim do período",
+  "adminReportsClientStatementNoContext": "Sem contexto relacional",
+  "adminReportsClientStatementClientSearchHint": "Pesquisar cliente",
+  "adminReportsClientStatementNoClientResults": "Nenhum cliente encontrado",
   "adminAuditLogTitle": "Registo de auditoria",
   "adminAuditLogHeadline": "Histórico de ajustes",
   "adminAuditLogDescription": "Consulte eventos críticos e histórico de ações.",
@@ -690,7 +757,6 @@
   "adminAuditFieldDebtLimit": "Limite de dívida",
   "adminAuditFieldBaseFare": "Tarifa base",
   "adminAuditFieldPerKm": "Preço por km",
-  "adminAuditFieldPerMinute": "Preço por minuto",
   "adminAuditFieldPerWaitMinute": "Preço por minuto de espera",
   "adminAuditFieldDistanceTiers": "Faixas de preço por km",
   "adminAuditFieldLateCancellation": "Penalização por cancelamento tardio",
@@ -1156,6 +1222,15 @@
       "minutes": {}
     }
   },
+  "clientPostChargeExtensionOneHourLabel": "1 h",
+  "clientPostChargeExtensionEstimateForDuration": "Estimativa para {durationLabel}: {amountLabel}",
+  "@clientPostChargeExtensionEstimateForDuration": {
+    "placeholders": {
+      "durationLabel": {},
+      "amountLabel": {}
+    }
+  },
+  "clientPostChargeExtensionEstimateDisclaimer": "A cobrança final depende do tempo efetivamente utilizado.",
   "clientPostChargeExtensionCustomDurationAction": "Outro tempo",
   "clientPostChargeExtensionCloseAction": "Não prolongar",
   "clientPostChargeExtensionDriverPendingRequested": "Pedido enviado ao motorista.",
@@ -1188,10 +1263,10 @@
   "clientPostChargeExtensionStatusClosed": "Encerrado",
   "clientPostChargeExtensionCustomDialogTitle": "Outro tempo",
   "clientPostChargeExtensionCustomDialogFieldLabel": "Minutos",
-  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 5 e 60",
+  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 15 e 60",
   "clientPostChargeExtensionCustomDialogCancel": "Cancelar",
   "clientPostChargeExtensionCustomDialogSubmit": "Pedir",
-  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 5 e 60 minutos.",
+  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 15 e 60 minutos.",
   "clientPostChargeExtensionLastChargeSummary": "Último ciclo cobrado: {amountLabel} · {billedMinutes} min faturados.",
   "@clientPostChargeExtensionLastChargeSummary": {
     "placeholders": {

@@ -9,7 +9,8 @@ class FirebaseAppInitializer {
 
   Future<void> initialize() async {
     debugPrint(
-      'FirebaseAppInitializer: a iniciar para ${EnvironmentConfig.flavorName}.',
+      'FirebaseAppInitializer: a iniciar para ${EnvironmentConfig.flavorName} '
+      '(${DefaultFirebaseOptions.currentPlatform.projectId}).',
     );
     try {
       final existingApp = Firebase.app();

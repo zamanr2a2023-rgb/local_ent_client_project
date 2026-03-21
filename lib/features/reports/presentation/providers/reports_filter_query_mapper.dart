@@ -12,6 +12,10 @@ ReportQuery buildReportQueryFromFilter(ReportsFilterState filter) {
       end: filter.dateRange.end,
     ),
     debtFilter: filter.debtFilter,
+    searchText: filter.searchText,
+    clientSearchText: shouldShowClientFilter(filter.type)
+        ? filter.clientSearchText
+        : null,
     driverSearchText: shouldShowDriverFilter(filter.type)
         ? filter.driverSearchText
         : null,
@@ -20,6 +24,17 @@ ReportQuery buildReportQueryFromFilter(ReportsFilterState filter) {
         : null,
     sort: ReportSort(by: filter.sortBy, order: filter.sortOrder),
   );
+}
+
+bool shouldShowClientFilter(ReportType type) {
+  switch (type) {
+    case ReportType.client:
+      return false;
+    case ReportType.driver:
+    case ReportType.vehicle:
+    case ReportType.period:
+      return true;
+  }
 }
 
 bool shouldShowDriverFilter(ReportType type) {

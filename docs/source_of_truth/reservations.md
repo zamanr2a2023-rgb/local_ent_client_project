@@ -33,7 +33,8 @@
    - `cancelRecurringReservationSeries` (future-only em estados não finais).
 4. Reminder job minutely processa apenas ocorrências elegíveis por `nextReminderAt` em janela curta `now-2m .. now+1m`.
 5. Scheduler diário `activateReservationsForDay` mantém ativação operacional às `05:00` em `Europe/Lisbon`.
-6. Fluxo de viagem após ativação mantém o comportamento canónico existente.
+6. Na criação da viagem a partir da reserva, o pricing lock é resolvido a partir de `scheduledAt` projetado para `Europe/Lisbon`.
+7. Fluxo de viagem após ativação mantém o comportamento canónico existente, sem reavaliar o multiplicador temporal depois do lock inicial.
 
 ## Reminder pipeline (recorrência)
 - Orquestração por `nextReminderAt` (sem varrimento amplo por horas).
@@ -50,9 +51,11 @@
 - Antes de escrever, o cliente vê até `3` destinos recentes provenientes de viagens `completed`.
 - A lista não repete destinos com a mesma morada normalizada.
 - Ao escrever no campo, as sugestões recentes são ocultadas e a UI usa autocomplete de Places.
-- O autocomplete textual restringe a pesquisa a `Cabo Verde`.
-- Quando a app já tem localização autorizada/disponível, usa essas coordenadas apenas como bias de ranking, sem sair do domínio Cabo Verde.
-- O fluxo de autocomplete da reserva não pede nova permissão de localização; sem localização disponível, mantém apenas a restrição por país.
+- O autocomplete textual usa o endpoint legacy de Places Autocomplete.
+- Em `prod`, restringe a pesquisa a `Cabo Verde`.
+- Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal` sem aplicar bias de localização.
+- Em `prod`, quando a app já tem localização autorizada/disponível, usa essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
+- O fluxo de autocomplete da reserva não pede nova permissão de localização; sem localização disponível, mantém apenas a restrição por país do ambiente ativo.
 - O painel de seleção permite alternar entre `Recentes` e `Favoritos` (favoritos locais marcados na sessão).
 
 ## Entry points da reserva
@@ -82,6 +85,10 @@
 - Reserva exige `clientId`, `scheduledAt` e localizações válidas.
 - Ativação respeita janela temporal e disponibilidade de motorista/veículo.
 - Reserva não deve gerar viagens duplicadas para o mesmo agendamento.
+- A reserva não usa a hora de execução do job para pricing:
+  - `scheduledAt` é a fonte autoritativa;
+  - `time_range` e `holiday` são avaliados em `Europe/Lisbon` a partir do instante absoluto persistido em `scheduledAt`;
+  - o snapshot resultante fica congelado para toda a vida da viagem.
 - Série recorrente:
   - frequência inicial suportada: semanal;
   - limite máximo de horizonte: `90 dias`;

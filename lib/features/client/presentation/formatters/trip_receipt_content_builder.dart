@@ -13,17 +13,19 @@ class TripReceiptContentBuilder {
     required CurrencyFormatter moneyFormatter,
     required String locale,
     required TripReceiptLabels labels,
+    String? multiplierDetailLabel,
   }) {
     final distanceFormat = NumberFormat('#0.0', locale);
     final minuteFormat = NumberFormat.decimalPattern(locale);
     final distanceLabel =
         '${labels.distance} (${distanceFormat.format(receipt.totalDistanceKm)} km)';
-    final timeLabel =
-        '${labels.time} (${minuteFormat.format(receipt.totalMinutes)} min)';
     final waitLabel =
         '${labels.waiting} (${minuteFormat.format(receipt.totalWaitMinutes)} min)';
+    final multiplierBaseLabel = multiplierDetailLabel == null
+        ? labels.multiplier
+        : '${labels.multiplier} · $multiplierDetailLabel';
     final multiplierLabel =
-        '${labels.multiplier} (x${receipt.multiplier.toStringAsFixed(2)})';
+        '$multiplierBaseLabel (x${receipt.multiplier.toStringAsFixed(2)})';
     final discountFormatted = moneyFormatter.formatMinor(
       receipt.discountMinor.abs(),
       locale: locale,
@@ -47,14 +49,6 @@ class TripReceiptContentBuilder {
           label: distanceLabel,
           value: _formatMinor(
             receipt.distanceChargeMinor,
-            moneyFormatter: moneyFormatter,
-            locale: locale,
-          ),
-        ),
-        TripReceiptContentLine(
-          label: timeLabel,
-          value: _formatMinor(
-            receipt.timeChargeMinor,
             moneyFormatter: moneyFormatter,
             locale: locale,
           ),

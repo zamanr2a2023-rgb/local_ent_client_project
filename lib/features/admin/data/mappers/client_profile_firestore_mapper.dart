@@ -13,8 +13,6 @@ class ClientProfileFirestoreMapper {
       isActive: json['isActive'] as bool,
       discountPercentGlobal: (json['discountPercentGlobal'] as num?)
           ?.toDouble(),
-      discountPercentByTime: (json['discountPercentByTime'] as num?)
-          ?.toDouble(),
       discountPercentByDistance: (json['discountPercentByDistance'] as num?)
           ?.toDouble(),
       discountFixed: json['discountFixed'] == null

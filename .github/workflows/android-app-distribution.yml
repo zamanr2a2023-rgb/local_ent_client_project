@@ -1,0 +1,174 @@
+name: Android App Distribution
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: Android flavor to distribute
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
+      run_automated_tests:
+        description: Trigger Firebase automated tests when devices are configured
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  distribute-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve distribution target
+        id: target
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            flavor="${{ github.event.inputs.flavor }}"
+            automated_tests="${{ github.event.inputs.run_automated_tests }}"
+          else
+            flavor="dev"
+            automated_tests="true"
+          fi
+
+          if [ "$flavor" = "prod" ]; then
+            echo "FLAVOR=prod" >> "$GITHUB_ENV"
+            echo "FIREBASE_PROJECT_ID=local-transport-prod" >> "$GITHUB_ENV"
+            echo "FIREBASE_APP_ID=1:722072269832:android:fa0ee7d404317feff4cdbd" >> "$GITHUB_ENV"
+            echo "APPDIST_GROUPS=${{ vars.FIREBASE_APPDIST_GROUPS_PROD }}" >> "$GITHUB_ENV"
+            echo "TEST_DEVICES=${{ vars.FIREBASE_TEST_DEVICES_PROD }}" >> "$GITHUB_ENV"
+            echo "GOOGLE_MAPS_API_KEY=${{ secrets.GOOGLE_MAPS_API_KEY_PROD }}" >> "$GITHUB_ENV"
+          else
+            echo "FLAVOR=dev" >> "$GITHUB_ENV"
+            echo "FIREBASE_PROJECT_ID=local-transport-482015" >> "$GITHUB_ENV"
+            echo "FIREBASE_APP_ID=1:451122835320:android:ebbb15573a453adc2ba28d" >> "$GITHUB_ENV"
+            echo "APPDIST_GROUPS=${{ vars.FIREBASE_APPDIST_GROUPS_DEV }}" >> "$GITHUB_ENV"
+            echo "TEST_DEVICES=${{ vars.FIREBASE_TEST_DEVICES_DEV }}" >> "$GITHUB_ENV"
+            echo "GOOGLE_MAPS_API_KEY=${{ secrets.GOOGLE_MAPS_API_KEY_DEV }}" >> "$GITHUB_ENV"
+          fi
+
+          echo "RUN_AUTOMATED_TESTS=$automated_tests" >> "$GITHUB_ENV"
+          echo "flavor=$flavor" >> "$GITHUB_OUTPUT"
+
+      - name: Validate release inputs
+        shell: bash
+        run: |
+          if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
+            echo "GOOGLE_MAPS_API_KEY secret is required for $FLAVOR."
+            exit 1
+          fi
+
+      - name: Authenticate to Google Cloud for dev
+        if: steps.target.outputs.flavor == 'dev'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_APPDIST_SERVICE_ACCOUNT_DEV }}
+
+      - name: Authenticate to Google Cloud for prod
+        if: steps.target.outputs.flavor == 'prod'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_APPDIST_SERVICE_ACCOUNT_PROD }}
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Materialize Android signing files
+        shell: bash
+        run: |
+          mkdir -p android/keystores
+          echo "${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}" | base64 --decode > android/keystores/local-transport-upload.jks
+          cat <<EOF > android/key.properties
+          storeFile=keystores/local-transport-upload.jks
+          storePassword=${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          keyPassword=${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          EOF
+
+      - name: Build signed release APK
+        shell: bash
+        run: |
+          if [ "$FLAVOR" = "dev" ]; then
+            export GOOGLE_MAPS_API_KEY_DEV="$GOOGLE_MAPS_API_KEY"
+          else
+            export GOOGLE_MAPS_API_KEY_PROD="$GOOGLE_MAPS_API_KEY"
+          fi
+
+          flutter build apk \
+            --release \
+            --flavor "$FLAVOR" \
+            --dart-define=GOOGLE_MAPS_API_KEY="$GOOGLE_MAPS_API_KEY" \
+            --dart-define=APP_VERSION="${GITHUB_SHA::7}"
+
+      - name: Prepare release notes
+        shell: bash
+        run: |
+          {
+            echo "Flavor: $FLAVOR"
+            echo "Commit: $GITHUB_SHA"
+            echo "Actor: $GITHUB_ACTOR"
+            echo "Workflow: $GITHUB_WORKFLOW"
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > release-notes.txt
+
+      - name: Distribute build to Firebase App Distribution
+        shell: bash
+        run: |
+          apk_path="build/app/outputs/flutter-apk/app-$FLAVOR-release.apk"
+          if [ ! -f "$apk_path" ]; then
+            echo "Release APK not found at $apk_path"
+            exit 1
+          fi
+
+          dist_args=(
+            appdistribution:distribute
+            "$apk_path"
+            --app
+            "$FIREBASE_APP_ID"
+            --release-notes-file
+            release-notes.txt
+          )
+
+          if [ -n "$APPDIST_GROUPS" ]; then
+            dist_args+=(--groups "$APPDIST_GROUPS")
+          fi
+
+          if [ "$RUN_AUTOMATED_TESTS" = "true" ] && [ -n "$TEST_DEVICES" ]; then
+            dist_args+=(--test-devices "$TEST_DEVICES" --test-non-blocking)
+          fi
+
+          firebase "${dist_args[@]}"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ steps.target.outputs.flavor }}-release-apk
+          path: build/app/outputs/flutter-apk/app-${{ steps.target.outputs.flavor }}-release.apk

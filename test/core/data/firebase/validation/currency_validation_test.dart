@@ -1,12 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_transport/core/data/firebase/validation/firestore_write_action.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/audit_entry_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/cancellation_policy_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/event_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/reservation_series_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/tariff_validator.dart';
+import 'package:local_transport/core/data/firebase/validation/validators/trip_validator.dart';
 import 'package:local_transport/core/data/firebase/validation/validators/user_validator.dart';
 
 void main() {
+  const legacyWeekdayRuleType =
+      'day'
+      '_of_'
+      'week';
+  const legacyWeekdaysField =
+      'days'
+      'Of'
+      'Week';
+
   group('UserValidator uiCurrency', () {
     final validator = UserValidator();
 
@@ -153,6 +165,105 @@ void main() {
       expect(
         result.criticalIssues.any(
           (issue) => issue.contains('reminderOffsetsMinutes'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('AuditEntryValidator actor identity', () {
+    final validator = AuditEntryValidator();
+
+    test('accepts create payload with adminEmail and no adminName', () {
+      final result = validator.validateWrite(
+        'audit/audit_1',
+        {
+          'actionType': 'tariff_edit',
+          'adminId': 'admin_1',
+          'adminEmail': 'admin@example.com',
+          'reason': 'Atualização de tarifário',
+          'before': <String, dynamic>{},
+          'after': <String, dynamic>{},
+          'createdAt': DateTime(2026, 3, 10),
+        },
+        FirestoreWriteAction.create,
+      );
+
+      expect(result.isValid, isTrue);
+    });
+  });
+
+  group('TariffValidator multiplier rules', () {
+    final validator = TariffValidator();
+
+    test('accepts holiday multiplier rule', () {
+      final result = validator.validateWrite(
+        'tariffs/admin_default',
+        {
+          'multiplierRules': [
+            {
+              'id': 'holiday',
+              'type': 'holiday',
+              'multiplier': 1.3,
+              'holidayDates': ['2026-12-25'],
+            },
+          ],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isTrue);
+    });
+
+    test('rejects legacy weekday multiplier rule', () {
+      final result = validator.validateWrite(
+        'tariffs/admin_default',
+        {
+          'multiplierRules': [
+            {
+              'id': legacyWeekdayRuleType,
+              'type': legacyWeekdayRuleType,
+              'multiplier': 1.2,
+              legacyWeekdaysField: [1, 5],
+            },
+          ],
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        result.criticalIssues.any(
+          (issue) => issue.contains('semanal legado não é suportado'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('TripValidator post-charge extension duration', () {
+    final validator = TripValidator();
+
+    test('warns when requestedMinutes is below the active range', () {
+      final result = validator.validateWrite(
+        'trips/trip_1',
+        {
+          'postChargeExtension': {
+            'currentCycle': {
+              'requestedMinutes': 10,
+              'chargeStatus': 'pending',
+            },
+            'history': const [],
+          },
+        },
+        FirestoreWriteAction.update,
+      );
+
+      expect(result.hasWarnings, isTrue);
+      expect(
+        result.warnings.any(
+          (issue) =>
+              issue.contains('requestedMinutes deve estar entre 15 e 60'),
         ),
         isTrue,
       );

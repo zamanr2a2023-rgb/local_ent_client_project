@@ -286,9 +286,7 @@ async function upsertPricingDefaults() {
       {
         base: toMoney(250),
         perKm: toMoney(120),
-        perMinute: toMoney(30),
         perWaitMinute: toMoney(10),
-        extensionPerMinute: toMoney(30),
         distanceTiers: [
           {
             startMetersInclusive: 0,

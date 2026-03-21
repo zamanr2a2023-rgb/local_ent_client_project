@@ -77,9 +77,11 @@
 - Fonte de dados: viagens do cliente em `TripState.completed` e `TripState.chargeApplied`, ordenadas por `createdAt desc`.
 - Destinos repetidos são removidos por morada normalizada (`trim` + lowercase + espaços internos normalizados).
 - Assim que o cliente começa a escrever (`query` não vazia), a lista de recentes deixa de ser mostrada e o fluxo passa a usar autocomplete de Places.
-- O autocomplete textual de moradas usa `Cabo Verde` como restrição fixa de pesquisa.
-- Quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro de Cabo Verde.
-- O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição a Cabo Verde.
+- O autocomplete textual de moradas usa o endpoint legacy de Places Autocomplete.
+- Em `prod`, restringe a pesquisa a `Cabo Verde`.
+- Em builds `debug` e no flavor `dev`, restringe a pesquisa a `Cabo Verde` e `Portugal` sem aplicar bias de localização.
+- Em `prod`, quando a app já tem localização autorizada/disponível, as sugestões usam essas coordenadas apenas como bias de ranking dentro dos países permitidos no ambiente ativo.
+- O fluxo de autocomplete do destino não pede nova permissão de localização; sem localização disponível, continua apenas com a restrição por país do ambiente ativo.
 - O painel de seleção inclui filtro leve em sessão:
   - `Recentes` (lista original);
   - `Favoritos` (destinos recentes marcados com estrela pelo utilizador, apenas na sessão atual).
@@ -94,6 +96,7 @@
 - O breakdown completo do preço é exibido numa secção expandível `Ver detalhe do preço`.
 - O objetivo é progressive disclosure: manter o ecrã limpo em mobile sem perder transparência de cálculo.
 - O cálculo do preview usa `referenceAt = now()` no momento de avaliação do tarifário/multiplicador.
+- Quando o pedido é confirmado, o pricing lock da viagem imediata é persistido no snapshot com base em `requestedAt`; a cobrança e o receipt reutilizam esse lock sem reavaliação temporal.
 - Staleness:
   - após `120s`, a estimativa é marcada como desatualizada;
   - a UI mostra `Atualizado há X min` e ação manual `Recalcular`;
@@ -145,11 +148,47 @@
 - `trips.cancellation.fee` é `Money`.
 - `trips.manualSurcharge.amount` é `Money`.
 - `balance_adjustments.delta` é `Money`.
+- `balance_adjustments.tripId` e `balance_adjustments.cycleIndex` são persistidos quando o movimento pertence a cobrança de viagem ou de extensão, para enriquecimento relacional do extrato e reporting.
 - `trips.pricingSnapshot.distanceTiers` é persistido para congelar regras de distância no momento do pedido.
+- `trips.pricingSnapshot.estimatedTotal` é persistido para suportar reconciliação operacional entre estimativa e valor final.
 - `trips.pricingSnapshot.tariffId` e `trips.pricingSnapshot.tariffUpdatedAt` são guardados para rastreabilidade operacional.
-- `trips.pricingSnapshot.extensionPerMinute` é persistido para congelar o preço/minuto da extensão pós-cobrança.
+- `trips.pricingSnapshot.perWaitMinute` é persistido para congelar a tarifa de espera da viagem e da extensão pós-cobrança.
+- `trips.pricingSnapshot.pricingSchemaVersion = 2` identifica snapshots com composição canónica de multiplicadores.
+- `trips.pricingSnapshot.appliedMultiplier` representa o valor combinado final de `transporte × time_range × holiday`.
+- `trips.pricingSnapshot.appliedMultiplierId` é um id combinado determinístico:
+  - `transport:{transportTypeId}|time:{timeRangeRuleId or none}|holiday:{holidayRuleId or none}`.
+- `trips.pricingSnapshot.pricingScheduleId`, `specialDayId`, `transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp` e `evaluationTimeZone` são persistidos para auditoria e reporting.
 - Cobranças de extensão pós-cobrança são persistidas em `balance_adjustments` com docId determinístico por ciclo:
   - `trip_{tripId}_extension_{cycleIndex}`.
+- Reporting administrativo deriva projeções ricas de viagem com quatro blocos consistentes:
+  - operacional;
+  - financeiro;
+  - relacional;
+  - auditoria.
+- `Panorama Operacional` consome este contrato para:
+  - `Detalhe` por viagem;
+  - agrupamentos `Por Cliente`, `Por Motorista`, `Por Viatura` e `Por Período`.
+- O export do modo `Detalhe` inclui, quando disponíveis no contrato canónico:
+  - identificadores técnicos (`tripId`, `clientId`, `driverId`, `vehicleId`);
+  - labels legíveis das entidades;
+  - cadeia temporal operacional (`requestedAt`, `driverAssignedAt`, `acceptedAt`, `arrivedAt`, `startedAt`, `arrivedDestinationAt`, `completedAt`, `cancelledAt`);
+  - contexto de estado/cancelamento/no-show;
+  - evidência de localização (`pickup`, `destination`, latitude e longitude);
+  - evidência financeira (`estimatedTotal`, breakdown do recibo, dívida, payment status);
+  - proveniência tarifária (`tariffId`, `tariffUpdatedAt`, `pricingScheduleId`, `specialDayId`, `appliedMultiplierId`, `pricingSchemaVersion`, `transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `evaluationTimestamp`, `evaluationTimeZone`).
+- Os modos agrupados agregam a partir do mesmo dataset canónico e suportam drill-through para `Detalhe` com filtro exato da entidade.
+- ETA previsto vs real não faz parte do contrato canónico atual; o reporting não deve inferir esse desvio heurísticamente.
+- A UI/reporting depende destes contratos de apresentação e não da shape Firestore crua, para permitir troca futura para read model dedicado.
+
+## Matriz estado -> componente faturável
+- `requested`, `driverAssignedWaitingAcceptance`, `driverAccepted`, `driverDeclined`, `noDriversAvailable`, `driverEnRoute`: não acumulam componentes faturáveis.
+- `driverArrived`: só pode acumular `waitCharge` quando a espera for elegível; não acumula distância nem custo temporal de deslocação.
+- `inTrip`: acumula apenas `distanceCharge`; `totalMinutes` continua operacional e não altera preço.
+- `arrivedDestination`: congela base, distância e espera para fecho; não cria nova componente temporal.
+- `extensionWindow`: estado apenas operacional legado; não gera `waitCharge`, `extensionCharge` nem qualquer custo temporal.
+- `completed`: aplica no backend `baseFare + distanceCharge + waitCharge`, multiplicador e fees aplicáveis.
+- `chargeApplied`: receipt principal fechado; só o sub-workflow `postChargeExtension` pode gerar novos débitos separados.
+- `cancelledByClient`, `cancelledByDriver`, `noShow`: não usam minute pricing; mantêm apenas penalizações/regras existentes.
 
 ## Sub-workflow de extensão pós-cobrança (`postChargeExtension`)
 - A extensão repetível após a cobrança principal é modelada em `trips/{tripId}.postChargeExtension` (não altera `TripState` canónico).
@@ -163,10 +202,17 @@
 - Campos canónicos mínimos:
   - `schemaVersion`, `isActive`, `status`, `maxCycles`, `completedCyclesCount`, `nextActionAt`, `currentCycle`, `history`, `closedReason`, `lastErrorCode`, `createdAt`, `updatedAt`.
 - Regras:
+  - semântica explícita: a extensão representa apenas ocupação/espera pós-chegada e pós-cobrança;
   - `cycleIndex` é `1-based`;
   - `maxCycles` default `6`;
+  - duração pedida por ciclo no contrato ativo: `15..60` minutos;
+  - UI do cliente sugere `15`, `30`, `45` e `60` minutos (`1 h`);
   - `driverPending` timeout default `60s`;
   - o motorista só fica `busy/currentTripId` após aceitar;
+  - `active` acumula apenas `chargedAmount = billedMinutes * waitRateApplied`;
+  - `waitRateApplied` é snapshotado de `pricingSnapshot.perWaitMinute`;
+  - o cliente vê uma estimativa informativa por ciclo antes do pedido e durante `driverPending`/`active`, calculada como `requestedMinutes * waitRateApplied`;
+  - a estimativa tem copy explícita de que a cobrança final depende do tempo efetivamente utilizado;
   - `updatedAt` da viagem e do sub-workflow é sempre escrito pelo backend;
   - idempotência é obrigatória (callables + scheduler assumem `at least once`);
   - lock lógico de cobrança: `active -> chargeApplying` em transaction; concorrência secundária vira no-op;
@@ -180,6 +226,7 @@
 - Pre-check no cliente é apenas informativo.
 - UI usa `failed-precondition` + `details.reason == "LIMIT_EXCEEDED"` para UX consistente.
 - Cobrança final usa sempre o `pricingSnapshot` da viagem (não a tarifa corrente) para evitar drift após alterações de tarifário.
+- Depois do pricing lock, o multiplicador da viagem principal não é reavaliado em `acceptedAt`, `startedAt`, `completedAt` nem no fecho financeiro.
 
 ## Runtime de Callables (custos/latência)
 - Endpoints críticos e não críticos usam `minInstances: 0` para eliminar custo base reservado:

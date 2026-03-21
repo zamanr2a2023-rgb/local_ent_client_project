@@ -1,0 +1,1746 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../../app/theme/app_colors.dart';
+import '../../../../../app/theme/app_spacing.dart';
+import '../../../../../app/theme/app_typography.dart';
+import '../../../../../core/domain/entities/share_anchor_bounds.dart';
+import '../../../../../core/domain/value_objects/money.dart';
+import '../../../../../core/services/currency_formatter.dart';
+import '../../../../../features/auth/application/providers/auth_domain_providers.dart';
+import '../../../../../features/reports/domain/entities/operational_report_group_row.dart';
+import '../../../../../features/reports/domain/entities/operational_report_summary.dart';
+import '../../../../../features/reports/domain/entities/panorama_mode.dart';
+import '../../../../../features/reports/domain/entities/report_debt_filter.dart';
+import '../../../../../features/reports/domain/entities/report_export_document.dart';
+import '../../../../../features/reports/domain/entities/report_export_format.dart';
+import '../../../../../features/reports/domain/entities/trip_explorer_record.dart';
+import '../../../../../features/reports/presentation/providers/operational_panorama_provider.dart';
+import '../../../../../features/reports/presentation/providers/report_export_controller.dart';
+import '../../../../../features/reports/presentation/providers/trip_explorer_controller.dart';
+import '../../../../../features/trips/domain/entities/trip_state.dart';
+import 'report_workspace_sections.dart';
+
+class AdminOperationalPanoramaTab extends ConsumerStatefulWidget {
+  const AdminOperationalPanoramaTab({super.key});
+
+  @override
+  ConsumerState<AdminOperationalPanoramaTab> createState() =>
+      _AdminOperationalPanoramaTabState();
+}
+
+class _AdminOperationalPanoramaTabState
+    extends ConsumerState<AdminOperationalPanoramaTab> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(
+      () => ref.read(tripExplorerControllerProvider.notifier).initialize(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = ref.watch(panoramaModeProvider);
+    final state = ref.watch(tripExplorerControllerProvider);
+    final panorama = ref.watch(operationalPanoramaViewProvider);
+    final exportState = ref.watch(reportExportControllerProvider);
+
+    return ListView(
+      key: const PageStorageKey<String>('admin-operational-panorama-tab'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s24,
+        AppSpacing.s12,
+        AppSpacing.s24,
+        AppSpacing.s24,
+      ),
+      children: [
+        _ModeSelector(
+          selectedMode: mode,
+          onModeChanged: (nextMode) {
+            ref.read(panoramaModeProvider.notifier).state = nextMode;
+          },
+        ),
+        const SizedBox(height: AppSpacing.s16),
+        _OperationalFiltersCard(
+          state: state,
+          onDebtFilterChanged: (value) {
+            ref
+                .read(tripExplorerControllerProvider.notifier)
+                .applyStructuredFilters(
+                  dateRange: state.dateRange,
+                  exactClientId: state.exactClientId,
+                  exactDriverId: state.exactDriverId,
+                  exactVehicleId: state.exactVehicleId,
+                  clientFilterText: state.clientFilterText,
+                  driverFilterText: state.driverFilterText,
+                  vehicleFilterText: state.vehicleFilterText,
+                  debtFilter: value,
+                  tripStatus: state.tripStatus,
+                  clearTripStatus: state.tripStatus == null,
+                );
+          },
+          onOpenAdvancedFilters: () => _openFiltersSheet(context, state),
+          onReset: () {
+            ref.read(panoramaModeProvider.notifier).state = PanoramaMode.detail;
+            ref.read(tripExplorerControllerProvider.notifier).resetFilters();
+          },
+        ),
+        const SizedBox(height: AppSpacing.s16),
+        ReportContextCard(
+          title: 'Panorama Operacional',
+          subtitle: _modeLabel(mode),
+          lines: _buildContextLines(context, state, mode),
+        ),
+        if (!state.isDatasetComplete) ...[
+          const SizedBox(height: AppSpacing.s12),
+          _LimitWarningCard(),
+        ],
+        const SizedBox(height: AppSpacing.s16),
+        ReportKpiStrip(
+          items: _buildKpiItems(context, panorama.summary),
+        ),
+        const SizedBox(height: AppSpacing.s16),
+        ReportSectionHeader(
+          title: mode == PanoramaMode.detail
+              ? 'Tabela analítica por viagem'
+              : 'Vista agrupada',
+          actions: ReportExportActions(
+            isExporting: exportState.isExporting,
+            onExportCsv: () => _export(
+              context,
+              state: state,
+              mode: mode,
+              panorama: panorama,
+              format: ReportExportFormat.csv,
+            ),
+            onExportXlsx: () => _export(
+              context,
+              state: state,
+              mode: mode,
+              panorama: panorama,
+              format: ReportExportFormat.xlsx,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s12),
+        if (state.isLoading)
+          const _InfoCard(message: 'A carregar panorama operacional...')
+        else if (state.failure != null)
+          _RetryCard(
+            message: 'Não foi possível carregar o panorama operacional.',
+            onRetry: () =>
+                ref.read(tripExplorerControllerProvider.notifier).load(),
+          )
+        else if (mode == PanoramaMode.detail && state.visibleRecords.isEmpty)
+          const _InfoCard(message: 'Sem viagens para estes filtros.')
+        else if (mode != PanoramaMode.detail && panorama.groupRows.isEmpty)
+          const _InfoCard(message: 'Sem grupos para estes filtros.')
+        else if (mode == PanoramaMode.detail)
+          _DetailTable(
+            rows: state.visibleRecords,
+            onRowSelected: (record) => _showDetailSheet(context, record),
+          )
+        else
+          _GroupedTable(
+            mode: mode,
+            rows: panorama.groupRows,
+            onRowSelected: (row) => _drillIntoGroup(mode, row, state),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _openFiltersSheet(
+    BuildContext context,
+    TripExplorerState state,
+  ) async {
+    var selectedRange = state.dateRange;
+    var clientText = state.clientFilterText;
+    var driverText = state.driverFilterText;
+    var vehicleText = state.vehicleFilterText;
+    var debtFilter = state.debtFilter;
+    var tripStatus = state.tripStatus;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final locale = Localizations.localeOf(context).toString();
+            final dateFormat = DateFormat.yMMMd(locale);
+            return Padding(
+              padding: EdgeInsets.only(
+                left: AppSpacing.s24,
+                right: AppSpacing.s24,
+                top: AppSpacing.s24,
+                bottom:
+                    MediaQuery.of(context).viewInsets.bottom + AppSpacing.s24,
+              ),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text(
+                    'Filtros estruturados',
+                    style: AppTypography.title,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final picked = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2023, 1, 1),
+                        lastDate: DateTime.now(),
+                        initialDateRange: selectedRange,
+                        locale: Localizations.localeOf(context),
+                      );
+                      if (picked != null) {
+                        setState(() => selectedRange = picked);
+                      }
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Período\n${dateFormat.format(selectedRange.start)} — ${dateFormat.format(selectedRange.end)}',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  DropdownButtonFormField<ReportDebtFilter>(
+                    initialValue: debtFilter,
+                    decoration: const InputDecoration(
+                      labelText: 'Dívida',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: ReportDebtFilter.all,
+                        child: Text('Todos'),
+                      ),
+                      DropdownMenuItem(
+                        value: ReportDebtFilter.withDebt,
+                        child: Text('Com dívida'),
+                      ),
+                      DropdownMenuItem(
+                        value: ReportDebtFilter.withoutDebt,
+                        child: Text('Sem dívida'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => debtFilter = value);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  DropdownButtonFormField<TripState?>(
+                    initialValue: tripStatus,
+                    decoration: const InputDecoration(
+                      labelText: 'Estado final',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem<TripState?>(
+                        value: null,
+                        child: Text('Todos'),
+                      ),
+                      ...TripState.values.map(
+                        (status) => DropdownMenuItem<TripState?>(
+                          value: status,
+                          child: Text(
+                            _tripStatusLabel(status),
+                          ),
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) => setState(() => tripStatus = value),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    initialValue: clientText,
+                    decoration: const InputDecoration(
+                      labelText: 'Cliente',
+                      hintText: 'Nome ou ID',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) => clientText = value,
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    initialValue: driverText,
+                    decoration: const InputDecoration(
+                      labelText: 'Motorista',
+                      hintText: 'Nome ou ID',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) => driverText = value,
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  TextFormField(
+                    initialValue: vehicleText,
+                    decoration: const InputDecoration(
+                      labelText: 'Viatura',
+                      hintText: 'Modelo, matrícula ou ID',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) => vehicleText = value,
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Cancelar'),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            ref
+                                .read(tripExplorerControllerProvider.notifier)
+                                .applyStructuredFilters(
+                                  dateRange: selectedRange,
+                                  clearExactClientId: true,
+                                  clearExactDriverId: true,
+                                  clearExactVehicleId: true,
+                                  clientFilterText: clientText,
+                                  driverFilterText: driverText,
+                                  vehicleFilterText: vehicleText,
+                                  debtFilter: debtFilter,
+                                  tripStatus: tripStatus,
+                                  clearTripStatus: tripStatus == null,
+                                );
+                          },
+                          child: const Text('Aplicar'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _export(
+    BuildContext context, {
+    required TripExplorerState state,
+    required PanoramaMode mode,
+    required OperationalPanoramaView panorama,
+    required ReportExportFormat format,
+  }) async {
+    if (!state.isDatasetComplete) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'O dataset excede 5000 linhas. Refine os filtros antes de exportar.',
+          ),
+        ),
+      );
+      return;
+    }
+    final document = _buildExportDocument(
+      context,
+      state: state,
+      mode: mode,
+      panorama: panorama,
+    );
+    await ref
+        .read(reportExportControllerProvider.notifier)
+        .exportDocument(
+          document: document,
+          format: format,
+          shareAnchorBounds: _buildShareAnchorBounds(context),
+        );
+    if (!context.mounted) {
+      return;
+    }
+    final exportState = ref.read(reportExportControllerProvider);
+    final message = exportState.hasError
+        ? 'Não foi possível exportar o panorama operacional.'
+        : format == ReportExportFormat.csv
+        ? 'CSV exportado com sucesso.'
+        : 'XLSX exportado com sucesso.';
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    ref.read(reportExportControllerProvider.notifier).clear();
+  }
+
+  ReportExportDocument _buildExportDocument(
+    BuildContext context, {
+    required TripExplorerState state,
+    required PanoramaMode mode,
+    required OperationalPanoramaView panorama,
+  }) {
+    final modeLabel = _modeLabel(mode);
+    final metadata = _buildMetadata(
+      workspace: 'Panorama Operacional',
+      mode: modeLabel,
+      selectedEntity: _selectedEntityLabel(state),
+      dateRange: state.dateRange,
+      generatedAt: state.generatedAt ?? DateTime.now(),
+      filters: _appliedFilters(state),
+      rowCount: mode == PanoramaMode.detail
+          ? state.visibleRecords.length
+          : panorama.groupRows.length,
+      sourceState: state.isDatasetComplete
+          ? 'live <= 5000 linhas'
+          : 'truncado; exportação bloqueada',
+    );
+    if (mode == PanoramaMode.detail) {
+      return ReportExportDocument(
+        title: 'Panorama Operacional',
+        baseFileName: 'panorama-operacional-detalhe',
+        metadata: metadata,
+        columns: _detailExportColumns,
+        rows: state.visibleRecords
+            .map(_detailExportRow)
+            .toList(growable: false),
+      );
+    }
+    return ReportExportDocument(
+      title: 'Panorama Operacional',
+      baseFileName: 'panorama-operacional-${mode.name}',
+      metadata: metadata,
+      columns: _groupExportColumns,
+      rows: panorama.groupRows.map(_groupExportRow).toList(growable: false),
+    );
+  }
+
+  List<ReportExportMetadataEntry> _buildMetadata({
+    required String workspace,
+    required String mode,
+    required String selectedEntity,
+    required DateTimeRange dateRange,
+    required DateTime generatedAt,
+    required List<String> filters,
+    required int rowCount,
+    required String sourceState,
+  }) {
+    final generatedBy =
+        ref.read(getCurrentUserEmailProvider)() ??
+        ref.read(getCurrentUserIdProvider)() ??
+        'unknown';
+    final timezone = _timezoneLabel(DateTime.now());
+    final reportId = 'reports-${generatedAt.microsecondsSinceEpoch}';
+    return [
+      ReportExportMetadataEntry(label: 'reportId', value: reportId),
+      const ReportExportMetadataEntry(
+        label: 'schemaVersion',
+        value: 'reports_v2',
+      ),
+      ReportExportMetadataEntry(label: 'workspace', value: workspace),
+      ReportExportMetadataEntry(label: 'mode', value: mode),
+      ReportExportMetadataEntry(label: 'selectedEntity', value: selectedEntity),
+      ReportExportMetadataEntry(
+        label: 'period',
+        value:
+            '${dateRange.start.toIso8601String()} -> ${dateRange.end.toIso8601String()}',
+      ),
+      ReportExportMetadataEntry(label: 'timezone', value: timezone),
+      ReportExportMetadataEntry(
+        label: 'generatedAt',
+        value: generatedAt.toIso8601String(),
+      ),
+      ReportExportMetadataEntry(label: 'generatedBy', value: generatedBy),
+      ReportExportMetadataEntry(
+        label: 'filtersApplied',
+        value: filters.isEmpty ? 'Sem filtros adicionais' : filters.join(' | '),
+      ),
+      ReportExportMetadataEntry(label: 'rowCount', value: '$rowCount'),
+      ReportExportMetadataEntry(label: 'sourceState', value: sourceState),
+      const ReportExportMetadataEntry(
+        label: 'disclaimer',
+        value:
+            'Relatório operacional interno. Não constitui fatura, recibo legal nem extrato de payout.',
+      ),
+    ];
+  }
+
+  void _drillIntoGroup(
+    PanoramaMode mode,
+    OperationalReportGroupRow row,
+    TripExplorerState state,
+  ) {
+    ref.read(panoramaModeProvider.notifier).state = PanoramaMode.detail;
+    switch (mode) {
+      case PanoramaMode.client:
+        ref
+            .read(tripExplorerControllerProvider.notifier)
+            .applyStructuredFilters(
+              dateRange: state.dateRange,
+              exactClientId: row.entityId,
+              clearExactDriverId: true,
+              clearExactVehicleId: true,
+              clientFilterText: '',
+              driverFilterText: state.driverFilterText,
+              vehicleFilterText: state.vehicleFilterText,
+              debtFilter: state.debtFilter,
+              tripStatus: state.tripStatus,
+              clearTripStatus: state.tripStatus == null,
+            );
+      case PanoramaMode.driver:
+        ref
+            .read(tripExplorerControllerProvider.notifier)
+            .applyStructuredFilters(
+              dateRange: state.dateRange,
+              clearExactClientId: true,
+              exactDriverId: row.entityId,
+              clearExactVehicleId: true,
+              clientFilterText: state.clientFilterText,
+              driverFilterText: '',
+              vehicleFilterText: state.vehicleFilterText,
+              debtFilter: state.debtFilter,
+              tripStatus: state.tripStatus,
+              clearTripStatus: state.tripStatus == null,
+            );
+      case PanoramaMode.vehicle:
+        ref
+            .read(tripExplorerControllerProvider.notifier)
+            .applyStructuredFilters(
+              dateRange: state.dateRange,
+              clearExactClientId: true,
+              clearExactDriverId: true,
+              exactVehicleId: row.entityId,
+              clientFilterText: state.clientFilterText,
+              driverFilterText: state.driverFilterText,
+              vehicleFilterText: '',
+              debtFilter: state.debtFilter,
+              tripStatus: state.tripStatus,
+              clearTripStatus: state.tripStatus == null,
+            );
+      case PanoramaMode.period:
+        final periodStart = row.periodStart ?? state.dateRange.start;
+        ref
+            .read(tripExplorerControllerProvider.notifier)
+            .applyStructuredFilters(
+              dateRange: DateTimeRange(
+                start: periodStart,
+                end: periodStart.add(const Duration(days: 1)),
+              ),
+              clearExactClientId: true,
+              clearExactDriverId: true,
+              clearExactVehicleId: true,
+              clientFilterText: state.clientFilterText,
+              driverFilterText: state.driverFilterText,
+              vehicleFilterText: state.vehicleFilterText,
+              debtFilter: state.debtFilter,
+              tripStatus: state.tripStatus,
+              clearTripStatus: state.tripStatus == null,
+            );
+      case PanoramaMode.detail:
+        return;
+    }
+  }
+
+  Future<void> _showDetailSheet(
+    BuildContext context,
+    TripExplorerRecord record,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final moneyFormatter = CurrencyFormatter();
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Text(record.operational.tripId, style: AppTypography.title),
+              const SizedBox(height: AppSpacing.s16),
+              _DetailLine(
+                label: 'Cliente',
+                value: record.relational.clientName,
+              ),
+              _DetailLine(
+                label: 'Motorista',
+                value: record.relational.driverName ?? 'Sem motorista',
+              ),
+              _DetailLine(
+                label: 'Viatura',
+                value:
+                    record.relational.vehiclePlate ??
+                    record.relational.vehicleName ??
+                    'Sem viatura',
+              ),
+              _DetailLine(
+                label: 'Estado final',
+                value: _tripStatusLabel(record.operational.status),
+              ),
+              _DetailLine(
+                label: 'Origem',
+                value: record.operational.pickupAddress,
+              ),
+              _DetailLine(
+                label: 'Destino',
+                value: record.operational.destinationAddress,
+              ),
+              _DetailLine(
+                label: 'Estimativa',
+                value: _formatMoney(
+                  record.financial.estimatedTotal,
+                  locale,
+                  moneyFormatter,
+                ),
+              ),
+              _DetailLine(
+                label: 'Total final',
+                value: _formatMoney(
+                  record.financial.finalCost,
+                  locale,
+                  moneyFormatter,
+                ),
+              ),
+              _DetailLine(
+                label: 'Dívida',
+                value: _formatMoney(
+                  record.financial.totalDebt,
+                  locale,
+                  moneyFormatter,
+                ),
+              ),
+              _DetailLine(
+                label: 'Tarifa',
+                value: record.financial.tariffId ?? 'Sem tarifa',
+              ),
+              _DetailLine(
+                label: 'Support',
+                value: record.audit.supportStatus ?? 'Sem estado support',
+              ),
+              _DetailLine(
+                label: 'Cancelamento',
+                value:
+                    '${record.audit.cancellationActor ?? '-'} / ${record.audit.cancellationType?.name ?? '-'} / ${record.audit.cancellationReason ?? '-'}',
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<ReportKpiItem> _buildKpiItems(
+    BuildContext context,
+    OperationalReportSummary summary,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final moneyFormatter = CurrencyFormatter();
+    return [
+      ReportKpiItem(
+        label: 'Pedidos',
+        value: '${summary.requestedCount}',
+        tooltip: 'Total de viagens pedidas no período e filtros ativos.',
+      ),
+      ReportKpiItem(
+        label: 'Concluídas',
+        value: '${summary.completedCount}',
+        tooltip: 'Viagens cujo estado final ficou concluído.',
+      ),
+      ReportKpiItem(
+        label: 'Canceladas',
+        value: '${summary.cancelledCount}',
+        tooltip: 'Viagens terminadas em cancelamento no período filtrado.',
+      ),
+      ReportKpiItem(
+        label: 'No-show',
+        value: '${summary.noShowCount}',
+        tooltip:
+            'Viagens marcadas como no-show, quando uma das partes não compareceu.',
+      ),
+      ReportKpiItem(
+        label: 'Km',
+        value: summary.totalDistanceKm.toStringAsFixed(1),
+        tooltip:
+            'Soma da distância registada nas viagens visíveis neste panorama.',
+      ),
+      ReportKpiItem(
+        label: 'Duração',
+        value: _formatDuration(summary.totalDuration),
+        tooltip:
+            'Tempo total acumulado das viagens dentro do período e filtros ativos.',
+      ),
+      ReportKpiItem(
+        label: 'Receita bruta',
+        value: moneyFormatter.formatMinor(
+          summary.grossTotalMinor,
+          locale: locale,
+        ),
+        tooltip:
+            'Total bruto cobrado nas viagens filtradas, antes de qualquer reconciliação adicional.',
+      ),
+      ReportKpiItem(
+        label: 'Dívida',
+        value: moneyFormatter.formatMinor(
+          summary.totalDebtMinor,
+          locale: locale,
+        ),
+        tooltip:
+            'Montante total ainda em aberto nas viagens incluídas neste panorama.',
+      ),
+    ];
+  }
+
+  List<String> _buildContextLines(
+    BuildContext context,
+    TripExplorerState state,
+    PanoramaMode mode,
+  ) {
+    final locale = Localizations.localeOf(context).toString();
+    final dateFormat = DateFormat.yMMMd(locale);
+    return [
+      'Período: ${dateFormat.format(state.dateRange.start)} — ${dateFormat.format(state.dateRange.end)}',
+      'Timezone: ${_timezoneLabel(DateTime.now())}',
+      'Gerado em: ${state.generatedAt?.toIso8601String() ?? 'por gerar'}',
+      'Filtros: ${_appliedFilters(state).isEmpty ? 'Sem filtros adicionais' : _appliedFilters(state).join(' | ')}',
+      'Estado dos dados: ${state.isDatasetComplete ? 'live completo' : 'live acima do teto de exportação'}',
+    ];
+  }
+
+  List<String> _appliedFilters(TripExplorerState state) {
+    final filters = <String>[];
+    if (state.exactClientId?.trim().isNotEmpty ?? false) {
+      filters.add('clientId=${state.exactClientId}');
+    }
+    if (state.exactDriverId?.trim().isNotEmpty ?? false) {
+      filters.add('driverId=${state.exactDriverId}');
+    }
+    if (state.exactVehicleId?.trim().isNotEmpty ?? false) {
+      filters.add('vehicleId=${state.exactVehicleId}');
+    }
+    if (state.clientFilterText.trim().isNotEmpty) {
+      filters.add('cliente~${state.clientFilterText.trim()}');
+    }
+    if (state.driverFilterText.trim().isNotEmpty) {
+      filters.add('motorista~${state.driverFilterText.trim()}');
+    }
+    if (state.vehicleFilterText.trim().isNotEmpty) {
+      filters.add('viatura~${state.vehicleFilterText.trim()}');
+    }
+    if (state.tripStatus != null) {
+      filters.add('estado=${state.tripStatus!.name}');
+    }
+    if (state.debtFilter != ReportDebtFilter.all) {
+      filters.add(
+        state.debtFilter == ReportDebtFilter.withDebt
+            ? 'com dívida'
+            : 'sem dívida',
+      );
+    }
+    return filters;
+  }
+
+  String _selectedEntityLabel(TripExplorerState state) {
+    if (state.exactClientId?.isNotEmpty ?? false) {
+      return 'client:${state.exactClientId}';
+    }
+    if (state.exactDriverId?.isNotEmpty ?? false) {
+      return 'driver:${state.exactDriverId}';
+    }
+    if (state.exactVehicleId?.isNotEmpty ?? false) {
+      return 'vehicle:${state.exactVehicleId}';
+    }
+    return 'global';
+  }
+
+  String _modeLabel(PanoramaMode mode) {
+    return switch (mode) {
+      PanoramaMode.detail => 'Detalhe',
+      PanoramaMode.client => 'Por Cliente',
+      PanoramaMode.driver => 'Por Motorista',
+      PanoramaMode.vehicle => 'Por Viatura',
+      PanoramaMode.period => 'Por Período',
+    };
+  }
+}
+
+class _ModeSelector extends StatelessWidget {
+  const _ModeSelector({
+    required this.selectedMode,
+    required this.onModeChanged,
+  });
+
+  final PanoramaMode selectedMode;
+  final ValueChanged<PanoramaMode> onModeChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.s8,
+      runSpacing: AppSpacing.s8,
+      children: PanoramaMode.values
+          .map(
+            (mode) => ChoiceChip(
+              label: Text(
+                switch (mode) {
+                  PanoramaMode.detail => 'Detalhe',
+                  PanoramaMode.client => 'Cliente',
+                  PanoramaMode.driver => 'Motorista',
+                  PanoramaMode.vehicle => 'Viatura',
+                  PanoramaMode.period => 'Período',
+                },
+              ),
+              selected: mode == selectedMode,
+              onSelected: (_) => onModeChanged(mode),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+}
+
+class _OperationalFiltersCard extends StatelessWidget {
+  const _OperationalFiltersCard({
+    required this.state,
+    required this.onDebtFilterChanged,
+    required this.onOpenAdvancedFilters,
+    required this.onReset,
+  });
+
+  final TripExplorerState state;
+  final ValueChanged<ReportDebtFilter> onDebtFilterChanged;
+  final VoidCallback onOpenAdvancedFilters;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Filtros e presets', style: AppTypography.title),
+          const SizedBox(height: AppSpacing.s12),
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              ChoiceChip(
+                label: const Text('Todos'),
+                selected: state.debtFilter == ReportDebtFilter.all,
+                onSelected: (_) => onDebtFilterChanged(ReportDebtFilter.all),
+              ),
+              ChoiceChip(
+                label: const Text('Com dívida'),
+                selected: state.debtFilter == ReportDebtFilter.withDebt,
+                onSelected: (_) =>
+                    onDebtFilterChanged(ReportDebtFilter.withDebt),
+              ),
+              ChoiceChip(
+                label: const Text('Sem dívida'),
+                selected: state.debtFilter == ReportDebtFilter.withoutDebt,
+                onSelected: (_) =>
+                    onDebtFilterChanged(ReportDebtFilter.withoutDebt),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s12),
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onOpenAdvancedFilters,
+                icon: const Icon(Icons.tune),
+                label: const Text('Mais filtros'),
+              ),
+              TextButton.icon(
+                onPressed: onReset,
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Limpar'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LimitWarningCard extends StatelessWidget {
+  const _LimitWarningCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withAlpha(24),
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.warning),
+      ),
+      child: const Text(
+        'O resultado ultrapassa 5000 linhas. O ecrã mostra o teto local atual, mas a exportação completa está bloqueada até refinar os filtros.',
+      ),
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Text(message),
+    );
+  }
+}
+
+class _RetryCard extends StatelessWidget {
+  const _RetryCard({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(message),
+          const SizedBox(height: AppSpacing.s12),
+          FilledButton(
+            onPressed: onRetry,
+            child: const Text('Tentar novamente'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailTable extends StatelessWidget {
+  const _DetailTable({
+    required this.rows,
+    required this.onRowSelected,
+  });
+
+  final List<TripExplorerRecord> rows;
+  final ValueChanged<TripExplorerRecord> onRowSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportHorizontalTableViewport(
+      scrollKey: const PageStorageKey<String>(
+        'admin-operational-panorama-detail-scroll',
+      ),
+      minTableWidth: 1320,
+      child: PaginatedDataTable(
+        key: const PageStorageKey<String>(
+          'admin-operational-panorama-detail-table',
+        ),
+        header: const Text('Viagens'),
+        rowsPerPage: 10,
+        columns: const [
+          DataColumn(label: Text('Trip')),
+          DataColumn(label: Text('Cliente')),
+          DataColumn(label: Text('Motorista')),
+          DataColumn(label: Text('Viatura')),
+          DataColumn(label: Text('Estado')),
+          DataColumn(label: Text('Pedido')),
+          DataColumn(label: Text('Fim')),
+          DataColumn(label: Text('Km')),
+          DataColumn(label: Text('Duração')),
+          DataColumn(label: Text('Total')),
+          DataColumn(label: Text('Dívida')),
+        ],
+        source: _TripRowsDataSource(
+          rows: rows,
+          context: context,
+          onRowSelected: onRowSelected,
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupedTable extends StatelessWidget {
+  const _GroupedTable({
+    required this.mode,
+    required this.rows,
+    required this.onRowSelected,
+  });
+
+  final PanoramaMode mode;
+  final List<OperationalReportGroupRow> rows;
+  final ValueChanged<OperationalReportGroupRow> onRowSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportHorizontalTableViewport(
+      scrollKey: PageStorageKey<String>(
+        'admin-operational-panorama-group-scroll-${mode.name}',
+      ),
+      minTableWidth: 1080,
+      child: PaginatedDataTable(
+        key: PageStorageKey<String>(
+          'admin-operational-panorama-group-table-${mode.name}',
+        ),
+        header: Text('Agrupamento ${mode.name}'),
+        rowsPerPage: 10,
+        columns: const [
+          DataColumn(label: Text('Grupo')),
+          DataColumn(label: Text('Pedidos')),
+          DataColumn(label: Text('Concluídas')),
+          DataColumn(label: Text('Canceladas')),
+          DataColumn(label: Text('No-show')),
+          DataColumn(label: Text('Km')),
+          DataColumn(label: Text('Duração')),
+          DataColumn(label: Text('Bruto')),
+          DataColumn(label: Text('Dívida')),
+        ],
+        source: _GroupedRowsDataSource(
+          rows: rows,
+          context: context,
+          onRowSelected: onRowSelected,
+        ),
+      ),
+    );
+  }
+}
+
+class _TripRowsDataSource extends DataTableSource {
+  _TripRowsDataSource({
+    required this.rows,
+    required this.context,
+    required this.onRowSelected,
+  });
+
+  final List<TripExplorerRecord> rows;
+  final BuildContext context;
+  final ValueChanged<TripExplorerRecord> onRowSelected;
+  final CurrencyFormatter _currencyFormatter = CurrencyFormatter();
+
+  @override
+  DataRow? getRow(int index) {
+    if (index >= rows.length) {
+      return null;
+    }
+    final record = rows[index];
+    final locale = Localizations.localeOf(context).toString();
+    return DataRow.byIndex(
+      index: index,
+      onSelectChanged: (_) => onRowSelected(record),
+      cells: [
+        DataCell(Text(record.operational.tripId)),
+        DataCell(Text(record.relational.clientName)),
+        DataCell(Text(record.relational.driverName ?? 'Sem motorista')),
+        DataCell(
+          Text(
+            record.relational.vehiclePlate ??
+                record.relational.vehicleName ??
+                'Sem viatura',
+          ),
+        ),
+        DataCell(
+          Text(
+            _tripStatusLabel(record.operational.status),
+          ),
+        ),
+        DataCell(Text(_formatDateTime(record.operational.requestedAt, locale))),
+        DataCell(Text(_formatDateTime(record.operational.completedAt, locale))),
+        DataCell(Text(record.operational.distanceKm.toStringAsFixed(1))),
+        DataCell(Text(_formatDuration(record.operational.totalDuration))),
+        DataCell(
+          Text(
+            _formatMoney(
+              record.financial.finalCost,
+              locale,
+              _currencyFormatter,
+            ),
+          ),
+        ),
+        DataCell(
+          Text(
+            _formatMoney(
+              record.financial.totalDebt,
+              locale,
+              _currencyFormatter,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  bool get isRowCountApproximate => false;
+
+  @override
+  int get rowCount => rows.length;
+
+  @override
+  int get selectedRowCount => 0;
+}
+
+class _GroupedRowsDataSource extends DataTableSource {
+  _GroupedRowsDataSource({
+    required this.rows,
+    required this.context,
+    required this.onRowSelected,
+  });
+
+  final List<OperationalReportGroupRow> rows;
+  final BuildContext context;
+  final ValueChanged<OperationalReportGroupRow> onRowSelected;
+  final CurrencyFormatter _currencyFormatter = CurrencyFormatter();
+
+  @override
+  DataRow? getRow(int index) {
+    if (index >= rows.length) {
+      return null;
+    }
+    final row = rows[index];
+    final locale = Localizations.localeOf(context).toString();
+    return DataRow.byIndex(
+      index: index,
+      onSelectChanged: (_) => onRowSelected(row),
+      cells: [
+        DataCell(Text(row.label)),
+        DataCell(Text('${row.summary.requestedCount}')),
+        DataCell(Text('${row.summary.completedCount}')),
+        DataCell(Text('${row.summary.cancelledCount}')),
+        DataCell(Text('${row.summary.noShowCount}')),
+        DataCell(Text(row.summary.totalDistanceKm.toStringAsFixed(1))),
+        DataCell(Text(_formatDuration(row.summary.totalDuration))),
+        DataCell(
+          Text(
+            _currencyFormatter.formatMinor(
+              row.summary.grossTotalMinor,
+              locale: locale,
+            ),
+          ),
+        ),
+        DataCell(
+          Text(
+            _currencyFormatter.formatMinor(
+              row.summary.totalDebtMinor,
+              locale: locale,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  bool get isRowCountApproximate => false;
+
+  @override
+  int get rowCount => rows.length;
+
+  @override
+  int get selectedRowCount => 0;
+}
+
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+      child: Text('$label: $value'),
+    );
+  }
+}
+
+String _formatDateTime(DateTime? value, String locale) {
+  if (value == null) {
+    return '—';
+  }
+  return DateFormat.yMd(locale).add_Hm().format(value);
+}
+
+String _formatDuration(Duration value) {
+  final hours = value.inHours;
+  final minutes = value.inMinutes.remainder(60);
+  if (hours > 0) {
+    return '${hours}h ${minutes}m';
+  }
+  return '${value.inMinutes}m';
+}
+
+String _formatMoney(
+  Money? money,
+  String locale,
+  CurrencyFormatter formatter,
+) {
+  if (money == null) {
+    return '—';
+  }
+  return formatter.formatMoney(money, locale: locale);
+}
+
+String _tripStatusLabel(TripState state) {
+  return switch (state) {
+    TripState.requested => 'Pedido',
+    TripState.driverAssignedWaitingAcceptance => 'A aguardar aceitação',
+    TripState.driverAccepted => 'Aceite',
+    TripState.driverDeclined => 'Recusado',
+    TripState.noDriversAvailable => 'Sem motoristas',
+    TripState.driverEnRoute => 'A caminho',
+    TripState.driverArrived => 'Chegou ao pickup',
+    TripState.inTrip => 'Em viagem',
+    TripState.arrivedDestination => 'Chegada ao destino',
+    TripState.extensionWindow => 'Janela de extensão',
+    TripState.completed => 'Concluída',
+    TripState.chargeApplied => 'Cobrança aplicada',
+    TripState.cancelledByClient => 'Cancelada pelo cliente',
+    TripState.cancelledByDriver => 'Cancelada pelo motorista',
+    TripState.noShow => 'No-show',
+  };
+}
+
+String _timezoneLabel(DateTime value) {
+  final offset = value.timeZoneOffset;
+  final sign = offset.isNegative ? '-' : '+';
+  final hours = offset.inHours.abs().toString().padLeft(2, '0');
+  final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+  return '${value.timeZoneName} ($sign$hours:$minutes)';
+}
+
+ShareAnchorBounds? _buildShareAnchorBounds(BuildContext context) {
+  final renderObject = context.findRenderObject();
+  if (renderObject is! RenderBox || !renderObject.hasSize) {
+    developer.log(
+      'Share anchor indisponível para exportação.',
+      name: 'AdminOperationalPanoramaTab',
+    );
+    return null;
+  }
+  final topLeft = renderObject.localToGlobal(Offset.zero);
+  return ShareAnchorBounds(
+    left: topLeft.dx,
+    top: topLeft.dy,
+    width: renderObject.size.width,
+    height: renderObject.size.height,
+  );
+}
+
+const List<ReportExportColumn> _detailExportColumns = [
+  ReportExportColumn(
+    key: 'tripId',
+    label: 'tripId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'clientId',
+    label: 'clientId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'clientName',
+    label: 'clientName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'driverId',
+    label: 'driverId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'driverName',
+    label: 'driverName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'vehicleId',
+    label: 'vehicleId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'vehicleName',
+    label: 'vehicleName',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'vehiclePlate',
+    label: 'vehiclePlate',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'status',
+    label: 'status',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'requestedAt',
+    label: 'requestedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'driverAssignedAt',
+    label: 'driverAssignedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'acceptedAt',
+    label: 'acceptedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'arrivedAt',
+    label: 'arrivedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'startedAt',
+    label: 'startedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'arrivedDestinationAt',
+    label: 'arrivedDestinationAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'completedAt',
+    label: 'completedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'cancelledAt',
+    label: 'cancelledAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'pickupAddress',
+    label: 'pickupAddress',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'pickupLat',
+    label: 'pickupLat',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'pickupLng',
+    label: 'pickupLng',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'destinationAddress',
+    label: 'destinationAddress',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'destinationLat',
+    label: 'destinationLat',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'destinationLng',
+    label: 'destinationLng',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'distanceKm',
+    label: 'distanceKm',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'durationSeconds',
+    label: 'durationSeconds',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'waitSeconds',
+    label: 'waitSeconds',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'estimatedTotalMinor',
+    label: 'estimatedTotalMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'finalCostMinor',
+    label: 'finalCostMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'estimateDeltaMinor',
+    label: 'estimateDeltaMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'totalDebtMinor',
+    label: 'totalDebtMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'baseMinor',
+    label: 'baseMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'distanceChargeMinor',
+    label: 'distanceChargeMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'waitChargeMinor',
+    label: 'waitChargeMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'penaltiesMinor',
+    label: 'penaltiesMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'surchargeMinor',
+    label: 'surchargeMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'subtotalMinor',
+    label: 'subtotalMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'discountMinor',
+    label: 'discountMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'multiplier',
+    label: 'multiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'multiplierChargeMinor',
+    label: 'multiplierChargeMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'cancellationFeeMinor',
+    label: 'cancellationFeeMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'paymentStatus',
+    label: 'paymentStatus',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'supportStatus',
+    label: 'supportStatus',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'supportNote',
+    label: 'supportNote',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'supportUpdatedBy',
+    label: 'supportUpdatedBy',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'supportUpdatedAt',
+    label: 'supportUpdatedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'unfulfilledReason',
+    label: 'unfulfilledReason',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'manualSurchargeFlow',
+    label: 'manualSurchargeFlow',
+    type: ReportExportCellType.boolean,
+  ),
+  ReportExportColumn(
+    key: 'manualSurchargeReason',
+    label: 'manualSurchargeReason',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'cancellationActor',
+    label: 'cancellationActor',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'cancellationType',
+    label: 'cancellationType',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'cancellationReason',
+    label: 'cancellationReason',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'appliedMultiplierId',
+    label: 'appliedMultiplierId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'pricingSchemaVersion',
+    label: 'pricingSchemaVersion',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'transportMultiplier',
+    label: 'transportMultiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'timeRangeMultiplier',
+    label: 'timeRangeMultiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'holidayMultiplier',
+    label: 'holidayMultiplier',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'tariffId',
+    label: 'tariffId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'tariffUpdatedAt',
+    label: 'tariffUpdatedAt',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'pricingScheduleId',
+    label: 'pricingScheduleId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'specialDayId',
+    label: 'specialDayId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'evaluationTimestamp',
+    label: 'evaluationTimestamp',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'evaluationTimeZone',
+    label: 'evaluationTimeZone',
+    type: ReportExportCellType.text,
+  ),
+];
+
+const List<ReportExportColumn> _groupExportColumns = [
+  ReportExportColumn(
+    key: 'groupKey',
+    label: 'groupKey',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'label',
+    label: 'label',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'entityId',
+    label: 'entityId',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'periodStart',
+    label: 'periodStart',
+    type: ReportExportCellType.text,
+  ),
+  ReportExportColumn(
+    key: 'requestedCount',
+    label: 'requestedCount',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'completedCount',
+    label: 'completedCount',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'cancelledCount',
+    label: 'cancelledCount',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'noShowCount',
+    label: 'noShowCount',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'completionRate',
+    label: 'completionRate',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'cancellationRate',
+    label: 'cancellationRate',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'distanceKm',
+    label: 'distanceKm',
+    type: ReportExportCellType.decimal,
+  ),
+  ReportExportColumn(
+    key: 'durationSeconds',
+    label: 'durationSeconds',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'grossTotalMinor',
+    label: 'grossTotalMinor',
+    type: ReportExportCellType.integer,
+  ),
+  ReportExportColumn(
+    key: 'totalDebtMinor',
+    label: 'totalDebtMinor',
+    type: ReportExportCellType.integer,
+  ),
+];
+
+Map<String, Object?> _detailExportRow(TripExplorerRecord record) {
+  final estimatedMinor = record.financial.estimatedTotal?.amountMinor;
+  final finalMinor = record.financial.finalCost?.amountMinor;
+  return {
+    'tripId': record.operational.tripId,
+    'clientId': record.relational.clientId,
+    'clientName': record.relational.clientName,
+    'driverId': record.relational.driverId,
+    'driverName': record.relational.driverName,
+    'vehicleId': record.relational.vehicleId,
+    'vehicleName': record.relational.vehicleName,
+    'vehiclePlate': record.relational.vehiclePlate,
+    'status': record.operational.status.name,
+    'requestedAt': record.operational.requestedAt?.toIso8601String(),
+    'driverAssignedAt': record.operational.driverAssignedAt?.toIso8601String(),
+    'acceptedAt': record.operational.acceptedAt?.toIso8601String(),
+    'arrivedAt': record.operational.driverArrivedAt?.toIso8601String(),
+    'startedAt': record.operational.startedAt?.toIso8601String(),
+    'arrivedDestinationAt': record.operational.arrivedDestinationAt
+        ?.toIso8601String(),
+    'completedAt': record.operational.completedAt?.toIso8601String(),
+    'cancelledAt': record.operational.cancelledAt?.toIso8601String(),
+    'pickupAddress': record.operational.pickupAddress,
+    'pickupLat': record.operational.pickupLatitude,
+    'pickupLng': record.operational.pickupLongitude,
+    'destinationAddress': record.operational.destinationAddress,
+    'destinationLat': record.operational.destinationLatitude,
+    'destinationLng': record.operational.destinationLongitude,
+    'distanceKm': record.operational.distanceKm,
+    'durationSeconds': record.operational.totalDuration.inSeconds,
+    'waitSeconds': record.operational.waitDuration.inSeconds,
+    'estimatedTotalMinor': estimatedMinor,
+    'finalCostMinor': finalMinor,
+    'estimateDeltaMinor': estimatedMinor == null || finalMinor == null
+        ? null
+        : finalMinor - estimatedMinor,
+    'totalDebtMinor': record.financial.totalDebt?.amountMinor,
+    'baseMinor': record.financial.baseFare?.amountMinor,
+    'distanceChargeMinor': record.financial.distanceCharge?.amountMinor,
+    'waitChargeMinor': record.financial.waitCharge?.amountMinor,
+    'penaltiesMinor': record.financial.penalties?.amountMinor,
+    'surchargeMinor': record.financial.surcharge?.amountMinor,
+    'subtotalMinor': record.financial.subtotal?.amountMinor,
+    'discountMinor': record.financial.discount?.amountMinor,
+    'multiplier': record.financial.multiplier,
+    'multiplierChargeMinor': record.financial.multiplierCharge?.amountMinor,
+    'cancellationFeeMinor': record.financial.cancellationFee?.amountMinor,
+    'paymentStatus': record.financial.paymentStatus.name,
+    'supportStatus': record.audit.supportStatus,
+    'supportNote': record.audit.supportNote,
+    'supportUpdatedBy': record.audit.supportUpdatedBy,
+    'supportUpdatedAt': record.audit.supportUpdatedAt?.toIso8601String(),
+    'unfulfilledReason': record.audit.unfulfilledReason,
+    'manualSurchargeFlow': record.audit.hasManualSurchargeFlow,
+    'manualSurchargeReason': record.audit.manualSurchargeReason,
+    'cancellationActor': record.audit.cancellationActor,
+    'cancellationType': record.audit.cancellationType?.name,
+    'cancellationReason': record.audit.cancellationReason,
+    'appliedMultiplierId': record.financial.appliedMultiplierId,
+    'pricingSchemaVersion': record.financial.pricingSchemaVersion,
+    'transportMultiplier': record.financial.transportMultiplier,
+    'timeRangeMultiplier': record.financial.timeRangeMultiplier,
+    'holidayMultiplier': record.financial.holidayMultiplier,
+    'tariffId': record.financial.tariffId,
+    'tariffUpdatedAt': record.financial.tariffUpdatedAt?.toIso8601String(),
+    'pricingScheduleId': record.financial.pricingScheduleId,
+    'specialDayId': record.financial.specialDayId,
+    'evaluationTimestamp': record.financial.evaluationTimestamp
+        ?.toIso8601String(),
+    'evaluationTimeZone': record.financial.evaluationTimeZone,
+  };
+}
+
+Map<String, Object?> _groupExportRow(OperationalReportGroupRow row) {
+  return {
+    'groupKey': row.groupKey,
+    'label': row.label,
+    'entityId': row.entityId,
+    'periodStart': row.periodStart?.toIso8601String(),
+    'requestedCount': row.summary.requestedCount,
+    'completedCount': row.summary.completedCount,
+    'cancelledCount': row.summary.cancelledCount,
+    'noShowCount': row.summary.noShowCount,
+    'completionRate': row.summary.completionRate,
+    'cancellationRate': row.summary.cancellationRate,
+    'distanceKm': row.summary.totalDistanceKm,
+    'durationSeconds': row.summary.totalDuration.inSeconds,
+    'grossTotalMinor': row.summary.grossTotalMinor,
+    'totalDebtMinor': row.summary.totalDebtMinor,
+  };
+}

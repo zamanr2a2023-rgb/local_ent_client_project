@@ -20,7 +20,7 @@
 - Conversão de reserva em viagem com snapshot operacional.
 
 ### Pricing
-- Tarifas com objeto monetário em vários fluxos (`base`, `perKm`, `perMinute`, `perWaitMinute`).
+- Tarifas com objeto monetário em vários fluxos (`base`, `perKm`, `perWaitMinute`).
 - Multiplicadores por agenda (`pricingSchedules`) e dia especial (`specialDays`).
 - Estimativa no app e cálculo final no backend.
 

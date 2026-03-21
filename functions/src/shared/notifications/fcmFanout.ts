@@ -138,7 +138,7 @@ async function fetchUserTokens(params: {
   const { firestore, userId } = params;
   const snapshot = await firestore
     .collection(`users/${userId}/fcmTokens`)
-    .where("isActive", "==", true)
+    .where("enabled", "==", true)
     .get();
   if (snapshot.empty) {
     return [];

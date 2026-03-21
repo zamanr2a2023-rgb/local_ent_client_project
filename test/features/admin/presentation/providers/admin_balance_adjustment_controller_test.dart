@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_transport/core/domain/value_objects/decimal_ratio.dart';
 import 'package:local_transport/core/domain/value_objects/money.dart';
 import 'package:local_transport/core/services/currency_conversion_engine.dart';
 import 'package:local_transport/features/admin/domain/entities/balance_adjustment.dart';

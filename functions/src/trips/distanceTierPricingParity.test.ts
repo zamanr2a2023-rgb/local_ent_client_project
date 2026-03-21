@@ -2,13 +2,16 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { calculateDistanceTierChargeMinor, type DistanceTierMinor } from "./distanceTierPricing";
+import {
+  multiplyMinorAndCeil,
+  multiplyMinorAndRoundHalfUp,
+} from "./pricingMultiplierMath";
 
 type DistanceTierCase = {
   name: string;
   totalMeters: number;
   durationMinutes: number;
   baseMinor: number;
-  perMinuteMinor: number;
   perWaitMinuteMinor: number;
   fallbackPerKmMinor: number;
   tiers: Array<{
@@ -28,7 +31,6 @@ type DistanceTierDataset = {
 type PricingInput = {
   baseMinor: number;
   perKmMinor: number;
-  perMinuteMinor: number;
   distanceTiers: DistanceTierMinor[];
   multiplier: number;
 };
@@ -54,15 +56,17 @@ function estimateTripTotalMinor(params: {
   totalMeters: number;
   durationMinutes: number;
 }): number {
-  const { pricing, totalMeters, durationMinutes } = params;
+  const { pricing, totalMeters } = params;
   const distanceMinor = calculateDistanceTierChargeMinor({
     totalMeters,
     tiers: pricing.distanceTiers,
     fallbackPerKmMinor: pricing.perKmMinor,
   });
-  const subtotalMinor =
-    pricing.baseMinor + distanceMinor + (pricing.perMinuteMinor * durationMinutes);
-  return Math.ceil(subtotalMinor * pricing.multiplier);
+  const subtotalMinor = pricing.baseMinor + distanceMinor;
+  return multiplyMinorAndCeil({
+    amountMinor: subtotalMinor,
+    multiplier: pricing.multiplier,
+  });
 }
 
 function buildChargeBreakdown(params: {
@@ -70,17 +74,19 @@ function buildChargeBreakdown(params: {
   totalMeters: number;
   durationMinutes: number;
 }): { distanceMinor: number; totalMinor: number } {
-  const { pricing, totalMeters, durationMinutes } = params;
+  const { pricing, totalMeters } = params;
   const distanceMinor = calculateDistanceTierChargeMinor({
     totalMeters,
     tiers: pricing.distanceTiers,
     fallbackPerKmMinor: pricing.perKmMinor,
   });
-  const baseSubtotalMinor =
-    pricing.baseMinor + distanceMinor + (pricing.perMinuteMinor * durationMinutes);
+  const baseSubtotalMinor = pricing.baseMinor + distanceMinor;
   return {
     distanceMinor,
-    totalMinor: Math.round(baseSubtotalMinor * pricing.multiplier),
+    totalMinor: multiplyMinorAndRoundHalfUp({
+      amountMinor: baseSubtotalMinor,
+      multiplier: pricing.multiplier,
+    }),
   };
 }
 
@@ -107,7 +113,6 @@ function runScenario(testCase: DistanceTierCase): void {
   const pricing: PricingInput = {
     baseMinor: testCase.baseMinor,
     perKmMinor: testCase.fallbackPerKmMinor,
-    perMinuteMinor: testCase.perMinuteMinor,
     distanceTiers: tiers,
     multiplier: testCase.multiplier,
   };
@@ -135,12 +140,10 @@ function runScenario(testCase: DistanceTierCase): void {
       `Expected ${testCase.expectedDistanceChargeMinor}, got ${breakdown.distanceMinor}.`,
   );
 
-  const expectedBreakdownTotalMinor = Math.round(
-    (testCase.baseMinor +
-      testCase.expectedDistanceChargeMinor +
-      (testCase.perMinuteMinor * testCase.durationMinutes)) *
-      testCase.multiplier,
-  );
+  const expectedBreakdownTotalMinor = multiplyMinorAndRoundHalfUp({
+    amountMinor: testCase.baseMinor + testCase.expectedDistanceChargeMinor,
+    multiplier: testCase.multiplier,
+  });
   assert(
     breakdown.totalMinor === expectedBreakdownTotalMinor,
     `Unexpected breakdown total for ${testCase.name}. ` +
@@ -153,6 +156,14 @@ function main(): void {
   for (const testCase of cases) {
     runScenario(testCase);
   }
+  assert(
+    multiplyMinorAndCeil({amountMinor: 100, multiplier: 1.98}) === 198,
+    "Combined multiplier ceil math should preserve exact decimal products.",
+  );
+  assert(
+    multiplyMinorAndRoundHalfUp({amountMinor: 101, multiplier: 1.65}) === 167,
+    "Combined multiplier round-half-up math should be deterministic.",
+  );
   // eslint-disable-next-line no-console
   console.log("distanceTierPricing parity tests passed.");
 }

@@ -24,7 +24,6 @@ class TripReceiptLabels {
   const TripReceiptLabels({
     required this.base,
     required this.distance,
-    required this.time,
     required this.waiting,
     required this.penalties,
     required this.surcharge,
@@ -37,7 +36,6 @@ class TripReceiptLabels {
 
   final String base;
   final String distance;
-  final String time;
   final String waiting;
   final String penalties;
   final String surcharge;

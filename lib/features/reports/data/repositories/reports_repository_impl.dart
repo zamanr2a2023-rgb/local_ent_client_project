@@ -150,8 +150,17 @@ class ReportsRepositoryImpl implements ReportsRepository {
       'Registos após filtro de dívida (${query.debtFilter}): ${filteredByDebt.length}.',
       name: 'ReportsRepositoryImpl',
     );
-    final filteredByDriver = _applyTextFilter(
+    final filteredByClient = _applyTextFilter(
       filteredByDebt,
+      query.clientSearchText,
+      selector: (record) => record.clientName,
+    );
+    developer.log(
+      'Registos após filtro de cliente: ${filteredByClient.length}.',
+      name: 'ReportsRepositoryImpl',
+    );
+    final filteredByDriver = _applyTextFilter(
+      filteredByClient,
       query.driverSearchText,
       selector: (record) => record.driverName,
     );
@@ -164,12 +173,16 @@ class ReportsRepositoryImpl implements ReportsRepository {
       query.vehicleSearchText,
       selector: (record) => record.vehicleName,
     );
+    final filteredBySearch = _applyGlobalSearch(
+      filteredByVehicle,
+      query.searchText,
+    );
     developer.log(
-      'Registos finais para agregação: ${filteredByVehicle.length}.',
+      'Registos finais para agregação: ${filteredBySearch.length}.',
       name: 'ReportsRepositoryImpl',
     );
 
-    return filteredByVehicle;
+    return filteredBySearch;
   }
 
   List<ReportTripRecord> _applyDebtFilter(
@@ -206,6 +219,27 @@ class ReportsRepositoryImpl implements ReportsRepository {
       return '';
     }
     return value.trim().toLowerCase();
+  }
+
+  List<ReportTripRecord> _applyGlobalSearch(
+    List<ReportTripRecord> records,
+    String? rawFilter,
+  ) {
+    final normalizedFilter = _normalizeFilter(rawFilter);
+    if (normalizedFilter.isEmpty) {
+      return records;
+    }
+    return records.where((record) {
+      final values = <String>[
+        record.id,
+        record.clientName,
+        record.driverName,
+        record.vehicleName,
+      ];
+      return values.any(
+        (value) => value.trim().toLowerCase().contains(normalizedFilter),
+      );
+    }).toList();
   }
 
   DateTime _toExclusiveRangeEnd(DateTime end) {

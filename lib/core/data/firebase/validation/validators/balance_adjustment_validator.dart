@@ -23,6 +23,7 @@ class BalanceAdjustmentValidator implements FirestoreCollectionValidator {
     builder.requireString(data, 'reason');
     builder.requireTimestamp(data, 'createdAt');
     builder.optionalString(data, 'tripId');
+    builder.optionalInt(data, 'cycleIndex');
     return builder.build();
   }
 
@@ -49,6 +50,7 @@ class BalanceAdjustmentValidator implements FirestoreCollectionValidator {
     _validateMoney(builder, data, 'delta');
     builder.optionalString(data, 'reason');
     builder.optionalString(data, 'tripId');
+    builder.optionalInt(data, 'cycleIndex');
     builder.optionalTimestamp(data, 'createdAt');
     return builder.build();
   }

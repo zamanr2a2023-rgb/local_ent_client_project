@@ -56,6 +56,10 @@ import '../../features/pricing/data/providers/tariff_repository_provider.dart';
 import '../../features/pricing/application/providers/pricing_domain_providers.dart';
 import '../../features/reports/data/providers/reports_repository_provider.dart';
 import '../../features/reports/data/providers/report_csv_share_service_provider.dart';
+import '../../features/reports/data/providers/report_export_file_service_provider.dart';
+import '../../features/reports/data/providers/report_export_serializer_provider.dart';
+import '../../features/reports/data/providers/trip_explorer_repository_provider.dart';
+import '../../features/reports/data/providers/client_statement_repository_provider.dart';
 import '../../features/reports/application/providers/reports_domain_providers.dart';
 import '../../features/support/application/providers/support_domain_providers.dart';
 import '../../features/support/data/providers/support_config_repository_provider.dart';
@@ -76,13 +80,23 @@ import '../../features/trips/data/providers/reservation_repository_provider.dart
 import '../../features/trips/application/providers/reservation_domain_providers.dart';
 import '../../features/trips/application/providers/trips_domain_providers.dart';
 import '../../core/services/providers/connectivity_service_provider.dart';
+import '../../core/services/providers/crash_reporting_service_provider.dart';
+import '../../core/services/providers/analytics_service_provider.dart';
 import '../../core/services/providers/screen_awake_service_provider.dart';
 import '../../core/services/providers/driver_location_simulation_preferences_service_provider.dart';
 import '../../core/data/device/providers/screen_awake_service_provider.dart';
 import '../../core/data/network/providers/connectivity_service_provider.dart';
+import '../../core/data/firebase/providers/firebase_analytics_service_provider.dart';
+import '../../core/data/firebase/providers/firebase_crash_reporting_service_provider.dart';
 
 List<Override> buildProviderOverrides() {
   return <Override>[
+    analyticsServiceProvider.overrideWith((ref) {
+      return ref.watch(analyticsServiceImplementationProvider);
+    }),
+    crashReportingServiceProvider.overrideWith((ref) {
+      return ref.watch(crashReportingServiceImplementationProvider);
+    }),
     connectivityServiceProvider.overrideWith((ref) {
       return ref.watch(connectivityServiceImplementationProvider);
     }),
@@ -214,6 +228,21 @@ List<Override> buildProviderOverrides() {
     }),
     reportCsvShareServiceProvider.overrideWith((ref) {
       return ref.watch(reportCsvShareServiceImplementationProvider);
+    }),
+    reportExportFileServiceProvider.overrideWith((ref) {
+      return ref.watch(reportExportFileServiceImplementationProvider);
+    }),
+    reportCsvSerializerProvider.overrideWith((ref) {
+      return ref.watch(reportCsvSerializerImplementationProvider).serialize;
+    }),
+    reportXlsxSerializerProvider.overrideWith((ref) {
+      return ref.watch(reportXlsxSerializerImplementationProvider).serialize;
+    }),
+    tripExplorerRepositoryProvider.overrideWith((ref) {
+      return ref.watch(tripExplorerRepositoryImplementationProvider);
+    }),
+    clientStatementRepositoryProvider.overrideWith((ref) {
+      return ref.watch(clientStatementRepositoryImplementationProvider);
     }),
     supportConfigRepositoryProvider.overrideWith((ref) {
       return ref.watch(supportConfigRepositoryImplementationProvider);

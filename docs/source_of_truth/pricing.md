@@ -27,49 +27,107 @@
 - Fallback operacional: sem FX válido para `CVE`/`USD`, a renderização usa EUR.
 
 ## Entidades e snapshots
-- `Tariff` usa `Money` em `base`, `perKm`, `perMinute`, `perWaitMinute` e `extensionPerMinute`.
+- `Tariff` usa `Money` em `base`, `perKm` e `perWaitMinute`.
 - `Tariff.distanceTiers` define faixas de distância (`startMetersInclusive`, `endMetersExclusive?`, `perKm`).
 - Semântica canónica das faixas:
   - início inclusivo;
   - fim exclusivo;
   - última faixa aberta (sem `endMetersExclusive`).
 - `TariffPenaltyFees` usa `Money` em `lateCancellation` e `noShow`.
-- `TripPricingSnapshot` persistido com campos monetários em `Money`, incluindo `extensionPerMinute`, e snapshot de `distanceTiers`.
+- `TripPricingSnapshot` persistido com campos monetários em `Money` para `base`, `perKm`, `perWaitMinute`, penalizações e snapshot de `distanceTiers`.
 - `trips.finalCost` é `Money` no fecho financeiro.
 - `balance_adjustments.delta` é `Money` nos débitos/créditos.
 
 ## Regras de cálculo
-- Estimativa no app usa tarifa + distância + duração + multiplicador.
+- Estimativa no app usa tarifa base + distância + multiplicador.
 - Valor final é calculado no backend no fecho (`finalizeTripPayment`) com metering real.
+- Momento canónico de pricing lock:
+  - viagem imediata: `requestedAt` / criação do pedido;
+  - reserva: criação da viagem a partir da reserva, avaliando sempre `scheduledAt`.
+- Em reservas, `scheduledAt` é avaliado como instante absoluto projetado para `Europe/Lisbon`; não depende da hora efetiva do job de ativação.
 - Cálculo de distância usa metros inteiros (`totalMeters`) e arredondamento `half up`:
   - por faixa: `roundHalfUp(metersInTier * perKmMinor / 1000)`.
 - `distanceTiers` é a fonte autoritativa quando presente; `perKm` mantém-se como compatibilidade transitória.
+- `tripDuration` / `elapsedTime` / timestamps mantêm-se operacionais e não entram no cálculo monetário normal.
+- Única componente temporal monetária da viagem principal: `waitCharge`.
+- Fórmula autoritativa da viagem principal:
+  - `combinedMultiplier = transportMultiplier × timeRangeMultiplier × holidayMultiplier`
+  - multiplicadores ausentes usam fator `1.0`
+  - `preMultiplierSubtotal = baseFare + distanceCharge + waitCharge`
+  - `subtotal = roundHalfUp(preMultiplierSubtotal * combinedMultiplier)`
+  - `multiplierCharge = subtotal - preMultiplierSubtotal`
+  - `total = max(subtotal - discountMinor, 0) + penalties + surcharge`
+- Componentes que recebem multiplicador:
+  - `baseFare`
+  - `distanceCharge`
+  - `waitCharge`
+- Componentes que não recebem multiplicador:
+  - `penalties`
+  - `manual surcharge`
+  - `postChargeExtension` charges
+  - descontos
+  - fees de cancelamento / no-show
 - Para o Trip Preview (pedido imediato), o breakdown canónico exposto à UI inclui:
   - `baseMinor`
   - `distanceMinor`
-  - `timeMinor`
+  - `waitMinor` apenas quando existir preview de espera elegível
   - `subtotalMinor`
   - `multiplier`
   - `multiplierId`
+  - `transportMultiplier`
+  - `timeRangeRuleId`
+  - `timeRangeMultiplier`
+  - `holidayRuleId`
+  - `holidayMultiplier`
+  - `evaluationTimestamp`
+  - `evaluationTimeZone`
   - `multiplierChargeMinor`
   - `totalMinor`
   - `distanceKm`
   - `durationMinutes`
 - Regra canónica de rounding no preview:
-  - `subtotal = base + distance + time`
-  - `total = ceil(subtotal * multiplier)`
+  - `subtotal = base + distance + wait`
+  - `total = ceil(subtotal * combinedMultiplier)`
   - `multiplierCharge = total - subtotal`
-- Multiplicadores aplicáveis: agenda, dia especial e transporte.
+- Multiplicadores aplicáveis no tarifário: `time_range`, `holiday` e o multiplicador base do transporte.
 - Para `Tariff.multiplierRules` do tipo `time_range`:
   - suporta `1..5` períodos;
   - períodos não se podem sobrepor;
   - overnight é permitido;
   - semântica temporal canónica: início inclusivo e fim exclusivo;
-  - multiplicador canónico entre `0.50` e `3.00` (normalizado a 2 casas decimais).
+  - multiplicador canónico entre `0.50` e `3.00`.
+- Para `Tariff.multiplierRules` do tipo `holiday`:
+  - define datas locais explícitas (`YYYY-MM-DD`);
+  - não usa `timeRange`;
+  - acumula com `time_range` e com o multiplicador do transporte quando existir match no mesmo lock.
+- Precisão dos multiplicadores:
+  - o domínio usa representação decimal determinística / fixed-point;
+  - `double` não é fonte canónica de cálculo;
+  - o produto dos fatores não é arredondado passo a passo;
+  - a eventual limitação de casas decimais no formulário administrativo é apenas restrição temporária de UI, não contrato estrutural do domínio.
+- `TripPricingSnapshot` v2 persiste:
+  - `pricingSchemaVersion`
+  - `appliedMultiplier`
+  - `appliedMultiplierId`
+  - `pricingScheduleId`
+  - `specialDayId`
+  - `transportMultiplier`
+  - `timeRangeMultiplier`
+  - `holidayMultiplier`
+  - `evaluationTimestamp`
+  - `evaluationTimeZone`
+- O contrato ativo do tarifário não suporta multiplicador semanal nem campo dedicado de dias da semana.
 - Descontos do cliente são aplicados no backend durante a cobrança final.
-- Extensão pós-cobrança usa `pricingSnapshot.extensionPerMinute` (snapshot da viagem), sem multiplicadores/descontos/sobretaxas.
+- Desconto temporal dedicado ao tempo de movimento não faz parte do contrato ativo.
+- Extensão pós-cobrança usa `pricingSnapshot.perWaitMinute` (snapshot da viagem), sem reavaliar horário/feriado e sem participar no mecanismo de multiplicadores temporais.
+- Pedido de extensão pós-cobrança aceita durações `15..60` minutos.
+- UI do cliente sugere `15/30/45/60` e mostra estimativa informativa por ciclo.
+- Fórmula da estimativa informativa: `estimatedCharge = requestedMinutes * perWaitMinute`.
+- A copy da estimativa deve explicitar que a cobrança final depende do tempo efetivamente utilizado.
+- Cada ciclo de extensão persiste `waitRateApplied`, `billedMinutes` e `chargedAmount`.
 - Cobrança de extensão por ciclo usa minutos faturáveis com arredondamento por minuto iniciado:
-  - `billedMinutes = max(1, ceil(actualSeconds / 60))`.
+  - `billedMinutes = max(1, ceil(actualSeconds / 60))`
+  - `chargedAmount = billedMinutes * waitRateApplied`.
 
 ## Guardrails
 - Incompatibilidade de moeda falha com erro explícito.

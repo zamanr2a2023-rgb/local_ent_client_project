@@ -9,7 +9,6 @@ class UserProfile {
   final String? photoUrl;
   final bool isActive;
   final double? discountPercentGlobal;
-  final double? discountPercentByTime;
   final double? discountPercentByDistance;
   final Money? discountFixed;
   final CurrencyCode? uiCurrency;
@@ -24,7 +23,6 @@ class UserProfile {
     required this.isActive,
     this.photoUrl,
     this.discountPercentGlobal,
-    this.discountPercentByTime,
     this.discountPercentByDistance,
     this.discountFixed,
     this.uiCurrency,

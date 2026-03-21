@@ -8,7 +8,7 @@
 O pricing de distância era baseado num único `perKm` e cálculo com `double/Number`.
 Isto aumentava risco de drift entre app (Dart) e backend (TypeScript), sobretudo em valores fracionários.
 Também existia risco operacional de divergência entre a tarifa editada no admin e a tarifa pública consumida na estimativa/cobrança.
-Além disso, a configuração administrativa de multiplicador por faixa horária precisava suportar múltiplos períodos sem ambiguidade operacional.
+Além disso, a configuração administrativa de multiplicadores temporais precisava suportar múltiplos períodos sem ambiguidade operacional e acumulação determinística com feriados.
 
 ## Decisão
 
@@ -28,7 +28,12 @@ Além disso, a configuração administrativa de multiplicador por faixa horária
    - semântica temporal `start` inclusivo / `end` exclusivo;
    - IDs de regra existentes preservados em edições;
    - novos IDs determinísticos para novos períodos (`time_range_HHMM_HHMM` + sufixo quando necessário);
-   - multiplicador validado no intervalo `0.50..3.00`, normalizado para 2 casas decimais.
+   - multiplicador validado no intervalo `0.50..3.00`.
+8. O pricing lock passa a persistir composição canónica de multiplicadores:
+   - `combinedMultiplier = transport × time_range × holiday`;
+   - reservas avaliam `scheduledAt` como instante absoluto projetado para `Europe/Lisbon`;
+   - a composição fica congelada no `TripPricingSnapshot`.
+9. A aritmética de multiplicadores usa fixed-point determinístico em Dart e TypeScript, sem `double/Number` como fonte canónica do cálculo monetário.
 
 ## Consequências
 
@@ -39,6 +44,7 @@ Além disso, a configuração administrativa de multiplicador por faixa horária
 - Menor risco de divergência entre tarifário administrativo e tarifário público.
 - Melhor auditabilidade com `distanceTiers`, `tariffId` e `tariffUpdatedAt` no snapshot.
 - Configuração horária de multiplicadores previsível, sem ambiguidades de overlap e com estabilidade de IDs para auditoria.
+- Menor drift entre preview, ativação de reservas, receipt e reporting em cenários com `time_range + holiday`.
 
 ### Trade-offs
 

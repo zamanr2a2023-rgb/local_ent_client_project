@@ -4,25 +4,103 @@ Internal Transport App
 
 ## Getting Started
 
+### Android flavors and Firebase projects
+
+- `dev` Android flavor -> Firebase project `local-transport-482015` (`local-transport-dev`)
+- `prod` Android flavor -> Firebase project `local-transport-prod`
+- Android package ids:
+  - `dev`: `com.localtransport.app.dev`
+  - `prod`: `com.localtransport.app`
+
+Flutter already injects the selected flavor into Dart as `FLAVOR`, so `--flavor dev|prod`
+is now the canonical switch for runtime environment selection on Android.
+
 ### Environment configuration (required)
 
-`lib/app/config/env.dart` reads compile-time defines via `String.fromEnvironment`.
+`lib/app/config/environment_config.dart` reads compile-time defines via `String.fromEnvironment`.
 Provide the Google Maps API key with a Dart define:
 
-- `flutter run --dart-define=GOOGLE_MAPS_API_KEY=your_key`
-- `flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=your_key`
-- `flutter build ios --dart-define=GOOGLE_MAPS_API_KEY=your_key`
-- `flutter build web --dart-define=GOOGLE_MAPS_API_KEY=your_key`
+- `flutter run --flavor dev --dart-define=GOOGLE_MAPS_API_KEY=your_key`
+- `flutter build apk --flavor dev --dart-define=GOOGLE_MAPS_API_KEY=your_key`
+- `flutter build apk --flavor prod --dart-define=GOOGLE_MAPS_API_KEY=your_key`
+- `flutter build appbundle --flavor prod --dart-define=GOOGLE_MAPS_API_KEY=your_key`
 
 In VS Code, add the same argument in `.vscode/launch.json`:
 
 ```json
-"args": ["--dart-define=GOOGLE_MAPS_API_KEY=your_key"]
+"args": ["--flavor", "dev", "--dart-define=GOOGLE_MAPS_API_KEY=your_key"]
 ```
 
 You can also use a define file (Flutter 3.7+):
 
-- `flutter run --dart-define-from-file=path/to/defines.json`
+- `flutter run --flavor dev --dart-define-from-file=path/to/defines.dev.json`
+- `flutter run --flavor prod --dart-define-from-file=path/to/defines.prod.json`
+
+### Android release signing
+
+- Local signing config lives in `android/key.properties` and is intentionally gitignored.
+- Use `android/key.properties.example` as the template contract.
+- The generated local keystore path is `android/keystores/local-transport-upload.jks`.
+
+### Firebase App Distribution CI
+
+The workflow `.github/workflows/android-app-distribution.yml`:
+
+- distributes `dev` automatically on pushes to `main`;
+- supports manual `dev` or `prod` distribution via `workflow_dispatch`;
+- uploads a signed release APK to Firebase App Distribution;
+- can trigger Firebase automated tests when `FIREBASE_TEST_DEVICES_DEV|PROD` repo variables are configured.
+
+Required GitHub secrets:
+
+- `ANDROID_UPLOAD_KEYSTORE_BASE64`
+- `ANDROID_UPLOAD_STORE_PASSWORD`
+- `ANDROID_UPLOAD_KEY_ALIAS`
+- `ANDROID_UPLOAD_KEY_PASSWORD`
+- `FIREBASE_APPDIST_SERVICE_ACCOUNT_DEV`
+- `FIREBASE_APPDIST_SERVICE_ACCOUNT_PROD`
+- `GOOGLE_MAPS_API_KEY_DEV`
+- `GOOGLE_MAPS_API_KEY_PROD`
+
+Optional GitHub variables:
+
+- `FIREBASE_APPDIST_GROUPS_DEV`
+- `FIREBASE_APPDIST_GROUPS_PROD`
+- `FIREBASE_TEST_DEVICES_DEV`
+- `FIREBASE_TEST_DEVICES_PROD`
+
+### Firebase backend deploy CI
+
+The workflow `.github/workflows/firebase-backend-deploy.yml`:
+
+- deploys `dev` automatically on pushes to `main` when backend files change;
+- supports manual `dev` or `prod` deploy via `workflow_dispatch`;
+- deploys Firestore rules + indexes, Realtime Database rules, Storage rules, and Cloud Functions;
+- enforces Artifact Registry cleanup policies for the two active Functions regions.
+
+Required GitHub secrets:
+
+- `FIREBASE_BACKEND_SERVICE_ACCOUNT_DEV`
+- `FIREBASE_BACKEND_SERVICE_ACCOUNT_PROD`
+
+### Observability
+
+- `firebase_analytics` regista login e `screen_view` em builds `release/profile`.
+- `firebase_crashlytics` captura erros fatais/não fatais em builds `release/profile`.
+- Em `kDebugMode`, a recolha fica desativada para evitar ruído operacional.
+
+### Admin bootstrap seed
+
+- Script seguro e não destrutivo: `npm --prefix functions run seed:admin`
+- Variáveis opcionais:
+  - `FIREBASE_PROJECT_ID`
+  - `FIREBASE_DATABASE_URL`
+  - `ADMIN_EMAIL`
+  - `ADMIN_PASSWORD`
+  - `ADMIN_NAME`
+  - `ADMIN_PHONE`
+- Sem `ADMIN_EMAIL`, o bootstrap usa `admin@admin.com`.
+- Sem `ADMIN_PASSWORD`, o script gera uma password forte apenas quando o utilizador ainda não existe e imprime-a no terminal.
 
 ### App Check debug setup (forgot password / callables publicas)
 

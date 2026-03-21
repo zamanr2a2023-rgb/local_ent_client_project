@@ -150,11 +150,6 @@ Tariff _buildTariff() {
     id: 'tariff_1',
     base: const Money(amountMinor: 200, currency: CurrencyCode.eur),
     perKm: const Money(amountMinor: 150, currency: CurrencyCode.eur),
-    perMinute: const Money(amountMinor: 10, currency: CurrencyCode.eur),
-    extensionPerMinute: const Money(
-      amountMinor: 10,
-      currency: CurrencyCode.eur,
-    ),
     perWaitMinute: const Money(amountMinor: 5, currency: CurrencyCode.eur),
     penaltyFees: const TariffPenaltyFees.empty(),
   );

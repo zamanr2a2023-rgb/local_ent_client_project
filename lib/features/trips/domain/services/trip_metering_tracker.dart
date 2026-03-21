@@ -11,6 +11,7 @@ import '../repositories/trip_repository.dart';
 import 'trip_metering_snapshot_write_policy.dart';
 import 'trip_extension_window_policy.dart';
 import '../usecases/transition_trip_state.dart';
+import '../../../pricing/domain/services/pricing_multiplier_math.dart';
 import '../../../pricing/domain/usecases/calculate_distance_tier_charge.dart';
 
 class TripMeteringTracker {
@@ -26,6 +27,8 @@ class TripMeteringTracker {
       const TripMeteringSnapshotWritePolicy();
   final CalculateDistanceTierCharge _calculateDistanceTierCharge =
       const CalculateDistanceTierCharge();
+  final PricingMultiplierMath _pricingMultiplierMath =
+      const PricingMultiplierMath();
 
   Timer? _tickTimer;
   Timer? _extensionTimer;
@@ -550,17 +553,18 @@ class TripMeteringTracker {
       totalMeters: (totalDistanceKm * 1000).round(),
       tiers: pricing.resolvedDistanceTiers,
     );
-    final perMin = pricing.perMinuteMinor * totalTripMinutes;
     final perWaitMin = pricing.perWaitMinuteMinor * totalWaitMinutes;
-    final penalties = 0;
     final multiplier =
         pricing.appliedMultiplierId != null || pricing.appliedMultiplier != 1.0
         ? pricing.appliedMultiplier
         : (_activeMultiplierId == null
               ? 1.0
               : pricing.multipliers[_activeMultiplierId] ?? 1.0);
-    final subtotal = base + perKm + perMin + perWaitMin + penalties;
-    return (subtotal * multiplier).round();
+    final subtotal = base + perKm + perWaitMin;
+    return _pricingMultiplierMath.applyRoundHalfUp(
+      amountMinor: subtotal,
+      multiplier: multiplier,
+    );
   }
 
   double _haversineKm(

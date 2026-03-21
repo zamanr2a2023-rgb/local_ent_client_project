@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/policies/place_autocomplete_policy.dart';
+import '../../application/providers/place_autocomplete_policy_provider.dart';
 import '../../../auth/application/providers/auth_domain_providers.dart';
 import '../../../auth/domain/usecases/get_current_user_id.dart';
 import '../../../trips/application/providers/trips_domain_providers.dart';
@@ -80,8 +82,6 @@ class DestinationStepState {
 }
 
 class DestinationStepController extends StateNotifier<DestinationStepState> {
-  static const String _countryCodeCaboVerde = 'CV';
-
   DestinationStepController(
     this._getSuggestions,
     this._getDetails,
@@ -89,7 +89,9 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     this._getCurrentLocationIfAuthorized,
     this._getCurrentUserId,
     this._getRecentDestinations,
-  ) : super(
+    PlaceAutocompletePolicy autocompletePolicy,
+  ) : _autocompletePolicy = autocompletePolicy,
+      super(
         const DestinationStepState(
           query: '',
           isLoadingSuggestions: false,
@@ -109,6 +111,7 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   final GetCurrentLocationIfAuthorized _getCurrentLocationIfAuthorized;
   final GetCurrentUserId _getCurrentUserId;
   final GetRecentClientCompletedDestinations _getRecentDestinations;
+  final PlaceAutocompletePolicy _autocompletePolicy;
   Timer? _suggestionsDebounce;
   int _reverseGeocodeRequestId = 0;
   String? _autocompleteSessionToken;
@@ -205,12 +208,19 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
       name: 'DestinationStepController',
     );
     try {
+      final biasCoordinates = await _resolveAuthorizedLocationBias();
+      final biasStatus = _resolveBiasStatus(biasCoordinates);
+      developer.log(
+        'Autocomplete de destino com países '
+        '${_autocompletePolicy.countryCodes.join(', ')} e bias=$biasStatus.',
+        name: 'DestinationStepController',
+      );
       final results = await _getSuggestions(
         PlaceSuggestionsRequest(
           query: query,
-          countryCode: _countryCodeCaboVerde,
+          countryCodes: _autocompletePolicy.countryCodes,
           sessionToken: sessionToken,
-          locationBias: await _resolveAuthorizedLocationBias(),
+          locationBias: biasCoordinates,
         ),
       );
       if (state.query.trim() != query) {
@@ -378,6 +388,13 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
   }
 
   Future<GeoCoordinates?> _resolveAuthorizedLocationBias() async {
+    if (!_autocompletePolicy.usesLocationBias) {
+      developer.log(
+        'Bias local suprimido pela política de autocomplete ativa.',
+        name: 'DestinationStepController',
+      );
+      return null;
+    }
     if (_didAttemptAuthorizedLocationBias) {
       return _cachedAuthorizedLocationBias;
     }
@@ -385,6 +402,13 @@ class DestinationStepController extends StateNotifier<DestinationStepState> {
     final coordinates = await _getCurrentLocationIfAuthorized();
     _cachedAuthorizedLocationBias = coordinates;
     return coordinates;
+  }
+
+  String _resolveBiasStatus(GeoCoordinates? biasCoordinates) {
+    if (!_autocompletePolicy.usesLocationBias) {
+      return 'suprimido';
+    }
+    return biasCoordinates == null ? 'indisponível' : 'ativo';
   }
 }
 
@@ -400,5 +424,6 @@ final destinationStepProvider =
         ref.watch(getCurrentLocationIfAuthorizedProvider),
         ref.watch(getCurrentUserIdProvider),
         ref.watch(getRecentClientCompletedDestinationsProvider),
+        ref.watch(placeAutocompletePolicyProvider),
       )..loadRecentDestinations();
     });

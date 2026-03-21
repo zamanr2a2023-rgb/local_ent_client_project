@@ -11,6 +11,10 @@ class AuditEntryFirestoreMapper {
     final adminId = _normalizeText(json['adminId'] as String?) ?? '';
     final adminName = _normalizeText(json['adminName'] as String?);
     final adminEmail = _normalizeText(json['adminEmail'] as String?);
+    final subjectDisplayName = _normalizeText(
+      json['subjectDisplayName'] as String?,
+    );
+    final subjectEmail = _normalizeText(json['subjectEmail'] as String?);
     return AuditEntry(
       id: id,
       actionType: _mapActionType(json['actionType'] as String?),
@@ -24,6 +28,8 @@ class AuditEntryFirestoreMapper {
       subject: _normalizeText(
         json['subject'] as String? ?? json['target'] as String?,
       ),
+      subjectDisplayName: subjectDisplayName,
+      subjectEmail: subjectEmail,
     );
   }
 
@@ -70,6 +76,8 @@ class AuditEntryFirestoreMapper {
   Map<String, dynamic> toCreateJson(AuditEntryDraft draft) {
     final adminName = _normalizeText(draft.adminName);
     final adminEmail = _normalizeText(draft.adminEmail);
+    final subjectDisplayName = _normalizeText(draft.subjectDisplayName);
+    final subjectEmail = _normalizeText(draft.subjectEmail);
     return {
       'actionType': toWireValue(draft.actionType),
       'adminId': draft.adminId,
@@ -79,6 +87,8 @@ class AuditEntryFirestoreMapper {
       'before': draft.beforeValues,
       'after': draft.afterValues,
       if (draft.subject != null) 'subject': draft.subject,
+      if (subjectDisplayName != null) 'subjectDisplayName': subjectDisplayName,
+      if (subjectEmail != null) 'subjectEmail': subjectEmail,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }

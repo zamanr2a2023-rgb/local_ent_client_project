@@ -4,8 +4,8 @@
       "android": {
         "default": {
           "projectId": "local-transport-482015",
-          "appId": "1:451122835320:android:36d56f29069e97ed2ba28d",
-          "fileOutput": "android/app/google-services.json"
+          "appId": "1:451122835320:android:ebbb15573a453adc2ba28d",
+          "fileOutput": "android/app/src/dev/google-services.json"
         }
       },
       "ios": {
@@ -20,7 +20,7 @@
         "lib/firebase_options.dart": {
           "projectId": "local-transport-482015",
           "configurations": {
-            "android": "1:451122835320:android:36d56f29069e97ed2ba28d",
+            "android": "1:451122835320:android:ebbb15573a453adc2ba28d",
             "ios": "1:451122835320:ios:8c114675f2fc96de2ba28d",
             "web": "1:451122835320:web:61d324bd4f29e2c22ba28d"
           }

@@ -761,12 +761,6 @@ abstract class AppLocalizations {
   /// **'Faixa horária'**
   String get clientTripPreviewMultiplierTimeRange;
 
-  /// No description provided for @clientTripPreviewMultiplierDayOfWeek.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Dia da semana'**
-  String get clientTripPreviewMultiplierDayOfWeek;
-
   /// No description provided for @clientTripPreviewPriceDetailsToggle.
   ///
   /// In pt_PT, this message translates to:
@@ -850,12 +844,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Distância ({distanceKm} km × {perKm}/km)'**
   String clientTripPreviewPriceDistanceFormula(Object distanceKm, Object perKm);
-
-  /// No description provided for @clientTripPreviewPriceTimeFormula.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Tempo ({minutes} min × {perMinute}/min)'**
-  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute);
 
   /// No description provided for @clientTripDetailTitle.
   ///
@@ -2566,17 +2554,53 @@ abstract class AppLocalizations {
   /// **'Faixa aberta a partir de {startKm} km'**
   String adminTariffsDistanceTierOpenRange(Object startKm);
 
+  /// No description provided for @adminTariffsDistanceTierLockedNote.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha primeiro a faixa anterior.'**
+  String get adminTariffsDistanceTierLockedNote;
+
+  /// No description provided for @adminTariffsDistanceTierLockedSemantics.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faixa bloqueada. Preencha primeiro a faixa anterior.'**
+  String get adminTariffsDistanceTierLockedSemantics;
+
+  /// No description provided for @adminTariffsDistanceTierBlockedMissingSingle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Falta: {fields}'**
+  String adminTariffsDistanceTierBlockedMissingSingle(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedMissingMultiple.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Faltam: {fields}'**
+  String adminTariffsDistanceTierBlockedMissingMultiple(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedInvalid.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Corrija: {fields}'**
+  String adminTariffsDistanceTierBlockedInvalid(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedMixed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Complete/corrija: {fields}'**
+  String adminTariffsDistanceTierBlockedMixed(Object fields);
+
+  /// No description provided for @adminTariffsDistanceTierBlockedTapError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Complete a faixa anterior para continuar.'**
+  String get adminTariffsDistanceTierBlockedTapError;
+
   /// No description provided for @adminTariffsPerKmFeeLabel.
   ///
   /// In pt_PT, this message translates to:
   /// **'Preço por km'**
   String get adminTariffsPerKmFeeLabel;
-
-  /// No description provided for @adminTariffsPerMinFeeLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Preço por minuto'**
-  String get adminTariffsPerMinFeeLabel;
 
   /// No description provided for @adminTariffsPerWaitMinFeeLabel.
   ///
@@ -2623,20 +2647,8 @@ abstract class AppLocalizations {
   /// No description provided for @adminTariffsMultiplierSectionDescription.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.'**
+  /// **'No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.'**
   String get adminTariffsMultiplierSectionDescription;
-
-  /// No description provided for @adminTariffsDayOfWeekMultiplierTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Por dia da semana'**
-  String get adminTariffsDayOfWeekMultiplierTitle;
-
-  /// No description provided for @adminTariffsDayOfWeekMultiplierLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Multiplicador'**
-  String get adminTariffsDayOfWeekMultiplierLabel;
 
   /// No description provided for @adminTariffsTimeRangeMultiplierTitle.
   ///
@@ -3082,6 +3094,24 @@ abstract class AppLocalizations {
   /// **'Analise métricas de operação e desempenho.'**
   String get adminReportsDescription;
 
+  /// No description provided for @adminReportsTabSummary.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo'**
+  String get adminReportsTabSummary;
+
+  /// No description provided for @adminReportsTabTripExplorer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Explorador de viagens'**
+  String get adminReportsTabTripExplorer;
+
+  /// No description provided for @adminReportsTabClientStatement.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Extrato do cliente'**
+  String get adminReportsTabClientStatement;
+
   /// No description provided for @adminAuditLogTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -3405,12 +3435,6 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Preço por km'**
   String get adminAuditFieldPerKm;
-
-  /// No description provided for @adminAuditFieldPerMinute.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Preço por minuto'**
-  String get adminAuditFieldPerMinute;
 
   /// No description provided for @adminAuditFieldPerWaitMinute.
   ///
@@ -4198,6 +4222,12 @@ abstract class AppLocalizations {
   /// **'Filtros'**
   String get adminReportsFiltersTitle;
 
+  /// No description provided for @adminReportsSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar nos resultados carregados'**
+  String get adminReportsSearchHint;
+
   /// No description provided for @adminReportsTypeLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -4270,6 +4300,18 @@ abstract class AppLocalizations {
   /// **'Cancelar'**
   String get adminReportsDateRangeCancel;
 
+  /// No description provided for @adminReportsClientSearchLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Filtrar por cliente'**
+  String get adminReportsClientSearchLabel;
+
+  /// No description provided for @adminReportsClientSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome ou identificador do cliente'**
+  String get adminReportsClientSearchHint;
+
   /// No description provided for @adminReportsDriverSearchLabel.
   ///
   /// In pt_PT, this message translates to:
@@ -4311,6 +4353,18 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Exportar CSV'**
   String get adminReportsExportAction;
+
+  /// No description provided for @adminReportsExportLoadedAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exportar resultados carregados'**
+  String get adminReportsExportLoadedAction;
+
+  /// No description provided for @adminReportsLoadedResultsExportNote.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Na fase atual, a exportação inclui apenas os resultados já carregados neste ecrã.'**
+  String get adminReportsLoadedResultsExportNote;
 
   /// No description provided for @adminReportsExportDialogTitle.
   ///
@@ -4425,6 +4479,276 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Período'**
   String get adminReportsColumnPeriod;
+
+  /// No description provided for @adminReportsTripExplorerTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Explorador de viagens'**
+  String get adminReportsTripExplorerTitle;
+
+  /// No description provided for @adminReportsTripExplorerResultsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Viagens carregadas'**
+  String get adminReportsTripExplorerResultsTitle;
+
+  /// No description provided for @adminReportsTripExplorerErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o explorador.'**
+  String get adminReportsTripExplorerErrorTitle;
+
+  /// No description provided for @adminReportsTripExplorerEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagens carregadas'**
+  String get adminReportsTripExplorerEmptyTitle;
+
+  /// No description provided for @adminReportsTripExplorerEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem viagens nos resultados carregados para estes filtros.'**
+  String get adminReportsTripExplorerEmptyDescription;
+
+  /// No description provided for @adminReportsTripExplorerSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar por viagem, cliente, motorista, carro ou morada'**
+  String get adminReportsTripExplorerSearchHint;
+
+  /// No description provided for @adminReportsTripExplorerStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado da viagem'**
+  String get adminReportsTripExplorerStatusLabel;
+
+  /// No description provided for @adminReportsTripExplorerClientHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome ou ID do cliente'**
+  String get adminReportsTripExplorerClientHint;
+
+  /// No description provided for @adminReportsTripExplorerDriverHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nome ou ID do motorista'**
+  String get adminReportsTripExplorerDriverHint;
+
+  /// No description provided for @adminReportsTripExplorerVehicleHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Modelo, matrícula ou ID do veículo'**
+  String get adminReportsTripExplorerVehicleHint;
+
+  /// No description provided for @adminReportsTripExplorerNoTimestamp.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem data'**
+  String get adminReportsTripExplorerNoTimestamp;
+
+  /// No description provided for @adminReportsTripExplorerNoDriver.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem motorista'**
+  String get adminReportsTripExplorerNoDriver;
+
+  /// No description provided for @adminReportsTripExplorerNoVehicle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem veículo'**
+  String get adminReportsTripExplorerNoVehicle;
+
+  /// No description provided for @adminReportsTripExplorerWaitLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera'**
+  String get adminReportsTripExplorerWaitLabel;
+
+  /// No description provided for @adminReportsLoadedRelationshipsScope.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Relações nos resultados carregados'**
+  String get adminReportsLoadedRelationshipsScope;
+
+  /// No description provided for @adminReportsGlobalRelationshipsScope.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Relações globais'**
+  String get adminReportsGlobalRelationshipsScope;
+
+  /// No description provided for @adminReportsRelatedClientsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Clientes relacionados'**
+  String get adminReportsRelatedClientsTitle;
+
+  /// No description provided for @adminReportsRelatedDriversTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motoristas relacionados'**
+  String get adminReportsRelatedDriversTitle;
+
+  /// No description provided for @adminReportsRelatedVehiclesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Carros relacionados'**
+  String get adminReportsRelatedVehiclesTitle;
+
+  /// No description provided for @adminReportsRelatedRoutesTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Origens e destinos frequentes'**
+  String get adminReportsRelatedRoutesTitle;
+
+  /// No description provided for @adminReportsClientStatementTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Extrato do cliente'**
+  String get adminReportsClientStatementTitle;
+
+  /// No description provided for @adminReportsClientStatementResultsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimentos carregados'**
+  String get adminReportsClientStatementResultsTitle;
+
+  /// No description provided for @adminReportsClientStatementSelectClientTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecione um cliente'**
+  String get adminReportsClientStatementSelectClientTitle;
+
+  /// No description provided for @adminReportsClientStatementSelectClientDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolha um cliente para carregar o extrato e a reconciliação do período.'**
+  String get adminReportsClientStatementSelectClientDescription;
+
+  /// No description provided for @adminReportsClientStatementErrorTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar o extrato.'**
+  String get adminReportsClientStatementErrorTitle;
+
+  /// No description provided for @adminReportsClientStatementEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem movimentos carregados'**
+  String get adminReportsClientStatementEmptyTitle;
+
+  /// No description provided for @adminReportsClientStatementEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem movimentos nos resultados carregados para estes filtros.'**
+  String get adminReportsClientStatementEmptyDescription;
+
+  /// No description provided for @adminReportsClientStatementMovementLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de movimento'**
+  String get adminReportsClientStatementMovementLabel;
+
+  /// No description provided for @adminReportsClientStatementFilterCredit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Crédito'**
+  String get adminReportsClientStatementFilterCredit;
+
+  /// No description provided for @adminReportsClientStatementFilterDebit.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Débito'**
+  String get adminReportsClientStatementFilterDebit;
+
+  /// No description provided for @adminReportsClientStatementFilterTripCharge.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cobrança de viagem'**
+  String get adminReportsClientStatementFilterTripCharge;
+
+  /// No description provided for @adminReportsClientStatementFilterExtension.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cobrança de extensão'**
+  String get adminReportsClientStatementFilterExtension;
+
+  /// No description provided for @adminReportsClientStatementFilterManual.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ajuste manual'**
+  String get adminReportsClientStatementFilterManual;
+
+  /// No description provided for @adminReportsClientStatementClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente selecionado'**
+  String get adminReportsClientStatementClientLabel;
+
+  /// No description provided for @adminReportsClientStatementNoClientSelected.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nenhum cliente selecionado'**
+  String get adminReportsClientStatementNoClientSelected;
+
+  /// No description provided for @adminReportsClientStatementChooseClientAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Escolher cliente'**
+  String get adminReportsClientStatementChooseClientAction;
+
+  /// No description provided for @adminReportsClientStatementSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar nos movimentos carregados'**
+  String get adminReportsClientStatementSearchHint;
+
+  /// No description provided for @adminReportsClientStatementOpeningBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo inicial'**
+  String get adminReportsClientStatementOpeningBalance;
+
+  /// No description provided for @adminReportsClientStatementCreditsTotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Créditos'**
+  String get adminReportsClientStatementCreditsTotal;
+
+  /// No description provided for @adminReportsClientStatementDebitsTotal.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Débitos'**
+  String get adminReportsClientStatementDebitsTotal;
+
+  /// No description provided for @adminReportsClientStatementClosingBalance.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Saldo final'**
+  String get adminReportsClientStatementClosingBalance;
+
+  /// No description provided for @adminReportsClientStatementDebtAtEnd.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Dívida no fim do período'**
+  String get adminReportsClientStatementDebtAtEnd;
+
+  /// No description provided for @adminReportsClientStatementNoContext.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem contexto relacional'**
+  String get adminReportsClientStatementNoContext;
+
+  /// No description provided for @adminReportsClientStatementClientSearchHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Pesquisar cliente'**
+  String get adminReportsClientStatementClientSearchHint;
+
+  /// No description provided for @adminReportsClientStatementNoClientResults.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nenhum cliente encontrado'**
+  String get adminReportsClientStatementNoClientResults;
 
   /// No description provided for @notificationDriverNewTripTitle.
   ///
@@ -5380,6 +5704,27 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String clientPostChargeExtensionPresetMinutes(Object minutes);
 
+  /// No description provided for @clientPostChargeExtensionOneHourLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'1 h'**
+  String get clientPostChargeExtensionOneHourLabel;
+
+  /// No description provided for @clientPostChargeExtensionEstimateForDuration.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estimativa para {durationLabel}: {amountLabel}'**
+  String clientPostChargeExtensionEstimateForDuration(
+    Object durationLabel,
+    Object amountLabel,
+  );
+
+  /// No description provided for @clientPostChargeExtensionEstimateDisclaimer.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A cobrança final depende do tempo efetivamente utilizado.'**
+  String get clientPostChargeExtensionEstimateDisclaimer;
+
   /// No description provided for @clientPostChargeExtensionCustomDurationAction.
   ///
   /// In pt_PT, this message translates to:
@@ -5517,7 +5862,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientPostChargeExtensionCustomDialogFieldHint.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Entre 5 e 60'**
+  /// **'Entre 15 e 60'**
   String get clientPostChargeExtensionCustomDialogFieldHint;
 
   /// No description provided for @clientPostChargeExtensionCustomDialogCancel.
@@ -5535,7 +5880,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientPostChargeExtensionInvalidDurationRange.
   ///
   /// In pt_PT, this message translates to:
-  /// **'Indica um valor entre 5 e 60 minutos.'**
+  /// **'Indica um valor entre 15 e 60 minutos.'**
   String get clientPostChargeExtensionInvalidDurationRange;
 
   /// No description provided for @clientPostChargeExtensionLastChargeSummary.

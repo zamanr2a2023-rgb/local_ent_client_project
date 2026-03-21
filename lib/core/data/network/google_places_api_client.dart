@@ -14,13 +14,29 @@ class GooglePlacesApiClient {
   Future<Map<String, dynamic>> fetchAutocomplete(
     String query, {
     String? language,
-    required String countryCode,
+    required List<String> countryCodes,
     required String sessionToken,
     double? latitude,
     double? longitude,
     int? radiusMeters,
   }) async {
     final effectiveLanguage = language ?? AppLocaleRuntime.apiLanguageTag;
+    final normalizedCountryCodes = countryCodes
+        .map((code) => code.trim().toLowerCase())
+        .where((code) => code.isNotEmpty)
+        .toList(growable: false);
+    if (normalizedCountryCodes.isEmpty) {
+      throw ArgumentError.value(
+        countryCodes,
+        'countryCodes',
+        'At least one country code is required.',
+      );
+    }
+    final components = normalizedCountryCodes
+        .map((code) => 'country:$code')
+        .join('|');
+    final hasBiasCoordinates =
+        latitude != null && longitude != null && radiusMeters != null;
     final uri = Uri.https(
       'maps.googleapis.com',
       '/maps/api/place/autocomplete/json',
@@ -28,7 +44,7 @@ class GooglePlacesApiClient {
         'input': query,
         'key': _apiKey,
         'language': effectiveLanguage,
-        'components': 'country:${countryCode.toLowerCase()}',
+        'components': components,
         'sessiontoken': sessionToken,
         if (latitude != null && longitude != null)
           'location': '$latitude,$longitude',
@@ -38,8 +54,9 @@ class GooglePlacesApiClient {
     );
     developer.log(
       'A obter sugestões de destino com restrição por país '
-      '${countryCode.toUpperCase()}'
-      '${latitude != null && longitude != null ? ' e bias local' : ''}.',
+      '${normalizedCountryCodes.map((code) => code.toUpperCase()).join(', ')} '
+      '(components=$components)'
+      '${hasBiasCoordinates ? ' com coordenadas de bias' : ' sem coordenadas de bias'}.',
       name: 'GooglePlacesApiClient',
     );
     final response = await _client.get(uri);
