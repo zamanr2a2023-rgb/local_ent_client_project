@@ -25,7 +25,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0034-firebase-project-split-and-android-distribution.md`
+- `docs/adr/0035-app-observability-and-safe-admin-bootstrap.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

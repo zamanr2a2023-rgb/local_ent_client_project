@@ -34,3 +34,4 @@
 - `docs/adr/0032-remove-weekday-tariff-multiplier.md` - Remoção do multiplicador semanal do tarifário, mantendo apenas `holiday` e `time_range`.
 - `docs/adr/0033-reports-lazy-tabs-and-read-model-roadmap.md` - Tabs lazy, paginação explícita, contratos ricos e roadmap Algolia+BigQuery para relatórios completos.
 - `docs/adr/0034-firebase-project-split-and-android-distribution.md` - Split `dev|prod` por projeto Firebase no Android, assinatura `release` real e distribuição via Firebase App Distribution.
+- `docs/adr/0035-app-observability-and-safe-admin-bootstrap.md` - Analytics + Crashlytics via serviços injetados e bootstrap seguro de admin sem reset destrutivo.
