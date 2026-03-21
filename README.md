@@ -83,6 +83,25 @@ Required GitHub secrets:
 - `FIREBASE_BACKEND_SERVICE_ACCOUNT_DEV`
 - `FIREBASE_BACKEND_SERVICE_ACCOUNT_PROD`
 
+### Observability
+
+- `firebase_analytics` regista login e `screen_view` em builds `release/profile`.
+- `firebase_crashlytics` captura erros fatais/não fatais em builds `release/profile`.
+- Em `kDebugMode`, a recolha fica desativada para evitar ruído operacional.
+
+### Admin bootstrap seed
+
+- Script seguro e não destrutivo: `npm --prefix functions run seed:admin`
+- Variáveis opcionais:
+  - `FIREBASE_PROJECT_ID`
+  - `FIREBASE_DATABASE_URL`
+  - `ADMIN_EMAIL`
+  - `ADMIN_PASSWORD`
+  - `ADMIN_NAME`
+  - `ADMIN_PHONE`
+- Sem `ADMIN_EMAIL`, o bootstrap usa `admin@admin.com`.
+- Sem `ADMIN_PASSWORD`, o script gera uma password forte apenas quando o utilizador ainda não existe e imprime-a no terminal.
+
 ### App Check debug setup (forgot password / callables publicas)
 
 - O fluxo `Esqueci-me da palavra-passe` continua protegido por App Check em todos os ambientes.

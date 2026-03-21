@@ -6,6 +6,7 @@
 ## Entidades e contratos
 - Entidades principais: utilizadores, motoristas, viaturas, tipos de transporte, tarifas, saldos, auditoria, eventos e relatórios.
 - Ações administrativas críticas são executadas por callables/backend com validação de papel.
+- Bootstrap inicial de admin em ambientes reais é feito por script não destrutivo `seed:admin`, que cria/atualiza apenas Auth + `users/{uid}` e garante claim `role=admin` sem limpar o projeto.
 
 ## Capacidades administrativas
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).

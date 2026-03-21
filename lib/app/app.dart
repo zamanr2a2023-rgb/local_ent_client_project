@@ -52,10 +52,12 @@ import '../features/manager/presentation/screens/manager_trip_detail_screen.dart
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
+import 'presentation/navigation/app_analytics_route_observer_provider.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
 import 'presentation/providers/display_currency_controller.dart';
 import 'presentation/providers/language_controller.dart';
+import 'presentation/widgets/app_telemetry_session_binder.dart';
 import 'presentation/widgets/auth_state_redirector.dart';
 import 'presentation/widgets/connectivity_status_banner.dart';
 import 'presentation/widgets/manager_permission_route_guard.dart';
@@ -75,6 +77,9 @@ class LocalTransportApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final languageState = ref.watch(languageControllerProvider);
+    final appAnalyticsRouteObserver = ref.watch(
+      appAnalyticsRouteObserverProvider,
+    );
     ref.watch(displayCurrencyControllerProvider);
     ref.watch(currencyFormatterRuntimeBinderProvider);
     final localeOverride = languageState.valueOrNull;
@@ -92,6 +97,7 @@ class LocalTransportApp extends ConsumerWidget {
     );
     return MaterialApp(
       navigatorKey: AppNavigatorKey.root,
+      navigatorObservers: <NavigatorObserver>[appAnalyticsRouteObserver],
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -108,10 +114,12 @@ class LocalTransportApp extends ConsumerWidget {
       builder: (context, child) {
         return ManagerPermissionsLifecycleBinder(
           child: DriverBackgroundTrackingRuntimeBinder(
-            child: AuthStateRedirector(
-              child: ConnectivityStatusBanner(
-                child: NotificationBannerListener(
-                  child: child ?? const SizedBox.shrink(),
+            child: AppTelemetrySessionBinder(
+              child: AuthStateRedirector(
+                child: ConnectivityStatusBanner(
+                  child: NotificationBannerListener(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
