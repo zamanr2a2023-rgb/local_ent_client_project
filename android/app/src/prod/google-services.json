@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "722072269832",
+    "project_id": "local-transport-prod",
+    "storage_bucket": "local-transport-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:722072269832:android:fa0ee7d404317feff4cdbd",
+        "android_client_info": {
+          "package_name": "com.localtransport.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzq_mFnubkGlTZ15CRIwaIZ5p0XVbKQ30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

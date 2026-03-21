@@ -7,8 +7,13 @@ class EnvironmentConfig {
 
   static const String flavorName = String.fromEnvironment(
     'APP_FLAVOR',
-    defaultValue: 'prod',
+    defaultValue: String.fromEnvironment('FLAVOR', defaultValue: 'prod'),
   );
+
+  static const String _defaultRealtimeDatabaseUrlDev =
+      'https://local-transport-482015-default-rtdb.europe-west1.firebasedatabase.app';
+  static const String _defaultRealtimeDatabaseUrlProd =
+      'https://local-transport-prod-default-rtdb.europe-west1.firebasedatabase.app';
 
   static EnvironmentFlavor get flavor {
     switch (flavorName) {
@@ -67,7 +72,10 @@ class EnvironmentConfig {
     if (Env.realtimeDatabaseUrl.isNotEmpty) {
       return Env.realtimeDatabaseUrl;
     }
-    return '';
+    return _valueForFlavor(
+      _defaultRealtimeDatabaseUrlDev,
+      _defaultRealtimeDatabaseUrlProd,
+    );
   }
 
   static String get googleDirectionsApiKey {

@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.local_transport"
+    namespace = "com.localtransport.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -71,6 +71,38 @@ android {
     val googleMapsApiKeyProdResolved =
         if (googleMapsApiKeyProd.isBlank()) googleMapsApiKeyFallback else googleMapsApiKeyProd
 
+    val keyProperties: Properties = Properties().apply {
+        val keyPropertiesFile = rootProject.file("key.properties")
+        if (keyPropertiesFile.exists()) {
+            keyPropertiesFile.inputStream().use(::load)
+        }
+    }
+
+    fun resolveSigningValue(
+        propertyKey: String,
+        envKey: String,
+    ): String =
+        (project.findProperty(envKey) as String?)
+            ?: System.getenv(envKey)
+            ?: keyProperties.getProperty(propertyKey).orEmpty()
+
+    val releaseStoreFilePath = resolveSigningValue(
+        propertyKey = "storeFile",
+        envKey = "ANDROID_UPLOAD_STORE_FILE",
+    )
+    val releaseStorePassword = resolveSigningValue(
+        propertyKey = "storePassword",
+        envKey = "ANDROID_UPLOAD_STORE_PASSWORD",
+    )
+    val releaseKeyAlias = resolveSigningValue(
+        propertyKey = "keyAlias",
+        envKey = "ANDROID_UPLOAD_KEY_ALIAS",
+    )
+    val releaseKeyPassword = resolveSigningValue(
+        propertyKey = "keyPassword",
+        envKey = "ANDROID_UPLOAD_KEY_PASSWORD",
+    )
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -80,11 +112,25 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    signingConfigs {
+        create("release") {
+            if (releaseStoreFilePath.isNotBlank()) {
+                storeFile = rootProject.file(releaseStoreFilePath)
+            }
+            if (releaseStorePassword.isNotBlank()) {
+                storePassword = releaseStorePassword
+            }
+            if (releaseKeyAlias.isNotBlank()) {
+                keyAlias = releaseKeyAlias
+            }
+            if (releaseKeyPassword.isNotBlank()) {
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.local_transport"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.localtransport.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -97,19 +143,21 @@ android {
     productFlavors {
         create("dev") {
             dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Local Transport Dev")
             resValue("string", "google_maps_api_key", googleMapsApiKeyDevResolved)
         }
         create("prod") {
             dimension = "environment"
+            resValue("string", "app_name", "Local Transport")
             resValue("string", "google_maps_api_key", googleMapsApiKeyProdResolved)
         }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
