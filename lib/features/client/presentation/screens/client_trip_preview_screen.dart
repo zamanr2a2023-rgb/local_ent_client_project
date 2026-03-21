@@ -12,7 +12,6 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/domain/value_objects/money.dart';
 import '../../../../core/services/currency_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../trips/domain/entities/geo_bounds.dart';
 import '../../../trips/domain/entities/trip_route_estimate.dart';
 import '../../domain/entities/trip_draft.dart';
@@ -78,7 +77,7 @@ class _ClientTripPreviewScreenState
       l10n: l10n,
       locale: locale,
     );
-    final multiplierDetailLabel = _multiplierDetailLabel(
+    final multiplierDetailLabel = _multiplierCompositionLabel(
       state: previewState,
       l10n: l10n,
     );
@@ -210,10 +209,10 @@ class _ClientTripPreviewScreenState
     required String locale,
   }) {
     final selection = state.multiplierSelection;
-    if (selection == null || selection.id == null) {
+    if (selection == null || !selection.hasDynamicComponents) {
       return null;
     }
-    final label = _multiplierDetailLabel(state: state, l10n: l10n);
+    final label = _multiplierCompositionLabel(state: state, l10n: l10n);
     final multiplier = NumberFormat(
       '0.00',
       locale,
@@ -221,30 +220,22 @@ class _ClientTripPreviewScreenState
     return '$label ×$multiplier';
   }
 
-  String _multiplierDetailLabel({
+  String _multiplierCompositionLabel({
     required TripPreviewState state,
     required AppLocalizations l10n,
   }) {
     final selection = state.multiplierSelection;
-    final selectedId = selection?.id;
-    if (selectedId == null) {
+    if (selection == null) {
       return l10n.clientTripPreviewMultiplierFallback;
     }
-    for (final rule
-        in state.tariff?.multiplierRules ?? const <TariffMultiplierRule>[]) {
-      if (rule.id != selectedId) {
-        continue;
-      }
-      switch (rule.type) {
-        case TariffMultiplierType.holiday:
-          return l10n.clientTripPreviewMultiplierHoliday;
-        case TariffMultiplierType.timeRange:
-          return l10n.clientTripPreviewMultiplierTimeRange;
-        case TariffMultiplierType.dayOfWeek:
-          return l10n.clientTripPreviewMultiplierDayOfWeek;
-      }
+    final labels = <String>[l10n.clientTripPreviewTransportTypeLabel];
+    if (selection.timeRangeRuleId != null) {
+      labels.add(l10n.clientTripPreviewMultiplierTimeRange);
     }
-    return l10n.clientTripPreviewMultiplierFallback;
+    if (selection.holidayRuleId != null) {
+      labels.add(l10n.clientTripPreviewMultiplierHoliday);
+    }
+    return labels.join(' × ');
   }
 
   bool _isSameLocalDay(DateTime left, DateTime right) {

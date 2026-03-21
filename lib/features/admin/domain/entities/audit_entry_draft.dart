@@ -10,6 +10,8 @@ class AuditEntryDraft {
     required this.beforeValues,
     required this.afterValues,
     this.subject,
+    this.subjectDisplayName,
+    this.subjectEmail,
   });
 
   final AuditActionType actionType;
@@ -20,4 +22,6 @@ class AuditEntryDraft {
   final Map<String, dynamic> beforeValues;
   final Map<String, dynamic> afterValues;
   final String? subject;
+  final String? subjectDisplayName;
+  final String? subjectEmail;
 }

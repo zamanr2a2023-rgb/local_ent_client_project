@@ -21,6 +21,7 @@ import '../../../pricing/domain/entities/tariff_multiplier_rule.dart';
 import '../../../pricing/domain/entities/tariff_penalty_fees.dart';
 import '../../../../app/presentation/providers/display_currency_controller.dart';
 import '../../../../core/services/currency_formatter.dart';
+import '../formatters/admin_tariff_distance_tier_draft_parser.dart';
 import '../formatters/admin_tariff_money_codec.dart';
 import '../formatters/admin_tariff_money_input_formatter.dart';
 import '../models/tariff_time_range_period_draft.dart';
@@ -43,26 +44,23 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   static const _maxMultiplier = 3.0;
 
   late final TextEditingController _baseController;
-  late final TextEditingController _perMinController;
   late final TextEditingController _perWaitMinController;
-  late final TextEditingController _extensionPerMinController;
   late final TextEditingController _lateCancellationController;
   late final TextEditingController _noShowController;
   late final List<TextEditingController> _distanceTierEndControllers;
   late final List<TextEditingController> _distanceTierPerKmControllers;
-  late final TextEditingController _dayMultiplierController;
   late final TextEditingController _holidayMultiplierController;
 
   int _distanceTierCount = 1;
   int _timeRangeDraftCounter = 0;
   bool _initialized = false;
-  bool _dayMultiplierEnabled = false;
   bool _timeMultiplierEnabled = false;
   bool _holidayMultiplierEnabled = false;
-  final Set<int> _selectedWeekdays = <int>{};
   final DayMinuteOverlapDetector _dayMinuteOverlapDetector =
       const DayMinuteOverlapDetector();
   final AdminTariffMoneyCodec _moneyCodec = const AdminTariffMoneyCodec();
+  final AdminTariffDistanceTierDraftParser _distanceTierDraftParser =
+      const AdminTariffDistanceTierDraftParser();
   final List<TariffTimeRangePeriodDraft> _timeRangePeriods =
       <TariffTimeRangePeriodDraft>[];
   List<DateTime> _holidayDates = <DateTime>[];
@@ -73,9 +71,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   void initState() {
     super.initState();
     _baseController = TextEditingController();
-    _perMinController = TextEditingController();
     _perWaitMinController = TextEditingController();
-    _extensionPerMinController = TextEditingController();
     _lateCancellationController = TextEditingController();
     _noShowController = TextEditingController();
     _distanceTierEndControllers = List<TextEditingController>.generate(
@@ -86,16 +82,13 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       _maxDistanceTiers,
       (_) => TextEditingController(),
     );
-    _dayMultiplierController = TextEditingController();
     _holidayMultiplierController = TextEditingController();
   }
 
   @override
   void dispose() {
     _baseController.dispose();
-    _perMinController.dispose();
     _perWaitMinController.dispose();
-    _extensionPerMinController.dispose();
     _lateCancellationController.dispose();
     _noShowController.dispose();
     for (final controller in _distanceTierEndControllers) {
@@ -104,7 +97,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     for (final controller in _distanceTierPerKmControllers) {
       controller.dispose();
     }
-    _dayMultiplierController.dispose();
     for (final draft in _timeRangePeriods) {
       draft.dispose();
     }
@@ -116,6 +108,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(adminTariffControllerProvider);
+    final editingCurrency = _resolveEditingCurrency(ref);
 
     ref.listen<AdminTariffState>(adminTariffControllerProvider, (
       previous,
@@ -140,13 +133,21 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     });
 
     if (!_initialized && state.tariff != null) {
-      _populateForm(state.tariff!, _resolveEditingCurrency(ref));
+      _populateForm(state.tariff!, editingCurrency);
       _initialized = true;
     }
-    final editingCurrency = _resolveEditingCurrency(ref);
-    if (_tariffCurrency != editingCurrency) {
-      _tariffCurrency = editingCurrency;
-    }
+    _syncEditingCurrency(editingCurrency);
+    final distanceTierDraftEvaluation = _distanceTierDraftParser.evaluate(
+      tierCount: _distanceTierCount,
+      endKmValues: _distanceTierEndControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      perKmValues: _distanceTierPerKmControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      currency: editingCurrency,
+      locale: _moneyLocaleTag(),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -230,41 +231,48 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     ...List<Widget>.generate(_distanceTierCount, (index) {
-                      final startMeters = _resolveTierStartMeters(index);
-                      final isLastTier = index == _distanceTierCount - 1;
+                      final tierDraft =
+                          distanceTierDraftEvaluation.drafts[index];
+                      final isLastTier = tierDraft.isLastTier;
+                      final isTierLocked = !tierDraft.isUnlocked;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-                        child: Container(
-                          padding: const EdgeInsets.all(AppSpacing.s16),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(AppSpacing.s16),
-                            border: Border.all(color: AppColors.border),
+                        child: _DistanceTierCard(
+                          title: l10n.adminTariffsDistanceTierLabel(index + 1),
+                          startLabel: _formatTierStartLabel(
+                            l10n: l10n,
+                            startMeters: tierDraft.startMetersInclusive,
+                            isLastTier: isLastTier,
                           ),
+                          isLocked: isTierLocked,
+                          lockedNote: isTierLocked
+                              ? l10n.adminTariffsDistanceTierLockedNote
+                              : null,
+                          lockedReason: isTierLocked
+                              ? _buildTierBlockingReason(
+                                  l10n: l10n,
+                                  issues: tierDraft.blockingIssues,
+                                )
+                              : null,
+                          blockedSemanticsLabel:
+                              l10n.adminTariffsDistanceTierLockedSemantics,
+                          onLockedTap: isTierLocked
+                              ? () => _handleLockedDistanceTierTap(
+                                  index: index,
+                                  issues: tierDraft.blockingIssues,
+                                )
+                              : null,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                l10n.adminTariffsDistanceTierLabel(index + 1),
-                                style: AppTypography.title,
-                              ),
-                              const SizedBox(height: AppSpacing.s8),
-                              Text(
-                                _formatTierStartLabel(
-                                  l10n: l10n,
-                                  startMeters: startMeters,
-                                  isLastTier: isLastTier,
-                                ),
-                                style: AppTypography.bodySmall,
-                              ),
                               if (!isLastTier) ...[
-                                const SizedBox(height: AppSpacing.s12),
                                 _decimalField(
                                   controller:
                                       _distanceTierEndControllers[index],
                                   label:
                                       l10n.adminTariffsDistanceTierEndKmLabel,
-                                  enabled: true,
+                                  enabled: !isTierLocked,
+                                  onChanged: (_) => setState(() {}),
                                 ),
                               ],
                               const SizedBox(height: AppSpacing.s12),
@@ -273,6 +281,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                                     _distanceTierPerKmControllers[index],
                                 label: l10n.adminTariffsPerKmFeeLabel,
                                 currency: editingCurrency,
+                                enabled: !isTierLocked,
                               ),
                             ],
                           ),
@@ -281,20 +290,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                     }),
                     const SizedBox(height: AppSpacing.s8),
                     _moneyField(
-                      controller: _perMinController,
-                      label: l10n.adminTariffsPerMinFeeLabel,
-                      currency: editingCurrency,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _moneyField(
                       controller: _perWaitMinController,
                       label: l10n.adminTariffsPerWaitMinFeeLabel,
-                      currency: editingCurrency,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _moneyField(
-                      controller: _extensionPerMinController,
-                      label: 'Preço por minuto da extensão',
                       currency: editingCurrency,
                     ),
                     const SizedBox(height: AppSpacing.s24),
@@ -319,56 +316,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
                       title: l10n.adminTariffsMultiplierSectionTitle,
                       description:
                           l10n.adminTariffsMultiplierSectionDescription,
-                    ),
-                    const SizedBox(height: AppSpacing.s16),
-                    _MultiplierCard(
-                      title: l10n.adminTariffsDayOfWeekMultiplierTitle,
-                      enabled: _dayMultiplierEnabled,
-                      onToggle: (value) {
-                        setState(() {
-                          _dayMultiplierEnabled = value;
-                        });
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: AppSpacing.s8,
-                            runSpacing: AppSpacing.s8,
-                            children: _weekdayOptions()
-                                .map(
-                                  (option) => FilterChip(
-                                    label: Text(option.label),
-                                    selected: _selectedWeekdays.contains(
-                                      option.weekday,
-                                    ),
-                                    onSelected: _dayMultiplierEnabled
-                                        ? (selected) {
-                                            setState(() {
-                                              if (selected) {
-                                                _selectedWeekdays.add(
-                                                  option.weekday,
-                                                );
-                                              } else {
-                                                _selectedWeekdays.remove(
-                                                  option.weekday,
-                                                );
-                                              }
-                                            });
-                                          }
-                                        : null,
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                          const SizedBox(height: AppSpacing.s16),
-                          _decimalField(
-                            controller: _dayMultiplierController,
-                            label: l10n.adminTariffsDayOfWeekMultiplierLabel,
-                            enabled: _dayMultiplierEnabled,
-                          ),
-                        ],
-                      ),
                     ),
                     const SizedBox(height: AppSpacing.s16),
                     _MultiplierCard(
@@ -466,6 +413,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required TextEditingController controller,
     required String label,
     required CurrencyCode? currency,
+    bool enabled = true,
   }) {
     final locale = _moneyLocaleTag();
     final resolvedCurrency = currency ?? CurrencyCode.eur;
@@ -478,6 +426,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       children: [
         TextField(
           controller: controller,
+          enabled: enabled,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: <TextInputFormatter>[
             AdminTariffMoneyInputFormatter(
@@ -487,7 +436,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
             ),
           ],
           decoration: _inputDecoration(label),
-          onChanged: (_) => setState(() {}),
+          onChanged: enabled ? (_) => setState(() {}) : null,
         ),
         if (eurHint != null) ...[
           const SizedBox(height: AppSpacing.s8),
@@ -501,6 +450,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     required TextEditingController controller,
     required String label,
     required bool enabled,
+    ValueChanged<String>? onChanged,
   }) {
     return TextField(
       controller: controller,
@@ -510,6 +460,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       ],
       decoration: _inputDecoration(label),
       enabled: enabled,
+      onChanged: enabled ? onChanged : null,
     );
   }
 
@@ -541,11 +492,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       name: 'AdminTariffsScreen',
     );
 
-    _dayMultiplierEnabled = false;
     _timeMultiplierEnabled = false;
     _holidayMultiplierEnabled = false;
-    _selectedWeekdays.clear();
-    _dayMultiplierController.clear();
     _disposeTimeRangePeriods();
     _holidayMultiplierController.clear();
     _holidayDates = <DateTime>[];
@@ -559,28 +507,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: editingCurrency,
       locale: locale,
     );
-    _perMinController.text = _moneyCodec.formatMinor(
-      amountMinor: _convertMinor(
-        amountMinor: tariff.perMinuteMinor,
-        fromCurrency: tariff.perMinute.currency,
-        toCurrency: editingCurrency,
-      ),
-      currency: editingCurrency,
-      locale: locale,
-    );
     _perWaitMinController.text = _moneyCodec.formatMinor(
       amountMinor: _convertMinor(
         amountMinor: tariff.perWaitMinuteMinor,
         fromCurrency: tariff.perWaitMinute.currency,
-        toCurrency: editingCurrency,
-      ),
-      currency: editingCurrency,
-      locale: locale,
-    );
-    _extensionPerMinController.text = _moneyCodec.formatMinor(
-      amountMinor: _convertMinor(
-        amountMinor: tariff.extensionPerMinuteMinor,
-        fromCurrency: tariff.extensionPerMinute.currency,
         toCurrency: editingCurrency,
       ),
       currency: editingCurrency,
@@ -627,14 +557,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         _distanceTierEndControllers[index].text =
             (tier.endMetersExclusive! / 1000).toStringAsFixed(3);
       }
-    }
-    final dayRule = _firstRuleOfType(tariff, TariffMultiplierType.dayOfWeek);
-    if (dayRule != null) {
-      _dayMultiplierEnabled = true;
-      _selectedWeekdays
-        ..clear()
-        ..addAll(dayRule.daysOfWeek);
-      _dayMultiplierController.text = dayRule.multiplier.toString();
     }
     final timeRules = _rulesOfType(
       tariff,
@@ -814,7 +736,8 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
 
   void _handleSave(Tariff? currentTariff) {
     final l10n = AppLocalizations.of(context);
-    final resolvedCurrency = _tariffCurrency ?? CurrencyCode.eur;
+    final resolvedCurrency = _resolveEditingCurrency(ref);
+    _syncEditingCurrency(resolvedCurrency);
     _tariffCurrency = resolvedCurrency;
     _hasTariffCurrencyMismatch = false;
 
@@ -823,20 +746,10 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: resolvedCurrency,
       fieldName: 'base',
     );
-    final perMin = _parseMoneyMinor(
-      controller: _perMinController,
-      currency: resolvedCurrency,
-      fieldName: 'perMinute',
-    );
     final perWait = _parseMoneyMinor(
       controller: _perWaitMinController,
       currency: resolvedCurrency,
       fieldName: 'perWaitMinute',
-    );
-    final extensionPerMinute = _parseMoneyMinor(
-      controller: _extensionPerMinController,
-      currency: resolvedCurrency,
-      fieldName: 'extensionPerMinute',
     );
     final lateCancellation = _parseMoneyMinor(
       controller: _lateCancellationController,
@@ -848,12 +761,23 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       currency: resolvedCurrency,
       fieldName: 'penaltyFees.noShow',
     );
-    final distanceTiers = _buildDistanceTiers(currency: resolvedCurrency);
+    final distanceTierDraftEvaluation = _distanceTierDraftParser.evaluate(
+      tierCount: _distanceTierCount,
+      endKmValues: _distanceTierEndControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      perKmValues: _distanceTierPerKmControllers
+          .map((controller) => controller.text)
+          .toList(growable: false),
+      currency: resolvedCurrency,
+      locale: _moneyLocaleTag(),
+    );
+    final distanceTiers = distanceTierDraftEvaluation.buildDistanceTiers(
+      currency: resolvedCurrency,
+    );
 
     if (base == null ||
-        perMin == null ||
         perWait == null ||
-        extensionPerMinute == null ||
         lateCancellation == null ||
         noShow == null ||
         distanceTiers == null) {
@@ -868,22 +792,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     }
 
     final rules = <TariffMultiplierRule>[];
-
-    if (_dayMultiplierEnabled && _selectedWeekdays.isNotEmpty) {
-      final multiplier = _parseDouble(_dayMultiplierController.text);
-      if (multiplier == null) {
-        _showMultiplierError();
-        return;
-      }
-      rules.add(
-        TariffMultiplierRule(
-          id: 'day_of_week',
-          type: TariffMultiplierType.dayOfWeek,
-          multiplier: multiplier,
-          daysOfWeek: _selectedWeekdays.toList()..sort(),
-        ),
-      );
-    }
 
     if (_timeMultiplierEnabled) {
       final timeRules = _buildTimeRangeRules();
@@ -927,25 +835,9 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
         ),
         currency: CurrencyCode.eur,
       ),
-      perMinute: Money(
-        amountMinor: _convertMinor(
-          amountMinor: perMin,
-          fromCurrency: resolvedCurrency,
-          toCurrency: CurrencyCode.eur,
-        ),
-        currency: CurrencyCode.eur,
-      ),
       perWaitMinute: Money(
         amountMinor: _convertMinor(
           amountMinor: perWait,
-          fromCurrency: resolvedCurrency,
-          toCurrency: CurrencyCode.eur,
-        ),
-        currency: CurrencyCode.eur,
-      ),
-      extensionPerMinute: Money(
-        amountMinor: _convertMinor(
-          amountMinor: extensionPerMinute,
           fromCurrency: resolvedCurrency,
           toCurrency: CurrencyCode.eur,
         ),
@@ -992,8 +884,7 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     developer.log(
       'Payload monetário pronto para guardar: '
       'currency=${resolvedCurrency.code}, '
-      'baseMinor=$base, perMinuteMinor=$perMin, '
-      'perWaitMinuteMinor=$perWait, extensionPerMinuteMinor=$extensionPerMinute, '
+      'baseMinor=$base, perWaitMinuteMinor=$perWait, '
       'lateCancellationMinor=$lateCancellation, '
       'noShowMinor=$noShow.',
       name: 'AdminTariffsScreen',
@@ -1003,6 +894,80 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       name: 'AdminTariffsScreen',
     );
     ref.read(adminTariffControllerProvider.notifier).saveTariff(tariff);
+  }
+
+  void _handleLockedDistanceTierTap({
+    required int index,
+    required List<AdminTariffDistanceTierFieldIssue> issues,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final reason = _buildTierBlockingReason(l10n: l10n, issues: issues);
+    developer.log(
+      'Tentativa de editar faixa ${index + 1} bloqueada. $reason',
+      name: 'AdminTariffsScreen',
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.adminTariffsDistanceTierBlockedTapError)),
+    );
+  }
+
+  String _buildTierBlockingReason({
+    required AppLocalizations l10n,
+    required List<AdminTariffDistanceTierFieldIssue> issues,
+  }) {
+    if (issues.isEmpty) {
+      return l10n.adminTariffsDistanceTierBlockedMixed(
+        l10n.adminTariffsPerKmFeeLabel,
+      );
+    }
+
+    final sortedIssues = List<AdminTariffDistanceTierFieldIssue>.from(issues)
+      ..sort((left, right) {
+        return _fieldSortOrder(left.field).compareTo(
+          _fieldSortOrder(right.field),
+        );
+      });
+    final fields = sortedIssues
+        .map((issue) => _distanceTierFieldLabel(l10n, issue.field))
+        .toSet()
+        .join(', ');
+    final hasMissing = sortedIssues.any(
+      (issue) => issue.type == AdminTariffDistanceTierFieldIssueType.missing,
+    );
+    final hasInvalid = sortedIssues.any(
+      (issue) => issue.type == AdminTariffDistanceTierFieldIssueType.invalid,
+    );
+
+    if (hasMissing && hasInvalid) {
+      return l10n.adminTariffsDistanceTierBlockedMixed(fields);
+    }
+    if (hasInvalid) {
+      return l10n.adminTariffsDistanceTierBlockedInvalid(fields);
+    }
+    return sortedIssues.length == 1
+        ? l10n.adminTariffsDistanceTierBlockedMissingSingle(fields)
+        : l10n.adminTariffsDistanceTierBlockedMissingMultiple(fields);
+  }
+
+  int _fieldSortOrder(AdminTariffDistanceTierField field) {
+    switch (field) {
+      case AdminTariffDistanceTierField.endKm:
+        return 0;
+      case AdminTariffDistanceTierField.perKm:
+        return 1;
+    }
+  }
+
+  String _distanceTierFieldLabel(
+    AppLocalizations l10n,
+    AdminTariffDistanceTierField field,
+  ) {
+    switch (field) {
+      case AdminTariffDistanceTierField.endKm:
+        return l10n.adminTariffsDistanceTierEndKmLabel;
+      case AdminTariffDistanceTierField.perKm:
+        return l10n.adminTariffsPerKmFeeLabel;
+    }
   }
 
   List<TariffMultiplierRule>? _buildTimeRangeRules() {
@@ -1172,65 +1137,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     return normalized;
   }
 
-  List<TariffDistanceTier>? _buildDistanceTiers({
-    required CurrencyCode currency,
-  }) {
-    if (_distanceTierCount < 1 || _distanceTierCount > _maxDistanceTiers) {
-      return null;
-    }
-    var expectedStartMeters = 0;
-    final tiers = <TariffDistanceTier>[];
-    for (var index = 0; index < _distanceTierCount; index++) {
-      final perKmMinor = _parseMoneyMinor(
-        controller: _distanceTierPerKmControllers[index],
-        currency: currency,
-        fieldName: 'distanceTiers[$index].perKm',
-      );
-      if (perKmMinor == null) {
-        return null;
-      }
-      final isLastTier = index == _distanceTierCount - 1;
-      int? endMetersExclusive;
-      if (!isLastTier) {
-        final endKm = _parseDouble(_distanceTierEndControllers[index].text);
-        if (endKm == null || endKm <= 0) {
-          return null;
-        }
-        endMetersExclusive = (endKm * 1000).round();
-        if (endMetersExclusive <= expectedStartMeters) {
-          return null;
-        }
-      }
-      tiers.add(
-        TariffDistanceTier(
-          startMetersInclusive: expectedStartMeters,
-          endMetersExclusive: endMetersExclusive,
-          perKm: Money(amountMinor: perKmMinor, currency: currency),
-        ),
-      );
-      if (endMetersExclusive != null) {
-        expectedStartMeters = endMetersExclusive;
-      }
-    }
-    return tiers;
-  }
-
-  int _resolveTierStartMeters(int tierIndex) {
-    var startMeters = 0;
-    for (var index = 0; index < tierIndex; index++) {
-      final endKm = _parseDouble(_distanceTierEndControllers[index].text);
-      if (endKm == null || endKm <= 0) {
-        return startMeters;
-      }
-      final endMeters = (endKm * 1000).round();
-      if (endMeters <= startMeters) {
-        return startMeters;
-      }
-      startMeters = endMeters;
-    }
-    return startMeters;
-  }
-
   String _formatTierStartLabel({
     required AppLocalizations l10n,
     required int startMeters,
@@ -1244,6 +1150,62 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       return l10n.adminTariffsDistanceTierOpenRange(startKm);
     }
     return l10n.adminTariffsDistanceTierStartHint(startKm);
+  }
+
+  void _syncEditingCurrency(CurrencyCode editingCurrency) {
+    final previousCurrency = _tariffCurrency;
+    if (previousCurrency == null) {
+      _tariffCurrency = editingCurrency;
+      return;
+    }
+    if (previousCurrency == editingCurrency) {
+      return;
+    }
+    developer.log(
+      'Moeda de edição alterada de ${previousCurrency.code} '
+      'para ${editingCurrency.code}. '
+      'A reconverter os valores monetários do rascunho do tarifário.',
+      name: 'AdminTariffsScreen',
+    );
+    final locale = _moneyLocaleTag();
+    _reformatMonetaryDraftController(
+      controller: _baseController,
+      fieldName: 'base',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _perWaitMinController,
+      fieldName: 'perWaitMinute',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _lateCancellationController,
+      fieldName: 'penaltyFees.lateCancellation',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    _reformatMonetaryDraftController(
+      controller: _noShowController,
+      fieldName: 'penaltyFees.noShow',
+      previousCurrency: previousCurrency,
+      nextCurrency: editingCurrency,
+      locale: locale,
+    );
+    for (var index = 0; index < _distanceTierPerKmControllers.length; index++) {
+      _reformatMonetaryDraftController(
+        controller: _distanceTierPerKmControllers[index],
+        fieldName: 'distanceTiers[$index].perKm',
+        previousCurrency: previousCurrency,
+        nextCurrency: editingCurrency,
+        locale: locale,
+      );
+    }
+    _tariffCurrency = editingCurrency;
   }
 
   CurrencyCode _resolveEditingCurrency(WidgetRef ref) {
@@ -1264,6 +1226,49 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
       amountMinor: amountMinor,
       fromCurrency: fromCurrency,
       toCurrency: toCurrency,
+    );
+  }
+
+  void _reformatMonetaryDraftController({
+    required TextEditingController controller,
+    required String fieldName,
+    required CurrencyCode previousCurrency,
+    required CurrencyCode nextCurrency,
+    required String locale,
+  }) {
+    final raw = controller.text.trim();
+    if (raw.isEmpty) {
+      return;
+    }
+    final parsedMinor = _moneyCodec.parseToMinor(
+      raw: raw,
+      currency: previousCurrency,
+      locale: locale,
+    );
+    if (parsedMinor == null) {
+      developer.log(
+        'Reformatação monetária ignorada em $fieldName: '
+        'valor inválido "$raw" para ${previousCurrency.code}. '
+        'O save continuará bloqueado até correção manual.',
+        name: 'AdminTariffsScreen',
+        level: 900,
+      );
+      return;
+    }
+    final convertedMinor = _convertMinor(
+      amountMinor: parsedMinor,
+      fromCurrency: previousCurrency,
+      toCurrency: nextCurrency,
+    );
+    final formatted = _moneyCodec.formatMinor(
+      amountMinor: convertedMinor,
+      currency: nextCurrency,
+      locale: locale,
+    );
+    controller.value = controller.value.copyWith(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+      composing: TextRange.empty,
     );
   }
 
@@ -1339,18 +1344,6 @@ class _AdminTariffsScreenState extends ConsumerState<AdminTariffsScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  List<_WeekdayOption> _weekdayOptions() {
-    return const [
-      _WeekdayOption(weekday: DateTime.monday, label: 'Seg'),
-      _WeekdayOption(weekday: DateTime.tuesday, label: 'Ter'),
-      _WeekdayOption(weekday: DateTime.wednesday, label: 'Qua'),
-      _WeekdayOption(weekday: DateTime.thursday, label: 'Qui'),
-      _WeekdayOption(weekday: DateTime.friday, label: 'Sex'),
-      _WeekdayOption(weekday: DateTime.saturday, label: 'Sáb'),
-      _WeekdayOption(weekday: DateTime.sunday, label: 'Dom'),
-    ];
-  }
-
   String _moneyLocaleTag() {
     return Localizations.localeOf(context).toString();
   }
@@ -1370,13 +1363,6 @@ class _ParsedTimeRangePeriod {
   final double multiplier;
 }
 
-class _WeekdayOption {
-  final int weekday;
-  final String label;
-
-  const _WeekdayOption({required this.weekday, required this.label});
-}
-
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title, required this.description});
 
@@ -1392,6 +1378,98 @@ class _SectionHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.s4),
         Text(description, style: AppTypography.bodySmall),
       ],
+    );
+  }
+}
+
+class _DistanceTierCard extends StatelessWidget {
+  const _DistanceTierCard({
+    required this.title,
+    required this.startLabel,
+    required this.isLocked,
+    required this.lockedNote,
+    required this.lockedReason,
+    required this.blockedSemanticsLabel,
+    required this.onLockedTap,
+    required this.child,
+  });
+
+  final String title;
+  final String startLabel;
+  final bool isLocked;
+  final String? lockedNote;
+  final String? lockedReason;
+  final String blockedSemanticsLabel;
+  final VoidCallback? onLockedTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.s16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: AppTypography.title)),
+              if (isLocked)
+                const Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: AppColors.textTertiary,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(startLabel, style: AppTypography.bodySmall),
+          if (isLocked && lockedNote != null) ...[
+            const SizedBox(height: AppSpacing.s8),
+            Text(
+              lockedNote!,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          if (isLocked && lockedReason != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            Text(
+              lockedReason!,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s12),
+          child,
+        ],
+      ),
+    );
+
+    if (!isLocked) {
+      return content;
+    }
+
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: blockedSemanticsLabel,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onLockedTap,
+          borderRadius: BorderRadius.circular(AppSpacing.s16),
+          child: AbsorbPointer(
+            child: Opacity(opacity: 0.6, child: content),
+          ),
+        ),
+      ),
     );
   }
 }

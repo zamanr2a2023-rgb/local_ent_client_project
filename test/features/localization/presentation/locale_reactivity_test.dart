@@ -14,6 +14,7 @@ import 'package:local_transport/features/auth/domain/repositories/auth_repositor
 import 'package:local_transport/features/auth/domain/usecases/get_current_user_id.dart';
 import 'package:local_transport/features/auth/domain/usecases/get_manager_permissions.dart';
 import 'package:local_transport/features/auth/presentation/providers/manager_permissions_controller.dart';
+import 'package:local_transport/features/client/application/policies/place_autocomplete_policy.dart';
 import 'package:local_transport/features/client/domain/entities/place_suggestion.dart';
 import 'package:local_transport/features/client/domain/entities/transport_type.dart';
 import 'package:local_transport/features/client/domain/repositories/location_repository.dart';
@@ -583,6 +584,10 @@ class _StaticPickupStepController extends PickupStepController {
           _FakePlacesRepository(),
         ),
         GetCurrentLocationIfAuthorized(_FakeLocationRepository()),
+        const PlaceAutocompletePolicy(
+          countryCodes: <String>['CV'],
+          usesLocationBias: true,
+        ),
       ) {
     state = initialState;
   }

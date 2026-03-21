@@ -51,6 +51,7 @@ import '../../domain/usecases/get_trip_events.dart';
 import '../../domain/usecases/get_trip_path_route.dart';
 import '../../domain/usecases/build_trip_receipt.dart';
 import '../../domain/usecases/derive_trip_phase.dart';
+import '../../domain/usecases/estimate_post_charge_extension_charge.dart';
 import '../../domain/usecases/end_trip_extension_early.dart';
 import '../../domain/usecases/is_active_trip_state.dart';
 import '../../domain/usecases/is_trip_awaiting_assignment.dart';
@@ -212,6 +213,11 @@ final getTripRouteProvider = Provider<GetTripRoute>((ref) {
 final getTripStatusTimerProvider = Provider<GetTripStatusTimer>((ref) {
   return const GetTripStatusTimer();
 });
+
+final estimatePostChargeExtensionChargeProvider =
+    Provider<EstimatePostChargeExtensionCharge>((ref) {
+      return const EstimatePostChargeExtensionCharge();
+    });
 
 final getTripDriverContactProvider = Provider<GetTripDriverContact>((ref) {
   return GetTripDriverContact(ref.watch(tripDriverContactRepositoryProvider));

@@ -15,6 +15,8 @@ class BalanceAdjustmentFirestoreMapper {
       delta: Money.fromJson(json['delta'], fieldName: 'delta'),
       reason: json['reason'] as String? ?? '',
       createdAt: _mapTimestamp(json['createdAt']),
+      tripId: json['tripId'] as String?,
+      cycleIndex: _mapInteger(json['cycleIndex']),
     );
   }
 
@@ -34,6 +36,16 @@ class BalanceAdjustmentFirestoreMapper {
     }
     if (value is DateTime) {
       return value;
+    }
+    return null;
+  }
+
+  int? _mapInteger(Object? value) {
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
     }
     return null;
   }

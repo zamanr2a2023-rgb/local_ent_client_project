@@ -19,6 +19,7 @@
 - Ecrã administrativo de FX com guardrails:
   - helpers inversos somente leitura (`1 EUR ≈ ... CVE`, `1 USD ≈ ... CVE`);
   - aviso não bloqueante quando configuração está em falta/inválida (renderização da app cai para EUR).
+  - metadata de “última atualização” mostra nome legível do utilizador quando a identidade é resolvível; fallback para o identificador técnico apenas quando não houver identidade disponível.
 - Gestão de contacto operacional de recuperação de password em `config/support`:
   - campo `supportPhone` definido por admin;
   - metadados `updatedAt`, `updatedBy`, `version` opcional.
@@ -38,8 +39,9 @@
   - backfill automático de `vehicles.defaultTransportType.name` para viaturas que referenciam esse tipo;
   - viagens e reservas históricas não são regravadas.
 - Consulta de auditoria e exportação de relatórios.
-  - Em Android/iOS, `Exportar CSV` abre a share sheet nativa do sistema.
-  - Em plataformas sem partilha nativa de ficheiros, o fallback é preview/cópia manual do CSV.
+  - `Relatórios` exporta `CSV` e `XLSX`.
+  - Em Android/iOS, a exportação grava ficheiro temporário e abre a share sheet nativa do sistema.
+  - Em web/desktop, a exportação grava/download o ficheiro diretamente via `FileSaver`.
 - Configuração de permissões por manager:
   - ecrã dedicado `Permissões de managers` no home admin;
   - presets rápidos (`Leitura`, `Operacional`) e aplicação em lote para managers não configurados;
@@ -52,11 +54,52 @@
   - tocar numa avaliação abre o detalhe operacional da viagem.
 - Consulta operacional de recusas de motorista no detalhe da viagem (fonte `tripEvents`), acessível a `admin` e `manager`.
 - Consulta operacional de viagens sem motorista (`NO_DRIVERS_AVAILABLE`) com motivo legível e código técnico (`unfulfilledReason`) na lista e no detalhe, acessível a `manager`.
-- Relatórios operacionais com filtros por intervalo, tipo, dívida, motorista e viatura.
+- Relatórios operacionais em shell única `/admin/reports`:
+  - workspaces canónicos:
+    - `Panorama Operacional`
+    - `Extrato do Cliente`
+    - `Extrato do Motorista`
+  - `Panorama Operacional` e `Extrato do Motorista` disponíveis para `admin` e `manager` com permissão `vr`;
+  - `Extrato do Cliente` restrito a `admin`;
+  - `Panorama Operacional` expõe modos first-class:
+    - `Detalhe`
+    - `Por Cliente`
+    - `Por Motorista`
+    - `Por Viatura`
+    - `Por Período`
+  - todos os workspaces seguem o mesmo padrão:
+    - cabeçalho de contexto;
+    - filtros estruturados;
+    - faixa de KPIs;
+    - cada KPI expõe ação de ajuda contextual; tocar no ícone abre um bottom sheet curto com o significado da métrica;
+    - tabela densa;
+    - ações primárias `Exportar CSV` e `Exportar XLSX`;
+  - exportação é sempre derivada de `filtros estruturados + workspace/mode ativos`, nunca da página atualmente visível nem de colunas escondidas;
+  - a exportação tenta carregar o dataset filtrado completo até ao teto de `5000` linhas;
+  - acima desse teto, a app bloqueia a exportação e pede para refinar os filtros; nunca emite ficheiro parcial como se fosse completo;
+  - exports incluem proveniência explícita:
+    - `reportId`
+    - `schemaVersion`
+    - `workspace`
+    - `mode`
+    - `selectedEntity`
+    - `period`
+    - `timezone`
+    - `generatedAt`
+    - `generatedBy`
+    - `filtersApplied`
+    - `rowCount`
+    - `sourceState`
+    - `disclaimer`
+  - `Panorama Operacional` suporta drill-through de modos agrupados para `Detalhe`, pré-preenchendo o filtro exato da entidade e mantendo o período;
+  - roadmap Fase 2 mantém-se: read models dedicados com Algolia para pesquisa textual/facetada e BigQuery para analytics e reconciliação histórica de maior escala.
   - Período de viagens concluídas é avaliado por `completedAt` (janela temporal `[from, to)`).
   - Identidade de cliente/motorista/viatura é resolvida em modo `snapshot-only` a partir de `clientSummary`/`driverSummary`/`vehicleSummary`.
   - Quando faltar summary legível, o fallback é `Referência ABCD...WXYZ` (sem ID cru por defeito).
-- Auditoria administrativa apresenta `subject` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
+- Auditoria administrativa apresenta `Alvo` em formato legível; IDs completos ficam apenas em `Detalhes técnicos`.
+  - Quando o alvo representa um utilizador, a identidade principal é `nome - email`.
+  - Novos registos persistem `subjectDisplayName`/`subjectEmail` no momento da ação sempre que essa identidade já exista no fluxo.
+  - Registos legacy sem estes campos usam resolução best-effort em runtime via callable em lote + cache local do ecrã.
 - Criação de eventos administrativos com lembretes configuráveis por evento para motoristas:
   - alvo `broadcast` (todos) ou `driver` com `targetIds` explícito
   - seleção multi-motorista com pesquisa + checklist até `200` destinatários por evento direcionado
@@ -69,13 +112,21 @@
   - contrato `targetId` (singular) removido do runtime
 - Edição de tarifário:
   - admin configura `1..5` faixas contínuas de preço por km em `tariffs/admin_default`;
+  - o contrato ativo do tarifário não inclui preço por minuto de viagem nem tarifa própria de extensão;
+  - a única componente temporal monetária configurável é `perWaitMinute`;
+  - a edição das faixas de distância é sequencial: a faixa seguinte só desbloqueia quando a anterior estiver completa;
   - valores monetários na UI são editados em unidades major formatadas (ex.: `12,50`), com persistência em `amountMinor`;
   - com multi-moeda de UI: edição pode ser feita em `CVE`/`EUR`/`USD`, com helper em tempo real `≈ €X.XX` e persistência sempre em EUR (`amountMinor`);
+  - se a moeda de exibição mudar com o formulário aberto, os valores monetários já introduzidos são reconvertidos para a nova moeda de UI; nunca são reinterpretados na nova moeda;
   - admin configura `1..5` períodos de multiplicador `time_range` com regras:
     - sem sobreposição;
     - overnight permitido (ex.: `22:00-02:00`);
     - início inclusivo e fim exclusivo;
-    - multiplicador entre `0.50` e `3.00` (2 casas decimais);
+    - multiplicador entre `0.50` e `3.00`;
+  - admin pode configurar multiplicador `holiday` por lista explícita de datas;
+  - `time_range` e `holiday` acumulam entre si e com o multiplicador do transporte quando coincidirem no mesmo pricing lock;
+  - a UI administrativa pode continuar a limitar a edição a 2 casas decimais nesta fase, mas essa limitação não é contrato estrutural do domínio;
+  - o contrato ativo do tarifário não suporta multiplicador por dia da semana;
   - `tariffs/public_default` é espelhado automaticamente por Cloud Function idempotente;
   - `public_default` não é editável diretamente por write de cliente/app.
 - Padrão de validação de inputs administrativos:
@@ -90,21 +141,46 @@
   - se os filtros levarem a zero resultados, o cabeçalho e a `FilterBar` mantêm-se visíveis;
   - o empty state filtrado expõe `Repor filtros` e `Ajustar filtros`.
 - Relatórios (`admin_reports_screen`):
-  - barra superior com tipo rápido (`cliente`, `motorista`, `viatura`, `período`) e ordenação (`maior custo`, `mais viagens`, `maior duração`, `ordem alfabética`);
-  - filtros avançados em bottom sheet (intervalo de datas, dívida e pesquisa contextual por motorista/viatura);
-  - cabeçalho, filtros e resultados participam no mesmo scroll vertical do ecrã;
-  - tabelas mantêm apenas scroll horizontal local quando necessário;
-  - exportação CSV usa share sheet nativa em mobile e diálogo de fallback em web/desktop;
+  - `Panorama Operacional`:
+    - alternador de modo com `Detalhe`, `Cliente`, `Motorista`, `Viatura` e `Período`;
+    - filtros estruturados fonte: `dateRange`, `debtFilter`, `tripStatus`, texto contextual por `cliente`, `motorista` e `viatura`, além de filtros exatos internos usados no drill-through;
+    - `Detalhe` mostra a tabela analítica por viagem e sheet de detalhe com blocos operacional, financeiro e auditoria;
+    - modos agrupados mostram visão consolidada e tocar numa linha reabre `Detalhe` já filtrado para a entidade/período;
+    - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` linhas/grupos;
+    - colunas visíveis são otimizadas para leitura; o export inclui o schema rico do modo ativo.
+    - no modo `Detalhe`, a proveniência de pricing exportada inclui o multiplicador combinado e os fatores estruturados (`transportMultiplier`, `timeRangeMultiplier`, `holidayMultiplier`, `pricingScheduleId`, `specialDayId`, `evaluationTimestamp`, `evaluationTimeZone`).
+  - `Extrato do Cliente`:
+    - arranca por defeito em modo consolidado (`todos os clientes`);
+    - seleção exata de cliente é opcional e funciona como filtro adicional do ledger;
+    - mostra reconciliação completa do período: `saldo inicial`, `créditos`, `débitos`, `saldo final`, `dívida no fim do período`;
+    - lista densa com movimentos do ledger base `balance_adjustments`, enriquecidos com contexto de viagem/extensão/ajuste quando houver `tripId`;
+    - a tabela visível inclui `cliente` para suportar o modo consolidado;
+    - a coluna `saldo após movimento` (`runningBalanceAfter`) é visível e exportável;
+    - enriquecimento de viagem no extrato usa apenas snapshot leve dos campos mostrados (`driver`, `viatura`, `pickup`, `destination`, `receipt.totalMinor`) e não depende de campos legacy não exibidos da viagem;
+    - exportação `CSV`/`XLSX` usa o dataset filtrado completo até `5000` movimentos, nunca apenas a janela já desenhada.
+  - `Extrato do Motorista`:
+    - arranca por defeito em modo consolidado (`todos os motoristas`);
+    - seleção exata de motorista é opcional e funciona como filtro adicional operacional;
+    - é um relatório operacional bruto por viagens atribuídas ao motorista, não um extrato de payout;
+    - a tabela visível inclui `motorista` para suportar o modo consolidado;
+    - KPIs focam `assigned`, `accepted`, `completed`, cancelamentos após aceitação, taxa de aceitação, km, duração e bruto das viagens;
+    - exportação `CSV`/`XLSX` inclui disclaimer explícito de que não constitui liquidação ao motorista.
+  - todos os workspaces preservam estado próprio, não perdem scroll ao alternar e não fazem refresh destrutivo ao alterar filtros;
+  - cabeçalho, filtros e resultados participam no mesmo scroll vertical do workspace;
+  - exportação CSV/XLSX usa share sheet nativa em mobile e gravação/download direta em web/desktop;
   - período mantém-se obrigatório para consulta.
 - Auditoria (`admin_audit_screen`):
   - barra superior com tipo de ação rápido e ordenação (`mais recentes`/`mais antigas`);
   - filtros avançados em bottom sheet (`dateRange`, `email do administrador`);
   - cabeçalho, filtros e lista participam no mesmo scroll vertical do ecrã;
   - ordenação ascendente/descendente aplicada localmente sobre os registos recebidos.
-  - `subject` com padrão human-friendly e fallback de referência curta em vez de ID cru.
+  - `Alvo` com padrão human-friendly e fallback de referência curta em vez de ID cru.
+  - auditorias user-targeted apresentam `Nome - email` quando a identidade do alvo existe ou pode ser resolvida.
+  - novos registos usam `adminEmail` como identidade principal do actor quando disponível; `adminName` é legado/opcional.
   - identidade principal do actor mostrada por `adminEmail` quando disponível;
   - registos legacy sem `adminEmail` usam resolução best-effort por callable em lote + cache local do ecrã;
   - `adminId` completo fica restrito a `Detalhes técnicos`.
+  - `subject` bruto continua apenas em `Detalhes técnicos`.
 - Utilizadores (`admin_users_screen`):
   - barra superior com pesquisa, chips rápidos por papel (ou disponibilidade no modo restrito) e ordenação;
   - filtros avançados em bottom sheet (`status`, `disponibilidade do motorista`);

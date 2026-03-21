@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/domain/value_objects/decimal_ratio.dart';
 import '../../../../core/services/currency_conversion_engine.dart';
 import '../../domain/entities/currency_fx_config.dart';
 import '../../domain/entities/currency_fx_snapshot.dart';

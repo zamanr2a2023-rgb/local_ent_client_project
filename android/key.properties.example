@@ -1,0 +1,4 @@
+storeFile=keystores/local-transport-upload.jks
+storePassword=change-me
+keyAlias=local-transport-upload
+keyPassword=change-me

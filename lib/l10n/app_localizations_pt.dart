@@ -373,9 +373,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
 
   @override
-  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
-
-  @override
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
@@ -435,11 +432,6 @@ class AppLocalizationsPt extends AppLocalizations {
     Object perKm,
   ) {
     return 'Distância ($distanceKm km × $perKm/km)';
-  }
-
-  @override
-  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
-    return 'Tempo ($minutes min × $perMinute/min)';
   }
 
   @override
@@ -1407,10 +1399,39 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get adminTariffsPerKmFeeLabel => 'Preço por km';
+  String get adminTariffsDistanceTierLockedNote =>
+      'Preencha primeiro a faixa anterior.';
 
   @override
-  String get adminTariffsPerMinFeeLabel => 'Preço por minuto';
+  String get adminTariffsDistanceTierLockedSemantics =>
+      'Faixa bloqueada. Preencha primeiro a faixa anterior.';
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingSingle(Object fields) {
+    return 'Falta: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingMultiple(Object fields) {
+    return 'Faltam: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedInvalid(Object fields) {
+    return 'Corrija: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMixed(Object fields) {
+    return 'Complete/corrija: $fields';
+  }
+
+  @override
+  String get adminTariffsDistanceTierBlockedTapError =>
+      'Complete a faixa anterior para continuar.';
+
+  @override
+  String get adminTariffsPerKmFeeLabel => 'Preço por km';
 
   @override
   String get adminTariffsPerWaitMinFeeLabel => 'Preço por minuto de espera';
@@ -1437,13 +1458,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminTariffsMultiplierSectionDescription =>
-      'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierLabel => 'Multiplicador';
+      'No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
 
   @override
   String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';
@@ -1701,6 +1716,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Analise métricas de operação e desempenho.';
 
   @override
+  String get adminReportsTabSummary => 'Resumo';
+
+  @override
+  String get adminReportsTabTripExplorer => 'Explorador de viagens';
+
+  @override
+  String get adminReportsTabClientStatement => 'Extrato do cliente';
+
+  @override
   String get adminAuditLogTitle => 'Registo de auditoria';
 
   @override
@@ -1866,9 +1890,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminAuditFieldPerKm => 'Preço por km';
-
-  @override
-  String get adminAuditFieldPerMinute => 'Preço por minuto';
 
   @override
   String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
@@ -2319,6 +2340,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminReportsFiltersTitle => 'Filtros';
 
   @override
+  String get adminReportsSearchHint => 'Pesquisar nos resultados carregados';
+
+  @override
   String get adminReportsTypeLabel => 'Tipo de relatório';
 
   @override
@@ -2355,6 +2379,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminReportsDateRangeCancel => 'Cancelar';
 
   @override
+  String get adminReportsClientSearchLabel => 'Filtrar por cliente';
+
+  @override
+  String get adminReportsClientSearchHint => 'Nome ou identificador do cliente';
+
+  @override
   String get adminReportsDriverSearchLabel => 'Filtrar por motorista';
 
   @override
@@ -2375,6 +2405,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminReportsExportAction => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportLoadedAction => 'Exportar resultados carregados';
+
+  @override
+  String get adminReportsLoadedResultsExportNote =>
+      'Na fase atual, a exportação inclui apenas os resultados já carregados neste ecrã.';
 
   @override
   String get adminReportsExportDialogTitle => 'Exportação CSV';
@@ -2434,6 +2471,157 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminReportsColumnPeriod => 'Período';
+
+  @override
+  String get adminReportsTripExplorerTitle => 'Explorador de viagens';
+
+  @override
+  String get adminReportsTripExplorerResultsTitle => 'Viagens carregadas';
+
+  @override
+  String get adminReportsTripExplorerErrorTitle =>
+      'Não foi possível carregar o explorador.';
+
+  @override
+  String get adminReportsTripExplorerEmptyTitle => 'Sem viagens carregadas';
+
+  @override
+  String get adminReportsTripExplorerEmptyDescription =>
+      'Não existem viagens nos resultados carregados para estes filtros.';
+
+  @override
+  String get adminReportsTripExplorerSearchHint =>
+      'Pesquisar por viagem, cliente, motorista, carro ou morada';
+
+  @override
+  String get adminReportsTripExplorerStatusLabel => 'Estado da viagem';
+
+  @override
+  String get adminReportsTripExplorerClientHint => 'Nome ou ID do cliente';
+
+  @override
+  String get adminReportsTripExplorerDriverHint => 'Nome ou ID do motorista';
+
+  @override
+  String get adminReportsTripExplorerVehicleHint =>
+      'Modelo, matrícula ou ID do veículo';
+
+  @override
+  String get adminReportsTripExplorerNoTimestamp => 'Sem data';
+
+  @override
+  String get adminReportsTripExplorerNoDriver => 'Sem motorista';
+
+  @override
+  String get adminReportsTripExplorerNoVehicle => 'Sem veículo';
+
+  @override
+  String get adminReportsTripExplorerWaitLabel => 'Espera';
+
+  @override
+  String get adminReportsLoadedRelationshipsScope =>
+      'Relações nos resultados carregados';
+
+  @override
+  String get adminReportsGlobalRelationshipsScope => 'Relações globais';
+
+  @override
+  String get adminReportsRelatedClientsTitle => 'Clientes relacionados';
+
+  @override
+  String get adminReportsRelatedDriversTitle => 'Motoristas relacionados';
+
+  @override
+  String get adminReportsRelatedVehiclesTitle => 'Carros relacionados';
+
+  @override
+  String get adminReportsRelatedRoutesTitle => 'Origens e destinos frequentes';
+
+  @override
+  String get adminReportsClientStatementTitle => 'Extrato do cliente';
+
+  @override
+  String get adminReportsClientStatementResultsTitle => 'Movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementSelectClientTitle =>
+      'Selecione um cliente';
+
+  @override
+  String get adminReportsClientStatementSelectClientDescription =>
+      'Escolha um cliente para carregar o extrato e a reconciliação do período.';
+
+  @override
+  String get adminReportsClientStatementErrorTitle =>
+      'Não foi possível carregar o extrato.';
+
+  @override
+  String get adminReportsClientStatementEmptyTitle =>
+      'Sem movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementEmptyDescription =>
+      'Não existem movimentos nos resultados carregados para estes filtros.';
+
+  @override
+  String get adminReportsClientStatementMovementLabel => 'Tipo de movimento';
+
+  @override
+  String get adminReportsClientStatementFilterCredit => 'Crédito';
+
+  @override
+  String get adminReportsClientStatementFilterDebit => 'Débito';
+
+  @override
+  String get adminReportsClientStatementFilterTripCharge =>
+      'Cobrança de viagem';
+
+  @override
+  String get adminReportsClientStatementFilterExtension =>
+      'Cobrança de extensão';
+
+  @override
+  String get adminReportsClientStatementFilterManual => 'Ajuste manual';
+
+  @override
+  String get adminReportsClientStatementClientLabel => 'Cliente selecionado';
+
+  @override
+  String get adminReportsClientStatementNoClientSelected =>
+      'Nenhum cliente selecionado';
+
+  @override
+  String get adminReportsClientStatementChooseClientAction =>
+      'Escolher cliente';
+
+  @override
+  String get adminReportsClientStatementSearchHint =>
+      'Pesquisar nos movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementOpeningBalance => 'Saldo inicial';
+
+  @override
+  String get adminReportsClientStatementCreditsTotal => 'Créditos';
+
+  @override
+  String get adminReportsClientStatementDebitsTotal => 'Débitos';
+
+  @override
+  String get adminReportsClientStatementClosingBalance => 'Saldo final';
+
+  @override
+  String get adminReportsClientStatementDebtAtEnd => 'Dívida no fim do período';
+
+  @override
+  String get adminReportsClientStatementNoContext => 'Sem contexto relacional';
+
+  @override
+  String get adminReportsClientStatementClientSearchHint => 'Pesquisar cliente';
+
+  @override
+  String get adminReportsClientStatementNoClientResults =>
+      'Nenhum cliente encontrado';
 
   @override
   String get notificationDriverNewTripTitle => 'Nova viagem atribuída';
@@ -2984,6 +3172,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get clientPostChargeExtensionOneHourLabel => '1 h';
+
+  @override
+  String clientPostChargeExtensionEstimateForDuration(
+    Object durationLabel,
+    Object amountLabel,
+  ) {
+    return 'Estimativa para $durationLabel: $amountLabel';
+  }
+
+  @override
+  String get clientPostChargeExtensionEstimateDisclaimer =>
+      'A cobrança final depende do tempo efetivamente utilizado.';
+
+  @override
   String get clientPostChargeExtensionCustomDurationAction => 'Outro tempo';
 
   @override
@@ -3065,7 +3268,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientPostChargeExtensionCustomDialogFieldLabel => 'Minutos';
 
   @override
-  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 5 e 60';
+  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 15 e 60';
 
   @override
   String get clientPostChargeExtensionCustomDialogCancel => 'Cancelar';
@@ -3075,7 +3278,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clientPostChargeExtensionInvalidDurationRange =>
-      'Indica um valor entre 5 e 60 minutos.';
+      'Indica um valor entre 15 e 60 minutos.';
 
   @override
   String clientPostChargeExtensionLastChargeSummary(
@@ -4801,9 +5004,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientTripPreviewMultiplierTimeRange => 'Faixa horária';
 
   @override
-  String get clientTripPreviewMultiplierDayOfWeek => 'Dia da semana';
-
-  @override
   String get clientTripPreviewPriceDetailsToggle => 'Ver detalhe do preço';
 
   @override
@@ -4863,11 +5063,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
     Object perKm,
   ) {
     return 'Distância ($distanceKm km × $perKm/km)';
-  }
-
-  @override
-  String clientTripPreviewPriceTimeFormula(int minutes, Object perMinute) {
-    return 'Tempo ($minutes min × $perMinute/min)';
   }
 
   @override
@@ -5835,10 +6030,39 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
-  String get adminTariffsPerKmFeeLabel => 'Preço por km';
+  String get adminTariffsDistanceTierLockedNote =>
+      'Preencha primeiro a faixa anterior.';
 
   @override
-  String get adminTariffsPerMinFeeLabel => 'Preço por minuto';
+  String get adminTariffsDistanceTierLockedSemantics =>
+      'Faixa bloqueada. Preencha primeiro a faixa anterior.';
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingSingle(Object fields) {
+    return 'Falta: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMissingMultiple(Object fields) {
+    return 'Faltam: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedInvalid(Object fields) {
+    return 'Corrija: $fields';
+  }
+
+  @override
+  String adminTariffsDistanceTierBlockedMixed(Object fields) {
+    return 'Complete/corrija: $fields';
+  }
+
+  @override
+  String get adminTariffsDistanceTierBlockedTapError =>
+      'Complete a faixa anterior para continuar.';
+
+  @override
+  String get adminTariffsPerKmFeeLabel => 'Preço por km';
 
   @override
   String get adminTariffsPerWaitMinFeeLabel => 'Preço por minuto de espera';
@@ -5865,13 +6089,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminTariffsMultiplierSectionDescription =>
-      'Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierTitle => 'Por dia da semana';
-
-  @override
-  String get adminTariffsDayOfWeekMultiplierLabel => 'Multiplicador';
+      'No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.';
 
   @override
   String get adminTariffsTimeRangeMultiplierTitle => 'Por faixa horária';
@@ -6129,6 +6347,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Analise métricas de operação e desempenho.';
 
   @override
+  String get adminReportsTabSummary => 'Resumo';
+
+  @override
+  String get adminReportsTabTripExplorer => 'Explorador de viagens';
+
+  @override
+  String get adminReportsTabClientStatement => 'Extrato do cliente';
+
+  @override
   String get adminAuditLogTitle => 'Registo de auditoria';
 
   @override
@@ -6294,9 +6521,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminAuditFieldPerKm => 'Preço por km';
-
-  @override
-  String get adminAuditFieldPerMinute => 'Preço por minuto';
 
   @override
   String get adminAuditFieldPerWaitMinute => 'Preço por minuto de espera';
@@ -6747,6 +6971,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminReportsFiltersTitle => 'Filtros';
 
   @override
+  String get adminReportsSearchHint => 'Pesquisar nos resultados carregados';
+
+  @override
   String get adminReportsTypeLabel => 'Tipo de relatório';
 
   @override
@@ -6783,6 +7010,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get adminReportsDateRangeCancel => 'Cancelar';
 
   @override
+  String get adminReportsClientSearchLabel => 'Filtrar por cliente';
+
+  @override
+  String get adminReportsClientSearchHint => 'Nome ou identificador do cliente';
+
+  @override
   String get adminReportsDriverSearchLabel => 'Filtrar por motorista';
 
   @override
@@ -6803,6 +7036,13 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminReportsExportAction => 'Exportar CSV';
+
+  @override
+  String get adminReportsExportLoadedAction => 'Exportar resultados carregados';
+
+  @override
+  String get adminReportsLoadedResultsExportNote =>
+      'Na fase atual, a exportação inclui apenas os resultados já carregados neste ecrã.';
 
   @override
   String get adminReportsExportDialogTitle => 'Exportação CSV';
@@ -6862,6 +7102,157 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get adminReportsColumnPeriod => 'Período';
+
+  @override
+  String get adminReportsTripExplorerTitle => 'Explorador de viagens';
+
+  @override
+  String get adminReportsTripExplorerResultsTitle => 'Viagens carregadas';
+
+  @override
+  String get adminReportsTripExplorerErrorTitle =>
+      'Não foi possível carregar o explorador.';
+
+  @override
+  String get adminReportsTripExplorerEmptyTitle => 'Sem viagens carregadas';
+
+  @override
+  String get adminReportsTripExplorerEmptyDescription =>
+      'Não existem viagens nos resultados carregados para estes filtros.';
+
+  @override
+  String get adminReportsTripExplorerSearchHint =>
+      'Pesquisar por viagem, cliente, motorista, carro ou morada';
+
+  @override
+  String get adminReportsTripExplorerStatusLabel => 'Estado da viagem';
+
+  @override
+  String get adminReportsTripExplorerClientHint => 'Nome ou ID do cliente';
+
+  @override
+  String get adminReportsTripExplorerDriverHint => 'Nome ou ID do motorista';
+
+  @override
+  String get adminReportsTripExplorerVehicleHint =>
+      'Modelo, matrícula ou ID do veículo';
+
+  @override
+  String get adminReportsTripExplorerNoTimestamp => 'Sem data';
+
+  @override
+  String get adminReportsTripExplorerNoDriver => 'Sem motorista';
+
+  @override
+  String get adminReportsTripExplorerNoVehicle => 'Sem veículo';
+
+  @override
+  String get adminReportsTripExplorerWaitLabel => 'Espera';
+
+  @override
+  String get adminReportsLoadedRelationshipsScope =>
+      'Relações nos resultados carregados';
+
+  @override
+  String get adminReportsGlobalRelationshipsScope => 'Relações globais';
+
+  @override
+  String get adminReportsRelatedClientsTitle => 'Clientes relacionados';
+
+  @override
+  String get adminReportsRelatedDriversTitle => 'Motoristas relacionados';
+
+  @override
+  String get adminReportsRelatedVehiclesTitle => 'Carros relacionados';
+
+  @override
+  String get adminReportsRelatedRoutesTitle => 'Origens e destinos frequentes';
+
+  @override
+  String get adminReportsClientStatementTitle => 'Extrato do cliente';
+
+  @override
+  String get adminReportsClientStatementResultsTitle => 'Movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementSelectClientTitle =>
+      'Selecione um cliente';
+
+  @override
+  String get adminReportsClientStatementSelectClientDescription =>
+      'Escolha um cliente para carregar o extrato e a reconciliação do período.';
+
+  @override
+  String get adminReportsClientStatementErrorTitle =>
+      'Não foi possível carregar o extrato.';
+
+  @override
+  String get adminReportsClientStatementEmptyTitle =>
+      'Sem movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementEmptyDescription =>
+      'Não existem movimentos nos resultados carregados para estes filtros.';
+
+  @override
+  String get adminReportsClientStatementMovementLabel => 'Tipo de movimento';
+
+  @override
+  String get adminReportsClientStatementFilterCredit => 'Crédito';
+
+  @override
+  String get adminReportsClientStatementFilterDebit => 'Débito';
+
+  @override
+  String get adminReportsClientStatementFilterTripCharge =>
+      'Cobrança de viagem';
+
+  @override
+  String get adminReportsClientStatementFilterExtension =>
+      'Cobrança de extensão';
+
+  @override
+  String get adminReportsClientStatementFilterManual => 'Ajuste manual';
+
+  @override
+  String get adminReportsClientStatementClientLabel => 'Cliente selecionado';
+
+  @override
+  String get adminReportsClientStatementNoClientSelected =>
+      'Nenhum cliente selecionado';
+
+  @override
+  String get adminReportsClientStatementChooseClientAction =>
+      'Escolher cliente';
+
+  @override
+  String get adminReportsClientStatementSearchHint =>
+      'Pesquisar nos movimentos carregados';
+
+  @override
+  String get adminReportsClientStatementOpeningBalance => 'Saldo inicial';
+
+  @override
+  String get adminReportsClientStatementCreditsTotal => 'Créditos';
+
+  @override
+  String get adminReportsClientStatementDebitsTotal => 'Débitos';
+
+  @override
+  String get adminReportsClientStatementClosingBalance => 'Saldo final';
+
+  @override
+  String get adminReportsClientStatementDebtAtEnd => 'Dívida no fim do período';
+
+  @override
+  String get adminReportsClientStatementNoContext => 'Sem contexto relacional';
+
+  @override
+  String get adminReportsClientStatementClientSearchHint => 'Pesquisar cliente';
+
+  @override
+  String get adminReportsClientStatementNoClientResults =>
+      'Nenhum cliente encontrado';
 
   @override
   String get notificationDriverNewTripTitle => 'Nova viagem atribuída';
@@ -7412,6 +7803,21 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String get clientPostChargeExtensionOneHourLabel => '1 h';
+
+  @override
+  String clientPostChargeExtensionEstimateForDuration(
+    Object durationLabel,
+    Object amountLabel,
+  ) {
+    return 'Estimativa para $durationLabel: $amountLabel';
+  }
+
+  @override
+  String get clientPostChargeExtensionEstimateDisclaimer =>
+      'A cobrança final depende do tempo efetivamente utilizado.';
+
+  @override
   String get clientPostChargeExtensionCustomDurationAction => 'Outro tempo';
 
   @override
@@ -7493,7 +7899,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get clientPostChargeExtensionCustomDialogFieldLabel => 'Minutos';
 
   @override
-  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 5 e 60';
+  String get clientPostChargeExtensionCustomDialogFieldHint => 'Entre 15 e 60';
 
   @override
   String get clientPostChargeExtensionCustomDialogCancel => 'Cancelar';
@@ -7503,7 +7909,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get clientPostChargeExtensionInvalidDurationRange =>
-      'Indica um valor entre 5 e 60 minutos.';
+      'Indica um valor entre 15 e 60 minutos.';
 
   @override
   String clientPostChargeExtensionLastChargeSummary(

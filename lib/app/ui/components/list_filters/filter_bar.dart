@@ -27,7 +27,7 @@ class FilterBarSortOption<T> {
   final String label;
 }
 
-class FilterBar<T> extends StatelessWidget {
+class FilterBar<T> extends StatefulWidget {
   const FilterBar({
     required this.quickChips,
     required this.selectedSort,
@@ -56,6 +56,42 @@ class FilterBar<T> extends StatelessWidget {
   final VoidCallback? onResetFilters;
 
   @override
+  State<FilterBar<T>> createState() => _FilterBarState<T>();
+}
+
+class _FilterBarState<T> extends State<FilterBar<T>> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.searchValue ?? '');
+  }
+
+  @override
+  void didUpdateWidget(covariant FilterBar<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextSearchValue = widget.searchValue ?? '';
+    if (_searchController.text == nextSearchValue) {
+      return;
+    }
+    _searchController.value = _searchController.value.copyWith(
+      text: nextSearchValue,
+      selection: _buildSyncedSelection(
+        currentSelection: _searchController.selection,
+        nextText: nextSearchValue,
+      ),
+      composing: TextRange.empty,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
@@ -68,37 +104,37 @@ class FilterBar<T> extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (onSearchChanged != null)
+          if (widget.onSearchChanged != null)
             TextFormField(
-              key: ValueKey(searchValue ?? ''),
-              initialValue: searchValue ?? '',
+              controller: _searchController,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: searchHint,
+                hintText: widget.searchHint,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.s12),
                 ),
-                suffixIcon: (searchValue ?? '').trim().isNotEmpty
+                suffixIcon: _searchController.text.trim().isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear),
-                        onPressed: () => onSearchChanged!.call(''),
+                        onPressed: _handleClearSearch,
                       )
                     : null,
               ),
-              onChanged: onSearchChanged,
+              onChanged: _handleSearchChanged,
             ),
-          if (onSearchChanged != null) const SizedBox(height: AppSpacing.s12),
+          if (widget.onSearchChanged != null)
+            const SizedBox(height: AppSpacing.s12),
           Wrap(
             spacing: AppSpacing.s8,
             runSpacing: AppSpacing.s8,
-            children: quickChips
+            children: widget.quickChips
                 .map(
                   (chip) => ChoiceChip(
                     label: Text(chip.label),
                     selected: chip.isSelected,
-                    onSelected: (_) => onChipSelected(chip.value),
+                    onSelected: (_) => widget.onChipSelected(chip.value),
                   ),
                 )
                 .toList(growable: false),
@@ -107,8 +143,8 @@ class FilterBar<T> extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final sortButton = PopupMenuButton<T>(
-                onSelected: onSortSelected,
-                itemBuilder: (context) => sortOptions
+                onSelected: widget.onSortSelected,
+                itemBuilder: (context) => widget.sortOptions
                     .map(
                       (option) => PopupMenuItem<T>(
                         value: option.value,
@@ -142,17 +178,17 @@ class FilterBar<T> extends StatelessWidget {
                 ),
               );
               final moreFiltersButton = OutlinedButton.icon(
-                onPressed: onMoreFiltersPressed,
+                onPressed: widget.onMoreFiltersPressed,
                 icon: const Icon(Icons.tune),
                 label: Text(l10n.listFiltersMoreAction),
               );
               final resetFiltersButton = TextButton.icon(
-                onPressed: onResetFilters,
+                onPressed: widget.onResetFilters,
                 icon: const Icon(Icons.restart_alt),
                 label: Text(l10n.listFiltersResetAction),
               );
               final shouldStackActions =
-                  constraints.maxWidth < (hasActiveFilters ? 520 : 360);
+                  constraints.maxWidth < (widget.hasActiveFilters ? 520 : 360);
 
               if (shouldStackActions) {
                 return Column(
@@ -164,7 +200,8 @@ class FilterBar<T> extends StatelessWidget {
                       spacing: AppSpacing.s8,
                       runSpacing: AppSpacing.s8,
                       children: <Widget>[
-                        if (hasActiveFilters && onResetFilters != null)
+                        if (widget.hasActiveFilters &&
+                            widget.onResetFilters != null)
                           resetFiltersButton,
                         moreFiltersButton,
                       ],
@@ -176,7 +213,8 @@ class FilterBar<T> extends StatelessWidget {
               return Row(
                 children: <Widget>[
                   Expanded(child: sortButton),
-                  if (hasActiveFilters && onResetFilters != null) ...<Widget>[
+                  if (widget.hasActiveFilters &&
+                      widget.onResetFilters != null) ...<Widget>[
                     const SizedBox(width: AppSpacing.s8),
                     resetFiltersButton,
                   ],
@@ -191,12 +229,48 @@ class FilterBar<T> extends StatelessWidget {
     );
   }
 
+  void _handleSearchChanged(String value) {
+    setState(() {});
+    widget.onSearchChanged?.call(value);
+  }
+
+  void _handleClearSearch() {
+    if (_searchController.text.isEmpty) {
+      return;
+    }
+    _searchController.value = _searchController.value.copyWith(
+      text: '',
+      selection: const TextSelection.collapsed(offset: 0),
+      composing: TextRange.empty,
+    );
+    setState(() {});
+    widget.onSearchChanged?.call('');
+  }
+
+  TextSelection _buildSyncedSelection({
+    required TextSelection currentSelection,
+    required String nextText,
+  }) {
+    if (!currentSelection.isValid) {
+      return TextSelection.collapsed(offset: nextText.length);
+    }
+    final maxOffset = nextText.length;
+    final baseOffset = currentSelection.baseOffset.clamp(0, maxOffset);
+    final extentOffset = currentSelection.extentOffset.clamp(0, maxOffset);
+    return TextSelection(
+      baseOffset: baseOffset,
+      extentOffset: extentOffset,
+      affinity: currentSelection.affinity,
+      isDirectional: currentSelection.isDirectional,
+    );
+  }
+
   String _selectedSortLabel() {
-    for (final option in sortOptions) {
-      if (option.value == selectedSort) {
+    for (final option in widget.sortOptions) {
+      if (option.value == widget.selectedSort) {
         return option.label;
       }
     }
-    return sortOptions.isEmpty ? '' : sortOptions.first.label;
+    return widget.sortOptions.isEmpty ? '' : widget.sortOptions.first.label;
   }
 }

@@ -1,4 +1,5 @@
 import '../entities/tariff.dart';
+import '../services/pricing_multiplier_math.dart';
 import 'calculate_distance_tier_charge.dart';
 import 'resolve_tariff_multiplier.dart';
 
@@ -6,9 +7,12 @@ class EstimateTripPrice {
   const EstimateTripPrice({
     CalculateDistanceTierCharge calculateDistanceTierCharge =
         const CalculateDistanceTierCharge(),
-  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge;
+    PricingMultiplierMath pricingMultiplierMath = const PricingMultiplierMath(),
+  }) : _calculateDistanceTierCharge = calculateDistanceTierCharge,
+       _pricingMultiplierMath = pricingMultiplierMath;
 
   final CalculateDistanceTierCharge _calculateDistanceTierCharge;
+  final PricingMultiplierMath _pricingMultiplierMath;
 
   int call({
     required Tariff tariff,
@@ -21,9 +25,10 @@ class EstimateTripPrice {
       totalMeters: distanceMeters,
       tiers: tariff.resolvedDistanceTiers,
     );
-    final perMin = tariff.perMinute.amountMinor * durationMinutes;
-    final subtotal = base + distanceMinor + perMin;
-    final multiplier = multiplierSelection.multiplier;
-    return (subtotal * multiplier).ceil();
+    final subtotal = base + distanceMinor;
+    return _pricingMultiplierMath.applyCeil(
+      amountMinor: subtotal,
+      multiplier: multiplierSelection.multiplier,
+    );
   }
 }

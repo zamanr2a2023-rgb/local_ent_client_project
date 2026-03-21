@@ -218,6 +218,7 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
       final multiplierSelection = _resolveTariffMultiplier(
         rules: tariff.multiplierRules,
         tripStart: referenceAt,
+        transportTypeId: draft.transportType!.id,
         transportMultiplier: draft.transportType!.multiplier,
       );
       final distanceMeters = (route.distanceKm * 1000).round();
@@ -245,11 +246,14 @@ class TripPreviewController extends StateNotifier<TripPreviewState> {
         'Pré-visualização pronta '
         '(distKm=${route.distanceKm.toStringAsFixed(2)}, '
         'durMin=${route.durationMinutes}, '
-        'multiplierId=${multiplierSelection.id ?? 'none'}, '
-        'multiplier=${multiplierSelection.multiplier.toStringAsFixed(2)}, '
+        'multiplierId=${multiplierSelection.id}, '
+        'timeRange=${multiplierSelection.timeRangeRuleId ?? 'none'}, '
+        'holiday=${multiplierSelection.holidayRuleId ?? 'none'}, '
+        'multiplier=${multiplierSelection.multiplier.toStringAsFixed(6)}, '
         'subtotalMinor=${priceBreakdown.subtotalMinor}, '
         'totalMinor=${priceBreakdown.totalMinor}, '
-        'referenceAt=${referenceAt.toIso8601String()}).',
+        'referenceAt=${referenceAt.toIso8601String()}, '
+        'evaluationTimeZone=${multiplierSelection.evaluationTimeZone}).',
         name: 'TripPreviewController',
       );
     } catch (error, stackTrace) {

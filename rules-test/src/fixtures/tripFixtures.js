@@ -1,5 +1,10 @@
 import { Timestamp } from 'firebase/firestore';
 
+const toMoney = (amountMinor) => ({
+  amountMinor,
+  currency: 'EUR'
+});
+
 export function buildTripFixture({
   clientId,
   assignedDriverId,
@@ -27,12 +32,17 @@ export function buildTripFixture({
       name: 'Táxi'
     },
     pricingSnapshot: {
-      baseCents: 350,
-      perKmCents: 120,
-      perMinCents: 45,
-      perWaitMinCents: 15,
-      lateCancellationFeeCents: 0,
-      noShowFeeCents: 0
+      base: toMoney(350),
+      perKm: toMoney(120),
+      perWaitMinute: toMoney(15),
+      distanceTiers: [
+        {
+          startMetersInclusive: 0,
+          perKm: toMoney(120)
+        }
+      ],
+      lateCancellationFee: toMoney(0),
+      noShowFee: toMoney(0)
     },
     createdAt,
     requestedAt: createdAt,

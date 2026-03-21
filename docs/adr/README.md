@@ -30,3 +30,7 @@
 - `docs/adr/0028-manager-configurable-permissions-via-custom-claims.md` - Permissões configuráveis por manager via custom claims com enforcement em UI, rules e callables.
 - `docs/adr/0029-native-report-csv-share-service.md` - Exportação CSV dos relatórios via share sheet nativa com serviço injetado, fallback por plataforma e pruning de ficheiros temporários.
 - `docs/adr/0030-driver-background-tracking-runtime-outside-screens.md` - Runtime global do motorista para tracking foreground/background desacoplado dos ecrãs operacionais.
+- `docs/adr/0031-remove-minute-pricing-from-trip-fare.md` - Remoção do pricing por minuto da viagem principal e convergência temporal em wait-only + extensão pós-cobrança.
+- `docs/adr/0032-remove-weekday-tariff-multiplier.md` - Remoção do multiplicador semanal do tarifário, mantendo apenas `holiday` e `time_range`.
+- `docs/adr/0033-reports-lazy-tabs-and-read-model-roadmap.md` - Tabs lazy, paginação explícita, contratos ricos e roadmap Algolia+BigQuery para relatórios completos.
+- `docs/adr/0034-firebase-project-split-and-android-distribution.md` - Split `dev|prod` por projeto Firebase no Android, assinatura `release` real e distribuição via Firebase App Distribution.

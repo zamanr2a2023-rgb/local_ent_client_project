@@ -4,6 +4,9 @@ import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class TripValidator implements FirestoreCollectionValidator {
+  static const _postChargeExtensionMinMinutes = 15;
+  static const _postChargeExtensionMaxMinutes = 60;
+
   @override
   String get collectionKey => 'trips';
 
@@ -132,7 +135,6 @@ class TripValidator implements FirestoreCollectionValidator {
       builder,
       data,
       requireFields: true,
-      allowLegacyExtensionPerMinuteRead: true,
     );
     _validateMeteringSnapshot(builder, data);
     _validateExtensionStatus(builder, data, isWrite: true);
@@ -372,7 +374,6 @@ class TripValidator implements FirestoreCollectionValidator {
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
     bool requireFields = false,
-    bool allowLegacyExtensionPerMinuteRead = false,
   }) {
     final snapshot = requireFields
         ? builder.requireMap(data, 'pricingSnapshot')
@@ -383,18 +384,7 @@ class TripValidator implements FirestoreCollectionValidator {
     if (requireFields) {
       _validateMoney(builder, snapshot, 'base', requireFields: true);
       _validateMoney(builder, snapshot, 'perKm', requireFields: true);
-      _validateMoney(builder, snapshot, 'perMinute', requireFields: true);
       _validateMoney(builder, snapshot, 'perWaitMinute', requireFields: true);
-      if (allowLegacyExtensionPerMinuteRead) {
-        _validatePricingSnapshotExtensionPerMinuteRead(builder, snapshot);
-      } else {
-        _validateMoney(
-          builder,
-          snapshot,
-          'extensionPerMinute',
-          requireFields: true,
-        );
-      }
       _validateMoney(
         builder,
         snapshot,
@@ -405,12 +395,11 @@ class TripValidator implements FirestoreCollectionValidator {
     } else {
       _validateMoney(builder, snapshot, 'base');
       _validateMoney(builder, snapshot, 'perKm');
-      _validateMoney(builder, snapshot, 'perMinute');
       _validateMoney(builder, snapshot, 'perWaitMinute');
-      _validateMoney(builder, snapshot, 'extensionPerMinute');
       _validateMoney(builder, snapshot, 'lateCancellationFee');
       _validateMoney(builder, snapshot, 'noShowFee');
     }
+    builder.optionalInt(snapshot, 'pricingSchemaVersion');
     builder.optionalString(snapshot, 'appliedMultiplierId');
     builder.optionalNum(snapshot, 'appliedMultiplier');
     _validateDistanceTiers(builder, snapshot, 'pricingSnapshot.distanceTiers');
@@ -418,6 +407,11 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalTimestamp(snapshot, 'tariffUpdatedAt');
     builder.optionalString(snapshot, 'pricingScheduleId');
     builder.optionalString(snapshot, 'specialDayId');
+    builder.optionalNum(snapshot, 'transportMultiplier');
+    builder.optionalNum(snapshot, 'timeRangeMultiplier');
+    builder.optionalNum(snapshot, 'holidayMultiplier');
+    builder.optionalTimestamp(snapshot, 'evaluationTimestamp');
+    builder.optionalString(snapshot, 'evaluationTimeZone');
     builder.optionalMap(snapshot, 'multipliers');
     _validateMoney(builder, snapshot, 'estimatedTotal');
   }
@@ -541,55 +535,6 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalNonEmptyString(money, 'currency');
   }
 
-  void _validatePricingSnapshotExtensionPerMinuteRead(
-    FirestoreValidationBuilder builder,
-    Map<String, dynamic> snapshot,
-  ) {
-    final value = snapshot['extensionPerMinute'];
-    final legacyValue = snapshot['extensionPerMinuteMinor'];
-    if (value is Map) {
-      _validateMoney(
-        builder,
-        snapshot,
-        'extensionPerMinute',
-        requireFields: true,
-      );
-      return;
-    }
-    if (_isLegacyMinorAmount(value)) {
-      builder.warn(
-        'pricingSnapshot.extensionPerMinute em formato legado (inteiro) em leitura; '
-        'migrar para Money {amountMinor, currency}.',
-      );
-      return;
-    }
-    if (value == null && _isLegacyMinorAmount(legacyValue)) {
-      builder.warn(
-        'pricingSnapshot.extensionPerMinuteMinor em formato legado (inteiro) em leitura; '
-        'migrar para pricingSnapshot.extensionPerMinute Money {amountMinor, currency}.',
-      );
-      return;
-    }
-    if (value == null) {
-      builder.warn(
-        'pricingSnapshot.extensionPerMinute ausente/nulo em leitura; '
-        'fallback para pricingSnapshot.perMinute será aplicado.',
-      );
-      return;
-    }
-    builder.critical('pricingSnapshot.extensionPerMinute deve ser mapa.');
-  }
-
-  bool _isLegacyMinorAmount(Object? value) {
-    if (value is int) {
-      return true;
-    }
-    if (value is num && value.isFinite) {
-      return value == value.toInt().toDouble();
-    }
-    return false;
-  }
-
   void _validatePaymentStatus(
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
@@ -655,7 +600,6 @@ class TripValidator implements FirestoreCollectionValidator {
     }
     builder.optionalInt(receipt, 'baseMinor');
     builder.optionalInt(receipt, 'distanceMinor');
-    builder.optionalInt(receipt, 'timeMinor');
     builder.optionalInt(receipt, 'waitMinor');
     builder.optionalInt(receipt, 'penaltiesMinor');
     builder.optionalInt(receipt, 'surchargeMinor');
@@ -769,7 +713,7 @@ class TripValidator implements FirestoreCollectionValidator {
     builder.optionalString(cycle, 'endedBy');
     builder.optionalInt(cycle, 'actualSeconds');
     builder.optionalInt(cycle, 'billedMinutes');
-    _validateMoney(builder, cycle, 'ratePerMinute');
+    _validateMoney(builder, cycle, 'waitRateApplied');
     _validateMoney(builder, cycle, 'chargedAmount');
     final chargeStatus = cycle['chargeStatus'];
     if (chargeStatus != null && chargeStatus is String) {
@@ -780,6 +724,16 @@ class TripValidator implements FirestoreCollectionValidator {
       builder.warn('$key.chargeStatus deve ser string.');
     }
     builder.optionalString(cycle, 'chargeFailedReason');
+    final requestedMinutes = cycle['requestedMinutes'];
+    if (requestedMinutes is int &&
+        (requestedMinutes < _postChargeExtensionMinMinutes ||
+            requestedMinutes > _postChargeExtensionMaxMinutes)) {
+      builder.warn(
+        '$key.requestedMinutes deve estar entre '
+        '$_postChargeExtensionMinMinutes e '
+        '$_postChargeExtensionMaxMinutes.',
+      );
+    }
   }
 
   void _validateTimestamps(

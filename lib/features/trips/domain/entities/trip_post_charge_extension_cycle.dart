@@ -12,7 +12,7 @@ class TripPostChargeExtensionCycle {
   final String? endedBy;
   final int? actualSeconds;
   final int? billedMinutes;
-  final Money? ratePerMinute;
+  final Money? waitRateApplied;
   final Money? chargedAmount;
   final TripPostChargeExtensionCycleChargeStatus chargeStatus;
   final String? chargeFailedReason;
@@ -28,7 +28,7 @@ class TripPostChargeExtensionCycle {
     this.endedBy,
     this.actualSeconds,
     this.billedMinutes,
-    this.ratePerMinute,
+    this.waitRateApplied,
     this.chargedAmount,
     this.chargeStatus = TripPostChargeExtensionCycleChargeStatus.pending,
     this.chargeFailedReason,

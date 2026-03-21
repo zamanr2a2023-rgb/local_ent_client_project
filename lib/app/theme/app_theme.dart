@@ -57,7 +57,7 @@ class AppTheme {
 
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size(0, 56),
           shape: const StadiumBorder(),
           textStyle: AppTypography.body.copyWith(
             fontWeight: FontWeight.w600,

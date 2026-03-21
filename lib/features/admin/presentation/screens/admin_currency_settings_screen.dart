@@ -10,10 +10,11 @@ import '../../../../app/ui/components/app_button.dart';
 import '../../../../core/presentation/validators/app_input_formatters.dart';
 import '../../../../core/presentation/validators/app_validators.dart';
 import '../../../../core/presentation/validators/form_focus_helper.dart';
-import '../../../../core/services/currency_conversion_engine.dart';
+import '../../../../core/domain/value_objects/decimal_ratio.dart';
 import '../../../../features/auth/application/providers/auth_domain_providers.dart';
 import '../../../../features/currency/application/providers/currency_fx_domain_providers.dart';
 import '../../../../features/currency/domain/entities/currency_fx_config.dart';
+import '../providers/admin_user_display_name_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class AdminCurrencySettingsScreen extends ConsumerStatefulWidget {
@@ -110,7 +111,14 @@ class _AdminCurrencySettingsScreenState
     final eurToCveText = _formatInverse(cveToEur);
     final usdToCveText = _formatInverse(cveToUsd);
     final updatedAt = config?.updatedAt;
-    final updatedBy = config?.updatedBy;
+    final updatedBy = config?.updatedBy?.trim();
+    final updatedByDisplayNameAsync = updatedBy == null || updatedBy.isEmpty
+        ? const AsyncValue<String?>.data(null)
+        : ref.watch(adminUserDisplayNameProvider(updatedBy));
+    final updatedByLabel = _resolveUpdatedByLabel(
+      updatedById: updatedBy,
+      updatedByDisplayNameAsync: updatedByDisplayNameAsync,
+    );
 
     return Form(
       key: _formKey,
@@ -203,7 +211,7 @@ class _AdminCurrencySettingsScreenState
             _buildLastUpdatedText(
               l10n: l10n,
               updatedAt: updatedAt,
-              updatedBy: updatedBy,
+              updatedBy: updatedByLabel,
             ),
             style: AppTypography.caption,
           ),
@@ -362,6 +370,17 @@ class _AdminCurrencySettingsScreenState
         '${date.hour.toString().padLeft(2, '0')}:'
         '${date.minute.toString().padLeft(2, '0')}';
     return l10n.adminCurrencySettingsLastUpdated(dateLabel, updatedBy);
+  }
+
+  String? _resolveUpdatedByLabel({
+    required String? updatedById,
+    required AsyncValue<String?> updatedByDisplayNameAsync,
+  }) {
+    final resolvedDisplayName = updatedByDisplayNameAsync.valueOrNull?.trim();
+    if (resolvedDisplayName != null && resolvedDisplayName.isNotEmpty) {
+      return resolvedDisplayName;
+    }
+    return updatedById;
   }
 
   BigInt _roundHalfUp({

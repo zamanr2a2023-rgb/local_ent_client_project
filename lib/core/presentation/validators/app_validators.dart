@@ -1,5 +1,5 @@
 import '../../domain/value_objects/money.dart';
-import '../../services/currency_conversion_engine.dart';
+import '../../domain/value_objects/decimal_ratio.dart';
 import 'validation_limits.dart';
 
 typedef AppFieldValidator = String? Function(String? value);

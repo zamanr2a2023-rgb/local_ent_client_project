@@ -1,0 +1,4 @@
+enum ReportExportFormat {
+  csv,
+  xlsx,
+}

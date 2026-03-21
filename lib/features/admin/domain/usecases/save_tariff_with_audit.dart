@@ -71,9 +71,7 @@ class SaveTariffWithAudit {
     return {
       'base': tariff.base.toJson(),
       'perKm': tariff.perKm.toJson(),
-      'perMinute': tariff.perMinute.toJson(),
       'perWaitMinute': tariff.perWaitMinute.toJson(),
-      'extensionPerMinute': tariff.extensionPerMinute.toJson(),
       'distanceTiers': _mapDistanceTiers(tariff.resolvedDistanceTiers),
       'lateCancellation': tariff.penaltyFees.lateCancellation.toJson(),
       'noShow': tariff.penaltyFees.noShow.toJson(),
@@ -100,7 +98,6 @@ class SaveTariffWithAudit {
         'id': rule.id,
         'type': _mapRuleType(rule.type),
         'multiplier': rule.multiplier,
-        if (rule.daysOfWeek.isNotEmpty) 'daysOfWeek': rule.daysOfWeek,
         if (rule.timeRange != null)
           'timeRange': {
             'startMinutes': rule.timeRange!.startMinutes,
@@ -119,8 +116,6 @@ class SaveTariffWithAudit {
 
   String _mapRuleType(TariffMultiplierType type) {
     switch (type) {
-      case TariffMultiplierType.dayOfWeek:
-        return 'day_of_week';
       case TariffMultiplierType.timeRange:
         return 'time_range';
       case TariffMultiplierType.holiday:

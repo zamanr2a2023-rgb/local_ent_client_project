@@ -10,11 +10,38 @@
   - `debtLimit: Money`
 - `balance_adjustments/{id}`:
   - `delta: Money`
+  - `clientId: string`
+  - `createdAt: timestamp`
+  - `reason: string?`
+  - `adminId: string?`
+  - `tripId: string?`
+  - `cycleIndex: int?`
 - Contrato obrigatório: `{ amountMinor, currency }`.
 - `currency` é obrigatória e operações exigem same-currency.
 - Sem compat mode em runtime ativo.
 - Leitura inválida de schema é erro explícito (não há normalização nem fallback de runtime).
 - `createdAt` e `updatedAt` são obrigatórios e devem ser `timestamp`.
+
+## Ledger e extrato do cliente
+- `balance_adjustments` é o ledger base canónico do extrato do cliente.
+- Quando o movimento estiver ligado a uma viagem:
+  - `tripId` liga o movimento ao contexto operacional e financeiro da viagem;
+  - `cycleIndex` identifica a cobrança de um ciclo específico de extensão pós-cobrança quando existir.
+- Tipos de movimento do extrato são derivados de `reason` + presença de `tripId` + `cycleIndex`.
+- O extrato administrativo do cliente é reconciliação de período, não snapshot arbitrário da UI.
+- O workspace `Extrato do Cliente` suporta dois âmbitos reproduzíveis:
+  - consolidado de `todos os clientes`;
+  - cliente exato selecionado como filtro adicional;
+- O âmbito ativo altera KPIs, tabela e exportação de forma consistente.
+- A tabela e a exportação expõem `runningBalanceAfter` como coluna derivada; este valor não é persistido em Firestore.
+- A exportação do extrato usa o dataset filtrado completo até `5000` movimentos e nunca depende apenas das linhas atualmente visíveis.
+- O enriquecimento relacional do extrato usa snapshot leve da viagem ligada (`driver`, `viatura`, moradas e `receipt.totalMinor`) para evitar acoplamento ao agregado `Trip` completo.
+- Fórmula canónica de reconciliação:
+  - `openingBalance`: saldo imediatamente antes do primeiro movimento do período;
+  - `creditsTotal`: soma de `delta > 0`;
+  - `debitsTotal`: soma absoluta de `delta < 0`;
+  - `closingBalance = openingBalance + creditsTotal - debitsTotal`;
+  - `debtAtPeriodEnd = max(0, -closingBalance.amountMinor)`.
 
 ## Regra de limite
 - Regra canónica: `balanceAfterMinor >= -creditLimitMinor`.

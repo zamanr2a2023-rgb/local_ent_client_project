@@ -115,7 +115,6 @@
   "clientTripPreviewMultiplierFallback": "Multiplicador aplicado",
   "clientTripPreviewMultiplierHoliday": "Feriado",
   "clientTripPreviewMultiplierTimeRange": "Faixa horária",
-  "clientTripPreviewMultiplierDayOfWeek": "Dia da semana",
   "clientTripPreviewPriceDetailsToggle": "Ver detalhe do preço",
   "clientTripPreviewPriceBase": "Tarifa base",
   "clientTripPreviewPriceSubtotal": "Subtotal",
@@ -166,15 +165,6 @@
     "placeholders": {
       "distanceKm": {},
       "perKm": {}
-    }
-  },
-  "clientTripPreviewPriceTimeFormula": "Tempo ({minutes} min × {perMinute}/min)",
-  "@clientTripPreviewPriceTimeFormula": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "perMinute": {}
     }
   },
   "clientTripDetailTitle": "Detalhe da viagem",
@@ -529,8 +519,34 @@
       "startKm": {}
     }
   },
+  "adminTariffsDistanceTierLockedNote": "Preencha primeiro a faixa anterior.",
+  "adminTariffsDistanceTierLockedSemantics": "Faixa bloqueada. Preencha primeiro a faixa anterior.",
+  "adminTariffsDistanceTierBlockedMissingSingle": "Falta: {fields}",
+  "@adminTariffsDistanceTierBlockedMissingSingle": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedMissingMultiple": "Faltam: {fields}",
+  "@adminTariffsDistanceTierBlockedMissingMultiple": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedInvalid": "Corrija: {fields}",
+  "@adminTariffsDistanceTierBlockedInvalid": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedMixed": "Complete/corrija: {fields}",
+  "@adminTariffsDistanceTierBlockedMixed": {
+    "placeholders": {
+      "fields": {}
+    }
+  },
+  "adminTariffsDistanceTierBlockedTapError": "Complete a faixa anterior para continuar.",
   "adminTariffsPerKmFeeLabel": "Preço por km",
-  "adminTariffsPerMinFeeLabel": "Preço por minuto",
   "adminTariffsPerWaitMinFeeLabel": "Preço por minuto de espera",
   "adminTariffsPenaltySectionTitle": "Taxas de penalização",
   "adminTariffsPenaltySectionDescription": "Configure taxas para cancelamentos e faltas.",
@@ -538,9 +554,7 @@
   "adminTariffsPenaltyNoShowLabel": "Não comparência",
   "adminTariffsCurrencyMismatchError": "Tarifário com moedas inconsistentes. Sem conversão cambial, a edição requer moeda única.",
   "adminTariffsMultiplierSectionTitle": "Multiplicadores dinâmicos",
-  "adminTariffsMultiplierSectionDescription": "Apenas um multiplicador é aplicado no início da viagem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
-  "adminTariffsDayOfWeekMultiplierTitle": "Por dia da semana",
-  "adminTariffsDayOfWeekMultiplierLabel": "Multiplicador",
+  "adminTariffsMultiplierSectionDescription": "No início da viagem, o multiplicador do transporte acumula com a faixa horária e com o feriado quando ambos coincidirem. Na faixa horária pode definir até 5 períodos sem sobreposição.",
   "adminTariffsTimeRangeMultiplierTitle": "Por faixa horária",
   "adminTariffsTimeRangeStartLabel": "Hora de início",
   "adminTariffsTimeRangeEndLabel": "Hora de fim",
@@ -690,7 +704,6 @@
   "adminAuditFieldDebtLimit": "Limite de dívida",
   "adminAuditFieldBaseFare": "Tarifa base",
   "adminAuditFieldPerKm": "Preço por km",
-  "adminAuditFieldPerMinute": "Preço por minuto",
   "adminAuditFieldPerWaitMinute": "Preço por minuto de espera",
   "adminAuditFieldDistanceTiers": "Faixas de preço por km",
   "adminAuditFieldLateCancellation": "Penalização por cancelamento tardio",
@@ -1156,6 +1169,15 @@
       "minutes": {}
     }
   },
+  "clientPostChargeExtensionOneHourLabel": "1 h",
+  "clientPostChargeExtensionEstimateForDuration": "Estimativa para {durationLabel}: {amountLabel}",
+  "@clientPostChargeExtensionEstimateForDuration": {
+    "placeholders": {
+      "durationLabel": {},
+      "amountLabel": {}
+    }
+  },
+  "clientPostChargeExtensionEstimateDisclaimer": "A cobrança final depende do tempo efetivamente utilizado.",
   "clientPostChargeExtensionCustomDurationAction": "Outro tempo",
   "clientPostChargeExtensionCloseAction": "Não prolongar",
   "clientPostChargeExtensionDriverPendingRequested": "Pedido enviado ao motorista.",
@@ -1188,10 +1210,10 @@
   "clientPostChargeExtensionStatusClosed": "Encerrado",
   "clientPostChargeExtensionCustomDialogTitle": "Outro tempo",
   "clientPostChargeExtensionCustomDialogFieldLabel": "Minutos",
-  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 5 e 60",
+  "clientPostChargeExtensionCustomDialogFieldHint": "Entre 15 e 60",
   "clientPostChargeExtensionCustomDialogCancel": "Cancelar",
   "clientPostChargeExtensionCustomDialogSubmit": "Pedir",
-  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 5 e 60 minutos.",
+  "clientPostChargeExtensionInvalidDurationRange": "Indica um valor entre 15 e 60 minutos.",
   "clientPostChargeExtensionLastChargeSummary": "Último ciclo cobrado: {amountLabel} · {billedMinutes} min faturados.",
   "@clientPostChargeExtensionLastChargeSummary": {
     "placeholders": {

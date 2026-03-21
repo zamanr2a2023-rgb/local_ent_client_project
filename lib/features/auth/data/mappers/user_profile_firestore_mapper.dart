@@ -22,8 +22,6 @@ class UserProfileFirestoreMapper {
       isActive: json['isActive'] as bool,
       discountPercentGlobal: (json['discountPercentGlobal'] as num?)
           ?.toDouble(),
-      discountPercentByTime: (json['discountPercentByTime'] as num?)
-          ?.toDouble(),
       discountPercentByDistance: (json['discountPercentByDistance'] as num?)
           ?.toDouble(),
       discountFixed: json['discountFixed'] == null
@@ -46,8 +44,6 @@ class UserProfileFirestoreMapper {
       'isActive': profile.isActive,
       if (profile.discountPercentGlobal != null)
         'discountPercentGlobal': profile.discountPercentGlobal,
-      if (profile.discountPercentByTime != null)
-        'discountPercentByTime': profile.discountPercentByTime,
       if (profile.discountPercentByDistance != null)
         'discountPercentByDistance': profile.discountPercentByDistance,
       if (profile.discountFixed != null)
@@ -66,8 +62,6 @@ class UserProfileFirestoreMapper {
       'isActive': profile.isActive,
       if (profile.discountPercentGlobal != null)
         'discountPercentGlobal': profile.discountPercentGlobal,
-      if (profile.discountPercentByTime != null)
-        'discountPercentByTime': profile.discountPercentByTime,
       if (profile.discountPercentByDistance != null)
         'discountPercentByDistance': profile.discountPercentByDistance,
       if (profile.discountFixed != null)
