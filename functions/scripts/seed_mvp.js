@@ -26,6 +26,7 @@ const users = {
       vt: true,
       vd: true,
       vc: true,
+      ts: true,
     },
   },
   driverOne: {
@@ -354,6 +355,72 @@ async function upsertPricingDefaults() {
   console.log('Seed MVP: políticas de cancelamento public/admin gravadas.');
 }
 
+async function upsertOperationalMonitoringConfig() {
+  await admin.firestore().doc('config/operations_monitoring').set(
+    {
+      baseGeofence: {
+        label: 'Base Lisboa',
+        center: {
+          latitude: 38.7223,
+          longitude: -9.1393,
+        },
+        radiusMeters: 250,
+      },
+      serviceGeofences: [
+        {
+          label: 'Oficina Lisboa',
+          center: {
+            latitude: 38.7369,
+            longitude: -9.1427,
+          },
+          radiusMeters: 180,
+        },
+      ],
+      dropoffWaitingRadiusMeters: 250,
+      postDropoffGracePeriodMinutes: 10,
+      routeDeviationCorridorMeters: 300,
+      sustainedDeviationThresholdSeconds: 180,
+      activeTripVarianceToleranceKm: 1.5,
+      activeTripVarianceTolerancePct: 20,
+      postDropoffLocalMovementAllowanceKm: 0.8,
+      postDropoffVarianceToleranceKm: 1.2,
+      postDropoffVarianceTolerancePct: 35,
+      noTripLocalMovementAllowanceKm: 0.8,
+      noTripMovementGracePeriodMinutes: 10,
+      nextAssignmentSuppressionLookaheadMinutes: 20,
+      staleTelemetryThresholdSeconds: 300,
+      incidentClearanceThresholdSeconds: 180,
+      replaySampleMinDistanceMeters: 120,
+      replaySampleMinIntervalSeconds: 60,
+      approvalDestinationArrivalRadiusMeters: 300,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: 'seed_mvp',
+    },
+    { merge: true },
+  );
+  console.log('Seed MVP: config de monitorização operacional gravada.');
+}
+
+async function upsertDriverStatus({
+  driverId,
+  vehicleId = null,
+  isAvailable,
+}) {
+  await admin.firestore().doc(`driverStatus/${driverId}`).set(
+    {
+      isActive: true,
+      isAvailable,
+      availabilityEnabled: true,
+      isBusy: false,
+      vehicleId,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      lastSeenAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  console.log(`Seed MVP: estado do motorista gravado para ${driverId}.`);
+}
+
 async function upsertDriverLocations(driverIds) {
   const databaseUrl = resolveDatabaseUrl(resolveProjectId());
   let realtimeDb;
@@ -474,6 +541,16 @@ async function run() {
   await upsertVehicle(driverOneId);
   await upsertDriverVehicleAssignment(driverOneId);
   await upsertPricingDefaults();
+  await upsertOperationalMonitoringConfig();
+  await upsertDriverStatus({
+    driverId: driverOneId,
+    vehicleId: vehicle.id,
+    isAvailable: true,
+  });
+  await upsertDriverStatus({
+    driverId: driverTwoId,
+    isAvailable: false,
+  });
 
   await upsertDriverLocations({
     driverOne: driverOneId,

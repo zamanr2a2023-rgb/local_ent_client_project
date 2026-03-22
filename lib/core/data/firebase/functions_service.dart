@@ -25,6 +25,8 @@ class FunctionsService {
     'closeTripExtensionFlow': 'europe-southwest1',
     'endTripExtensionEarly': 'europe-southwest1',
     'handleTripFinancialAction': 'europe-southwest1',
+    'reviewOperationalIncident': 'europe-southwest1',
+    'approveOperationalReposition': 'europe-southwest1',
   };
 
   Future<T?> call<T>({

@@ -38,6 +38,19 @@
 - No `driverHome`, o atalho `Eventos do dia` mostra badge vermelha sem número quando existirem eventos/reservas pendentes de hoje (`scheduledAt >= now`).
 - Esta interpretação é de domínio e não altera transições do state machine backend.
 
+## Monitorização operacional associada à viagem
+- Cada viagem pode abrir janelas operacionais monitorizadas:
+  - `trip:{tripId}:active`
+  - `trip:{tripId}:postdropoff:{arrivedDestinationAtEpochMs}`
+- `tripOperationalMetrics/{tripId}` guarda a evidência km agregada da viagem e da janela pós-dropoff:
+  - `expectedTripDistanceKm`, `actualTripDistanceKm`, `tripDistanceVarianceKm`, `tripDistanceVariancePct`
+  - `expectedPostDropoffDistanceKm`, `actualPostDropoffDistanceKm`, `postDropoffVarianceKm`, `postDropoffVariancePct`
+  - total do ciclo operacional e boundaries temporais
+- A viagem ativa reutiliza:
+  - `meteringSnapshot.totalDistanceKm` como km real autoritativo da viagem
+  - `trips/{tripId}/pathPoints` como replay leve do percurso real
+- O backend pode abrir incidentes de monitorização operacional ligados à viagem, mas isso não altera o state machine canónico da viagem nem aplica penalizações automáticas.
+
 ## Política de minimização de writes em `trips/{tripId}`
 - Campos UI-críticos (estado/workflow) permanecem no documento principal e continuam a atualizar `updatedAt`:
   - `status`, `statusEnteredAt`, timestamps de transição (`acceptedAt`, `arrivedAt`, `startedAt`, `completedAt`, etc.).

@@ -8450,6 +8450,498 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Incluído num pacote pré-pago. Esta viagem não gera nova cobrança.'**
   String get clientTripPackageIncludedBanner;
+
+  /// No description provided for @operationalIncidentsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Incidentes operacionais'**
+  String get operationalIncidentsTitle;
+
+  /// No description provided for @operationalIncidentsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reveja desvios, movimento pós-serviço e utilização operacional não autorizada.'**
+  String get operationalIncidentsDescription;
+
+  /// No description provided for @operationalIncidentsEmptyState.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem incidentes operacionais neste momento.'**
+  String get operationalIncidentsEmptyState;
+
+  /// No description provided for @operationalIncidentsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar os incidentes operacionais.'**
+  String get operationalIncidentsLoadError;
+
+  /// No description provided for @operationalIncidentStatusOpen.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aberto'**
+  String get operationalIncidentStatusOpen;
+
+  /// No description provided for @operationalIncidentStatusAcknowledged.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reconhecido'**
+  String get operationalIncidentStatusAcknowledged;
+
+  /// No description provided for @operationalIncidentStatusApproved.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exceção aprovada'**
+  String get operationalIncidentStatusApproved;
+
+  /// No description provided for @operationalIncidentStatusDismissed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Descartado'**
+  String get operationalIncidentStatusDismissed;
+
+  /// No description provided for @operationalIncidentStatusConfirmed.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmado'**
+  String get operationalIncidentStatusConfirmed;
+
+  /// No description provided for @operationalIncidentExpectedKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km esperados'**
+  String get operationalIncidentExpectedKmLabel;
+
+  /// No description provided for @operationalIncidentActualKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km reais'**
+  String get operationalIncidentActualKmLabel;
+
+  /// No description provided for @operationalIncidentExtraKmLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km extra'**
+  String get operationalIncidentExtraKmLabel;
+
+  /// No description provided for @operationalIncidentVariancePctLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Variação'**
+  String get operationalIncidentVariancePctLabel;
+
+  /// No description provided for @operationalIncidentMapTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo do percurso'**
+  String get operationalIncidentMapTitle;
+
+  /// No description provided for @operationalIncidentMapSubtitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Linha azul: esperado. Linha vermelha: movimento registado.'**
+  String get operationalIncidentMapSubtitle;
+
+  /// No description provided for @operationalIncidentMapStartMarker.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Início'**
+  String get operationalIncidentMapStartMarker;
+
+  /// No description provided for @operationalIncidentMapLatestMarker.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Última posição'**
+  String get operationalIncidentMapLatestMarker;
+
+  /// No description provided for @operationalIncidentApproveRepositionTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovar reposicionamento'**
+  String get operationalIncidentApproveRepositionTitle;
+
+  /// No description provided for @operationalIncidentApproveRepositionDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Registe uma exceção operacional temporária com motivo e expiração obrigatórios.'**
+  String get operationalIncidentApproveRepositionDescription;
+
+  /// No description provided for @operationalIncidentDriverFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get operationalIncidentDriverFieldLabel;
+
+  /// No description provided for @operationalIncidentReasonFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motivo'**
+  String get operationalIncidentReasonFieldLabel;
+
+  /// No description provided for @operationalIncidentReasonFieldError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indique o motivo da aprovação.'**
+  String get operationalIncidentReasonFieldError;
+
+  /// No description provided for @operationalIncidentExpiryFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração'**
+  String get operationalIncidentExpiryFieldLabel;
+
+  /// No description provided for @operationalIncidentAllowedRadiusFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Raio permitido (m)'**
+  String get operationalIncidentAllowedRadiusFieldLabel;
+
+  /// No description provided for @operationalIncidentAllowedRadiusFieldHint.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Opcional. Ex.: 300'**
+  String get operationalIncidentAllowedRadiusFieldHint;
+
+  /// No description provided for @operationalIncidentAllowedRadiusFieldError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indique um raio válido em metros.'**
+  String get operationalIncidentAllowedRadiusFieldError;
+
+  /// No description provided for @operationalIncidentAllowedRadiusMissingLocationError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem localização recente para criar a área permitida.'**
+  String get operationalIncidentAllowedRadiusMissingLocationError;
+
+  /// No description provided for @operationalIncidentAllowedRadiusHelper.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Se indicar um raio, a aprovação passa a permitir movimento numa área circular centrada na localização operacional atual.'**
+  String get operationalIncidentAllowedRadiusHelper;
+
+  /// No description provided for @operationalIncidentApproveAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Aprovar exceção'**
+  String get operationalIncidentApproveAction;
+
+  /// No description provided for @operationalIncidentApproveDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A exceção fica auditada, com motivo obrigatório e expiração limitada.'**
+  String get operationalIncidentApproveDescription;
+
+  /// No description provided for @operationalIncidentApproveSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exceção operacional aprovada.'**
+  String get operationalIncidentApproveSuccess;
+
+  /// No description provided for @operationalIncidentApproveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível aprovar a exceção operacional.'**
+  String get operationalIncidentApproveError;
+
+  /// No description provided for @operationalIncidentNoteFieldLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nota'**
+  String get operationalIncidentNoteFieldLabel;
+
+  /// No description provided for @operationalIncidentNoteFieldError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Indique uma nota para esta ação.'**
+  String get operationalIncidentNoteFieldError;
+
+  /// No description provided for @operationalIncidentAcknowledgeAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reconhecer'**
+  String get operationalIncidentAcknowledgeAction;
+
+  /// No description provided for @operationalIncidentAcknowledgeDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marca o incidente como visto pela operação sem o encerrar.'**
+  String get operationalIncidentAcknowledgeDescription;
+
+  /// No description provided for @operationalIncidentDismissAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Descartar falso positivo'**
+  String get operationalIncidentDismissAction;
+
+  /// No description provided for @operationalIncidentDismissDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fecha o incidente como falso positivo e mantém a decisão auditada.'**
+  String get operationalIncidentDismissDescription;
+
+  /// No description provided for @operationalIncidentConfirmAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Confirmar violação'**
+  String get operationalIncidentConfirmAction;
+
+  /// No description provided for @operationalIncidentConfirmDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fecha o incidente como confirmado sem aplicar penalizações automáticas.'**
+  String get operationalIncidentConfirmDescription;
+
+  /// No description provided for @operationalIncidentNoCandidates.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não existem janelas operacionais elegíveis para aprovação preventiva.'**
+  String get operationalIncidentNoCandidates;
+
+  /// No description provided for @operationalIncidentDetailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Detalhe do incidente'**
+  String get operationalIncidentDetailTitle;
+
+  /// No description provided for @operationalIncidentNotFound.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O incidente já não está disponível.'**
+  String get operationalIncidentNotFound;
+
+  /// No description provided for @operationalIncidentReviewError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível concluir a ação sobre o incidente.'**
+  String get operationalIncidentReviewError;
+
+  /// No description provided for @operationalIncidentReviewSuccess.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ação registada com sucesso.'**
+  String get operationalIncidentReviewSuccess;
+
+  /// No description provided for @operationalIncidentTripEvidenceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km da viagem ativa'**
+  String get operationalIncidentTripEvidenceTitle;
+
+  /// No description provided for @operationalIncidentPostDropoffEvidenceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km pós-dropoff / retorno à base'**
+  String get operationalIncidentPostDropoffEvidenceTitle;
+
+  /// No description provided for @operationalIncidentNoTripEvidenceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km sem viagem atribuída'**
+  String get operationalIncidentNoTripEvidenceTitle;
+
+  /// No description provided for @operationalIncidentTotalEvidenceTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Km totais do ciclo operacional'**
+  String get operationalIncidentTotalEvidenceTitle;
+
+  /// No description provided for @operationalIncidentLinkedApprovalTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Exceção ligada'**
+  String get operationalIncidentLinkedApprovalTitle;
+
+  /// No description provided for @operationalIncidentReviewActionsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ações de revisão'**
+  String get operationalIncidentReviewActionsTitle;
+
+  /// No description provided for @operationalIncidentAuditTrailTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Trilho de auditoria'**
+  String get operationalIncidentAuditTrailTitle;
+
+  /// No description provided for @operationalIncidentAuditTrailEmpty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Ainda não existem eventos registados.'**
+  String get operationalIncidentAuditTrailEmpty;
+
+  /// No description provided for @operationalIncidentTypeActiveTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Desvio sustentado em viagem ativa'**
+  String get operationalIncidentTypeActiveTrip;
+
+  /// No description provided for @operationalIncidentTypeUnauthorizedMovement.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimento operacional não autorizado'**
+  String get operationalIncidentTypeUnauthorizedMovement;
+
+  /// No description provided for @operationalIncidentSubreasonAbandonedReturn.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Retorno à base abandonado'**
+  String get operationalIncidentSubreasonAbandonedReturn;
+
+  /// No description provided for @operationalIncidentSubreasonNoTripMovement.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Movimento sem viagem atribuída'**
+  String get operationalIncidentSubreasonNoTripMovement;
+
+  /// No description provided for @operationalIncidentCurrentStateLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado atual'**
+  String get operationalIncidentCurrentStateLabel;
+
+  /// No description provided for @operationalIncidentTripContextLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Contexto'**
+  String get operationalIncidentTripContextLabel;
+
+  /// No description provided for @operationalIncidentStartedAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Início'**
+  String get operationalIncidentStartedAtLabel;
+
+  /// No description provided for @operationalIncidentDurationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Duração'**
+  String get operationalIncidentDurationLabel;
+
+  /// No description provided for @operationalIncidentCurrentLocationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Localização atual'**
+  String get operationalIncidentCurrentLocationLabel;
+
+  /// No description provided for @operationalIncidentKmSummaryLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resumo km'**
+  String get operationalIncidentKmSummaryLabel;
+
+  /// No description provided for @operationalIncidentNoTripLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem viagem atribuída'**
+  String get operationalIncidentNoTripLabel;
+
+  /// No description provided for @operationalIncidentOperationalWindowLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela operacional'**
+  String get operationalIncidentOperationalWindowLabel;
+
+  /// No description provided for @operationalIncidentTripStartedAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Início da viagem'**
+  String get operationalIncidentTripStartedAtLabel;
+
+  /// No description provided for @operationalIncidentDropoffAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Drop-off'**
+  String get operationalIncidentDropoffAtLabel;
+
+  /// No description provided for @operationalIncidentPostDropoffWindowLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Janela pós-dropoff'**
+  String get operationalIncidentPostDropoffWindowLabel;
+
+  /// No description provided for @operationalIncidentResolvedAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Resolução'**
+  String get operationalIncidentResolvedAtLabel;
+
+  /// No description provided for @operationalIncidentStatusLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Estado'**
+  String get operationalIncidentStatusLabel;
+
+  /// No description provided for @operationalIncidentTimelineTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Marcos temporais'**
+  String get operationalIncidentTimelineTitle;
+
+  /// No description provided for @operationalIncidentDurationMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{minutes} min'**
+  String operationalIncidentDurationMinutes(Object minutes);
+
+  /// No description provided for @operationalIncidentDurationHoursMinutes.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String operationalIncidentDurationHoursMinutes(Object hours, Object minutes);
+
+  /// No description provided for @operationalStateOnActiveTrip.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Em viagem ativa'**
+  String get operationalStateOnActiveTrip;
+
+  /// No description provided for @operationalStatePostDropoffWaiting.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Espera pós-dropoff'**
+  String get operationalStatePostDropoffWaiting;
+
+  /// No description provided for @operationalStateReturningToBase.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A regressar à base'**
+  String get operationalStateReturningToBase;
+
+  /// No description provided for @operationalStateAtBase.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Na base'**
+  String get operationalStateAtBase;
+
+  /// No description provided for @operationalStateApprovedReposition.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reposicionamento aprovado'**
+  String get operationalStateApprovedReposition;
+
+  /// No description provided for @operationalStateOperationalIdle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Operacional sem viagem'**
+  String get operationalStateOperationalIdle;
+
+  /// No description provided for @operationalStateOffDuty.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Fora de serviço'**
+  String get operationalStateOffDuty;
+
+  /// No description provided for @driverOperationalMonitoringTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Monitorização operacional do veículo'**
+  String get driverOperationalMonitoringTitle;
+
+  /// No description provided for @driverOperationalMonitoringBody.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Durante o período operacional e de disponibilidade, a empresa monitoriza o uso do veículo de serviço para revisão operacional e auditoria. O acesso é restrito e não existem penalizações automáticas neste MVP.'**
+  String get driverOperationalMonitoringBody;
 }
 
 class _AppLocalizationsDelegate

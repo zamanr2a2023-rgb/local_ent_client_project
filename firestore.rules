@@ -399,6 +399,14 @@ service cloud.firestore {
       return isAdmin() && docId == 'support';
     }
 
+    function canReadOperationalMonitoringConfig(docId) {
+      return isAdmin() && docId == 'operations_monitoring';
+    }
+
+    function canWriteOperationalMonitoringConfig(docId) {
+      return isAdmin() && docId == 'operations_monitoring';
+    }
+
     function canManageOperationalReservations() {
       return isAdmin() || (isManager()
         && managerCanVt()
@@ -524,6 +532,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /driverOperationalStates/{driverId} {
+      allow read: if isAdmin() || (managerCanVt() && managerCanVd());
+      allow create, update, delete: if false;
+    }
+
     match /driverVehicleAssignments/{driverId} {
       allow read: if (isManager() && managerCanVd())
         || (!isManager() && isSignedIn());
@@ -565,6 +578,11 @@ service cloud.firestore {
         || (isSignedIn()
           && tripDriverId(get(/databases/$(database)/documents/trips/$(tripId)).data)
             == request.auth.uid);
+    }
+
+    match /tripOperationalMetrics/{tripId} {
+      allow read: if isAdmin() || (managerCanVt() && managerCanVd());
+      allow create, update, delete: if false;
     }
 
     match /tariffs/{tariffId} {
@@ -637,6 +655,21 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /operationalIncidents/{incidentId} {
+      allow read: if isAdmin() || (managerCanVt() && managerCanVd());
+      allow create, update, delete: if false;
+
+      match /events/{eventId} {
+        allow read: if isAdmin() || (managerCanVt() && managerCanVd());
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /operationalMovementApprovals/{approvalId} {
+      allow read: if isAdmin() || (managerCanVt() && managerCanVd());
+      allow create, update, delete: if false;
+    }
+
     match /reservations/{reservationId} {
       allow read: if isAdmin()
         || (canManageOperationalReservations()
@@ -687,10 +720,12 @@ service cloud.firestore {
     match /config/{docId} {
       allow read: if canReadCancellationPolicy(docId)
         || canReadCurrencyConfig(docId)
-        || canReadSupportConfig(docId);
+        || canReadSupportConfig(docId)
+        || canReadOperationalMonitoringConfig(docId);
       allow write: if canWriteCancellationPolicy(docId)
         || canWriteCurrencyConfig(docId)
-        || canWriteSupportConfig(docId);
+        || canWriteSupportConfig(docId)
+        || canWriteOperationalMonitoringConfig(docId);
     }
 
     match /supportRequests/{requestId} {

@@ -8,6 +8,8 @@ export type Schedules = {
   pruneStaleFcmTokens: ReturnType<typeof onSchedule>;
   sweepDriverAcceptanceTimeouts: ReturnType<typeof onSchedule>;
   sweepPostChargeTripExtensions: ReturnType<typeof onSchedule>;
+  evaluateOperationalMonitoring: ReturnType<typeof onSchedule>;
+  cleanupOperationalMonitoringRetention: ReturnType<typeof onSchedule>;
 };
 
 export function buildSchedules(params: {
@@ -17,6 +19,8 @@ export function buildSchedules(params: {
   pruneStaleFcmTokensJob: () => Promise<void>;
   sweepDriverAcceptanceTimeoutsJob: () => Promise<void>;
   sweepPostChargeTripExtensionsJob: () => Promise<void>;
+  evaluateOperationalMonitoringJob: () => Promise<void>;
+  cleanupOperationalMonitoringRetentionJob: () => Promise<void>;
 }): Schedules {
   const {
     activateReservationsForDayJob,
@@ -25,6 +29,8 @@ export function buildSchedules(params: {
     pruneStaleFcmTokensJob,
     sweepDriverAcceptanceTimeoutsJob,
     sweepPostChargeTripExtensionsJob,
+    evaluateOperationalMonitoringJob,
+    cleanupOperationalMonitoringRetentionJob,
   } = params;
 
   const activateReservationsForDay = onSchedule(
@@ -83,6 +89,26 @@ export function buildSchedules(params: {
     sweepPostChargeTripExtensionsJob,
   );
 
+  const evaluateOperationalMonitoring = onSchedule(
+    {
+      schedule: "* * * * *",
+      timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+      region: "europe-west1",
+      maxInstances: 1,
+    },
+    evaluateOperationalMonitoringJob,
+  );
+
+  const cleanupOperationalMonitoringRetention = onSchedule(
+    {
+      schedule: "0 3 * * *",
+      timeZone: RESERVATION_ACTIVATION_TIMEZONE,
+      region: "europe-west1",
+      maxInstances: 1,
+    },
+    cleanupOperationalMonitoringRetentionJob,
+  );
+
   return {
     activateReservationsForDay,
     sendScheduledEventNotifications,
@@ -90,5 +116,7 @@ export function buildSchedules(params: {
     pruneStaleFcmTokens,
     sweepDriverAcceptanceTimeouts,
     sweepPostChargeTripExtensions,
+    evaluateOperationalMonitoring,
+    cleanupOperationalMonitoringRetention,
   };
 }

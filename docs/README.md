@@ -16,6 +16,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/source_of_truth/balances.md`
 - `docs/source_of_truth/notifications.md`
 - `docs/source_of_truth/location_tracking.md`
+- `docs/source_of_truth/operational_monitoring.md`
 - `docs/source_of_truth/admin.md`
 - `docs/source_of_truth/feature_flags.md`
 
@@ -26,7 +27,7 @@ Este índice define a documentação **oficial** e canónica do MVP.
 - `docs/adr/README.md`
 
 ### Última decisão arquitetural
-- `docs/adr/0036-package-bookings-over-shared-reservation-core.md`
+- `docs/adr/0038-backend-operational-monitoring-from-rtdb-and-bounded-firestore-evidence.md`
 
 ## Operação (Runbooks)
 - `docs/ops/firestore_query_explain_playbook.md`

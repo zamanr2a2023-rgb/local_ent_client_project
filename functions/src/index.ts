@@ -9,6 +9,7 @@ import {
 import { buildAdminFunctions } from "./admin/buildAdminFunctions";
 import { buildDriversFunctions } from "./drivers/buildDriversFunctions";
 import { buildNotificationsFunctions } from "./notifications/buildNotificationsFunctions";
+import { buildOperationalMonitoringFunctions } from "./operations/buildOperationalMonitoringFunctions";
 import { buildReservationsJobs } from "./reservations/buildReservationsJobs";
 import { buildSchedules } from "./schedules/buildSchedules";
 import { buildTripsFunctions } from "./trips/buildTripsFunctions";
@@ -43,6 +44,12 @@ const notificationsFunctions = buildNotificationsFunctions({
   tripsFunctions,
 });
 
+const operationalMonitoringFunctions = buildOperationalMonitoringFunctions({
+  firestore,
+  realtimeDb,
+  auth,
+});
+
 const reservationsJobs = buildReservationsJobs({
   tripsFunctions,
 });
@@ -57,6 +64,10 @@ const schedules = buildSchedules({
     tripsFunctions.sweepDriverAcceptanceTimeoutsJob,
   sweepPostChargeTripExtensionsJob:
     tripsFunctions.sweepPostChargeTripExtensionsJob,
+  evaluateOperationalMonitoringJob:
+    operationalMonitoringFunctions.evaluateOperationalMonitoringJob,
+  cleanupOperationalMonitoringRetentionJob:
+    operationalMonitoringFunctions.cleanupOperationalMonitoringRetentionJob,
 });
 
 export const requestTrip = tripsFunctions.requestTrip;
@@ -106,7 +117,19 @@ export const syncDriversPublicProfile =
   driversFunctions.syncDriversPublicProfile;
 export const syncDriversPublicVehicle =
   driversFunctions.syncDriversPublicVehicle;
+export const syncOperationalTripContext =
+  operationalMonitoringFunctions.syncOperationalTripContext;
+export const syncOperationalLocationState =
+  operationalMonitoringFunctions.syncOperationalLocationState;
+export const reviewOperationalIncident =
+  operationalMonitoringFunctions.reviewOperationalIncident;
+export const approveOperationalReposition =
+  operationalMonitoringFunctions.approveOperationalReposition;
 export const sweepDriverAcceptanceTimeouts =
   schedules.sweepDriverAcceptanceTimeouts;
 export const sweepPostChargeTripExtensions =
   schedules.sweepPostChargeTripExtensions;
+export const evaluateOperationalMonitoring =
+  schedules.evaluateOperationalMonitoring;
+export const cleanupOperationalMonitoringRetention =
+  schedules.cleanupOperationalMonitoringRetention;

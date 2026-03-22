@@ -4763,4 +4763,285 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get clientTripPackageIncludedBanner =>
       'Incluido en un paquete prepago. Este viaje no genera un nuevo cargo.';
+
+  @override
+  String get operationalIncidentsTitle => 'Incidentes operativos';
+
+  @override
+  String get operationalIncidentsDescription =>
+      'Revise desvíos, movimiento posservicio y uso operativo no autorizado del vehículo.';
+
+  @override
+  String get operationalIncidentsEmptyState =>
+      'No hay incidentes operativos en este momento.';
+
+  @override
+  String get operationalIncidentsLoadError =>
+      'No se han podido cargar los incidentes operativos.';
+
+  @override
+  String get operationalIncidentStatusOpen => 'Abierto';
+
+  @override
+  String get operationalIncidentStatusAcknowledged => 'Reconocido';
+
+  @override
+  String get operationalIncidentStatusApproved => 'Excepción aprobada';
+
+  @override
+  String get operationalIncidentStatusDismissed => 'Descartado';
+
+  @override
+  String get operationalIncidentStatusConfirmed => 'Confirmado';
+
+  @override
+  String get operationalIncidentExpectedKmLabel => 'Km esperados';
+
+  @override
+  String get operationalIncidentActualKmLabel => 'Km reales';
+
+  @override
+  String get operationalIncidentExtraKmLabel => 'Km extra';
+
+  @override
+  String get operationalIncidentVariancePctLabel => 'Variación';
+
+  @override
+  String get operationalIncidentMapTitle => 'Resumen del trayecto';
+
+  @override
+  String get operationalIncidentMapSubtitle =>
+      'Línea azul: esperado. Línea roja: movimiento registrado.';
+
+  @override
+  String get operationalIncidentMapStartMarker => 'Inicio';
+
+  @override
+  String get operationalIncidentMapLatestMarker => 'Última posición';
+
+  @override
+  String get operationalIncidentApproveRepositionTitle =>
+      'Aprobar reposicionamiento';
+
+  @override
+  String get operationalIncidentApproveRepositionDescription =>
+      'Registra una excepción operativa temporal con motivo y caducidad obligatorios.';
+
+  @override
+  String get operationalIncidentDriverFieldLabel => 'Conductor';
+
+  @override
+  String get operationalIncidentReasonFieldLabel => 'Motivo';
+
+  @override
+  String get operationalIncidentReasonFieldError =>
+      'Indica el motivo de la aprobación.';
+
+  @override
+  String get operationalIncidentExpiryFieldLabel => 'Duración';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldLabel =>
+      'Radio permitido (m)';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldHint => 'Opcional. Ej.: 300';
+
+  @override
+  String get operationalIncidentAllowedRadiusFieldError =>
+      'Indica un radio válido en metros.';
+
+  @override
+  String get operationalIncidentAllowedRadiusMissingLocationError =>
+      'No hay una ubicación reciente para crear el área permitida.';
+
+  @override
+  String get operationalIncidentAllowedRadiusHelper =>
+      'Si indicas un radio, la aprobación permitirá movimiento dentro de un área circular centrada en la ubicación operativa actual.';
+
+  @override
+  String get operationalIncidentApproveAction => 'Aprobar excepción';
+
+  @override
+  String get operationalIncidentApproveDescription =>
+      'La excepción queda auditada y exige motivo y caducidad limitada.';
+
+  @override
+  String get operationalIncidentApproveSuccess =>
+      'Excepción operativa aprobada.';
+
+  @override
+  String get operationalIncidentApproveError =>
+      'No se ha podido aprobar la excepción operativa.';
+
+  @override
+  String get operationalIncidentNoteFieldLabel => 'Nota';
+
+  @override
+  String get operationalIncidentNoteFieldError =>
+      'Indica una nota para esta acción.';
+
+  @override
+  String get operationalIncidentAcknowledgeAction => 'Reconocer';
+
+  @override
+  String get operationalIncidentAcknowledgeDescription =>
+      'Marca el incidente como visto por operaciones sin cerrarlo.';
+
+  @override
+  String get operationalIncidentDismissAction => 'Descartar falso positivo';
+
+  @override
+  String get operationalIncidentDismissDescription =>
+      'Cierra el incidente como falso positivo y mantiene la decisión auditada.';
+
+  @override
+  String get operationalIncidentConfirmAction => 'Confirmar infracción';
+
+  @override
+  String get operationalIncidentConfirmDescription =>
+      'Cierra el incidente como confirmado sin aplicar penalizaciones automáticas.';
+
+  @override
+  String get operationalIncidentNoCandidates =>
+      'No hay ventanas operativas elegibles para aprobación preventiva.';
+
+  @override
+  String get operationalIncidentDetailTitle => 'Detalle del incidente';
+
+  @override
+  String get operationalIncidentNotFound =>
+      'El incidente ya no está disponible.';
+
+  @override
+  String get operationalIncidentReviewError =>
+      'No se ha podido completar la acción sobre el incidente.';
+
+  @override
+  String get operationalIncidentReviewSuccess =>
+      'Acción registrada correctamente.';
+
+  @override
+  String get operationalIncidentTripEvidenceTitle => 'Km del viaje activo';
+
+  @override
+  String get operationalIncidentPostDropoffEvidenceTitle =>
+      'Km posdrop-off / retorno a base';
+
+  @override
+  String get operationalIncidentNoTripEvidenceTitle => 'Km sin viaje asignado';
+
+  @override
+  String get operationalIncidentTotalEvidenceTitle =>
+      'Km totales del ciclo operativo';
+
+  @override
+  String get operationalIncidentLinkedApprovalTitle => 'Excepción vinculada';
+
+  @override
+  String get operationalIncidentReviewActionsTitle => 'Acciones de revisión';
+
+  @override
+  String get operationalIncidentAuditTrailTitle => 'Rastro de auditoría';
+
+  @override
+  String get operationalIncidentAuditTrailEmpty =>
+      'Todavía no hay eventos registrados.';
+
+  @override
+  String get operationalIncidentTypeActiveTrip =>
+      'Desvío sostenido en viaje activo';
+
+  @override
+  String get operationalIncidentTypeUnauthorizedMovement =>
+      'Movimiento operativo no autorizado';
+
+  @override
+  String get operationalIncidentSubreasonAbandonedReturn =>
+      'Retorno a base abandonado';
+
+  @override
+  String get operationalIncidentSubreasonNoTripMovement =>
+      'Movimiento sin viaje asignado';
+
+  @override
+  String get operationalIncidentCurrentStateLabel => 'Estado actual';
+
+  @override
+  String get operationalIncidentTripContextLabel => 'Contexto';
+
+  @override
+  String get operationalIncidentStartedAtLabel => 'Inicio';
+
+  @override
+  String get operationalIncidentDurationLabel => 'Duración';
+
+  @override
+  String get operationalIncidentCurrentLocationLabel => 'Ubicación actual';
+
+  @override
+  String get operationalIncidentKmSummaryLabel => 'Resumen km';
+
+  @override
+  String get operationalIncidentNoTripLabel => 'Sin viaje asignado';
+
+  @override
+  String get operationalIncidentOperationalWindowLabel => 'Ventana operativa';
+
+  @override
+  String get operationalIncidentTripStartedAtLabel => 'Inicio del viaje';
+
+  @override
+  String get operationalIncidentDropoffAtLabel => 'Drop-off';
+
+  @override
+  String get operationalIncidentPostDropoffWindowLabel => 'Ventana posdrop-off';
+
+  @override
+  String get operationalIncidentResolvedAtLabel => 'Resolución';
+
+  @override
+  String get operationalIncidentStatusLabel => 'Estado';
+
+  @override
+  String get operationalIncidentTimelineTitle => 'Hitos temporales';
+
+  @override
+  String operationalIncidentDurationMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String operationalIncidentDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get operationalStateOnActiveTrip => 'En viaje activo';
+
+  @override
+  String get operationalStatePostDropoffWaiting => 'Espera posdrop-off';
+
+  @override
+  String get operationalStateReturningToBase => 'Volviendo a base';
+
+  @override
+  String get operationalStateAtBase => 'En la base';
+
+  @override
+  String get operationalStateApprovedReposition => 'Reposicionamiento aprobado';
+
+  @override
+  String get operationalStateOperationalIdle => 'Operativo sin viaje';
+
+  @override
+  String get operationalStateOffDuty => 'Fuera de servicio';
+
+  @override
+  String get driverOperationalMonitoringTitle =>
+      'Monitorización operativa del vehículo';
+
+  @override
+  String get driverOperationalMonitoringBody =>
+      'Durante el periodo operativo y de disponibilidad, la empresa monitoriza el uso del vehículo de servicio para revisión operativa y auditoría. El acceso es restringido y no hay penalizaciones automáticas en este MVP.';
 }

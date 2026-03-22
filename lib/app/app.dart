@@ -53,6 +53,8 @@ import '../features/manager/presentation/screens/manager_trip_detail_screen.dart
 import '../features/manager/presentation/screens/manager_trips_screen.dart';
 import '../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../features/notifications/presentation/widgets/notification_banner_listener.dart';
+import '../features/operational_incidents/presentation/screens/operational_incident_detail_screen.dart';
+import '../features/operational_incidents/presentation/screens/operational_incidents_screen.dart';
 import 'presentation/navigation/app_analytics_route_observer_provider.dart';
 import 'presentation/navigation/app_navigator_key.dart';
 import 'presentation/navigation/app_routes.dart';
@@ -179,6 +181,41 @@ class LocalTransportApp extends ConsumerWidget {
             settings: settings,
           );
         }
+
+        final adminOperationalIncidentId =
+            AppRoutes.parseAdminOperationalIncidentDetail(settings.name);
+        if (adminOperationalIncidentId != null) {
+          return MaterialPageRoute(
+            builder: (_) => RoleRouteGuard(
+              allowedRoles: const {ProfileRole.admin},
+              child: OperationalIncidentDetailScreen(
+                incidentId: adminOperationalIncidentId,
+              ),
+            ),
+            settings: settings,
+          );
+        }
+
+        final managerOperationalIncidentId =
+            AppRoutes.parseManagerOperationalIncidentDetail(settings.name);
+        if (managerOperationalIncidentId != null) {
+          return MaterialPageRoute(
+            builder: (_) => RoleRouteGuard(
+              allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+              child: ManagerPermissionRouteGuard(
+                permission: ManagerPermission.viewTrips,
+                child: ManagerPermissionRouteGuard(
+                  permission: ManagerPermission.viewDrivers,
+                  child: OperationalIncidentDetailScreen(
+                    incidentId: managerOperationalIncidentId,
+                    isManagerView: true,
+                  ),
+                ),
+              ),
+            ),
+            settings: settings,
+          );
+        }
         return null;
       },
       onUnknownRoute: (settings) {
@@ -220,6 +257,10 @@ class LocalTransportApp extends ConsumerWidget {
         AppRoutes.adminManagerPermissions: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
           child: AdminManagerPermissionsScreen(),
+        ),
+        AppRoutes.adminOperationalIncidents: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin},
+          child: OperationalIncidentsScreen(),
         ),
         AppRoutes.adminReports: (_) => const RoleRouteGuard(
           allowedRoles: {ProfileRole.admin},
@@ -292,6 +333,16 @@ class LocalTransportApp extends ConsumerWidget {
           child: ManagerPermissionRouteGuard(
             permission: ManagerPermission.viewAudit,
             child: AdminAuditScreen(),
+          ),
+        ),
+        AppRoutes.managerOperationalIncidents: (_) => const RoleRouteGuard(
+          allowedRoles: {ProfileRole.admin, ProfileRole.manager},
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewTrips,
+            child: ManagerPermissionRouteGuard(
+              permission: ManagerPermission.viewDrivers,
+              child: OperationalIncidentsScreen(isManagerView: true),
+            ),
           ),
         ),
         AppRoutes.managerEvents: (_) => const RoleRouteGuard(

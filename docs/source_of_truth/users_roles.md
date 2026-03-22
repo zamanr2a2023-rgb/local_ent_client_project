@@ -24,11 +24,14 @@
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
   No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
+  No dashboard, a app mostra copy neutra a informar que a viatura de serviço é monitorizada apenas em contexto operacional/on-duty, com acesso restrito e sem penalizações automáticas neste MVP.
   No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
 - `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, reservas operacionais, relatórios filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
   Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
   Pode gerir reservas `internal_staff` apenas quando a claim incluir em simultâneo `vt`, `vd` e `vc`.
+  Pode consultar incidentes operacionais quando a claim incluir `vt` e `vd`.
+  Pode rever incidentes operacionais e aprovar reposicionamentos temporários quando a claim incluir `ts`.
   No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.
 - `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria, relatórios e reservas operacionais.
   Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
@@ -46,6 +49,11 @@
 - Presentation state não deve persistir strings localizadas; providers/controllers expõem códigos/estados tipados e a tradução final acontece nos widgets.
 - Leitura de `trips/{tripId}/driverContactSnapshots/{snapshotId}` é permitida para participantes da viagem e operações.
 - Contacto do motorista no lado cliente usa snapshot de viagem (`driverContactSnapshots`) gerado pelo backend no momento de atribuição.
+- Documentos de monitorização operacional (`driverOperationalStates`, `tripOperationalMetrics`, `operationalIncidents`, `operationalMovementApprovals`) são estritamente operacionais:
+  - `admin` lê tudo;
+  - `manager` lê com `vt + vd`;
+  - mutações de revisão/aprovação passam sempre por callable;
+  - `driver` e `client` não leem estes documentos.
 - Fluxos críticos de negócio usam callables autenticadas para validação transacional.
 - Navegação no app é role-based com redireção por destino autenticado.
 - Shortcut de definições (ícone engrenagem) aparece apenas no landing autenticado por papel:

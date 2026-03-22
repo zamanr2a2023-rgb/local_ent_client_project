@@ -37,3 +37,4 @@
 - `docs/adr/0035-app-observability-and-safe-admin-bootstrap.md` - Analytics + Crashlytics via serviços injetados e bootstrap seguro de admin sem reset destrutivo.
 - `docs/adr/0036-package-bookings-over-shared-reservation-core.md` - Packages pré-pagos com booking comercial separado, reservas autoritativas reutilizadas e ativação por Cloud Tasks.
 - `docs/adr/0037-source-aware-internal-staff-reservations.md` - Reservas one-off geridas internamente com contrato source-aware partilhado entre `internal_staff` e `package`.
+- `docs/adr/0038-backend-operational-monitoring-from-rtdb-and-bounded-firestore-evidence.md` - Monitorização operacional backend-authored com RTDB como fonte high-frequency e evidência Firestore limitada.

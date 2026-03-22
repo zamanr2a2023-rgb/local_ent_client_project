@@ -10,6 +10,11 @@
 
 ## Capacidades administrativas
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
+- Gestão de incidentes operacionais:
+  - lista/detalhe leve para `admin` e `manager` com acesso operacional;
+  - revisão com `acknowledge`, `dismiss`, `confirm` e `approve_exception`;
+  - aprovação preventiva de reposicionamento com motivo e expiração obrigatórios;
+  - sem dashboard analítico pesado nem settings screen nesta fase.
 - Gestão de reservas operacionais one-off:
   - workspace partilhado por `admin` e `manager`;
   - lista de reservas futuras `internal_staff`;
@@ -227,12 +232,14 @@
 ## Regras de autorização
 - `admin`: permissões totais de administração.
 - `manager`: subconjunto operacional (suporte e operações de terreno).
+- `manager` pode ler incidentes operacionais apenas com `vt + vd`.
+- `manager` pode rever incidentes/aprovar reposicionamento apenas com `ts`.
 - `manager` só acede a reservas operacionais quando tem as permissões `vt + vd + vc`.
 - `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
 - Enforcement em três camadas para manager:
-  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`, `tp`).
+  - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`, `tp`, `ts` quando a ação é mutação operacional).
   - Firestore Rules: gates explícitos `managerCan*` por coleção/ação.
-  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`) e nas ações de gestão de catálogo quando aplicável.
+  - Callables: verificação de claims em operações sensíveis (`cs`, `rp`, revisão de incidentes operacionais) e nas ações de gestão de catálogo quando aplicável.
 - Query safety (“rules are not filters”):
   - no modo manager, consultas de utilizadores evitam query mista insegura;
   - `vc=false`: query apenas `role == driver`;

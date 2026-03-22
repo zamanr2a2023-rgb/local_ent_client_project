@@ -17,11 +17,13 @@
    - viagem ativa em background vivo: keepalive económico (`45s`) com o mesmo stream de dispositivo já armado e threshold de movimento `50m`.
 3. App atualiza `driverStatus.lastSeenAt` no Firestore com limitação de frequência (máximo 1 escrita por `120s` por motorista) para controlo de custos.
 4. Cliente consome localização do motorista durante viagem ativa.
-5. Backend usa localização/presença para atribuição e monitorização de heartbeat.
+5. Backend usa localização/presença para atribuição, monitorização de heartbeat e avaliação de monitorização operacional.
 6. A atribuição backend aplica pesquisa por raios progressivos (`12km` → `24km` → `40km` → `60km` → `80km` → `100km`) e seleciona o melhor candidato dentro do primeiro raio com elegíveis.
+7. O trigger backend de monitorização operacional consome o RTDB como fonte high-frequency, atualiza `driverOperationalStates/{driverId}` e persiste apenas replay limitado + métricas agregadas, sem arquivo bruto always-on em Firestore.
 
 ## Invariantes de negócio
 - Tracking ativo apenas em contexto operacional válido.
+- O RTDB continua a ser a única fonte high-frequency de localização do motorista; o Firestore guarda apenas evidência limitada e agregados para auditoria operacional.
 - Tracking em background vivo é permitido apenas durante viagem operacional do motorista nos estados `driverAccepted`, `driverEnRoute`, `driverArrived`, `inTrip`, `arrivedDestination` e `extensionWindow`.
 - Sem permissão `Always`, a app não promete tracking em background e mostra gate explícita no dashboard/ecrã de viagem do motorista.
 - Localização stale pode excluir motorista de atribuições automáticas.
@@ -58,6 +60,7 @@
 
 ## Fora de escopo
 - Replaying histórico avançado de trajetos para analytics.
+- Arquivo telemático bruto e permanente por motorista para monitorização operacional.
 - Navegação turn-by-turn nativa no domínio de tracking.
 
 ## Desvios do baseline MVP
@@ -72,5 +75,6 @@
 - `lib/features/driver/data/repositories/driver_presence_store_impl.dart`
 - `functions/src/trips/buildTripsFunctions.ts` (despacho por localização RTDB)
 - `functions/src/drivers/buildDriversFunctions.ts` (monitorização heartbeat/sync público)
+- `functions/src/operations/buildOperationalMonitoringFunctions.ts`
 - `functions/src/index.ts` (composition root/export surface)
 - `docs/adr/0016-firestore-strict-read-validation.md`
