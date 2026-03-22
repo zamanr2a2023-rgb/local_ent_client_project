@@ -14,11 +14,6 @@ import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/client/presentation/screens/client_dashboard_screen.dart';
-import '../features/client/presentation/screens/client_reservation_destination_screen.dart';
-import '../features/client/presentation/screens/client_reservation_form_screen.dart';
-import '../features/client/presentation/screens/client_reservation_pickup_screen.dart';
-import '../features/client/presentation/screens/client_reservation_transport_screen.dart';
-import '../features/client/presentation/screens/client_reservations_screen.dart';
 import '../features/client/presentation/screens/client_trip_destination_screen.dart';
 import '../features/client/presentation/screens/client_trip_detail_screen.dart';
 import '../features/client/presentation/screens/client_trip_current_screen.dart';
@@ -45,6 +40,8 @@ import '../features/admin/presentation/screens/admin_events_screen.dart';
 import '../features/admin/presentation/screens/admin_fleet_screen.dart';
 import '../features/admin/presentation/screens/admin_home_shell.dart';
 import '../features/admin/presentation/screens/admin_manager_permissions_screen.dart';
+import '../features/admin/presentation/screens/operational_reservation_form_screen.dart';
+import '../features/admin/presentation/screens/operational_reservations_screen.dart';
 import '../features/admin/presentation/screens/admin_reports_screen.dart';
 import '../features/admin/presentation/screens/admin_support_settings_screen.dart';
 import '../features/admin/presentation/screens/admin_tariffs_screen.dart';
@@ -250,17 +247,6 @@ class LocalTransportApp extends ConsumerWidget {
         ),
         AppRoutes.clientDashboard: (_) => const ClientDashboardScreen(),
         AppRoutes.clientTripPackages: (_) => const ClientTripPackagesScreen(),
-        AppRoutes.clientReservations: (_) => const ClientReservationsScreen(),
-        AppRoutes.clientReservationsNew: (_) =>
-            const ClientReservationFormScreen(),
-        AppRoutes.clientReservationsEdit: (_) =>
-            const ClientReservationFormScreen(),
-        AppRoutes.clientReservationsPickup: (_) =>
-            const ClientReservationPickupScreen(),
-        AppRoutes.clientReservationsDestination: (_) =>
-            const ClientReservationDestinationScreen(),
-        AppRoutes.clientReservationsTransport: (_) =>
-            const ClientReservationTransportScreen(),
         AppRoutes.clientTrips: (_) => const ClientTripsScreen(),
         AppRoutes.clientTripCurrent: (_) => const ClientTripCurrentScreen(),
         AppRoutes.clientTripDestination: (_) =>
@@ -334,9 +320,43 @@ class LocalTransportApp extends ConsumerWidget {
             child: SupportRequestsScreen(),
           ),
         ),
+        AppRoutes.opsReservations: (_) => const _OperationalReservationsGuard(
+          child: OperationalReservationsScreen(),
+        ),
+        AppRoutes.opsReservationsNew: (_) =>
+            const _OperationalReservationsGuard(
+              child: OperationalReservationFormScreen(),
+            ),
+        AppRoutes.opsReservationsEdit: (_) =>
+            const _OperationalReservationsGuard(
+              child: OperationalReservationFormScreen(),
+            ),
         AppRoutes.settings: (_) => const SettingsScreen(),
         AppRoutes.roleRouter: (_) => const RoleBasedHomeShell(),
       },
+    );
+  }
+}
+
+class _OperationalReservationsGuard extends StatelessWidget {
+  const _OperationalReservationsGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RoleRouteGuard(
+      allowedRoles: const {ProfileRole.admin, ProfileRole.manager},
+      child: ManagerPermissionRouteGuard(
+        permission: ManagerPermission.viewTrips,
+        child: ManagerPermissionRouteGuard(
+          permission: ManagerPermission.viewDrivers,
+          child: ManagerPermissionRouteGuard(
+            permission: ManagerPermission.viewClients,
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

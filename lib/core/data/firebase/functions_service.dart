@@ -7,9 +7,6 @@ class FunctionsService {
   final FirebaseFunctions _functions;
   static const Map<String, String> _callableRegions = {
     'requestTrip': 'europe-southwest1',
-    'createRecurringReservationSeries': 'europe-southwest1',
-    'updateRecurringReservationSeries': 'europe-southwest1',
-    'cancelRecurringReservationSeries': 'europe-southwest1',
     'adminDeleteUser': 'europe-southwest1',
     'setManagerPermissions': 'europe-southwest1',
     'updateTransportType': 'europe-southwest1',

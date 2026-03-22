@@ -4,12 +4,13 @@ import '../firestore_validation_result.dart';
 import '../firestore_write_action.dart';
 
 class ReservationValidator implements FirestoreCollectionValidator {
-  static const _minReminderOffsetMinutes = 1;
-  static const _maxReminderOffsetWriteMinutes = 60;
-  static const _maxReminderOffsetsPerReservation = 5;
-
   @override
   String get collectionKey => 'reservations';
+
+  static const _allowedSources = <String>{
+    'internal_staff',
+    'package',
+  };
 
   static const _allowedStatuses = <String>{
     'scheduled',
@@ -30,50 +31,8 @@ class ReservationValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.read,
     );
-    builder.requireString(data, 'clientId');
-    builder.requireTimestamp(data, 'scheduledAt');
-    builder.requireString(data, 'status');
-    builder.requireMap(data, 'pickup');
-    builder.requireMap(data, 'destination');
-    builder.requireMap(data, 'transportType');
-    builder.requireTimestamp(data, 'createdAt');
-    builder.requireTimestamp(data, 'updatedAt');
-    _validateStatus(builder, data, isWrite: true);
-    builder.optionalString(data, 'scheduledDayKey');
-    builder.optionalInt(data, 'scheduledMinutesLocal');
-    builder.optionalString(data, 'assignedDriverId');
-    builder.optionalString(data, 'tripId');
-    builder.optionalBool(data, 'isRecurring');
-    builder.optionalString(data, 'recurrenceSeriesId');
-    builder.optionalString(data, 'recurrenceName');
-    builder.optionalString(data, 'occurrenceKey');
-    builder.optionalString(data, 'recurrenceTimeZone');
-    builder.optionalString(data, 'localDateKey');
-    builder.optionalString(data, 'localTime');
-    _validateIntList(builder, data, 'recurrenceDaysOfWeek');
-    builder.optionalString(data, 'recurrenceStartDateLocal');
-    builder.optionalString(data, 'recurrenceEndDateLocal');
-    _validateReminderOffsets(
-      builder,
-      data,
-      shouldUseCriticalIssues: false,
-      isWrite: false,
-    );
-    builder.optionalBool(data, 'notifyAtStart');
-    builder.optionalTimestamp(data, 'nextReminderAt');
-    builder.optionalString(data, 'nextReminderStage');
-    builder.optionalInt(data, 'nextReminderOffsetMinutes');
-    builder.optionalMap(data, 'reminderSentAtByOffsetMinutes');
-    builder.optionalTimestamp(data, 'startReminderSentAt');
-    _validateReminderClaim(builder, data, 'reminderClaim');
-    builder.optionalTimestamp(data, 'lastReminderFailureAt');
-    builder.optionalString(data, 'lastReminderFailureCode');
-    builder.optionalTimestamp(data, 'activatedAt');
-    builder.optionalTimestamp(data, 'failedAt');
-    builder.optionalString(data, 'failureReason');
-    _validateLocation(builder, data, 'pickup', requireFields: true);
-    _validateLocation(builder, data, 'destination', requireFields: true);
-    _validateTransportType(builder, data, 'transportType', requireFields: true);
+    _validateCommonFields(builder, data, requireFields: true);
+    _validateSourceSpecificFields(builder, data, isWrite: false);
     return builder.build();
   }
 
@@ -88,113 +47,117 @@ class ReservationValidator implements FirestoreCollectionValidator {
       collectionKey: collectionKey,
       mode: FirestoreValidationMode.write,
     );
-    if (action == FirestoreWriteAction.create) {
-      builder.requireString(data, 'clientId');
-      builder.requireTimestamp(data, 'scheduledAt');
-      builder.requireString(data, 'status');
-      builder.requireMap(data, 'pickup');
-      builder.requireMap(data, 'destination');
-      builder.requireMap(data, 'transportType');
-      builder.requireTimestamp(data, 'createdAt');
-      builder.requireTimestamp(data, 'updatedAt');
-    }
-    _validateStatus(builder, data, isWrite: true);
-    builder.optionalString(data, 'scheduledDayKey');
-    builder.optionalInt(data, 'scheduledMinutesLocal');
-    builder.optionalString(data, 'assignedDriverId');
-    builder.optionalString(data, 'tripId');
-    builder.optionalBool(data, 'isRecurring');
-    builder.optionalString(data, 'recurrenceSeriesId');
-    builder.optionalString(data, 'recurrenceName');
-    builder.optionalString(data, 'occurrenceKey');
-    builder.optionalString(data, 'recurrenceTimeZone');
-    builder.optionalString(data, 'localDateKey');
-    builder.optionalString(data, 'localTime');
-    _validateIntList(builder, data, 'recurrenceDaysOfWeek');
-    builder.optionalString(data, 'recurrenceStartDateLocal');
-    builder.optionalString(data, 'recurrenceEndDateLocal');
-    _validateReminderOffsets(
+    _validateCommonFields(
       builder,
       data,
-      shouldUseCriticalIssues: true,
-      isWrite: true,
+      requireFields: action == FirestoreWriteAction.create,
     );
-    builder.optionalBool(data, 'notifyAtStart');
-    builder.optionalTimestamp(data, 'nextReminderAt');
-    builder.optionalString(data, 'nextReminderStage');
-    builder.optionalInt(data, 'nextReminderOffsetMinutes');
-    builder.optionalMap(data, 'reminderSentAtByOffsetMinutes');
-    builder.optionalTimestamp(data, 'startReminderSentAt');
-    _validateReminderClaim(builder, data, 'reminderClaim');
-    builder.optionalTimestamp(data, 'lastReminderFailureAt');
-    builder.optionalString(data, 'lastReminderFailureCode');
-    builder.optionalTimestamp(data, 'activatedAt');
-    builder.optionalTimestamp(data, 'failedAt');
-    builder.optionalString(data, 'failureReason');
-    final requireFields = action == FirestoreWriteAction.create;
-    _validateLocation(builder, data, 'pickup', requireFields: requireFields);
-    _validateLocation(
-      builder,
-      data,
-      'destination',
-      requireFields: requireFields,
-    );
-    _validateTransportType(
-      builder,
-      data,
-      'transportType',
-      requireFields: requireFields,
-    );
-    builder.optionalTimestamp(data, 'createdAt');
-    builder.optionalTimestamp(data, 'updatedAt');
+    _validateSourceSpecificFields(builder, data, isWrite: true);
     return builder.build();
   }
 
-  void _validateStatus(
+  void _validateCommonFields(
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
-    required bool isWrite,
+    required bool requireFields,
   }) {
+    if (requireFields) {
+      builder.requireString(data, 'source');
+      builder.requireNonEmptyString(data, 'clientId');
+      builder.requireNonEmptyString(data, 'assignedDriverId');
+      builder.requireNonEmptyString(data, 'scheduledDayKey');
+      builder.requireInt(data, 'scheduledMinutesLocal');
+      builder.requireTimestamp(data, 'scheduledAt');
+      builder.requireString(data, 'status');
+    } else {
+      builder.optionalString(data, 'source');
+      builder.optionalString(data, 'clientId');
+      builder.optionalString(data, 'assignedDriverId');
+      builder.optionalString(data, 'scheduledDayKey');
+      builder.optionalInt(data, 'scheduledMinutesLocal');
+      builder.optionalTimestamp(data, 'scheduledAt');
+      builder.optionalString(data, 'status');
+    }
+
+    final source = data['source'];
     final status = data['status'];
-    if (status == null) {
-      if (isWrite) {
-        builder.critical('status em falta.');
-      }
-      return;
+
+    if (source is String && !_allowedSources.contains(source)) {
+      _reportIssue(
+        builder,
+        'source inválido: $source.',
+        isWrite: requireFields,
+      );
     }
-    if (status is! String) {
-      if (isWrite) {
-        builder.critical('status deve ser string.');
-      } else {
-        builder.warn('status deve ser string.');
+    if (status is String) {
+      if (requireFields && status != status.toLowerCase()) {
+        builder.critical('status deve estar em minúsculas.');
+      } else if (!_allowedStatuses.contains(status.toLowerCase())) {
+        _reportIssue(
+          builder,
+          'status inválido: $status.',
+          isWrite: requireFields,
+        );
       }
-      return;
     }
-    if (isWrite && status != status.toLowerCase()) {
-      builder.critical('status deve estar em minúsculas.');
-      return;
+
+    builder.optionalString(data, 'tripId');
+    builder.optionalString(data, 'createdByUserId');
+    builder.optionalString(data, 'createdByRole');
+    builder.optionalString(data, 'vehicleId');
+    builder.optionalString(data, 'packageId');
+    builder.optionalString(data, 'packageBookingId');
+    builder.optionalString(data, 'packageLegType');
+    builder.optionalTimestamp(data, 'activatedAt');
+    builder.optionalTimestamp(data, 'failedAt');
+    builder.optionalString(data, 'failureReason');
+
+    final pickup = requireFields
+        ? builder.requireMap(data, 'pickup')
+        : builder.optionalMap(data, 'pickup');
+    final destination = requireFields
+        ? builder.requireMap(data, 'destination')
+        : builder.optionalMap(data, 'destination');
+    final transportType = requireFields
+        ? builder.requireMap(data, 'transportType')
+        : builder.optionalMap(data, 'transportType');
+
+    if (requireFields) {
+      builder.requireTimestamp(data, 'createdAt');
+      builder.requireTimestamp(data, 'updatedAt');
+    } else {
+      builder.optionalTimestamp(data, 'createdAt');
+      builder.optionalTimestamp(data, 'updatedAt');
     }
-    if (!_allowedStatuses.contains(status.toLowerCase())) {
-      if (isWrite) {
-        builder.critical('status inválido: $status.');
-      } else {
-        builder.warn('status inválido: $status.');
-      }
+
+    if (pickup != null) {
+      _validateLocation(
+        builder,
+        pickup,
+        requireFields: requireFields,
+      );
+    }
+    if (destination != null) {
+      _validateLocation(
+        builder,
+        destination,
+        requireFields: requireFields,
+      );
+    }
+    if (transportType != null) {
+      _validateTransportType(
+        builder,
+        transportType,
+        requireFields: requireFields,
+      );
     }
   }
 
   void _validateLocation(
     FirestoreValidationBuilder builder,
-    Map<String, dynamic> data,
-    String key, {
-    bool requireFields = false,
+    Map<String, dynamic> location, {
+    required bool requireFields,
   }) {
-    final location = requireFields
-        ? builder.requireMap(data, key)
-        : builder.optionalMap(data, key);
-    if (location == null) {
-      return;
-    }
     if (requireFields) {
       builder.requireNum(location, 'latitude');
       builder.requireNum(location, 'longitude');
@@ -208,16 +171,9 @@ class ReservationValidator implements FirestoreCollectionValidator {
 
   void _validateTransportType(
     FirestoreValidationBuilder builder,
-    Map<String, dynamic> data,
-    String key, {
-    bool requireFields = false,
+    Map<String, dynamic> transportType, {
+    required bool requireFields,
   }) {
-    final transportType = requireFields
-        ? builder.requireMap(data, key)
-        : builder.optionalMap(data, key);
-    if (transportType == null) {
-      return;
-    }
     if (requireFields) {
       builder.requireNonEmptyString(transportType, 'id');
       builder.requireNonEmptyString(transportType, 'name');
@@ -227,111 +183,89 @@ class ReservationValidator implements FirestoreCollectionValidator {
     builder.optionalString(transportType, 'name');
   }
 
-  void _validateIntList(
-    FirestoreValidationBuilder builder,
-    Map<String, dynamic> data,
-    String key,
-  ) {
-    final list = builder.optionalList(data, key);
-    if (list == null) {
-      return;
-    }
-    for (final item in list) {
-      if (item is! int) {
-        builder.warn('$key deve conter apenas inteiros.');
-        return;
-      }
-    }
-  }
-
-  void _validateReminderClaim(
-    FirestoreValidationBuilder builder,
-    Map<String, dynamic> data,
-    String key,
-  ) {
-    final claim = builder.optionalMap(data, key);
-    if (claim == null) {
-      return;
-    }
-    builder.optionalString(claim, 'claimId');
-    builder.optionalTimestamp(claim, 'claimedAt');
-    builder.optionalTimestamp(claim, 'leaseExpiresAt');
-  }
-
-  void _validateReminderOffsets(
+  void _validateSourceSpecificFields(
     FirestoreValidationBuilder builder,
     Map<String, dynamic> data, {
-    required bool shouldUseCriticalIssues,
     required bool isWrite,
   }) {
-    final list = builder.optionalList(data, 'reminderOffsetsMinutes');
-    if (list == null) {
+    final source = data['source'];
+    if (source is! String) {
       return;
     }
-    if (list.isEmpty) {
-      _reportIssue(
-        builder,
-        'reminderOffsetsMinutes não pode estar vazio.',
-        shouldUseCriticalIssues: shouldUseCriticalIssues,
-      );
-      return;
-    }
-    if (list.length > _maxReminderOffsetsPerReservation) {
-      _reportIssue(
-        builder,
-        'reminderOffsetsMinutes excede o máximo de $_maxReminderOffsetsPerReservation.',
-        shouldUseCriticalIssues: shouldUseCriticalIssues,
-      );
-    }
-
-    final uniqueOffsets = <int>{};
-    for (final item in list) {
-      if (item is! int) {
-        _reportIssue(
+    switch (source) {
+      case 'internal_staff':
+        _requireStringField(
           builder,
-          'reminderOffsetsMinutes deve conter apenas inteiros.',
-          shouldUseCriticalIssues: shouldUseCriticalIssues,
+          data,
+          'createdByUserId',
+          isWrite: isWrite,
+          source: source,
+        );
+        _requireStringField(
+          builder,
+          data,
+          'createdByRole',
+          isWrite: isWrite,
+          source: source,
         );
         return;
-      }
-      if (item < _minReminderOffsetMinutes) {
-        _reportIssue(
+      case 'package':
+        _requireStringField(
           builder,
-          'reminderOffsetsMinutes deve conter valores >= $_minReminderOffsetMinutes.',
-          shouldUseCriticalIssues: shouldUseCriticalIssues,
+          data,
+          'vehicleId',
+          isWrite: isWrite,
+          source: source,
         );
-      }
-      if (isWrite && item > _maxReminderOffsetWriteMinutes) {
-        _reportIssue(
+        _requireStringField(
           builder,
-          'reminderOffsetsMinutes deve conter valores <= $_maxReminderOffsetWriteMinutes em escrita.',
-          shouldUseCriticalIssues: shouldUseCriticalIssues,
+          data,
+          'packageId',
+          isWrite: isWrite,
+          source: source,
         );
-      }
-      if (!isWrite && item > _maxReminderOffsetWriteMinutes) {
-        _reportIssue(
+        _requireStringField(
           builder,
-          'reminderOffsetsMinutes contém valor fora da política atual (> $_maxReminderOffsetWriteMinutes).',
-          shouldUseCriticalIssues: shouldUseCriticalIssues,
+          data,
+          'packageBookingId',
+          isWrite: isWrite,
+          source: source,
         );
-      }
-      uniqueOffsets.add(item);
+        _requireStringField(
+          builder,
+          data,
+          'packageLegType',
+          isWrite: isWrite,
+          source: source,
+        );
+        return;
     }
-    if (uniqueOffsets.length != list.length) {
-      _reportIssue(
-        builder,
-        'reminderOffsetsMinutes não pode conter valores repetidos.',
-        shouldUseCriticalIssues: shouldUseCriticalIssues,
-      );
+  }
+
+  void _requireStringField(
+    FirestoreValidationBuilder builder,
+    Map<String, dynamic> data,
+    String key, {
+    required bool isWrite,
+    required String source,
+  }) {
+    final value = data[key];
+    if (value is String && value.trim().isNotEmpty) {
+      return;
     }
+    _reportIssue(
+      builder,
+      '$key em falta para source=$source.',
+      isWrite: isWrite,
+    );
   }
 
   void _reportIssue(
     FirestoreValidationBuilder builder,
     String message, {
-    required bool shouldUseCriticalIssues,
+    required bool isWrite,
   }) {
-    if (shouldUseCriticalIssues) {
+    if (isWrite) {
       builder.critical(message);
       return;
     }

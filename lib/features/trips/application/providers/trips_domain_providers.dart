@@ -73,6 +73,7 @@ import '../../domain/usecases/start_trip.dart';
 import '../../domain/usecases/submit_trip_rating.dart';
 import '../../domain/usecases/transition_trip_state.dart';
 import '../../domain/usecases/update_trip_support.dart';
+import '../../domain/usecases/validate_reservation_assignment.dart';
 import '../../domain/usecases/watch_active_trip_for_client.dart';
 import '../../domain/usecases/watch_active_trip_for_driver.dart';
 import '../../domain/usecases/watch_active_post_charge_extension_for_client.dart';
@@ -306,6 +307,13 @@ final checkDriverAvailabilityProvider = Provider<CheckDriverAvailability>((
 ) {
   return CheckDriverAvailability(ref.watch(tripAssignmentRepositoryProvider));
 });
+
+final validateReservationAssignmentProvider =
+    Provider<ValidateReservationAssignment>((ref) {
+      return ValidateReservationAssignment(
+        ref.watch(tripAssignmentRepositoryProvider),
+      );
+    });
 
 final isActiveTripStateProvider = Provider<IsActiveTripState>((ref) {
   return IsActiveTripState(ref.watch(deriveTripPhaseProvider));

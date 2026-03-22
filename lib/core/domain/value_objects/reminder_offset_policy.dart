@@ -7,7 +7,6 @@ class ReminderOffsetPolicy {
   static const int maxOffsetsPerEntity = 5;
 
   static const int defaultEventOffsetMinutes = 15;
-  static const int defaultRecurringReservationOffsetMinutes = 30;
 
   static bool isWriteOffsetAllowed(int value) {
     return value >= minMinutes && value <= maxWriteMinutes;

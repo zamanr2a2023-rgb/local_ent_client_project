@@ -36,3 +36,4 @@
 - `docs/adr/0034-firebase-project-split-and-android-distribution.md` - Split `dev|prod` por projeto Firebase no Android, assinatura `release` real e distribuição via Firebase App Distribution.
 - `docs/adr/0035-app-observability-and-safe-admin-bootstrap.md` - Analytics + Crashlytics via serviços injetados e bootstrap seguro de admin sem reset destrutivo.
 - `docs/adr/0036-package-bookings-over-shared-reservation-core.md` - Packages pré-pagos com booking comercial separado, reservas autoritativas reutilizadas e ativação por Cloud Tasks.
+- `docs/adr/0037-source-aware-internal-staff-reservations.md` - Reservas one-off geridas internamente com contrato source-aware partilhado entre `internal_staff` e `package`.

@@ -140,11 +140,6 @@ class _NotificationBannerListenerState
           title: l10n.notificationClientTripCompletedTitle,
           message: l10n.notificationClientTripCompletedBody,
         );
-      case NotificationEventType.clientReservationReminder:
-        return NotificationBannerContent(
-          title: event.title ?? l10n.notificationClientReservationReminderTitle,
-          message: event.body ?? _resolveReservationReminderBody(l10n, event),
-        );
       case NotificationEventType.unknown:
         if (event.hasFallbackContent) {
           return NotificationBannerContent(
@@ -175,33 +170,6 @@ class _NotificationBannerListenerState
         reason == 'nearby_drivers_reserved_in_batch' ||
         reason == 'no_assignable_driver_vehicle_candidate' ||
         reason == 'no_remaining_available_drivers';
-  }
-
-  String _resolveReservationReminderBody(
-    AppLocalizations l10n,
-    NotificationEvent event,
-  ) {
-    final seriesName = event.data['seriesName']?.trim();
-    final safeSeriesName = (seriesName == null || seriesName.isEmpty)
-        ? 'agendada'
-        : seriesName;
-    final stage = event.data['stage']?.trim().toLowerCase();
-    if (stage == 'start') {
-      return l10n.notificationClientReservationReminderStartBody(
-        safeSeriesName,
-      );
-    }
-    final offsetRaw = event.data['offsetMinutes'];
-    final offset = int.tryParse(offsetRaw ?? '');
-    if (offset != null && offset > 0) {
-      return l10n.notificationClientReservationReminderBeforeBody(
-        safeSeriesName,
-        offset,
-      );
-    }
-    return l10n.notificationClientReservationReminderGenericBody(
-      safeSeriesName,
-    );
   }
 }
 

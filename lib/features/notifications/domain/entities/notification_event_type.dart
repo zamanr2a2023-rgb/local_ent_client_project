@@ -5,6 +5,5 @@ enum NotificationEventType {
   clientDriverArrived,
   clientTripUnfulfilled,
   clientTripCompletedCharged,
-  clientReservationReminder,
   unknown,
 }

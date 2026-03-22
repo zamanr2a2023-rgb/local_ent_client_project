@@ -38,6 +38,12 @@ class AdminHomeShell extends ConsumerWidget {
         icon: Icons.support_agent_outlined,
       ),
       _AdminModuleItem(
+        title: l10n.operationalReservationsTitle,
+        description: l10n.operationalReservationsDescription,
+        routeName: AppRoutes.opsReservations,
+        icon: Icons.calendar_month_outlined,
+      ),
+      _AdminModuleItem(
         title: l10n.adminSupportSettingsTitle,
         description: l10n.adminSupportSettingsDescription,
         routeName: AppRoutes.adminSupportSettings,

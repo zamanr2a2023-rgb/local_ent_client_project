@@ -14,22 +14,23 @@
   Conteúdo criado por utilizadores, administradores ou vindo já persistido no backend é apresentado como foi guardado e não é traduzido automaticamente.
 
 ## Matriz de papéis e permissões
-- `client`: pedir viagem, gerir reservas, acompanhar viagem, consultar saldo e histórico.
+- `client`: pedir viagem, acompanhar viagem, consultar saldo, pacotes e histórico.
   Pode submeter avaliação de viagem concluída (write restrito de `rating` em `trips/{tripId}`).
   No dashboard, a saudação no topo é personalizada com o nome do cliente (`Olá, {nome}`).
   O dashboard do cliente expõe dois atalhos primários em largura total:
-  `Minhas viagens` e `Reservar viagem`.
+  `Minhas viagens` e `Pedir viagem`.
   O dashboard também expõe a entrada secundária `Pacotes`, onde o cliente pode navegar o catálogo, confirmar pacotes e consultar os próprios bookings.
   No detalhe da viagem, quando existe recibo pago, a UI expõe `Recibo` com ação `Exportar PDF`; não expõe `Cobrança` nem `Detalhes técnicos`.
 - `driver`: gerir disponibilidade, aceitar/recusar viagens, executar estados operacionais.
   Pode persistir `meteringSnapshot` via write direto em `trips/{tripId}` apenas quando é o motorista atribuído e sem alterar outros campos.
   No dashboard, o atalho `Eventos do dia` mostra badge vermelha sem número quando há eventos/reservas pendentes de hoje com horário `>= agora`.
   No detalhe da viagem, a UI não expõe `Detalhes técnicos`.
-- `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, relatórios operacionais filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
+- `manager`: operações administrativas restritas (especialmente suporte, operações de frota/driver, reservas operacionais, relatórios filtráveis e receção de alertas de `NO_DRIVERS_AVAILABLE`).
   Também pode consultar e resolver pedidos de recuperação de password via `supportRequests` sem leitura global da coleção `users`.
   Pode gerir `tripPackages` apenas quando a claim de permissões incluir `tp`.
+  Pode gerir reservas `internal_staff` apenas quando a claim incluir em simultâneo `vt`, `vd` e `vc`.
   No detalhe operacional da viagem, a UI mantém `Detalhes técnicos`.
-- `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria e relatórios.
+- `admin`: gestão completa de utilizadores, pricing, frota, saldos, auditoria, relatórios e reservas operacionais.
   Na lista de motoristas partilhada com o `manager`, a identidade apresentada é human-friendly
   (nome/contacto/matrícula), com IDs completos apenas em contexto técnico explícito.
 

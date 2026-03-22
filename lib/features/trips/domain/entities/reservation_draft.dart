@@ -1,6 +1,5 @@
 import 'trip_location.dart';
 import 'trip_transport_type.dart';
-import 'reservation_recurring_series_draft.dart';
 
 class ReservationDraft {
   const ReservationDraft({
@@ -8,33 +7,31 @@ class ReservationDraft {
     this.pickup,
     this.destination,
     this.transportType,
-    this.recurringSeries,
+    this.assignedDriverId,
   });
 
   final DateTime scheduledAt;
   final TripLocation? pickup;
   final TripLocation? destination;
   final TripTransportType? transportType;
-  final ReservationRecurringSeriesDraft? recurringSeries;
+  final String? assignedDriverId;
 
   ReservationDraft copyWith({
     DateTime? scheduledAt,
     TripLocation? pickup,
     TripLocation? destination,
     TripTransportType? transportType,
-    ReservationRecurringSeriesDraft? recurringSeries,
-    bool clearRecurringSeries = false,
+    String? assignedDriverId,
+    bool clearAssignedDriverId = false,
   }) {
     return ReservationDraft(
       scheduledAt: scheduledAt ?? this.scheduledAt,
       pickup: pickup ?? this.pickup,
       destination: destination ?? this.destination,
       transportType: transportType ?? this.transportType,
-      recurringSeries: clearRecurringSeries
+      assignedDriverId: clearAssignedDriverId
           ? null
-          : recurringSeries ?? this.recurringSeries,
+          : assignedDriverId ?? this.assignedDriverId,
     );
   }
-
-  bool get isRecurring => recurringSeries != null;
 }

@@ -270,7 +270,6 @@ class ClientDashboardScreen extends ConsumerWidget {
 
                     _QuickActions(
                       tripsLabel: l10n.clientDashboardTripsCta,
-                      reservationsLabel: l10n.clientDashboardScheduleTitle,
                       tripPackagesLabel: l10n.clientDashboardTripPackagesTitle,
                       onTrips: () {
                         developer.log(
@@ -278,15 +277,6 @@ class ClientDashboardScreen extends ConsumerWidget {
                           name: 'ClientDashboardScreen',
                         );
                         Navigator.of(context).pushNamed(AppRoutes.clientTrips);
-                      },
-                      onReservations: () {
-                        developer.log(
-                          'Aceder ao formulário de nova reserva.',
-                          name: 'ClientDashboardScreen',
-                        );
-                        Navigator.of(
-                          context,
-                        ).pushNamed(AppRoutes.clientReservationsNew);
                       },
                       onTripPackages: () {
                         Navigator.of(
@@ -1275,18 +1265,14 @@ class _DebtWarningCard extends StatelessWidget {
 class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.tripsLabel,
-    required this.reservationsLabel,
     required this.tripPackagesLabel,
     required this.onTrips,
-    required this.onReservations,
     required this.onTripPackages,
   });
 
   final String tripsLabel;
-  final String reservationsLabel;
   final String tripPackagesLabel;
   final VoidCallback onTrips;
-  final VoidCallback onReservations;
   final VoidCallback onTripPackages;
 
   @override
@@ -1297,12 +1283,6 @@ class _QuickActions extends StatelessWidget {
           icon: Icons.history,
           title: tripsLabel,
           onTap: onTrips,
-        ),
-        const SizedBox(height: AppSpacing.s12),
-        _ActionCard(
-          icon: Icons.event_outlined,
-          title: reservationsLabel,
-          onTap: onReservations,
         ),
         const SizedBox(height: AppSpacing.s12),
         _ActionCard(

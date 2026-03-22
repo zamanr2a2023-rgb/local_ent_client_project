@@ -10,6 +10,12 @@
 
 ## Capacidades administrativas
 - Gestão de utilizadores (`admin` completo; `manager` restrito a operação).
+- Gestão de reservas operacionais one-off:
+  - workspace partilhado por `admin` e `manager`;
+  - lista de reservas futuras `internal_staff`;
+  - criação com cliente, motorista, data/hora, recolha, destino e tipo de transporte;
+  - cancelamento e edição simples de reservas `internal_staff`;
+  - `package` continua fora deste workspace e mantém gestão backend-only.
 - Gestão de frota e associação motorista-viatura.
   - picker de atribuição apresenta thumbnail da viatura (ou placeholder), matrícula, modelo e estado.
 - Gestão de pricing/tarifário e dias especiais.
@@ -221,6 +227,7 @@
 ## Regras de autorização
 - `admin`: permissões totais de administração.
 - `manager`: subconjunto operacional (suporte e operações de terreno).
+- `manager` só acede a reservas operacionais quando tem as permissões `vt + vd + vc`.
 - `manager` não recebe leitura global de `users`; visibilidade transversal de recuperação de password é exclusivamente via `supportRequests`.
 - Enforcement em três camadas para manager:
   - UI/rota: guards por permissão (`vt`, `vd`, `vr`, `va`, `vs`, `me`, `tp`).

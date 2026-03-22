@@ -16,14 +16,6 @@ class AppRoutes {
 
   static const String clientDashboard = '/client/dashboard';
   static const String clientTripPackages = '/client/trip-packages';
-  static const String clientReservations = '/client/reservations';
-  static const String clientReservationsNew = '/client/reservations/new';
-  static const String clientReservationsEdit = '/client/reservations/edit';
-  static const String clientReservationsPickup = '/client/reservations/pickup';
-  static const String clientReservationsDestination =
-      '/client/reservations/destination';
-  static const String clientReservationsTransport =
-      '/client/reservations/transport';
 
   static const String clientTrips = '/client/trips';
   static const String clientTripCurrent = '/client/trip/current';
@@ -55,6 +47,9 @@ class AppRoutes {
   static const String settings = '/settings';
   static const String adminSupportSettings = '/admin/support-settings';
   static const String supportRequests = '/ops/support-requests';
+  static const String opsReservations = '/ops/reservations';
+  static const String opsReservationsNew = '/ops/reservations/new';
+  static const String opsReservationsEdit = '/ops/reservations/edit';
   static const String roleRouter = '/role-router';
 
   static const String _clientTripDetailPrefix = '/client/trips/';

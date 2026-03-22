@@ -4834,33 +4834,6 @@ abstract class AppLocalizations {
   /// **'A viagem foi concluída e o pagamento foi efetuado.'**
   String get notificationClientTripCompletedBody;
 
-  /// No description provided for @notificationClientReservationReminderTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Lembrete de reserva'**
-  String get notificationClientReservationReminderTitle;
-
-  /// No description provided for @notificationClientReservationReminderBeforeBody.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A reserva {seriesName} começa em {minutes} minutos.'**
-  String notificationClientReservationReminderBeforeBody(
-    Object seriesName,
-    int minutes,
-  );
-
-  /// No description provided for @notificationClientReservationReminderStartBody.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A reserva {seriesName} começa agora.'**
-  String notificationClientReservationReminderStartBody(Object seriesName);
-
-  /// No description provided for @notificationClientReservationReminderGenericBody.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A reserva {seriesName} está prestes a começar.'**
-  String notificationClientReservationReminderGenericBody(Object seriesName);
-
   /// No description provided for @notificationGenericTitle.
   ///
   /// In pt_PT, this message translates to:
@@ -7428,312 +7401,6 @@ abstract class AppLocalizations {
   /// **'Domingo'**
   String get weekdaySundayLong;
 
-  /// No description provided for @clientReservationsTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Reservas'**
-  String get clientReservationsTitle;
-
-  /// No description provided for @clientReservationsCreateAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Criar reserva'**
-  String get clientReservationsCreateAction;
-
-  /// No description provided for @clientReservationsMissingClientError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível obter o cliente autenticado.'**
-  String get clientReservationsMissingClientError;
-
-  /// No description provided for @clientReservationsAccessDeniedError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não tem permissões para ver as reservas. Contacte o suporte.'**
-  String get clientReservationsAccessDeniedError;
-
-  /// No description provided for @clientReservationsLoadError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível carregar as reservas.'**
-  String get clientReservationsLoadError;
-
-  /// No description provided for @clientReservationsCancelSeriesTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar série recorrente?'**
-  String get clientReservationsCancelSeriesTitle;
-
-  /// No description provided for @clientReservationsCancelSingleTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar reserva?'**
-  String get clientReservationsCancelSingleTitle;
-
-  /// No description provided for @clientReservationsCancelSeriesDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.'**
-  String get clientReservationsCancelSeriesDescription;
-
-  /// No description provided for @clientReservationsCancelSingleDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'A reserva será cancelada e ficará no histórico.'**
-  String get clientReservationsCancelSingleDescription;
-
-  /// No description provided for @clientReservationsKeepAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Manter'**
-  String get clientReservationsKeepAction;
-
-  /// No description provided for @clientReservationsCancelSeriesAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar série'**
-  String get clientReservationsCancelSeriesAction;
-
-  /// No description provided for @clientReservationsCancelReservationAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cancelar reserva'**
-  String get clientReservationsCancelReservationAction;
-
-  /// No description provided for @clientReservationsSeriesCancelled.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Série recorrente cancelada.'**
-  String get clientReservationsSeriesCancelled;
-
-  /// No description provided for @clientReservationsCancelled.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Reserva cancelada.'**
-  String get clientReservationsCancelled;
-
-  /// No description provided for @clientReservationsTransportLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Transporte'**
-  String get clientReservationsTransportLabel;
-
-  /// No description provided for @clientReservationsSeriesLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Série'**
-  String get clientReservationsSeriesLabel;
-
-  /// No description provided for @clientReservationsEmptyTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ainda não há reservas.'**
-  String get clientReservationsEmptyTitle;
-
-  /// No description provided for @clientReservationsEmptyDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Agenda uma viagem para planear o teu dia.'**
-  String get clientReservationsEmptyDescription;
-
-  /// No description provided for @clientReservationFormEditTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Editar reserva'**
-  String get clientReservationFormEditTitle;
-
-  /// No description provided for @clientReservationFormCreateTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Nova reserva'**
-  String get clientReservationFormCreateTitle;
-
-  /// No description provided for @clientReservationFormViewReservationsAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ver reservas'**
-  String get clientReservationFormViewReservationsAction;
-
-  /// No description provided for @clientReservationFormDetailsSection.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Detalhes'**
-  String get clientReservationFormDetailsSection;
-
-  /// No description provided for @clientReservationFormDateTimeLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Data e hora'**
-  String get clientReservationFormDateTimeLabel;
-
-  /// No description provided for @clientReservationFormPickupPlaceholder.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar recolha'**
-  String get clientReservationFormPickupPlaceholder;
-
-  /// No description provided for @clientReservationFormDestinationPlaceholder.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar destino'**
-  String get clientReservationFormDestinationPlaceholder;
-
-  /// No description provided for @clientReservationFormTransportPlaceholder.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Selecionar tipo'**
-  String get clientReservationFormTransportPlaceholder;
-
-  /// No description provided for @clientReservationFormRecurrenceSection.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Recorrência'**
-  String get clientReservationFormRecurrenceSection;
-
-  /// No description provided for @clientReservationFormRecurringToggleTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Repetir semanalmente'**
-  String get clientReservationFormRecurringToggleTitle;
-
-  /// No description provided for @clientReservationFormRecurringEditingDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Série ativa. Para remover, usa a ação de cancelar série.'**
-  String get clientReservationFormRecurringEditingDescription;
-
-  /// No description provided for @clientReservationFormRecurringDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Cria uma série de reservas para os próximos dias.'**
-  String get clientReservationFormRecurringDescription;
-
-  /// No description provided for @clientReservationFormSeriesNameLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Nome da série'**
-  String get clientReservationFormSeriesNameLabel;
-
-  /// No description provided for @clientReservationFormSeriesNameHint.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Ex.: Fisioterapia'**
-  String get clientReservationFormSeriesNameHint;
-
-  /// No description provided for @clientReservationFormSeriesNameRequiredError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza o nome da série.'**
-  String get clientReservationFormSeriesNameRequiredError;
-
-  /// No description provided for @clientReservationFormSeriesNameMinError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza pelo menos 2 caracteres.'**
-  String get clientReservationFormSeriesNameMinError;
-
-  /// No description provided for @clientReservationFormSeriesNameMaxError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Introduza no máximo 80 caracteres.'**
-  String get clientReservationFormSeriesNameMaxError;
-
-  /// No description provided for @clientReservationFormWeekdaysLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Dias da semana'**
-  String get clientReservationFormWeekdaysLabel;
-
-  /// No description provided for @clientReservationFormSeriesEndDateLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Data de fim da série'**
-  String get clientReservationFormSeriesEndDateLabel;
-
-  /// No description provided for @clientReservationFormReminderOffsetsLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Lembretes antes da reserva'**
-  String get clientReservationFormReminderOffsetsLabel;
-
-  /// No description provided for @clientReservationFormReminderOffsetLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{minutes} min'**
-  String clientReservationFormReminderOffsetLabel(int minutes);
-
-  /// No description provided for @clientReservationFormReminderLegacyWarning.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.'**
-  String get clientReservationFormReminderLegacyWarning;
-
-  /// No description provided for @clientReservationFormReminderLegacyChipLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'{minutes} min (fora da política)'**
-  String clientReservationFormReminderLegacyChipLabel(int minutes);
-
-  /// No description provided for @clientReservationFormNotifyAtStartTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Notificar no início'**
-  String get clientReservationFormNotifyAtStartTitle;
-
-  /// No description provided for @clientReservationFormNotifyAtStartDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Envia também um lembrete no momento da reserva.'**
-  String get clientReservationFormNotifyAtStartDescription;
-
-  /// No description provided for @clientReservationFormTimeZoneLabel.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Timezone: {timeZone}'**
-  String clientReservationFormTimeZoneLabel(Object timeZone);
-
-  /// No description provided for @clientReservationFormMissingDataError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Preenche todos os campos para continuar.'**
-  String get clientReservationFormMissingDataError;
-
-  /// No description provided for @clientReservationFormSaveAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Guardar alterações'**
-  String get clientReservationFormSaveAction;
-
-  /// No description provided for @clientReservationFormCreateAction.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Agendar reserva'**
-  String get clientReservationFormCreateAction;
-
-  /// No description provided for @clientReservationFormUpdateSuccess.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Reserva atualizada.'**
-  String get clientReservationFormUpdateSuccess;
-
-  /// No description provided for @clientReservationFormCreateSuccess.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Reserva criada.'**
-  String get clientReservationFormCreateSuccess;
-
-  /// No description provided for @clientReservationFormCreateFallbackError.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível criar a reserva.'**
-  String get clientReservationFormCreateFallbackError;
-
-  /// No description provided for @clientReservationFormSubmitFailed.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Não foi possível concluir a reserva.'**
-  String get clientReservationFormSubmitFailed;
-
   /// No description provided for @placeSelectionLoadingDetails.
   ///
   /// In pt_PT, this message translates to:
@@ -7788,24 +7455,6 @@ abstract class AppLocalizations {
   /// **'Não foi possível atualizar o destino no mapa.'**
   String get placeSelectionDestinationMapUpdateError;
 
-  /// No description provided for @clientReservationTransportSelectionTitle.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Escolhe o tipo de transporte'**
-  String get clientReservationTransportSelectionTitle;
-
-  /// No description provided for @clientReservationTransportSelectionDescription.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Seleciona o tipo para a reserva agendada.'**
-  String get clientReservationTransportSelectionDescription;
-
-  /// No description provided for @clientReservationTransportContinue.
-  ///
-  /// In pt_PT, this message translates to:
-  /// **'Confirmar'**
-  String get clientReservationTransportContinue;
-
   /// No description provided for @transportTypeLoadFailed.
   ///
   /// In pt_PT, this message translates to:
@@ -7853,6 +7502,150 @@ abstract class AppLocalizations {
   /// In pt_PT, this message translates to:
   /// **'Vamos continuar com {typeName}.'**
   String transportTypeFallbackContinueWith(Object typeName);
+
+  /// No description provided for @operationalReservationsTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reservas operacionais'**
+  String get operationalReservationsTitle;
+
+  /// No description provided for @operationalReservationsDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Agende viagens futuras para clientes e atribua um motorista.'**
+  String get operationalReservationsDescription;
+
+  /// No description provided for @operationalReservationsCreateAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova reserva'**
+  String get operationalReservationsCreateAction;
+
+  /// No description provided for @operationalReservationsEmptyTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Sem reservas operacionais futuras.'**
+  String get operationalReservationsEmptyTitle;
+
+  /// No description provided for @operationalReservationsEmptyDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'As reservas agendadas pela equipa interna vão aparecer aqui.'**
+  String get operationalReservationsEmptyDescription;
+
+  /// No description provided for @operationalReservationsLoadError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível carregar as reservas operacionais.'**
+  String get operationalReservationsLoadError;
+
+  /// No description provided for @operationalReservationsCancelDialogTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar reserva?'**
+  String get operationalReservationsCancelDialogTitle;
+
+  /// No description provided for @operationalReservationsCancelDialogDescription.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'A reserva será cancelada e deixará de poder ativar uma viagem.'**
+  String get operationalReservationsCancelDialogDescription;
+
+  /// No description provided for @operationalReservationsCancelAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cancelar reserva'**
+  String get operationalReservationsCancelAction;
+
+  /// No description provided for @operationalReservationsCancelled.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Reserva cancelada.'**
+  String get operationalReservationsCancelled;
+
+  /// No description provided for @operationalReservationsCancelError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível cancelar a reserva.'**
+  String get operationalReservationsCancelError;
+
+  /// No description provided for @operationalReservationsEditAction.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar'**
+  String get operationalReservationsEditAction;
+
+  /// No description provided for @operationalReservationsFormCreateTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Nova reserva operacional'**
+  String get operationalReservationsFormCreateTitle;
+
+  /// No description provided for @operationalReservationsFormEditTitle.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Editar reserva operacional'**
+  String get operationalReservationsFormEditTitle;
+
+  /// No description provided for @operationalReservationsClientLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Cliente'**
+  String get operationalReservationsClientLabel;
+
+  /// No description provided for @operationalReservationsDriverLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Motorista'**
+  String get operationalReservationsDriverLabel;
+
+  /// No description provided for @operationalReservationsScheduledAtLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Data e hora'**
+  String get operationalReservationsScheduledAtLabel;
+
+  /// No description provided for @operationalReservationsPickupLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Recolha'**
+  String get operationalReservationsPickupLabel;
+
+  /// No description provided for @operationalReservationsDestinationLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Destino'**
+  String get operationalReservationsDestinationLabel;
+
+  /// No description provided for @operationalReservationsTransportTypeLabel.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Tipo de transporte'**
+  String get operationalReservationsTransportTypeLabel;
+
+  /// No description provided for @operationalReservationsRequiredFieldError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Preencha todos os campos obrigatórios.'**
+  String get operationalReservationsRequiredFieldError;
+
+  /// No description provided for @operationalReservationsAssignmentUnavailable.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'O motorista selecionado não está disponível para este horário.'**
+  String get operationalReservationsAssignmentUnavailable;
+
+  /// No description provided for @operationalReservationsSaveError.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Não foi possível guardar a reserva.'**
+  String get operationalReservationsSaveError;
+
+  /// No description provided for @operationalReservationsPickPlace.
+  ///
+  /// In pt_PT, this message translates to:
+  /// **'Selecionar local'**
+  String get operationalReservationsPickPlace;
 
   /// No description provided for @managerHomeTitle.
   ///

@@ -33,9 +33,6 @@ import {
   multiplyMinorAndCeil,
   multiplyMinorAndRoundHalfUp,
 } from "./pricingMultiplierMath";
-import {
-  buildRecurringReservationFunctions,
-} from "../reservations/buildRecurringReservationFunctions";
 
 let firestore: admin.firestore.Firestore;
 let realtimeDb: admin.database.Database;
@@ -92,6 +89,7 @@ const POST_CHARGE_EXTENSION_SCHEMA_VERSION = 1;
 const POST_CHARGE_EXTENSION_MAX_CYCLES = 6;
 const POST_CHARGE_EXTENSION_DRIVER_PENDING_TIMEOUT_MS = 60 * 1000;
 const POST_CHARGE_EXTENSION_SWEEP_BATCH_SIZE = 100;
+const INTERNAL_STAFF_RESERVATION_SOURCE = "internal_staff";
 
 const POST_CHARGE_EXTENSION_STATUSES = {
   clientPrompt: "clientPrompt",
@@ -1219,9 +1217,6 @@ export type TripsFunctions = {
   confirmTripPackageBooking: ReturnType<typeof onCall>;
   cancelTripPackageBooking: ReturnType<typeof onCall>;
   cancelTripPackageReturnLeg: ReturnType<typeof onCall>;
-  createRecurringReservationSeries: ReturnType<typeof onCall>;
-  updateRecurringReservationSeries: ReturnType<typeof onCall>;
-  cancelRecurringReservationSeries: ReturnType<typeof onCall>;
   activateTripPackageLeg: ReturnType<typeof onTaskDispatched>;
   assignDriverOnTripCreation: ReturnType<typeof onDocumentCreated>;
   syncDriverVehicleAssignment: ReturnType<typeof onDocumentWritten>;
@@ -1241,7 +1236,6 @@ export type TripsFunctions = {
   syncDriversPublicVehicle: ReturnType<typeof onDocumentWritten>;
   activateReservationsForDayJob: () => Promise<void>;
   sendScheduledEventNotificationsJob: () => Promise<void>;
-  sendRecurringReservationRemindersJob: () => Promise<void>;
   monitorDriverHeartbeatJob: () => Promise<void>;
   pruneStaleFcmTokensJob: () => Promise<void>;
   sweepDriverAcceptanceTimeoutsJob: () => Promise<void>;
@@ -1258,11 +1252,6 @@ export function buildTripsFunctions(params: {
   realtimeDb = params.realtimeDb;
   authService = params.auth;
   messaging = params.messaging;
-
-  const recurringReservationFunctions = buildRecurringReservationFunctions({
-    firestore,
-    notifyUser,
-  });
 
   const requestTrip = onCall(
     CRITICAL_CALLABLE_RUNTIME_OPTIONS,
@@ -3327,15 +3316,25 @@ export function buildTripsFunctions(params: {
         return;
       }
 
+      const activatableReservationDocs = snapshot.docs.filter(
+        (doc) => doc.data().source !== TRIP_PACKAGE_SOURCE,
+      );
+      if (activatableReservationDocs.length === 0) {
+        logger.info("No internal reservations scheduled for daily activation.", {
+          scheduledReservations: snapshot.size,
+        });
+        return;
+      }
+
       const availableDrivers = await fetchAvailableDrivers();
       if (availableDrivers.length === 0) {
         const reason = "no_available_drivers_status";
         logger.warn("No available drivers found.", {
-          reservations: snapshot.size,
+          reservations: activatableReservationDocs.length,
           reason,
         });
         await Promise.all(
-          snapshot.docs.map((doc) =>
+          activatableReservationDocs.map((doc) =>
             markReservationFailed({
               reservationId: doc.id,
               clientId: doc.data().clientId?.toString(),
@@ -3349,15 +3348,9 @@ export function buildTripsFunctions(params: {
       const reservedAssignments: ReservedAssignment[] = [];
 
       const tariffSeed = await fetchCurrentTariffSeed();
-      for (const doc of snapshot.docs) {
+      for (const doc of activatableReservationDocs) {
         const reservationId = doc.id;
         const reservationData = doc.data();
-        if (reservationData.source === TRIP_PACKAGE_SOURCE) {
-          logger.info("Skipping package reservation in daily activation job.", {
-            reservationId,
-          });
-          continue;
-        }
         const clientId = reservationData.clientId?.toString();
         if (!clientId) {
           logger.error("Reservation missing clientId.", { reservationId });
@@ -3426,27 +3419,58 @@ export function buildTripsFunctions(params: {
             });
             continue;
           }
-          const vehicleSelection = await selectDriverVehicleCandidate({
-            candidates,
-            window: reservationWindow,
-            reservedAssignments,
-          });
-          const assignment = vehicleSelection.assignment;
+          const preferredDriverId =
+            reservationData.source === INTERNAL_STAFF_RESERVATION_SOURCE &&
+            typeof reservationData.assignedDriverId === "string"
+              ? reservationData.assignedDriverId.trim()
+              : "";
+          let assignment: DriverVehicleCandidate | null = null;
+          if (preferredDriverId) {
+            assignment = await resolvePreferredReservationAssignment({
+              availableDrivers,
+              candidates,
+              preferredDriverId,
+              reservationId,
+              window: reservationWindow,
+              reservedAssignments,
+            });
+          }
+
           if (!assignment) {
-            const reason = buildNoAssignableDriverReason(
-              vehicleSelection.diagnostics,
-            );
-            logger.warn("No assignable driver/vehicle for reservation.", {
-              reservationId,
-              reason,
-              diagnostics: vehicleSelection.diagnostics,
+            const vehicleSelection = await selectDriverVehicleCandidate({
+              candidates,
+              window: reservationWindow,
+              reservedAssignments,
             });
-            await markReservationFailed({
-              reservationId,
-              clientId,
-              reason,
-            });
-            continue;
+            assignment = vehicleSelection.assignment;
+            if (!assignment) {
+              const reason = buildNoAssignableDriverReason(
+                vehicleSelection.diagnostics,
+              );
+              logger.warn("No assignable driver/vehicle for reservation.", {
+                reservationId,
+                reason,
+                diagnostics: vehicleSelection.diagnostics,
+                preferredDriverId: preferredDriverId || null,
+              });
+              await markReservationFailed({
+                reservationId,
+                clientId,
+                reason,
+              });
+              continue;
+            }
+            if (preferredDriverId && assignment.id !== preferredDriverId) {
+              logger.warn(
+                "Reservation activation fell back from preferred driver.",
+                {
+                  reservationId,
+                  preferredDriverId,
+                  fallbackDriverId: assignment.id,
+                  fallbackVehicleId: assignment.vehicleId,
+                },
+              );
+            }
           }
           const tripId = await createTripFromReservation({
             reservationId,
@@ -4265,6 +4289,96 @@ export function buildTripsFunctions(params: {
     return {
       assignment: null,
       diagnostics,
+    };
+  }
+
+  async function resolvePreferredReservationAssignment(params: {
+    availableDrivers: DriverStatusSnapshot[];
+    candidates: DriverCandidate[];
+    preferredDriverId: string;
+    reservationId: string;
+    window: ReservationWindow;
+    reservedAssignments: ReservedAssignment[];
+  }): Promise<DriverVehicleCandidate | null> {
+    const {
+      availableDrivers,
+      candidates,
+      preferredDriverId,
+      reservationId,
+      window,
+      reservedAssignments,
+    } = params;
+    const preferredStatus = availableDrivers.find(
+      (driver) => driver.driverId === preferredDriverId,
+    );
+    if (!preferredStatus) {
+      logger.warn("Preferred reservation driver unavailable in status pool.", {
+        reservationId,
+        preferredDriverId,
+      });
+      return null;
+    }
+    const vehicleId = preferredStatus.vehicleId;
+    if (!vehicleId) {
+      logger.warn("Preferred reservation driver missing vehicle assignment.", {
+        reservationId,
+        preferredDriverId,
+      });
+      return null;
+    }
+    if (preferredStatus.isBusy || preferredStatus.currentTripId) {
+      logger.warn("Preferred reservation driver currently busy.", {
+        reservationId,
+        preferredDriverId,
+        currentTripId: preferredStatus.currentTripId,
+      });
+      return null;
+    }
+    if (
+      isReservedInMemory(
+        reservedAssignments,
+        preferredDriverId,
+        vehicleId,
+        window,
+      )
+    ) {
+      logger.warn("Preferred reservation driver already reserved in batch.", {
+        reservationId,
+        preferredDriverId,
+        vehicleId,
+      });
+      return null;
+    }
+    const hasReservationConflict = await hasOverlappingReservations({
+      driverId: preferredDriverId,
+      vehicleId,
+      window,
+      excludeReservationId: reservationId,
+    });
+    if (hasReservationConflict) {
+      logger.warn("Preferred reservation driver has overlap conflict.", {
+        reservationId,
+        preferredDriverId,
+        vehicleId,
+      });
+      return null;
+    }
+    const preferredCandidate =
+      candidates.find((candidate) => candidate.id == preferredDriverId) ??
+      ({
+        id: preferredDriverId,
+        location: { latitude: 0, longitude: 0 },
+        distanceKm: 0,
+        driverStatus: preferredStatus,
+      } satisfies DriverCandidate);
+    logger.info("Preferred reservation driver accepted for activation.", {
+      reservationId,
+      preferredDriverId,
+      vehicleId,
+    });
+    return {
+      ...preferredCandidate,
+      vehicleId,
     };
   }
 
@@ -8794,9 +8908,12 @@ export function buildTripsFunctions(params: {
       userId: clientId,
       tokens,
       message: {
-        title: "Reserva falhada",
-        body: "Não foi possível ativar a tua reserva para hoje.",
-        data: { reservationId },
+        title: "Viagem agendada indisponível",
+        body: "Não foi possível ativar uma viagem agendada para hoje.",
+        data: {
+          reservationId,
+          type: "client.reservation_failed",
+        },
       },
       context: "client.reservation_failed",
     });
@@ -9364,12 +9481,6 @@ export function buildTripsFunctions(params: {
     confirmTripPackageBooking,
     cancelTripPackageBooking,
     cancelTripPackageReturnLeg,
-    createRecurringReservationSeries:
-      recurringReservationFunctions.createRecurringReservationSeries,
-    updateRecurringReservationSeries:
-      recurringReservationFunctions.updateRecurringReservationSeries,
-    cancelRecurringReservationSeries:
-      recurringReservationFunctions.cancelRecurringReservationSeries,
     activateTripPackageLeg,
     assignDriverOnTripCreation,
     syncDriverVehicleAssignment,
@@ -9389,8 +9500,6 @@ export function buildTripsFunctions(params: {
     syncDriversPublicVehicle,
     activateReservationsForDayJob,
     sendScheduledEventNotificationsJob,
-    sendRecurringReservationRemindersJob:
-      recurringReservationFunctions.sendRecurringReservationRemindersJob,
     monitorDriverHeartbeatJob,
     pruneStaleFcmTokensJob,
     sweepDriverAcceptanceTimeoutsJob,

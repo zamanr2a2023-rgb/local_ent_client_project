@@ -399,10 +399,29 @@ service cloud.firestore {
       return isAdmin() && docId == 'support';
     }
 
-    function isClientReservationCreateAllowed() {
-      return request.resource.data.clientId == request.auth.uid
+    function canManageOperationalReservations() {
+      return isAdmin() || (isManager()
+        && managerCanVt()
+        && managerCanVd()
+        && managerCanVc());
+    }
+
+    function isInternalStaffReservation(data) {
+      return data.source == 'internal_staff';
+    }
+
+    function isInternalStaffReservationCreateAllowed() {
+      return request.resource.data.source == 'internal_staff'
+        && request.resource.data.clientId is string
+        && request.resource.data.assignedDriverId is string
+        && request.resource.data.scheduledDayKey is string
+        && request.resource.data.scheduledMinutesLocal is int
+        && request.resource.data.createdByUserId == request.auth.uid
+        && request.resource.data.createdByRole == role()
         && request.resource.data.keys().hasOnly([
+          'source',
           'clientId',
+          'assignedDriverId',
           'scheduledAt',
           'scheduledDayKey',
           'scheduledMinutesLocal',
@@ -410,16 +429,25 @@ service cloud.firestore {
           'pickup',
           'destination',
           'transportType',
+          'createdByUserId',
+          'createdByRole',
           'createdAt',
           'updatedAt'
         ])
         && request.resource.data.status == 'scheduled';
     }
 
-    function isClientReservationUpdateAllowed() {
+    function isInternalStaffReservationUpdateAllowed() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return request.resource.data.clientId == resource.data.clientId
+      return isInternalStaffReservation(resource.data)
+        && request.resource.data.source == resource.data.source
+        && request.resource.data.clientId == resource.data.clientId
+        && request.resource.data.scheduledDayKey is string
+        && request.resource.data.scheduledMinutesLocal is int
+        && request.resource.data.createdByUserId == resource.data.createdByUserId
+        && request.resource.data.createdByRole == resource.data.createdByRole
         && changed.hasOnly([
+          'assignedDriverId',
           'scheduledAt',
           'scheduledDayKey',
           'scheduledMinutesLocal',
@@ -433,54 +461,6 @@ service cloud.firestore {
           !changed.hasAny(['status']) ||
           request.resource.data.status in ['scheduled', 'cancelled']
         );
-    }
-
-    function isReservationSeriesOwner() {
-      return isSignedIn() && resource.data.clientId == request.auth.uid;
-    }
-
-    function isReservationSeriesCreateAllowed() {
-      return request.resource.data.clientId == request.auth.uid
-        && request.resource.data.keys().hasOnly([
-          'clientId',
-          'name',
-          'timeZone',
-          'localTime',
-          'daysOfWeek',
-          'startDateLocal',
-          'endDateLocal',
-          'reminderOffsetsMinutes',
-          'notifyAtStart',
-          'status',
-          'createdAt',
-          'updatedAt',
-          'cancelledAt'
-        ])
-        && hasValidReminderOffsetsForWrite(
-          request.resource.data.reminderOffsetsMinutes
-        );
-    }
-
-    function isReservationSeriesUpdateAllowed() {
-      let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return request.resource.data.clientId == resource.data.clientId
-        && changed.hasOnly([
-          'name',
-          'timeZone',
-          'localTime',
-          'daysOfWeek',
-          'startDateLocal',
-          'endDateLocal',
-          'reminderOffsetsMinutes',
-          'notifyAtStart',
-          'status',
-          'updatedAt',
-          'cancelledAt'
-        ])
-        && (!changed.hasAny(['reminderOffsetsMinutes'])
-          || hasValidReminderOffsetsForWrite(
-            request.resource.data.reminderOffsetsMinutes
-          ));
     }
 
     match /users/{uid} {
@@ -659,31 +639,19 @@ service cloud.firestore {
 
     match /reservations/{reservationId} {
       allow read: if isAdmin()
-        || managerCanVt()
-        || managerCanVr()
+        || (canManageOperationalReservations()
+          && isInternalStaffReservation(resource.data))
         || (isSignedIn()
-          && (resource.data.clientId == request.auth.uid
-            || resource.data.assignedDriverId == request.auth.uid));
-      allow create: if isAdmin()
-        || (isSignedIn()
-          && isClientReservationCreateAllowed());
-      allow update: if isAdmin()
-        || (isSignedIn()
-          && resource.data.clientId == request.auth.uid
-          && isClientReservationUpdateAllowed());
+          && resource.data.assignedDriverId == request.auth.uid);
+      allow create: if canManageOperationalReservations()
+        && isInternalStaffReservationCreateAllowed();
+      allow update: if canManageOperationalReservations()
+        && isInternalStaffReservationUpdateAllowed();
       allow delete: if isAdmin();
     }
 
     match /reservationSeries/{seriesId} {
-      allow read: if isAdmin()
-        || managerCanVt()
-        || managerCanVr()
-        || isReservationSeriesOwner();
-      allow create: if isAdmin()
-        || (isSignedIn() && isReservationSeriesCreateAllowed());
-      allow update: if isAdmin()
-        || (isReservationSeriesOwner() && isReservationSeriesUpdateAllowed());
-      allow delete: if isAdmin() || isReservationSeriesOwner();
+      allow read, create, update, delete: if false;
     }
 
     match /tripEvents/{tripId}/events/{eventId} {

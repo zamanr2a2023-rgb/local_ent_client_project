@@ -2674,28 +2674,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'A viagem foi concluída e o pagamento foi efetuado.';
 
   @override
-  String get notificationClientReservationReminderTitle =>
-      'Lembrete de reserva';
-
-  @override
-  String notificationClientReservationReminderBeforeBody(
-    Object seriesName,
-    int minutes,
-  ) {
-    return 'A reserva $seriesName começa em $minutes minutos.';
-  }
-
-  @override
-  String notificationClientReservationReminderStartBody(Object seriesName) {
-    return 'A reserva $seriesName começa agora.';
-  }
-
-  @override
-  String notificationClientReservationReminderGenericBody(Object seriesName) {
-    return 'A reserva $seriesName está prestes a começar.';
-  }
-
-  @override
   String get notificationGenericTitle => 'Atualização da viagem';
 
   @override
@@ -4177,185 +4155,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weekdaySundayLong => 'Domingo';
 
   @override
-  String get clientReservationsTitle => 'Reservas';
-
-  @override
-  String get clientReservationsCreateAction => 'Criar reserva';
-
-  @override
-  String get clientReservationsMissingClientError =>
-      'Não foi possível obter o cliente autenticado.';
-
-  @override
-  String get clientReservationsAccessDeniedError =>
-      'Não tem permissões para ver as reservas. Contacte o suporte.';
-
-  @override
-  String get clientReservationsLoadError =>
-      'Não foi possível carregar as reservas.';
-
-  @override
-  String get clientReservationsCancelSeriesTitle =>
-      'Cancelar série recorrente?';
-
-  @override
-  String get clientReservationsCancelSingleTitle => 'Cancelar reserva?';
-
-  @override
-  String get clientReservationsCancelSeriesDescription =>
-      'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.';
-
-  @override
-  String get clientReservationsCancelSingleDescription =>
-      'A reserva será cancelada e ficará no histórico.';
-
-  @override
-  String get clientReservationsKeepAction => 'Manter';
-
-  @override
-  String get clientReservationsCancelSeriesAction => 'Cancelar série';
-
-  @override
-  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
-
-  @override
-  String get clientReservationsSeriesCancelled => 'Série recorrente cancelada.';
-
-  @override
-  String get clientReservationsCancelled => 'Reserva cancelada.';
-
-  @override
-  String get clientReservationsTransportLabel => 'Transporte';
-
-  @override
-  String get clientReservationsSeriesLabel => 'Série';
-
-  @override
-  String get clientReservationsEmptyTitle => 'Ainda não há reservas.';
-
-  @override
-  String get clientReservationsEmptyDescription =>
-      'Agenda uma viagem para planear o teu dia.';
-
-  @override
-  String get clientReservationFormEditTitle => 'Editar reserva';
-
-  @override
-  String get clientReservationFormCreateTitle => 'Nova reserva';
-
-  @override
-  String get clientReservationFormViewReservationsAction => 'Ver reservas';
-
-  @override
-  String get clientReservationFormDetailsSection => 'Detalhes';
-
-  @override
-  String get clientReservationFormDateTimeLabel => 'Data e hora';
-
-  @override
-  String get clientReservationFormPickupPlaceholder => 'Selecionar recolha';
-
-  @override
-  String get clientReservationFormDestinationPlaceholder =>
-      'Selecionar destino';
-
-  @override
-  String get clientReservationFormTransportPlaceholder => 'Selecionar tipo';
-
-  @override
-  String get clientReservationFormRecurrenceSection => 'Recorrência';
-
-  @override
-  String get clientReservationFormRecurringToggleTitle =>
-      'Repetir semanalmente';
-
-  @override
-  String get clientReservationFormRecurringEditingDescription =>
-      'Série ativa. Para remover, usa a ação de cancelar série.';
-
-  @override
-  String get clientReservationFormRecurringDescription =>
-      'Cria uma série de reservas para os próximos dias.';
-
-  @override
-  String get clientReservationFormSeriesNameLabel => 'Nome da série';
-
-  @override
-  String get clientReservationFormSeriesNameHint => 'Ex.: Fisioterapia';
-
-  @override
-  String get clientReservationFormSeriesNameRequiredError =>
-      'Introduza o nome da série.';
-
-  @override
-  String get clientReservationFormSeriesNameMinError =>
-      'Introduza pelo menos 2 caracteres.';
-
-  @override
-  String get clientReservationFormSeriesNameMaxError =>
-      'Introduza no máximo 80 caracteres.';
-
-  @override
-  String get clientReservationFormWeekdaysLabel => 'Dias da semana';
-
-  @override
-  String get clientReservationFormSeriesEndDateLabel => 'Data de fim da série';
-
-  @override
-  String get clientReservationFormReminderOffsetsLabel =>
-      'Lembretes antes da reserva';
-
-  @override
-  String clientReservationFormReminderOffsetLabel(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get clientReservationFormReminderLegacyWarning =>
-      'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.';
-
-  @override
-  String clientReservationFormReminderLegacyChipLabel(int minutes) {
-    return '$minutes min (fora da política)';
-  }
-
-  @override
-  String get clientReservationFormNotifyAtStartTitle => 'Notificar no início';
-
-  @override
-  String get clientReservationFormNotifyAtStartDescription =>
-      'Envia também um lembrete no momento da reserva.';
-
-  @override
-  String clientReservationFormTimeZoneLabel(Object timeZone) {
-    return 'Timezone: $timeZone';
-  }
-
-  @override
-  String get clientReservationFormMissingDataError =>
-      'Preenche todos os campos para continuar.';
-
-  @override
-  String get clientReservationFormSaveAction => 'Guardar alterações';
-
-  @override
-  String get clientReservationFormCreateAction => 'Agendar reserva';
-
-  @override
-  String get clientReservationFormUpdateSuccess => 'Reserva atualizada.';
-
-  @override
-  String get clientReservationFormCreateSuccess => 'Reserva criada.';
-
-  @override
-  String get clientReservationFormCreateFallbackError =>
-      'Não foi possível criar a reserva.';
-
-  @override
-  String get clientReservationFormSubmitFailed =>
-      'Não foi possível concluir a reserva.';
-
-  @override
   String get placeSelectionLoadingDetails => 'A obter detalhes do local...';
 
   @override
@@ -4391,17 +4190,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível atualizar o destino no mapa.';
 
   @override
-  String get clientReservationTransportSelectionTitle =>
-      'Escolhe o tipo de transporte';
-
-  @override
-  String get clientReservationTransportSelectionDescription =>
-      'Seleciona o tipo para a reserva agendada.';
-
-  @override
-  String get clientReservationTransportContinue => 'Confirmar';
-
-  @override
   String get transportTypeLoadFailed =>
       'Não foi possível carregar tipos de transporte.';
 
@@ -4433,6 +4221,89 @@ class AppLocalizationsPt extends AppLocalizations {
   String transportTypeFallbackContinueWith(Object typeName) {
     return 'Vamos continuar com $typeName.';
   }
+
+  @override
+  String get operationalReservationsTitle => 'Reservas operacionais';
+
+  @override
+  String get operationalReservationsDescription =>
+      'Agende viagens futuras para clientes e atribua um motorista.';
+
+  @override
+  String get operationalReservationsCreateAction => 'Nova reserva';
+
+  @override
+  String get operationalReservationsEmptyTitle =>
+      'Sem reservas operacionais futuras.';
+
+  @override
+  String get operationalReservationsEmptyDescription =>
+      'As reservas agendadas pela equipa interna vão aparecer aqui.';
+
+  @override
+  String get operationalReservationsLoadError =>
+      'Não foi possível carregar as reservas operacionais.';
+
+  @override
+  String get operationalReservationsCancelDialogTitle => 'Cancelar reserva?';
+
+  @override
+  String get operationalReservationsCancelDialogDescription =>
+      'A reserva será cancelada e deixará de poder ativar uma viagem.';
+
+  @override
+  String get operationalReservationsCancelAction => 'Cancelar reserva';
+
+  @override
+  String get operationalReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get operationalReservationsCancelError =>
+      'Não foi possível cancelar a reserva.';
+
+  @override
+  String get operationalReservationsEditAction => 'Editar';
+
+  @override
+  String get operationalReservationsFormCreateTitle =>
+      'Nova reserva operacional';
+
+  @override
+  String get operationalReservationsFormEditTitle =>
+      'Editar reserva operacional';
+
+  @override
+  String get operationalReservationsClientLabel => 'Cliente';
+
+  @override
+  String get operationalReservationsDriverLabel => 'Motorista';
+
+  @override
+  String get operationalReservationsScheduledAtLabel => 'Data e hora';
+
+  @override
+  String get operationalReservationsPickupLabel => 'Recolha';
+
+  @override
+  String get operationalReservationsDestinationLabel => 'Destino';
+
+  @override
+  String get operationalReservationsTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get operationalReservationsRequiredFieldError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String get operationalReservationsAssignmentUnavailable =>
+      'O motorista selecionado não está disponível para este horário.';
+
+  @override
+  String get operationalReservationsSaveError =>
+      'Não foi possível guardar a reserva.';
+
+  @override
+  String get operationalReservationsPickPlace => 'Selecionar local';
 
   @override
   String get managerHomeTitle => 'Operações';
@@ -7561,28 +7432,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'A viagem foi concluída e o pagamento foi efetuado.';
 
   @override
-  String get notificationClientReservationReminderTitle =>
-      'Lembrete de reserva';
-
-  @override
-  String notificationClientReservationReminderBeforeBody(
-    Object seriesName,
-    int minutes,
-  ) {
-    return 'A reserva $seriesName começa em $minutes minutos.';
-  }
-
-  @override
-  String notificationClientReservationReminderStartBody(Object seriesName) {
-    return 'A reserva $seriesName começa agora.';
-  }
-
-  @override
-  String notificationClientReservationReminderGenericBody(Object seriesName) {
-    return 'A reserva $seriesName está prestes a começar.';
-  }
-
-  @override
   String get notificationGenericTitle => 'Atualização da viagem';
 
   @override
@@ -9064,185 +8913,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get weekdaySundayLong => 'Domingo';
 
   @override
-  String get clientReservationsTitle => 'Reservas';
-
-  @override
-  String get clientReservationsCreateAction => 'Criar reserva';
-
-  @override
-  String get clientReservationsMissingClientError =>
-      'Não foi possível obter o cliente autenticado.';
-
-  @override
-  String get clientReservationsAccessDeniedError =>
-      'Não tem permissões para ver as reservas. Contacte o suporte.';
-
-  @override
-  String get clientReservationsLoadError =>
-      'Não foi possível carregar as reservas.';
-
-  @override
-  String get clientReservationsCancelSeriesTitle =>
-      'Cancelar série recorrente?';
-
-  @override
-  String get clientReservationsCancelSingleTitle => 'Cancelar reserva?';
-
-  @override
-  String get clientReservationsCancelSeriesDescription =>
-      'As próximas ocorrências desta série serão canceladas. As reservas passadas mantêm-se no histórico.';
-
-  @override
-  String get clientReservationsCancelSingleDescription =>
-      'A reserva será cancelada e ficará no histórico.';
-
-  @override
-  String get clientReservationsKeepAction => 'Manter';
-
-  @override
-  String get clientReservationsCancelSeriesAction => 'Cancelar série';
-
-  @override
-  String get clientReservationsCancelReservationAction => 'Cancelar reserva';
-
-  @override
-  String get clientReservationsSeriesCancelled => 'Série recorrente cancelada.';
-
-  @override
-  String get clientReservationsCancelled => 'Reserva cancelada.';
-
-  @override
-  String get clientReservationsTransportLabel => 'Transporte';
-
-  @override
-  String get clientReservationsSeriesLabel => 'Série';
-
-  @override
-  String get clientReservationsEmptyTitle => 'Ainda não há reservas.';
-
-  @override
-  String get clientReservationsEmptyDescription =>
-      'Agenda uma viagem para planear o teu dia.';
-
-  @override
-  String get clientReservationFormEditTitle => 'Editar reserva';
-
-  @override
-  String get clientReservationFormCreateTitle => 'Nova reserva';
-
-  @override
-  String get clientReservationFormViewReservationsAction => 'Ver reservas';
-
-  @override
-  String get clientReservationFormDetailsSection => 'Detalhes';
-
-  @override
-  String get clientReservationFormDateTimeLabel => 'Data e hora';
-
-  @override
-  String get clientReservationFormPickupPlaceholder => 'Selecionar recolha';
-
-  @override
-  String get clientReservationFormDestinationPlaceholder =>
-      'Selecionar destino';
-
-  @override
-  String get clientReservationFormTransportPlaceholder => 'Selecionar tipo';
-
-  @override
-  String get clientReservationFormRecurrenceSection => 'Recorrência';
-
-  @override
-  String get clientReservationFormRecurringToggleTitle =>
-      'Repetir semanalmente';
-
-  @override
-  String get clientReservationFormRecurringEditingDescription =>
-      'Série ativa. Para remover, usa a ação de cancelar série.';
-
-  @override
-  String get clientReservationFormRecurringDescription =>
-      'Cria uma série de reservas para os próximos dias.';
-
-  @override
-  String get clientReservationFormSeriesNameLabel => 'Nome da série';
-
-  @override
-  String get clientReservationFormSeriesNameHint => 'Ex.: Fisioterapia';
-
-  @override
-  String get clientReservationFormSeriesNameRequiredError =>
-      'Introduza o nome da série.';
-
-  @override
-  String get clientReservationFormSeriesNameMinError =>
-      'Introduza pelo menos 2 caracteres.';
-
-  @override
-  String get clientReservationFormSeriesNameMaxError =>
-      'Introduza no máximo 80 caracteres.';
-
-  @override
-  String get clientReservationFormWeekdaysLabel => 'Dias da semana';
-
-  @override
-  String get clientReservationFormSeriesEndDateLabel => 'Data de fim da série';
-
-  @override
-  String get clientReservationFormReminderOffsetsLabel =>
-      'Lembretes antes da reserva';
-
-  @override
-  String clientReservationFormReminderOffsetLabel(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get clientReservationFormReminderLegacyWarning =>
-      'Existem lembretes fora da política (máximo 60 min). Remove-os para guardar.';
-
-  @override
-  String clientReservationFormReminderLegacyChipLabel(int minutes) {
-    return '$minutes min (fora da política)';
-  }
-
-  @override
-  String get clientReservationFormNotifyAtStartTitle => 'Notificar no início';
-
-  @override
-  String get clientReservationFormNotifyAtStartDescription =>
-      'Envia também um lembrete no momento da reserva.';
-
-  @override
-  String clientReservationFormTimeZoneLabel(Object timeZone) {
-    return 'Timezone: $timeZone';
-  }
-
-  @override
-  String get clientReservationFormMissingDataError =>
-      'Preenche todos os campos para continuar.';
-
-  @override
-  String get clientReservationFormSaveAction => 'Guardar alterações';
-
-  @override
-  String get clientReservationFormCreateAction => 'Agendar reserva';
-
-  @override
-  String get clientReservationFormUpdateSuccess => 'Reserva atualizada.';
-
-  @override
-  String get clientReservationFormCreateSuccess => 'Reserva criada.';
-
-  @override
-  String get clientReservationFormCreateFallbackError =>
-      'Não foi possível criar a reserva.';
-
-  @override
-  String get clientReservationFormSubmitFailed =>
-      'Não foi possível concluir a reserva.';
-
-  @override
   String get placeSelectionLoadingDetails => 'A obter detalhes do local...';
 
   @override
@@ -9278,17 +8948,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Não foi possível atualizar o destino no mapa.';
 
   @override
-  String get clientReservationTransportSelectionTitle =>
-      'Escolhe o tipo de transporte';
-
-  @override
-  String get clientReservationTransportSelectionDescription =>
-      'Seleciona o tipo para a reserva agendada.';
-
-  @override
-  String get clientReservationTransportContinue => 'Confirmar';
-
-  @override
   String get transportTypeLoadFailed =>
       'Não foi possível carregar tipos de transporte.';
 
@@ -9320,6 +8979,89 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String transportTypeFallbackContinueWith(Object typeName) {
     return 'Vamos continuar com $typeName.';
   }
+
+  @override
+  String get operationalReservationsTitle => 'Reservas operacionais';
+
+  @override
+  String get operationalReservationsDescription =>
+      'Agende viagens futuras para clientes e atribua um motorista.';
+
+  @override
+  String get operationalReservationsCreateAction => 'Nova reserva';
+
+  @override
+  String get operationalReservationsEmptyTitle =>
+      'Sem reservas operacionais futuras.';
+
+  @override
+  String get operationalReservationsEmptyDescription =>
+      'As reservas agendadas pela equipa interna vão aparecer aqui.';
+
+  @override
+  String get operationalReservationsLoadError =>
+      'Não foi possível carregar as reservas operacionais.';
+
+  @override
+  String get operationalReservationsCancelDialogTitle => 'Cancelar reserva?';
+
+  @override
+  String get operationalReservationsCancelDialogDescription =>
+      'A reserva será cancelada e deixará de poder ativar uma viagem.';
+
+  @override
+  String get operationalReservationsCancelAction => 'Cancelar reserva';
+
+  @override
+  String get operationalReservationsCancelled => 'Reserva cancelada.';
+
+  @override
+  String get operationalReservationsCancelError =>
+      'Não foi possível cancelar a reserva.';
+
+  @override
+  String get operationalReservationsEditAction => 'Editar';
+
+  @override
+  String get operationalReservationsFormCreateTitle =>
+      'Nova reserva operacional';
+
+  @override
+  String get operationalReservationsFormEditTitle =>
+      'Editar reserva operacional';
+
+  @override
+  String get operationalReservationsClientLabel => 'Cliente';
+
+  @override
+  String get operationalReservationsDriverLabel => 'Motorista';
+
+  @override
+  String get operationalReservationsScheduledAtLabel => 'Data e hora';
+
+  @override
+  String get operationalReservationsPickupLabel => 'Recolha';
+
+  @override
+  String get operationalReservationsDestinationLabel => 'Destino';
+
+  @override
+  String get operationalReservationsTransportTypeLabel => 'Tipo de transporte';
+
+  @override
+  String get operationalReservationsRequiredFieldError =>
+      'Preencha todos os campos obrigatórios.';
+
+  @override
+  String get operationalReservationsAssignmentUnavailable =>
+      'O motorista selecionado não está disponível para este horário.';
+
+  @override
+  String get operationalReservationsSaveError =>
+      'Não foi possível guardar a reserva.';
+
+  @override
+  String get operationalReservationsPickPlace => 'Selecionar local';
 
   @override
   String get managerHomeTitle => 'Operações';
